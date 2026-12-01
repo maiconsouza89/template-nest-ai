@@ -1,10 +1,9 @@
 import { openAsBlob } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { createPgConfig } from '@electric-sql/pglite/node-postgres';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
 import { inject } from 'vitest';
 import type { Database } from '../../src/database/database.js';
+import { createPglitePool } from './pglite-pool.js';
 
 // PGlite has a single connection. Code that queries outside a transaction it
 // holds open would wait forever for a second one: fail the test instead.
@@ -20,10 +19,10 @@ async function loadModel(): Promise<Database> {
   // Paid here, not by the first query: on a busy machine the load can outlast
   // a timeout of the code under test, such as the one of `GET /ready`.
   await pglite.waitReady;
-  const config = Object.assign(createPgConfig(pglite), {
+  const pool = createPglitePool(pglite, {
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
   });
-  return drizzle({ client: new Pool(config) });
+  return drizzle({ client: pool });
 }
 
 /**

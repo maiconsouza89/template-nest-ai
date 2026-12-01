@@ -51,12 +51,13 @@ describe('createAppLogger', () => {
           secret: 'secret-8',
           body: { accessToken: 'secret-3', refreshToken: 'secret-4' },
           token: 'secret-5',
+          user: { passwordHash: 'secret-9' },
         },
         'Auth',
       ),
     );
 
-    expect(output.match(/\[REDACTED\]/g)).toHaveLength(8);
+    expect(output.match(/\[REDACTED\]/g)).toHaveLength(9);
     expect(output).not.toContain('secret-');
   });
 });

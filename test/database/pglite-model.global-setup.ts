@@ -2,11 +2,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
-import { createPgConfig } from '@electric-sql/pglite/node-postgres';
-import { Pool } from 'pg';
 import type { TestProject } from 'vitest/node';
 import { withDeadline } from './deadline.js';
 import { applyMigrations } from './migrations.js';
+import { createPglitePool } from './pglite-pool.js';
 
 // It takes a few seconds; far more means it is stuck.
 const BUILD_DEADLINE_MS = 60_000;
@@ -28,7 +27,7 @@ async function buildModel(project: TestProject) {
   const pglite = new PGlite();
   // Dumping an instance that is still starting never finishes.
   await pglite.waitReady;
-  const pool = new Pool(createPgConfig(pglite));
+  const pool = createPglitePool(pglite);
   await applyMigrations(pool);
   await pool.end();
   // Uncompressed: the file lives for one run and loads faster this way.

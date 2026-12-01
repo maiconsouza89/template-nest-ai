@@ -75,6 +75,8 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema. Traz `errors`. |
 | `/problems/bad_request` | 400 | Requisição mal formada, como um JSON que não fecha. |
 | `/problems/not_found` | 404 | A rota não existe. |
+| `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Veja [Usuários](usuarios.md#erros). |
+| `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
 | `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |

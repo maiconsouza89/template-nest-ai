@@ -25,6 +25,7 @@
     "lint:arch": "depcruise src test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "users:promote": "node dist/users/users.cli.js",
     "arch:graph": "depcruise src --include-only \"^src\" --exclude \"[.-]spec[.]ts$\" --collapse \"^src/[^/]+\" --output-type mermaid --output-to docs/reference/arquitetura.mmd"
   },
   "dependencies": {
