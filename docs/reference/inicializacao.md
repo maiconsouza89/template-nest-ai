@@ -95,7 +95,7 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run build` | Compila para `dist/` e copia os templates de email. |
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
-| `npm run lint` | Roda o oxlint em `src/` e `test/` e, em seguida, `lint:arch`. |
+| `npm run lint` | Roda o oxlint em `src/` e `test/`, verifica os tipos dos dois com `tsc --noEmit` e, em seguida, roda `lint:arch`. |
 | `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
 | `npm run db:generate` | Gera uma migration a partir das tabelas. Veja [Banco de dados](banco-de-dados.md). |

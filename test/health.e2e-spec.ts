@@ -64,8 +64,11 @@ describe('Health (e2e)', () => {
     const server = closing.getHttpServer();
     await request(server).get('/health').expect(200);
 
-    // What the shutdown hooks do when the process receives the signal.
-    const closed = closing.close('SIGTERM');
+    // What the shutdown hooks do when the process receives the signal. The
+    // signal is accepted at runtime but missing from the declared type.
+    const close: (signal: string) => Promise<void> =
+      closing.close.bind(closing);
+    const closed = close('SIGTERM');
     try {
       await request(server).get('/health').expect(503);
       await request(server).get('/ready').expect(503);

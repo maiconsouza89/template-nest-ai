@@ -27,17 +27,22 @@ describe('createPostgresDatabase', () => {
     // Both transactions are open before either writes: the second one waits
     // for the row lock of the first, then adds to what it committed.
     let open = 0;
-    const bothOpen = Promise.withResolvers<void>();
+    let signalBothOpen = () => {};
+    const bothOpen = new Promise<void>((resolve) => {
+      signalBothOpen = resolve;
+    });
     const increment = () =>
       db.transaction(async (tx) => {
         await tx.execute(sql`SELECT 1`);
-        if (++open === 2) bothOpen.resolve();
-        await bothOpen.promise;
+        if (++open === 2) signalBothOpen();
+        await bothOpen;
         await tx.execute(sql`UPDATE counters SET n = n + 1 WHERE id = 1`);
       });
     await Promise.all([increment(), increment()]);
 
-    const { rows } = await db.execute(sql`SELECT n FROM counters`);
+    const { rows } = await db.execute<{ n: number }>(
+      sql`SELECT n FROM counters`,
+    );
     expect(rows).toEqual([{ n: 2 }]);
   });
 });

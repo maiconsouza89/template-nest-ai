@@ -32,7 +32,9 @@ describe('createTestDatabase', () => {
 
   it('keeps concurrent queries apart', async () => {
     const results = await Promise.all(
-      [1, 2, 3].map((n) => db.execute(sql`SELECT ${n}::int AS n`)),
+      [1, 2, 3].map((n) =>
+        db.execute<{ n: number }>(sql`SELECT ${n}::int AS n`),
+      ),
     );
     expect(results.map(({ rows }) => rows[0].n)).toEqual([1, 2, 3]);
   });
@@ -45,7 +47,9 @@ describe('createTestDatabase', () => {
       }),
     ).rejects.toThrow('abort');
 
-    const { rows } = await db.execute(sql`SELECT id FROM notes`);
+    const { rows } = await db.execute<{ id: number }>(
+      sql`SELECT id FROM notes`,
+    );
     expect(rows).toEqual([{ id: 1 }]);
   });
 });
