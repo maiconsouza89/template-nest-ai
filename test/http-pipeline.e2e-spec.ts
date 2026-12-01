@@ -24,7 +24,7 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../src/http/domain-error.js';
-import { createTestApp } from './create-test-app.js';
+import { createTestApp, PROBLEM_JSON } from './create-test-app.js';
 
 // One row per category: the error a feature would declare in its
 // `<feature>.errors.ts`, and the response it must produce.
@@ -45,7 +45,6 @@ const domainErrors = [
 declare class ConcreteDomainError extends DomainError {}
 
 const UUID = /^[0-9a-f-]{36}$/;
-const PROBLEM_JSON = /^application\/problem\+json/;
 
 @Injectable()
 class DenyGuard implements CanActivate {

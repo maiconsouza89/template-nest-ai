@@ -4,6 +4,7 @@ subgraph src["src"]
   src_app_controller_ts["app.controller.ts"]
   src_app_module_ts["app.module.ts"]
   src_app_service_ts["app.service.ts"]
+  src_auth["auth"]
   src_config["config"]
   src_configure_app_ts["configure-app.ts"]
   src_database["database"]
@@ -16,11 +17,13 @@ end
 src_app_controller_ts-->src_app_service_ts
 src_app_module_ts-->src_app_controller_ts
 src_app_module_ts-->src_app_service_ts
+src_app_module_ts-->src_auth
 src_app_module_ts-->src_config
 src_app_module_ts-->src_database
 src_app_module_ts-->src_health
 src_app_module_ts-->src_mail
 src_app_module_ts-->src_users
+src_auth-->src_users
 src_configure_app_ts-->src_config
 src_configure_app_ts-->src_http
 src_database-->src_config

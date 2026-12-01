@@ -12,3 +12,4 @@
 | [0006](0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) | Usar PostgreSQL 19 com Drizzle atrás de repositório com token | accepted | 2026-12-01 |
 | [0007](0007-usar-consolelogger-em-vez-de-pino.md) | Usar ConsoleLogger em vez de Pino | accepted | 2026-12-01 |
 | [0008](0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md) | Testar com PGlite e reservar o PostgreSQL real para concorrência | accepted | 2026-12-01 |
+| [0009](0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md) | Autenticar com os pacotes do Nest, JWT bearer e refresh rotativo no banco | accepted | 2026-12-01 |

@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import {
   Controller,
   Get,
@@ -23,8 +24,9 @@ const DATABASE_TIMEOUT = '2s';
  * The probes of the orchestrator, at the root, outside `/api/v1`. A failed
  * check is a 503 problem like any other error; what failed goes to the log,
  * not to the response. That is why Terminus does not document the routes: its
- * 503 has another body.
+ * 503 has another body. Public: the orchestrator has no credentials.
  */
+@Public()
 @Controller({ version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(

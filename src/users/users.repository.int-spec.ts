@@ -73,6 +73,44 @@ describe('DrizzleUsersRepository', () => {
     });
   });
 
+  describe('findById and findByEmail', () => {
+    it('find the user, or resolve with undefined', async () => {
+      const ana = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'hash',
+      });
+
+      await expect(repository.findById(ana.id)).resolves.toEqual(ana);
+      await expect(repository.findByEmail(ana.email)).resolves.toEqual(ana);
+      await expect(
+        repository.findById('0198c0de-0000-7000-8000-000000000000'),
+      ).resolves.toBeUndefined();
+      await expect(
+        repository.findByEmail('ghost@example.com'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('setPasswordHash', () => {
+    it('replaces the hash of that user only', async () => {
+      const ana = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'old',
+      });
+      const bia = await repository.create({
+        email: 'bia@example.com',
+        passwordHash: 'old',
+      });
+
+      await repository.setPasswordHash(ana.id, 'new');
+
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        passwordHash: 'new',
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+  });
+
   describe('setRoleByEmail', () => {
     it('changes the role of that user only and touches updatedAt', async () => {
       const ana = await repository.create({

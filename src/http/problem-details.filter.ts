@@ -36,7 +36,8 @@ const DOMAIN_ERROR_STATUS = [
 
 /**
  * Answers every error as `application/problem+json`: domain errors by
- * category, Nest's `HttpException`s (validation, guards, throttler) by status,
+ * category, Nest's `HttpException`s (validation, guards, throttler) by their
+ * `errorCode` or else by status,
  * and anything else as a generic 500. Every 5xx is logged, except an
  * `ExpectedUnavailableException`. Headers already set by the thrower (`WWW-Authenticate`, `Retry-After`) are kept.
  */
@@ -104,7 +105,12 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     } else if (exception instanceof HttpException) {
       const status = exception.getStatus();
       return {
-        code: HttpStatus[status]?.toLowerCase() ?? 'http_error',
+        // A thrower that names its reason (the authentication guard's
+        // `missing_credentials`) is more precise than the status.
+        code:
+          exception.errorCode ??
+          HttpStatus[status]?.toLowerCase() ??
+          'http_error',
         status,
         detail: httpExceptionDetail(exception),
       };

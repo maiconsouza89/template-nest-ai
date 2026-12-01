@@ -83,7 +83,7 @@ A criação do banco modelo tem prazo: 60 segundos no PGlite e 5 minutos no cont
 | Arquivo | Papel |
 |---|---|
 | `vitest.config.ts` | Os quatro projetos, o ambiente e a cobertura. |
-| `test/create-test-app.ts` | `createTestApp` e `mailbox`. |
+| `test/create-test-app.ts` | `createTestApp`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
 | `test/database/test-database.ts` | `createTestDatabase`. |
 | `test/database/postgres-database.ts` | `createPostgresDatabase`. |
 | `test/database/pglite-model.global-setup.ts` | Cria o banco modelo do PGlite. |

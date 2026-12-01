@@ -1,4 +1,5 @@
 import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
+import { PasswordHasher } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
@@ -6,6 +7,9 @@ import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 import { DATABASE_OPTIONS } from '../src/database/database.module.js';
 import { createTestDatabase } from './database/test-database.js';
+
+/** The `Content-Type` of every error response. */
+export const PROBLEM_JSON = /^application\/problem\+json/;
 
 /**
  * Builds an initialized app the way `main.ts` does: same adapter, same
@@ -32,6 +36,9 @@ export async function createTestApp(
     })
     .overrideProvider(MailTransport)
     .useValue(new InMemoryMailTransport())
+    // The real cost is ~0.3 s and 128 MiB per hash.
+    .overrideProvider(PasswordHasher)
+    .useValue(new PasswordHasher({ logN: 10 }))
     // So a provider that injects the namespace sees what the pipeline sees.
     .overrideProvider(httpConfig.KEY)
     .useValue(config)

@@ -1,6 +1,10 @@
+import { AuthenticationModule } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
+import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -13,6 +17,17 @@ import { UsersModule } from './users/users.module.js';
     DatabaseModule,
     AppMailModule,
     HealthModule,
+    // Registers the global guard: every route needs a signed-in user unless
+    // it is marked `@Public()`. The credential provider is in `AuthModule`.
+    AuthenticationModule.forRootAsync({
+      inject: [authConfig.KEY],
+      useFactory: (auth: ConfigType<typeof authConfig>) => ({
+        accessToken: { key: auth.jwtSecret, ttl: auth.accessTokenTtl },
+        // Access tokens only, so nothing is stored.
+        refreshToken: false,
+      }),
+    }),
+    AuthModule,
     UsersModule,
   ],
   controllers: [AppController],

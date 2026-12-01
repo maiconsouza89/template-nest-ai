@@ -86,7 +86,7 @@ import { createTestApp } from './create-test-app.js';
 app = await createTestApp({ imports: [AppModule] });
 ```
 
-A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `createHttpAdapter`, chama `configureApp` e `app.init()`. Sem um `NodeAdapter`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Um segundo argumento opcional troca valores do namespace `http` (origens de CORS, proxies confiáveis, documentação ligada ou não) naquela aplicação; veja [Segurança HTTP](seguranca-http.md#nos-testes). A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). E entrega à aplicação o banco do arquivo de teste, no lugar do de `DATABASE_URL`; veja [Testes](testes.md). Feche a aplicação com `app.close()` ao fim da suíte.
+A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `createHttpAdapter`, chama `configureApp` e `app.init()`. Sem um `NodeAdapter`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Um segundo argumento opcional troca valores do namespace `http` (origens de CORS, proxies confiáveis, documentação ligada ou não) naquela aplicação; veja [Segurança HTTP](seguranca-http.md#nos-testes). A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Troca o `PasswordHasher` por um de custo baixo; veja [Autenticação](autenticacao.md#nos-testes). E entrega à aplicação o banco do arquivo de teste, no lugar do de `DATABASE_URL`; veja [Testes](testes.md). Feche a aplicação com `app.close()` ao fim da suíte.
 
 ## Scripts
 
