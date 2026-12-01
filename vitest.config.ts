@@ -15,6 +15,9 @@ export default defineConfig({
       DATABASE_URL: 'postgres://test:test@localhost:5432/unused',
       SMTP_URL: 'smtp://localhost:1',
       MAIL_FROM: 'Test <no-reply@example.com>',
+      // The defaults, whatever the shell and `.env` say.
+      CORS_ORIGINS: '',
+      TRUST_PROXY: 'false',
     },
   },
 });

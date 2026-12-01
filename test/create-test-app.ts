@@ -1,25 +1,33 @@
 import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
-import { configureApp } from '../src/configure-app.js';
+import type { NestNodeApplication } from '@nestjs/platform-node';
+import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
+import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 
 /**
  * Builds an initialized app the way `main.ts` does: same adapter, same
  * `configureApp`. Mail goes to memory instead of SMTP: read it with
- * `mailbox(app)`. Close the app with `app.close()` when the suite ends.
+ * `mailbox(app)`. `http` replaces values of the `http` namespace (CORS
+ * origins, trusted proxies) for one suite. Close the app with `app.close()`
+ * when the suite ends.
  */
 export async function createTestApp(
   metadata: ModuleMetadata,
+  http: Partial<HttpConfig> = {},
 ): Promise<NestNodeApplication> {
+  const config = { ...httpConfig(), ...http };
   const moduleFixture = await Test.createTestingModule(metadata)
     .overrideProvider(MailTransport)
     .useValue(new InMemoryMailTransport())
+    // So a provider that injects the namespace sees what the pipeline sees.
+    .overrideProvider(httpConfig.KEY)
+    .useValue(config)
     .compile();
   const app = moduleFixture.createNestApplication<NestNodeApplication>(
-    new NodeAdapter(),
+    createHttpAdapter(config),
   );
-  configureApp(app);
+  configureApp(app, config);
   await app.init();
   return app;
 }

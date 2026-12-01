@@ -1,9 +1,22 @@
 import { VersioningType } from '@nestjs/common';
-import type { NestNodeApplication } from '@nestjs/platform-node';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
+import helmet from 'helmet';
+import type { HttpConfig } from './config/http.config.js';
 import { ProblemDetailsFilter } from './http/problem-details.filter.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
 import { requestLogMiddleware } from './http/request-log.middleware.js';
 import { ValidationPipe } from './http/validation.pipe.js';
+
+/** Largest request body accepted; a larger one is answered with 413. */
+const BODY_LIMIT = '100kb';
+
+/**
+ * The HTTP adapter of the app. Trusted proxies are an adapter option, so they
+ * are set here and not in `configureApp`.
+ */
+export function createHttpAdapter(config: HttpConfig): NodeAdapter {
+  return new NodeAdapter({ trustProxy: config.trustProxy });
+}
 
 /**
  * Applies the application-wide HTTP setup (prefix, pipes, filters, security
@@ -11,7 +24,10 @@ import { ValidationPipe } from './http/validation.pipe.js';
  * same pipeline as production. Add global setup here, never in `main.ts`
  * (which only picks the logger, so that tests keep Nest's default one).
  */
-export function configureApp(app: NestNodeApplication): void {
+export function configureApp(
+  app: NestNodeApplication,
+  config: HttpConfig,
+): void {
   // Business routes live under /api/v1. The prefix is part of the version, not
   // a global prefix, for two reasons: version-neutral controllers (health
   // checks) stay at the root, and Nest only sends unknown routes to the
@@ -24,6 +40,18 @@ export function configureApp(app: NestNodeApplication): void {
 
   app.use(requestIdMiddleware);
   app.use(requestLogMiddleware);
+  app.use(helmet());
+  // With no origin listed, CORS stays off: no response carries CORS headers,
+  // a preflight gets a 404, and browsers block every cross-origin call.
+  if (config.corsOrigins.length > 0) {
+    app.enableCors({
+      origin: config.corsOrigins,
+      // Lets browser code read the id of a successful response too.
+      exposedHeaders: ['X-Request-Id'],
+    });
+  }
+  app.useBodyParser('json', { limit: BODY_LIMIT });
+  app.useBodyParser('urlencoded', { limit: BODY_LIMIT, extended: true });
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter());
 }

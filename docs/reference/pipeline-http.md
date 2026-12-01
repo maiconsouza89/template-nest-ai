@@ -1,12 +1,12 @@
 # Pipeline HTTP
 
-Referência do que toda requisição atravessa: prefixo e versão, request ID, log da requisição, validação de entrada e formato de erro. Tudo é aplicado por `configureApp` (`src/configure-app.ts`), então vale igual em produção e nos testes e2e.
+Referência do que toda requisição atravessa: prefixo e versão, request ID, log da requisição, proteções de segurança, validação de entrada e formato de erro. Tudo é aplicado por `configureApp` (`src/configure-app.ts`), então vale igual em produção e nos testes e2e.
 
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `src/configure-app.ts` | Liga versão, middleware, pipe e filtro na aplicação. |
+| `src/configure-app.ts` | Liga versão, middleware, proteções de segurança, pipe e filtro na aplicação. |
 | `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
 | `src/http/request-log.middleware.ts` | `requestLogMiddleware`, a linha de log por requisição. |
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
@@ -39,6 +39,10 @@ O ID é atribuído por um middleware, antes de guards e pipes, então respostas 
 ## Log da requisição
 
 Cada requisição gera uma linha de log quando a resposta termina, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`. Os campos estão em [Logs](logs.md#linha-por-requisição).
+
+## Segurança
+
+Depois do log, a requisição passa pelos headers de segurança (`helmet`), pelo CORS e pelo limite de 100 kB do corpo. Veja [Segurança HTTP](seguranca-http.md).
 
 ## Validação de entrada
 

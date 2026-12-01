@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-01 — Segurança HTTP
+
+- `helmet` acrescenta os headers de segurança a toda resposta.
+- CORS por lista de origens em `CORS_ORIGINS`; vazia por padrão, com o CORS desligado. Com origens listadas, o header `X-Request-Id` fica legível para o código do navegador.
+- Limite de 100 kB no corpo da requisição, explícito na configuração; acima dele a resposta é 413.
+- `TRUST_PROXY` define os proxies cujos headers `X-Forwarded-*` são aceitos; `false` por padrão.
+- Namespace `http` (`corsOrigins`, `trustProxy`). `configureApp` passa a receber esse namespace, e `createHttpAdapter` cria o adaptador HTTP de `main.ts` e dos testes e2e.
+- `createTestApp` aceita valores do namespace `http` para uma suíte.
+
+Documentos: [Segurança HTTP](reference/seguranca-http.md) · [Liberar uma origem no CORS](how-to/liberar-origem-no-cors.md) · [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Logs estruturados
 
 - Com `NODE_ENV=production` os logs saem em JSON, uma linha por registro, com os campos estruturados no nível raiz; nos outros ambientes, em texto legível.

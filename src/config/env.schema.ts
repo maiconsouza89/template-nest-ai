@@ -1,5 +1,31 @@
 import { z } from 'zod';
 
+const csv = (value: string) =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+// What a browser sends in `Origin`: scheme, host and port, nothing after.
+// Origins are compared as whole strings, so a wildcard would match nothing.
+const isOrigin = (value: string) =>
+  /^https?:/.test(value) &&
+  !value.includes('*') &&
+  URL.canParse(value) &&
+  new URL(value).origin === value;
+
+// A named range, an address or a subnet in CIDR notation. The adapter refuses
+// a `/0` subnet: trusting every address is spelled `true`.
+const proxySchema = z.union([
+  z.enum(['loopback', 'linklocal', 'uniquelocal']),
+  z.ipv4(),
+  z.ipv6(),
+  z.cidrv4(),
+  z.cidrv6(),
+]);
+const isProxy = (value: string) =>
+  !value.endsWith('/0') && proxySchema.safeParse(value).success;
+
 /**
  * Every environment variable the app reads. Add a variable here, in
  * `.env.example` and in the namespace that exposes it.
@@ -15,6 +41,29 @@ export const envSchema = z.object({
   // `orders@example.com` or `Orders <orders@example.com>`. The mailer parses it
   // and stops the boot when it is not an address.
   MAIL_FROM: z.string(),
+  // Origins a browser may call the API from. Empty allows none.
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform(csv)
+    .refine((origins) => origins.every(isOrigin), {
+      error:
+        'expected comma-separated origins, such as https://app.example.com',
+    }),
+  // Proxies whose `X-Forwarded-*` headers are trusted: `false` (none), a list
+  // of `loopback`, `linklocal`, `uniquelocal`, addresses and subnets, or `true`
+  // (all). With `true` the client IP is whatever the client sends, unless the
+  // proxy overwrites `X-Forwarded-For` and nothing else reaches the app.
+  TRUST_PROXY: z
+    .string()
+    .default('false')
+    .transform((value) =>
+      value === 'true' || value === 'false' ? value === 'true' : csv(value),
+    )
+    .refine((value) => typeof value === 'boolean' || value.every(isProxy), {
+      error:
+        'expected true, false or comma-separated proxies, such as loopback,10.0.0.0/8',
+    }),
 });
 
 // `PORT=` (a compose file passing an unset variable through) means "not set".

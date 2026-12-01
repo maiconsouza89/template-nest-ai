@@ -16,17 +16,23 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 
 | Arquivo | Papel |
 |---|---|
-| `src/main.ts` | Cria a aplicação com o `NodeAdapter`, instala o logger, chama `configureApp` e escuta. |
-| `src/configure-app.ts` | Exporta `configureApp(app)`, que aplica a configuração global da aplicação. |
+| `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter`, instala o logger, chama `configureApp` e escuta. |
+| `src/configure-app.ts` | Exporta `createHttpAdapter(config)`, que cria o adaptador HTTP, e `configureApp(app, config)`, que aplica a configuração global da aplicação. |
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
-| `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md). |
+| `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md) e [Segurança HTTP](seguranca-http.md). |
 | `src/database/` | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
 | `src/mail/` | Envio de email e templates. Veja [Email](email.md). |
 
 ## Adaptador HTTP
 
 A aplicação usa o `NodeAdapter`, do pacote `@nestjs/platform-node`, e o tipo da aplicação é `NestNodeApplication`. O pacote `@nestjs/platform-express` não está instalado. O motivo da escolha está no [ADR 0002](../adr/0002-usar-nodeadapter-em-vez-de-express.md).
+
+```ts
+function createHttpAdapter(config: HttpConfig): NodeAdapter
+```
+
+`createHttpAdapter` cria o adaptador com os proxies confiáveis de `TRUST_PROXY`, uma opção que só o construtor do adaptador aceita. `main.ts` e os testes e2e criam o adaptador por ela. `HttpConfig` é o tipo do namespace `http`; veja [Configuração](configuracao.md#namespaces).
 
 ## Endereço e porta
 
@@ -39,10 +45,10 @@ O ambiente é validado antes de a aplicação escutar: com uma variável inváli
 
 A aplicação sobe sem se conectar ao banco e sem aplicar migrations. Veja [Banco de dados](banco-de-dados.md).
 
-## `configureApp(app)`
+## `configureApp(app, config)`
 
 ```ts
-function configureApp(app: NestNodeApplication): void
+function configureApp(app: NestNodeApplication, config: HttpConfig): void
 ```
 
 Ponto único da configuração global da aplicação (prefixo, pipes, filtros, middleware). É chamado em dois lugares:
@@ -59,6 +65,9 @@ O que a função aplica, nesta ordem:
 | Versionamento por URI, prefixo `api/v`, versão padrão `1` | Rotas de negócio em `/api/v1`. |
 | `requestIdMiddleware` | Header `X-Request-Id` em toda resposta. |
 | `requestLogMiddleware` | Uma linha de log por requisição. Veja [Logs](logs.md). |
+| `helmet` | Headers de segurança em toda resposta. Veja [Segurança HTTP](seguranca-http.md). |
+| CORS, quando `CORS_ORIGINS` lista alguma origem | Libera as origens listadas. |
+| Parsers de JSON e de formulário com limite de 100 kB | Corpo maior responde 413. |
 | `ValidationPipe` global | Valida parâmetros que declaram `schema`. |
 | `ProblemDetailsFilter` global | Toda resposta de erro em `application/problem+json`. |
 
@@ -74,7 +83,7 @@ import { createTestApp } from './create-test-app.js';
 app = await createTestApp({ imports: [AppModule] });
 ```
 
-A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `new NodeAdapter()`, chama `configureApp` e `app.init()`. Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Feche a aplicação com `app.close()` ao fim da suíte.
+A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `createHttpAdapter`, chama `configureApp` e `app.init()`. Sem um `NodeAdapter`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Um segundo argumento opcional troca valores do namespace `http` (origens de CORS, proxies confiáveis) naquela aplicação; veja [Segurança HTTP](seguranca-http.md#nos-testes). A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Feche a aplicação com `app.close()` ao fim da suíte.
 
 ## Scripts
 

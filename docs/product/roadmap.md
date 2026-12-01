@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1 done
+  class F1,F2,F3,F4,D1,M1,O1,O3 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -176,10 +176,10 @@ flowchart TD
 
 - **Depende de:** F3
 - **Brief:** §9 Segurança HTTP; §13 risco do `helmet` no `NodeAdapter`
-- [ ] `helmet` funciona com o `NodeAdapter`: headers de segurança presentes nas respostas
-- [ ] CORS só para as origens de `CORS_ORIGINS`; vazia por padrão (nenhuma origem liberada)
-- [ ] Body acima de 100 kB é recusado com 413
-- [ ] `trustProxy` configurável por env
+- [x] `helmet` funciona com o `NodeAdapter`: headers de segurança presentes nas respostas
+- [x] CORS só para as origens de `CORS_ORIGINS`; vazia por padrão (nenhuma origem liberada)
+- [x] Body acima de 100 kB é recusado com 413
+- [x] `trustProxy` configurável por env
 
 ### O4 — OpenAPI
 

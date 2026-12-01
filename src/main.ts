@@ -1,15 +1,20 @@
-import type { ConfigType } from '@nestjs/config';
+import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
+import type { NestNodeApplication } from '@nestjs/platform-node';
 import { AppModule } from './app.module.js';
 import { appConfig } from './config/app.config.js';
-import { configureApp } from './configure-app.js';
+import { httpConfig } from './config/http.config.js';
+import { configureApp, createHttpAdapter } from './configure-app.js';
 import { createAppLogger } from './http/app-logger.js';
 
 async function bootstrap() {
+  // The adapter is built before the app, so its options cannot be injected:
+  // wait for `.env` to be loaded and read the namespace directly.
+  await ConfigModule.envVariablesLoaded;
+  const http = httpConfig();
   const app = await NestFactory.create<NestNodeApplication>(
     AppModule,
-    new NodeAdapter(),
+    createHttpAdapter(http),
     // Holds the boot lines until the logger below, which depends on the
     // configuration, is in place.
     { bufferLogs: true },
@@ -18,7 +23,7 @@ async function bootstrap() {
     appConfig.KEY,
   );
   app.useLogger(createAppLogger(nodeEnv));
-  configureApp(app);
+  configureApp(app, http);
   // 0.0.0.0 so the app is reachable from outside a container.
   await app.listen(port, '0.0.0.0');
 }

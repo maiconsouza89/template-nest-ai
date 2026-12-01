@@ -13,7 +13,31 @@ describe('envSchema', () => {
       ...required,
       NODE_ENV: 'development',
       PORT: 3000,
+      CORS_ORIGINS: [],
+      TRUST_PROXY: false,
     });
+  });
+
+  it('splits CORS_ORIGINS into a list', () => {
+    const env = {
+      ...required,
+      CORS_ORIGINS: 'https://app.example.com, http://localhost:5173',
+    };
+    expect(envSchema.parse(env).CORS_ORIGINS).toEqual([
+      'https://app.example.com',
+      'http://localhost:5173',
+    ]);
+  });
+
+  it.each([
+    ['true', true],
+    ['false', false],
+    ['loopback', ['loopback']],
+    ['10.0.0.0/8, ::1, 192.168.0.1', ['10.0.0.0/8', '::1', '192.168.0.1']],
+  ])('reads TRUST_PROXY=%s', (value, expected) => {
+    expect(
+      envSchema.parse({ ...required, TRUST_PROXY: value }).TRUST_PROXY,
+    ).toEqual(expected);
   });
 
   it('coerces PORT to a number', () => {
@@ -44,6 +68,17 @@ describe('envSchema', () => {
     ['SMTP_URL', { SMTP_URL: 'http://localhost:1025' }],
     ['SMTP_URL', { SMTP_URL: 'smtp:localhost:1025' }],
     ['MAIL_FROM', { MAIL_FROM: undefined }],
+    ['CORS_ORIGINS', { CORS_ORIGINS: '*' }],
+    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://*.example.com' }],
+    ['CORS_ORIGINS', { CORS_ORIGINS: 'app.example.com' }],
+    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com/' }],
+    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com,nope' }],
+    ['TRUST_PROXY', { TRUST_PROXY: '1' }],
+    ['TRUST_PROXY', { TRUST_PROXY: 'yes' }],
+    ['TRUST_PROXY', { TRUST_PROXY: '10.0.0.0/33' }],
+    ['TRUST_PROXY', { TRUST_PROXY: '0.0.0.0/0' }],
+    ['TRUST_PROXY', { TRUST_PROXY: '::/0' }],
+    ['TRUST_PROXY', { TRUST_PROXY: 'loopback,proxy.internal' }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });
     expect(result.success).toBe(false);
