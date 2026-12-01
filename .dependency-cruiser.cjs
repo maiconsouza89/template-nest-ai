@@ -83,11 +83,14 @@ module.exports = {
       name: 'data-access-only-in-data-files',
       comment:
         'drizzle-orm and pg are used only in src/database/ and in *.repository.ts, *.table.ts and *.store.ts ' +
-        '(and their tests).',
+        '(and their tests), and in test/database/, which creates the databases of the tests.',
       severity: 'error',
       from: {
         path: '^(src|test)/',
-        pathNot: ['^src/database/', '\\.(repository|table|store)\\.'],
+        pathNot: [
+          '^(src|test)/database/',
+          '\\.(repository|table|store)\\.',
+        ],
       },
       to: { path: DATA_ACCESS },
     },

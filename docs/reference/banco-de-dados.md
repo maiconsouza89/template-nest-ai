@@ -48,13 +48,15 @@ O banco é injetado com `@InjectDrizzle()`, em repositórios (`*.repository.ts`)
 ```ts
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { Database } from '../database/database.js';
 
 @Injectable()
 export class ExampleRepository {
-  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 }
 ```
+
+`Database`, de `src/database/database.ts`, é o tipo do banco injetado: o Drizzle sobre um pool do `pg`, acessível em `db.$client`.
 
 O provider é global: nenhum módulo precisa importar o `DatabaseModule` para injetar o banco. Controllers e services não importam `drizzle-orm`, `pg` nem `@nestjs/drizzle`; as [regras de arquitetura](regras-de-arquitetura.md) reprovam o import.
 
@@ -97,6 +99,7 @@ drizzle/
 | `drizzle.config.ts` | Configuração do Drizzle Kit: dialeto, caminho das tabelas, pasta das migrations e URL do banco. |
 | `drizzle/` | Migrations. A pasta é criada pela primeira migration. |
 | `src/config/database.config.ts` | Namespace `database`. |
-| `src/database/database.module.ts` | `DatabaseModule`. |
+| `src/database/database.module.ts` | `DatabaseModule` e `DATABASE_OPTIONS`, o provider das opções com que o banco é registrado. Os testes o trocam para entregar o banco deles; veja [Testes](testes.md). |
+| `src/database/database.ts` | O tipo `Database`. |
 
 Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0006](../adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md).

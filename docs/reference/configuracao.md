@@ -90,7 +90,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
+O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os quatro projetos de teste herdam essa configuração. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

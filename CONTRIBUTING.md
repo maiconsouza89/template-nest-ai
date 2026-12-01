@@ -2,7 +2,7 @@
 
 ## Antes de abrir um PR
 
-- `npm run build`, `npm run lint`, `npm test` e `npm run test:e2e` passam.
+- `npm run build`, `npm run lint`, `npm test`, `npm run test:int`, `npm run test:e2e` e `npm run test:concurrency` (precisa de Docker) passam.
 - Comportamento novo ou alterado tem teste.
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.

@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -196,11 +196,11 @@ flowchart TD
 
 - **Depende de:** D1
 - **Brief:** §11 Pirâmide de testes
-- [ ] Um projeto Vitest por camada: `npm test`, `npm run test:int`, `npm run test:e2e`, `npm run test:concurrency`
-- [ ] Integration e e2e em PGlite 0.6: migrations num banco modelo e um banco por arquivo de teste via `CREATE DATABASE ... TEMPLATE`
-- [ ] Concorrência sobe um `postgres:19` por execução via Testcontainers (`globalSetup` + `provide/inject`), com `withReuse()` local
-- [ ] `npm run test:cov` gera relatório
-- [ ] ADR: pirâmide de testes com PGlite e suíte de concorrência em PostgreSQL real
+- [x] Um projeto Vitest por camada: `npm test`, `npm run test:int`, `npm run test:e2e`, `npm run test:concurrency`
+- [x] Integration e e2e em PGlite 0.6: migrations num banco modelo e um banco por arquivo de teste, cópia do modelo carregada em memória (um cluster PGlite só abre em um processo, então `CREATE DATABASE ... TEMPLATE` obrigaria os arquivos a rodar em série)
+- [x] Concorrência sobe um `postgres:19` por execução via Testcontainers (`globalSetup` + `provide/inject`), com `withReuse()` local
+- [x] `npm run test:cov` gera relatório
+- [x] ADR: pirâmide de testes com PGlite e suíte de concorrência em PostgreSQL real
 
 ### O2 — Health, readiness e shutdown
 

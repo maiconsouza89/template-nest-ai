@@ -1,13 +1,10 @@
 import type { ConfigType } from '@nestjs/config';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import type { Pool } from 'pg';
 import { AppConfigModule } from '../config/config.module.js';
 import { databaseConfig } from '../config/database.config.js';
+import type { Database } from './database.js';
 import { DatabaseModule } from './database.module.js';
-
-type Database = NodePgDatabase & { $client: Pool };
 
 describe('DatabaseModule', () => {
   it('registers a lazy pool for the configured URL and closes it with the app', async () => {

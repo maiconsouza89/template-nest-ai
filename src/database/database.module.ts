@@ -1,12 +1,36 @@
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import { DrizzleModule } from '@nestjs/drizzle';
+import { DrizzleModule, type DrizzleModuleOptions } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { databaseConfig } from '../config/database.config.js';
 
 // How long a query waits for a connection, new or free in the pool, before it
 // fails. Without it a request hangs for as long as the database is unreachable.
 const CONNECTION_TIMEOUT_MS = 5_000;
+
+/**
+ * The options `DrizzleModule` is registered with. A provider of its own so
+ * that tests can replace it with `{ db }`, a database they created.
+ */
+export const DATABASE_OPTIONS = Symbol('DATABASE_OPTIONS');
+
+@Module({
+  providers: [
+    {
+      provide: DATABASE_OPTIONS,
+      inject: [databaseConfig.KEY],
+      useFactory: (config: ConfigType<typeof databaseConfig>) => ({
+        drizzle,
+        connection: {
+          connectionString: config.url,
+          connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+        },
+      }),
+    },
+  ],
+  exports: [DATABASE_OPTIONS],
+})
+class DatabaseOptionsModule {}
 
 /**
  * Registers the PostgreSQL database. Inject it with `@InjectDrizzle()` in a
@@ -16,14 +40,9 @@ const CONNECTION_TIMEOUT_MS = 5_000;
 @Module({
   imports: [
     DrizzleModule.forRootAsync({
-      inject: [databaseConfig.KEY],
-      useFactory: (config: ConfigType<typeof databaseConfig>) => ({
-        drizzle,
-        connection: {
-          connectionString: config.url,
-          connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-        },
-      }),
+      imports: [DatabaseOptionsModule],
+      inject: [DATABASE_OPTIONS],
+      useFactory: (options: DrizzleModuleOptions) => options,
     }),
   ],
 })

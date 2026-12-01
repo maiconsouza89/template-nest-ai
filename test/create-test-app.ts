@@ -4,11 +4,14 @@ import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
+import { DATABASE_OPTIONS } from '../src/database/database.module.js';
+import { createTestDatabase } from './database/test-database.js';
 
 /**
  * Builds an initialized app the way `main.ts` does: same adapter, same
- * `configureApp`. Mail goes to memory instead of SMTP: read it with
- * `mailbox(app)`. `http` replaces values of the `http` namespace (CORS
+ * `configureApp`. The database is the test file's own (`createTestDatabase`),
+ * shared by the apps the file creates. Mail goes to memory instead of SMTP:
+ * read it with `mailbox(app)`. `http` replaces values of the `http` namespace (CORS
  * origins, trusted proxies) for one suite. Close the app with `app.close()`
  * when the suite ends.
  */
@@ -18,6 +21,15 @@ export async function createTestApp(
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
   const moduleFixture = await Test.createTestingModule(metadata)
+    // Only runs for an app that imports the database. The pool belongs to
+    // the test file, which may create another app: the app must not end it.
+    .overrideProvider(DATABASE_OPTIONS)
+    .useFactory({
+      factory: async () => ({
+        db: await createTestDatabase(),
+        autoCloseConnection: false,
+      }),
+    })
     .overrideProvider(MailTransport)
     .useValue(new InMemoryMailTransport())
     // So a provider that injects the namespace sees what the pipeline sees.

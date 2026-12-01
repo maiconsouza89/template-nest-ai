@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-01 — Pirâmide de testes
+
+- Um projeto Vitest por camada, escolhida pelo sufixo do arquivo: `npm test` (unitária), `npm run test:int` (integração), `npm run test:e2e` e `npm run test:concurrency`. `vitest.config.e2e.ts` deixa de existir.
+- Os testes de integração e e2e usam o PGlite, o PostgreSQL 19 em processo: as migrations são aplicadas a um banco modelo e cada arquivo de teste recebe uma cópia (`createTestDatabase`).
+- `createTestApp` entrega esse banco à aplicação de teste.
+- Os testes de concorrência usam um `postgres:19` em container, via Testcontainers, reaproveitado entre execuções na máquina do desenvolvedor; cada suíte recebe um banco clonado do modelo (`createPostgresDatabase`), e execuções simultâneas não interferem uma na outra.
+- `npm run test:cov` roda as camadas unitária, de integração e e2e e gera o relatório de cobertura.
+- A regra de arquitetura `data-access-only-in-data-files` passa a liberar `test/database/`.
+
+Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Configuração](reference/configuracao.md) · [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Inicialização da aplicação](reference/inicializacao.md) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — OpenAPI
 
 - `@nestjs/swagger` serve o Swagger UI em `/docs` e o documento OpenAPI em `/docs-json`, fora de `/api/v1`.

@@ -5,6 +5,7 @@ Termos do template, em ordem alfabética.
 - **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
+- **Banco modelo**: banco de teste que recebe as migrations uma vez por execução e do qual cada arquivo de teste recebe uma cópia. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
@@ -19,6 +20,7 @@ Termos do template, em ordem alfabética.
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
 - **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [OpenAPI](reference/openapi.md).
 - **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Segurança HTTP](reference/seguranca-http.md).
+- **PGlite**: PostgreSQL compilado para WebAssembly, que roda dentro do processo de teste, sem servidor e com uma conexão só. É o banco dos testes de integração e e2e.
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
@@ -26,5 +28,7 @@ Termos do template, em ordem alfabética.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
-- **Teste e2e**: teste em `test/` que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
-- **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada.
+- **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.
+- **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra o banco.
+- **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
+- **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.

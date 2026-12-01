@@ -50,8 +50,14 @@ $ npm run start:prod
 # unit tests
 $ npm run test
 
+# integration tests
+$ npm run test:int
+
 # e2e tests
 $ npm run test:e2e
+
+# concurrency tests (needs Docker)
+$ npm run test:concurrency
 
 # test coverage
 $ npm run test:cov

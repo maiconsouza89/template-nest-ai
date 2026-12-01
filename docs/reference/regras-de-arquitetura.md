@@ -42,7 +42,7 @@ As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.t
 | `service-not-to-http-or-driver` | Service importar controller, `drizzle-orm`, `pg`, `@nestjs/drizzle` ou `@nestjs/platform-*`. |
 | `repository-not-to-upper-layers` | Repositório importar service ou controller. |
 | `errors-not-to-nest` | `*.errors.ts` importar qualquer pacote `@nestjs/*`. |
-| `data-access-only-in-data-files` | `drizzle-orm` e `pg` fora de `src/database/`, `*.repository.ts`, `*.table.ts` e `*.store.ts` (e dos testes desses arquivos). |
+| `data-access-only-in-data-files` | `drizzle-orm` e `pg` fora de `src/database/`, `*.repository.ts`, `*.table.ts` e `*.store.ts` (e dos testes desses arquivos) e de `test/database/`, que cria os bancos dos testes. |
 
 ## Higiene
 
