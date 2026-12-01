@@ -3,6 +3,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 import { DATABASE_OPTIONS } from '../src/database/database.module.js';
@@ -15,7 +16,8 @@ export const PROBLEM_JSON = /^application\/problem\+json/;
  * Builds an initialized app the way `main.ts` does: same adapter, same
  * `configureApp`. The database is the test file's own (`createTestDatabase`),
  * shared by the apps the file creates. Mail goes to memory instead of SMTP:
- * read it with `mailbox(app)`. `http` replaces values of the `http` namespace (CORS
+ * read it with `mailbox(app)`. The rate limit is off, unless `customize` is
+ * `withRateLimit`. `http` replaces values of the `http` namespace (CORS
  * origins, trusted proxies) for one suite, and `customize` overrides more
  * providers before the module compiles. Close the app with `app.close()` when
  * the suite ends.
@@ -43,6 +45,10 @@ export async function createTestApp(
     // The real cost is ~0.3 s and 128 MiB per hash.
     .overrideProvider(PasswordHasher)
     .useValue(new PasswordHasher({ logN: 10 }))
+    // No rate limit: a suite makes more requests from one address than a
+    // client may. A suite that tests the limit puts the guard back.
+    .overrideProvider(ThrottlerGuard)
+    .useValue({ canActivate: () => true })
     // So a provider that injects the namespace sees what the pipeline sees.
     .overrideProvider(httpConfig.KEY)
     .useValue(config);
@@ -64,4 +70,9 @@ export async function createTestApp(
  */
 export function mailbox(app: INestApplicationContext): InMemoryMailTransport {
   return app.get<InMemoryMailTransport>(MailTransport, { strict: false });
+}
+
+/** A `customize` of `createTestApp` that keeps the rate limit on. */
+export function withRateLimit(builder: TestingModuleBuilder) {
+  return builder.overrideProvider(ThrottlerGuard).useClass(ThrottlerGuard);
 }

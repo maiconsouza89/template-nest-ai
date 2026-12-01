@@ -84,6 +84,7 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Verificação de email](verificacao-de-email.md#confirmar). |
+| `/problems/too_many_requests` | 429 | O cliente passou do limite de requisições. Traz o header `Retry-After`. Veja [Limite de requisições](limite-de-requisicoes.md#resposta). |
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
 | `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |
 

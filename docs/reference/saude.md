@@ -11,6 +11,8 @@ As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas: o controller �
 | `GET /health` | O processo está vivo? | Nada além do próprio processo. Não toca no banco. | 200 | 503 durante o encerramento |
 | `GET /ready` | A aplicação pode atender? | O banco responde a `SELECT 1` em até 2 segundos. | 200 | 503 com o banco fora do ar, e durante o encerramento |
 
+As duas rotas não têm [limite de requisições](limite-de-requisicoes.md): as verificações vêm sempre dos mesmos poucos endereços.
+
 Use `/health` como verificação de vida (reiniciar o processo não conserta um banco fora do ar) e `/ready` como verificação de prontidão (enquanto ela falha, o balanceador não envia tráfego).
 
 As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.

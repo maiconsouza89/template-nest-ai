@@ -39,7 +39,7 @@ A variável `CORS_ORIGINS` lista as origens de onde um navegador pode chamar a A
 | vazia (padrão) | CORS desligado: nenhuma resposta leva headers de CORS e um preflight (`OPTIONS`) responde 404. O navegador bloqueia toda chamada vinda de outra origem. |
 | uma ou mais origens | Requisição de uma origem listada recebe `Access-Control-Allow-Origin` com essa origem; de outra origem, não recebe o header. O preflight responde 204. Toda resposta leva `Vary: Origin`. |
 
-Com CORS ligado, `Access-Control-Expose-Headers: X-Request-Id` permite que o código do navegador leia o [request ID](pipeline-http.md#request-id) de qualquer resposta.
+Com CORS ligado, `Access-Control-Expose-Headers` permite que o código do navegador leia o `X-Request-Id` ([request ID](pipeline-http.md#request-id)) de qualquer resposta, e o `Retry-After` e os `X-RateLimit-*` do [limite de requisições](limite-de-requisicoes.md#resposta).
 
 Formato de cada origem: esquema `http` ou `https`, host e, se houver, porta, sem barra final nem caminho (`https://app.example.com`, `http://localhost:5173`). A comparação é exata, por texto: não há curinga, e `*` ou `https://*.example.com` derrubam o boot. O CORS só restringe navegadores; clientes como `curl` não são afetados.
 
@@ -62,6 +62,7 @@ Atrás de um load balancer ou proxy reverso, a conexão chega do proxy, e o ende
 Quando a requisição vem de um proxy confiável, `req.ip` e `req.ips` saem de `X-Forwarded-For`, `req.protocol` de `X-Forwarded-Proto` e `req.hostname` de `X-Forwarded-Host`.
 
 - Prefira o endereço ou a sub-rede do proxy a `true`. Com `true`, `req.ip` é o primeiro valor de `X-Forwarded-For`, que o cliente escolhe; só é seguro quando o proxy sobrescreve o header e nada mais alcança a aplicação.
+- O [limite de requisições](limite-de-requisicoes.md#atrás-de-um-proxy) conta os clientes anônimos por `req.ip`. Atrás de um proxy, com `TRUST_PROXY=false`, todos têm o endereço do proxy e dividem um limite só.
 - Não há contagem de saltos (`TRUST_PROXY=1` é inválido).
 - Uma sub-rede `/0` é inválida: confiar em tudo se escreve `true`.
 - Um valor inválido derruba o boot, com o nome da variável na mensagem.

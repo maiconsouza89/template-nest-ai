@@ -8,8 +8,8 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 
 | Rota | Body | Resposta | Erros |
 |---|---|---|---|
-| `POST /auth/register` | `{ email, password }` | 201 com `{ id, email, emailVerified, createdAt }` | 400 `validation_error`, 409 `email_already_registered` |
-| `POST /auth/login` | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials` |
+| `POST /auth/register` | `{ email, password }` | 201 com `{ id, email, emailVerified, createdAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests` |
+| `POST /auth/login` | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials`, 429 `too_many_requests` |
 | `POST /auth/refresh` | `{ refreshToken }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_refresh_token` |
 | `POST /auth/logout` | `{ refreshToken }` | 204, sem corpo | 400 `validation_error`, 401 `missing_credentials` ou `unauthorized` |
 
@@ -141,7 +141,9 @@ Todas seguem o formato de [Erros](erros.md).
 
 ## Limite de requisições
 
-Nenhuma rota tem ainda limite de requisições nem bloqueio por tentativas. Cada chamada de cadastro ou de login custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv, então poucas dezenas de chamadas simultâneas atrasam o login de todos. Não exponha a aplicação sem um limite na frente dessas duas rotas. O refresh custa só algumas queries.
+`POST /auth/register` e `POST /auth/login` aceitam 10 requisições por minuto de cada endereço IP, cada rota com o seu contador; passado o limite, respondem 429 com `Retry-After`. Cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O refresh e o logout só têm o limite padrão.
+
+O limite é por endereço: não há bloqueio de conta por tentativas de senha. Veja [Limite de requisições](limite-de-requisicoes.md).
 
 ## Nos testes
 

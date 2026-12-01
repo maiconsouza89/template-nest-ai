@@ -64,8 +64,15 @@ export function configureApp(
   if (config.corsOrigins.length > 0) {
     app.enableCors({
       origin: config.corsOrigins,
-      // Lets browser code read the id of a successful response too.
-      exposedHeaders: ['X-Request-Id'],
+      // Lets browser code read the id of a successful response too, and how
+      // long to wait after a 429.
+      exposedHeaders: [
+        'X-Request-Id',
+        'Retry-After',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-RateLimit-Reset',
+      ],
     });
   }
   app.useBodyParser('json', { limit: BODY_LIMIT });

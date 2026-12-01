@@ -9,6 +9,7 @@ import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { RateLimitModule } from './http/rate-limit.module.js';
 import { AppMailModule } from './mail/mail.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -36,6 +37,9 @@ import { UsersModule } from './users/users.module.js';
         },
       }),
     }),
+    // After authentication, so that a signed-in user has a limit of their own
+    // instead of sharing the one of their address.
+    RateLimitModule,
     // After authentication, whose guard sets the user this one reads. A route
     // that declares no check (`@Can()`, `@Can.Anyone()` or `@Public()`) is
     // denied.
