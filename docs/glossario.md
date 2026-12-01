@@ -18,6 +18,7 @@ Termos do template, em ordem alfabética.
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
+- **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Limite de requisições](reference/limite-de-requisicoes.md).
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs.

@@ -63,6 +63,8 @@ Seguem o formato de [Erros](erros.md).
 
 A resposta 403 não diz qual policy negou.
 
+Entre os dois guards roda o do [limite de requisições](limite-de-requisicoes.md): uma requisição negada com 403 conta para o limite do usuário.
+
 Os dois guards rodam antes da validação de entrada: uma query inválida de quem não pode chamar a rota recebe 403, e não 400.
 
 ## Nos testes

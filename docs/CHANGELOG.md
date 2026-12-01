@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-01 — Limite de requisições
+
+- `@nestjs/throttler` com guard global, registrado depois da autenticação: 100 requisições por minuto por usuário autenticado, ou por endereço IP quando a requisição é anônima, somando todas as rotas.
+- Passado o limite, a API responde 429 `too_many_requests` em `application/problem+json`, com `Retry-After`. As respostas dentro do limite trazem `X-RateLimit-Limit`, `X-RateLimit-Remaining` e `X-RateLimit-Reset`.
+- Limites próprios: `POST /api/v1/auth/register` e `POST /api/v1/auth/login`, 10 por minuto por endereço; `POST /api/v1/auth/email/verification`, 3 a cada 10 minutos por usuário.
+- `/health` e `/ready` não têm limite.
+- O decorator `@RateLimited()` dá um limite próprio a uma rota.
+- Os contadores ficam na memória do processo: cada instância conta sozinha.
+- **Atrás de um proxy, configure `TRUST_PROXY`**: sem ele, todos os clientes anônimos dividem o limite do endereço do proxy. Em produção, a aplicação avisa no log ao subir com `TRUST_PROXY=false`.
+- O CORS passa a expor `Retry-After` e os headers `X-RateLimit-*` ao código do navegador.
+- Nos testes e2e, `createTestApp` desliga o limite; `withRateLimit` o religa.
+
+Documentos: [Limite de requisições](reference/limite-de-requisicoes.md) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Autenticação](reference/autenticacao.md#limite-de-requisições) · [Verificação de email](reference/verificacao-de-email.md#reenviar) · [Segurança HTTP](reference/seguranca-http.md#proxies-confiáveis) · [Erros](reference/erros.md#catálogo) · [Inicialização da aplicação](reference/inicializacao.md#aplicação-nos-testes-e2e) · [Autorização](reference/autorizacao.md#respostas) · [Pipeline HTTP](reference/pipeline-http.md) · [Saúde e encerramento](reference/saude.md#rotas) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Verificação de email
 
 - `POST /api/v1/auth/register` envia o email de verificação, com um link de uso único que vale 24 horas. Uma falha no envio não desfaz o cadastro: vai para o log.

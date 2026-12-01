@@ -75,9 +75,11 @@ describe('HTTP security (e2e)', () => {
       expect(res.headers).not.toHaveProperty('access-control-allow-origin');
     });
 
-    it('exposes the request id to browser code', async () => {
+    it('exposes the request id and the rate limit headers to browser code', async () => {
       const res = await http().get('/api/v1/echo/ip').set('Origin', ALLOWED);
-      expect(res.headers['access-control-expose-headers']).toBe('X-Request-Id');
+      expect(res.headers['access-control-expose-headers']).toBe(
+        'X-Request-Id,Retry-After,X-RateLimit-Limit,X-RateLimit-Remaining,X-RateLimit-Reset',
+      );
     });
 
     describe('with no origin listed', () => {

@@ -13,6 +13,7 @@ import {
   type HealthIndicatorFunction,
   HealthIndicatorService,
 } from '@nestjs/terminus';
+import { SkipThrottle } from '@nestjs/throttler';
 import { DatabaseProbe } from '../database/database.probe.js';
 import { ExpectedUnavailableException } from '../http/expected-unavailable.exception.js';
 
@@ -24,9 +25,11 @@ const DATABASE_TIMEOUT = '2s';
  * The probes of the orchestrator, at the root, outside `/api/v1`. A failed
  * check is a 503 problem like any other error; what failed goes to the log,
  * not to the response. That is why Terminus does not document the routes: its
- * 503 has another body. Public: the orchestrator has no credentials.
+ * 503 has another body. Public: the orchestrator has no credentials. Not
+ * rate limited: every probe comes from the same few addresses.
  */
 @Public()
+@SkipThrottle()
 @Controller({ version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(

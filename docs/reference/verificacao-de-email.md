@@ -20,7 +20,7 @@ Ficam sob `/api/v1`.
 | Rota | Acesso | Body | Resposta | Erros |
 |---|---|---|---|---|
 | `POST /auth/email/verify` | Pública | `{ token }` | 200 com `{ "emailVerified": true }` | 400 `validation_error`, 422 `invalid_email_verification_token` |
-| `POST /auth/email/verification` | Qualquer usuário autenticado | nenhum | 202, sem corpo | 401 |
+| `POST /auth/email/verification` | Qualquer usuário autenticado | nenhum | 202, sem corpo | 401, 429 `too_many_requests` |
 
 ### Confirmar
 
@@ -33,7 +33,7 @@ Ficam sob `/api/v1`.
 - Envia um link novo para o email da conta autenticada. Os links enviados antes deixam de valer: uma conta tem no máximo um link pendente, por mais que peça.
 - Conta com o email já verificado recebe 202 e nenhum email.
 - A resposta só sai depois do envio. Se o envio falha, depois das tentativas do [mailer](email.md#envio), a rota responde 500.
-- A rota não tem limite de requisições: um usuário autenticado pode pedir quantos emails quiser, inclusive para um endereço que não é dele, já que o login não exige email verificado. Não exponha a aplicação sem um limite na frente dela.
+- Cada conta pode pedir 3 emails a cada 10 minutos; passado o limite, a rota responde 429 com `Retry-After`. O limite existe porque o login não exige email verificado: sem ele, uma conta mandaria emails à vontade para um endereço que não é dela. Veja [Limite de requisições](limite-de-requisicoes.md).
 
 ## Email no cadastro
 

@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -280,10 +280,10 @@ flowchart TD
 
 - **Depende de:** A1
 - **Brief:** §9 Rate limit
-- [ ] `@nestjs/throttler` global, em memória, registrado depois da autenticação
-- [ ] 100 req/min por usuário autenticado, ou por IP quando anônimo
-- [ ] `register` e `login` com limite mais apertado
-- [ ] Limite excedido responde 429 em RFC 9457 com `Retry-After`
+- [x] `@nestjs/throttler` global, em memória, registrado depois da autenticação
+- [x] 100 req/min por usuário autenticado, ou por IP quando anônimo
+- [x] `register` e `login` com limite mais apertado
+- [x] Limite excedido responde 429 em RFC 9457 com `Retry-After`
 
 ## Onda 8
 
