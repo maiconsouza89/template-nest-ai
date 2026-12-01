@@ -40,3 +40,5 @@ Termos do template, em ordem alfabética.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.
 - **Verificação de prontidão**: `GET /ready`, que diz se a aplicação pode atender requisições. Veja [Saúde e encerramento](reference/saude.md).
 - **Verificação de vida**: `GET /health`, que diz se o processo está no ar.
+
+<!-- throwaway: docs-only CI check -->
