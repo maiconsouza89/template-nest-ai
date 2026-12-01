@@ -87,8 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1 done
-  class C1 doing
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -229,7 +228,7 @@ flowchart TD
 - **Depende de:** F2, D2
 - **Brief:** §11 Ferramentas e fluxo
 - [x] GitHub Actions em todo PR: lint, `lint:arch` em passo próprio, build e os quatro níveis de teste
-- [ ] PR com violação de arquitetura ou teste falhando fica reprovado
+- [x] PR com violação de arquitetura ou teste falhando fica reprovado
 - [x] Dependabot semanal para npm e GitHub Actions
 
 ## Onda 6
