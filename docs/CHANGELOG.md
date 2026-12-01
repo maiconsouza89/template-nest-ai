@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-01 — Saúde, prontidão e encerramento
+
+- `GET /health` (vida) e `GET /ready` (prontidão, consulta o banco) com `@nestjs/terminus`, na raiz, fora de `/api/v1`.
+- `/ready` responde 503 com o banco fora do ar; a causa vai para o log, não para a resposta.
+- `main.ts` liga os hooks de encerramento: depois de `SIGTERM`, as duas rotas respondem 503 e a aplicação continua atendendo por `SHUTDOWN_DELAY_MS` (5 s em produção, 0 nos outros ambientes) antes de fechar.
+- `KEEP_ALIVE_TIMEOUT_MS` (65 s por padrão) define por quanto tempo uma conexão ociosa fica aberta, acima do tempo de ociosidade dos balanceadores comuns.
+- `DatabaseProbe`, exportado pelo `DatabaseModule`, e o tipo `Database` do banco injetado.
+
+Documentos: [Saúde e encerramento](reference/saude.md) · [Configuração](reference/configuracao.md) · [Banco de dados](reference/banco-de-dados.md) · [Erros](reference/erros.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Pirâmide de testes
 
 - Um projeto Vitest por camada, escolhida pelo sufixo do arquivo: `npm test` (unitária), `npm run test:int` (integração), `npm run test:e2e` e `npm run test:concurrency`. `vitest.config.e2e.ts` deixa de existir.

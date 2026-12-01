@@ -14,6 +14,8 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `CORS_ORIGINS` | origens separadas por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Segurança HTTP](seguranca-http.md#cors). |
 | `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](openapi.md). |
 | `TRUST_PROXY` | `true`, `false` ou proxies separados por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Segurança HTTP](seguranca-http.md#proxies-confiáveis). |
+| `KEEP_ALIVE_TIMEOUT_MS` | inteiro a partir de 1 | `65000` | Milissegundos que uma conexão keep-alive ociosa fica aberta. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
+| `SHUTDOWN_DELAY_MS` | inteiro a partir de 0 | `5000` com `NODE_ENV=production`, `0` nos outros ambientes | Milissegundos que a aplicação continua atendendo depois de `SIGTERM`. Veja [Saúde e encerramento](saude.md#encerramento). |
 
 Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
 
@@ -55,10 +57,12 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 |---|---|---|---|---|
 | `app` | `src/config/app.config.ts` | `nodeEnv` | `'development' \| 'production' \| 'test'` | `NODE_ENV` |
 | `app` | `src/config/app.config.ts` | `port` | `number` | `PORT` |
+| `app` | `src/config/app.config.ts` | `shutdownDelayMs` | `number` | `SHUTDOWN_DELAY_MS` e `NODE_ENV` |
 | `database` | `src/config/database.config.ts` | `url` | `string` | `DATABASE_URL` |
 | `http` | `src/config/http.config.ts` | `corsOrigins` | `string[]` | `CORS_ORIGINS` |
 | `http` | `src/config/http.config.ts` | `openapiEnabled` | `boolean` | `OPENAPI_ENABLED` e `NODE_ENV` |
 | `http` | `src/config/http.config.ts` | `trustProxy` | `boolean \| string[]` | `TRUST_PROXY` |
+| `http` | `src/config/http.config.ts` | `keepAliveTimeoutMs` | `number` | `KEEP_ALIVE_TIMEOUT_MS` |
 | `mail` | `src/config/mail.config.ts` | `smtpUrl` | `string` | `SMTP_URL` |
 | `mail` | `src/config/mail.config.ts` | `from` | `string` | `MAIL_FROM` |
 
@@ -90,7 +94,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os quatro projetos de teste herdam essa configuração. O banco que cada camada usa está em [Testes](testes.md).
+O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED`, `TRUST_PROXY`, `KEEP_ALIVE_TIMEOUT_MS` e `SHUTDOWN_DELAY_MS` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os quatro projetos de teste herdam essa configuração. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

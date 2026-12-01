@@ -3,6 +3,7 @@ import type { ConfigType } from '@nestjs/config';
 import { DrizzleModule, type DrizzleModuleOptions } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { databaseConfig } from '../config/database.config.js';
+import { DatabaseProbe } from './database.probe.js';
 
 // How long a query waits for a connection, new or free in the pool, before it
 // fails. Without it a request hangs for as long as the database is unreachable.
@@ -45,5 +46,7 @@ class DatabaseOptionsModule {}
       useFactory: (options: DrizzleModuleOptions) => options,
     }),
   ],
+  providers: [DatabaseProbe],
+  exports: [DatabaseProbe],
 })
 export class DatabaseModule {}

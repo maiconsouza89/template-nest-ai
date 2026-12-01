@@ -37,7 +37,7 @@ describe('AppConfigModule', () => {
     vi.stubEnv('MAIL_FROM', 'API <api@example.com>');
 
     await expect(compile()).resolves.toEqual({
-      app: { nodeEnv: 'production', port: 8080 },
+      app: { nodeEnv: 'production', port: 8080, shutdownDelayMs: 5_000 },
       database: { url: 'postgres://api:secret@db.internal:5432/api' },
       mail: {
         smtpUrl: 'smtps://api:secret@smtp.internal:465',

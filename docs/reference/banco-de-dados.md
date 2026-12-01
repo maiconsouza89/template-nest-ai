@@ -101,5 +101,6 @@ drizzle/
 | `src/config/database.config.ts` | Namespace `database`. |
 | `src/database/database.module.ts` | `DatabaseModule` e `DATABASE_OPTIONS`, o provider das opções com que o banco é registrado. Os testes o trocam para entregar o banco deles; veja [Testes](testes.md). |
 | `src/database/database.ts` | O tipo `Database`. |
+| `src/database/database.probe.ts` | `DatabaseProbe`, exportado pelo `DatabaseModule`: `ping()` falha quando o banco não responde. Usado por `GET /ready`; veja [Saúde e encerramento](saude.md). |
 
 Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0006](../adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md).

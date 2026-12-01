@@ -8,6 +8,7 @@ export const httpConfig = registerAs('http', () => {
     corsOrigins: env.CORS_ORIGINS,
     openapiEnabled: env.OPENAPI_ENABLED ?? env.NODE_ENV !== 'production',
     trustProxy: env.TRUST_PROXY,
+    keepAliveTimeoutMs: env.KEEP_ALIVE_TIMEOUT_MS,
   };
 });
 

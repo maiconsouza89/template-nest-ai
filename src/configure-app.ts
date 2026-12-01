@@ -23,7 +23,8 @@ export function createHttpAdapter(config: HttpConfig): NodeAdapter {
  * Applies the application-wide HTTP setup (prefix, pipes, filters, security
  * middleware). `main.ts` and the e2e tests both call it, so tests exercise the
  * same pipeline as production. Add global setup here, never in `main.ts`
- * (which only picks the logger, so that tests keep Nest's default one).
+ * (which only does what belongs to the process: the logger, so that tests
+ * keep Nest's default one, and the shutdown signals).
  */
 export function configureApp(
   app: NestNodeApplication,
@@ -38,6 +39,13 @@ export function configureApp(
     prefix: 'api/v',
     defaultVersion: '1',
   });
+
+  // Node closes an idle connection after 5 s by default, sooner than the load
+  // balancer gives up on it.
+  const server = app.getHttpServer();
+  server.keepAliveTimeout = config.keepAliveTimeoutMs;
+  // Node requires it above the keep-alive timeout.
+  server.headersTimeout = config.keepAliveTimeoutMs + 1_000;
 
   app.use(requestIdMiddleware);
   app.use(requestLogMiddleware);

@@ -69,6 +69,14 @@ export const envSchema = z.object({
       error:
         'expected true, false or comma-separated proxies, such as loopback,10.0.0.0/8',
     }),
+  // How long an idle keep-alive connection stays open. It must outlast the
+  // idle timeout of the load balancer in front (60 s on an AWS ALB), or the
+  // balancer reuses a connection the app has just closed and answers 502.
+  KEEP_ALIVE_TIMEOUT_MS: z.coerce.number().int().min(1).default(65_000),
+  // How long the app keeps serving after SIGTERM, with `/health` and `/ready`
+  // answering 503, so the load balancer stops routing to it before it closes.
+  // Unset, it is 5 s in production and 0 elsewhere.
+  SHUTDOWN_DELAY_MS: z.coerce.number().int().min(0).optional(),
 });
 
 // `PORT=` (a compose file passing an unset variable through) means "not set".

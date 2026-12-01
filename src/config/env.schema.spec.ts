@@ -15,6 +15,7 @@ describe('envSchema', () => {
       PORT: 3000,
       CORS_ORIGINS: [],
       TRUST_PROXY: false,
+      KEEP_ALIVE_TIMEOUT_MS: 65_000,
     });
   });
 

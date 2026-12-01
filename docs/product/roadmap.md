@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -206,10 +206,10 @@ flowchart TD
 
 - **Depende de:** D1, F4
 - **Brief:** §6 Rotas (`/health`, `/ready`); §9 Shutdown e deploy
-- [ ] `GET /health` (liveness) e `GET /ready` (checa o banco) com `@nestjs/terminus`, fora de `/api/v1`
-- [ ] `/ready` responde 503 com o banco fora do ar
-- [ ] `enableShutdownHooks()`; `/health` responde 503 durante o encerramento
-- [ ] `keepAliveTimeout` configurável por env, com padrão maior que o de load balancers comuns
+- [x] `GET /health` (liveness) e `GET /ready` (checa o banco) com `@nestjs/terminus`, fora de `/api/v1`
+- [x] `/ready` responde 503 com o banco fora do ar
+- [x] `enableShutdownHooks()`; `/health` responde 503 durante o encerramento
+- [x] `keepAliveTimeout` configurável por env, com padrão maior que o de load balancers comuns
 
 ## Onda 5
 

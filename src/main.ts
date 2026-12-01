@@ -24,6 +24,9 @@ async function bootstrap() {
   );
   app.useLogger(createAppLogger(nodeEnv));
   configureApp(app, http);
+  // On SIGTERM or SIGINT, runs the shutdown hooks (the wait of the health
+  // module, then closing the server, the pool and the mailer) before exiting.
+  app.enableShutdownHooks();
   // 0.0.0.0 so the app is reachable from outside a container.
   await app.listen(port, '0.0.0.0');
 }

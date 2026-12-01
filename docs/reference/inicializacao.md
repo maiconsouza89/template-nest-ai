@@ -16,13 +16,14 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 
 | Arquivo | Papel |
 |---|---|
-| `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter`, instala o logger, chama `configureApp` e escuta. |
+| `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter`, instala o logger, chama `configureApp`, liga os hooks de encerramento e escuta. |
 | `src/configure-app.ts` | Exporta `createHttpAdapter(config)`, que cria o adaptador HTTP, e `configureApp(app, config)`, que aplica a configuração global da aplicação. |
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
 | `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md) e [Segurança HTTP](seguranca-http.md). |
 | `src/database/` | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
 | `src/mail/` | Envio de email e templates. Veja [Email](email.md). |
+| `src/health/` | Rotas `/health` e `/ready` e a espera do encerramento. Veja [Saúde e encerramento](saude.md). |
 
 ## Adaptador HTTP
 
@@ -63,6 +64,7 @@ O que a função aplica, nesta ordem:
 | Configuração | Efeito |
 |---|---|
 | Versionamento por URI, prefixo `api/v`, versão padrão `1` | Rotas de negócio em `/api/v1`. |
+| `keepAliveTimeout` e `headersTimeout` do servidor | Conexões ociosas abertas por `KEEP_ALIVE_TIMEOUT_MS`. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
 | `requestIdMiddleware` | Header `X-Request-Id` em toda resposta. |
 | `requestLogMiddleware` | Uma linha de log por requisição. Veja [Logs](logs.md). |
 | `helmet` | Headers de segurança em toda resposta. Veja [Segurança HTTP](seguranca-http.md). |

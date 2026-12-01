@@ -25,6 +25,8 @@ export default defineConfig({
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',
       TRUST_PROXY: 'false',
+      KEEP_ALIVE_TIMEOUT_MS: '',
+      SHUTDOWN_DELAY_MS: '',
     },
     coverage: {
       include: ['src/**/*.ts'],

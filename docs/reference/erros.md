@@ -77,6 +77,7 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/not_found` | 404 | A rota não existe. |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
+| `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |
 
 Outras exceções HTTP do Nest respondem com o `code` derivado do nome do status, conforme a tabela de mapeamento acima.
 

@@ -1,0 +1,74 @@
+# Saúde e encerramento
+
+Referência das rotas que o orquestrador consulta, do que acontece quando o processo recebe `SIGTERM` e do tempo de vida das conexões ociosas.
+
+## Rotas
+
+As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas.
+
+| Rota | Pergunta que responde | O que verifica | Sucesso | Falha |
+|---|---|---|---|---|
+| `GET /health` | O processo está vivo? | Nada além do próprio processo. Não toca no banco. | 200 | 503 durante o encerramento |
+| `GET /ready` | A aplicação pode atender? | O banco responde a `SELECT 1` em até 2 segundos. | 200 | 503 com o banco fora do ar, e durante o encerramento |
+
+Use `/health` como verificação de vida (reiniciar o processo não conserta um banco fora do ar) e `/ready` como verificação de prontidão (enquanto ela falha, o balanceador não envia tráfego).
+
+As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
+
+## Resposta de sucesso
+
+`GET /ready`:
+
+```json
+{
+  "status": "ok",
+  "info": { "database": { "responseTime": 3, "status": "up" } },
+  "error": {},
+  "details": { "database": { "responseTime": 3, "status": "up" } }
+}
+```
+
+`GET /health` responde o mesmo formato, com `info` e `details` vazios.
+
+## Resposta de falha
+
+Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha `Health Check has failed!` com o erro do driver.
+
+## Encerramento
+
+`main.ts` chama `app.enableShutdownHooks()`. Ao receber `SIGTERM`:
+
+1. `/health` e `/ready` passam a responder 503. As outras rotas continuam atendendo.
+2. A aplicação espera `SHUTDOWN_DELAY_MS`, para o balanceador notar a falha e parar de enviar tráfego.
+3. O servidor HTTP deixa de aceitar conexões, e o pool do banco e o transporte de email são fechados.
+4. O processo termina pelo próprio sinal.
+
+| Parâmetro | Valor |
+|---|---|
+| `SHUTDOWN_DELAY_MS` não definida | 5000 com `NODE_ENV=production`, 0 nos outros ambientes |
+| Sinal que aplica a espera | `SIGTERM`. Com `SIGINT` (Ctrl+C) a aplicação fecha sem esperar. |
+
+O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão.
+
+## Conexões ociosas
+
+`configureApp` define quanto tempo o servidor mantém aberta uma conexão keep-alive sem uso.
+
+| Parâmetro | Valor | Origem |
+|---|---|---|
+| `keepAliveTimeout` | 65 segundos por padrão | `KEEP_ALIVE_TIMEOUT_MS` |
+| `headersTimeout` | `keepAliveTimeout` mais 1 segundo | calculado |
+
+O valor precisa ser maior que o tempo de ociosidade do balanceador à frente da aplicação (60 segundos num ALB da AWS). Com um valor menor, o balanceador reutiliza uma conexão que a aplicação acabou de fechar e responde 502.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/health/health.module.ts` | `HealthModule`: registra o `@nestjs/terminus` com a espera do encerramento. |
+| `src/health/health.controller.ts` | As duas rotas. |
+| `src/database/database.probe.ts` | `DatabaseProbe`: o `SELECT 1` da verificação de prontidão. |
+| `src/main.ts` | Liga os hooks de encerramento. |
+| `src/configure-app.ts` | Define `keepAliveTimeout` e `headersTimeout`. |
+
+As variáveis estão em [Configuração](configuracao.md).
