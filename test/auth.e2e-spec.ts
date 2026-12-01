@@ -1,4 +1,8 @@
-import { CurrentUser, TokenService } from '@nestjs/authentication';
+import {
+  CurrentUser,
+  type TokenPair,
+  TokenService,
+} from '@nestjs/authentication';
 import { Controller, Get } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
@@ -42,11 +46,21 @@ describe('Authentication (e2e)', () => {
     const req = http().get('/api/v1/whoami');
     return token ? req.set('Authorization', `Bearer ${token}`) : req;
   };
-  const signIn = async (email: string): Promise<string> => {
+  const refresh = (refreshToken: string) =>
+    http().post('/api/v1/auth/refresh').send({ refreshToken });
+  // Signed in with `accessToken`, revokes `refreshToken`.
+  const logout = (accessToken: string, refreshToken: string) =>
+    http()
+      .post('/api/v1/auth/logout')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ refreshToken });
+  const signInPair = async (email: string): Promise<TokenPair> => {
     await register(email).expect(201);
     const { body } = await login(email).expect(200);
-    return body.accessToken;
+    return body;
   };
+  const signIn = async (email: string): Promise<string> =>
+    (await signInPair(email)).accessToken;
 
   describe('POST /auth/register', () => {
     it('creates the account and answers 201 without the password hash', async () => {
@@ -127,12 +141,13 @@ describe('Authentication (e2e)', () => {
       await register('login@example.com').expect(201);
     });
 
-    it('answers 200 with an access token that lasts 15 minutes', async () => {
+    it('answers 200 with an access token that lasts 15 minutes and a refresh token', async () => {
       const res = await login('Login@example.com').expect(200);
 
       expect(res.body).toEqual({
         accessToken: expect.any(String),
         expiresIn: 900,
+        refreshToken: expect.any(String),
       });
       const [header, payload] = res.body.accessToken
         .split('.', 2)
@@ -168,6 +183,156 @@ describe('Authentication (e2e)', () => {
       const res = await login('login@example.com', 'short').expect(401);
 
       expect(res.body.type).toBe('/problems/invalid_credentials');
+    });
+  });
+
+  describe('POST /auth/refresh', () => {
+    it('answers 200 with a new pair, whose access token works', async () => {
+      const first = await signInPair('refresh@example.com');
+
+      const res = await refresh(first.refreshToken).expect(200);
+
+      expect(res.body).toEqual({
+        accessToken: expect.any(String),
+        expiresIn: 900,
+        refreshToken: expect.any(String),
+      });
+      expect(res.body.refreshToken).not.toBe(first.refreshToken);
+      const me = await whoAmI(res.body.accessToken).expect(200);
+      expect(me.body.email).toBe('refresh@example.com');
+    });
+
+    it('issues refresh tokens that last 30 days', async () => {
+      const { refreshToken } = await signInPair('ttl@example.com');
+      const { body: second } = await refresh(refreshToken).expect(200);
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        vi.setSystemTime(Date.now() + 30 * DAY_MS - 60_000);
+        const { body: third } = await refresh(second.refreshToken).expect(200);
+        vi.setSystemTime(Date.now() + 30 * DAY_MS + 60_000);
+        const res = await refresh(third.refreshToken).expect(401);
+        expect(res.body.type).toBe('/problems/invalid_refresh_token');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('revokes the whole family when a spent token comes back', async () => {
+      const first = await signInPair('stolen@example.com');
+      const { body: second } = await refresh(first.refreshToken).expect(200);
+
+      const reused = await refresh(first.refreshToken).expect(401);
+
+      expect(reused.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(reused.body).toMatchObject({
+        type: '/problems/invalid_refresh_token',
+        title: 'Unauthorized',
+        status: 401,
+        detail: 'Invalid refresh token.',
+      });
+      // The newest token of the family stopped working too.
+      const successor = await refresh(second.refreshToken).expect(401);
+      expect(successor.body).toEqual({
+        ...reused.body,
+        requestId: expect.any(String),
+      });
+    });
+
+    it('leaves the other sign-ins of the user alone when a family is revoked', async () => {
+      const phone = await signInPair('devices@example.com');
+      const { body: laptop } = await login('devices@example.com').expect(200);
+      await refresh(phone.refreshToken).expect(200);
+      await refresh(phone.refreshToken).expect(401);
+
+      await refresh(laptop.refreshToken).expect(200);
+    });
+
+    it('answers the same 401 for a token it never issued', async () => {
+      const res = await refresh('not-a-refresh-token').expect(401);
+
+      expect(res.body.type).toBe('/problems/invalid_refresh_token');
+    });
+
+    it.each([
+      ['no token', {}],
+      ['an empty token', { refreshToken: '' }],
+      ['a token that is not text', { refreshToken: 42 }],
+      ['a token too long', { refreshToken: 'a'.repeat(513) }],
+    ])('refuses a body with %s', async (_case, body) => {
+      const res = await http()
+        .post('/api/v1/auth/refresh')
+        .send(body)
+        .expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        { path: 'refreshToken', message: expect.any(String) },
+      ]);
+    });
+  });
+
+  describe('POST /auth/logout', () => {
+    it('answers 204 and revokes the refresh token', async () => {
+      const { accessToken, refreshToken } =
+        await signInPair('logout@example.com');
+
+      const res = await logout(accessToken, refreshToken).expect(204);
+
+      expect(res.body).toEqual({});
+      await refresh(refreshToken).expect(401);
+    });
+
+    it('revokes the family: a token rotated from a spent one stops working', async () => {
+      const first = await signInPair('rotated@example.com');
+      const { body: second } = await refresh(first.refreshToken).expect(200);
+
+      await logout(second.accessToken, first.refreshToken).expect(204);
+
+      await refresh(second.refreshToken).expect(401);
+    });
+
+    it('answers 401 without an access token, and revokes nothing', async () => {
+      const { refreshToken } = await signInPair('anonymous@example.com');
+
+      const res = await http()
+        .post('/api/v1/auth/logout')
+        .send({ refreshToken })
+        .expect(401);
+
+      expect(res.body.type).toBe('/problems/missing_credentials');
+      await refresh(refreshToken).expect(200);
+    });
+
+    it('answers 204 for a token it never issued, and again for a revoked one', async () => {
+      const { accessToken, refreshToken } =
+        await signInPair('twice@example.com');
+
+      await logout(accessToken, 'not-a-refresh-token').expect(204);
+      await logout(accessToken, refreshToken).expect(204);
+      await logout(accessToken, refreshToken).expect(204);
+    });
+
+    it('leaves the other sign-ins of the user alone', async () => {
+      const phone = await signInPair('two@example.com');
+      const { body: laptop } = await login('two@example.com').expect(200);
+
+      await logout(phone.accessToken, phone.refreshToken).expect(204);
+
+      await refresh(laptop.refreshToken).expect(200);
+    });
+
+    it('refuses a body without the token', async () => {
+      const accessToken = await signIn('nobody@example.com');
+
+      const res = await http()
+        .post('/api/v1/auth/logout')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({})
+        .expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
     });
   });
 

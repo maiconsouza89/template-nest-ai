@@ -13,6 +13,7 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
 | `JWT_SECRET` | texto de 32 bytes ou mais | obrigatória | Segredo que assina os access tokens. Veja [Autenticação](autenticacao.md#access-token). |
 | `ACCESS_TOKEN_TTL` | número de 1 a 9999 e unidade (`s`, `m`, `h` ou `d`) | `15m` | Validade de um access token. |
+| `REFRESH_TOKEN_TTL` | número de 1 a 9999 e unidade (`s`, `m`, `h` ou `d`) | `30d` | Validade de um refresh token: no máximo `90d`, a duração de uma família. Veja [Autenticação](autenticacao.md#refresh-token). |
 | `CORS_ORIGINS` | origens separadas por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Segurança HTTP](seguranca-http.md#cors). |
 | `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](openapi.md). |
 | `TRUST_PROXY` | `true`, `false` ou proxies separados por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Segurança HTTP](seguranca-http.md#proxies-confiáveis). |
@@ -63,6 +64,8 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 | `app` | `src/config/app.config.ts` | `shutdownDelayMs` | `number` | `SHUTDOWN_DELAY_MS` e `NODE_ENV` |
 | `auth` | `src/config/auth.config.ts` | `jwtSecret` | `string` | `JWT_SECRET` |
 | `auth` | `src/config/auth.config.ts` | `accessTokenTtl` | `Duration` (`'15m'`, `'1h'`) | `ACCESS_TOKEN_TTL` |
+| `auth` | `src/config/auth.config.ts` | `refreshTokenTtl` | `Duration` (`'30d'`) | `REFRESH_TOKEN_TTL` |
+| `auth` | `src/config/auth.config.ts` | `refreshTokenFamilyTtl` | `Duration` (`'90d'`) | nenhuma: é fixo |
 | `database` | `src/config/database.config.ts` | `url` | `string` | `DATABASE_URL` |
 | `http` | `src/config/http.config.ts` | `corsOrigins` | `string[]` | `CORS_ORIGINS` |
 | `http` | `src/config/http.config.ts` | `openapiEnabled` | `boolean` | `OPENAPI_ENABLED` e `NODE_ENV` |
@@ -99,7 +102,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM` e `JWT_SECRET` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `ACCESS_TOKEN_TTL`, `CORS_ORIGINS`, `OPENAPI_ENABLED`, `TRUST_PROXY`, `KEEP_ALIVE_TIMEOUT_MS` e `SHUTDOWN_DELAY_MS` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os quatro projetos de teste herdam essa configuração. O banco que cada camada usa está em [Testes](testes.md).
+O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM` e `JWT_SECRET` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL`, `CORS_ORIGINS`, `OPENAPI_ENABLED`, `TRUST_PROXY`, `KEEP_ALIVE_TIMEOUT_MS` e `SHUTDOWN_DELAY_MS` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os quatro projetos de teste herdam essa configuração. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

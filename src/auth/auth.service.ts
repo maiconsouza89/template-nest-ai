@@ -1,14 +1,17 @@
 import {
-  type AccessTokenResult,
   AuthenticationError,
   PasswordHasher,
+  RefreshTokenError,
+  type TokenPair,
   TokenService,
 } from '@nestjs/authentication';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { type UserAccount, UsersService } from '../users/users.service.js';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
@@ -28,7 +31,7 @@ export class AuthService {
    * the email or the password is wrong: the same for both, so the answer does
    * not tell which emails have an account.
    */
-  async login(email: string, password: string): Promise<AccessTokenResult> {
+  async login(email: string, password: string): Promise<TokenPair> {
     const user = await this.users.findCredentialsByEmail(email);
     // Checked even with no user (against a dummy hash), and before deciding:
     // an unknown email then takes as long as a wrong password.
@@ -51,5 +54,41 @@ export class AuthService {
       );
     }
     return this.tokens.issue(user.id, { method: 'password' });
+  }
+
+  /**
+   * Exchanges a refresh token for a new pair; the token is spent. Rejects with
+   * an `AuthenticationError` (a 401, `invalid_refresh_token`) when the token
+   * is unknown, expired, revoked or already spent: the same for all, so the
+   * answer tells a thief nothing. A spent token that comes back revokes its
+   * whole family, successors included.
+   */
+  async refresh(refreshToken: string): Promise<TokenPair> {
+    try {
+      return await this.tokens.refresh(refreshToken);
+    } catch (error) {
+      if (error instanceof RefreshTokenError) {
+        // Two parties hold the token: the sign of a stolen one.
+        if (error.reason === 'reused') {
+          this.logger.warn(
+            'A spent refresh token was presented again: its family was revoked',
+          );
+        }
+        throw new AuthenticationError('Invalid refresh token.', {
+          code: 'invalid_refresh_token',
+          cause: error,
+        });
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Signs out the sign-in the refresh token belongs to: revokes its family.
+   * An unknown token is not an error, so the answer does not tell which
+   * tokens exist. Access tokens already issued last until they expire.
+   */
+  async logout(refreshToken: string): Promise<void> {
+    await this.tokens.revoke(refreshToken);
   }
 }

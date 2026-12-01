@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -261,11 +261,11 @@ flowchart TD
 
 - **Depende de:** A1
 - **Brief:** §8 Tokens e Armazenamento
-- [ ] Store Drizzle registrado com `AuthenticationStorage.registerSource` passa nos testes de contrato do pacote
-- [ ] `POST /auth/refresh` responde 200 com um par novo; refresh de 30 dias; durações configuráveis por env
-- [ ] Refresh reutilizado revoga a família inteira, inclusive em chamadas paralelas (`test:concurrency`)
-- [ ] `POST /auth/logout` responde 204 e revoga o refresh
-- [ ] Com `NODE_ENV=production`, o boot recusa store em memória
+- [x] Store Drizzle registrado com `AuthenticationStorage.registerSource` passa nos testes de contrato do pacote
+- [x] `POST /auth/refresh` responde 200 com um par novo; refresh de 30 dias; durações configuráveis por env
+- [x] Refresh reutilizado revoga a família inteira, inclusive em chamadas paralelas (`test:concurrency`)
+- [x] `POST /auth/logout` responde 204 e revoga o refresh
+- [x] Com `NODE_ENV=production`, o boot recusa store em memória
 
 ### U2 — Rotas de usuários
 

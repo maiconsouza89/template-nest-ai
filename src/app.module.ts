@@ -23,8 +23,11 @@ import { UsersModule } from './users/users.module.js';
       inject: [authConfig.KEY],
       useFactory: (auth: ConfigType<typeof authConfig>) => ({
         accessToken: { key: auth.jwtSecret, ttl: auth.accessTokenTtl },
-        // Access tokens only, so nothing is stored.
-        refreshToken: false,
+        // Kept in PostgreSQL by the store of `AuthModule`.
+        refreshToken: {
+          ttl: auth.refreshTokenTtl,
+          absoluteTtl: auth.refreshTokenFamilyTtl,
+        },
       }),
     }),
     AuthModule,

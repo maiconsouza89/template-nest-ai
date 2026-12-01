@@ -23,6 +23,7 @@ export default defineConfig({
       MAIL_FROM: 'Test <no-reply@example.com>',
       JWT_SECRET: 'test-secret-of-at-least-32-bytes!!',
       ACCESS_TOKEN_TTL: '',
+      REFRESH_TOKEN_TTL: '',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',

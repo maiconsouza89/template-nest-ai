@@ -10,8 +10,6 @@ import { type UserAccount, UsersService } from '../users/users.service.js';
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
     user: UserAccount;
-    // `TokenService.issue()` returns an access token alone.
-    refreshTokens: false;
   }
 }
 

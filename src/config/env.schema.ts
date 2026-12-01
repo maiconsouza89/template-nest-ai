@@ -30,6 +30,24 @@ const isProxy = (value: string) =>
 const MIN_JWT_SECRET_BYTES = 32;
 
 /**
+ * How long after a sign-in its refresh tokens can still be exchanged, however
+ * often: then the user signs in again. No refresh token outlives it.
+ */
+export const REFRESH_TOKEN_FAMILY_TTL_DAYS = 90;
+
+const UNIT_SECONDS = { s: 1, m: 60, h: 3_600, d: 86_400 };
+const durationSeconds = (duration: string) =>
+  Number(duration.slice(0, -1)) *
+  UNIT_SECONDS[duration.slice(-1) as keyof typeof UNIT_SECONDS];
+
+// A token lifetime: a number and a unit (s, m, h or d). Whole seconds at
+// least: a token carries its expiry in seconds, so a shorter lifetime would
+// issue tokens that are already expired.
+const durationSchema = z.string().regex(/^[1-9]\d{0,3}[smhd]$/, {
+  error: 'expected a number up to 9999 and a unit, such as 15m or 30d',
+});
+
+/**
  * Every environment variable the app reads. Add a variable here, in
  * `.env.example` and in the namespace that exposes it.
  */
@@ -51,16 +69,20 @@ export const envSchema = z.object({
     .refine((secret) => Buffer.byteLength(secret) >= MIN_JWT_SECRET_BYTES, {
       error: `expected a secret of at least ${MIN_JWT_SECRET_BYTES} bytes, such as the output of "openssl rand -base64 32"`,
     }),
-  // How long an access token is accepted: a number and a unit (s, m, h or
-  // d). It cannot be revoked before that, so keep it short.
-  ACCESS_TOKEN_TTL: z
-    .string()
-    // Whole seconds at least: the token carries its expiry in seconds, so a
-    // shorter lifetime would issue tokens that are already expired.
-    .regex(/^[1-9]\d{0,3}[smhd]$/, {
-      error: 'expected a number up to 9999 and a unit, such as 15m or 1h',
-    })
-    .default('15m'),
+  // How long an access token is accepted. It cannot be revoked before that,
+  // so keep it short.
+  ACCESS_TOKEN_TTL: durationSchema.default('15m'),
+  // How long a refresh token can be exchanged for a new pair. Each exchange
+  // starts the count again, until the family expires.
+  REFRESH_TOKEN_TTL: durationSchema
+    .refine(
+      (ttl) =>
+        durationSeconds(ttl) <= REFRESH_TOKEN_FAMILY_TTL_DAYS * UNIT_SECONDS.d,
+      {
+        error: `expected at most ${REFRESH_TOKEN_FAMILY_TTL_DAYS}d: the user signs in again that long after the sign-in`,
+      },
+    )
+    .default('30d'),
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z
     .string()

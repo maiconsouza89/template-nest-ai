@@ -64,6 +64,11 @@ O provider é global: nenhum módulo precisa importar o `DatabaseModule` para in
 
 Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Drizzle Kit lê todos os arquivos `src/**/*.table.ts`.
 
+| Tabela | Arquivo | Documento |
+|---|---|---|
+| `users` | `src/users/users.table.ts` | [Usuários](usuarios.md) |
+| `refresh_tokens`, `revoked_refresh_token_families` | `src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#armazenamento) |
+
 ## Violação de unicidade
 
 ```ts
@@ -107,6 +112,9 @@ Cada migration é uma pasta em `drizzle/`, versionada no Git:
 ```
 drizzle/
   20261201185425_create_users/
+    migration.sql
+    snapshot.json
+  20261201205807_create_refresh_tokens/
     migration.sql
     snapshot.json
 ```
