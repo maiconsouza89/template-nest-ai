@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-As convenções de arquitetura e o fluxo de entrega estão no [`AGENTS.md`](AGENTS.md).
+O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
 ## Commits
 
