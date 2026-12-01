@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
+O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
 ## Commits
 
@@ -50,7 +50,8 @@ O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversai
 |---|---|
 | nome da pasta em `src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
 | `app` | `main.ts`, `configure-app.ts` e `app.module.ts`. |
-| `deps` | Só troca de versão de dependência. |
+| `deps` | Só troca de versão de dependência de produção, ou de uma action em `ci(deps)`. |
+| `deps-dev` | Só troca de versão de `devDependencies`. |
 | `arch` | Regras de arquitetura e lint. |
 | `docker` | `Dockerfile` e `docker-compose.yml`. |
 | `adr` | Registros em `docs/adr/`. |
@@ -84,7 +85,7 @@ Não é incompatível: rota ou campo opcional novo, variável nova com valor pad
 feat(users): add cursor pagination to GET /users
 fix(auth): revoke the whole token family on refresh reuse
 docs(adr): record NodeAdapter as the HTTP adapter
-build(deps): bump vitest to 5.1.2
+build(deps-dev): bump vitest to 5.1.2
 refactor(app): move global pipes into configureApp
 ```
 

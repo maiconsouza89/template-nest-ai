@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-01 — Integração contínua e Dependabot
+
+- Workflow `CI` do GitHub Actions em todo pull request e em todo push na `main`: lint, verificação de tipos, regras de arquitetura e build, um passo cada, e as quatro camadas de teste em jobs paralelos; a de concorrência usa o Docker do runner.
+- A verificação `CI passed` reúne o resultado de todos os jobs e é a que se exige nas regras da branch para bloquear o merge.
+- Dependabot semanal para os pacotes npm e as actions, com grupos para os pacotes `@nestjs/*`, para `drizzle-orm` com `drizzle-kit` e para as atualizações menores das `devDependencies`. As mensagens seguem o Conventional Commits: `build(deps)`, `build(deps-dev)` e `ci(deps)`.
+- `npm run lint` passa a encadear três scripts que também rodam sozinhos: `lint:code` (oxlint), `lint:types` (`tsc --noEmit`) e `lint:arch`.
+- O escopo de commit `deps-dev` entra no `CONTRIBUTING.md`, para as `devDependencies`.
+
+Documentos: [Integração contínua](reference/integracao-continua.md) · [Exigir o CI antes do merge](how-to/exigir-o-ci-antes-do-merge.md) · [Inicialização da aplicação](reference/inicializacao.md#scripts) · [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Domínio de usuários
 
 - Tabela `users`, com a primeira migration do projeto: ID UUID v7 gerado pelo banco, email único e só em minúsculas, hash da senha, verificação de email, papel (`user` ou `admin`) e datas de criação e atualização.
