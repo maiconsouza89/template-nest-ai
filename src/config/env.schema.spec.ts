@@ -5,6 +5,7 @@ const required = {
   DATABASE_URL: 'postgres://app:app@localhost:5432/app',
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'App <no-reply@example.com>',
+  JWT_SECRET: 'a'.repeat(32),
 };
 
 describe('envSchema', () => {
@@ -13,6 +14,7 @@ describe('envSchema', () => {
       ...required,
       NODE_ENV: 'development',
       PORT: 3000,
+      ACCESS_TOKEN_TTL: '15m',
       CORS_ORIGINS: [],
       TRUST_PROXY: false,
       KEEP_ALIVE_TIMEOUT_MS: 65_000,
@@ -39,6 +41,20 @@ describe('envSchema', () => {
     expect(
       envSchema.parse({ ...required, TRUST_PROXY: value }).TRUST_PROXY,
     ).toEqual(expected);
+  });
+
+  it('measures JWT_SECRET in bytes, not characters', () => {
+    // 16 characters of 2 bytes each.
+    const secret = 'é'.repeat(16);
+    expect(
+      envSchema.parse({ ...required, JWT_SECRET: secret }).JWT_SECRET,
+    ).toBe(secret);
+  });
+
+  it.each(['30s', '15m', '1h', '7d'])('reads ACCESS_TOKEN_TTL=%s', (ttl) => {
+    expect(
+      envSchema.parse({ ...required, ACCESS_TOKEN_TTL: ttl }).ACCESS_TOKEN_TTL,
+    ).toBe(ttl);
   });
 
   it('coerces PORT to a number', () => {
@@ -69,6 +85,13 @@ describe('envSchema', () => {
     ['SMTP_URL', { SMTP_URL: 'http://localhost:1025' }],
     ['SMTP_URL', { SMTP_URL: 'smtp:localhost:1025' }],
     ['MAIL_FROM', { MAIL_FROM: undefined }],
+    ['JWT_SECRET', { JWT_SECRET: undefined }],
+    ['JWT_SECRET', { JWT_SECRET: 'a'.repeat(31) }],
+    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '15' }],
+    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '15 minutes' }],
+    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '0m' }],
+    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '500ms' }],
+    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '53000d' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: '*' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'https://*.example.com' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'app.example.com' }],

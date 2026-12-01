@@ -7,9 +7,31 @@ import {
 } from './users.repository.js';
 import type { User } from './users.table.js';
 
+/**
+ * A user as the rest of the app sees it: the row without the password hash.
+ * It is also the signed-in user that `@CurrentUser()` gives a handler.
+ */
+export type UserAccount = Omit<User, 'passwordHash'>;
+
+/** What checking a password needs, and nothing else gets. */
+export type UserCredentials = Pick<User, 'id' | 'passwordHash'>;
+
 /** Emails are stored and looked up in one form, so casing never makes two accounts. */
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+// Named fields, so a secret column added to the table later stays inside the
+// feature until it is listed here.
+function toUserAccount(user: User): UserAccount {
+  return {
+    id: user.id,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    role: user.role,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
 }
 
 @Injectable()
@@ -19,20 +41,39 @@ export class UsersService {
   ) {}
 
   /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
-  create(user: NewUser): Promise<User> {
-    return this.users.create({
+  async create(user: NewUser): Promise<UserAccount> {
+    const created = await this.users.create({
       email: normalizeEmail(user.email),
       passwordHash: user.passwordHash,
     });
+    return toUserAccount(created);
+  }
+
+  async findById(id: string): Promise<UserAccount | undefined> {
+    const user = await this.users.findById(id);
+    return user && toUserAccount(user);
+  }
+
+  /** The password hash of the account with the email, to check a password. */
+  async findCredentialsByEmail(
+    email: string,
+  ): Promise<UserCredentials | undefined> {
+    const user = await this.users.findByEmail(normalizeEmail(email));
+    return user && { id: user.id, passwordHash: user.passwordHash };
+  }
+
+  /** Replaces the password hash of an existing user. */
+  setPasswordHash(id: string, passwordHash: string): Promise<void> {
+    return this.users.setPasswordHash(id, passwordHash);
   }
 
   /** Rejects with `UserNotFoundError` when no user has the email. */
-  async promoteToAdmin(email: string): Promise<User> {
+  async promoteToAdmin(email: string): Promise<UserAccount> {
     const user = await this.users.setRoleByEmail(
       normalizeEmail(email),
       'admin',
     );
     if (!user) throw new UserNotFoundError();
-    return user;
+    return toUserAccount(user);
   }
 }

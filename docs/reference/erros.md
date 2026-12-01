@@ -45,7 +45,7 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
 | Subclasse de `ForbiddenError` | 403 | o `code` do erro |
 | Subclasse de `BusinessRuleError` | 422 | o `code` do erro |
 | `ValidationException` (do `ValidationPipe`) | 400 | `validation_error` |
-| Outra `HttpException` do Nest | o da exceção | nome do status em minúsculas (`not_found`, `too_many_requests`) |
+| Outra `HttpException` do Nest | o da exceção | o `errorCode` da exceção, quando ela tem um (`missing_credentials`); senão, o nome do status em minúsculas (`not_found`, `too_many_requests`) |
 | Qualquer outra coisa | 500 | `internal_server_error` |
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
@@ -74,6 +74,9 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 |---|---|---|
 | `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema. Traz `errors`. |
 | `/problems/bad_request` | 400 | Requisição mal formada, como um JSON que não fecha. |
+| `/problems/missing_credentials` | 401 | A rota exige autenticação e a requisição veio sem token. Veja [Autenticação](autenticacao.md#respostas-401). |
+| `/problems/unauthorized` | 401 | O token é inválido, venceu ou é de uma conta que não existe mais. |
+| `/problems/invalid_credentials` | 401 | Login com email ou senha errados. |
 | `/problems/not_found` | 404 | A rota não existe. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |

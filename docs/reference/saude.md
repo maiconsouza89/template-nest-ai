@@ -4,7 +4,7 @@ Referência das rotas que o orquestrador consulta, do que acontece quando o proc
 
 ## Rotas
 
-As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas.
+As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas: o controller é marcado com `@Public()`, porque o orquestrador não tem credenciais. Veja [Autenticação](autenticacao.md#rotas-fechadas-por-padrão).
 
 | Rota | Pergunta que responde | O que verifica | Sucesso | Falha |
 |---|---|---|---|---|

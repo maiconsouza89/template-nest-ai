@@ -1,0 +1,20 @@
+import type { UserAccount } from '../users/users.service.js';
+
+export interface RegisteredUserResponse {
+  id: string;
+  email: string;
+  emailVerified: boolean;
+  createdAt: Date;
+}
+
+/** The answer of a sign-up. */
+export function toRegisteredUserResponse(
+  user: UserAccount,
+): RegisteredUserResponse {
+  return {
+    id: user.id,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    createdAt: user.createdAt,
+  };
+}

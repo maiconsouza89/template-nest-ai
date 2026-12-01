@@ -26,6 +26,9 @@ const proxySchema = z.union([
 const isProxy = (value: string) =>
   !value.endsWith('/0') && proxySchema.safeParse(value).success;
 
+// What HS256 needs: a key as long as its hash.
+const MIN_JWT_SECRET_BYTES = 32;
+
 /**
  * Every environment variable the app reads. Add a variable here, in
  * `.env.example` and in the namespace that exposes it.
@@ -41,6 +44,23 @@ export const envSchema = z.object({
   // `orders@example.com` or `Orders <orders@example.com>`. The mailer parses it
   // and stops the boot when it is not an address.
   MAIL_FROM: z.string(),
+  // Signs the access tokens (HS256), which needs 32 bytes or more. Changing it
+  // invalidates every token already issued.
+  JWT_SECRET: z
+    .string()
+    .refine((secret) => Buffer.byteLength(secret) >= MIN_JWT_SECRET_BYTES, {
+      error: `expected a secret of at least ${MIN_JWT_SECRET_BYTES} bytes, such as the output of "openssl rand -base64 32"`,
+    }),
+  // How long an access token is accepted: a number and a unit (s, m, h or
+  // d). It cannot be revoked before that, so keep it short.
+  ACCESS_TOKEN_TTL: z
+    .string()
+    // Whole seconds at least: the token carries its expiry in seconds, so a
+    // shorter lifetime would issue tokens that are already expired.
+    .regex(/^[1-9]\d{0,3}[smhd]$/, {
+      error: 'expected a number up to 9999 and a unit, such as 15m or 1h',
+    })
+    .default('15m'),
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z
     .string()

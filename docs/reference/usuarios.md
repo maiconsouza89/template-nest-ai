@@ -1,6 +1,6 @@
 # Usuários
 
-Referência da feature `users`: a tabela, o que o `UsersService` oferece às outras features, os erros e o comando que promove um usuário a administrador. A feature ainda não tem rotas HTTP.
+Referência da feature `users`: a tabela, o que o `UsersService` oferece às outras features, os erros e o comando que promove um usuário a administrador. A feature ainda não tem rotas HTTP próprias; cadastro e login estão em [Autenticação](autenticacao.md).
 
 ## Tabela `users`
 
@@ -16,7 +16,7 @@ Declarada em `src/users/users.table.ts`.
 | `created_at` | `timestamptz` | Obrigatório; hora do banco na criação. |
 | `updated_at` | `timestamptz` | Obrigatório; hora do banco na criação e em toda atualização feita pelo repositório. |
 
-O arquivo também exporta o tipo `User` (uma linha da tabela, com os campos em camelCase), `USER_ROLES` e `UserRole`.
+O arquivo também exporta o tipo `User` (uma linha da tabela, com os campos em camelCase), `USER_ROLES` e `UserRole`. O tipo `User` inclui o hash da senha e fica dentro da feature: o `UsersService` nunca o devolve.
 
 ## Email
 
@@ -30,8 +30,16 @@ O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O rep
 
 | Método | Resultado | Erro |
 |---|---|---|
-| `create({ email, passwordHash })` | O usuário criado, com `role: 'user'` e `emailVerified: false`. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
-| `promoteToAdmin(email)` | O usuário, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
+| `create({ email, passwordHash })` | A conta criada, com `role: 'user'` e `emailVerified: false`. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
+| `findById(id)` | A conta, ou `undefined`. | |
+| `findCredentialsByEmail(email)` | `{ id, passwordHash }` da conta com o email, ou `undefined`. | |
+| `setPasswordHash(id, passwordHash)` | Nada; troca o hash da senha da conta. | |
+| `promoteToAdmin(email)` | A conta, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
+
+O arquivo do service exporta dois tipos:
+
+- `UserAccount`: o usuário sem o hash da senha (`id`, `email`, `emailVerified`, `role`, `createdAt`, `updatedAt`). É o que `create`, `findById` e `promoteToAdmin` devolvem e o tipo do usuário autenticado; veja [Autenticação](autenticacao.md#usuário-autenticado). Uma coluna nova da tabela só aparece nele depois de listada em `toUserAccount`.
+- `UserCredentials`: `{ id, passwordHash }`, só para conferir uma senha. `findCredentialsByEmail` é o único método que entrega o hash.
 
 `create` grava só o email e o hash da senha. Qualquer outro campo do objeto recebido é ignorado: papel e verificação de email não são definidos na criação.
 
@@ -53,6 +61,8 @@ O service depende da interface `UsersRepository`, injetada pelo token `USERS_REP
 | Método | Comportamento |
 |---|---|
 | `create({ email, passwordHash })` | Um `INSERT ... RETURNING`. A violação de `users_email_unique` vira `EmailAlreadyRegisteredError`, com o erro do driver em `cause`. Outros erros do banco passam como vieram. |
+| `findById(id)` e `findByEmail(email)` | Um `SELECT` pela chave primária ou pelo email, já em minúsculas. Devolvem a linha inteira, ou `undefined`. |
+| `setPasswordHash(id, passwordHash)` | Um `UPDATE` do hash da senha. |
 | `setRoleByEmail(email, role)` | Um `UPDATE ... WHERE email = ... RETURNING`. Devolve o usuário atualizado, ou `undefined` quando nenhuma conta tem o email. |
 
 ## Comando `users:promote`
@@ -79,7 +89,7 @@ O email é normalizado como no service. As mensagens de sucesso vão para a saí
 | Arquivo | Papel |
 |---|---|
 | `src/users/users.module.ts` | `UsersModule`: registra o service e o repositório, exporta o service. |
-| `src/users/users.service.ts` | `UsersService`. |
+| `src/users/users.service.ts` | `UsersService` e os tipos `UserAccount` e `UserCredentials`. |
 | `src/users/users.repository.ts` | `UsersRepository`, `USERS_REPOSITORY` e `DrizzleUsersRepository`. |
 | `src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |
 | `src/users/users.errors.ts` | Erros de domínio. |

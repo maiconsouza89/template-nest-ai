@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -237,13 +237,13 @@ flowchart TD
 
 - **Depende de:** U1
 - **Brief:** §6 Rotas `auth`; §8 Tokens e Senha
-- [ ] `@nestjs/authentication` com guard global e `@Public()` nas rotas públicas
-- [ ] `POST /auth/register` responde 201; senha de 12 a 128 caracteres, sem regra de mistura, validada só no cadastro
-- [ ] `POST /auth/login` responde 200 com access token JWT HS256 de 15 min; o boot exige segredo de 32+ bytes
-- [ ] Login com email inexistente leva o mesmo tempo e devolve o mesmo 401 que senha errada
-- [ ] Rota autenticada sem token responde 401 em RFC 9457 com `WWW-Authenticate`
-- [ ] A role vem do usuário carregado do banco a cada requisição, nunca do token
-- [ ] ADR: `@nestjs/authentication` + `@nestjs/authorization` com JWT bearer e refresh rotativo no banco
+- [x] `@nestjs/authentication` com guard global e `@Public()` nas rotas públicas
+- [x] `POST /auth/register` responde 201; senha de 12 a 128 caracteres, sem regra de mistura, validada só no cadastro
+- [x] `POST /auth/login` responde 200 com access token JWT HS256 de 15 min; o boot exige segredo de 32+ bytes
+- [x] Login com email inexistente leva o mesmo tempo e devolve o mesmo 401 que senha errada
+- [x] Rota autenticada sem token responde 401 em RFC 9457 com `WWW-Authenticate`
+- [x] A role vem do usuário carregado do banco a cada requisição, nunca do token
+- [x] ADR: `@nestjs/authentication` + `@nestjs/authorization` com JWT bearer e refresh rotativo no banco
 
 ### C2 — Imagem Docker
 

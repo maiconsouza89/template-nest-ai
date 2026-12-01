@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-01 — Cadastro, login e rotas fechadas por padrão
+
+- `@nestjs/authentication` com guard global: toda rota exige um access token, menos as marcadas com `@Public()`. `/health`, `/ready` e a rota de exemplo são públicas.
+- `POST /api/v1/auth/register` cria a conta (201); a senha tem de 12 a 128 caracteres, sem regra de mistura, e só é validada no cadastro.
+- `POST /api/v1/auth/login` responde 200 com um access token JWT HS256 de 15 minutos. Email inexistente e senha errada recebem o mesmo 401 (`invalid_credentials`), no mesmo tempo.
+- Rota fechada sem token responde 401 em RFC 9457, com `WWW-Authenticate`. O filtro de erros passa a usar o `errorCode` de uma `HttpException` como `type` do problema.
+- O usuário autenticado é carregado do banco a cada requisição: o papel nunca vem do token.
+- Variáveis novas: `JWT_SECRET` (obrigatória, 32 bytes ou mais) e `ACCESS_TOKEN_TTL` (padrão `15m`), no namespace `auth`. **Acrescente `JWT_SECRET` ao seu `.env`.**
+- `UsersService` deixa de devolver o hash da senha: seus métodos entregam `UserAccount`, e só `findCredentialsByEmail` entrega o hash. Métodos novos: `findById`, `findCredentialsByEmail` e `setPasswordHash`.
+- Nos testes e2e, `createTestApp` troca o `PasswordHasher` por um de custo baixo.
+
+Documentos: [Autenticação](reference/autenticacao.md) · [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Usuários](reference/usuarios.md) · [Configuração](reference/configuracao.md) · [Erros](reference/erros.md) · [Saúde e encerramento](reference/saude.md) · [Testes](reference/testes.md) · [ADR 0009](adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — CI pula pull request só de documentação
 
 - Um pull request que só mexe em `docs/` ou em arquivos `.md` não roda lint, build nem testes; `CI passed` passa com esses jobs pulados. Basta um arquivo de fora para tudo rodar, e um push na `main` roda sempre tudo.

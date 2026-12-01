@@ -12,11 +12,21 @@ const user: User = {
   createdAt: new Date('2026-01-01T00:00:00Z'),
   updatedAt: new Date('2026-01-01T00:00:00Z'),
 };
+const { passwordHash: _passwordHash, ...account } = user;
 
 describe('UsersService', () => {
   const create = vi.fn<UsersRepository['create']>();
+  const findById = vi.fn<UsersRepository['findById']>();
+  const findByEmail = vi.fn<UsersRepository['findByEmail']>();
+  const setPasswordHash = vi.fn<UsersRepository['setPasswordHash']>();
   const setRoleByEmail = vi.fn<UsersRepository['setRoleByEmail']>();
-  const service = new UsersService({ create, setRoleByEmail });
+  const service = new UsersService({
+    create,
+    findById,
+    findByEmail,
+    setPasswordHash,
+    setRoleByEmail,
+  });
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -28,7 +38,7 @@ describe('UsersService', () => {
 
       await expect(
         service.create({ email: ' Ana@Example.COM ', passwordHash: 'hash' }),
-      ).resolves.toBe(user);
+      ).resolves.toEqual(account);
       expect(create).toHaveBeenCalledWith({
         email: 'ana@example.com',
         passwordHash: 'hash',
@@ -36,14 +46,47 @@ describe('UsersService', () => {
     });
   });
 
+  describe('findById', () => {
+    it('resolves with the user, without the password hash', async () => {
+      findById.mockResolvedValue(user);
+
+      await expect(service.findById(user.id)).resolves.toEqual(account);
+    });
+
+    it('resolves with undefined when there is no such user', async () => {
+      findById.mockResolvedValue(undefined);
+
+      await expect(service.findById(user.id)).resolves.toBeUndefined();
+    });
+  });
+
+  describe('findCredentialsByEmail', () => {
+    it('looks the email up trimmed and in lower case', async () => {
+      findByEmail.mockResolvedValue(user);
+
+      await expect(
+        service.findCredentialsByEmail(' Ana@Example.COM '),
+      ).resolves.toEqual({ id: user.id, passwordHash: 'hash' });
+      expect(findByEmail).toHaveBeenCalledWith('ana@example.com');
+    });
+
+    it('resolves with undefined when no user has the email', async () => {
+      findByEmail.mockResolvedValue(undefined);
+
+      await expect(
+        service.findCredentialsByEmail('ghost@example.com'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
   describe('promoteToAdmin', () => {
     it('makes the user with the email an admin, whatever its casing', async () => {
-      const admin: User = { ...user, role: 'admin' };
-      setRoleByEmail.mockResolvedValue(admin);
+      setRoleByEmail.mockResolvedValue({ ...user, role: 'admin' });
 
-      await expect(service.promoteToAdmin('Ana@Example.com')).resolves.toBe(
-        admin,
-      );
+      await expect(service.promoteToAdmin('Ana@Example.com')).resolves.toEqual({
+        ...account,
+        role: 'admin',
+      });
       expect(setRoleByEmail).toHaveBeenCalledWith('ana@example.com', 'admin');
     });
 

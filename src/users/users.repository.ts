@@ -20,6 +20,10 @@ export interface NewUser {
 export interface UsersRepository {
   /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
   create(user: NewUser): Promise<User>;
+  findById(id: string): Promise<User | undefined>;
+  /** `email` as stored: in lower case. */
+  findByEmail(email: string): Promise<User | undefined>;
+  setPasswordHash(id: string, passwordHash: string): Promise<void>;
   /** Resolves with the updated user, or `undefined` when no user has the email. */
   setRoleByEmail(email: string, role: UserRole): Promise<User | undefined>;
 }
@@ -45,6 +49,23 @@ export class DrizzleUsersRepository implements UsersRepository {
       }
       throw error;
     }
+  }
+
+  async findById(id: string): Promise<User | undefined> {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async findByEmail(email: string): Promise<User | undefined> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    return user;
+  }
+
+  async setPasswordHash(id: string, passwordHash: string): Promise<void> {
+    await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
   }
 
   async setRoleByEmail(

@@ -21,6 +21,8 @@ export default defineConfig({
       DATABASE_URL: 'postgres://test:test@localhost:5432/unused',
       SMTP_URL: 'smtp://localhost:1',
       MAIL_FROM: 'Test <no-reply@example.com>',
+      JWT_SECRET: 'test-secret-of-at-least-32-bytes!!',
+      ACCESS_TOKEN_TTL: '',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',
