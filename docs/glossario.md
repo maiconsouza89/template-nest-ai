@@ -2,7 +2,7 @@
 
 Termos do template, em ordem alfabética.
 
-- **Access token**: JWT de vida curta que o login devolve e que o cliente manda em `Authorization: Bearer` a cada requisição. Veja [Autenticação](reference/autenticacao.md).
+- **Access token**: JWT de vida curta que o login e o refresh devolvem e que o cliente manda em `Authorization: Bearer` a cada requisição. Veja [Autenticação](reference/autenticacao.md).
 - **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
@@ -14,6 +14,7 @@ Termos do template, em ordem alfabética.
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
+- **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
@@ -29,14 +30,18 @@ Termos do template, em ordem alfabética.
 - **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Veja [Usuários](reference/usuarios.md).
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
+- **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, atrás de uma interface que o service injeta por token.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
+- **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
+- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.
+- **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. O store de refresh tokens roda a de `@nestjs/authentication`.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra o banco.
 - **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.

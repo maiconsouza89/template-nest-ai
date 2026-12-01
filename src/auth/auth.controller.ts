@@ -1,4 +1,4 @@
-import { type AccessTokenResult, Public } from '@nestjs/authentication';
+import { Public, type TokenPair } from '@nestjs/authentication';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
   type RegisteredUserResponse,
@@ -7,6 +7,8 @@ import {
 import {
   type LoginInput,
   loginSchema,
+  type RefreshTokenInput,
+  refreshTokenSchema,
   type RegisterInput,
   registerSchema,
 } from './auth.schemas.js';
@@ -28,9 +30,24 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(200)
-  login(
-    @Body({ schema: loginSchema }) body: LoginInput,
-  ): Promise<AccessTokenResult> {
+  login(@Body({ schema: loginSchema }) body: LoginInput): Promise<TokenPair> {
     return this.auth.login(body.email, body.password);
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(200)
+  refresh(
+    @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
+  ): Promise<TokenPair> {
+    return this.auth.refresh(body.refreshToken);
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  logout(
+    @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
+  ): Promise<void> {
+    return this.auth.logout(body.refreshToken);
   }
 }

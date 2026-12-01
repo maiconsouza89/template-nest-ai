@@ -1,15 +1,17 @@
 # Autenticação
 
-Referência do cadastro, do login, do access token e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
+Referência do cadastro, do login, do access token, do refresh token, do logout e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
 
 ## Rotas
 
-As duas são públicas e ficam sob `/api/v1`.
+Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access token.
 
 | Rota | Body | Resposta | Erros |
 |---|---|---|---|
 | `POST /auth/register` | `{ email, password }` | 201 com `{ id, email, emailVerified, createdAt }` | 400 `validation_error`, 409 `email_already_registered` |
-| `POST /auth/login` | `{ email, password }` | 200 com `{ accessToken, expiresIn }` | 400 `validation_error`, 401 `invalid_credentials` |
+| `POST /auth/login` | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials` |
+| `POST /auth/refresh` | `{ refreshToken }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_refresh_token` |
+| `POST /auth/logout` | `{ refreshToken }` | 204, sem corpo | 400 `validation_error`, 401 `missing_credentials` ou `unauthorized` |
 
 ### Cadastro
 
@@ -23,6 +25,7 @@ As duas são públicas e ficam sob `/api/v1`.
 - As regras de senha do cadastro não valem aqui: uma senha fora delas recebe o mesmo 401 de uma senha errada, e não um 400.
 - Email inexistente e senha errada recebem a mesma resposta, 401 `invalid_credentials`, no mesmo tempo: sem conta, a senha é conferida contra um hash fictício.
 - `expiresIn` é a validade do access token em segundos.
+- Cada login começa uma família de refresh tokens. Dois logins da mesma conta, em dois aparelhos, são duas famílias independentes.
 - Quando o hash guardado foi feito com um custo diferente do atual, o login o refaz e grava o novo.
 
 ```http
@@ -35,16 +38,38 @@ Content-Type: application/json
 ```http
 HTTP/1.1 200 OK
 
-{ "accessToken": "eyJhbGciOiJIUzI1NiIs...", "expiresIn": 900 }
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+  "expiresIn": 900,
+  "refreshToken": "kJ8mQ2..."
+}
 ```
+
+### Refresh
+
+Troca um refresh token por um par novo: outro access token e outro refresh token. O refresh token enviado fica gasto.
+
+- O cliente guarda o refresh token novo e descarta o anterior.
+- Token desconhecido, vencido, revogado ou já gasto recebe a mesma resposta, 401 `invalid_refresh_token`. O cliente faz login de novo.
+- Um token gasto que volta revoga a família inteira; veja [Refresh token](#refresh-token).
+- `refreshToken` tem de 1 a 512 caracteres; fora disso, 400.
+
+### Logout
+
+Revoga a família do refresh token enviado: aquele login deixa de poder renovar o access token. Os outros logins da conta continuam valendo.
+
+- A rota é fechada: exige um access token válido. Com o access token vencido, o cliente troca o refresh token primeiro e sai com o par novo.
+- Responde 204 também para um token desconhecido ou já revogado, para não revelar quais tokens existem.
+- Vale para qualquer token da família, inclusive um já gasto.
+- O access token já emitido continua valendo até vencer.
 
 ## Access token
 
 - JWT assinado com HS256 e o segredo de `JWT_SECRET`, que precisa ter 32 bytes ou mais; com um menor a aplicação não sobe. Gere um por ambiente com `openssl rand -base64 32`.
 - Vale pelo tempo de `ACCESS_TOKEN_TTL`, 15 minutos por padrão.
 - Só identifica o usuário, na claim `sub`. Não carrega papel nem email.
-- Não pode ser revogado antes de vencer. Trocar `JWT_SECRET` invalida todos os tokens já emitidos.
-- A aplicação não emite refresh token: quando o access token vence, o cliente faz login de novo.
+- Não pode ser revogado antes de vencer, nem pelo logout. Trocar `JWT_SECRET` invalida todos os access tokens já emitidos.
+- Quando vence, o cliente pede outro em `POST /auth/refresh`.
 
 O cliente o envia em toda requisição a uma rota fechada:
 
@@ -53,13 +78,37 @@ GET /api/v1/tasks
 Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 ```
 
-As duas variáveis estão em [Configuração](configuracao.md).
+## Refresh token
+
+- Texto opaco, sem significado para o cliente. O banco guarda só o SHA-256 dele.
+- De uso único: cada troca em `POST /auth/refresh` gasta o token e emite o sucessor, na mesma família.
+- Vale pelo tempo de `REFRESH_TOKEN_TTL`, 30 dias por padrão, contados da emissão. Cada troca recomeça a contagem.
+- Uma família dura no máximo 90 dias a partir do login, por mais que seja renovada. Depois disso o usuário faz login de novo. O limite é a constante `REFRESH_TOKEN_FAMILY_TTL_DAYS`, em `src/config/env.schema.ts`, e `REFRESH_TOKEN_TTL` não pode passar dele.
+- **Reuso revoga a família.** Um token gasto que volta significa que duas partes o têm: a aplicação revoga a família inteira, inclusive o token mais novo, e as duas fazem login de novo. O `AuthService` registra um aviso no log. Duas trocas simultâneas do mesmo token contam como reuso: uma recebe o par novo, que já nasce revogado.
+- Trocar `JWT_SECRET` não invalida os refresh tokens.
+
+O cliente deve fazer uma troca por vez e esperar a resposta: repetir a requisição com o mesmo token (um retry depois de um timeout, duas abas) revoga a família.
+
+### Armazenamento
+
+O `DrizzleRefreshTokenStore`, de `src/auth/refresh-token.store.ts`, guarda os refresh tokens no PostgreSQL e se registra no pacote com `AuthenticationStorage.registerSource({ refreshTokens: this })`. Só o `TokenService` do pacote o chama.
+
+| Tabela | Conteúdo |
+|---|---|
+| `refresh_tokens` | Um token por linha, gasto ou não: o hash, a família, o usuário, as datas e, quando gasto, `used_at`. |
+| `revoked_refresh_token_families` | As famílias revogadas. Uma tabela à parte, para que um token gravado depois da revogação também esteja revogado. |
+
+- `user_id` não tem chave estrangeira para `users`. Os tokens de uma conta apagada ficam até a família vencer e não autenticam ninguém: o access token de uma conta que não existe é recusado.
+- A cada token gravado, o store apaga até 100 tokens de famílias vencidas e até 100 revogações vencidas. Não há tarefa agendada de limpeza. Uma falha nessa limpeza vira um aviso no log e não derruba o login.
+- Com `NODE_ENV=production`, a aplicação não sobe se os refresh tokens fossem ficar em memória, isto é, sem o store registrado.
+
+As variáveis estão em [Configuração](configuracao.md).
 
 ## Rotas fechadas por padrão
 
 O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller.
 
-Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
+Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
 
 O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
 
@@ -85,26 +134,31 @@ Todas seguem o formato de [Erros](erros.md).
 | Rota fechada, requisição sem token | `/problems/missing_credentials` | `Bearer realm="api"` |
 | Token malformado, com assinatura errada, vencido, com um `sub` que não é ID de usuário ou de conta que não existe mais | `/problems/unauthorized` | `Bearer` com `error="invalid_token"`, o sinal para o cliente fazer login de novo |
 | Login com email ou senha errados | `/problems/invalid_credentials` | ausente |
+| Refresh com token desconhecido, vencido, revogado ou já gasto | `/problems/invalid_refresh_token` | ausente |
 
 ## Limite de requisições
 
-Cadastro e login ainda não têm limite de requisições nem bloqueio por tentativas. Cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv, então poucas dezenas de chamadas simultâneas atrasam o login de todos. Não exponha a aplicação sem um limite na frente dessas duas rotas.
+Nenhuma rota tem ainda limite de requisições nem bloqueio por tentativas. Cada chamada de cadastro ou de login custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv, então poucas dezenas de chamadas simultâneas atrasam o login de todos. Não exponha a aplicação sem um limite na frente dessas duas rotas. O refresh custa só algumas queries.
 
 ## Nos testes
 
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
-- Para autenticar um usuário de teste sem passar pelo login: `app.get(TokenService).issue(user.id)` devolve um access token.
+- Para autenticar um usuário de teste sem passar pelo login: `app.get(TokenService).issue(user.id)` devolve `{ accessToken, expiresIn, refreshToken }`.
+- O store roda a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`: em `src/auth/refresh-token.store.int-spec.ts` no PGlite e, com as corridas (`concurrent: true`), em `src/auth/refresh-token.store.concurrency-spec.ts` no PostgreSQL real.
+- `test/auth-storage.e2e-spec.ts` sobe a aplicação com `NODE_ENV=production`, com e sem o store.
 - `test/auth.e2e-spec.ts` mantém um teste que entra pelo login real e chama uma rota fechada.
 
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e a validade do namespace `auth`. |
-| `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service e o provider. |
-| `src/auth/auth.controller.ts` | As rotas `register` e `login`. |
-| `src/auth/auth.service.ts` | `AuthService`: faz o hash no cadastro; confere a senha e emite o token no login. |
-| `src/auth/auth.schemas.ts` | Schemas Zod dos dois bodies. |
+| `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e as validades do namespace `auth`. |
+| `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider e o store. |
+| `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`. |
+| `src/auth/auth.service.ts` | `AuthService`: faz o hash no cadastro; confere a senha e emite os tokens no login; troca e revoga refresh tokens. |
+| `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
+| `src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`: os refresh tokens no PostgreSQL. |
+| `src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
 | `src/auth/auth.mapper.ts` | Resposta do cadastro. |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `src/config/auth.config.ts` | Namespace `auth`. |

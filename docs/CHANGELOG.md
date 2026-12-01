@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-01 — Refresh token rotativo e logout
+
+- `POST /api/v1/auth/login` passa a devolver também um `refreshToken`, opaco e de uso único, que vale 30 dias.
+- `POST /api/v1/auth/refresh` troca um refresh token por um par novo (200). Token desconhecido, vencido, revogado ou já gasto recebe 401 `invalid_refresh_token`.
+- Um refresh token gasto que volta revoga a família inteira, inclusive em duas trocas simultâneas do mesmo token, e registra um aviso no log.
+- `POST /api/v1/auth/logout` revoga a família do refresh token enviado e responde 204. A rota exige o access token.
+- Os refresh tokens ficam no PostgreSQL, nas tabelas `refresh_tokens` e `revoked_refresh_token_families`, pelo `DrizzleRefreshTokenStore`, que passa na suíte de contrato de `@nestjs/authentication`. **Rode `npm run db:migrate`.**
+- Com `NODE_ENV=production`, a aplicação não sobe com os refresh tokens em memória.
+- Variável nova: `REFRESH_TOKEN_TTL` (padrão `30d`, no máximo `90d`), no namespace `auth`. Uma família dura no máximo 90 dias a partir do login.
+- `createTestApp` aceita um terceiro argumento, que troca providers antes de o módulo compilar.
+
+Documentos: [Autenticação](reference/autenticacao.md) · [Configuração](reference/configuracao.md) · [Erros](reference/erros.md) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Inicialização da aplicação](reference/inicializacao.md#aplicação-nos-testes-e2e) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Cadastro, login e rotas fechadas por padrão
 
 - `@nestjs/authentication` com guard global: toda rota exige um access token, menos as marcadas com `@Public()`. `/health`, `/ready` e a rota de exemplo são públicas.

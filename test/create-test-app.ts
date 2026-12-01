@@ -1,7 +1,7 @@
 import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
@@ -16,15 +16,19 @@ export const PROBLEM_JSON = /^application\/problem\+json/;
  * `configureApp`. The database is the test file's own (`createTestDatabase`),
  * shared by the apps the file creates. Mail goes to memory instead of SMTP:
  * read it with `mailbox(app)`. `http` replaces values of the `http` namespace (CORS
- * origins, trusted proxies) for one suite. Close the app with `app.close()`
- * when the suite ends.
+ * origins, trusted proxies) for one suite, and `customize` overrides more
+ * providers before the module compiles. Close the app with `app.close()` when
+ * the suite ends.
  */
 export async function createTestApp(
   metadata: ModuleMetadata,
   http: Partial<HttpConfig> = {},
+  customize: (builder: TestingModuleBuilder) => TestingModuleBuilder = (
+    builder,
+  ) => builder,
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
-  const moduleFixture = await Test.createTestingModule(metadata)
+  const builder = Test.createTestingModule(metadata)
     // Only runs for an app that imports the database. The pool belongs to
     // the test file, which may create another app: the app must not end it.
     .overrideProvider(DATABASE_OPTIONS)
@@ -41,8 +45,8 @@ export async function createTestApp(
     .useValue(new PasswordHasher({ logN: 10 }))
     // So a provider that injects the namespace sees what the pipeline sees.
     .overrideProvider(httpConfig.KEY)
-    .useValue(config)
-    .compile();
+    .useValue(config);
+  const moduleFixture = await customize(builder).compile();
   const app = moduleFixture.createNestApplication<NestNodeApplication>(
     createHttpAdapter(config),
   );

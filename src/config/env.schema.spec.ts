@@ -15,6 +15,7 @@ describe('envSchema', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       ACCESS_TOKEN_TTL: '15m',
+      REFRESH_TOKEN_TTL: '30d',
       CORS_ORIGINS: [],
       TRUST_PROXY: false,
       KEEP_ALIVE_TIMEOUT_MS: 65_000,
@@ -57,6 +58,13 @@ describe('envSchema', () => {
     ).toBe(ttl);
   });
 
+  it.each(['12h', '7d', '90d'])('reads REFRESH_TOKEN_TTL=%s', (ttl) => {
+    expect(
+      envSchema.parse({ ...required, REFRESH_TOKEN_TTL: ttl })
+        .REFRESH_TOKEN_TTL,
+    ).toBe(ttl);
+  });
+
   it('coerces PORT to a number', () => {
     expect(envSchema.parse({ ...required, PORT: '8080' }).PORT).toBe(8080);
   });
@@ -92,6 +100,10 @@ describe('envSchema', () => {
     ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '0m' }],
     ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '500ms' }],
     ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '53000d' }],
+    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '30' }],
+    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '1 month' }],
+    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '91d' }],
+    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '2161h' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: '*' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'https://*.example.com' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'app.example.com' }],
