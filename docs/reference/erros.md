@@ -80,4 +80,6 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 
 Outras exceções HTTP do Nest respondem com o `code` derivado do nome do status, conforme a tabela de mapeamento acima.
 
+O formato é publicado no documento [OpenAPI](openapi.md) como o schema `ProblemDetails`, resposta `default` de toda operação.
+
 O motivo do formato e das categorias está no [ADR 0004](../adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md).

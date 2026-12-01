@@ -6,6 +6,7 @@ export const httpConfig = registerAs('http', () => {
   const env = readEnv();
   return {
     corsOrigins: env.CORS_ORIGINS,
+    openapiEnabled: env.OPENAPI_ENABLED ?? env.NODE_ENV !== 'production',
     trustProxy: env.TRUST_PROXY,
   };
 });

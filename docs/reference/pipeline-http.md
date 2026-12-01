@@ -12,6 +12,7 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, l
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
 | `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
+| `src/http/openapi.ts` | `setupOpenApi`, a documentação da API. Veja [OpenAPI](openapi.md). |
 
 ## Prefixo e versão
 
@@ -23,7 +24,7 @@ As rotas de negócio ficam sob `/api/v1`. A aplicação usa versionamento por UR
 | `@Controller({ path: 'tasks', version: '2' })` | `/api/v2/tasks` |
 | `@Controller({ path: 'health', version: VERSION_NEUTRAL })` | `/health` |
 
-Não há prefixo global (`setGlobalPrefix`). Com um prefixo global, o Nest só entrega ao filtro de erros as rotas inexistentes que estão dentro do prefixo; as de fora sairiam em `text/plain`. Como o `/api` faz parte da versão, um controller neutro de versão fica na raiz, sem `/api`.
+Não há prefixo global (`setGlobalPrefix`). Com um prefixo global, o Nest só entrega ao filtro de erros as rotas inexistentes que estão dentro do prefixo; as de fora sairiam em `text/plain`. Como o `/api` faz parte da versão, um controller neutro de versão fica na raiz, sem `/api`. A documentação da API (`/docs` e `/docs-json`) também fica na raiz.
 
 ## Request ID
 

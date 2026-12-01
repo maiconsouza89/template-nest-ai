@@ -2,6 +2,7 @@ import { VersioningType } from '@nestjs/common';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import helmet from 'helmet';
 import type { HttpConfig } from './config/http.config.js';
+import { setupOpenApi } from './http/openapi.js';
 import { ProblemDetailsFilter } from './http/problem-details.filter.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
 import { requestLogMiddleware } from './http/request-log.middleware.js';
@@ -40,7 +41,16 @@ export function configureApp(
 
   app.use(requestIdMiddleware);
   app.use(requestLogMiddleware);
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        // The directive makes a browser fetch the assets of Swagger UI over
+        // HTTPS, which breaks `/docs` on plain HTTP outside localhost. HSTS
+        // already keeps an HTTPS deployment on HTTPS.
+        directives: { upgradeInsecureRequests: null },
+      },
+    }),
+  );
   // With no origin listed, CORS stays off: no response carries CORS headers,
   // a preflight gets a 404, and browsers block every cross-origin call.
   if (config.corsOrigins.length > 0) {
@@ -54,4 +64,5 @@ export function configureApp(
   app.useBodyParser('urlencoded', { limit: BODY_LIMIT, extended: true });
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalFilters(new ProblemDetailsFilter());
+  if (config.openapiEnabled) setupOpenApi(app);
 }

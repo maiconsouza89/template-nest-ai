@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-01 — OpenAPI
+
+- `@nestjs/swagger` serve o Swagger UI em `/docs` e o documento OpenAPI em `/docs-json`, fora de `/api/v1`.
+- Corpo, query e parâmetros de rota são descritos pelos mesmos schemas Zod que validam a requisição.
+- Toda operação documenta os erros como `application/problem+json`, com o schema `ProblemDetails`.
+- `OPENAPI_ENABLED` liga e desliga a documentação: por padrão, ligada fora de produção e desligada com `NODE_ENV=production`.
+- A `Content-Security-Policy` deixa de trazer `upgrade-insecure-requests`, para o Swagger UI abrir em HTTP fora de `localhost`.
+- A telemetria de instalação do `swagger-ui-dist` (Scarf) fica desligada no `package.json`.
+
+Documentos: [OpenAPI](reference/openapi.md) · [Configuração](reference/configuracao.md) · [Segurança HTTP](reference/seguranca-http.md) · [Pipeline HTTP](reference/pipeline-http.md) · [Erros](reference/erros.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Segurança HTTP
 
 - `helmet` acrescenta os headers de segurança a toda resposta.

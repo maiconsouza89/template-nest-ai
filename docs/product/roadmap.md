@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -185,10 +185,10 @@ flowchart TD
 
 - **Depende de:** F3, F4
 - **Brief:** §6 Convenções (OpenAPI)
-- [ ] `@nestjs/swagger` gera o documento a partir dos schemas Zod
-- [ ] Swagger UI em `/docs` e JSON em `/docs-json`, fora de `/api/v1`
-- [ ] `OPENAPI_ENABLED` liga e desliga; padrão `true` fora de produção e `false` em produção
-- [ ] Respostas de erro documentadas como `application/problem+json`
+- [x] `@nestjs/swagger` gera o documento a partir dos schemas Zod
+- [x] Swagger UI em `/docs` e JSON em `/docs-json`, fora de `/api/v1`
+- [x] `OPENAPI_ENABLED` liga e desliga; padrão `true` fora de produção e `false` em produção
+- [x] Respostas de erro documentadas como `application/problem+json`
 
 ## Onda 4
 

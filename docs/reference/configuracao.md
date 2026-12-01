@@ -12,6 +12,7 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
 | `CORS_ORIGINS` | origens separadas por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Segurança HTTP](seguranca-http.md#cors). |
+| `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](openapi.md). |
 | `TRUST_PROXY` | `true`, `false` ou proxies separados por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Segurança HTTP](seguranca-http.md#proxies-confiáveis). |
 
 Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
@@ -56,6 +57,7 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 | `app` | `src/config/app.config.ts` | `port` | `number` | `PORT` |
 | `database` | `src/config/database.config.ts` | `url` | `string` | `DATABASE_URL` |
 | `http` | `src/config/http.config.ts` | `corsOrigins` | `string[]` | `CORS_ORIGINS` |
+| `http` | `src/config/http.config.ts` | `openapiEnabled` | `boolean` | `OPENAPI_ENABLED` e `NODE_ENV` |
 | `http` | `src/config/http.config.ts` | `trustProxy` | `boolean \| string[]` | `TRUST_PROXY` |
 | `mail` | `src/config/mail.config.ts` | `smtpUrl` | `string` | `SMTP_URL` |
 | `mail` | `src/config/mail.config.ts` | `from` | `string` | `MAIL_FROM` |
@@ -88,7 +90,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
+O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
 
 ## Restrições
 

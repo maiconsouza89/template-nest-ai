@@ -73,6 +73,8 @@ describe('envSchema', () => {
     ['CORS_ORIGINS', { CORS_ORIGINS: 'app.example.com' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com/' }],
     ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com,nope' }],
+    ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
+    ['OPENAPI_ENABLED', { OPENAPI_ENABLED: '1' }],
     ['TRUST_PROXY', { TRUST_PROXY: '1' }],
     ['TRUST_PROXY', { TRUST_PROXY: 'yes' }],
     ['TRUST_PROXY', { TRUST_PROXY: '10.0.0.0/33' }],

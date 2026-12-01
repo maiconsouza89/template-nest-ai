@@ -70,6 +70,7 @@ O que a função aplica, nesta ordem:
 | Parsers de JSON e de formulário com limite de 100 kB | Corpo maior responde 413. |
 | `ValidationPipe` global | Valida parâmetros que declaram `schema`. |
 | `ProblemDetailsFilter` global | Toda resposta de erro em `application/problem+json`. |
+| `setupOpenApi`, quando a documentação está ligada | Swagger UI em `/docs` e documento em `/docs-json`. Veja [OpenAPI](openapi.md). |
 
 Os detalhes estão em [Pipeline HTTP](pipeline-http.md).
 
@@ -83,7 +84,7 @@ import { createTestApp } from './create-test-app.js';
 app = await createTestApp({ imports: [AppModule] });
 ```
 
-A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `createHttpAdapter`, chama `configureApp` e `app.init()`. Sem um `NodeAdapter`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Um segundo argumento opcional troca valores do namespace `http` (origens de CORS, proxies confiáveis) naquela aplicação; veja [Segurança HTTP](seguranca-http.md#nos-testes). A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Feche a aplicação com `app.close()` ao fim da suíte.
+A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `createHttpAdapter`, chama `configureApp` e `app.init()`. Sem um `NodeAdapter`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Um segundo argumento opcional troca valores do namespace `http` (origens de CORS, proxies confiáveis, documentação ligada ou não) naquela aplicação; veja [Segurança HTTP](seguranca-http.md#nos-testes). A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Feche a aplicação com `app.close()` ao fim da suíte.
 
 ## Scripts
 

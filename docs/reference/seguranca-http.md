@@ -4,11 +4,11 @@ Referência das proteções aplicadas a toda requisição: headers de segurança
 
 ## Headers de segurança
 
-O middleware [`helmet`](https://helmetjs.github.io/), com as opções padrão, acrescenta estes headers a toda resposta, de sucesso ou de erro:
+O middleware [`helmet`](https://helmetjs.github.io/) acrescenta estes headers a toda resposta, de sucesso ou de erro:
 
 | Header | Valor |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'; base-uri 'self'; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https: 'unsafe-inline'; upgrade-insecure-requests` |
+| `Content-Security-Policy` | `default-src 'self'; base-uri 'self'; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https: 'unsafe-inline'` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 | `Cross-Origin-Resource-Policy` | `same-origin` |
 | `Origin-Agent-Cluster` | `?1` |
@@ -22,6 +22,8 @@ O middleware [`helmet`](https://helmetjs.github.io/), com as opções padrão, a
 | `X-XSS-Protection` | `0` |
 
 O header `X-Powered-By` não é enviado.
+
+São os padrões do `helmet`, com uma diferença: a `Content-Security-Policy` não traz a diretiva `upgrade-insecure-requests`. Com ela, o navegador pediria por HTTPS os arquivos do [Swagger UI](openapi.md), e a página `/docs` quebraria em HTTP fora de `localhost`. Num deploy em HTTPS, o `Strict-Transport-Security` já mantém o navegador em HTTPS.
 
 Limitações:
 

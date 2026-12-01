@@ -4,11 +4,7 @@ import {
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
 
-export interface ValidationIssue {
-  /** Dotted path of the invalid field, e.g. `address.city`. */
-  path: string;
-  message: string;
-}
+import type { ValidationIssue } from './problem-details.schema.js';
 
 // A large invalid array yields one issue per element: report the first ones.
 const MAX_ISSUES = 100;

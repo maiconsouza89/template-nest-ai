@@ -17,6 +17,7 @@ export default defineConfig({
       MAIL_FROM: 'Test <no-reply@example.com>',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
+      OPENAPI_ENABLED: '',
       TRUST_PROXY: 'false',
     },
   },

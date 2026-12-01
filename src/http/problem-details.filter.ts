@@ -15,22 +15,9 @@ import {
   ForbiddenError,
   NotFoundError,
 } from './domain-error.js';
+import type { ProblemDetails } from './problem-details.schema.js';
 import { ensureRequestId } from './request-id.middleware.js';
-import {
-  ValidationException,
-  type ValidationIssue,
-} from './validation.pipe.js';
-
-/** RFC 9457 body, plus the `requestId` and `errors` extensions. */
-export interface ProblemDetails {
-  type: string;
-  title: string;
-  status: number;
-  detail: string;
-  instance: string;
-  requestId: string;
-  errors?: ValidationIssue[];
-}
+import { ValidationException } from './validation.pipe.js';
 
 type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'errors'> & {
   code: string;

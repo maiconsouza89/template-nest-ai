@@ -50,6 +50,11 @@ export const envSchema = z.object({
       error:
         'expected comma-separated origins, such as https://app.example.com',
     }),
+  // Serves the OpenAPI document and Swagger UI. Unset, it is on everywhere
+  // but in production.
+  OPENAPI_ENABLED: z
+    .stringbool({ truthy: ['true'], falsy: ['false'] })
+    .optional(),
   // Proxies whose `X-Forwarded-*` headers are trusted: `false` (none), a list
   // of `loopback`, `linklocal`, `uniquelocal`, addresses and subnets, or `true`
   // (all). With `true` the client IP is whatever the client sends, unless the
