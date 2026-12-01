@@ -16,8 +16,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A pull request that only touches documentation (`docs/` or any `.md`)
+  # skips the jobs below. The workflow itself always runs: `CI passed` is a
+  # required check, and a workflow skipped by a path filter never reports it.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      # Outside a pull request the diff step is skipped and everything runs.
+      code: ${{ steps.diff.outputs.code || 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The pull request merge commit and its first parent, the base branch.
+          fetch-depth: 2
+      - id: diff
+        name: Check for files outside the documentation
+        if: github.event_name == 'pull_request'
+        # git diff exits with 0 when nothing outside docs/ and *.md changed.
+        # A changed file (1) or a git error leaves code=true: in doubt, run all.
+        run: |
+          code=true
+          git diff --quiet HEAD^1 HEAD -- . ':!docs/' ':!*.md' && code=false
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   checks:
     name: Lint and build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,6 +70,8 @@ jobs:
 
   test:
     name: Test (${{ matrix.layer }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -70,14 +100,18 @@ jobs:
       - run: npm run ${{ matrix.script }}
 
   # A single check to require in the branch rules: it fails when any job above
-  # fails, is cancelled or is skipped, whatever jobs are added later.
+  # fails, is cancelled or is skipped, whatever jobs are added later. Skipped
+  # jobs pass only in a documentation-only pull request.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [checks, test]
+    needs: [changes, checks, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every job passed
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        if: >-
+          contains(needs.*.result, 'failure') ||
+          contains(needs.*.result, 'cancelled') ||
+          (contains(needs.*.result, 'skipped') && needs.changes.outputs.code != 'false')
         run: exit 1
