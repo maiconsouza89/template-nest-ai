@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -291,11 +291,11 @@ flowchart TD
 
 - **Depende de:** A2, M1
 - **Brief:** §6 Rotas `auth`; §8 Verificação
-- [ ] `POST /auth/register` envia o email de verificação
-- [ ] `POST /auth/email/verify` com `token` válido marca `emailVerified` e responde 200
-- [ ] Token de uso único e válido por 24 h; reutilizado ou vencido é recusado em RFC 9457
-- [ ] O link do email não confirma nada por GET
-- [ ] `POST /auth/email/verification` (autenticada) responde 202 e reenvia o email
+- [x] `POST /auth/register` envia o email de verificação
+- [x] `POST /auth/email/verify` com `token` válido marca `emailVerified` e responde 200
+- [x] Token de uso único e válido por 24 h; reutilizado ou vencido é recusado em RFC 9457
+- [x] O link do email não confirma nada por GET
+- [x] `POST /auth/email/verification` (autenticada) responde 202 e reenvia o email
 
 ### A4 — Reset de senha
 

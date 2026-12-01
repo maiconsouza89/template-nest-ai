@@ -41,14 +41,16 @@ Termos do template, em ordem alfabética.
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
-- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`.
+- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
+- **Token de email**: token de uso único enviado por email para provar que o endereço é da conta; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.
 - **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. O store de refresh tokens roda a de `@nestjs/authentication`.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra o banco.
 - **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.
 - **Usuário autenticado**: a conta dona do access token da requisição, carregada do banco a cada requisição e entregue por `@CurrentUser()`; do tipo `UserAccount`.
+- **Verificação de email**: confirmação de que o endereço de email é da conta, por um link enviado no cadastro; marca `emailVerified`. Veja [Verificação de email](reference/verificacao-de-email.md).
 - **Verificação de prontidão**: `GET /ready`, que diz se a aplicação pode atender requisições. Veja [Saúde e encerramento](reference/saude.md).
 - **Verificação de vida**: `GET /health`, que diz se o processo está no ar.

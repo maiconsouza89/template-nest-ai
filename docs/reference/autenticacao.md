@@ -1,6 +1,6 @@
 # Autenticação
 
-Referência do cadastro, do login, do access token, do refresh token, do logout e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
+Referência do cadastro, do login, do access token, do refresh token, do logout e de como as rotas são protegidas. A confirmação do email da conta está em [Verificação de email](verificacao-de-email.md). A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
 
 ## Rotas
 
@@ -19,6 +19,7 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 - `password`: de 12 a 128 caracteres, contados como caracteres (um emoji conta um). Não há regra de mistura de letras, números e símbolos. Uma senha que passa de 4096 bytes depois da normalização NFKC é recusada com 400.
 - Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e `emailVerified: false`.
 - O banco guarda só o hash da senha, feito com scrypt pelo `PasswordHasher` do pacote.
+- Depois de criar a conta, o cadastro envia o email de verificação e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Verificação de email](verificacao-de-email.md#email-no-cadastro).
 
 ### Login
 
@@ -108,7 +109,7 @@ As variáveis estão em [Configuração](configuracao.md).
 
 O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller.
 
-Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
+Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
 
 O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
 
@@ -156,7 +157,7 @@ Nenhuma rota tem ainda limite de requisições nem bloqueio por tentativas. Cada
 |---|---|
 | `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e as validades do namespace `auth`. |
 | `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider e o store. |
-| `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`. |
+| `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`, e as de [verificação de email](verificacao-de-email.md#peças). |
 | `src/auth/auth.service.ts` | `AuthService`: faz o hash no cadastro; confere a senha e emite os tokens no login; troca e revoga refresh tokens. |
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
 | `src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`: os refresh tokens no PostgreSQL. |

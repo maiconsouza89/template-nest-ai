@@ -51,7 +51,7 @@ Os templates ficam em `src/mail/templates/` e são copiados para `dist/mail/temp
 | Arquivo | Papel | Contexto |
 |---|---|---|
 | `layout.html` | Envolve o HTML de todo email; o corpo entra em `{{{ body }}}`. | |
-| `email-verification.html` | Confirmação de email. | `url`, `expiresIn` |
+| `email-verification.html` | Confirmação de email, enviado no cadastro e no reenvio. Veja [Verificação de email](verificacao-de-email.md). | `url`, `expiresIn` |
 | `password-reset.html` | Redefinição de senha. | `url`, `expiresIn` |
 | `partials/link-fallback.html` | Endereço do link por extenso e prazo de validade. | `url`, `expiresIn` |
 
