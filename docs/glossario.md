@@ -31,6 +31,7 @@ Termos do template, em ordem alfabética.
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, atrás de uma interface que o service injeta por token.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
+- **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.
