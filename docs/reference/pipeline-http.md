@@ -1,6 +1,6 @@
 # Pipeline HTTP
 
-Referência do que toda requisição atravessa: prefixo e versão, request ID, validação de entrada e formato de erro. Tudo é aplicado por `configureApp` (`src/configure-app.ts`), então vale igual em produção e nos testes e2e.
+Referência do que toda requisição atravessa: prefixo e versão, request ID, log da requisição, validação de entrada e formato de erro. Tudo é aplicado por `configureApp` (`src/configure-app.ts`), então vale igual em produção e nos testes e2e.
 
 ## Arquivos
 
@@ -8,6 +8,7 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, v
 |---|---|
 | `src/configure-app.ts` | Liga versão, middleware, pipe e filtro na aplicação. |
 | `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
+| `src/http/request-log.middleware.ts` | `requestLogMiddleware`, a linha de log por requisição. |
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
 | `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
@@ -34,6 +35,10 @@ Toda resposta tem o header `X-Request-Id`.
 | Não traz o header, ou o valor é inválido | um UUID novo |
 
 O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nas respostas de erro ele se repete no campo `requestId` do corpo. `ensureRequestId(req, res)` devolve o ID da requisição.
+
+## Log da requisição
+
+Cada requisição gera uma linha de log quando a resposta termina, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`. Os campos estão em [Logs](logs.md#linha-por-requisição).
 
 ## Validação de entrada
 

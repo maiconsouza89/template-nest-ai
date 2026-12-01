@@ -16,7 +16,7 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 
 | Arquivo | Papel |
 |---|---|
-| `src/main.ts` | Cria a aplicação com o `NodeAdapter`, chama `configureApp` e escuta. |
+| `src/main.ts` | Cria a aplicação com o `NodeAdapter`, instala o logger, chama `configureApp` e escuta. |
 | `src/configure-app.ts` | Exporta `configureApp(app)`, que aplica a configuração global da aplicação. |
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
@@ -58,6 +58,7 @@ O que a função aplica, nesta ordem:
 |---|---|
 | Versionamento por URI, prefixo `api/v`, versão padrão `1` | Rotas de negócio em `/api/v1`. |
 | `requestIdMiddleware` | Header `X-Request-Id` em toda resposta. |
+| `requestLogMiddleware` | Uma linha de log por requisição. Veja [Logs](logs.md). |
 | `ValidationPipe` global | Valida parâmetros que declaram `schema`. |
 | `ProblemDetailsFilter` global | Toda resposta de erro em `application/problem+json`. |
 

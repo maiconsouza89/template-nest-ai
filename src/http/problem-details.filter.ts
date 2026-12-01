@@ -1,5 +1,4 @@
 import { STATUS_CODES } from 'node:http';
-import { inspect } from 'node:util';
 import {
   type ArgumentsHost,
   Catch,
@@ -65,11 +64,15 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     const { code, status, detail, errors } = this.toProblem(exception);
     if (status >= 500) {
-      // `inspect` keeps the `cause` chain, which `stack` alone drops.
-      this.logger.error(
-        `Request failed with ${status} (requestId: ${requestId})`,
-        inspect(exception),
-      );
+      // The error goes in whole, so the logger keeps its `cause` chain; the
+      // request id is a field, to find this line from the request's own. A
+      // thrown value that is not an error is a field too, so it is masked.
+      const message = `Request failed with ${status}`;
+      if (exception instanceof Error) {
+        this.logger.error(message, exception, { requestId, status });
+      } else {
+        this.logger.error(message, { requestId, status, thrown: exception });
+      }
     }
     // A handler that failed mid-stream: the status and headers are gone, so
     // the only honest signal left is a broken connection.

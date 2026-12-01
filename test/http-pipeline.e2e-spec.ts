@@ -293,8 +293,13 @@ describe('HTTP pipeline (e2e)', () => {
         requestId: 'req-crash',
       });
       expect(error).toHaveBeenCalledWith(
-        expect.stringContaining('req-crash'),
-        expect.stringContaining('hunter2'),
+        'Request failed with 500',
+        expect.objectContaining({
+          cause: expect.objectContaining({
+            message: expect.stringContaining('hunter2'),
+          }),
+        }),
+        { requestId: 'req-crash', status: 500 },
       );
       error.mockRestore();
     });

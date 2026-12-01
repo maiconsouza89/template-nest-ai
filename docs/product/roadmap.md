@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1 done
+  class F1,F2,F3,F4,D1,M1,O1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -167,10 +167,10 @@ flowchart TD
 
 - **Depende de:** F3, F4
 - **Brief:** §9 Logs
-- [ ] `ConsoleLogger` em JSON com `NODE_ENV=production` e legível em dev
-- [ ] `redact` esconde `password`, `authorization`, `refreshToken` e `token`
-- [ ] Uma linha por requisição com método, rota, status, duração, `requestId` e, quando autenticada, `userId`
-- [ ] ADR: `ConsoleLogger` em vez de Pino
+- [x] `ConsoleLogger` em JSON com `NODE_ENV=production` e legível em dev
+- [x] `redact` esconde `password`, `authorization`, `refreshToken` e `token`
+- [x] Uma linha por requisição com método, rota, status, duração, `requestId` e, quando autenticada, `userId`
+- [x] ADR: `ConsoleLogger` em vez de Pino
 
 ### O3 — Segurança HTTP
 

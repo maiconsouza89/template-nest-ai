@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-01 — Logs estruturados
+
+- Com `NODE_ENV=production` os logs saem em JSON, uma linha por registro, com os campos estruturados no nível raiz; nos outros ambientes, em texto legível.
+- Senhas, tokens, cookies e o header `authorization` são mascarados nos objetos logados.
+- Uma linha de log por requisição, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`.
+- O log de um erro 5xx passa a levar `requestId` e `status` como campos e o erro inteiro, com a cadeia de `cause`.
+
+Documentos: [Logs](reference/logs.md) · [Pipeline HTTP](reference/pipeline-http.md) · [Inicialização da aplicação](reference/inicializacao.md) · [ADR 0007](adr/0007-usar-consolelogger-em-vez-de-pino.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Email
 
 - `AppMailModule` registra o `@nestjs/mail` com transporte SMTP, remetente padrão e templates em arquivo; o `Mailer` é injetável em qualquer módulo.

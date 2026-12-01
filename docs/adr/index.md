@@ -10,3 +10,4 @@
 | [0004](0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) | Responder erros em RFC 9457 com exceções de domínio por categoria | accepted | 2026-12-01 |
 | [0005](0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) | Verificar regras de arquitetura com dependency-cruiser | accepted | 2026-12-01 |
 | [0006](0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) | Usar PostgreSQL 19 com Drizzle atrás de repositório com token | accepted | 2026-12-01 |
+| [0007](0007-usar-consolelogger-em-vez-de-pino.md) | Usar ConsoleLogger em vez de Pino | accepted | 2026-12-01 |
