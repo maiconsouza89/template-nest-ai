@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { integer, pgTable } from 'drizzle-orm/pg-core';
 import type { Database } from '../../src/database/database.js';
 import { createTestDatabase } from './test-database.js';
 
@@ -24,6 +25,27 @@ describe('createTestDatabase', () => {
     await expect(
       db.execute(sql`INSERT INTO notes VALUES (1)`),
     ).rejects.toMatchObject({ cause: { code: '23505' } });
+  });
+
+  it('runs the queries of the Drizzle builders', async () => {
+    const things = pgTable('things', { id: integer().primaryKey() });
+    await db.execute(sql`CREATE TABLE things (id int PRIMARY KEY)`);
+
+    await db.insert(things).values({ id: 1 });
+
+    await expect(db.select().from(things)).resolves.toEqual([{ id: 1 }]);
+  });
+
+  it('runs a query right after one that failed', async () => {
+    const things = pgTable('things', { id: integer().primaryKey() });
+
+    // What a repository does when it reads the row a unique violation hit.
+    const afterFailure = db
+      .insert(things)
+      .values({ id: 1 })
+      .catch(() => db.select().from(things));
+
+    await expect(afterFailure).resolves.toEqual([{ id: 1 }]);
   });
 
   it('returns the same database to every call in a file', async () => {

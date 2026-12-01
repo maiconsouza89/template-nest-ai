@@ -1,0 +1,89 @@
+# Usuários
+
+Referência da feature `users`: a tabela, o que o `UsersService` oferece às outras features, os erros e o comando que promove um usuário a administrador. A feature ainda não tem rotas HTTP.
+
+## Tabela `users`
+
+Declarada em `src/users/users.table.ts`.
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `uuid` | Chave primária, gerada pelo banco com `uuidv7()`. |
+| `email` | `text` | Obrigatório e único (`users_email_unique`). Só em minúsculas (`users_email_lower_check`). |
+| `password_hash` | `text` | Obrigatório. |
+| `email_verified` | `boolean` | Obrigatório; `false` por padrão. |
+| `role` | `text` | `user` ou `admin` (`users_role_check`); `user` por padrão. |
+| `created_at` | `timestamptz` | Obrigatório; hora do banco na criação. |
+| `updated_at` | `timestamptz` | Obrigatório; hora do banco na criação e em toda atualização feita pelo repositório. |
+
+O arquivo também exporta o tipo `User` (uma linha da tabela, com os campos em camelCase), `USER_ROLES` e `UserRole`.
+
+## Email
+
+O `UsersService` tira os espaços das pontas do email e o converte para minúsculas antes de gravar ou procurar. `Ana@Example.com` e `ana@example.com` são a mesma conta.
+
+O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O repositório não normaliza: quem grava sem passar pelo service entrega o email já em minúsculas.
+
+## `UsersService`
+
+É o que o `UsersModule` exporta. Outra feature importa o `UsersModule` e injeta o service; o repositório é privado da feature.
+
+| Método | Resultado | Erro |
+|---|---|---|
+| `create({ email, passwordHash })` | O usuário criado, com `role: 'user'` e `emailVerified: false`. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
+| `promoteToAdmin(email)` | O usuário, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
+
+`create` grava só o email e o hash da senha. Qualquer outro campo do objeto recebido é ignorado: papel e verificação de email não são definidos na criação.
+
+O email duplicado é decidido pela constraint única, não por uma consulta anterior: de dois cadastros simultâneos com o mesmo email, um cria a conta e o outro recebe `EmailAlreadyRegisteredError`.
+
+## Erros
+
+Declarados em `src/users/users.errors.ts`.
+
+| Classe | Categoria | `code` | Status |
+|---|---|---|---|
+| `EmailAlreadyRegisteredError` | `ConflictError` | `email_already_registered` | 409 |
+| `UserNotFoundError` | `NotFoundError` | `user_not_found` | 404 |
+
+## Repositório
+
+O service depende da interface `UsersRepository`, injetada pelo token `USERS_REPOSITORY`. A implementação é `DrizzleUsersRepository`. Os três estão em `src/users/users.repository.ts`.
+
+| Método | Comportamento |
+|---|---|
+| `create({ email, passwordHash })` | Um `INSERT ... RETURNING`. A violação de `users_email_unique` vira `EmailAlreadyRegisteredError`, com o erro do driver em `cause`. Outros erros do banco passam como vieram. |
+| `setRoleByEmail(email, role)` | Um `UPDATE ... WHERE email = ... RETURNING`. Devolve o usuário atualizado, ou `undefined` quando nenhuma conta tem o email. |
+
+## Comando `users:promote`
+
+```bash
+npm run users:promote -- <email>
+```
+
+Dá o papel `admin` a uma conta que já existe. É a forma de criar o primeiro administrador: a aplicação não promove ninguém ao subir e não tem usuário inicial com senha fixa.
+
+O comando roda o código compilado (`node dist/users/users.cli.js <email>`), como o `start:prod`. Lê o mesmo ambiente da aplicação, do shell ou do `.env`, e valida todas as variáveis, não só `DATABASE_URL`.
+
+| Código de saída | Situação | Saída |
+|---|---|---|
+| 0 | Conta promovida. Promover quem já é `admin` também sai com 0. | `<email> is now an admin.` e, se a conta não verificou o email, `Warning: this account has not verified its email.` |
+| 1 | Nenhuma conta tem o email. | `No user has the email <email>.` |
+| 2 | Argumentos errados: nenhum email, ou mais de um. Não lê o ambiente nem conecta ao banco. | `Usage: npm run users:promote -- <email>` |
+| 3 | O comando falhou: ambiente inválido, banco inacessível. | `users:promote failed.` e o erro. |
+
+O email é normalizado como no service. As mensagens de sucesso vão para a saída padrão e as demais para a saída de erro.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/users/users.module.ts` | `UsersModule`: registra o service e o repositório, exporta o service. |
+| `src/users/users.service.ts` | `UsersService`. |
+| `src/users/users.repository.ts` | `UsersRepository`, `USERS_REPOSITORY` e `DrizzleUsersRepository`. |
+| `src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |
+| `src/users/users.errors.ts` | Erros de domínio. |
+| `src/users/users.cli.ts` | Comando `users:promote`. |
+| `src/database/unique-violation.ts` | `isUniqueViolation`; veja [Banco de dados](banco-de-dados.md#violação-de-unicidade). |
+
+Para promover uma conta passo a passo, veja [Promover um usuário a administrador](../how-to/promover-usuario-a-admin.md).

@@ -40,6 +40,7 @@ Estas chaves têm o valor trocado por `[REDACTED]`, em qualquer profundidade do 
 | Chave |
 |---|
 | `password` |
+| `passwordHash` |
 | `authorization` |
 | `cookie` |
 | `set-cookie` |

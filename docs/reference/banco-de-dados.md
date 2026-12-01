@@ -64,6 +64,33 @@ O provider é global: nenhum módulo precisa importar o `DatabaseModule` para in
 
 Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Drizzle Kit lê todos os arquivos `src/**/*.table.ts`.
 
+## Violação de unicidade
+
+```ts
+function isUniqueViolation(error: unknown, constraint: string): boolean
+```
+
+`isUniqueViolation`, de `src/database/unique-violation.ts`, diz se uma query falhou na constraint única `constraint` (erro `23505` do PostgreSQL). Procura em toda a cadeia de `cause`, porque o Drizzle embrulha o erro do driver.
+
+O repositório grava e converte a violação num erro de domínio da categoria `ConflictError`, em vez de consultar antes se o valor existe: duas requisições simultâneas passariam as duas pela consulta.
+
+```ts
+try {
+  const [created] = await this.db
+    .insert(users)
+    .values({ email: user.email, passwordHash: user.passwordHash })
+    .returning();
+  return created;
+} catch (error) {
+  if (isUniqueViolation(error, USERS_EMAIL_UNIQUE)) {
+    throw new EmailAlreadyRegisteredError({ cause: error });
+  }
+  throw error;
+}
+```
+
+Dê nome à constraint na tabela (`text().unique('users_email_unique')`) e compare com esse nome: uma tabela com mais de uma constraint única precisa saber qual falhou.
+
 ## Comandos
 
 | Comando | O que faz |
@@ -79,7 +106,7 @@ Cada migration é uma pasta em `drizzle/`, versionada no Git:
 
 ```
 drizzle/
-  20261201153153_create_users/
+  20261201185425_create_users/
     migration.sql
     snapshot.json
 ```
@@ -101,6 +128,7 @@ drizzle/
 | `src/config/database.config.ts` | Namespace `database`. |
 | `src/database/database.module.ts` | `DatabaseModule` e `DATABASE_OPTIONS`, o provider das opções com que o banco é registrado. Os testes o trocam para entregar o banco deles; veja [Testes](testes.md). |
 | `src/database/database.ts` | O tipo `Database`. |
+| `src/database/unique-violation.ts` | `isUniqueViolation`. |
 | `src/database/database.probe.ts` | `DatabaseProbe`, exportado pelo `DatabaseModule`: `ping()` falha quando o banco não responde. Usado por `GET /ready`; veja [Saúde e encerramento](saude.md). |
 
 Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0006](../adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md).

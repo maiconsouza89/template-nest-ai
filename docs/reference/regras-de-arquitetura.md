@@ -7,8 +7,10 @@ Referência das regras que o [dependency-cruiser](https://github.com/sverweij/de
 | Comando | O que faz |
 |---|---|
 | `npm run lint:arch` | Verifica `src/` e `test/` contra as regras. Sai com código diferente de 0 se houver violação. |
-| `npm run lint` | Roda o oxlint e, em seguida, `lint:arch`. |
+| `npm run lint` | Roda o oxlint, a verificação de tipos e, por último, `lint:arch`. |
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd), com um nó por pasta de `src/`. Não precisa do Graphviz. |
+
+No CI, `lint:arch` é um passo próprio, `Architecture rules`, e uma violação reprova o pull request; veja [Integração contínua](integracao-continua.md).
 
 Uma violação aparece com o nome da regra, o arquivo e o import:
 

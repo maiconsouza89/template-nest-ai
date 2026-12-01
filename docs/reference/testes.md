@@ -46,6 +46,7 @@ O banco é o PGlite: o PostgreSQL 19 rodando dentro do processo de teste, sem se
 | Dentro de um arquivo | Toda chamada de `createTestDatabase` devolve o mesmo banco, sobre o mesmo pool: os testes e as aplicações que o arquivo cria o compartilham. |
 | Conexão única | O pool tem uma conexão. Uma query feita fora de uma transação aberta espera por ela e falha depois de 5 segundos. |
 | Concorrência | Não há: duas queries nunca rodam ao mesmo tempo. Corridas são testadas na camada de concorrência. |
+| Driver | O mesmo `pg` da aplicação, sobre o PGlite: `createPglitePool` adapta os dois, para as queries do Drizzle e as falhas de query se comportarem como no PostgreSQL real. |
 
 ```ts
 function createTestDatabase(): Promise<Database>
@@ -86,6 +87,7 @@ A criação do banco modelo tem prazo: 60 segundos no PGlite e 5 minutos no cont
 | `test/database/test-database.ts` | `createTestDatabase`. |
 | `test/database/postgres-database.ts` | `createPostgresDatabase`. |
 | `test/database/pglite-model.global-setup.ts` | Cria o banco modelo do PGlite. |
+| `test/database/pglite-pool.ts` | `createPglitePool`: o pool do `pg` sobre uma instância do PGlite. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `test/database/migrations.ts` | Aplica as migrations de `drizzle/` a um banco de teste. |
 | `test/database/deadline.ts` | `withDeadline`: o prazo da preparação. |

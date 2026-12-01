@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -217,19 +217,19 @@ flowchart TD
 
 - **Depende de:** D2, F4
 - **Brief:** §7 `users`; §10 Arquitetura
-- [ ] `users.table.ts` com `id` (`DEFAULT uuidv7()`), `email` único, `passwordHash`, `emailVerified`, `role` (`user` | `admin`, padrão `user`), `createdAt` e `updatedAt` em `timestamptz`, com migration gerada
-- [ ] Repositório atrás de token, coberto em `test:int`
-- [ ] Email duplicado vira `ConflictError` de `users.errors.ts`, nunca erro do driver
-- [ ] `test:concurrency`: dois cadastros simultâneos com o mesmo email criam um único usuário
-- [ ] `npm run users:promote -- <email>` promove para `admin`; email inexistente sai com código diferente de 0
+- [x] `users.table.ts` com `id` (`DEFAULT uuidv7()`), `email` único, `passwordHash`, `emailVerified`, `role` (`user` | `admin`, padrão `user`), `createdAt` e `updatedAt` em `timestamptz`, com migration gerada
+- [x] Repositório atrás de token, coberto em `test:int`
+- [x] Email duplicado vira `ConflictError` de `users.errors.ts`, nunca erro do driver
+- [x] `test:concurrency`: dois cadastros simultâneos com o mesmo email criam um único usuário
+- [x] `npm run users:promote -- <email>` promove para `admin`; email inexistente sai com código diferente de 0
 
 ### C1 — CI e Dependabot
 
 - **Depende de:** F2, D2
 - **Brief:** §11 Ferramentas e fluxo
-- [ ] GitHub Actions em todo PR: lint, `lint:arch` em passo próprio, build e os quatro níveis de teste
-- [ ] PR com violação de arquitetura ou teste falhando fica reprovado
-- [ ] Dependabot semanal para npm e GitHub Actions
+- [x] GitHub Actions em todo PR: lint, `lint:arch` em passo próprio, build e os quatro níveis de teste
+- [x] PR com violação de arquitetura ou teste falhando fica reprovado
+- [x] Dependabot semanal para npm e GitHub Actions
 
 ## Onda 6
 

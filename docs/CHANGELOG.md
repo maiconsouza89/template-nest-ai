@@ -2,6 +2,28 @@
 
 ## Não lançado
 
+### 2026-12-01 — Integração contínua e Dependabot
+
+- Workflow `CI` do GitHub Actions em todo pull request e em todo push na `main`: lint, verificação de tipos, regras de arquitetura e build, um passo cada, e as quatro camadas de teste em jobs paralelos; a de concorrência usa o Docker do runner.
+- A verificação `CI passed` reúne o resultado de todos os jobs e é a que se exige nas regras da branch para bloquear o merge.
+- Dependabot semanal para os pacotes npm e as actions, com grupos para os pacotes `@nestjs/*`, para `drizzle-orm` com `drizzle-kit` e para as atualizações menores das `devDependencies`. As mensagens seguem o Conventional Commits: `build(deps)`, `build(deps-dev)` e `ci(deps)`.
+- `npm run lint` passa a encadear três scripts que também rodam sozinhos: `lint:code` (oxlint), `lint:types` (`tsc --noEmit`) e `lint:arch`.
+- O escopo de commit `deps-dev` entra no `CONTRIBUTING.md`, para as `devDependencies`.
+
+Documentos: [Integração contínua](reference/integracao-continua.md) · [Exigir o CI antes do merge](how-to/exigir-o-ci-antes-do-merge.md) · [Inicialização da aplicação](reference/inicializacao.md#scripts) · [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Glossário](glossario.md)
+
+### 2026-12-01 — Domínio de usuários
+
+- Tabela `users`, com a primeira migration do projeto: ID UUID v7 gerado pelo banco, email único e só em minúsculas, hash da senha, verificação de email, papel (`user` ou `admin`) e datas de criação e atualização.
+- `UsersModule` exporta o `UsersService`, que cria usuários e promove a administrador. O service depende do repositório pela interface `UsersRepository` e pelo token `USERS_REPOSITORY`.
+- Email duplicado responde com o erro de domínio `EmailAlreadyRegisteredError` (409), decidido pela constraint única; de dois cadastros simultâneos, só um cria a conta.
+- `npm run users:promote -- <email>` promove uma conta a `admin`, com um código de saída por situação.
+- `isUniqueViolation`, em `src/database/`, reconhece a violação de uma constraint única pelo nome.
+- `passwordHash` entra nas chaves mascaradas nos logs.
+- Testes de integração e e2e: os query builders do Drizzle (`select`, `insert`, `update`) passam a funcionar sobre o PGlite, e uma query feita logo depois de outra que falhou não falha mais.
+
+Documentos: [Usuários](reference/usuarios.md) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [Banco de dados](reference/banco-de-dados.md) · [Erros](reference/erros.md) · [Logs](reference/logs.md) · [Testes](reference/testes.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Ajustes nos testes e nos logs de 503
 
 - O container da suíte de concorrência passa a viver só durante a execução: é criado no início e removido ao fim, sem reaproveitamento.

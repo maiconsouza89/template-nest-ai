@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  # Runs on main too, so its result shows on the branch and the npm cache it
+  # saves is shared with the pull requests.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the previous one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The scripts `npm run lint` chains, one step each so the failing check
+      # shows by name. A script added to `lint` must be added here.
+      - name: Lint
+        run: npm run lint:code
+      - name: Type-check
+        run: npm run lint:types
+      - name: Architecture rules
+        run: npm run lint:arch
+      - name: Build
+        run: npm run build
+
+  test:
+    name: Test (${{ matrix.layer }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One failing layer does not hide the result of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - layer: unit
+            script: test
+          - layer: int
+            script: test:int
+          - layer: e2e
+            script: test:e2e
+          # Starts its PostgreSQL container with the runner's Docker.
+          - layer: concurrency
+            script: test:concurrency
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+
+  # A single check to require in the branch rules: it fails when any job above
+  # fails, is cancelled or is skipped, whatever jobs are added later.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [checks, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

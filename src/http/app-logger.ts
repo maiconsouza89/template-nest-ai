@@ -5,6 +5,7 @@ import { ConsoleLogger } from '@nestjs/common';
 // String messages are printed as is: never interpolate a secret.
 const REDACTED_KEYS = [
   'password',
+  'passwordHash',
   'authorization',
   'cookie',
   'set-cookie',

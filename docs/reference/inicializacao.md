@@ -95,7 +95,9 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run build` | Compila para `dist/` e copia os templates de email. |
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
-| `npm run lint` | Roda o oxlint em `src/` e `test/`, verifica os tipos dos dois com `tsc --noEmit` e, em seguida, roda `lint:arch`. |
+| `npm run lint` | Roda `lint:code`, `lint:types` e `lint:arch`, nessa ordem; para no primeiro que falha. |
+| `npm run lint:code` | Roda o oxlint em `src/` e `test/`. |
+| `npm run lint:types` | Verifica os tipos de `src/` e `test/` com `tsc --noEmit`. |
 | `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
 | `npm run db:generate` | Gera uma migration a partir das tabelas. Veja [Banco de dados](banco-de-dados.md). |
@@ -106,4 +108,4 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run test:concurrency` | Roda os testes de concorrência; precisa de Docker. |
 | `npm run test:cov` | Roda as três primeiras camadas com relatório de cobertura. |
 
-As camadas de teste estão em [Testes](testes.md).
+As camadas de teste estão em [Testes](testes.md). O CI roda os scripts de lint, o build e as quatro camadas de teste em todo pull request; veja [Integração contínua](integracao-continua.md).

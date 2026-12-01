@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # build(deps): ... for dependencies, build(deps-dev): ... for devDependencies.
+    commit-message:
+      prefix: build
+      include: scope
+    # A package goes to the first group it matches; the others get a pull
+    # request each.
+    groups:
+      # They depend on the same major of @nestjs/common and @nestjs/core: on a
+      # new major, a pull request with only some of them does not install.
+      nestjs:
+        patterns: ['@nestjs/*']
+      # The migrations generator must match the ORM version.
+      drizzle:
+        patterns:
+          - drizzle-orm
+          - drizzle-kit
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # ci(deps): ...
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
