@@ -33,6 +33,7 @@
     "@nestjs/mail": "0.0.2",
     "@nestjs/platform-node": "^12.6.3",
     "drizzle-orm": "1.0.0-rc.6",
+    "helmet": "^8.3.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
