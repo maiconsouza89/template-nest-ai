@@ -7,6 +7,7 @@ const required = {
   MAIL_FROM: 'App <no-reply@example.com>',
   JWT_SECRET: 'a'.repeat(32),
   EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
+  PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
 };
 
 describe('envSchema', () => {
@@ -95,6 +96,8 @@ describe('envSchema', () => {
     ['SMTP_URL', { SMTP_URL: 'smtp:localhost:1025' }],
     ['MAIL_FROM', { MAIL_FROM: undefined }],
     ['JWT_SECRET', { JWT_SECRET: undefined }],
+    ['PASSWORD_RESET_URL', { PASSWORD_RESET_URL: undefined }],
+    ['PASSWORD_RESET_URL', { PASSWORD_RESET_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: undefined }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'ftp://example.com' }],

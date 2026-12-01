@@ -13,7 +13,7 @@ describe('Token storage in production (e2e)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('boots with the refresh tokens and the email tokens in the database', async () => {
+  it('boots with every store the configured features use registered', async () => {
     const app = await createTestApp({ imports: [AppModule] });
 
     await app.close();

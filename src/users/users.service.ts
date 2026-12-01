@@ -14,8 +14,11 @@ import type { User } from './users.table.js';
  */
 export type UserAccount = Omit<User, 'passwordHash'>;
 
-/** What checking a password needs, and nothing else gets. */
-export type UserCredentials = Pick<User, 'id' | 'passwordHash'>;
+/**
+ * What checking or resetting a password needs, and nothing else gets: the
+ * password hash, and the address as the account has it stored.
+ */
+export type UserCredentials = Pick<User, 'id' | 'email' | 'passwordHash'>;
 
 /** Emails are stored and looked up in one form, so casing never makes two accounts. */
 function normalizeEmail(email: string): string {
@@ -60,12 +63,18 @@ export class UsersService {
     return mapPage(await this.users.findPage(page), toUserAccount);
   }
 
-  /** The password hash of the account with the email, to check a password. */
+  /** The password hash of the account with the email, to check or reset a password. */
   async findCredentialsByEmail(
     email: string,
   ): Promise<UserCredentials | undefined> {
     const user = await this.users.findByEmail(normalizeEmail(email));
-    return user && { id: user.id, passwordHash: user.passwordHash };
+    return (
+      user && {
+        id: user.id,
+        email: user.email,
+        passwordHash: user.passwordHash,
+      }
+    );
   }
 
   /** Replaces the password hash of an existing user. */

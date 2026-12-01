@@ -3,13 +3,17 @@ import {
   AuthenticationStorage,
   EmailVerificationService,
   PasswordHasher,
+  PasswordResetService,
   RefreshTokenError,
   type TokenPair,
   TokenService,
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
 import { type UserAccount, UsersService } from '../users/users.service.js';
-import { InvalidEmailVerificationTokenError } from './auth.errors.js';
+import {
+  InvalidEmailVerificationTokenError,
+  InvalidPasswordResetTokenError,
+} from './auth.errors.js';
 
 @Injectable()
 export class AuthService {
@@ -21,6 +25,7 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly emailVerification: EmailVerificationService,
     private readonly storage: AuthenticationStorage,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   /**
@@ -132,5 +137,27 @@ export class AuthService {
    */
   async logout(refreshToken: string): Promise<void> {
     await this.tokens.revoke(refreshToken);
+  }
+
+  /**
+   * Mails a password reset link to the address, if it has an account. Returns
+   * at once, before the account is looked up: the answer and its timing are
+   * the same for every address. A failure to send is logged, not thrown.
+   */
+  requestPasswordReset(email: string): void {
+    this.passwordReset.request(email);
+  }
+
+  /**
+   * Sets the password with a reset token; the token is spent. Every refresh
+   * token of the user is revoked, so whoever knew the old password has to
+   * sign in again, and the address is marked verified: the link reached it.
+   * Rejects with `InvalidPasswordResetTokenError` when the token is unknown,
+   * already used or expired, or the account changed its address or password
+   * since the link was sent.
+   */
+  async resetPassword(token: string, password: string): Promise<void> {
+    const reset = await this.passwordReset.reset(token, password);
+    if (!reset) throw new InvalidPasswordResetTokenError();
   }
 }

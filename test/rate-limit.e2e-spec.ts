@@ -180,6 +180,21 @@ describe('Rate limit (e2e)', () => {
       },
     );
 
+    it('limits POST /auth/password/forgot to 5 requests in 10 minutes per address', async () => {
+      const address = newAddress();
+      const forgot = () =>
+        post('password/forgot', address, { email: 'ghost@example.com' });
+
+      const statuses = await times(6, forgot);
+
+      expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
+      const res = await forgot().expect(429);
+      expect(Number(res.headers['retry-after'])).toBeGreaterThan(60);
+      await post('password/forgot', newAddress(), {
+        email: 'ghost@example.com',
+      }).expect(202);
+    });
+
     it('limits POST /auth/email/verification to 3 requests in 10 minutes per user', async () => {
       const address = newAddress();
       const token = await signedIn('resend@example.com');

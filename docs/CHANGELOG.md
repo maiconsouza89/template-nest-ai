@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-01 — Redefinição de senha
+
+- `POST /api/v1/auth/password/forgot` responde 202 para qualquer email, no mesmo tempo; só um email com conta recebe a mensagem, enviada depois da resposta.
+- `POST /api/v1/auth/password/reset` recebe o `token` do link e a senha nova (12 a 128 caracteres) e responde 200. Token desconhecido, usado ou vencido recebe 422 `invalid_password_reset_token`.
+- O link é de uso único, vale 1 hora e deixa de valer se a senha ou o email da conta mudarem.
+- A redefinição revoga todos os refresh tokens da conta, invalida os outros links pendentes e marca o email como verificado.
+- `POST /api/v1/auth/password/forgot` aceita 5 pedidos a cada 10 minutos por endereço, e uma conta tem no máximo 3 links pendentes: um pedido além disso é descartado, com o mesmo 202.
+- Variável nova e obrigatória: `PASSWORD_RESET_URL`, a página do front end que o link abre. **Acrescente-a ao seu `.env`.**
+- `EmptySessionStore` registra um store de sessões vazio, que o pacote exige em produção com a redefinição ligada.
+- `UserCredentials` passa a trazer o `email` da conta.
+
+Documentos: [Redefinição de senha](reference/redefinicao-de-senha.md) · [Redefinir uma senha no ambiente local](how-to/redefinir-senha-no-ambiente-local.md) · [Autenticação](reference/autenticacao.md) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Limite de requisições](reference/limite-de-requisicoes.md#limites) · [Configuração](reference/configuracao.md) · [Erros](reference/erros.md#catálogo) · [Email](reference/email.md#templates) · [Verificação de email](reference/verificacao-de-email.md#token) · [Usuários](reference/usuarios.md#usersservice) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Limite de requisições
 
 - `@nestjs/throttler` com guard global, registrado depois da autenticação: 100 requisições por minuto por usuário autenticado, ou por endereço IP quando a requisição é anônima, somando todas as rotas.

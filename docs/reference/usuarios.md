@@ -60,7 +60,7 @@ O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O rep
 | `create({ email, passwordHash })` | A conta criada, com `role: 'user'` e `emailVerified: false`. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
 | `findById(id)` | A conta, ou `undefined`. | |
 | `list({ limit, cursor? })` | Uma página de contas, em ordem de criação: `{ items, nextCursor }`. | |
-| `findCredentialsByEmail(email)` | `{ id, passwordHash }` da conta com o email, ou `undefined`. | |
+| `findCredentialsByEmail(email)` | `{ id, email, passwordHash }` da conta com o email, ou `undefined`. | |
 | `setPasswordHash(id, passwordHash)` | Nada; troca o hash da senha da conta. | |
 | `markEmailVerified(id, email)` | `true` se marcou `emailVerified` na conta; `false` se a conta não existe ou o email dela não é mais `email`. | |
 | `promoteToAdmin(email)` | A conta, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
@@ -68,7 +68,7 @@ O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O rep
 O arquivo do service exporta dois tipos:
 
 - `UserAccount`: o usuário sem o hash da senha (`id`, `email`, `emailVerified`, `role`, `createdAt`, `updatedAt`). É o que `create`, `findById`, `list` e `promoteToAdmin` devolvem e o tipo do usuário autenticado; veja [Autenticação](autenticacao.md#usuário-autenticado). Uma coluna nova da tabela só aparece nele depois de listada em `toUserAccount`.
-- `UserCredentials`: `{ id, passwordHash }`, só para conferir uma senha. `findCredentialsByEmail` é o único método que entrega o hash.
+- `UserCredentials`: `{ id, email, passwordHash }`, só para conferir ou redefinir uma senha. O `email` é o que a conta tem gravado. `findCredentialsByEmail` é o único método que entrega o hash.
 
 `create` grava só o email e o hash da senha. Qualquer outro campo do objeto recebido é ignorado: papel e verificação de email não são definidos na criação.
 

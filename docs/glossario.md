@@ -36,16 +36,17 @@ Termos do template, em ordem alfabética.
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
+- **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/redefinicao-de-senha.md).
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, atrás de uma interface que o service injeta por token.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
-- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`.
+- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
-- **Token de email**: token de uso único enviado por email para provar que o endereço é da conta; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
+- **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.
 - **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. O store de refresh tokens roda a de `@nestjs/authentication`.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra o banco.

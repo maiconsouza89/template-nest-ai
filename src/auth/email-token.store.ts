@@ -6,7 +6,7 @@ import {
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, inArray, lte, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, lte, ne } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { emailTokens } from './email-tokens.table.js';
 
@@ -71,6 +71,26 @@ export class DrizzleEmailTokenStore implements EmailTokenStore {
       .where(
         and(eq(emailTokens.userId, userId), eq(emailTokens.purpose, purpose)),
       );
+  }
+
+  /**
+   * How many tokens of the purpose the user has that were not used and have
+   * not expired at `now`. Not part of the package's contract: the app asks,
+   * to bound the emails one account can be sent.
+   */
+  countPendingEmailTokens(
+    userId: string,
+    purpose: EmailTokenPurpose,
+    now: Date,
+  ): Promise<number> {
+    return this.db.$count(
+      emailTokens,
+      and(
+        eq(emailTokens.userId, userId),
+        eq(emailTokens.purpose, purpose),
+        gt(emailTokens.expiresAt, now),
+      ),
+    );
   }
 
   /**

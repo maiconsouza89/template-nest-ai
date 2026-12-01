@@ -96,6 +96,26 @@ describe('DrizzleEmailTokenStore', () => {
     ]);
   });
 
+  it('counts the tokens of a user and a purpose that have not expired', async () => {
+    await store.saveEmailToken(token('live', at(2 * HOUR_MS)));
+    await store.saveEmailToken(token('expiring', at(HOUR_MS)));
+    await store.saveEmailToken({
+      ...token('other-purpose', at(2 * HOUR_MS)),
+      purpose: 'password-reset',
+    });
+    await store.saveEmailToken({
+      ...token('other-user', at(2 * HOUR_MS)),
+      userId: 'someone else',
+    });
+    const count = (now: Date) =>
+      store.countPendingEmailTokens('user', 'email-verification', now);
+
+    await expect(count(at(0))).resolves.toBe(2);
+    // A token is expired at the instant it expires.
+    await expect(count(at(HOUR_MS))).resolves.toBe(1);
+    await expect(count(at(2 * HOUR_MS))).resolves.toBe(0);
+  });
+
   it('saves the token even when the old ones cannot be deleted', async () => {
     const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
     const failing = vi.spyOn(db, 'delete').mockImplementation(() => {

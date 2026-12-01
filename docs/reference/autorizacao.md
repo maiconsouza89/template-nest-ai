@@ -22,7 +22,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 
 | Rota | Declaração |
 |---|---|
-| `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify` | `@Public()` |
+| `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset` | `@Public()` |
 | `POST /auth/logout`, `POST /auth/email/verification` | `@Can.Anyone()` |
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |

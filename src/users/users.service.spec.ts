@@ -93,7 +93,11 @@ describe('UsersService', () => {
 
       await expect(
         service.findCredentialsByEmail(' Ana@Example.COM '),
-      ).resolves.toEqual({ id: user.id, passwordHash: 'hash' });
+      ).resolves.toEqual({
+        id: user.id,
+        email: 'ana@example.com',
+        passwordHash: 'hash',
+      });
       expect(findByEmail).toHaveBeenCalledWith('ana@example.com');
     });
 

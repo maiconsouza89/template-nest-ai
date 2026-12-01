@@ -23,3 +23,8 @@ export function toRegisteredUserResponse(
 export interface EmailVerifiedResponse {
   emailVerified: true;
 }
+
+/** The answer of a password reset. */
+export interface PasswordResetResponse {
+  passwordReset: true;
+}

@@ -10,6 +10,7 @@ Referência de quantas requisições cada cliente pode fazer, de como o cliente 
 | `POST /auth/register` | 10 por minuto | endereço IP |
 | `POST /auth/login` | 10 por minuto | endereço IP |
 | `POST /auth/email/verification` | 3 a cada 10 minutos | usuário |
+| `POST /auth/password/forgot` | 5 a cada 10 minutos | endereço IP |
 | `GET /health` e `GET /ready` | sem limite | |
 
 - O limite padrão é um contador só por cliente, para a API inteira: 60 chamadas a uma rota e 40 a outra esgotam os 100.
@@ -17,7 +18,7 @@ Referência de quantas requisições cada cliente pode fazer, de como o cliente 
 - `/docs` e `/docs-json` não passam pelo limite.
 - Os valores são constantes do código: o padrão é `DEFAULT_RATE_LIMIT`, em `src/http/rate-limit.ts`, e os das rotas de `auth` estão em `src/auth/auth.controller.ts`. Não há variável de ambiente.
 
-O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB. O reenvio do email de verificação, porque cada chamada envia um email.
+O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email.
 
 ## Quem é o cliente
 
@@ -87,7 +88,7 @@ Para um limite que valha entre instâncias, passe um armazenamento compartilhado
 ## O que o limite não cobre
 
 - Tentativas de senha contra uma mesma conta a partir de muitos endereços: o limite do login é por endereço. Não há bloqueio de conta por tentativas.
-- `POST /auth/refresh`, `POST /auth/logout` e `POST /auth/email/verify` só têm o limite padrão.
+- `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/email/verify` e `POST /auth/password/reset` só têm o limite padrão.
 
 ## Peças
 
@@ -96,7 +97,7 @@ Para um limite que valha entre instâncias, passe um armazenamento compartilhado
 | `src/http/rate-limit.module.ts` | `RateLimitModule`: registra o `ThrottlerModule` e o guard global, e avisa no boot sobre `TRUST_PROXY`. |
 | `src/http/rate-limit.ts` | `DEFAULT_RATE_LIMIT`, `rateLimitTracker` (quem é o cliente) e o decorator `@RateLimited()`. |
 | `src/app.module.ts` | Importa o `RateLimitModule` depois do `AuthenticationModule`. |
-| `src/auth/auth.controller.ts` | Os limites de `register`, `login` e `email/verification`. |
+| `src/auth/auth.controller.ts` | Os limites de `register`, `login`, `email/verification` e `password/forgot`. |
 | `src/health/health.controller.ts` | `@SkipThrottle()` nas verificações de saúde. |
 
 ## Nos testes

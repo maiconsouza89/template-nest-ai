@@ -7,6 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { Mailer } from '@nestjs/mail';
 import { authConfig } from '../config/auth.config.js';
+import { formatHours } from '../mail/format-hours.js';
 import { UsersService } from '../users/users.service.js';
 
 /**
@@ -34,7 +35,7 @@ export class MailEmailVerificationHandler extends EmailVerificationHandler {
       template: 'email-verification',
       context: {
         url: link.url,
-        expiresIn: `${this.config.emailVerificationTtlHours} horas`,
+        expiresIn: formatHours(this.config.emailVerificationTtlHours),
       },
     });
   }
