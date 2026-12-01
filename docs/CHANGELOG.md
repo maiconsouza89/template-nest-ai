@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+### 2026-12-01 — CI pula pull request só de documentação
+
+- Um pull request que só mexe em `docs/` ou em arquivos `.md` não roda lint, build nem testes; `CI passed` passa com esses jobs pulados. Basta um arquivo de fora para tudo rodar, e um push na `main` roda sempre tudo.
+- O job `Detect changes` decide isso no início do workflow. `CI passed` continua sendo a única verificação a exigir: os outros jobs ficam pulados nesses pull requests.
+
+Documentos: [Integração contínua](reference/integracao-continua.md#pull-request-só-de-documentação) · [Exigir o CI antes do merge](how-to/exigir-o-ci-antes-do-merge.md) · [Glossário](glossario.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md)
+
 ### 2026-12-01 — Integração contínua e Dependabot
 
 - Workflow `CI` do GitHub Actions em todo pull request e em todo push na `main`: lint, verificação de tipos, regras de arquitetura e build, um passo cada, e as quatro camadas de teste em jobs paralelos; a de concorrência usa o Docker do runner.

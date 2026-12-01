@@ -16,24 +16,33 @@ Referência do workflow do GitHub Actions que verifica cada pull request e da co
 
 Um push novo num pull request cancela a execução anterior do mesmo pull request. Na `main`, cada push termina a sua execução.
 
+### Pull request só de documentação
+
+Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar.
+
+O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatória que nunca é reportada deixa o pull request esperando para sempre, que é o que aconteceria com um filtro de caminhos (`paths-ignore`) no workflow.
+
+A regra vale só para pull requests. Um push na `main` roda sempre todos os jobs.
+
 O workflow só lê o repositório (`permissions: contents: read`) e não guarda a credencial do Git depois do checkout.
 
 ## Jobs
 
-Os jobs rodam em paralelo, cada um num runner `ubuntu-latest` próprio, com o Node.js da versão de `.nvmrc` e as dependências instaladas por `npm ci`.
+Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubuntu-latest` próprio, com o Node.js da versão de `.nvmrc` e as dependências instaladas por `npm ci`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
+| `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
 | `Lint and build` | `npm run lint:code`, `npm run lint:types`, `npm run lint:arch` e `npm run build`, um passo cada, nessa ordem | 15 min |
 | `Test (unit)` | `npm test` | 20 min |
 | `Test (int)` | `npm run test:int` | 20 min |
 | `Test (e2e)` | `npm run test:e2e` | 20 min |
 | `Test (concurrency)` | `npm run test:concurrency`, com o Docker do runner | 20 min |
-| `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado | 5 min |
+| `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado; num pull request só de documentação, os jobs pulados não reprovam | 5 min |
 
 - No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules` ou `Build`.
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
-- `CI passed` é a verificação a exigir nas regras da branch: continua valendo quando um job é acrescentado ao workflow. Veja [Exigir o CI antes do merge](../how-to/exigir-o-ci-antes-do-merge.md).
+- `CI passed` é a verificação a exigir nas regras da branch: continua valendo quando um job é acrescentado ao workflow. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Exigir o CI antes do merge](../how-to/exigir-o-ci-antes-do-merge.md).
 
 Os três passos de lint são os scripts que `npm run lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
 

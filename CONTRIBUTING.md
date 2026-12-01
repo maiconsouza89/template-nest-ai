@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
+O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda lint, build nem testes. Veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
 ## Commits
 
