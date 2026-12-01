@@ -1,0 +1,93 @@
+# Contribuindo
+
+## Antes de abrir um PR
+
+- `npm run build`, `npm run lint`, `npm test` e `npm run test:e2e` passam.
+- Comportamento novo ou alterado tem teste.
+- `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
+- Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
+
+As convenções de arquitetura e o fluxo de entrega estão no [`AGENTS.md`](AGENTS.md).
+
+## Commits
+
+As mensagens seguem o [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), em inglês:
+
+```
+<tipo>(<escopo>): <descrição>
+
+[corpo opcional]
+
+[rodapés opcionais]
+```
+
+- **Descrição:** no imperativo, em minúsculas, sem ponto final (`add cursor pagination`, não `Added cursor pagination.`).
+- **Corpo:** o porquê da mudança, quando o diff não o mostra.
+- **Um commit, uma mudança:** se a descrição precisa de "and", divida o commit.
+
+### Tipos
+
+| Tipo | Quando usar |
+|---|---|
+| `feat` | Comportamento novo para quem usa a API ou o template. |
+| `fix` | Correção de um comportamento errado. |
+| `docs` | Só documentação (`docs/`, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`). |
+| `refactor` | Mudança de código que não altera comportamento. |
+| `perf` | Mudança de código que só melhora desempenho. |
+| `test` | Só testes: novos, corrigidos ou reorganizados. |
+| `build` | Dependências, `package.json`, TypeScript, build, imagem Docker. |
+| `ci` | Workflows e automações do repositório. |
+| `chore` | Manutenção que não cabe nos outros tipos e não toca `src/` nem `test/`. |
+| `revert` | Reversão de um commit anterior. |
+
+Uma mudança que cabe em dois tipos leva o que descreve o efeito para quem usa: correção com teste novo é `fix`, feature com documentação é `feat`.
+
+### Escopos
+
+O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversais abaixo. É opcional só quando a mudança atravessa o projeto inteiro.
+
+| Escopo | Cobre |
+|---|---|
+| nome da pasta em `src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
+| `app` | `main.ts`, `configure-app.ts` e `app.module.ts`. |
+| `deps` | Só troca de versão de dependência. |
+| `arch` | Regras de arquitetura e lint. |
+| `docker` | `Dockerfile` e `docker-compose.yml`. |
+| `adr` | Registros em `docs/adr/`. |
+| `product` | Documentos em `docs/product/`. |
+
+Uma feature nova cria o próprio escopo, com o nome da pasta. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` e `product` valem para esses acervos.
+
+### Mudanças incompatíveis
+
+Marque `!` depois do tipo ou do escopo **e** descreva a quebra num rodapé `BREAKING CHANGE:`, dizendo o que quebra e o que fazer:
+
+```
+feat(config)!: require JWT_SECRET of at least 32 bytes
+
+BREAKING CHANGE: the app no longer boots with a shorter JWT_SECRET.
+Generate a new one with `openssl rand -base64 32`.
+```
+
+É incompatível a mudança que obriga quem já usa o projeto a agir:
+
+- **Contrato HTTP:** rota removida ou renomeada, campo removido ou com outro tipo, campo que passa a ser obrigatório, status ou formato de erro diferente.
+- **Ambiente:** variável nova obrigatória, variável removida ou renomeada, valor antes aceito que passa a ser recusado.
+- **Banco:** migration que não roda sem intervenção manual ou que apaga dados.
+- **Plataforma:** versão mínima do Node.js ou do PostgreSQL mais alta.
+
+Não é incompatível: rota ou campo opcional novo, variável nova com valor padrão, mudança interna sem efeito no contrato.
+
+### Exemplos
+
+```
+feat(users): add cursor pagination to GET /users
+fix(auth): revoke the whole token family on refresh reuse
+docs(adr): record NodeAdapter as the HTTP adapter
+build(deps): bump vitest to 5.1.2
+refactor(app): move global pipes into configureApp
+```
+
+## Versões
+
+O projeto segue o [SemVer](https://semver.org/lang/pt-BR/). Antes da 1.0.0, uma mudança incompatível sobe a versão menor (0.**x**.0), e `feat` e `fix` sobem a de correção (0.0.**x**). Ao lançar uma versão, o título `## Não lançado` do `docs/CHANGELOG.md` vira `## X.Y.Z — <data>`.
