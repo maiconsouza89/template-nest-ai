@@ -19,6 +19,8 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 | `src/main.ts` | Cria a aplicação com o `NodeAdapter`, chama `configureApp` e escuta. |
 | `src/configure-app.ts` | Exporta `configureApp(app)`, que aplica a configuração global da aplicação. |
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
+| `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
+| `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md). |
 
 ## Adaptador HTTP
 
@@ -29,7 +31,9 @@ A aplicação usa o `NodeAdapter`, do pacote `@nestjs/platform-node`, e o tipo d
 | Parâmetro | Valor | Origem |
 |---|---|---|
 | Endereço | `0.0.0.0` | fixo em `src/main.ts` |
-| Porta | `3000` por padrão | variável de ambiente `PORT` |
+| Porta | `3000` por padrão | variável de ambiente `PORT`, lida do namespace `app` |
+
+O ambiente é validado antes de a aplicação escutar: com uma variável inválida o processo termina com código 1. Veja [Configuração](configuracao.md).
 
 ## `configureApp(app)`
 
@@ -42,21 +46,30 @@ Ponto único da configuração global da aplicação (prefixo, pipes, filtros, m
 - em `src/main.ts`, antes de `app.listen()`;
 - nos testes e2e, antes de `app.init()`.
 
-A aplicação de teste não executa `main.ts`, então o que for configurado fora de `configureApp` não existe nos testes e2e. Hoje a função não aplica nenhuma configuração.
+A aplicação de teste não executa `main.ts`, então o que for configurado fora de `configureApp` não existe nos testes e2e.
+
+O que a função aplica, nesta ordem:
+
+| Configuração | Efeito |
+|---|---|
+| Versionamento por URI, prefixo `api/v`, versão padrão `1` | Rotas de negócio em `/api/v1`. |
+| `requestIdMiddleware` | Header `X-Request-Id` em toda resposta. |
+| `ValidationPipe` global | Valida parâmetros que declaram `schema`. |
+| `ProblemDetailsFilter` global | Toda resposta de erro em `application/problem+json`. |
+
+Os detalhes estão em [Pipeline HTTP](pipeline-http.md).
 
 ## Aplicação nos testes e2e
 
-Os testes e2e criam a aplicação com o mesmo adaptador e a mesma configuração de `main.ts`:
+Os testes e2e criam a aplicação com `createTestApp`, de `test/create-test-app.ts`, que usa o mesmo adaptador e a mesma configuração de `main.ts`:
 
 ```ts
-app = moduleFixture.createNestApplication<NestNodeApplication>(
-  new NodeAdapter(),
-);
-configureApp(app);
-await app.init();
+import { createTestApp } from './create-test-app.js';
+
+app = await createTestApp({ imports: [AppModule] });
 ```
 
-Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instalado, e o teste falha.
+A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `new NodeAdapter()`, chama `configureApp` e `app.init()`. Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Feche a aplicação com `app.close()` ao fim da suíte.
 
 ## Scripts
 
@@ -65,7 +78,9 @@ Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instala
 | `npm run build` | Compila para `dist/`. |
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
-| `npm run lint` | Roda o oxlint em `src/` e `test/`. |
+| `npm run lint` | Roda o oxlint em `src/` e `test/` e, em seguida, `lint:arch`. |
+| `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
+| `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
 | `npm test` | Roda os testes unitários (`**/*.spec.ts`). |
 | `npm run test:e2e` | Roda os testes e2e (`**/*.e2e-spec.ts`). |
 | `npm run test:cov` | Roda os testes unitários com relatório de cobertura. |

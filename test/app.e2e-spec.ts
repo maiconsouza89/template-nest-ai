@@ -1,32 +1,23 @@
-import { Test } from '@nestjs/testing';
-import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
+import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
-import { AppModule } from './../src/app.module.js';
-import { configureApp } from './../src/configure-app.js';
+import { AppModule } from '../src/app.module.js';
+import { createTestApp } from './create-test-app.js';
 
 describe('AppController (e2e)', () => {
   let app: NestNodeApplication;
 
   beforeEach(async () => {
-    const moduleFixture = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication<NestNodeApplication>(
-      new NodeAdapter(),
-    );
-    configureApp(app);
-    await app.init();
-  });
-
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+    app = await createTestApp({ imports: [AppModule] });
   });
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('GET /api/v1', () => {
+    return request(app.getHttpServer())
+      .get('/api/v1')
+      .expect(200)
+      .expect('Hello World!');
   });
 });

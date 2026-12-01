@@ -1,0 +1,83 @@
+# Erros
+
+Referência do formato das respostas de erro e do catálogo de problemas. A API segue a [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (Problem Details for HTTP APIs).
+
+## Formato
+
+Toda resposta de erro tem `Content-Type: application/problem+json` e este corpo:
+
+| Campo | Tipo | Conteúdo |
+|---|---|---|
+| `type` | string | Identificador estável do problema: `/problems/<code>`. É o campo que o cliente deve usar para distinguir erros. |
+| `title` | string | Nome do status HTTP (`Not Found`, `Conflict`). |
+| `status` | number | Status HTTP da resposta. |
+| `detail` | string | Explicação desta ocorrência, em inglês. Pode mudar; não serve para lógica do cliente. |
+| `instance` | string | Caminho da requisição, sem a query string. |
+| `requestId` | string | O mesmo valor do header `X-Request-Id`. |
+| `errors` | array | Só em `validation_error`: itens `{ path, message }`, um por campo inválido. |
+
+Exemplo de erro de validação:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
+
+{
+  "type": "/problems/validation_error",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "The request is invalid.",
+  "instance": "/api/v1/tasks",
+  "requestId": "0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11",
+  "errors": [
+    { "path": "title", "message": "Too small: expected string to have >=1 characters" }
+  ]
+}
+```
+
+## De onde vem cada resposta
+
+| Exceção lançada | Status | `code` |
+|---|---|---|
+| Subclasse de `NotFoundError` | 404 | o `code` do erro |
+| Subclasse de `ConflictError` | 409 | o `code` do erro |
+| Subclasse de `ForbiddenError` | 403 | o `code` do erro |
+| Subclasse de `BusinessRuleError` | 422 | o `code` do erro |
+| `ValidationException` (do `ValidationPipe`) | 400 | `validation_error` |
+| Outra `HttpException` do Nest | o da exceção | nome do status em minúsculas (`not_found`, `too_many_requests`) |
+| Qualquer outra coisa | 500 | `internal_server_error` |
+
+- Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
+- Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
+- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`.
+- Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
+
+## Categorias de erro de domínio
+
+Definidas em `src/http/domain-error.ts`. Um service lança uma subclasse de uma categoria e não conhece o status HTTP.
+
+| Categoria | Status | Quando usar |
+|---|---|---|
+| `NotFoundError` | 404 | O recurso não existe, ou quem chama não pode saber que existe. |
+| `ConflictError` | 409 | A operação colide com o estado atual (um valor único já em uso). |
+| `ForbiddenError` | 403 | Quem chama está identificado, mas não pode fazer a operação. |
+| `BusinessRuleError` | 422 | A requisição é bem formada, mas quebra uma regra de negócio. |
+
+Todo erro de domínio tem `code` (em snake_case, único na aplicação) e `message` (vira o `detail`). Para criar um, veja [Criar um erro de domínio](../how-to/criar-erro-de-dominio.md).
+
+## Catálogo
+
+Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo entra nesta tabela.
+
+| `type` | Status | Quando acontece |
+|---|---|---|
+| `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema. Traz `errors`. |
+| `/problems/bad_request` | 400 | Requisição mal formada, como um JSON que não fecha. |
+| `/problems/not_found` | 404 | A rota não existe. |
+| `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
+| `/problems/internal_server_error` | 500 | Erro inesperado. |
+
+Outras exceções HTTP do Nest respondem com o `code` derivado do nome do status, conforme a tabela de mapeamento acima.
+
+O motivo do formato e das categorias está no [ADR 0004](../adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md).

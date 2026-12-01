@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1 done
+  class F1,F2,F3,F4 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -113,33 +113,33 @@ flowchart TD
 
 - **Depende de:** F1
 - **Brief:** §10 Regras de arquitetura
-- [ ] `.dependency-cruiser.cjs` com as regras de fronteira, camadas e higiene, todas `severity: 'error'` e sem baseline
-- [ ] `npm run lint:arch` roda `depcruise src test` e é chamado por `npm run lint`
-- [ ] Um import proibido de propósito (ex.: controller importando `drizzle-orm`) faz `lint:arch` falhar
-- [ ] `npm run arch:graph` gera o diagrama Mermaid em `docs/reference/`
-- [ ] ADR: regras de arquitetura verificadas com dependency-cruiser
+- [x] `.dependency-cruiser.cjs` com as regras de fronteira, camadas e higiene, todas `severity: 'error'` e sem baseline
+- [x] `npm run lint:arch` roda `depcruise src test` e é chamado por `npm run lint`
+- [x] Um import proibido de propósito (ex.: controller importando `drizzle-orm`) faz `lint:arch` falhar
+- [x] `npm run arch:graph` gera o diagrama Mermaid em `docs/reference/`
+- [x] ADR: regras de arquitetura verificadas com dependency-cruiser
 
 ### F3 — Configuração validada no boot
 
 - **Depende de:** F1
 - **Brief:** §5 Configuração; §12 Ambiente local
-- [ ] `@nestjs/config` com o env validado por um schema Zod 4 no boot
-- [ ] Env inválido ou incompleto derruba o boot com mensagem que cita a variável
-- [ ] Namespaces tipados com `registerAs`; nenhum `process.env` fora de `src/config/`
-- [ ] `.env.example` lista todas as variáveis
-- [ ] ADR: Zod em toda a validação
+- [x] `@nestjs/config` com o env validado por um schema Zod 4 no boot
+- [x] Env inválido ou incompleto derruba o boot com mensagem que cita a variável
+- [x] Namespaces tipados com `registerAs`; nenhum `process.env` fora de `src/config/`
+- [x] `.env.example` lista todas as variáveis
+- [x] ADR: Zod em toda a validação
 
 ### F4 — Pipeline HTTP e erros RFC 9457
 
 - **Depende de:** F1
 - **Brief:** §6 Convenções e Erros
-- [ ] Prefixo `/api/v1` nas rotas de negócio
-- [ ] Validação com `StandardSchemaValidationPipe` e `@Body/@Query/@Param({ schema })`; entrada inválida responde em RFC 9457 com `errors: [{ path, message }]`
-- [ ] Filtro global responde `application/problem+json` com `{ type, title, status, detail, instance, requestId }`, preserva `WWW-Authenticate` e `Retry-After` e devolve 500 genérico (com log) para o inesperado
-- [ ] `DomainError` com `code` e as categorias `NotFoundError` 404, `ConflictError` 409, `ForbiddenError` 403 e `BusinessRuleError` 422; o filtro mapeia por categoria
-- [ ] `X-Request-Id` válido do cliente é reaproveitado, senão é gerado; volta no header e no corpo de erro
-- [ ] Catálogo dos `type` (`/problems/<code>`) em `docs/reference/`
-- [ ] ADR: RFC 9457 com exceções de domínio por categoria
+- [x] Prefixo `/api/v1` nas rotas de negócio
+- [x] Validação com `StandardSchemaValidationPipe` e `@Body/@Query/@Param({ schema })`; entrada inválida responde em RFC 9457 com `errors: [{ path, message }]`
+- [x] Filtro global responde `application/problem+json` com `{ type, title, status, detail, instance, requestId }`, preserva `WWW-Authenticate` e `Retry-After` e devolve 500 genérico (com log) para o inesperado
+- [x] `DomainError` com `code` e as categorias `NotFoundError` 404, `ConflictError` 409, `ForbiddenError` 403 e `BusinessRuleError` 422; o filtro mapeia por categoria
+- [x] `X-Request-Id` válido do cliente é reaproveitado, senão é gerado; volta no header e no corpo de erro
+- [x] Catálogo dos `type` (`/problems/<code>`) em `docs/reference/`
+- [x] ADR: RFC 9457 com exceções de domínio por categoria
 
 ## Onda 3
 

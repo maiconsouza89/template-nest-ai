@@ -1,0 +1,19 @@
+flowchart LR
+
+subgraph src["src"]
+  src_app_controller_ts["app.controller.ts"]
+  src_app_module_ts["app.module.ts"]
+  src_app_service_ts["app.service.ts"]
+  src_config["config"]
+  src_configure_app_ts["configure-app.ts"]
+  src_http["http"]
+  src_main_ts["main.ts"]
+end
+src_app_controller_ts-->src_app_service_ts
+src_app_module_ts-->src_app_controller_ts
+src_app_module_ts-->src_app_service_ts
+src_app_module_ts-->src_config
+src_configure_app_ts-->src_http
+src_main_ts-->src_app_module_ts
+src_main_ts-->src_config
+src_main_ts-->src_configure_app_ts

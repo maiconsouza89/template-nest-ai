@@ -6,3 +6,6 @@
 |---|---|---|---|
 | [0001](0001-usar-adrs-para-decisoes-de-arquitetura.md) | Usar ADRs para decisões de arquitetura | accepted | 2026-12-01 |
 | [0002](0002-usar-nodeadapter-em-vez-de-express.md) | Usar NodeAdapter em vez de Express | accepted | 2026-12-01 |
+| [0003](0003-validar-tudo-com-zod.md) | Validar tudo com Zod | accepted | 2026-12-01 |
+| [0004](0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) | Responder erros em RFC 9457 com exceções de domínio por categoria | accepted | 2026-12-01 |
+| [0005](0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) | Verificar regras de arquitetura com dependency-cruiser | accepted | 2026-12-01 |

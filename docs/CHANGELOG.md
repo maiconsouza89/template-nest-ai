@@ -2,6 +2,33 @@
 
 ## Não lançado
 
+### 2026-12-01 — Pipeline HTTP e erros em RFC 9457
+
+- As rotas de negócio passam a ficar sob `/api/v1` (versionamento por URI); a rota de exemplo mudou de `/` para `/api/v1`.
+- Toda resposta tem `X-Request-Id`: o valor do cliente, quando válido, ou um UUID novo.
+- `ValidationPipe` global valida parâmetros com `@Body/@Query/@Param({ schema })` e responde os erros como `errors: [{ path, message }]`.
+- `ProblemDetailsFilter` global responde todo erro em `application/problem+json`, mantém `WWW-Authenticate` e `Retry-After` e devolve 500 genérico, com log, para o inesperado.
+- `DomainError` e as categorias `NotFoundError` (404), `ConflictError` (409), `ForbiddenError` (403) e `BusinessRuleError` (422).
+- `test/create-test-app.ts` cria a aplicação dos testes e2e.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md) · [Erros](reference/erros.md) · [Criar um erro de domínio](how-to/criar-erro-de-dominio.md) · [Inicialização da aplicação](reference/inicializacao.md) · [ADR 0004](adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) · [Glossário](glossario.md)
+
+### 2026-12-01 — Configuração validada no boot
+
+- `@nestjs/config` com o ambiente validado por um schema Zod 4: variável inválida derruba o boot com o nome dela na mensagem.
+- Namespace tipado `app` (`nodeEnv`, `port`); `main.ts` lê a porta dele, e `process.env` só é lido em `src/config/`.
+- `.env.example` com todas as variáveis.
+
+Documentos: [Configuração](reference/configuracao.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [ADR 0003](adr/0003-validar-tudo-com-zod.md) · [Glossário](glossario.md)
+
+### 2026-12-01 — Regras de arquitetura
+
+- dependency-cruiser verifica fronteiras entre features, camadas e higiene de imports; todas as regras são `error`.
+- `npm run lint:arch` roda a verificação e passa a ser chamado por `npm run lint`.
+- `npm run arch:graph` gera o diagrama Mermaid da arquitetura em `docs/reference/arquitetura.mmd`.
+
+Documentos: [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [ADR 0005](adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Base do projeto
 
 - A aplicação passa a rodar sobre o `NodeAdapter` (`@nestjs/platform-node`) e escuta em `0.0.0.0:$PORT`; `@nestjs/platform-express` e `@types/express` saíram.

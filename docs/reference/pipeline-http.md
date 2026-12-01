@@ -1,0 +1,58 @@
+# Pipeline HTTP
+
+Referência do que toda requisição atravessa: prefixo e versão, request ID, validação de entrada e formato de erro. Tudo é aplicado por `configureApp` (`src/configure-app.ts`), então vale igual em produção e nos testes e2e.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/configure-app.ts` | Liga versão, middleware, pipe e filtro na aplicação. |
+| `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
+| `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
+| `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
+| `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
+
+## Prefixo e versão
+
+As rotas de negócio ficam sob `/api/v1`. A aplicação usa versionamento por URI com o prefixo `api/v` e a versão padrão `1`.
+
+| Declaração do controller | Caminho |
+|---|---|
+| `@Controller('tasks')` | `/api/v1/tasks` |
+| `@Controller({ path: 'tasks', version: '2' })` | `/api/v2/tasks` |
+| `@Controller({ path: 'health', version: VERSION_NEUTRAL })` | `/health` |
+
+Não há prefixo global (`setGlobalPrefix`). Com um prefixo global, o Nest só entrega ao filtro de erros as rotas inexistentes que estão dentro do prefixo; as de fora sairiam em `text/plain`. Como o `/api` faz parte da versão, um controller neutro de versão fica na raiz, sem `/api`.
+
+## Request ID
+
+Toda resposta tem o header `X-Request-Id`.
+
+| Requisição | Valor devolvido |
+|---|---|
+| Traz `X-Request-Id` com 1 a 128 caracteres entre letras, dígitos, `_`, `.` e `-` | o mesmo valor |
+| Não traz o header, ou o valor é inválido | um UUID novo |
+
+O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nas respostas de erro ele se repete no campo `requestId` do corpo. `ensureRequestId(req, res)` devolve o ID da requisição.
+
+## Validação de entrada
+
+O `ValidationPipe` global valida os parâmetros que declaram um schema:
+
+```ts
+@Post()
+create(@Body({ schema: createTaskSchema }) body: CreateTask) { ... }
+
+@Get(':id')
+findOne(@Param('id', { schema: z.uuid() }) id: string) { ... }
+```
+
+- Um parâmetro sem `schema` não é validado.
+- O handler recebe a saída do schema (valores convertidos e com padrões aplicados).
+- Entrada inválida responde 400 com o problema [`validation_error`](erros.md#catálogo), com um item em `errors` por falha.
+- `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('id', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
+- A resposta lista no máximo 100 erros.
+
+## Erros
+
+Toda resposta de erro sai do `ProblemDetailsFilter`, em `application/problem+json`. O formato, o mapeamento de exceções e o catálogo de problemas estão em [Erros](erros.md).
