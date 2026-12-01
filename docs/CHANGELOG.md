@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+### 2026-12-01 — Merge por squash
+
+- Os pull requests entram na `main` só por squash, com o título do pull request como título do commit; por isso o título segue o Conventional Commits.
+- O GitHub apaga a branch do pull request depois do merge.
+- `CONTRIBUTING.md` ganha a seção Pull requests, com essas regras e a exigência de `CI passed`.
+
+Documentos: [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Integração contínua e Dependabot
 
 - Workflow `CI` do GitHub Actions em todo pull request e em todo push na `main`: lint, verificação de tipos, regras de arquitetura e build, um passo cada, e as quatro camadas de teste em jobs paralelos; a de concorrência usa o Docker do runner.

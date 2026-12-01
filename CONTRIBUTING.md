@@ -9,6 +9,14 @@
 
 O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
+## Pull requests
+
+- A `main` só recebe mudanças por pull request, com a verificação `CI passed` verde.
+- O merge é sempre por squash: o pull request inteiro vira um commit na `main`. O **título do pull request** vira o título desse commit, então siga nele as regras de [Commits](#commits). Os commits da branch entram no corpo.
+- O GitHub apaga a branch do pull request no merge.
+
+A configuração do repositório está em [Exigir o CI antes do merge](docs/how-to/exigir-o-ci-antes-do-merge.md) e [Configurar o merge por squash](docs/how-to/configurar-o-merge-por-squash.md).
+
 ## Commits
 
 As mensagens seguem o [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), em inglês:
