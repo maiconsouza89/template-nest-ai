@@ -87,6 +87,10 @@ export const envSchema = z.object({
   // receives `?token=...` and POSTs the token to `/auth/email/verify`: the
   // link itself must confirm nothing, because mail scanners follow links.
   EMAIL_VERIFICATION_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }),
+  // The page of the front end that the password reset link opens. It receives
+  // `?token=...`, asks for the new password and POSTs both to
+  // `/auth/password/reset`.
+  PASSWORD_RESET_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }),
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z
     .string()

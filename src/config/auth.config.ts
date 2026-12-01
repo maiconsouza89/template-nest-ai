@@ -4,6 +4,8 @@ import { readEnv, REFRESH_TOKEN_FAMILY_TTL_DAYS } from './env.schema.js';
 
 /** How long an email verification link works. */
 const EMAIL_VERIFICATION_TTL_HOURS = 24;
+/** How long a password reset link works. */
+const PASSWORD_RESET_TTL_HOURS = 1;
 
 /** Inject with `@Inject(authConfig.KEY) config: ConfigType<typeof authConfig>`. */
 export const authConfig = registerAs('auth', () => {
@@ -16,5 +18,7 @@ export const authConfig = registerAs('auth', () => {
     refreshTokenFamilyTtl: `${REFRESH_TOKEN_FAMILY_TTL_DAYS}d` as Duration,
     emailVerificationUrl: env.EMAIL_VERIFICATION_URL,
     emailVerificationTtlHours: EMAIL_VERIFICATION_TTL_HOURS,
+    passwordResetUrl: env.PASSWORD_RESET_URL,
+    passwordResetTtlHours: PASSWORD_RESET_TTL_HOURS,
   };
 });

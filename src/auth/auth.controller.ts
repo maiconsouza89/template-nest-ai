@@ -3,16 +3,21 @@ import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
   type EmailVerifiedResponse,
+  type PasswordResetResponse,
   type RegisteredUserResponse,
   toRegisteredUserResponse,
 } from './auth.mapper.js';
 import {
+  type ForgotPasswordInput,
+  forgotPasswordSchema,
   type LoginInput,
   loginSchema,
   type RefreshTokenInput,
   refreshTokenSchema,
   type RegisterInput,
   registerSchema,
+  type ResetPasswordInput,
+  resetPasswordSchema,
   type VerifyEmailInput,
   verifyEmailSchema,
 } from './auth.schemas.js';
@@ -26,6 +31,12 @@ import { AuthService } from './auth.service.js';
 const CREDENTIALS_RATE_LIMIT: RateLimit = { limit: 10, ttl: 60_000 };
 // Each call sends an email, to an address the account may not own.
 const VERIFICATION_EMAIL_RATE_LIMIT: RateLimit = { limit: 3, ttl: 10 * 60_000 };
+// Each call may send an email to whatever address the caller types. Per
+// address: these callers are anonymous.
+const PASSWORD_RESET_EMAIL_RATE_LIMIT: RateLimit = {
+  limit: 5,
+  ttl: 10 * 60_000,
+};
 
 @Controller('auth')
 export class AuthController {
@@ -85,5 +96,26 @@ export class AuthController {
   @HttpCode(202)
   resendEmailVerification(@CurrentUser() user: UserAccount): Promise<void> {
     return this.auth.resendEmailVerification(user);
+  }
+
+  // 202, whatever the address: the email, if any, is sent after the answer.
+  @Public()
+  @RateLimited(PASSWORD_RESET_EMAIL_RATE_LIMIT)
+  @Post('password/forgot')
+  @HttpCode(202)
+  forgotPassword(
+    @Body({ schema: forgotPasswordSchema }) body: ForgotPasswordInput,
+  ): void {
+    this.auth.requestPasswordReset(body.email);
+  }
+
+  @Public()
+  @Post('password/reset')
+  @HttpCode(200)
+  async resetPassword(
+    @Body({ schema: resetPasswordSchema }) body: ResetPasswordInput,
+  ): Promise<PasswordResetResponse> {
+    await this.auth.resetPassword(body.token, body.password);
+    return { passwordReset: true };
   }
 }

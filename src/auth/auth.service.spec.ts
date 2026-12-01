@@ -3,13 +3,17 @@ import {
   type AuthenticationStorage,
   type EmailVerificationService,
   PasswordHasher,
+  type PasswordResetService,
   RefreshTokenError,
   type TokenPair,
   type TokenService,
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
 import type { UserAccount, UsersService } from '../users/users.service.js';
-import { InvalidEmailVerificationTokenError } from './auth.errors.js';
+import {
+  InvalidEmailVerificationTokenError,
+  InvalidPasswordResetTokenError,
+} from './auth.errors.js';
 import { AuthService } from './auth.service.js';
 
 const PASSWORD = 'correct horse battery';
@@ -39,12 +43,17 @@ describe('AuthService', () => {
     verify: vi.fn<EmailVerificationService['verify']>(),
   };
   const emailTokens = { deleteUserEmailTokens: vi.fn() };
+  const passwordReset = {
+    request: vi.fn<PasswordResetService['request']>(),
+    reset: vi.fn<PasswordResetService['reset']>(),
+  };
   const service = new AuthService(
     users as unknown as UsersService,
     passwordHasher,
     tokens as unknown as TokenService,
     emailVerification as unknown as EmailVerificationService,
     { emailTokens } as unknown as AuthenticationStorage,
+    passwordReset as unknown as PasswordResetService,
   );
   let passwordHash: string;
 
@@ -161,10 +170,40 @@ describe('AuthService', () => {
     });
   });
 
+  describe('requestPasswordReset', () => {
+    it('hands the address to the package, which answers before looking it up', () => {
+      expect(service.requestPasswordReset('ana@example.com')).toBeUndefined();
+
+      expect(passwordReset.request).toHaveBeenCalledExactlyOnceWith(
+        'ana@example.com',
+      );
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('resolves when the token sets the password', async () => {
+      passwordReset.reset.mockResolvedValue({ userId: USER_ID });
+
+      await expect(
+        service.resetPassword('token', PASSWORD),
+      ).resolves.toBeUndefined();
+      expect(passwordReset.reset).toHaveBeenCalledWith('token', PASSWORD);
+    });
+
+    it('rejects a token that resets nothing', async () => {
+      passwordReset.reset.mockResolvedValue(null);
+
+      await expect(service.resetPassword('token', PASSWORD)).rejects.toThrow(
+        InvalidPasswordResetTokenError,
+      );
+    });
+  });
+
   describe('login', () => {
     it('issues an access token and a refresh token for the user', async () => {
       users.findCredentialsByEmail.mockResolvedValue({
         id: USER_ID,
+        email: 'ana@example.com',
         passwordHash,
       });
 
@@ -181,6 +220,7 @@ describe('AuthService', () => {
       const verify = vi.spyOn(passwordHasher, 'verify');
       users.findCredentialsByEmail.mockResolvedValueOnce({
         id: USER_ID,
+        email: 'ana@example.com',
         passwordHash,
       });
       const wrongPassword = await service
@@ -204,6 +244,7 @@ describe('AuthService', () => {
       const oldHash = await new PasswordHasher({ logN: 11 }).hash(PASSWORD);
       users.findCredentialsByEmail.mockResolvedValue({
         id: USER_ID,
+        email: 'ana@example.com',
         passwordHash: oldHash,
       });
 

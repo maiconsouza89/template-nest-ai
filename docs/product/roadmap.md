@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5,A4 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -301,10 +301,10 @@ flowchart TD
 
 - **Depende de:** A2, M1
 - **Brief:** §6 Rotas `auth`; §8 Reset
-- [ ] `POST /auth/password/forgot` responde 202, no mesmo tempo, para qualquer email; só o email cadastrado recebe mensagem
-- [ ] `POST /auth/password/reset` com token válido troca a senha (12 a 128 caracteres) e responde 200
-- [ ] Token de uso único e válido por 1 h
-- [ ] O reset revoga todas as sessões e refresh tokens da conta
+- [x] `POST /auth/password/forgot` responde 202, no mesmo tempo, para qualquer email; só o email cadastrado recebe mensagem
+- [x] `POST /auth/password/reset` com token válido troca a senha (12 a 128 caracteres) e responde 200
+- [x] Token de uso único e válido por 1 h
+- [x] O reset revoga todas as sessões e refresh tokens da conta
 
 ## Onda 9
 

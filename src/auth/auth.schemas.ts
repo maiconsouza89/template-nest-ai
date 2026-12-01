@@ -49,3 +49,17 @@ export const verifyEmailSchema = z.object({
   token: z.string().min(1).max(512),
 });
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+
+// Any text: an address with no account, or that is not one, gets the same
+// answer as a registered one. The limit only bounds the work of a request.
+export const forgotPasswordSchema = z.object({
+  email: z.string().min(1).max(254),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+// The password follows the rules of the sign-up.
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(512),
+  password: newPasswordSchema,
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

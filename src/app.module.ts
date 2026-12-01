@@ -30,10 +30,14 @@ import { UsersModule } from './users/users.module.js';
           ttl: auth.refreshTokenTtl,
           absoluteTtl: auth.refreshTokenFamilyTtl,
         },
-        // The handler that mails the links is in `AuthModule`.
+        // The handlers that mail the links are in `AuthModule`.
         emailVerification: {
           url: auth.emailVerificationUrl,
           ttl: `${auth.emailVerificationTtlHours}h`,
+        },
+        passwordReset: {
+          url: auth.passwordResetUrl,
+          ttl: `${auth.passwordResetTtlHours}h`,
         },
       }),
     }),

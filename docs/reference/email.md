@@ -52,10 +52,10 @@ Os templates ficam em `src/mail/templates/` e são copiados para `dist/mail/temp
 |---|---|---|
 | `layout.html` | Envolve o HTML de todo email; o corpo entra em `{{{ body }}}`. | |
 | `email-verification.html` | Confirmação de email, enviado no cadastro e no reenvio. Veja [Verificação de email](verificacao-de-email.md). | `url`, `expiresIn` |
-| `password-reset.html` | Redefinição de senha. | `url`, `expiresIn` |
+| `password-reset.html` | Redefinição de senha. Veja [Redefinição de senha](redefinicao-de-senha.md). | `url`, `expiresIn` |
 | `partials/link-fallback.html` | Endereço do link por extenso e prazo de validade. | `url`, `expiresIn` |
 
-`expiresIn` é o prazo já formatado, como `24 horas`.
+`expiresIn` é o prazo já formatado, como `24 horas`; `formatHours`, de `src/mail/format-hours.ts`, escreve um número de horas assim (`1 hora`, `24 horas`).
 
 ### Sintaxe
 

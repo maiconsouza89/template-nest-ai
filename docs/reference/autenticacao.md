@@ -1,6 +1,6 @@
 # Autenticação
 
-Referência do cadastro, do login, do access token, do refresh token, do logout e de como as rotas são protegidas. A confirmação do email da conta está em [Verificação de email](verificacao-de-email.md). A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
+Referência do cadastro, do login, do access token, do refresh token, do logout e de como as rotas são protegidas. A confirmação do email da conta está em [Verificação de email](verificacao-de-email.md), e a troca de uma senha esquecida, em [Redefinição de senha](redefinicao-de-senha.md). A autenticação usa o pacote `@nestjs/authentication`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
 
 ## Rotas
 
@@ -87,6 +87,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 - Uma família dura no máximo 90 dias a partir do login, por mais que seja renovada. Depois disso o usuário faz login de novo. O limite é a constante `REFRESH_TOKEN_FAMILY_TTL_DAYS`, em `src/config/env.schema.ts`, e `REFRESH_TOKEN_TTL` não pode passar dele.
 - **Reuso revoga a família.** Um token gasto que volta significa que duas partes o têm: a aplicação revoga a família inteira, inclusive o token mais novo, e as duas fazem login de novo. O `AuthService` registra um aviso no log. Duas trocas simultâneas do mesmo token contam como reuso: uma recebe o par novo, que já nasce revogado.
 - Trocar `JWT_SECRET` não invalida os refresh tokens.
+- A [redefinição de senha](redefinicao-de-senha.md#o-que-a-redefinição-faz) revoga todas as famílias da conta.
 
 O cliente deve fazer uma troca por vez e esperar a resposta: repetir a requisição com o mesmo token (um retry depois de um timeout, duas abas) revoga a família.
 
@@ -109,7 +110,7 @@ As variáveis estão em [Configuração](configuracao.md).
 
 O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller.
 
-Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
+Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
 
 O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
 
@@ -159,7 +160,7 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 |---|---|
 | `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e as validades do namespace `auth`. |
 | `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider e o store. |
-| `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`, e as de [verificação de email](verificacao-de-email.md#peças). |
+| `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`, as de [verificação de email](verificacao-de-email.md#peças) e as de [redefinição de senha](redefinicao-de-senha.md#peças). |
 | `src/auth/auth.service.ts` | `AuthService`: faz o hash no cadastro; confere a senha e emite os tokens no login; troca e revoga refresh tokens. |
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
 | `src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`: os refresh tokens no PostgreSQL. |

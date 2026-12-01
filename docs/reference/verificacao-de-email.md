@@ -49,6 +49,7 @@ Ficam sob `/api/v1`.
 - De uso único: confirmar apaga o token na mesma instrução que o lê. De duas confirmações simultâneas com o mesmo token, só uma vale.
 - Preso à conta e ao endereço para o qual foi enviado. A confirmação é um `UPDATE` condicional (`WHERE id = ... AND email = ...`): se o email da conta mudou depois do envio, ou a conta não existe mais, o token não confirma nada.
 - Uma confirmação bem-sucedida apaga os outros links de verificação pendentes da conta.
+- A [redefinição de senha](redefinicao-de-senha.md#o-que-a-redefinição-faz) também marca o email como verificado, sem passar por este fluxo.
 
 ## Configuração
 
@@ -70,7 +71,7 @@ Tabela `email_tokens`, declarada em `src/auth/email-tokens.table.ts`:
 | `purpose` | Para que o token serve: `email-verification` ou `password-reset` (`email_tokens_purpose_check`). |
 | `user_id` | A conta. Sem chave estrangeira para `users`. |
 | `email` | O endereço para o qual o token foi enviado. |
-| `fingerprint` | Só em tokens de redefinição de senha. |
+| `fingerprint` | Só em tokens de redefinição de senha: uma impressão do hash da senha na hora do envio. |
 | `created_at`, `expires_at` | Datas de envio e de vencimento, pelo relógio da aplicação. |
 
 - A tabela só tem tokens ainda não usados: um token usado é apagado.
