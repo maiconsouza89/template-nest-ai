@@ -87,7 +87,7 @@ Escreva um quando o comportamento depende de duas operações ao mesmo tempo: um
    npm run test:concurrency
    ```
 
-   A primeira execução baixa a imagem `postgres:19` e sobe o container; as seguintes o reaproveitam.
+   Cada execução sobe um container `postgres:19` e o remove ao fim; a primeira também baixa a imagem.
 
 ## Se o teste de integração travar
 

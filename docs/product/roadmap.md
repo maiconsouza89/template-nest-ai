@@ -198,7 +198,7 @@ flowchart TD
 - **Brief:** §11 Pirâmide de testes
 - [x] Um projeto Vitest por camada: `npm test`, `npm run test:int`, `npm run test:e2e`, `npm run test:concurrency`
 - [x] Integration e e2e em PGlite 0.6: migrations num banco modelo e um banco por arquivo de teste, cópia do modelo carregada em memória (um cluster PGlite só abre em um processo, então `CREATE DATABASE ... TEMPLATE` obrigaria os arquivos a rodar em série)
-- [x] Concorrência sobe um `postgres:19` por execução via Testcontainers (`globalSetup` + `provide/inject`), com `withReuse()` local
+- [x] Concorrência sobe um `postgres:19` por execução via Testcontainers (`globalSetup` + `provide/inject`), removido ao fim da execução (sem `withReuse()`)
 - [x] `npm run test:cov` gera relatório
 - [x] ADR: pirâmide de testes com PGlite e suíte de concorrência em PostgreSQL real
 

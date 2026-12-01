@@ -37,5 +37,5 @@ Escolhido o **PGlite nos testes de integração e e2e, com PostgreSQL em contain
 Consultado em 2026-12-01.
 
 - [README do PGlite 0.6.0](https://github.com/electric-sql/pglite/blob/@electric-sql/pglite@0.6.0/README.md): `createPgConfig`, de `@electric-sql/pglite/node-postgres`, entrega uma conexão que o `Client` e o `Pool` do `pg` aceitam.
-- [Containers, documentação do Testcontainers para Node.js](https://github.com/testcontainers/testcontainers-node/blob/main/docs/features/containers.md): `withReuse()` não sobe um container novo quando já existe um com a mesma configuração.
+- [Global setup, documentação do Testcontainers para Node.js](https://github.com/testcontainers/testcontainers-node/blob/main/docs/quickstart/global-setup.md): um container por execução, iniciado no `globalSetup` do Vitest e parado no teardown.
 - [Projects, documentação do Vitest](https://github.com/vitest-dev/vitest/blob/main/docs/guide/projects.md): um projeto por camada, com `globalSetup` próprio e seleção por `--project`.
