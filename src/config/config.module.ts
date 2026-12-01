@@ -1,0 +1,19 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { appConfig } from './app.config.js';
+import { validateEnv } from './env.schema.js';
+
+/**
+ * Loads `.env`, validates the environment at boot and registers the typed
+ * namespaces. Global: inject a namespace by its `KEY` from any module.
+ */
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: validateEnv,
+      load: [appConfig],
+    }),
+  ],
+})
+export class AppConfigModule {}

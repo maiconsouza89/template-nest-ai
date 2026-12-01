@@ -1,0 +1,78 @@
+# Configuração
+
+Referência das variáveis de ambiente, de como elas são validadas e de como o código lê a configuração.
+
+## Variáveis de ambiente
+
+| Variável | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `NODE_ENV` | `development`, `production` ou `test` | `development` | Ambiente em que a aplicação roda. |
+| `PORT` | inteiro de 1 a 65535 | `3000` | Porta em que o servidor HTTP escuta. |
+
+O arquivo `.env.example` lista todas as variáveis. Copie-o para `.env` no ambiente local; o `.env` não é versionado.
+
+## Origem dos valores
+
+O `ConfigModule` do `@nestjs/config` lê o arquivo `.env` da raiz do projeto e o junta ao ambiente do processo. Uma variável definida no ambiente do processo vence a do `.env`.
+
+## Validação no boot
+
+O ambiente é validado pelo schema Zod `envSchema`, em `src/config/env.schema.ts`, antes de qualquer módulo subir. Com uma variável inválida, ou uma obrigatória ausente, a aplicação não sobe: o processo termina com código 1 e uma linha por variável com erro.
+
+```
+Error: Config validation error:
+NODE_ENV: Invalid option: expected one of "development"|"production"|"test"
+PORT: Invalid input: expected number, received NaN
+```
+
+Variáveis que o schema não declara (`PATH`, `HOME` e outras) são ignoradas. Uma variável definida como string vazia (`PORT=`) conta como ausente e recebe o padrão.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/config/env.schema.ts` | `envSchema` (o schema do env), `validateEnv` (validação no boot) e `readEnv` (env tipado para os namespaces). |
+| `src/config/app.config.ts` | Namespace `app`. |
+| `src/config/config.module.ts` | `AppConfigModule`: registra o `ConfigModule` como global, com a validação e os namespaces. |
+| `.env.example` | Lista de todas as variáveis, com comentário. |
+
+## Namespaces
+
+Um namespace agrupa valores de configuração já convertidos, com nomes em camelCase. É criado com `registerAs` e injetado pela `KEY`.
+
+| Namespace | Arquivo | Campo | Tipo | Variável |
+|---|---|---|---|---|
+| `app` | `src/config/app.config.ts` | `nodeEnv` | `'development' \| 'production' \| 'test'` | `NODE_ENV` |
+| `app` | `src/config/app.config.ts` | `port` | `number` | `PORT` |
+
+Injeção numa classe:
+
+```ts
+import { Inject, Injectable } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
+import { appConfig } from '../config/app.config.js';
+
+@Injectable()
+export class ExampleService {
+  constructor(
+    @Inject(appConfig.KEY)
+    private readonly config: ConfigType<typeof appConfig>,
+  ) {}
+}
+```
+
+Fora de uma classe, como em `main.ts`:
+
+```ts
+const { port } = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
+```
+
+O `AppConfigModule` é global: nenhum módulo precisa importá-lo para injetar um namespace.
+
+## Restrições
+
+- `process.env` só é lido dentro de `src/config/`. O resto do código injeta um namespace.
+- Não use `ConfigService.get()`: ele devolve o valor bruto do ambiente, como string e sem os padrões do schema. Só os namespaces têm os valores convertidos.
+- Um namespace obtém os valores com `readEnv()`, que aplica o `envSchema` ao `process.env`. Toda variável chega ao `process.env` como string, então o schema tem que converter a partir de string (`z.coerce.number()`, `z.stringbool()`, `.transform()` para listas).
+
+Para acrescentar uma variável, veja [Adicionar uma variável de ambiente](../how-to/adicionar-variavel-de-ambiente.md). O motivo de usar Zod está no [ADR 0003](../adr/0003-validar-tudo-com-zod.md).
