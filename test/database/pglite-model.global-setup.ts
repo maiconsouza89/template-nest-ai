@@ -5,7 +5,11 @@ import { PGlite } from '@electric-sql/pglite';
 import { createPgConfig } from '@electric-sql/pglite/node-postgres';
 import { Pool } from 'pg';
 import type { TestProject } from 'vitest/node';
+import { withDeadline } from './deadline.js';
 import { applyMigrations } from './migrations.js';
+
+// It takes a few seconds; far more means it is stuck.
+const BUILD_DEADLINE_MS = 60_000;
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -20,7 +24,7 @@ declare module 'vitest' {
  * (`createTestDatabase`), which is much faster than creating and migrating a
  * database per file.
  */
-export default async function setup(project: TestProject) {
+async function buildModel(project: TestProject) {
   const pglite = new PGlite();
   // Dumping an instance that is still starting never finishes.
   await pglite.waitReady;
@@ -38,3 +42,8 @@ export default async function setup(project: TestProject) {
 
   return () => rm(dir, { recursive: true, force: true });
 }
+
+export default (project: TestProject) =>
+  withDeadline('The PGlite model database', BUILD_DEADLINE_MS, () =>
+    buildModel(project),
+  );

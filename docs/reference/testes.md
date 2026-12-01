@@ -61,11 +61,10 @@ O banco é um PostgreSQL 19 real, num container criado pelo Testcontainers.
 
 | Comportamento | Detalhe |
 |---|---|
-| Container | Imagem `postgres:19`. Na máquina do desenvolvedor, o container fica no ar entre as execuções e é reaproveitado. Com a variável `CI` definida, cada execução cria um container e o remove ao fim. |
-| Banco modelo | No início da execução, um banco `run_<execução>_model` é criado e recebe as migrations. |
-| Um banco por chamada | Cada chamada de `createPostgresDatabase` cria um banco `run_<execução>_test_<id>` com `CREATE DATABASE ... TEMPLATE`. |
-| Execuções simultâneas | Duas execuções podem usar o mesmo container: cada uma só cria e remove os bancos com o seu identificador. |
-| Limpeza | Os bancos da execução são removidos ao fim dela. Os de uma execução interrompida ficam no container até ele ser removido. |
+| Container | Imagem `postgres:19`. Cada execução cria o seu container e o remove ao fim; se o processo morrer antes, o próprio Testcontainers o remove. |
+| Banco modelo | No início da execução, o banco `model` é criado e recebe as migrations. |
+| Um banco por chamada | Cada chamada de `createPostgresDatabase` cria um banco `test_<id>` com `CREATE DATABASE ... TEMPLATE model`. |
+| Execuções simultâneas | Cada execução tem o seu container, então duas não interferem uma na outra. |
 | Pool | Até 10 conexões: as queries rodam de fato ao mesmo tempo. |
 
 ```ts
@@ -74,7 +73,9 @@ function createPostgresDatabase(): Promise<Database>
 
 `createPostgresDatabase`, de `test/database/postgres-database.ts`, devolve um banco novo. Encerre o pool ao fim da suíte com `db.$client.end()`.
 
-Para remover o container reaproveitado, liste os containers com `docker ps --filter ancestor=postgres:19` e remova com `docker rm -f` o que não pertence ao `docker compose`.
+## Prazo da preparação
+
+A criação do banco modelo tem prazo: 60 segundos no PGlite e 5 minutos no container, que na primeira execução também baixa a imagem. Passado o prazo, a execução falha com `did not finish in <n> s`. Sem o prazo, uma preparação travada encerraria a execução com código 0 e nenhum teste rodado.
 
 ## Arquivos
 
@@ -87,5 +88,6 @@ Para remover o container reaproveitado, liste os containers com `docker ps --fil
 | `test/database/pglite-model.global-setup.ts` | Cria o banco modelo do PGlite. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `test/database/migrations.ts` | Aplica as migrations de `drizzle/` a um banco de teste. |
+| `test/database/deadline.ts` | `withDeadline`: o prazo da preparação. |
 
 Para escrever um teste que usa o banco, veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md). O motivo de usar PGlite e de reservar o PostgreSQL real para a concorrência está no [ADR 0008](../adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md).
