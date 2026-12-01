@@ -62,6 +62,7 @@ O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O rep
 | `list({ limit, cursor? })` | Uma página de contas, em ordem de criação: `{ items, nextCursor }`. | |
 | `findCredentialsByEmail(email)` | `{ id, passwordHash }` da conta com o email, ou `undefined`. | |
 | `setPasswordHash(id, passwordHash)` | Nada; troca o hash da senha da conta. | |
+| `markEmailVerified(id, email)` | `true` se marcou `emailVerified` na conta; `false` se a conta não existe ou o email dela não é mais `email`. | |
 | `promoteToAdmin(email)` | A conta, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
 
 O arquivo do service exporta dois tipos:
@@ -92,6 +93,7 @@ O service depende da interface `UsersRepository`, injetada pelo token `USERS_REP
 | `findById(id)` e `findByEmail(email)` | Um `SELECT` pela chave primária ou pelo email, já em minúsculas. Devolvem a linha inteira, ou `undefined`. |
 | `findPage({ limit, cursor? })` | Um `SELECT` das contas com `id` maior que o cursor, em ordem de `id`, com uma linha a mais que o `limit`. Devolve `{ items, nextCursor }` com as linhas inteiras. |
 | `setPasswordHash(id, passwordHash)` | Um `UPDATE` do hash da senha. |
+| `setEmailVerified(id, email)` | Um `UPDATE ... WHERE id = ... AND email = ...`. Devolve `true` quando atualizou uma linha. |
 | `setRoleByEmail(email, role)` | Um `UPDATE ... WHERE email = ... RETURNING`. Devolve o usuário atualizado, ou `undefined` quando nenhuma conta tem o email. |
 
 ## Comando `users:promote`

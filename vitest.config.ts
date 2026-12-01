@@ -22,6 +22,7 @@ export default defineConfig({
       SMTP_URL: 'smtp://localhost:1',
       MAIL_FROM: 'Test <no-reply@example.com>',
       JWT_SECRET: 'test-secret-of-at-least-32-bytes!!',
+      EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
       ACCESS_TOKEN_TTL: '',
       REFRESH_TOKEN_TTL: '',
       // The defaults, whatever the shell and `.env` say.

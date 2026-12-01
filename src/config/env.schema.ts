@@ -83,6 +83,10 @@ export const envSchema = z.object({
       },
     )
     .default('30d'),
+  // The page of the front end that the email verification link opens. It
+  // receives `?token=...` and POSTs the token to `/auth/email/verify`: the
+  // link itself must confirm nothing, because mail scanners follow links.
+  EMAIL_VERIFICATION_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }),
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z
     .string()

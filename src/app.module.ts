@@ -29,6 +29,11 @@ import { UsersModule } from './users/users.module.js';
           ttl: auth.refreshTokenTtl,
           absoluteTtl: auth.refreshTokenFamilyTtl,
         },
+        // The handler that mails the links is in `AuthModule`.
+        emailVerification: {
+          url: auth.emailVerificationUrl,
+          ttl: `${auth.emailVerificationTtlHours}h`,
+        },
       }),
     }),
     // After authentication, whose guard sets the user this one reads. A route

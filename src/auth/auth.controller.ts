@@ -1,7 +1,8 @@
-import { Public, type TokenPair } from '@nestjs/authentication';
+import { CurrentUser, Public, type TokenPair } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
+  type EmailVerifiedResponse,
   type RegisteredUserResponse,
   toRegisteredUserResponse,
 } from './auth.mapper.js';
@@ -12,7 +13,10 @@ import {
   refreshTokenSchema,
   type RegisterInput,
   registerSchema,
+  type VerifyEmailInput,
+  verifyEmailSchema,
 } from './auth.schemas.js';
+import type { UserAccount } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
 @Controller('auth')
@@ -51,5 +55,24 @@ export class AuthController {
     @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
   ): Promise<void> {
     return this.auth.logout(body.refreshToken);
+  }
+
+  // A POST, never a GET: mail scanners and link previews follow the links of
+  // an email, and would spend the token.
+  @Public()
+  @Post('email/verify')
+  @HttpCode(200)
+  async verifyEmail(
+    @Body({ schema: verifyEmailSchema }) body: VerifyEmailInput,
+  ): Promise<EmailVerifiedResponse> {
+    await this.auth.verifyEmail(body.token);
+    return { emailVerified: true };
+  }
+
+  @Post('email/verification')
+  @Can.Anyone()
+  @HttpCode(202)
+  resendEmailVerification(@CurrentUser() user: UserAccount): Promise<void> {
+    return this.auth.resendEmailVerification(user);
   }
 }

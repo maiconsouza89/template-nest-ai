@@ -1,5 +1,7 @@
 import {
   AuthenticationError,
+  AuthenticationStorage,
+  EmailVerificationService,
   PasswordHasher,
   RefreshTokenError,
   type TokenPair,
@@ -7,6 +9,7 @@ import {
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
 import { type UserAccount, UsersService } from '../users/users.service.js';
+import { InvalidEmailVerificationTokenError } from './auth.errors.js';
 
 @Injectable()
 export class AuthService {
@@ -16,14 +19,53 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
+    private readonly emailVerification: EmailVerificationService,
+    private readonly storage: AuthenticationStorage,
   ) {}
 
-  /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
+  /**
+   * Creates the account and mails the link that verifies its address. Rejects
+   * with `EmailAlreadyRegisteredError` when the email is taken.
+   */
   async register(email: string, password: string): Promise<UserAccount> {
-    return this.users.create({
+    const user = await this.users.create({
       email,
       passwordHash: await this.passwordHasher.hash(password),
     });
+    try {
+      await this.emailVerification.send(user);
+    } catch (error) {
+      // The account exists: failing the sign-up now would answer a retry with
+      // "email already registered". The user asks for another link instead.
+      this.logger.error('Could not send the verification email', error, {
+        userId: user.id,
+      });
+    }
+    return user;
+  }
+
+  /**
+   * Marks the address the token was mailed to as verified; the token is
+   * spent. Rejects with `InvalidEmailVerificationTokenError` when the token is
+   * unknown, already used or expired, or the address is no longer the user's.
+   */
+  async verifyEmail(token: string): Promise<void> {
+    const verified = await this.emailVerification.verify(token);
+    if (!verified) throw new InvalidEmailVerificationTokenError();
+  }
+
+  /**
+   * Mails a new verification link to the user, and the links sent before
+   * stop working: a user then has one pending link at most, however often
+   * they ask. Nothing is sent to an address already verified.
+   */
+  async resendEmailVerification(user: UserAccount): Promise<void> {
+    if (user.emailVerified) return;
+    await this.storage.emailTokens.deleteUserEmailTokens(
+      user.id,
+      'email-verification',
+    );
+    await this.emailVerification.send(user);
   }
 
   /**

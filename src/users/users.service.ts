@@ -73,6 +73,14 @@ export class UsersService {
     return this.users.setPasswordHash(id, passwordHash);
   }
 
+  /**
+   * Marks the email of the user as verified, if `email` is still their
+   * address. Resolves `false` when it is not, or the user is gone.
+   */
+  markEmailVerified(id: string, email: string): Promise<boolean> {
+    return this.users.setEmailVerified(id, normalizeEmail(email));
+  }
+
   /** Rejects with `UserNotFoundError` when no user has the email. */
   async promoteToAdmin(email: string): Promise<UserAccount> {
     const user = await this.users.setRoleByEmail(

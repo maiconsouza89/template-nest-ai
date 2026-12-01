@@ -68,6 +68,7 @@ Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Dr
 |---|---|---|
 | `users` | `src/users/users.table.ts` | [Usuários](usuarios.md) |
 | `refresh_tokens`, `revoked_refresh_token_families` | `src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#armazenamento) |
+| `email_tokens` | `src/auth/email-tokens.table.ts` | [Verificação de email](verificacao-de-email.md#armazenamento) |
 
 ## Violação de unicidade
 
@@ -115,6 +116,9 @@ drizzle/
     migration.sql
     snapshot.json
   20261201205807_create_refresh_tokens/
+    migration.sql
+    snapshot.json
+  20261201225708_create_email_tokens/
     migration.sql
     snapshot.json
 ```

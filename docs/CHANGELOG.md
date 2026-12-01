@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-01 — Verificação de email
+
+- `POST /api/v1/auth/register` envia o email de verificação, com um link de uso único que vale 24 horas. Uma falha no envio não desfaz o cadastro: vai para o log.
+- `POST /api/v1/auth/email/verify` recebe o `token` do link, marca `emailVerified` e responde 200. Token desconhecido, usado ou vencido recebe 422 `invalid_email_verification_token`.
+- O link abre uma página do front end, que manda o token por `POST`: a API não confirma nada por `GET`.
+- `POST /api/v1/auth/email/verification`, autenticada, reenvia o email e responde 202. Os links enviados antes deixam de valer.
+- Os tokens ficam no PostgreSQL, na tabela `email_tokens`, pelo `DrizzleEmailTokenStore`, que passa na suíte de contrato de `@nestjs/authentication`. **Rode `npm run db:migrate`.**
+- Variável nova e obrigatória: `EMAIL_VERIFICATION_URL`, a página do front end que o link abre. **Acrescente-a ao seu `.env`.**
+- Com `NODE_ENV=production`, a aplicação não sobe com os tokens de email em memória.
+- `UsersService` ganha `markEmailVerified`.
+
+Documentos: [Verificação de email](reference/verificacao-de-email.md) · [Verificar um email no ambiente local](how-to/verificar-email-no-ambiente-local.md) · [Autenticação](reference/autenticacao.md) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Configuração](reference/configuracao.md) · [Erros](reference/erros.md#catálogo) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Email](reference/email.md#templates) · [Usuários](reference/usuarios.md#usersservice) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Rotas de usuários, autorização por policy e paginação por cursor
 
 - `GET /api/v1/users/me` responde 200 com o usuário autenticado, sem o hash da senha.

@@ -18,3 +18,8 @@ export function toRegisteredUserResponse(
     createdAt: user.createdAt,
   };
 }
+
+/** The answer of an email verification. */
+export interface EmailVerifiedResponse {
+  emailVerified: true;
+}

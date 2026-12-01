@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { asc, eq, gt } from 'drizzle-orm';
+import { and, asc, eq, gt } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
@@ -31,6 +31,11 @@ export interface UsersRepository {
    */
   findPage(page: PageParams): Promise<Page<User>>;
   setPasswordHash(id: string, passwordHash: string): Promise<void>;
+  /**
+   * Marks the user verified only while `email` is their address. Resolves
+   * `false` when no such user has it.
+   */
+  setEmailVerified(id: string, email: string): Promise<boolean>;
   /** Resolves with the updated user, or `undefined` when no user has the email. */
   setRoleByEmail(email: string, role: UserRole): Promise<User | undefined>;
 }
@@ -85,6 +90,17 @@ export class DrizzleUsersRepository implements UsersRepository {
 
   async setPasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
+  }
+
+  async setEmailVerified(id: string, email: string): Promise<boolean> {
+    // One conditional write: a link mailed to an address the user has since
+    // changed verifies nothing.
+    const updated = await this.db
+      .update(users)
+      .set({ emailVerified: true })
+      .where(and(eq(users.id, id), eq(users.email, email)))
+      .returning({ id: users.id });
+    return updated.length === 1;
   }
 
   async setRoleByEmail(

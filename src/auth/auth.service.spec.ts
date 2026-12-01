@@ -1,5 +1,7 @@
 import {
   AuthenticationError,
+  type AuthenticationStorage,
+  type EmailVerificationService,
   PasswordHasher,
   RefreshTokenError,
   type TokenPair,
@@ -7,10 +9,12 @@ import {
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
 import type { UserAccount, UsersService } from '../users/users.service.js';
+import { InvalidEmailVerificationTokenError } from './auth.errors.js';
 import { AuthService } from './auth.service.js';
 
 const PASSWORD = 'correct horse battery';
 const USER_ID = '0198c0de-0000-7000-8000-000000000000';
+const account = { id: USER_ID, email: 'ana@example.com' } as UserAccount;
 const PAIR: TokenPair = {
   accessToken: 'jwt',
   expiresIn: 900,
@@ -30,10 +34,17 @@ describe('AuthService', () => {
     refresh: vi.fn<TokenService['refresh']>(),
     revoke: vi.fn<TokenService['revoke']>(),
   };
+  const emailVerification = {
+    send: vi.fn<EmailVerificationService['send']>(),
+    verify: vi.fn<EmailVerificationService['verify']>(),
+  };
+  const emailTokens = { deleteUserEmailTokens: vi.fn() };
   const service = new AuthService(
     users as unknown as UsersService,
     passwordHasher,
     tokens as unknown as TokenService,
+    emailVerification as unknown as EmailVerificationService,
+    { emailTokens } as unknown as AuthenticationStorage,
   );
   let passwordHash: string;
 
@@ -61,6 +72,92 @@ describe('AuthService', () => {
       await expect(
         passwordHasher.verify(PASSWORD, created.passwordHash),
       ).resolves.toBe(true);
+    });
+  });
+
+  describe('register and the verification email', () => {
+    it('mails the verification link to the new account', async () => {
+      users.create.mockResolvedValue(account);
+
+      await service.register('ana@example.com', PASSWORD);
+
+      expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
+    });
+
+    it('sends nothing when the account was not created', async () => {
+      users.create.mockRejectedValue(new Error('taken'));
+
+      await expect(
+        service.register('ana@example.com', PASSWORD),
+      ).rejects.toThrow('taken');
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
+    it('keeps the account, and logs, when the email cannot be sent', async () => {
+      const error = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
+      users.create.mockResolvedValue(account);
+      emailVerification.send.mockRejectedValue(new Error('smtp down'));
+
+      await expect(service.register('ana@example.com', PASSWORD)).resolves.toBe(
+        account,
+      );
+      expect(error).toHaveBeenCalledTimes(1);
+      error.mockRestore();
+    });
+  });
+
+  describe('verifyEmail', () => {
+    it('resolves when the token verifies an address', async () => {
+      emailVerification.verify.mockResolvedValue({
+        userId: USER_ID,
+        email: 'ana@example.com',
+      });
+
+      await expect(service.verifyEmail('token')).resolves.toBeUndefined();
+      expect(emailVerification.verify).toHaveBeenCalledWith('token');
+    });
+
+    it('rejects a token that verifies nothing', async () => {
+      emailVerification.verify.mockResolvedValue(null);
+
+      await expect(service.verifyEmail('token')).rejects.toThrow(
+        InvalidEmailVerificationTokenError,
+      );
+    });
+  });
+
+  describe('resendEmailVerification', () => {
+    it('mails a new link to an unverified user, after dropping the old ones', async () => {
+      const user = { ...account, emailVerified: false };
+
+      await service.resendEmailVerification(user);
+
+      expect(emailTokens.deleteUserEmailTokens).toHaveBeenCalledWith(
+        USER_ID,
+        'email-verification',
+      );
+      expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(user);
+      expect(
+        emailTokens.deleteUserEmailTokens.mock.invocationCallOrder[0],
+      ).toBeLessThan(emailVerification.send.mock.invocationCallOrder[0]);
+    });
+
+    it('sends nothing to a verified user', async () => {
+      await service.resendEmailVerification({
+        ...account,
+        emailVerified: true,
+      });
+
+      expect(emailTokens.deleteUserEmailTokens).not.toHaveBeenCalled();
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the email cannot be sent', async () => {
+      emailVerification.send.mockRejectedValue(new Error('smtp down'));
+
+      await expect(
+        service.resendEmailVerification({ ...account, emailVerified: false }),
+      ).rejects.toThrow('smtp down');
     });
   });
 

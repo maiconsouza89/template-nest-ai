@@ -1,8 +1,9 @@
 import { AppModule } from '../src/app.module.js';
+import { DrizzleEmailTokenStore } from '../src/auth/email-token.store.js';
 import { DrizzleRefreshTokenStore } from '../src/auth/refresh-token.store.js';
 import { createTestApp } from './create-test-app.js';
 
-describe('Refresh token storage in production (e2e)', () => {
+describe('Token storage in production (e2e)', () => {
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('SHUTDOWN_DELAY_MS', '0');
@@ -12,7 +13,7 @@ describe('Refresh token storage in production (e2e)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('boots with the refresh tokens in the database', async () => {
+  it('boots with the refresh tokens and the email tokens in the database', async () => {
     const app = await createTestApp({ imports: [AppModule] });
 
     await app.close();
@@ -26,6 +27,16 @@ describe('Refresh token storage in production (e2e)', () => {
 
     await expect(boot).rejects.toThrow(
       /no store is registered for `refreshTokens`.*NODE_ENV is "production"/,
+    );
+  });
+
+  it('refuses to boot when the email tokens would live in memory', async () => {
+    const boot = createTestApp({ imports: [AppModule] }, {}, (builder) =>
+      builder.overrideProvider(DrizzleEmailTokenStore).useValue({}),
+    );
+
+    await expect(boot).rejects.toThrow(
+      /no store is registered for `emailTokens`.*NODE_ENV is "production"/,
     );
   });
 });

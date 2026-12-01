@@ -160,6 +160,46 @@ describe('DrizzleUsersRepository', () => {
     });
   });
 
+  describe('setEmailVerified', () => {
+    it('verifies that user only, while the email is still theirs', async () => {
+      const ana = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'hash',
+      });
+      const bia = await repository.create({
+        email: 'bia@example.com',
+        passwordHash: 'hash',
+      });
+
+      await expect(
+        repository.setEmailVerified(ana.id, 'old@example.com'),
+      ).resolves.toBe(false);
+      await expect(
+        repository.setEmailVerified(bia.id, ana.email),
+      ).resolves.toBe(false);
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        emailVerified: false,
+      });
+
+      await expect(
+        repository.setEmailVerified(ana.id, ana.email),
+      ).resolves.toBe(true);
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        emailVerified: true,
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves false for a user that does not exist', async () => {
+      await expect(
+        repository.setEmailVerified(
+          '0198c0de-0000-7000-8000-000000000000',
+          'ana@example.com',
+        ),
+      ).resolves.toBe(false);
+    });
+  });
+
   describe('setPasswordHash', () => {
     it('replaces the hash of that user only', async () => {
       const ana = await repository.create({
