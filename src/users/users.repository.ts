@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { eq } from 'drizzle-orm';
+import { asc, eq, gt } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
+import { type Page, type PageParams, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
 import {
@@ -23,6 +24,12 @@ export interface UsersRepository {
   findById(id: string): Promise<User | undefined>;
   /** `email` as stored: in lower case. */
   findByEmail(email: string): Promise<User | undefined>;
+  /**
+   * A page of users in id order, which follows the order they were created
+   * in. Not a snapshot: a user whose insert commits after the walk has passed
+   * its id is left for the next walk.
+   */
+  findPage(page: PageParams): Promise<Page<User>>;
   setPasswordHash(id: string, passwordHash: string): Promise<void>;
   /** Resolves with the updated user, or `undefined` when no user has the email. */
   setRoleByEmail(email: string, role: UserRole): Promise<User | undefined>;
@@ -62,6 +69,18 @@ export class DrizzleUsersRepository implements UsersRepository {
       .from(users)
       .where(eq(users.email, email));
     return user;
+  }
+
+  async findPage({ limit, cursor }: PageParams): Promise<Page<User>> {
+    // Keyset paging on the primary key: no OFFSET, and one row more than the
+    // page to learn whether there is a next one.
+    const rows = await this.db
+      .select()
+      .from(users)
+      .where(cursor ? gt(users.id, cursor) : undefined)
+      .orderBy(asc(users.id))
+      .limit(limit + 1);
+    return toPage(rows, limit);
   }
 
   async setPasswordHash(id: string, passwordHash: string): Promise<void> {

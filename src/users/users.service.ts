@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { mapPage, type Page, type PageParams } from '../database/page.js';
 import { UserNotFoundError } from './users.errors.js';
 import {
   USERS_REPOSITORY,
@@ -52,6 +53,11 @@ export class UsersService {
   async findById(id: string): Promise<UserAccount | undefined> {
     const user = await this.users.findById(id);
     return user && toUserAccount(user);
+  }
+
+  /** A page of the accounts, oldest first. */
+  async list(page: PageParams): Promise<Page<UserAccount>> {
+    return mapPage(await this.users.findPage(page), toUserAccount);
   }
 
   /** The password hash of the account with the email, to check a password. */

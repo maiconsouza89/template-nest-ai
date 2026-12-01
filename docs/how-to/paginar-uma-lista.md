@@ -1,0 +1,54 @@
+# Paginar uma lista
+
+Como fazer uma rota de lista devolver páginas por cursor, do repositório ao controller. O exemplo é uma lista de relatórios; `GET /users` é a implementação de referência. O contrato está em [Paginação](../reference/paginacao.md).
+
+A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a página é ordenada por ele.
+
+1. No repositório, acrescente o método à interface e implemente a query. Peça `limit + 1` linhas em ordem de `id` e entregue-as a `toPage`:
+
+   ```ts
+   // src/reports/reports.repository.ts
+   import { asc, gt } from 'drizzle-orm';
+   import { type Page, type PageParams, toPage } from '../database/page.js';
+
+   async findPage({ limit, cursor }: PageParams): Promise<Page<Report>> {
+     const rows = await this.db
+       .select()
+       .from(reports)
+       .where(cursor ? gt(reports.id, cursor) : undefined)
+       .orderBy(asc(reports.id))
+       .limit(limit + 1);
+     return toPage(rows, limit);
+   }
+   ```
+
+   Sem o `+ 1`, `nextCursor` sai sempre `null`. Para filtrar, junte as condições com `and(...)`; o filtro entra como um parâmetro a mais do método.
+
+2. No service, repasse os parâmetros e converta os itens, se o tipo que a feature expõe for outro:
+
+   ```ts
+   async list(page: PageParams): Promise<Page<ReportSummary>> {
+     return mapPage(await this.reports.findPage(page), toReportSummary);
+   }
+   ```
+
+3. No controller, valide a query com `pageQuerySchema` e passe os itens pelo mapper de resposta:
+
+   ```ts
+   import { mapPage, type Page } from '../database/page.js';
+   import { type PageQuery, pageQuerySchema } from '../http/pagination.js';
+
+   @Get()
+   @Can(ReportsPolicy, 'list')
+   async list(
+     @Query({ schema: pageQuerySchema }) query: PageQuery,
+   ): Promise<Page<ReportResponse>> {
+     return mapPage(await this.reports.list(query), toReportResponse);
+   }
+   ```
+
+   Para uma lista com filtros na query string, estenda o schema no `<feature>.schemas.ts`: `pageQuerySchema.extend({ status: z.enum(STATUSES).optional() })`.
+
+4. Teste o repositório num teste de integração: as páginas saem em ordem de criação, a última tem `nextCursor: null`, e um registro criado depois de uma página aparece nas seguintes. Copie os casos de `findPage` em `src/users/users.repository.int-spec.ts`.
+
+5. Teste a rota num teste e2e: siga o `nextCursor` até `null` e confira que `limit=0` e `limit=101` respondem 400 `validation_error`.

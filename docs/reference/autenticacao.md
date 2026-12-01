@@ -112,6 +112,8 @@ Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/ref
 
 O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
 
+Um token válido não basta: a rota também declara quem pode chamá-la, com `@Can.Anyone()` ou `@Can()`, ou responde 403. Veja [Autorização](autorizacao.md).
+
 ## Usuário autenticado
 
 A cada requisição, o `JwtAuthProvider` confere o token e carrega a conta do banco pelo `sub`. Por isso uma mudança de papel vale na requisição seguinte, e o token de uma conta apagada deixa de funcionar.

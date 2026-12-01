@@ -1,6 +1,6 @@
 # Abrir uma rota e ler o usuário autenticado
 
-Toda rota nasce fechada: sem um access token válido ela responde 401. Este guia mostra como abrir uma rota para quem não tem token e como ler, numa rota fechada, quem está chamando.
+Toda rota nasce fechada: sem um access token válido ela responde 401, e com um token ela responde 403 até declarar quem pode chamá-la. Este guia mostra como abrir uma rota para quem não tem token, como abri-la para qualquer usuário autenticado e como ler quem está chamando.
 
 ## Abrir uma rota
 
@@ -22,18 +22,40 @@ export class PlansController {
 
 Marque o controller só quando todas as rotas dele forem públicas. Num controller com rotas dos dois tipos, marque método por método: uma rota nova nesse controller continua nascendo fechada.
 
+## Abrir uma rota para qualquer usuário autenticado
+
+Marque o método com `@Can.Anyone()`. A rota continua exigindo o token, mas não confere papel:
+
+```ts
+import { Can } from '@nestjs/authorization';
+import { Controller, Get } from '@nestjs/common';
+
+@Controller('orders')
+export class OrdersController {
+  @Get()
+  @Can.Anyone()
+  list() {
+    return this.orders.listMine();
+  }
+}
+```
+
+Uma rota com `@Can.Anyone()` atende todo usuário: é o service que limita o que cada um vê, filtrando pelo dono na query. Para deixar a rota só para um papel, veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md).
+
 ## Ler o usuário num controller
 
 Numa rota fechada, `@CurrentUser()` entrega a conta de quem chama:
 
 ```ts
 import { CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import { Controller, Get } from '@nestjs/common';
 import type { UserAccount } from '../users/users.service.js';
 
 @Controller('orders')
 export class OrdersController {
   @Get()
+  @Can.Anyone()
   list(@CurrentUser() user: UserAccount) {
     return this.orders.listByOwner(user.id);
   }
@@ -65,7 +87,7 @@ export class OrdersService {
 
 ## Conferir
 
-Escreva um teste e2e para cada rota: a pública responde sem token, e a fechada responde 401 sem token e 200 com um.
+Escreva um teste e2e para cada rota: a pública responde sem token, e a fechada responde 401 sem token e 200 com um. Um 403 com um token válido quer dizer que a rota não declarou `@Can.Anyone()` nem `@Can()`.
 
 ```ts
 const { accessToken } = await app.get(TokenService).issue(user.id);
@@ -77,4 +99,4 @@ await request(app.getHttpServer())
   .expect(200);
 ```
 
-O formato das respostas 401 e os detalhes do token estão em [Autenticação](../reference/autenticacao.md).
+O formato das respostas 401 e os detalhes do token estão em [Autenticação](../reference/autenticacao.md); as declarações de acesso, em [Autorização](../reference/autorizacao.md).

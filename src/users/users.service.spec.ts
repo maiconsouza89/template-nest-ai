@@ -18,12 +18,14 @@ describe('UsersService', () => {
   const create = vi.fn<UsersRepository['create']>();
   const findById = vi.fn<UsersRepository['findById']>();
   const findByEmail = vi.fn<UsersRepository['findByEmail']>();
+  const findPage = vi.fn<UsersRepository['findPage']>();
   const setPasswordHash = vi.fn<UsersRepository['setPasswordHash']>();
   const setRoleByEmail = vi.fn<UsersRepository['setRoleByEmail']>();
   const service = new UsersService({
     create,
     findById,
     findByEmail,
+    findPage,
     setPasswordHash,
     setRoleByEmail,
   });
@@ -43,6 +45,18 @@ describe('UsersService', () => {
         email: 'ana@example.com',
         passwordHash: 'hash',
       });
+    });
+  });
+
+  describe('list', () => {
+    it('resolves with the page, without the password hashes', async () => {
+      findPage.mockResolvedValue({ items: [user], nextCursor: user.id });
+
+      await expect(service.list({ limit: 1 })).resolves.toEqual({
+        items: [account],
+        nextCursor: user.id,
+      });
+      expect(findPage).toHaveBeenCalledWith({ limit: 1 });
     });
   });
 

@@ -78,6 +78,7 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/unauthorized` | 401 | O token é inválido, venceu ou é de uma conta que não existe mais. |
 | `/problems/invalid_credentials` | 401 | Login com email ou senha errados. |
 | `/problems/invalid_refresh_token` | 401 | Refresh com token desconhecido, vencido, revogado ou já gasto. O cliente faz login de novo. |
+| `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
 | `/problems/not_found` | 404 | A rota não existe. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |

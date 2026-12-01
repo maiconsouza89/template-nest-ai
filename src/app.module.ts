@@ -1,4 +1,5 @@
 import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { AppController } from './app.controller.js';
@@ -30,6 +31,10 @@ import { UsersModule } from './users/users.module.js';
         },
       }),
     }),
+    // After authentication, whose guard sets the user this one reads. A route
+    // that declares no check (`@Can()`, `@Can.Anyone()` or `@Public()`) is
+    // denied.
+    AuthorizationModule.forRoot(),
     AuthModule,
     UsersModule,
   ],

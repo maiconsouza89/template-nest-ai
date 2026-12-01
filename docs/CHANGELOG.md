@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-01 — Rotas de usuários, autorização por policy e paginação por cursor
+
+- `GET /api/v1/users/me` responde 200 com o usuário autenticado, sem o hash da senha.
+- `GET /api/v1/users` lista as contas para quem tem o papel `admin`; os demais recebem 403 `forbidden`.
+- `@nestjs/authorization` com guard global: **toda rota precisa declarar quem pode chamá-la** (`@Public()`, `@Can.Anyone()` ou `@Can(Policy, 'habilidade')`). Sem declaração, responde 403 a todo usuário autenticado. `POST /api/v1/auth/logout` passa a declarar `@Can.Anyone()`.
+- Policies ficam em `<feature>.policy.ts`; a primeira é a `UsersPolicy`.
+- Paginação por cursor para todas as listas: `?limit=&cursor=`, `limit` de 1 a 100 (padrão 20), resposta `{ items, nextCursor }`, sem `OFFSET` nem `COUNT(*)`. `limit` fora da faixa responde 400 `validation_error`.
+- Peças novas para listas: `pageQuerySchema` (`src/http/pagination.ts`) e `Page`, `PageParams`, `toPage` e `mapPage` (`src/database/page.ts`).
+- `UsersService` ganha `list`, e o repositório, `findPage`.
+
+Documentos: [Usuários](reference/usuarios.md#rotas) · [Autorização](reference/autorizacao.md) · [Paginação](reference/paginacao.md) · [Restringir uma rota com uma policy](how-to/restringir-rota-com-policy.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão) · [Erros](reference/erros.md#catálogo) · [Pipeline HTTP](reference/pipeline-http.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Refresh token rotativo e logout
 
 - `POST /api/v1/auth/login` passa a devolver também um `refreshToken`, opaco e de uso único, que vale 30 dias.

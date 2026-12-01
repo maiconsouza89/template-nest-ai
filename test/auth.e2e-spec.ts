@@ -3,6 +3,7 @@ import {
   type TokenPair,
   TokenService,
 } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import { Controller, Get } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
@@ -12,10 +13,11 @@ import { createTestApp, PROBLEM_JSON } from './create-test-app.js';
 
 const PASSWORD = 'correct horse battery';
 
-// A route that declares nothing, so the global guard protects it.
+// A route for any signed-in user: the global guard asks for the token.
 @Controller('whoami')
 class WhoAmIController {
   @Get()
+  @Can.Anyone()
   whoAmI(@CurrentUser() user: UserAccount) {
     return user;
   }
