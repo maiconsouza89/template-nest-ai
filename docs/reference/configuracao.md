@@ -8,6 +8,9 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 |---|---|---|---|
 | `NODE_ENV` | `development`, `production` ou `test` | `development` | Ambiente em que a aplicação roda. |
 | `PORT` | inteiro de 1 a 65535 | `3000` | Porta em que o servidor HTTP escuta. |
+| `DATABASE_URL` | URL `postgres://` ou `postgresql://`, com host | obrigatória | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
+
+Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
 
 O arquivo `.env.example` lista todas as variáveis. Copie-o para `.env` no ambiente local; o `.env` não é versionado.
 
@@ -33,6 +36,7 @@ Variáveis que o schema não declara (`PATH`, `HOME` e outras) são ignoradas. U
 |---|---|
 | `src/config/env.schema.ts` | `envSchema` (o schema do env), `validateEnv` (validação no boot) e `readEnv` (env tipado para os namespaces). |
 | `src/config/app.config.ts` | Namespace `app`. |
+| `src/config/database.config.ts` | Namespace `database`. |
 | `src/config/config.module.ts` | `AppConfigModule`: registra o `ConfigModule` como global, com a validação e os namespaces. |
 | `.env.example` | Lista de todas as variáveis, com comentário. |
 
@@ -44,6 +48,7 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 |---|---|---|---|---|
 | `app` | `src/config/app.config.ts` | `nodeEnv` | `'development' \| 'production' \| 'test'` | `NODE_ENV` |
 | `app` | `src/config/app.config.ts` | `port` | `number` | `PORT` |
+| `database` | `src/config/database.config.ts` | `url` | `string` | `DATABASE_URL` |
 
 Injeção numa classe:
 
@@ -69,9 +74,13 @@ const { port } = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
 
 O `AppConfigModule` é global: nenhum módulo precisa importá-lo para injetar um namespace.
 
+## Nos testes
+
+O Vitest define `DATABASE_URL` com um valor fixo, no campo `env` de `vitest.config.ts`, que vence o do shell e o do `.env`. Assim os testes rodam sem `.env` e nunca alcançam o banco de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
+
 ## Restrições
 
-- `process.env` só é lido dentro de `src/config/`. O resto do código injeta um namespace.
+- `process.env` só é lido dentro de `src/config/`. O resto do código injeta um namespace. A exceção é `drizzle.config.ts`, na raiz: o Drizzle Kit roda fora do Nest e lê `DATABASE_URL` direto do ambiente.
 - Não use `ConfigService.get()`: ele devolve o valor bruto do ambiente, como string e sem os padrões do schema. Só os namespaces têm os valores convertidos.
 - Um namespace obtém os valores com `readEnv()`, que aplica o `envSchema` ao `process.env`. Toda variável chega ao `process.env` como string, então o schema tem que converter a partir de string (`z.coerce.number()`, `z.stringbool()`, `.transform()` para listas).
 

@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4 done
+  class F1,F2,F3,F4,D1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -147,11 +147,11 @@ flowchart TD
 
 - **Depende de:** F3
 - **Brief:** §5 Banco; §9 Migrations; §12 Ambiente local
-- [ ] `docker-compose.yml` sobe `postgres:19`
-- [ ] `@nestjs/drizzle` com driver `pg` e conexão lida da configuração
-- [ ] `drizzle-kit generate` grava SQL versionado em `drizzle/`; `npm run db:migrate` aplica
-- [ ] A app não roda migration no boot
-- [ ] ADR: PostgreSQL 19 + Drizzle atrás de repositório com token
+- [x] `docker-compose.yml` sobe `postgres:19`
+- [x] `@nestjs/drizzle` com driver `pg` e conexão lida da configuração
+- [x] `drizzle-kit generate` grava SQL versionado em `drizzle/`; `npm run db:migrate` aplica
+- [x] A app não roda migration no boot
+- [x] ADR: PostgreSQL 19 + Drizzle atrás de repositório com token
 
 ### M1 — Email
 

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { appConfig } from './app.config.js';
+import { databaseConfig } from './database.config.js';
 import { validateEnv } from './env.schema.js';
 
 /**
@@ -12,7 +13,7 @@ import { validateEnv } from './env.schema.js';
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
-      load: [appConfig],
+      load: [appConfig, databaseConfig],
     }),
   ],
 })

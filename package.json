@@ -21,6 +21,8 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "lint:arch": "depcruise src test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "arch:graph": "depcruise src --include-only \"^src\" --exclude \"[.-]spec[.]ts$\" --collapse \"^src/[^/]+\" --output-type mermaid --output-to docs/reference/arquitetura.mmd"
   },
   "dependencies": {

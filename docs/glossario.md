@@ -9,11 +9,14 @@ Termos do template, em ordem alfabética.
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
+- **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate`. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
+- **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
+- **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Teste e2e**: teste em `test/` que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada.

@@ -1,0 +1,28 @@
+# Local services for development. The app itself runs on the host with
+# `npm run start:dev`.
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      # Set POSTGRES_PORT when 5432 is taken on the host, and use the same
+      # port in DATABASE_URL.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the socket also answers while the image is still initializing
+      # a new volume, before the server accepts connections from the host.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      # Probe every second while starting, so `up --wait` returns promptly.
+      start_period: 30s
+      start_interval: 1s
+
+volumes:
+  postgres-data:

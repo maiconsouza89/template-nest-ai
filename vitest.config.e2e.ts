@@ -1,10 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import unit from './vitest.config.js';
 
+// Same setup as the unit tests; only the files change.
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
-  test: {
-    globals: true,
-    root: './',
-    include: ['**/*.e2e-spec.ts'],
-  },
+  ...unit,
+  test: { ...unit.test, include: ['**/*.e2e-spec.ts'] },
 });

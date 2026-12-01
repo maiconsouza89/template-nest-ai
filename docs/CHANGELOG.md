@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-01 — PostgreSQL e Drizzle
+
+- `docker-compose.yml` sobe o `postgres:19` do ambiente local.
+- `DatabaseModule` registra o banco com `@nestjs/drizzle` e o driver `pg`; o pool conecta na primeira query, espera no máximo 5 segundos por uma conexão e fecha com a aplicação.
+- Variável obrigatória `DATABASE_URL` e namespace `database`. **Mudança incompatível:** sem a variável, a aplicação não sobe.
+- `npm run db:generate` grava as migrations em `drizzle/` e `npm run db:migrate` as aplica; a aplicação não migra ao subir.
+- Os testes recebem uma `DATABASE_URL` fixa do Vitest, e `vitest.config.e2e.ts` passa a herdar de `vitest.config.ts`.
+
+Documentos: [Banco de dados](reference/banco-de-dados.md) · [Criar uma migration](how-to/criar-migration.md) · [Configuração](reference/configuracao.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [ADR 0006](adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Pipeline HTTP e erros em RFC 9457
 
 - As rotas de negócio passam a ficar sob `/api/v1` (versionamento por URI); a rota de exemplo mudou de `/` para `/api/v1`.

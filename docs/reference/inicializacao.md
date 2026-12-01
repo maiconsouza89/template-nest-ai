@@ -21,6 +21,7 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
 | `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md). |
+| `src/database/` | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
 
 ## Adaptador HTTP
 
@@ -34,6 +35,8 @@ A aplicação usa o `NodeAdapter`, do pacote `@nestjs/platform-node`, e o tipo d
 | Porta | `3000` por padrão | variável de ambiente `PORT`, lida do namespace `app` |
 
 O ambiente é validado antes de a aplicação escutar: com uma variável inválida o processo termina com código 1. Veja [Configuração](configuracao.md).
+
+A aplicação sobe sem se conectar ao banco e sem aplicar migrations. Veja [Banco de dados](banco-de-dados.md).
 
 ## `configureApp(app)`
 
@@ -81,6 +84,8 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run lint` | Roda o oxlint em `src/` e `test/` e, em seguida, `lint:arch`. |
 | `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
+| `npm run db:generate` | Gera uma migration a partir das tabelas. Veja [Banco de dados](banco-de-dados.md). |
+| `npm run db:migrate` | Aplica as migrations pendentes. |
 | `npm test` | Roda os testes unitários (`**/*.spec.ts`). |
 | `npm run test:e2e` | Roda os testes e2e (`**/*.e2e-spec.ts`). |
 | `npm run test:cov` | Roda os testes unitários com relatório de cobertura. |

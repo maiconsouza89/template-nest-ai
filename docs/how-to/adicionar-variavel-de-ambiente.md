@@ -41,6 +41,8 @@ Como fazer a aplicação ler uma variável nova, validada no boot e tipada no c�
 
 5. Acrescente a variável à tabela de [Configuração](../reference/configuracao.md) e cubra a regra nova em `src/config/env.schema.spec.ts`.
 
+6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `vitest.config.ts` e no objeto `required` de `src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação.
+
 Não leia `process.env` fora de `src/config/`.
 
 Uma variável obrigatória nova é uma mudança incompatível: o commit leva `!` e o rodapé `BREAKING CHANGE:`, como descreve o `CONTRIBUTING.md`.

@@ -1,0 +1,102 @@
+# Banco de dados
+
+Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação registra, os comandos de migration e os arquivos envolvidos.
+
+## Versões
+
+| Item | Versão | Observação |
+|---|---|---|
+| PostgreSQL | 19 | Imagem `postgres:19` no `docker-compose.yml`. |
+| `drizzle-orm` | 1.0.0-rc.6 | Versão exata no `package.json` (release candidate). |
+| `drizzle-kit` | 1.0.0-rc.6 | Versão exata; dependência de desenvolvimento. |
+| `@nestjs/drizzle` | 0.0.2 | Versão exata. |
+| `pg` | 8 | Driver. |
+
+## Serviço local
+
+`docker compose up -d --wait` sobe o serviço `postgres` e só retorna quando ele aceita conexões.
+
+| Parâmetro | Valor |
+|---|---|
+| Usuário, senha e banco | `app`, `app` e `app` |
+| Endereço no host | `127.0.0.1:5432` |
+| Porta no host | `5432`, ou o valor de `POSTGRES_PORT` |
+| Dados | volume `postgres-data` |
+| URL correspondente | `postgres://app:app@localhost:5432/app` (a do `.env.example`) |
+
+`POSTGRES_PORT` é lida só pelo Docker Compose, do shell ou do `.env`. Ao mudá-la, use a mesma porta em `DATABASE_URL`.
+
+`docker compose down` para o serviço e mantém os dados. `docker compose down -v` apaga também o volume.
+
+## Conexão
+
+`DatabaseModule`, em `src/database/database.module.ts`, registra o banco com o `DrizzleModule` do `@nestjs/drizzle` e o driver `pg`. O `AppModule` o importa.
+
+| Comportamento | Detalhe |
+|---|---|
+| Origem da URL | Campo `url` do namespace `database` (variável `DATABASE_URL`). Veja [Configuração](configuracao.md). |
+| Pool | Um pool do `pg` por aplicação, com no máximo 10 conexões (padrão do driver). |
+| Primeira conexão | Na primeira query. Subir a aplicação não abre conexão: ela sobe mesmo com o banco fora do ar. |
+| Espera por conexão | 5 segundos. Passado o prazo, a query falha, com o banco inacessível ou com todas as conexões do pool ocupadas. |
+| Fechamento | O pool é fechado em `app.close()`. |
+| Migrations | A aplicação nunca aplica migrations ao subir. |
+
+## Injeção
+
+O banco é injetado com `@InjectDrizzle()`, em repositórios (`*.repository.ts`) e stores (`*.store.ts`):
+
+```ts
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+
+@Injectable()
+export class ExampleRepository {
+  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+}
+```
+
+O provider é global: nenhum módulo precisa importar o `DatabaseModule` para injetar o banco. Controllers e services não importam `drizzle-orm`, `pg` nem `@nestjs/drizzle`; as [regras de arquitetura](regras-de-arquitetura.md) reprovam o import.
+
+## Tabelas
+
+Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Drizzle Kit lê todos os arquivos `src/**/*.table.ts`.
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run db:generate` | Compara as tabelas com as migrations existentes e grava a diferença como uma migration nova em `drizzle/`. Falha com `No schema files found` enquanto não existir nenhum `*.table.ts`. |
+| `npm run db:migrate` | Aplica ao banco de `DATABASE_URL` as migrations ainda não aplicadas, em ordem. Sem migration pendente, não faz nada. |
+
+Os dois rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts` e carrega o `.env` por conta própria; uma variável já definida no ambiente vence a do `.env`.
+
+## Migrations
+
+Cada migration é uma pasta em `drizzle/`, versionada no Git:
+
+```
+drizzle/
+  20261201153153_create_users/
+    migration.sql
+    snapshot.json
+```
+
+| Item | Papel |
+|---|---|
+| Nome da pasta | Data e hora em UTC (`AAAAMMDDHHMMSS`) e o nome da migration. As pastas são aplicadas em ordem de nome. |
+| `migration.sql` | O SQL aplicado. Pode ser revisado e editado antes de ser aplicado a algum banco. |
+| `snapshot.json` | Estado que o Drizzle Kit usa para calcular a próxima migration. Não é editado à mão. |
+| Tabela `drizzle.__drizzle_migrations` | Registro, no próprio banco, das migrations já aplicadas. |
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `docker-compose.yml` | Serviço `postgres` do ambiente local. |
+| `drizzle.config.ts` | Configuração do Drizzle Kit: dialeto, caminho das tabelas, pasta das migrations e URL do banco. |
+| `drizzle/` | Migrations. A pasta é criada pela primeira migration. |
+| `src/config/database.config.ts` | Namespace `database`. |
+| `src/database/database.module.ts` | `DatabaseModule`. |
+
+Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0006](../adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md).

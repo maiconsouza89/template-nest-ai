@@ -9,6 +9,8 @@ export const envSchema = z.object({
     .enum(['development', 'production', 'test'])
     .default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // The hostname rule rejects `postgres:app@host/db`, a URL missing its `//`.
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
 });
 
 // `PORT=` (a compose file passing an unset variable through) means "not set".

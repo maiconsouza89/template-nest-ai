@@ -1,0 +1,30 @@
+import { Module } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { databaseConfig } from '../config/database.config.js';
+
+// How long a query waits for a connection, new or free in the pool, before it
+// fails. Without it a request hangs for as long as the database is unreachable.
+const CONNECTION_TIMEOUT_MS = 5_000;
+
+/**
+ * Registers the PostgreSQL database. Inject it with `@InjectDrizzle()` in a
+ * repository or store. The pool connects on the first query and is closed by
+ * `app.close()`. Migrations are never applied here: run `npm run db:migrate`.
+ */
+@Module({
+  imports: [
+    DrizzleModule.forRootAsync({
+      inject: [databaseConfig.KEY],
+      useFactory: (config: ConfigType<typeof databaseConfig>) => ({
+        drizzle,
+        connection: {
+          connectionString: config.url,
+          connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+        },
+      }),
+    }),
+  ],
+})
+export class DatabaseModule {}
