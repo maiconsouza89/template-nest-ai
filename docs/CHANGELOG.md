@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-01 — Email
+
+- `AppMailModule` registra o `@nestjs/mail` com transporte SMTP, remetente padrão e templates em arquivo; o `Mailer` é injetável em qualquer módulo.
+- Cada envio é tentado 3 vezes, com espera crescente entre as tentativas, e cada etapa da conversa SMTP tem prazo curto (5 segundos para conectar).
+- Variáveis obrigatórias `SMTP_URL` e `MAIL_FROM` e namespace `mail`. **Mudança incompatível:** sem elas, a aplicação não sobe.
+- Templates em pt-BR para confirmação de email e redefinição de senha, com layout comum, copiados para `dist/` no build.
+- Mailpit no `docker-compose.yml`: recebe os emails de desenvolvimento e os mostra em `http://localhost:8025`.
+- `createTestApp` troca o SMTP por um transporte em memória, e `mailbox(app)` dá acesso aos emails enviados.
+
+Documentos: [Email](reference/email.md) · [Enviar um email](how-to/enviar-email.md) · [Configuração](reference/configuracao.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — PostgreSQL e Drizzle
 
 - `docker-compose.yml` sobe o `postgres:19` do ambiente local.

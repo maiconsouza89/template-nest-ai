@@ -22,6 +22,7 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
 | `src/http/` | Request ID, validação de entrada e formato de erro. Veja [Pipeline HTTP](pipeline-http.md). |
 | `src/database/` | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
+| `src/mail/` | Envio de email e templates. Veja [Email](email.md). |
 
 ## Adaptador HTTP
 
@@ -72,13 +73,13 @@ import { createTestApp } from './create-test-app.js';
 app = await createTestApp({ imports: [AppModule] });
 ```
 
-A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `new NodeAdapter()`, chama `configureApp` e `app.init()`. Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. Feche a aplicação com `app.close()` ao fim da suíte.
+A função recebe os metadados de um módulo de teste (`imports`, `controllers`, `providers`), cria a aplicação com `new NodeAdapter()`, chama `configureApp` e `app.init()`. Sem `new NodeAdapter()`, o Nest tenta carregar o Express, que não está instalado, e o teste falha. A função também troca o transporte de email por um em memória, lido com `mailbox(app)`; veja [Email](email.md). Feche a aplicação com `app.close()` ao fim da suíte.
 
 ## Scripts
 
 | Script | O que faz |
 |---|---|
-| `npm run build` | Compila para `dist/`. |
+| `npm run build` | Compila para `dist/` e copia os templates de email. |
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
 | `npm run lint` | Roda o oxlint em `src/` e `test/` e, em seguida, `lint:arch`. |

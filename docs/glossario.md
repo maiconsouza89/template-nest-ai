@@ -5,10 +5,12 @@ Termos do template, em ordem alfabética.
 - **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
+- **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
+- **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate`. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
@@ -18,5 +20,6 @@ Termos do template, em ordem alfabética.
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
+- **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Teste e2e**: teste em `test/` que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada.

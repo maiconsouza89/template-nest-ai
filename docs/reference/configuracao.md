@@ -9,6 +9,8 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `NODE_ENV` | `development`, `production` ou `test` | `development` | Ambiente em que a aplicação roda. |
 | `PORT` | inteiro de 1 a 65535 | `3000` | Porta em que o servidor HTTP escuta. |
 | `DATABASE_URL` | URL `postgres://` ou `postgresql://`, com host | obrigatória | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
+| `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
+| `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
 
 Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
 
@@ -37,6 +39,7 @@ Variáveis que o schema não declara (`PATH`, `HOME` e outras) são ignoradas. U
 | `src/config/env.schema.ts` | `envSchema` (o schema do env), `validateEnv` (validação no boot) e `readEnv` (env tipado para os namespaces). |
 | `src/config/app.config.ts` | Namespace `app`. |
 | `src/config/database.config.ts` | Namespace `database`. |
+| `src/config/mail.config.ts` | Namespace `mail`. |
 | `src/config/config.module.ts` | `AppConfigModule`: registra o `ConfigModule` como global, com a validação e os namespaces. |
 | `.env.example` | Lista de todas as variáveis, com comentário. |
 
@@ -49,6 +52,8 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 | `app` | `src/config/app.config.ts` | `nodeEnv` | `'development' \| 'production' \| 'test'` | `NODE_ENV` |
 | `app` | `src/config/app.config.ts` | `port` | `number` | `PORT` |
 | `database` | `src/config/database.config.ts` | `url` | `string` | `DATABASE_URL` |
+| `mail` | `src/config/mail.config.ts` | `smtpUrl` | `string` | `SMTP_URL` |
+| `mail` | `src/config/mail.config.ts` | `from` | `string` | `MAIL_FROM` |
 
 Injeção numa classe:
 
@@ -76,7 +81,7 @@ O `AppConfigModule` é global: nenhum módulo precisa importá-lo para injetar u
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL` com um valor fixo, no campo `env` de `vitest.config.ts`, que vence o do shell e o do `.env`. Assim os testes rodam sem `.env` e nunca alcançam o banco de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
+O Vitest define `DATABASE_URL`, `SMTP_URL` e `MAIL_FROM` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Assim os testes rodam sem `.env` e nunca alcançam o banco nem o servidor de email de desenvolvimento. `vitest.config.e2e.ts` herda a mesma configuração.
 
 ## Restrições
 

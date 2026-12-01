@@ -8,9 +8,13 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
-    // Replaces the DATABASE_URL of the shell and of `.env`, so a test never
-    // reaches the development database. The pool only connects on the first
-    // query, so nothing has to listen there.
-    env: { DATABASE_URL: 'postgres://test:test@localhost:5432/unused' },
+    // Replace the values of the shell and of `.env`, so a test never reaches
+    // the development services. Nothing listens there: the database pool only
+    // connects on the first query, and tests swap the mail transport.
+    env: {
+      DATABASE_URL: 'postgres://test:test@localhost:5432/unused',
+      SMTP_URL: 'smtp://localhost:1',
+      MAIL_FROM: 'Test <no-reply@example.com>',
+    },
   },
 });

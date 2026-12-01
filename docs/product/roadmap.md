@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1 done
+  class F1,F2,F3,F4,D1,M1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -157,11 +157,11 @@ flowchart TD
 
 - **Depende de:** F3
 - **Brief:** §5 Email; §8 Envio
-- [ ] `@nestjs/mail` com transporte SMTP configurado pelo env
-- [ ] Mailpit no `docker-compose`; em dev, os emails aparecem na interface dele
-- [ ] Transporte em memória nos testes, com acesso aos emails enviados
-- [ ] Envio com 3 tentativas e backoff
-- [ ] Templates em pt-BR
+- [x] `@nestjs/mail` com transporte SMTP configurado pelo env
+- [x] Mailpit no `docker-compose`; em dev, os emails aparecem na interface dele
+- [x] Transporte em memória nos testes, com acesso aos emails enviados
+- [x] Envio com 3 tentativas e backoff
+- [x] Templates em pt-BR
 
 ### O1 — Logs estruturados
 

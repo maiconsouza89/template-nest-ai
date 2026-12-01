@@ -8,6 +8,7 @@ subgraph src["src"]
   src_configure_app_ts["configure-app.ts"]
   src_database["database"]
   src_http["http"]
+  src_mail["mail"]
   src_main_ts["main.ts"]
 end
 src_app_controller_ts-->src_app_service_ts
@@ -15,8 +16,10 @@ src_app_module_ts-->src_app_controller_ts
 src_app_module_ts-->src_app_service_ts
 src_app_module_ts-->src_config
 src_app_module_ts-->src_database
+src_app_module_ts-->src_mail
 src_configure_app_ts-->src_http
 src_database-->src_config
+src_mail-->src_config
 src_main_ts-->src_app_module_ts
 src_main_ts-->src_config
 src_main_ts-->src_configure_app_ts

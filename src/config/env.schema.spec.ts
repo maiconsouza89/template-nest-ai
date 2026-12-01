@@ -1,7 +1,11 @@
 import { envSchema, validateEnv } from './env.schema.js';
 
 // The variables with no default.
-const required = { DATABASE_URL: 'postgres://app:app@localhost:5432/app' };
+const required = {
+  DATABASE_URL: 'postgres://app:app@localhost:5432/app',
+  SMTP_URL: 'smtp://localhost:1025',
+  MAIL_FROM: 'App <no-reply@example.com>',
+};
 
 describe('envSchema', () => {
   it('applies the defaults when only the required variables are set', () => {
@@ -16,9 +20,16 @@ describe('envSchema', () => {
     expect(envSchema.parse({ ...required, PORT: '8080' }).PORT).toBe(8080);
   });
 
+  it('accepts the smtps:// scheme with credentials in SMTP_URL', () => {
+    const url = 'smtps://user:p%40ss@smtp.example.com:465';
+    expect(envSchema.parse({ ...required, SMTP_URL: url }).SMTP_URL).toBe(url);
+  });
+
   it('accepts the postgresql:// scheme in DATABASE_URL', () => {
     const url = 'postgresql://app:app@db.internal/app?sslmode=require';
-    expect(envSchema.parse({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+    expect(
+      envSchema.parse({ ...required, DATABASE_URL: url }).DATABASE_URL,
+    ).toBe(url);
   });
 
   it.each([
@@ -29,6 +40,10 @@ describe('envSchema', () => {
     ['DATABASE_URL', { DATABASE_URL: 'localhost:5432/app' }],
     ['DATABASE_URL', { DATABASE_URL: 'mysql://app:app@localhost/app' }],
     ['DATABASE_URL', { DATABASE_URL: 'postgres:app:app@localhost:5432/app' }],
+    ['SMTP_URL', { SMTP_URL: undefined }],
+    ['SMTP_URL', { SMTP_URL: 'http://localhost:1025' }],
+    ['SMTP_URL', { SMTP_URL: 'smtp:localhost:1025' }],
+    ['MAIL_FROM', { MAIL_FROM: undefined }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });
     expect(result.success).toBe(false);
@@ -49,7 +64,7 @@ describe('validateEnv', () => {
 
   it('names every invalid variable', () => {
     expect(() => validateEnv({ PORT: 'abc', NODE_ENV: 'staging' })).toThrow(
-      /NODE_ENV: .*\nPORT: .*\nDATABASE_URL: /,
+      /NODE_ENV: .*\nPORT: .*\nDATABASE_URL: .*\nSMTP_URL: .*\nMAIL_FROM: /,
     );
   });
 });

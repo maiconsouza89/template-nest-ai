@@ -11,6 +11,10 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   // The hostname rule rejects `postgres:app@host/db`, a URL missing its `//`.
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
+  SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }),
+  // `orders@example.com` or `Orders <orders@example.com>`. The mailer parses it
+  // and stops the boot when it is not an address.
+  MAIL_FROM: z.string(),
 });
 
 // `PORT=` (a compose file passing an unset variable through) means "not set".
