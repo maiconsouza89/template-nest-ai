@@ -32,7 +32,7 @@ As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
 
 ## Resposta de falha
 
-Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha `Health Check has failed!` com o erro do driver.
+Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error`, `Health Check has failed!`, com o erro do driver. O 503 dessas rotas aparece só na linha da requisição, como aviso, então o encerramento, que é esperado, não gera linha de erro; veja [Logs](logs.md#erros-5xx).
 
 ## Encerramento
 

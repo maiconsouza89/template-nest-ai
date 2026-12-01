@@ -67,7 +67,7 @@ O `requestLogMiddleware`, em `src/http/request-log.middleware.ts`, escreve uma l
 
 A mensagem repete os principais: `GET /api/v1/tasks/:id 200 3ms`. Sem resposta enviada, `no response` ocupa o lugar do status.
 
-- O nível é `error` para status 500 ou maior, `warn` para uma resposta cortada (`incomplete`) e `log` para os demais.
+- O nível é `error` para status 500 ou maior, `warn` para uma falha respondida de propósito (veja abaixo) e para uma resposta cortada (`incomplete`), e `log` para os demais.
 - O caminho da URL e a query string nunca são logados: só o padrão da rota.
 - Respostas recusadas por guards, pela validação ou por rota inexistente também geram a linha.
 - Uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware, não gera a linha.
@@ -81,7 +81,9 @@ Uma resposta 5xx gera duas linhas de nível `error` com o mesmo `requestId`:
 | `HTTP` | A linha da requisição. |
 | `ProblemDetailsFilter` | `Request failed with <status>`, com `requestId`, `status` e o erro em `error`. Um valor lançado que não é um `Error` vai no campo `thrown`. |
 
-Uma falha depois de a resposta começar a ser enviada é a exceção: o status já saiu, então a linha `HTTP` mantém esse status, com `incomplete` e nível `warn`.
+Uma `ExpectedUnavailableException`, de `src/http/expected-unavailable.exception.ts`, gera só a linha `HTTP`, com nível `warn`: é um 503 respondido de propósito (uma verificação de saúde que falha, o encerramento em curso), e quem a lança já registrou a causa. Qualquer outro 503 é registrado como os demais 5xx.
+
+Uma falha depois de a resposta começar a ser enviada é outra exceção: o status já saiu, então a linha `HTTP` mantém esse status, com `incomplete` e nível `warn`.
 
 ## Escrever um log
 

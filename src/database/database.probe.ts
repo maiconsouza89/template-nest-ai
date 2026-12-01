@@ -17,9 +17,17 @@ export class DatabaseProbe {
     try {
       await this.db.execute(sql`SELECT 1`);
     } catch (error) {
-      throw error instanceof Error && error.cause instanceof Error
-        ? error.cause
-        : error;
+      const cause = error instanceof Error ? error.cause : undefined;
+      if (!(cause instanceof Error)) throw error;
+      // What `pg` throws when the host has several addresses (IPv6 and IPv4)
+      // and none connects: the reasons are inside, the message is empty.
+      if (cause instanceof AggregateError) {
+        const reasons = cause.errors.map((reason: unknown) =>
+          reason instanceof Error ? reason.message : String(reason),
+        );
+        throw new Error(reasons.join('; '), { cause });
+      }
+      throw cause;
     }
   }
 }

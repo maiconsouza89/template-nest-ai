@@ -4,11 +4,13 @@ import {
   type ExecutionContext,
   Get,
   Injectable,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { CapturingLogger } from '@nestjs/testing';
 import request from 'supertest';
+import { ExpectedUnavailableException } from '../src/http/expected-unavailable.exception.js';
 import { createTestApp } from './create-test-app.js';
 
 // Stands in for the authentication guard: it leaves the user on the request.
@@ -27,6 +29,16 @@ class WidgetsController {
   @Get('broken')
   broken(): never {
     throw new Error('boom');
+  }
+
+  @Get('unavailable')
+  unavailable(): never {
+    throw new ServiceUnavailableException('Provider down');
+  }
+
+  @Get('draining')
+  draining(): never {
+    throw new ExpectedUnavailableException();
   }
 
   // Never answers: the test drops the connection instead.
@@ -143,5 +155,29 @@ describe('Request log (e2e)', () => {
       params: { requestId, status: 500 },
       error: { message: 'boom' },
     });
+  });
+
+  it('logs an expected 503 as one warning, with no error line', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/widgets/draining')
+      .expect(503);
+
+    const line = await requestLine();
+    expect(line.level).toBe('warn');
+    expect(
+      logger.entries.filter((log) => log.context === 'ProblemDetailsFilter'),
+    ).toEqual([]);
+  });
+
+  it('logs any other 503 as the error it is', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/widgets/unavailable')
+      .expect(503);
+
+    const line = await requestLine();
+    expect(line.level).toBe('error');
+    expect(
+      logger.assertLogged({ context: 'ProblemDetailsFilter' }),
+    ).toMatchObject({ level: 'error', error: { message: 'Provider down' } });
   });
 });

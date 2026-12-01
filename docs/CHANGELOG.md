@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-01 — Ajustes nos testes e nos logs de 503
+
+- O container da suíte de concorrência passa a viver só durante a execução: é criado no início e removido ao fim, sem reaproveitamento.
+- A preparação dos bancos de teste tem prazo; uma preparação travada falha a execução em vez de encerrá-la sem rodar testes.
+- O 503 de `/health` e de `/ready` gera só a linha da requisição, como aviso: o encerramento e uma sonda que falha deixam de gerar linhas de erro repetidas. A causa de uma verificação que falha continua registrada como erro, uma vez, agora também quando o host do banco tem endereços IPv6 e IPv4.
+- `npm run lint` passa a verificar os tipos de `src/` e `test/` com `tsc --noEmit`; o build só verificava `src/`.
+
+Documentos: [Testes](reference/testes.md) · [Inicialização da aplicação](reference/inicializacao.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Logs](reference/logs.md) · [Erros](reference/erros.md) · [Saúde e encerramento](reference/saude.md) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md)
+
 ### 2026-12-01 — Saúde, prontidão e encerramento
 
 - `GET /health` (vida) e `GET /ready` (prontidão, consulta o banco) com `@nestjs/terminus`, na raiz, fora de `/api/v1`.

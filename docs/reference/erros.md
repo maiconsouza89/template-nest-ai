@@ -50,7 +50,7 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
 - Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
-- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`.
+- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`. A exceção é o 503 das verificações de saúde, que só aparece na linha da requisição, como aviso; veja [Logs](logs.md#erros-5xx).
 - Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
 
 ## Categorias de erro de domínio

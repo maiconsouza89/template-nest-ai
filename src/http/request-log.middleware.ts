@@ -9,13 +9,22 @@ const logger = new Logger('HTTP');
 // can carry ids or secrets, and every distinct one would be a new value.
 const UNMATCHED_ROUTE = 'unmatched';
 
+// Responses whose 5xx was answered on purpose.
+const expectedFailures = new WeakSet<NodeResponse>();
+
+/** Makes the line of this response a warning, whatever its status. */
+export function markExpectedFailure(res: NodeResponse): void {
+  expectedFailures.add(res);
+}
+
 /**
  * Logs one line per request when its response ends: method, route pattern
  * (`/api/v1/tasks/:id`), status, duration, request id and, when the request
  * was authenticated, the user id.
  *
  * The level follows the outcome: `error` for a 5xx (next to the filter's line
- * with the stack), `warn` for a response that was cut short, `log` otherwise.
+ * with the stack), `warn` for a failure answered on purpose (a failed health
+ * check) and for a response that was cut short, `log` otherwise.
  */
 export function requestLogMiddleware(
   req: NodeRequest,
@@ -49,8 +58,9 @@ export function requestLogMiddleware(
       }),
       ...(incomplete && { incomplete }),
     };
-    if (status !== undefined && status >= 500) logger.error(message, fields);
-    else if (incomplete) logger.warn(message, fields);
+    const failed = status !== undefined && status >= 500;
+    if (failed && !expectedFailures.has(res)) logger.error(message, fields);
+    else if (failed || incomplete) logger.warn(message, fields);
     else logger.log(message, fields);
   });
   next();

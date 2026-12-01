@@ -15,8 +15,10 @@ import {
   ForbiddenError,
   NotFoundError,
 } from './domain-error.js';
+import { ExpectedUnavailableException } from './expected-unavailable.exception.js';
 import type { ProblemDetails } from './problem-details.schema.js';
 import { ensureRequestId } from './request-id.middleware.js';
+import { markExpectedFailure } from './request-log.middleware.js';
 import { ValidationException } from './validation.pipe.js';
 
 type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'errors'> & {
@@ -35,8 +37,8 @@ const DOMAIN_ERROR_STATUS = [
 /**
  * Answers every error as `application/problem+json`: domain errors by
  * category, Nest's `HttpException`s (validation, guards, throttler) by status,
- * and anything else as a generic 500. Every 5xx is logged. Headers already set by
- * the thrower (`WWW-Authenticate`, `Retry-After`) are kept.
+ * and anything else as a generic 500. Every 5xx is logged, except an
+ * `ExpectedUnavailableException`. Headers already set by the thrower (`WWW-Authenticate`, `Retry-After`) are kept.
  */
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
@@ -50,7 +52,10 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const requestId = ensureRequestId(req, res);
 
     const { code, status, detail, errors } = this.toProblem(exception);
-    if (status >= 500) {
+    if (exception instanceof ExpectedUnavailableException) {
+      // Its thrower logged the cause; the request line is a warning.
+      markExpectedFailure(res);
+    } else if (status >= 500) {
       // The error goes in whole, so the logger keeps its `cause` chain; the
       // request id is a field, to find this line from the request's own. A
       // thrown value that is not an error is a field too, so it is masked.

@@ -1,12 +1,19 @@
-import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  ServiceUnavailableException,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
 import {
   HealthCheck,
   type HealthCheckResult,
   HealthCheckService,
+  type HealthIndicatorFunction,
   HealthIndicatorService,
 } from '@nestjs/terminus';
 import { DatabaseProbe } from '../database/database.probe.js';
+import { ExpectedUnavailableException } from '../http/expected-unavailable.exception.js';
 
 // A probe that waits longer than this is as good as failed: the orchestrator
 // has its own, short, timeout.
@@ -34,7 +41,7 @@ export class HealthController {
   @HealthCheck({ swaggerDocumentation: false })
   @ApiOkResponse({ description: 'The process is up.' })
   live(): Promise<HealthCheckResult> {
-    return this.health.check([]);
+    return this.check([]);
   }
 
   /** Readiness: the app can serve requests, so the database answers. */
@@ -42,7 +49,7 @@ export class HealthController {
   @HealthCheck({ swaggerDocumentation: false })
   @ApiOkResponse({ description: 'The app can serve requests.' })
   ready(): Promise<HealthCheckResult> {
-    return this.health.check([
+    return this.check([
       () =>
         this.indicators
           .check('database')
@@ -51,5 +58,24 @@ export class HealthController {
           })
           .withTimeout(DATABASE_TIMEOUT),
     ]);
+  }
+
+  /**
+   * Terminus logs what failed and throws a 503. It is rethrown as the kind
+   * the error filter does not log again.
+   */
+  private async check(
+    indicators: HealthIndicatorFunction[],
+  ): Promise<HealthCheckResult> {
+    try {
+      return await this.health.check(indicators);
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) {
+        throw new ExpectedUnavailableException(error.getResponse(), {
+          cause: error,
+        });
+      }
+      throw error;
+    }
   }
 }
