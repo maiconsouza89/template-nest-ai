@@ -10,12 +10,14 @@ Termos do template, em ordem alfabética.
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
 - **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build e as quatro camadas de teste em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
+- **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
+- **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs.
@@ -26,7 +28,9 @@ Termos do template, em ordem alfabética.
 - **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [OpenAPI](reference/openapi.md).
 - **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Segurança HTTP](reference/seguranca-http.md).
 - **PGlite**: PostgreSQL compilado para WebAssembly, que roda dentro do processo de teste, sem servidor e com uma conexão só. É o banco dos testes de integração e e2e.
+- **Policy**: classe `*.policy.ts` de uma feature que decide quem pode fazer o quê; uma rota a consulta com `@Can()`. Veja [Autorização](reference/autorizacao.md).
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
+- **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`.
 - **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Veja [Usuários](reference/usuarios.md).
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
@@ -35,7 +39,7 @@ Termos do template, em ordem alfabética.
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, atrás de uma interface que o service injeta por token.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
-- **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado.
+- **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.

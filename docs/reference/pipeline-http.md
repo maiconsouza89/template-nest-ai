@@ -12,6 +12,7 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, l
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
 | `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
+| `src/http/pagination.ts` | `pageQuerySchema`, a query string das rotas de lista. Veja [Paginação](paginacao.md). |
 | `src/http/openapi.ts` | `setupOpenApi`, a documentação da API. Veja [OpenAPI](openapi.md). |
 
 ## Prefixo e versão

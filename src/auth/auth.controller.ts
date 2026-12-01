@@ -1,4 +1,5 @@
 import { Public, type TokenPair } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
   type RegisteredUserResponse,
@@ -44,6 +45,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @Can.Anyone()
   @HttpCode(204)
   logout(
     @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,

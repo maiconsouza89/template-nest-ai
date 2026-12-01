@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -271,10 +271,10 @@ flowchart TD
 
 - **Depende de:** A1
 - **Brief:** §6 Convenções (paginação) e Rotas `users`; §7 `users`
-- [ ] `GET /users/me` responde 200 com o usuário autenticado, via mapper e sem `passwordHash`
-- [ ] `@nestjs/authorization` com policy: `GET /users` responde 200 para `admin` e 403 para `user`
-- [ ] Paginação por cursor: `?limit=&cursor=`, `limit` de 1 a 100 (padrão 20), resposta `{ items, nextCursor }`, sem offset nem `COUNT(*)`
-- [ ] `limit` fora da faixa responde erro de validação em RFC 9457
+- [x] `GET /users/me` responde 200 com o usuário autenticado, via mapper e sem `passwordHash`
+- [x] `@nestjs/authorization` com policy: `GET /users` responde 200 para `admin` e 403 para `user`
+- [x] Paginação por cursor: `?limit=&cursor=`, `limit` de 1 a 100 (padrão 20), resposta `{ items, nextCursor }`, sem offset nem `COUNT(*)`
+- [x] `limit` fora da faixa responde erro de validação em RFC 9457
 
 ### O5 — Rate limit
 

@@ -1,0 +1,81 @@
+# Autorização
+
+Referência de como a aplicação decide se o usuário autenticado pode chamar uma rota. A autorização usa o pacote `@nestjs/authorization`; o porquê está no [ADR 0009](../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md). Quem é o usuário é assunto de [Autenticação](autenticacao.md).
+
+## Negada por padrão
+
+O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModule`, instala um segundo guard global. Ele roda depois do guard de autenticação e exige que toda rota declare quem pode chamá-la:
+
+| Declaração | Quem passa |
+|---|---|
+| `@Public()` | Qualquer um, com ou sem token. |
+| `@Can.Anyone()` | Qualquer usuário autenticado. |
+| `@Can(Policy, 'habilidade')` | O usuário para quem a habilidade da policy devolve `true`. |
+| Nenhuma | Ninguém: 401 sem token e 403 com token. |
+
+- A declaração vale no método ou no controller. No controller, aplica-se a todos os métodos; `@Can.Anyone()` ou `@Public()` num método substitui a do controller.
+- Mais de um `@Can()` na mesma rota: todos precisam permitir.
+- Ao subir, a aplicação registra no log as rotas sem declaração: `AuthorizationGuard denies every call to ...`.
+- A ordem dos dois módulos no `AppModule` importa: com o `AuthorizationModule` antes, a aplicação não sobe.
+
+## Rotas e quem pode chamá-las
+
+| Rota | Declaração |
+|---|---|
+| `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh` | `@Public()` |
+| `POST /auth/logout` | `@Can.Anyone()` |
+| `GET /users/me` | `@Can.Anyone()` |
+| `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
+| `GET /health`, `GET /ready`, `GET /api/v1` | `@Public()` |
+
+## Policies
+
+Uma policy é uma classe `*.policy.ts` da feature, marcada com `@Policy()` e registrada nos `providers` do módulo da feature. Cada método é uma habilidade: recebe o usuário como primeiro parâmetro e devolve `boolean` (ou `Promise<boolean>`). Só o valor `true` permite.
+
+```ts
+// src/users/users.policy.ts
+@Policy()
+export class UsersPolicy {
+  list(user: UserAccount | null): boolean {
+    return user?.role === 'admin';
+  }
+}
+```
+
+- Uma habilidade usada em `@Can()` aceita `null` no usuário: é o que ela recebe numa rota em que o token é opcional.
+- `@Can()` é conferido pelo compilador: uma habilidade que não existe na policy não compila.
+- O papel vem do usuário carregado do banco na requisição, nunca do token: promover ou rebaixar uma conta vale na requisição seguinte.
+- A policy é privada da feature; outra feature não a importa. Veja [Regras de arquitetura](regras-de-arquitetura.md#fronteiras).
+
+| Policy | Habilidade | Permite |
+|---|---|---|
+| `UsersPolicy` | `list` | Usuário com o papel `admin`. |
+
+## Respostas
+
+Seguem o formato de [Erros](erros.md).
+
+| Situação | Status | `type` |
+|---|---|---|
+| Sem token, ou com token inválido | 401 | Os de [Autenticação](autenticacao.md#respostas-401) |
+| Autenticado, e a policy nega | 403 | `/problems/forbidden` |
+| Autenticado, e a rota não declara nada | 403 | `/problems/forbidden` |
+
+A resposta 403 não diz qual policy negou.
+
+Os dois guards rodam antes da validação de entrada: uma query inválida de quem não pode chamar a rota recebe 403, e não 400.
+
+## Nos testes
+
+- Uma policy é uma classe comum: o teste unitário chama a habilidade direto (`new UsersPolicy().list(user)`), como em `src/users/users.policy.spec.ts`.
+- Nos testes e2e, cada regra tem um caso permitido e um negado, como em `test/users.e2e-spec.ts`.
+- Um controller declarado dentro de um teste e2e que importa o `AppModule` também precisa de uma declaração em cada rota.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/app.module.ts` | Registra o `AuthorizationModule`, depois do `AuthenticationModule`. |
+| `src/users/users.policy.ts` | `UsersPolicy`. |
+
+Para proteger uma rota passo a passo, veja [Restringir uma rota com uma policy](../how-to/restringir-rota-com-policy.md).

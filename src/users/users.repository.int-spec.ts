@@ -91,6 +91,75 @@ describe('DrizzleUsersRepository', () => {
     });
   });
 
+  describe('findPage', () => {
+    // One at a time: the ids must come out in this order.
+    const createUsers = async (count: number): Promise<string[]> => {
+      const created: string[] = [];
+      for (let index = 0; index < count; index += 1) {
+        const { id } = await repository.create({
+          email: `user${index}@example.com`,
+          passwordHash: 'hash',
+        });
+        created.push(id);
+      }
+      return created;
+    };
+    const ids = (items: { id: string }[]) => items.map((item) => item.id);
+
+    it('walks the users in creation order, a page at a time', async () => {
+      const created = await createUsers(5);
+
+      const first = await repository.findPage({ limit: 2 });
+      const second = await repository.findPage({
+        limit: 2,
+        cursor: first.nextCursor!,
+      });
+      const third = await repository.findPage({
+        limit: 2,
+        cursor: second.nextCursor!,
+      });
+
+      expect(ids(first.items)).toEqual(created.slice(0, 2));
+      expect(first.nextCursor).toBe(created[1]);
+      expect(ids(second.items)).toEqual(created.slice(2, 4));
+      expect(ids(third.items)).toEqual(created.slice(4));
+      expect(third.nextCursor).toBeNull();
+    });
+
+    it('has no next cursor when the last page is full', async () => {
+      const created = await createUsers(2);
+
+      await expect(repository.findPage({ limit: 2 })).resolves.toMatchObject({
+        items: [{ id: created[0] }, { id: created[1] }],
+        nextCursor: null,
+      });
+    });
+
+    it('puts a user created after a page in the pages that follow', async () => {
+      const [first, second] = await createUsers(2);
+      const page = await repository.findPage({ limit: 1 });
+      const late = await repository.create({
+        email: 'late@example.com',
+        passwordHash: 'hash',
+      });
+
+      const rest = await repository.findPage({
+        limit: 10,
+        cursor: page.nextCursor!,
+      });
+
+      expect(ids(page.items)).toEqual([first]);
+      expect(ids(rest.items)).toEqual([second, late.id]);
+    });
+
+    it('resolves with an empty page when there are no users', async () => {
+      await expect(repository.findPage({ limit: 20 })).resolves.toEqual({
+        items: [],
+        nextCursor: null,
+      });
+    });
+  });
+
   describe('setPasswordHash', () => {
     it('replaces the hash of that user only', async () => {
       const ana = await repository.create({
