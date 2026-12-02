@@ -57,7 +57,5 @@ Toda evolução fica em `docs/`, segundo o Diátaxis:
 
 Este `AGENTS.md` só muda quando o fluxo de trabalho muda; o resto da evolução do projeto vai para `docs/`.
 
-`docs/product/` (brief e roadmap) é apoio temporário e vai ser removida. O resto da documentação registra só resultados: não cite o brief, o roadmap nem os IDs deles (F1, U4, EV7...), não linke `docs/product/` e escreva o motivo direto. Atualizar o checklist do roadmap ao concluir um item continua valendo.
-
 ## Commits
 Conventional Commits em inglês (`<tipo>(<escopo>): <descrição>`); tipos, escopos, `!`/`BREAKING CHANGE:` e versões no `CONTRIBUTING.md`.

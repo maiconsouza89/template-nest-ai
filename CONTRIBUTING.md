@@ -63,9 +63,8 @@ O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversai
 | `arch` | Regras de arquitetura e lint. |
 | `docker` | `Dockerfile` e `docker-compose.yml`. |
 | `adr` | Registros em `docs/adr/`. |
-| `product` | Documentos em `docs/product/`. |
 
-Uma feature nova cria o próprio escopo, com o nome da pasta. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` e `product` valem para esses acervos.
+Uma feature nova cria o próprio escopo, com o nome da pasta. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` vale para os registros de decisão.
 
 ### Mudanças incompatíveis
 
