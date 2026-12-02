@@ -87,10 +87,7 @@ module.exports = {
       severity: 'error',
       from: {
         path: '^(src|test)/',
-        pathNot: [
-          '^(src|test)/database/',
-          '\\.(repository|table|store)\\.',
-        ],
+        pathNot: ['^(src|test)/database/', '\\.(repository|table|store)\\.'],
       },
       to: { path: DATA_ACCESS },
     },

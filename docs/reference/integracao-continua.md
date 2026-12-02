@@ -4,7 +4,7 @@ Referência do workflow do GitHub Actions que verifica cada pull request e da co
 
 | Arquivo | Papel |
 |---|---|
-| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, build, as quatro camadas de teste e a imagem Docker. |
+| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, formatação, build, as quatro camadas de teste e a imagem Docker. |
 | `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
 
 ## Quando o CI roda
@@ -33,7 +33,7 @@ Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubunt
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
-| `Lint and build` | `npm run lint:code`, `npm run lint:types`, `npm run lint:arch` e `npm run build`, um passo cada, nessa ordem | 15 min |
+| `Lint and build` | `npm run lint:code`, `npm run lint:types`, `npm run lint:arch`, `npm run format:check` e `npm run build`, um passo cada, nessa ordem | 15 min |
 | `Test (unit)` | `npm test` | 20 min |
 | `Test (int)` | `npm run test:int` | 20 min |
 | `Test (e2e)` | `npm run test:e2e` | 20 min |
@@ -41,11 +41,11 @@ Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubunt
 | `Docker image` | `docker build` da [imagem de produção](imagem-docker.md), sem publicá-la, e o [teste de fumaça](imagem-docker.md#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado; num pull request só de documentação, os jobs pulados não reprovam | 5 min |
 
-- No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules` ou `Build`.
+- No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules`, `Format` ou `Build`.
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch: continua valendo quando um job é acrescentado ao workflow. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Exigir o CI antes do merge](../how-to/exigir-o-ci-antes-do-merge.md).
 
-Os três passos de lint são os scripts que `npm run lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
+Os quatro passos de lint são os scripts que `npm run lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
 
 Os comandos de cada camada de teste estão em [Testes](testes.md); os scripts de lint e build, em [Inicialização da aplicação](inicializacao.md#scripts).
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## Não lançado
+
+### 2026-12-02 — Formatação verificada no lint e no CI
+
+- Script novo, `npm run format:check` (`prettier --check .`): falha quando há arquivo fora do estilo do Prettier. `npm run lint` passa a rodá-lo por último, e o CI ganha o passo `Format` no job `Lint and build`.
+- `npm run format` passa a formatar o repositório inteiro (`prettier --write .`), e não só os `.ts` de `src/` e `test/`.
+- `.prettierignore` novo: o Markdown, `drizzle/`, `.claude/` e os templates de email ficam fora da formatação.
+- `.dependency-cruiser.cjs` foi formatado.
+
+Documentos: [Inicialização da aplicação](reference/inicializacao.md#formatação) · [Integração contínua](reference/integracao-continua.md#jobs) · [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Criar uma feature](how-to/criar-uma-feature.md) · [README](../README.md)
+
 ## 0.1.0 — 2026-12-01
 
 ### 2026-12-01 — Template pronto
