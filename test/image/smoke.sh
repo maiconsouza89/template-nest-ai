@@ -54,13 +54,24 @@ docker run -d --name "$POSTGRES" --network "$NETWORK" \
 wait_for docker exec "$POSTGRES" pg_isready -h 127.0.0.1 -U app -d app ||
   fail 'PostgreSQL did not start'
 
-echo '1. The release step applies the migrations, and again finds nothing to do'
-for _ in 1 2; do
+migrate() {
   docker run --rm --network "$NETWORK" "${ENVIRONMENT[@]}" "$IMAGE" \
-    node dist/database/migrate.cli.js || fail 'the migrations were not applied'
-done
+    node dist/database/migrate.cli.js
+}
 
-echo '2. An invalid environment stops the boot'
+echo '1. Two release steps at once apply the migrations a single time'
+# Without the lock of the command, both create the same tables and one fails.
+migrate &
+first=$!
+migrate &
+second=$!
+wait "$first" || fail 'a release step failed'
+wait "$second" || fail 'a concurrent release step failed'
+
+echo '2. The release step finds nothing to do on a migrated database'
+migrate || fail 'the release step failed on a migrated database'
+
+echo '3. An invalid environment stops the boot'
 # `timeout` ends the check if the app boots after all and keeps running.
 output=$(timeout 30 docker run --name "$APP" --network "$NETWORK" "$IMAGE" 2>&1) &&
   code=0 || code=$?
@@ -69,7 +80,7 @@ output=$(timeout 30 docker run --name "$APP" --network "$NETWORK" "$IMAGE" 2>&1)
   fail 'the boot did not name the invalid variables'
 docker rm -f "$APP" >/dev/null
 
-echo '3. The app boots and reaches the database'
+echo '4. The app boots and reaches the database'
 docker run -d --name "$APP" --network "$NETWORK" -p "127.0.0.1:$PORT:3000" \
   "${ENVIRONMENT[@]}" "$IMAGE" >/dev/null
 wait_for curl -fsS "http://127.0.0.1:$PORT/ready" || fail '/ready did not answer 200'
@@ -78,7 +89,7 @@ curl -fsS "http://127.0.0.1:$PORT/docs-json" >/dev/null ||
 user=$(docker exec "$APP" id -un) || fail 'could not read the user of the app'
 [ "$user" = node ] || fail "the app runs as $user"
 
-echo '4. SIGTERM ends the process with 0'
+echo '5. SIGTERM ends the process with 0'
 # Longer than SHUTDOWN_DELAY_MS, 5 s in production.
 docker stop -t 30 "$APP" >/dev/null
 code=$(docker inspect --format '{{.State.ExitCode}}' "$APP")

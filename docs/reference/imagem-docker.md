@@ -75,7 +75,8 @@ bash test/image/smoke.sh template-nest-ai
 
 | Verificação | Falha quando |
 |---|---|
-| O passo de release roda duas vezes | As migrations não aplicam só com as dependências de produção, ou a segunda execução não é inócua. |
+| Dois passos de release ao mesmo tempo | As migrations não aplicam só com as dependências de produção, ou as duas execuções aplicam a mesma migration. |
+| O passo de release de novo, no banco já migrado | A execução sem migration pendente não é inócua. |
 | O container sem variáveis de ambiente | A aplicação sobe com ambiente inválido, ou termina sem citar as variáveis. |
 | `GET /ready` e `GET /docs-json` respondem 200 | A aplicação não sobe, não alcança o banco ou falta um pacote na imagem. |
 | O processo roda como `node` | A imagem perde o `USER node`. |
