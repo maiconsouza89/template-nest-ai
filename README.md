@@ -30,6 +30,8 @@ Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agen
 
 Requisitos: Node.js 26 e Docker.
 
+Para começar um projeto seu a partir do template, e não só experimentá-lo, veja [Começar um projeto a partir do template](docs/how-to/comecar-um-projeto-a-partir-do-template.md).
+
 ```bash
 git clone https://github.com/maiconsouza89/template-nest-ai.git
 cd template-nest-ai

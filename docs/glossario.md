@@ -49,6 +49,7 @@ Termos do template, em ordem alfabética.
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma conta. Veja [Tarefas](reference/tarefas.md).
+- **Template**: este repositório, como ponto de partida de um projeto novo. No GitHub, um repositório marcado como template oferece o botão **Use this template**. Veja [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md).
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.

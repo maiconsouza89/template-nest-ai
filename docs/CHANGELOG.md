@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+### 2026-12-02 — Começar um projeto a partir do template
+
+- How-to novo, [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md): criar o repositório pelo **Use this template** ou pelo Git, trocar a identidade do template (nome do pacote, `MAIL_FROM`, título da OpenAPI, README, licença, changelog e tag da imagem Docker), configurar o GitHub e marcar o repositório como template.
+
+Documentos: [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Inicialização da aplicação](reference/inicializacao.md#ambiente) · [Glossário](glossario.md) · [README](../README.md#início-rápido)
+
 ### 2026-12-02 — Formatação verificada no lint e no CI
 
 - Script novo, `npm run format:check` (`prettier --check .`): falha quando há arquivo fora do estilo do Prettier. `npm run lint` passa a rodá-lo por último, e o CI ganha o passo `Format` no job `Lint and build`.
