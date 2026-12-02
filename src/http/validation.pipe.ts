@@ -37,7 +37,7 @@ export class ValidationPipe extends StandardSchemaValidationPipe {
     });
   }
 
-  override async transform<T = any>(
+  override async transform<T>(
     value: T,
     metadata: ArgumentMetadata,
   ): Promise<T> {

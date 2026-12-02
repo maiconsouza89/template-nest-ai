@@ -5,10 +5,12 @@ Termos do template, em ordem alfabética.
 - **Access token**: JWT de vida curta que o login e o refresh devolvem e que o cliente manda em `Authorization: Bearer` a cada requisição. Veja [Autenticação](reference/autenticacao.md).
 - **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
+- **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Antipatterns](reference/antipatterns.md).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
 - **Banco modelo**: banco de teste que recebe as migrations uma vez por execução e do qual cada arquivo de teste recebe uma cópia. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
+- **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega.
 - **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build, as quatro camadas de teste e a imagem Docker em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
