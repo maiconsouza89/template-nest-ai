@@ -3,11 +3,8 @@ import type { ConfigType } from '@nestjs/config';
 import { DrizzleModule, type DrizzleModuleOptions } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { databaseConfig } from '../config/database.config.js';
+import { connectionOptions } from './connection.js';
 import { DatabaseProbe } from './database.probe.js';
-
-// How long a query waits for a connection, new or free in the pool, before it
-// fails. Without it a request hangs for as long as the database is unreachable.
-const CONNECTION_TIMEOUT_MS = 5_000;
 
 /**
  * The options `DrizzleModule` is registered with. A provider of its own so
@@ -22,10 +19,7 @@ export const DATABASE_OPTIONS = Symbol('DATABASE_OPTIONS');
       inject: [databaseConfig.KEY],
       useFactory: (config: ConfigType<typeof databaseConfig>) => ({
         drizzle,
-        connection: {
-          connectionString: config.url,
-          connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-        },
+        connection: connectionOptions(config.url),
       }),
     },
   ],
@@ -36,7 +30,8 @@ class DatabaseOptionsModule {}
 /**
  * Registers the PostgreSQL database. Inject it with `@InjectDrizzle()` in a
  * repository or store. The pool connects on the first query and is closed by
- * `app.close()`. Migrations are never applied here: run `npm run db:migrate`.
+ * `app.close()`. Migrations are never applied here: run `npm run db:migrate`, or
+ * `npm run db:migrate:release` in the production image.
  */
 @Module({
   imports: [

@@ -53,6 +53,12 @@ Uma migration já aplicada em outro ambiente não é apagada nem editada. Corrij
 
 ## Em produção
 
-A aplicação não aplica migrations ao subir. Rode `npm run db:migrate` como um passo de release, com a `DATABASE_URL` do ambiente, antes de subir as instâncias da versão nova.
+A aplicação não aplica migrations ao subir. Rode o passo de release, com as variáveis do ambiente, antes de subir as instâncias da versão nova:
+
+```bash
+node dist/database/migrate.cli.js
+```
+
+Na imagem de produção, é o comando do container: veja [Rodar a imagem de produção](rodar-a-imagem-de-producao.md). O `npm run db:migrate` não serve ali, porque o Drizzle Kit é dependência de desenvolvimento.
 
 Os comandos, a estrutura da pasta `drizzle/` e a conexão estão em [Banco de dados](../reference/banco-de-dados.md).

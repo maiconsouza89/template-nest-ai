@@ -17,6 +17,7 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 | Arquivo | Papel |
 |---|---|
 | `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter`, instala o logger, chama `configureApp`, liga os hooks de encerramento e escuta. |
+| `Dockerfile` | A imagem que roda `dist/main.js` em produção. Veja [Imagem de produção](imagem-docker.md). |
 | `src/configure-app.ts` | Exporta `createHttpAdapter(config)`, que cria o adaptador HTTP, e `configureApp(app, config)`, que aplica a configuração global da aplicação. |
 | `src/app.module.ts` | Módulo raiz, que importa os demais. |
 | `src/config/` | Validação do ambiente e namespaces de configuração. Veja [Configuração](configuracao.md). |
@@ -102,6 +103,7 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
 | `npm run db:generate` | Gera uma migration a partir das tabelas. Veja [Banco de dados](banco-de-dados.md). |
 | `npm run db:migrate` | Aplica as migrations pendentes. |
+| `npm run db:migrate:release` | Aplica as migrations pendentes com o código compilado, como passo de release. |
 | `npm test` | Roda os testes unitários. |
 | `npm run test:int` | Roda os testes de integração. |
 | `npm run test:e2e` | Roda os testes e2e. |

@@ -4,8 +4,8 @@ Referência do workflow do GitHub Actions que verifica cada pull request e da co
 
 | Arquivo | Papel |
 |---|---|
-| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, build e as quatro camadas de teste. |
-| `.github/dependabot.yml` | As atualizações semanais de pacotes npm e de actions. |
+| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, build, as quatro camadas de teste e a imagem Docker. |
+| `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
 
 ## Quando o CI roda
 
@@ -18,7 +18,7 @@ Um push novo num pull request cancela a execução anterior do mesmo pull reques
 
 ### Pull request só de documentação
 
-Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar.
+Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build, testes nem a imagem: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar.
 
 O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatória que nunca é reportada deixa o pull request esperando para sempre, que é o que aconteceria com um filtro de caminhos (`paths-ignore`) no workflow.
 
@@ -38,6 +38,7 @@ Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubunt
 | `Test (int)` | `npm run test:int` | 20 min |
 | `Test (e2e)` | `npm run test:e2e` | 20 min |
 | `Test (concurrency)` | `npm run test:concurrency`, com o Docker do runner | 20 min |
+| `Docker image` | `docker build` da [imagem de produção](imagem-docker.md), sem publicá-la, e o [teste de fumaça](imagem-docker.md#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado; num pull request só de documentação, os jobs pulados não reprovam | 5 min |
 
 - No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules` ou `Build`.
@@ -56,7 +57,10 @@ Toda semana, o Dependabot procura versões novas e abre um pull request por atua
 |---|---|---|
 | `npm` | `dependencies` | `build(deps): bump <pacote> from <versão> to <versão>` |
 | `npm` | `devDependencies` | `build(deps-dev): bump ...` |
+| `docker` | A imagem base (`FROM`) do `Dockerfile` | `build(deps): bump node from <versão> to <versão>` |
 | `github-actions` | As actions usadas em `.github/workflows/` | `ci(deps): bump ...` |
+
+O Dependabot não propõe uma versão maior nova do Node.js para a imagem: ela muda junto com o `.nvmrc`, o `engines` e o `@types/node`, à mão.
 
 ### Grupos
 

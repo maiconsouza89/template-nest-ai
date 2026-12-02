@@ -1,7 +1,7 @@
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { TestProject } from 'vitest/node';
 import { withDeadline } from './deadline.js';
-import { applyMigrations } from './migrations.js';
+import { applyMigrations } from '../../src/database/migrations.js';
 import { databaseUrl, MODEL_DATABASE, withPool } from './postgres-database.js';
 
 declare module 'vitest' {

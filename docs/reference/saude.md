@@ -38,19 +38,21 @@ Uma verificação que falha responde 503 como qualquer outro erro, em `applicati
 
 ## Encerramento
 
-`main.ts` chama `app.enableShutdownHooks()`. Ao receber `SIGTERM`:
+`main.ts` liga os hooks de encerramento para `SIGTERM` e `SIGINT`, com `useProcessExit`. Ao receber `SIGTERM`:
 
 1. `/health` e `/ready` passam a responder 503. As outras rotas continuam atendendo.
 2. A aplicação espera `SHUTDOWN_DELAY_MS`, para o balanceador notar a falha e parar de enviar tráfego.
 3. O servidor HTTP deixa de aceitar conexões, e o pool do banco e o transporte de email são fechados.
-4. O processo termina pelo próprio sinal.
+4. O processo termina com código 0.
+
+O padrão do Nest é terminar reenviando o sinal a si mesmo, o que o orquestrador lê como falha (código 143) e o processo de PID 1 de um container ignora. `useProcessExit` troca isso por `process.exit(0)` depois que os hooks terminam. Qualquer outro sinal (`SIGABRT`, `SIGSEGV`...) mata o processo sem os hooks, com o código do próprio sinal.
 
 | Parâmetro | Valor |
 |---|---|
 | `SHUTDOWN_DELAY_MS` não definida | 5000 com `NODE_ENV=production`, 0 nos outros ambientes |
 | Sinal que aplica a espera | `SIGTERM`. Com `SIGINT` (Ctrl+C) a aplicação fecha sem esperar. |
 
-O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão.
+O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão; um processo morto antes de terminar sai com código 137. Veja [Imagem de produção](imagem-docker.md#encerramento).
 
 ## Conexões ociosas
 

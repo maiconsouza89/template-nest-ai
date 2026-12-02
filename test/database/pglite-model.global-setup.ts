@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import type { TestProject } from 'vitest/node';
 import { withDeadline } from './deadline.js';
-import { applyMigrations } from './migrations.js';
+import { applyMigrations } from '../../src/database/migrations.js';
 import { createPglitePool } from './pglite-pool.js';
 
 // It takes a few seconds; far more means it is stuck.

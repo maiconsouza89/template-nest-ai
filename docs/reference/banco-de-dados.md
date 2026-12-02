@@ -104,8 +104,26 @@ Dê nome à constraint na tabela (`text().unique('users_email_unique')`) e compa
 |---|---|
 | `npm run db:generate` | Compara as tabelas com as migrations existentes e grava a diferença como uma migration nova em `drizzle/`. Falha com `No schema files found` enquanto não existir nenhum `*.table.ts`. |
 | `npm run db:migrate` | Aplica ao banco de `DATABASE_URL` as migrations ainda não aplicadas, em ordem. Sem migration pendente, não faz nada. |
+| `npm run db:migrate:release` | O mesmo que `db:migrate`, com o código compilado e sem o Drizzle Kit: é o passo de release, que roda na imagem de produção. |
 
-Os dois rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts` e carrega o `.env` por conta própria; uma variável já definida no ambiente vence a do `.env`.
+Os dois primeiros rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts` e carrega o `.env` por conta própria; uma variável já definida no ambiente vence a do `.env`.
+
+### `db:migrate:release`
+
+```bash
+node dist/database/migrate.cli.js
+```
+
+O Drizzle Kit é dependência de desenvolvimento e não existe na [imagem de produção](imagem-docker.md). Este comando aplica as mesmas migrations com o `drizzle-orm`, e grava no mesmo registro (`drizzle.__drizzle_migrations`): um banco migrado por um dos comandos não tem nada pendente para o outro.
+
+Como o `start:prod`, roda o código de `dist/`. Lê o mesmo ambiente da aplicação e valida todas as variáveis, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância. Falha em 5 segundos quando não alcança o banco.
+
+| Código de saída | Quando | Saída |
+|---|---|---|
+| 0 | As migrations pendentes foram aplicadas, ou não havia nenhuma. | `Migrations are up to date.` |
+| 1 | Ambiente inválido, banco inacessível ou SQL que falhou. | `db:migrate:release failed.` e o erro. |
+
+Rode o comando uma vez por release, e não em cada instância. Duas execuções ao mesmo tempo não aplicam a mesma migration duas vezes: o comando segura um advisory lock do PostgreSQL enquanto migra, e a segunda espera a primeira terminar.
 
 ## Migrations
 
@@ -144,6 +162,9 @@ drizzle/
 | `src/config/database.config.ts` | Namespace `database`. |
 | `src/database/database.module.ts` | `DatabaseModule` e `DATABASE_OPTIONS`, o provider das opções com que o banco é registrado. Os testes o trocam para entregar o banco deles; veja [Testes](testes.md). |
 | `src/database/database.ts` | O tipo `Database`. |
+| `src/database/connection.ts` | `connectionOptions(url)`: as opções de conexão do pool, usadas pela aplicação e pelo passo de release. |
+| `src/database/migrations.ts` | `applyMigrations(pool)`: aplica as migrations de `drizzle/`. Usado pelo passo de release e pelos bancos de teste. |
+| `src/database/migrate.cli.ts` | Comando `db:migrate:release`. |
 | `src/database/unique-violation.ts` | `isUniqueViolation`. |
 | `src/database/database.probe.ts` | `DatabaseProbe`, exportado pelo `DatabaseModule`: `ping()` falha quando o banco não responde. Usado por `GET /ready`; veja [Saúde e encerramento](saude.md). |
 
