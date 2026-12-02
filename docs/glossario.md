@@ -13,6 +13,7 @@ Termos do template, em ordem alfabética.
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
+- **Dono**: a conta a que um registro pertence. As queries de um recurso com dono filtram por ele, e o registro de outra conta responde 404. Veja [Autorização](reference/autorizacao.md#recursos-com-dono).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
@@ -45,6 +46,7 @@ Termos do template, em ordem alfabética.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
+- **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma conta. Veja [Tarefas](reference/tarefas.md).
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
 - **Teste de concorrência**: teste `*.concurrency-spec.ts` que dispara operações ao mesmo tempo contra um PostgreSQL real, em container.

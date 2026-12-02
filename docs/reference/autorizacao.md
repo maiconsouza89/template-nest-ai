@@ -26,6 +26,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 | `POST /auth/logout`, `POST /auth/email/verification` | `@Can.Anyone()` |
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
+| `POST /tasks`, `GET /tasks`, `GET /tasks/:id`, `PATCH /tasks/:id`, `DELETE /tasks/:id` | `@Can(TasksPolicy, 'manage')`, no controller: toda conta autenticada. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `GET /health`, `GET /ready`, `GET /api/v1` | `@Public()` |
 
 ## Policies
@@ -50,6 +51,14 @@ export class UsersPolicy {
 | Policy | Habilidade | Permite |
 |---|---|---|
 | `UsersPolicy` | `list` | Usuário com o papel `admin`. |
+| `TasksPolicy` | `manage` | Toda conta autenticada, de qualquer papel. |
+
+### Recursos com dono
+
+A policy decide quem pode chamar a rota, não quais registros a conta alcança. Num recurso com dono, como as tarefas, o limite está nas queries do repositório, todas filtradas pelo dono: o registro de outra conta responde 404, como se não existisse.
+
+- A policy não tem habilidade que receba o registro, e o service não lê um registro para conferir o dono depois.
+- Nenhuma policy tem `before()` que libere o `admin`: um administrador não alcança os registros de outra conta.
 
 ## Respostas
 
@@ -79,5 +88,6 @@ Os dois guards rodam antes da validação de entrada: uma query inválida de que
 |---|---|
 | `src/app.module.ts` | Registra o `AuthorizationModule`, depois do `AuthenticationModule`. |
 | `src/users/users.policy.ts` | `UsersPolicy`. |
+| `src/tasks/tasks.policy.ts` | `TasksPolicy`. |
 
 Para proteger uma rota passo a passo, veja [Restringir uma rota com uma policy](../how-to/restringir-rota-com-policy.md).

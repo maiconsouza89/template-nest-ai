@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-01 — Tarefas
+
+- Feature `tasks`: `POST`, `GET`, `GET /:id`, `PATCH /:id` e `DELETE /:id` em `/api/v1/tasks`, com `title` (1 a 200 caracteres), `description` (até 2000), `status` (`todo`, `doing`, `done`) e `dueAt` (ISO 8601 com fuso).
+- As rotas exigem email verificado: uma conta não verificada recebe 403 `email_unverified`.
+- Cada conta só alcança as próprias tarefas. A tarefa de outra conta responde 404 `task_not_found`, também para `admin`.
+- `GET /tasks` pagina por cursor e filtra por `?status=`.
+- `PATCH` aceita qualquer subconjunto dos campos e recusa `null` e body vazio com 400.
+- O título é único por conta: repeti-lo responde 409 `task_title_taken`.
+- Um `:id` que não é um UUID responde 404, e não 400. O `IdParamPipe` aplica a regra a qualquer rota.
+- Migration nova: tabela `tasks`. **Rode `npm run db:migrate`.**
+
+Documentos: [Tarefas](reference/tarefas.md) · [Exigir email verificado em uma rota](how-to/exigir-email-verificado-em-uma-rota.md) · [Pipeline HTTP](reference/pipeline-http.md#id-na-rota) · [Autorização](reference/autorizacao.md#recursos-com-dono) · [Erros](reference/erros.md#catálogo) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Verificação de email](reference/verificacao-de-email.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+
 ### 2026-12-01 — Redefinição de senha
 
 - `POST /api/v1/auth/password/forgot` responde 202 para qualquer email, no mesmo tempo; só um email com conta recebe a mensagem, enviada depois da resposta.

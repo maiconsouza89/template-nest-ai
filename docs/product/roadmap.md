@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5,A4 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5,A4,T1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -312,13 +312,13 @@ flowchart TD
 
 - **Depende de:** U2, A3
 - **Brief:** §6 Rotas `tasks`; §7 `tasks`; §10 Arquitetura
-- [ ] `POST`, `GET`, `GET /:id`, `PATCH /:id` e `DELETE /:id` em `/tasks` com os status da §6
-- [ ] Usuário sem email verificado recebe 403 `email_unverified`
-- [ ] Task de outro usuário (inclusive para `admin`) e ID mal formado respondem 404
-- [ ] `GET /tasks` filtra por `?status=` e pagina por cursor
-- [ ] Schema Zod: `title` de 1 a 200, `description` até 2000, `status` enum, `dueAt` ISO 8601; `PATCH` parcial rejeita `null`
-- [ ] Padrões completos: controller → service → repositório por token, `tasks.errors.ts`, mapper de resposta, 409 por violação de unicidade
-- [ ] Testes em unit (policy, mapper, service), integration (repositório) e e2e (contrato HTTP)
+- [x] `POST`, `GET`, `GET /:id`, `PATCH /:id` e `DELETE /:id` em `/tasks` com os status da §6
+- [x] Usuário sem email verificado recebe 403 `email_unverified`
+- [x] Task de outro usuário (inclusive para `admin`) e ID mal formado respondem 404
+- [x] `GET /tasks` filtra por `?status=` e pagina por cursor
+- [x] Schema Zod: `title` de 1 a 200, `description` até 2000, `status` enum, `dueAt` ISO 8601; `PATCH` parcial rejeita `null`
+- [x] Padrões completos: controller → service → repositório por token, `tasks.errors.ts`, mapper de resposta, 409 por violação de unicidade
+- [x] Testes em unit (policy, mapper, service), integration (repositório) e e2e (contrato HTTP)
 
 ## Onda 10
 
