@@ -110,7 +110,7 @@ As variáveis estão em [Configuração](configuracao.md).
 
 O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller.
 
-Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health`, `GET /ready` e a rota de exemplo `GET /api/v1`. `/docs` e `/docs-json` não passam pelo guard.
+Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health` e `GET /ready`. `/docs` e `/docs-json` não passam pelo guard.
 
 O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
 

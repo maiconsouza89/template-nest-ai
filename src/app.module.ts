@@ -2,8 +2,6 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -53,7 +51,5 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     TasksModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

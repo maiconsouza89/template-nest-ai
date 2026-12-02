@@ -56,5 +56,6 @@ Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de 
 | Rota | Itens |
 |---|---|
 | `GET /users` | Contas; veja [Usuários](usuarios.md#rotas). |
+| `GET /tasks` | Tarefas da conta, com filtro por `?status=`; veja [Tarefas](tarefas.md#get-tasks). |
 
 Para paginar uma lista nova, veja [Paginar uma lista](../how-to/paginar-uma-lista.md).

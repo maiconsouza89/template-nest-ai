@@ -1,0 +1,156 @@
+# Criar uma feature
+
+Como criar um recurso novo da API copiando `src/tasks/`, a feature de referência. O exemplo cria `notes`: anotações com `title` e `body`, cada uma de uma conta.
+
+A cópia já traz as decisões do template: camadas, validação, erros, dono, paginação, unicidade e testes. O trabalho é trocar os nomes e os campos. O que cada peça de `tasks` faz está em [Tarefas](../reference/tarefas.md).
+
+Antes de começar, o banco local precisa estar no ar (`docker compose up -d --wait`) e o `.env` precisa ter `DATABASE_URL`.
+
+## Nomes
+
+A pasta, a rota e a tabela levam o nome do recurso no plural, em inglês e em minúsculas; classes e tipos, o singular ou o plural que `tasks` usa na mesma posição.
+
+| Em `tasks` | Em `notes` |
+|---|---|
+| `src/tasks/`, `tasks.*.ts`, `test/tasks.e2e-spec.ts` | `src/notes/`, `notes.*.ts`, `test/notes.e2e-spec.ts` |
+| `TasksModule`, `TasksController`, `TasksService`, `TasksPolicy` | `NotesModule`, `NotesController`, `NotesService`, `NotesPolicy` |
+| `TasksRepository`, `DrizzleTasksRepository`, `TASKS_REPOSITORY` | `NotesRepository`, `DrizzleNotesRepository`, `NOTES_REPOSITORY` |
+| `tasks` (tabela), `Task`, `NewTask`, `TaskChanges`, `TaskPageParams` | `notes`, `Note`, `NewNote`, `NoteChanges`, `NotePageParams` |
+| `createTaskSchema`, `updateTaskSchema`, `listTasksQuerySchema` | `createNoteSchema`, `updateNoteSchema`, `listNotesQuerySchema` |
+| `TaskResponse`, `toTaskResponse` | `NoteResponse`, `toNoteResponse` |
+| `TaskNotFoundError` (`task_not_found`), `TaskTitleTakenError` (`task_title_taken`) | `NoteNotFoundError` (`note_not_found`), `NoteTitleTakenError` (`note_title_taken`) |
+| `@Controller('tasks')` | `@Controller('notes')` |
+
+Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`src/blog-posts/`, `blog-posts.service.ts`, `/blog-posts`) e snake_case na tabela, nas colunas e nos `code` de erro (`blog_posts`, `blog_post_not_found`).
+
+## Passos
+
+1. Copie a pasta e o teste e2e, e renomeie os arquivos:
+
+   ```bash
+   cp -r src/tasks src/notes
+   cp test/tasks.e2e-spec.ts test/notes.e2e-spec.ts
+   for f in src/notes/tasks.*; do mv "$f" "${f/tasks./notes.}"; done
+   ```
+
+2. Troque os nomes dentro dos arquivos copiados, conforme a tabela de [Nomes](#nomes), o plural antes do singular. A troca alcança também os comentários, as mensagens dos erros e os nomes dos testes:
+
+   ```bash
+   sed -i 's/Tasks/Notes/g; s/Task/Note/g; s/TASKS/NOTES/g; s/TASK/NOTE/g; s/tasks/notes/g; s/task/note/g' \
+     src/notes/* test/notes.e2e-spec.ts
+   ```
+
+   Um nome mais longo que `task` quebra a formatação; ao terminar os passos seguintes, formate só os arquivos da feature:
+
+   ```bash
+   npx prettier --write src/notes test/notes.e2e-spec.ts
+   ```
+
+3. Ajuste a tabela em `notes.table.ts`:
+
+   - Mantenha `id`, `ownerId`, `createdAt`, `updatedAt` e o índice por dono e `id` como estão.
+   - Troque as colunas de negócio pelas do recurso, na ordem em que a especificação lista os campos; schemas, `NewNote` e mapper seguem a mesma ordem. Coluna em snake_case, propriedade em camelCase. O tipo de cada coluna está em [Tipos de campo](#tipos-de-campo).
+   - Campo obrigatório leva `.notNull()`. Um valor padrão fica também na coluna (`.default(...)`), além do schema.
+   - Sem um campo de valores fixos, apague `TASK_STATUSES`, `TaskStatus` e o `check`, e os imports deles na tabela, no repositório e no mapper.
+   - Renomeie as constraints e o índice: começam pelo nome da tabela (`notes_owner_id_title_unique`, `notes_owner_id_id_index`). Se o campo único não for `title`, veja [Quando o recurso difere de `tasks`](#quando-o-recurso-difere-de-tasks).
+
+4. Gere a migration, leia o SQL e aplique; veja [Criar uma migration](criar-migration.md):
+
+   ```bash
+   npm run db:generate -- --name=create_notes
+   npm run db:migrate
+   ```
+
+5. Ajuste os schemas em `notes.schemas.ts`: um item de `noteFields` por campo que o cliente manda, com os limites do campo.
+
+   - O validador de cada campo está em [Tipos de campo](#tipos-de-campo).
+   - No schema de criação, campo obrigatório entra direto, opcional com `.optional()`, e com valor padrão com `.default(...)`.
+   - O schema de alteração não muda: `.partial()` sobre os campos, recusando `null` e o body vazio.
+   - O schema da lista estende `pageQuerySchema` com um campo opcional por filtro. O filtro por um campo de valores fixos reaproveita o campo do body; o de um booleano ou de um número tem validador próprio, porque a query string só traz texto (veja [Tipos de campo](#tipos-de-campo)). Sem filtro, use `pageQuerySchema` direto no controller, com o tipo `PageQuery`, e apague `listNotesQuerySchema` e `NotePageParams` (o repositório recebe `PageParams`).
+
+6. Ajuste os erros em `notes.errors.ts`: o `code` e a mensagem, em inglês. Para um erro além dos dois copiados, veja [Criar um erro de domínio](criar-erro-de-dominio.md).
+
+7. Ajuste o repositório em `notes.repository.ts`:
+
+   - `NewNote` lista os campos de negócio; `create` e `update` passam cada um pelo nome para `.values()` e `.set()`.
+   - `NotePageParams` declara um campo opcional por filtro da lista, e `findPage` leva um `eq` por filtro. Compare o filtro com `undefined`, e não pela verdade do valor, quando ele pode ser `false` ou `0`: `favorite === undefined ? undefined : eq(notes.favorite, favorite)`.
+   - Toda query continua filtrando por `ownerId`.
+
+8. O service não muda além dos nomes. Uma regra de negócio nova entra nele e lança um erro de `notes.errors.ts`.
+
+9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. O dono fica de fora.
+
+10. Policy e controller não mudam além dos nomes e dos tipos dos schemas.
+
+11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
+
+    ```ts
+    imports: [
+      // ...
+      TasksModule,
+      NotesModule,
+    ],
+    ```
+
+12. Ajuste os testes copiados aos campos novos. Cada arquivo mantém os casos que tem; os de um campo ou de uma constraint que não existe mais saem, e cada campo e cada filtro novo ganha os seus, inclusive o filtro com o valor `false`. Os registros de exemplo e os helpers que criam registros passam a mandar todos os campos obrigatórios, com um valor diferente a cada chamada no campo único:
+
+    | Arquivo | O que ajustar |
+    |---|---|
+    | `notes.schemas.spec.ts` | Os limites de cada campo, o `null` recusado e os filtros da lista. |
+    | `notes.mapper.spec.ts` | Os campos da resposta. |
+    | `notes.policy.spec.ts` | Só os nomes. |
+    | `notes.service.spec.ts` | O registro de exemplo e os campos passados ao repositório. |
+    | `notes.repository.int-spec.ts` | Os campos gravados, os filtros, o dono, a constraint única e a cascata. |
+    | `notes.repository.concurrency-spec.ts` | Só os nomes: duas criações simultâneas com o mesmo valor único. |
+    | `test/notes.e2e-spec.ts` | As rotas, os corpos e os `type` dos problemas. |
+
+13. Rode as verificações:
+
+    ```bash
+    npm run lint
+    npm run build
+    npm test
+    npm run test:int
+    npm run test:e2e
+    npm run test:concurrency
+    ```
+
+14. Documente a feature:
+
+    - Crie `docs/reference/<recurso em português>.md` com as seções de [Tarefas](../reference/tarefas.md).
+    - Acrescente os `code` novos ao [catálogo de erros](../reference/erros.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/paginacao.md#listas-paginadas).
+    - Regenere o diagrama com `npm run arch:graph`.
+    - Acrescente a entrada do `docs/CHANGELOG.md`, dizendo que há migration nova, e os termos novos ao [Glossário](../glossario.md).
+
+## Tipos de campo
+
+| Campo | Coluna (`drizzle-orm/pg-core`) | Schema do body | Filtro na query |
+|---|---|---|---|
+| Texto livre | `text()`, sem tamanho: o limite fica no schema | `text(z.string().max(n))`; `text` recusa o caractere NUL | |
+| Texto que dá nome ou identifica o registro | `text()` | `text(z.string().trim().min(1).max(n))` | |
+| Valores fixos | Constante `as const`, `text({ enum })` e um `check`, como o `status` de `tasks` | `z.enum(CONSTANTE)` | O mesmo campo, `.optional()` |
+| Data e hora | `timestamp('nome', { withTimezone: true })` | `z.iso.datetime({ offset: true }).transform((value) => new Date(value))` | |
+| Booleano | `boolean()` | `z.boolean()` | `z.stringbool({ truthy: ['true'], falsy: ['false'], case: 'sensitive' }).optional()`: só `true` e `false` |
+| Número inteiro | `integer()` | `z.int().min(a).max(b)` | `z.coerce.number().int().min(a).max(b).optional()` |
+| URL | `text()` | `text(z.string().trim().max(2000)).pipe(z.httpUrl())`: `http` ou `https` com nome de domínio | |
+
+Um texto é gravado e comparado como chega, depois do `.trim()`: não há normalização de maiúsculas, nem de URL.
+
+## Quando o recurso difere de `tasks`
+
+| O recurso | O que muda |
+|---|---|
+| Não tem campo único por dono | Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive `notes.repository.concurrency-spec.ts`. |
+| Tem outro campo único | A constraint `unique` é sobre `ownerId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_owner_id_slug_unique`), a constante (`NOTES_OWNER_SLUG_UNIQUE`), o erro e o `code` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
+| Dispensa email verificado | Tire `@Authenticate({ verifiedEmail: true })` do controller e os testes do 403 `email_unverified`. |
+| Não tem alteração, ou não tem exclusão | Apague a rota, o método do service e o do repositório, o schema de alteração e os testes. |
+| Um campo opcional precisa ser apagável pelo `PATCH` | Declare o campo como `.nullable()` nos campos compartilhados e trate `null` como "apagar" no tipo `NoteChanges`. Os demais campos continuam recusando `null`. |
+| É restrito a um papel | Troque a habilidade da policy; veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md). |
+| Referencia outro recurso do mesmo dono | A coluna referencia a tabela do outro recurso (`references(() => tasks.id, { onDelete: 'cascade' })`, importando o `*.table.ts`). O service confere que o registro referenciado é do dono, pelo service da outra feature, importando o módulo dela. |
+
+O que não muda em nenhum caso:
+
+- O registro de outra conta e o `:id` que não é UUID respondem 404, também para `admin`.
+- O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/regras-de-arquitetura.md).
+- A unicidade é decidida pela constraint do banco, e não por uma consulta antes da escrita.
+- A lista pagina por cursor; veja [Paginar uma lista](paginar-uma-lista.md).

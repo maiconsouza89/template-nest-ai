@@ -1,6 +1,16 @@
 # Changelog
 
-## Não lançado
+## 0.1.0 — 2026-12-01
+
+### 2026-12-01 — Template pronto
+
+- Primeira versão do template: `0.1.0` no `package.json`.
+- A rota de exemplo `GET /api/v1` e o `AppController` e o `AppService` que a serviam foram removidos. O `AppModule` só compõe os módulos.
+- How-to novo, [Criar uma feature](how-to/criar-uma-feature.md): o passo a passo de copiar `src/tasks/`, com o que muda quando o recurso difere dela.
+- `README.md` reescrito: o que o template traz, o início rápido e o mapa da documentação.
+- O `AGENTS.md` passa a apontar `src/tasks/` como a feature de referência.
+
+Documentos: [Criar uma feature](how-to/criar-uma-feature.md) · [Tarefas](reference/tarefas.md) · [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Paginação](reference/paginacao.md#listas-paginadas) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [README](../README.md)
 
 ### 2026-12-01 — Imagem Docker
 

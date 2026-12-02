@@ -1,138 +1,87 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# template-nest-ai
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+[![CI](https://github.com/maiconsouza89/template-nest-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maiconsouza89/template-nest-ai/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
+[![Node.js 26](https://img.shields.io/badge/node-26-5FA04E?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![NestJS 12](https://img.shields.io/badge/nestjs-12-E0234E?logo=nestjs&logoColor=white)](https://docs.nestjs.com)
+[![TypeScript 6](https://img.shields.io/badge/typescript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PostgreSQL 19](https://img.shields.io/badge/postgresql-19-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/en/v1.0.0/)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agentes de IA. As decisões transversais já estão tomadas e aplicadas, e há uma feature de referência completa para copiar: o agente segue os padrões que encontra, em vez de decidir de novo a cada projeto.
 
-## Description
+## O que vem pronto
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| Área | O que há |
+|---|---|
+| Base | NestJS 12 em ESM, TypeScript 6, Node.js 26, `NodeAdapter` |
+| Configuração e validação | Ambiente validado no boot e entrada das rotas validada com Zod 4 |
+| Banco | PostgreSQL 19 com Drizzle, migrations versionadas em SQL |
+| Autenticação | Cadastro, login, JWT, refresh token rotativo, verificação de email e redefinição de senha |
+| Autorização | Policies por feature; toda rota é negada até declarar quem pode chamá-la |
+| Erros | RFC 9457 (`application/problem+json`) com erros de domínio por categoria |
+| Operação | Logs estruturados, `/health` e `/ready`, encerramento limpo, limite de requisições, `helmet`, CORS e OpenAPI |
+| Testes | Vitest em quatro camadas: unitária, integração, e2e e concorrência |
+| Entrega | Imagem Docker, GitHub Actions e Dependabot |
+| Arquitetura | Fronteiras entre features e camadas verificadas no lint |
+| Features | `auth`, `users` e `tasks`, a feature de referência |
 
-## Project setup
+## Início rápido
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
+Requisitos: Node.js 26 e Docker.
 
 ```bash
-# development
-$ npm run start
+git clone https://github.com/maiconsouza89/template-nest-ai.git
+cd template-nest-ai
+npm install
 
-# watch mode
-$ npm run start:dev
+cp .env.example .env
+# Preencha JWT_SECRET no .env com a saída de:
+openssl rand -base64 32
 
-# production mode
-$ npm run start:prod
+docker compose up -d --wait   # PostgreSQL e Mailpit
+npm run db:migrate            # cria as tabelas
+npm run start:dev             # API em http://localhost:3000
 ```
 
-## Run tests
+Com a aplicação no ar:
+
+| Endereço | O que é |
+|---|---|
+| http://localhost:3000/api/v1 | Rotas da API |
+| http://localhost:3000/docs | Swagger UI, com todas as rotas |
+| http://localhost:3000/health | Verificação de saúde |
+| http://localhost:8025 | Mailpit: os emails que a aplicação envia |
+
+Para criar a primeira conta, chame `POST /api/v1/auth/register` e confirme o email pelo link que chega ao Mailpit; veja [Verificar o email no ambiente local](docs/how-to/verificar-email-no-ambiente-local.md).
+
+## Criar uma feature
+
+Copie `src/tasks/` e troque os nomes e os campos: [Criar uma feature](docs/how-to/criar-uma-feature.md).
+
+## Comandos
 
 ```bash
-# unit tests
-$ npm run test
-
-# integration tests
-$ npm run test:int
-
-# e2e tests
-$ npm run test:e2e
-
-# concurrency tests (needs Docker)
-$ npm run test:concurrency
-
-# test coverage
-$ npm run test:cov
+npm run lint                # oxlint, tipos e regras de arquitetura
+npm run build
+npm test                    # testes unitários
+npm run test:int            # integração (PGlite)
+npm run test:e2e            # e2e (PGlite)
+npm run test:concurrency    # concorrência (PostgreSQL em container; precisa de Docker)
 ```
 
-## Deployment
+## Documentação
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Onde | O que há |
+|---|---|
+| [`docs/reference/`](docs/reference/) | Um documento por módulo ou assunto: rotas, configuração, erros, banco, testes |
+| [`docs/how-to/`](docs/how-to/) | Receitas de tarefas recorrentes |
+| [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
+| [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | O que mudou em cada versão |
+| [`AGENTS.md`](AGENTS.md) | As instruções que os agentes de IA seguem |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Commits, pull requests e versões |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Licença
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-This project is [MIT licensed](LICENSE).
+[MIT](LICENSE).

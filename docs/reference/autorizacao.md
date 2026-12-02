@@ -27,7 +27,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
 | `POST /tasks`, `GET /tasks`, `GET /tasks/:id`, `PATCH /tasks/:id`, `DELETE /tasks/:id` | `@Can(TasksPolicy, 'manage')`, no controller: toda conta autenticada. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
-| `GET /health`, `GET /ready`, `GET /api/v1` | `@Public()` |
+| `GET /health`, `GET /ready` | `@Public()` |
 
 ## Policies
 

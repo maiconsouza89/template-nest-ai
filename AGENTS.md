@@ -21,7 +21,7 @@ npm run test:concurrency    # concorrência (PostgreSQL em container; precisa de
 Os demais scripts estão no `package.json`; cada um é explicado no documento de `docs/` do assunto.
 
 ## Arquitetura
-Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com controller, service, repositório, schemas e testes juntos, e outra feature só usa o que ele exporta. Siga SOLID: o controller cuida de HTTP, o service da regra de negócio, o repositório do acesso a dados; dependa de abstrações injetadas por token e provider do Nest. `src/users/` é a feature de referência para copiar.
+Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com controller, service, repositório, schemas e testes juntos, e outra feature só usa o que ele exporta. Siga SOLID: o controller cuida de HTTP, o service da regra de negócio, o repositório do acesso a dados; dependa de abstrações injetadas por token e provider do Nest. `src/tasks/` é a feature de referência: para criar uma feature, copie-a seguindo `docs/how-to/criar-uma-feature.md`.
 
 O detalhe de cada módulo e de cada convenção (configuração, erros, logs, banco, testes...) está em `docs/`:
 - `docs/reference/`: um documento por módulo ou assunto. Leia o do que a tarefa toca antes de mexer nele.

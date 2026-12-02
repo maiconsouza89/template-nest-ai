@@ -87,7 +87,7 @@ flowchart TD
   A3 --> T1
   T1 & A4 & O1 & O3 & O4 & O5 & C2 --> R1
 
-  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5,A4,T1,C2 done
+  class F1,F2,F3,F4,D1,M1,O1,O3,O4,D2,O2,U1,C1,A1,A2,U2,A3,O5,A4,T1,C2,R1 done
 
   %% Status: class F1 done  ·  class F2 doing
 ```
@@ -326,9 +326,9 @@ flowchart TD
 
 - **Depende de:** T1, A4, O1, O3, O4, O5, C2
 - **Brief:** §14 Decisões que viram ADR; §15 Critérios de pronto
-- [ ] Todos os critérios de pronto da §15 conferidos
-- [ ] How-to "criar uma feature copiando `tasks/`" seguido do zero numa feature descartável, sem nenhuma decisão nova
-- [ ] `AppController` e `AppService` de exemplo removidos e `AGENTS.md` atualizado
-- [ ] README com início rápido: clonar, `docker compose up`, `npm run db:migrate`, `npm run start:dev`
-- [ ] Os 8 ADRs da §14 com status `accepted` em `docs/adr/`
-- [ ] `## Não lançado` do CHANGELOG vira `## 0.1.0 — <data>`
+- [x] Todos os critérios de pronto da §15 conferidos
+- [x] How-to "criar uma feature copiando `tasks/`" seguido do zero numa feature descartável, sem nenhuma decisão nova
+- [x] `AppController` e `AppService` de exemplo removidos e `AGENTS.md` atualizado
+- [x] README com início rápido: clonar, `docker compose up`, `npm run db:migrate`, `npm run start:dev`
+- [x] Os 8 ADRs da §14 com status `accepted` em `docs/adr/`
+- [x] `## Não lançado` do CHANGELOG vira `## 0.1.0 — <data>`
