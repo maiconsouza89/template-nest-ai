@@ -1,6 +1,6 @@
 # Paginar uma lista
 
-Como fazer uma rota de lista devolver páginas por cursor, do repositório ao controller. O exemplo é uma lista de relatórios; `GET /users` é a implementação de referência. O contrato está em [Paginação](../reference/paginacao.md).
+Como fazer uma rota de lista devolver páginas por cursor, do repositório ao controller. O exemplo é uma lista de relatórios; `GET /users` é a implementação de referência, e `GET /tasks`, a de uma lista com filtro. O contrato está em [Paginação](../reference/paginacao.md).
 
 A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a página é ordenada por ele.
 

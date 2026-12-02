@@ -79,9 +79,12 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/invalid_credentials` | 401 | Login com email ou senha errados. |
 | `/problems/invalid_refresh_token` | 401 | Refresh com token desconhecido, vencido, revogado ou já gasto. O cliente faz login de novo. |
 | `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
+| `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A rota não existe. |
+| `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID, ou o ID não é um UUID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
+| `/problems/task_title_taken` | 409 | A conta já tem uma tarefa com o título. |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Verificação de email](verificacao-de-email.md#confirmar). |
 | `/problems/invalid_password_reset_token` | 422 | O token de redefinição de senha é desconhecido, já foi usado, venceu ou é de uma conta que trocou de email ou de senha. Veja [Redefinição de senha](redefinicao-de-senha.md#trocar-a-senha). |

@@ -2,7 +2,7 @@
 
 Referência de como uma conta prova que o endereço de email é dela: o email enviado no cadastro, as duas rotas, o token e onde ele fica guardado. A verificação usa o `EmailVerificationService` do pacote `@nestjs/authentication`.
 
-Uma conta com o email não verificado faz login e usa a API normalmente. A verificação só muda o campo `emailVerified` da conta; uma rota que exija email verificado declara isso por conta própria.
+Uma conta com o email não verificado faz login e usa a API normalmente. A verificação só muda o campo `emailVerified` da conta; uma rota que exija email verificado declara isso por conta própria, como as de [Tarefas](tarefas.md#quem-pode-chamar), e responde 403 `email_unverified` até lá. Veja [Exigir email verificado em uma rota](../how-to/exigir-email-verificado-em-uma-rota.md).
 
 ## Fluxo
 

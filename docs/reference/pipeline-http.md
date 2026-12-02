@@ -55,15 +55,31 @@ O `ValidationPipe` global valida os parâmetros que declaram um schema:
 @Post()
 create(@Body({ schema: createTaskSchema }) body: CreateTask) { ... }
 
-@Get(':id')
-findOne(@Param('id', { schema: z.uuid() }) id: string) { ... }
+@Get()
+list(@Query({ schema: listTasksQuerySchema }) query: ListTasksQuery) { ... }
 ```
 
 - Um parâmetro sem `schema` não é validado.
 - O handler recebe a saída do schema (valores convertidos e com padrões aplicados).
 - Entrada inválida responde 400 com o problema [`validation_error`](erros.md#catálogo), com um item em `errors` por falha.
-- `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('id', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
+- `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('slug', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
 - A resposta lista no máximo 100 erros.
+
+## ID na rota
+
+Um `:id` que não é um UUID responde 404 com o erro de recurso não encontrado da feature, e não 400: um valor assim não identifica nenhum recurso. O `IdParamPipe`, de `src/http/id-param.pipe.ts`, recebe a classe do erro:
+
+```ts
+const taskId = new IdParamPipe(TaskNotFoundError);
+
+@Get(':id')
+findOne(@Param('id', taskId) id: string) { ... }
+```
+
+- O erro é uma subclasse de `NotFoundError` com construtor sem argumentos; veja [Erros](erros.md#categorias-de-erro-de-domínio).
+- O handler só recebe um UUID: um valor mal formado não chega à coluna `uuid` do banco, que o recusaria com um erro inesperado.
+- A regra vale para o ID no caminho. Um ID na query string, como o `cursor`, é validado por schema e responde 400; veja [Paginação](paginacao.md).
+- No documento [OpenAPI](openapi.md), o parâmetro aparece como texto, sem o formato UUID.
 
 ## Erros
 
