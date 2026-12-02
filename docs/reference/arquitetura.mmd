@@ -1,9 +1,7 @@
 flowchart LR
 
 subgraph src["src"]
-  src_app_controller_ts["app.controller.ts"]
   src_app_module_ts["app.module.ts"]
-  src_app_service_ts["app.service.ts"]
   src_auth["auth"]
   src_config["config"]
   src_configure_app_ts["configure-app.ts"]
@@ -15,9 +13,6 @@ subgraph src["src"]
   src_tasks["tasks"]
   src_users["users"]
 end
-src_app_controller_ts-->src_app_service_ts
-src_app_module_ts-->src_app_controller_ts
-src_app_module_ts-->src_app_service_ts
 src_app_module_ts-->src_auth
 src_app_module_ts-->src_config
 src_app_module_ts-->src_database

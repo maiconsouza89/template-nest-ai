@@ -1,6 +1,6 @@
 # Tarefas
 
-Referência da feature `tasks`: as rotas, os campos, a tabela, os erros e o que cada camada faz. É a feature mais completa do template: tem as cinco operações de um recurso, filtro, paginação, dono e unicidade.
+Referência da feature `tasks`: as rotas, os campos, a tabela, os erros e o que cada camada faz. É a feature mais completa do template: tem as cinco operações de um recurso, filtro, paginação, dono e unicidade. É a feature de referência: para criar outra a partir dela, veja [Criar uma feature](../how-to/criar-uma-feature.md).
 
 ## Rotas
 
