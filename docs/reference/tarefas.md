@@ -44,7 +44,7 @@ Uma tarefa, em todas as respostas:
 | `dueAt` | Data e hora em ISO 8601 com fuso (`2026-12-24T09:00:00-03:00` ou terminada em `Z`). É devolvida em UTC. | Opcional. |
 
 - Qualquer outro campo do body é ignorado: `id` e o dono não são definidos por quem chama.
-- `title` e `description` não aceitam o caractere NUL (`\u0000`), que o PostgreSQL não grava.
+- `title` e `description` não aceitam o caractere NUL (`\u0000`), que o PostgreSQL não grava; veja [Texto que chega ao banco](pipeline-http.md#texto-que-chega-ao-banco).
 - Os schemas estão em `src/tasks/tasks.schemas.ts`.
 
 ### `PATCH`

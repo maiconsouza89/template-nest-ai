@@ -186,6 +186,23 @@ describe('Authentication (e2e)', () => {
 
       expect(res.body.type).toBe('/problems/invalid_credentials');
     });
+
+    it('drops the spaces around the email, as the sign-up does', async () => {
+      await login('  login@example.com ').expect(200);
+    });
+
+    it.each([
+      ['that is not an address', 'not an email'],
+      [
+        'with a NUL character, which the lookup cannot take',
+        'log\u0000in@example.com',
+      ],
+    ])('refuses an email %s with 400', async (_, email) => {
+      const res = await login(email).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toMatchObject([{ path: 'email' }]);
+    });
   });
 
   describe('POST /auth/refresh', () => {

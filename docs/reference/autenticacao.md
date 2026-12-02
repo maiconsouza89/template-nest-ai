@@ -24,10 +24,11 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 ### Login
 
 - As regras de senha do cadastro não valem aqui: uma senha fora delas recebe o mesmo 401 de uma senha errada, e não um 400.
+- O `email` segue o formato do cadastro (`z.email()`, até 254 caracteres), depois de tirados os espaços das pontas: um texto que não é endereço, ou que traz o caractere NUL, responde 400 `validation_error`. Ao atualizar o Zod, confira se o formato de email mudou: um formato mais restrito recusaria no login contas cadastradas antes.
 - Email inexistente e senha errada recebem a mesma resposta, 401 `invalid_credentials`, no mesmo tempo: sem conta, a senha é conferida contra um hash fictício.
 - `expiresIn` é a validade do access token em segundos.
 - Cada login começa uma família de refresh tokens. Dois logins da mesma conta, em dois aparelhos, são duas famílias independentes.
-- Quando o hash guardado foi feito com um custo diferente do atual, o login o refaz e grava o novo.
+- Quando o hash guardado foi feito com um custo diferente do atual, o login o refaz e grava o novo, só por cima do hash que conferiu. Se o hash mudou entre a leitura e a gravação, nada é gravado, e a senha é conferida de novo contra o hash atual. Depois de outro login que refez o hash antes, ela ainda confere e o login segue. Depois de uma redefinição, não confere mais, e o login recebe 401 `invalid_credentials`: uma redefinição que termina durante um login não é desfeita nem deixa esse login entrar.
 
 ```http
 POST /api/v1/auth/login

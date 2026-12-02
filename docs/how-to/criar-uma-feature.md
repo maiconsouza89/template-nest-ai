@@ -126,7 +126,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 | Campo | Coluna (`drizzle-orm/pg-core`) | Schema do body | Filtro na query |
 |---|---|---|---|
-| Texto livre | `text()`, sem tamanho: o limite fica no schema | `text(z.string().max(n))`; `text` recusa o caractere NUL | |
+| Texto livre | `text()`, sem tamanho: o limite fica no schema | `text(z.string().max(n))`, com o `text` de `src/http/text.ts`, que recusa o caractere NUL | |
 | Texto que dá nome ou identifica o registro | `text()` | `text(z.string().trim().min(1).max(n))` | |
 | Valores fixos | Constante `as const`, `text({ enum })` e um `check`, como o `status` de `tasks` | `z.enum(CONSTANTE)` | O mesmo campo, `.optional()` |
 | Data e hora | `timestamp('nome', { withTimezone: true })` | `z.iso.datetime({ offset: true }).transform((value) => new Date(value))` | |

@@ -1,13 +1,7 @@
 import { z } from 'zod';
 import { pageQuerySchema } from '../http/pagination.js';
+import { text } from '../http/text.js';
 import { TASK_STATUSES } from './tasks.table.js';
-
-// PostgreSQL stores no NUL character in a `text` column: refuse it here, or
-// the insert fails and the answer is a 500.
-const text = (schema: z.ZodString) =>
-  schema.refine((value) => !value.includes('\u0000'), {
-    error: 'expected no NUL character',
-  });
 
 const taskFields = {
   title: text(z.string().trim().min(1).max(200)),

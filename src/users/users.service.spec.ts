@@ -21,6 +21,7 @@ describe('UsersService', () => {
   const findPage = vi.fn<UsersRepository['findPage']>();
   const setEmailVerified = vi.fn<UsersRepository['setEmailVerified']>();
   const setPasswordHash = vi.fn<UsersRepository['setPasswordHash']>();
+  const replacePasswordHash = vi.fn<UsersRepository['replacePasswordHash']>();
   const setRoleByEmail = vi.fn<UsersRepository['setRoleByEmail']>();
   const service = new UsersService({
     create,
@@ -29,6 +30,7 @@ describe('UsersService', () => {
     findPage,
     setEmailVerified,
     setPasswordHash,
+    replacePasswordHash,
     setRoleByEmail,
   });
 
@@ -71,6 +73,24 @@ describe('UsersService', () => {
       ).resolves.toBe(true);
       expect(setEmailVerified).toHaveBeenCalledWith(user.id, 'ana@example.com');
     });
+  });
+
+  describe('replacePasswordHash', () => {
+    it.each([true, false])(
+      'replaces the hash read with the new one, and resolves %s as the repository does',
+      async (replaced) => {
+        replacePasswordHash.mockResolvedValue(replaced);
+
+        await expect(
+          service.replacePasswordHash(user.id, 'current', 'replacement'),
+        ).resolves.toBe(replaced);
+        expect(replacePasswordHash).toHaveBeenCalledWith(
+          user.id,
+          'current',
+          'replacement',
+        );
+      },
+    );
   });
 
   describe('findById', () => {

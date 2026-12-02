@@ -28,10 +28,12 @@ export const registerSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 // No password rules here: they are checked when a password is set, so one set
-// under older rules still signs in. The limits only bound the work of a
-// request.
+// under older rules still signs in. The limit only bounds the work of a
+// request. The email follows the format of the sign-up, after the spaces at
+// the ends are dropped as the lookup drops them; the format also refuses NUL,
+// which the database lookup could not take.
 export const loginSchema = z.object({
-  email: z.string().max(254),
+  email: z.string().trim().pipe(z.email().max(254)),
   password: z.string().max(1024),
 });
 export type LoginInput = z.infer<typeof loginSchema>;

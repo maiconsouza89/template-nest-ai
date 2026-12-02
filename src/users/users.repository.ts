@@ -32,6 +32,15 @@ export interface UsersRepository {
   findPage(page: PageParams): Promise<Page<User>>;
   setPasswordHash(id: string, passwordHash: string): Promise<void>;
   /**
+   * Replaces the password hash only while it is still `current`. Resolves
+   * `false` when it changed since it was read, or no user has the id.
+   */
+  replacePasswordHash(
+    id: string,
+    current: string,
+    replacement: string,
+  ): Promise<boolean>;
+  /**
    * Marks the user verified only while `email` is their address. Resolves
    * `false` when no such user has it.
    */
@@ -90,6 +99,21 @@ export class DrizzleUsersRepository implements UsersRepository {
 
   async setPasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
+  }
+
+  async replacePasswordHash(
+    id: string,
+    current: string,
+    replacement: string,
+  ): Promise<boolean> {
+    // One conditional write: a password set between the read and this write
+    // stays, instead of being overwritten by a hash of the one it replaced.
+    const updated = await this.db
+      .update(users)
+      .set({ passwordHash: replacement })
+      .where(and(eq(users.id, id), eq(users.passwordHash, current)))
+      .returning({ id: users.id });
+    return updated.length === 1;
   }
 
   async setEmailVerified(id: string, email: string): Promise<boolean> {

@@ -9,7 +9,11 @@ import {
   TokenService,
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
-import { type UserAccount, UsersService } from '../users/users.service.js';
+import {
+  type UserAccount,
+  type UserCredentials,
+  UsersService,
+} from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
   InvalidPasswordResetTokenError,
@@ -61,8 +65,9 @@ export class AuthService {
 
   /**
    * Mails a new verification link to the user, and the links sent before
-   * stop working: a user then has one pending link at most, however often
-   * they ask. Nothing is sent to an address already verified.
+   * stop working. Nothing is sent to an address already verified. Deleting
+   * and sending are two steps: requests at the same time can leave more than
+   * one link pending, as many as the rate limit of the route lets through.
    */
   async resendEmailVerification(user: UserAccount): Promise<void> {
     if (user.emailVerified) return;
@@ -79,6 +84,30 @@ export class AuthService {
    * not tell which emails have an account.
    */
   async login(email: string, password: string): Promise<TokenPair> {
+    const user = await this.checkCredentials(email, password);
+
+    // The hash was made with a lower cost than the current one: upgrade it
+    // now, the only moment the password is at hand. Only over the hash that
+    // was checked: a password reset that finished in the meantime keeps its
+    // password. When the hash changed, the password is checked again against
+    // the new one: it still matches after a concurrent login upgraded the
+    // hash, and no longer does after a reset, which then refuses this login.
+    if (this.passwordHasher.needsRehash(user.passwordHash)) {
+      const replaced = await this.users.replacePasswordHash(
+        user.id,
+        user.passwordHash,
+        await this.passwordHasher.hash(password),
+      );
+      if (!replaced) await this.checkCredentials(email, password);
+    }
+    return this.tokens.issue(user.id, { method: 'password' });
+  }
+
+  /** The credentials of the account, when the password is its password. */
+  private async checkCredentials(
+    email: string,
+    password: string,
+  ): Promise<UserCredentials> {
     const user = await this.users.findCredentialsByEmail(email);
     // Checked even with no user (against a dummy hash), and before deciding:
     // an unknown email then takes as long as a wrong password.
@@ -91,16 +120,7 @@ export class AuthService {
         code: 'invalid_credentials',
       });
     }
-
-    // The hash was made with a lower cost than the current one: upgrade it
-    // now, the only moment the password is at hand.
-    if (this.passwordHasher.needsRehash(user.passwordHash)) {
-      await this.users.setPasswordHash(
-        user.id,
-        await this.passwordHasher.hash(password),
-      );
-    }
-    return this.tokens.issue(user.id, { method: 'password' });
+    return user;
   }
 
   /**
