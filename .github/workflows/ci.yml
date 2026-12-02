@@ -99,13 +99,30 @@ jobs:
       - run: npm ci
       - run: npm run ${{ matrix.script }}
 
+  # Builds the production image, without publishing it, and runs it: release
+  # migrations, boot, invalid environment and SIGTERM (test/image/smoke.sh).
+  image:
+    name: Docker image
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --tag template-nest-ai .
+      - name: Smoke test
+        run: bash test/image/smoke.sh template-nest-ai
+
   # A single check to require in the branch rules: it fails when any job above
   # fails, is cancelled or is skipped, whatever jobs are added later. Skipped
   # jobs pass only in a documentation-only pull request.
   ci-passed:
     name: CI passed
     if: always()
-    needs: [changes, checks, test]
+    needs: [changes, checks, test, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

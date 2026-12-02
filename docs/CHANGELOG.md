@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-01 — Imagem Docker
+
+- `Dockerfile` multi-stage: a imagem final tem o código compilado e só as dependências de produção, roda como o usuário `node` e define `NODE_ENV=production`.
+- Comando novo, `npm run db:migrate:release` (`node dist/database/migrate.cli.js`): aplica as migrations pendentes sem o Drizzle Kit. É o passo de release, que roda na imagem antes de subir as instâncias; a aplicação continua sem migrar ao subir.
+- Ao receber `SIGTERM` ou `SIGINT`, o processo passa a terminar com código 0, e não mais pelo próprio sinal (143). Os outros sinais deixam de rodar os hooks de encerramento.
+- Dois passos de release simultâneos não aplicam a mesma migration duas vezes: o comando segura um advisory lock enquanto migra.
+- O CI ganha o job `Docker image`, que constrói a imagem e roda nela o teste de fumaça `test/image/smoke.sh`: migrations, boot, ambiente inválido e encerramento.
+- O Dependabot passa a atualizar a imagem base do `Dockerfile`.
+- `applyMigrations` passa de `test/database/` para `src/database/migrations.ts`: os bancos de teste e o passo de release aplicam as migrations com o mesmo código.
+
+Documentos: [Imagem de produção](reference/imagem-docker.md) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Banco de dados](reference/banco-de-dados.md#comandos) · [Criar uma migration](how-to/criar-migration.md#em-produção) · [Saúde e encerramento](reference/saude.md#encerramento) · [Integração contínua](reference/integracao-continua.md) · [Inicialização da aplicação](reference/inicializacao.md#scripts) · [Testes](reference/testes.md) · [Glossário](glossario.md) · [Contribuindo](../CONTRIBUTING.md)
+
 ### 2026-12-01 — Tarefas
 
 - Feature `tasks`: `POST`, `GET`, `GET /:id`, `PATCH /:id` e `DELETE /:id` em `/api/v1/tasks`, com `title` (1 a 200 caracteres), `description` (até 2000), `status` (`todo`, `doing`, `done`) e `dueAt` (ISO 8601 com fuso).

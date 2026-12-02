@@ -24,6 +24,21 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
 
+  # The base image of the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    # build(deps): ...
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # A new major of Node.js is a change to .nvmrc, `engines` and
+      # @types/node as well: made by hand, not by this pull request.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -9,26 +9,28 @@ Termos do template, em ordem alfabética.
 - **Banco modelo**: banco de teste que recebe as migrations uma vez por execução e do qual cada arquivo de teste recebe uma cópia. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
-- **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build e as quatro camadas de teste em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
+- **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build, as quatro camadas de teste e a imagem Docker em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
-- **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
+- **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
 - **Dono**: a conta a que um registro pertence. As queries de um recurso com dono filtram por ele, e o registro de outra conta responde 404. Veja [Autorização](reference/autorizacao.md#recursos-com-dono).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
 - **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
+- **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Imagem de produção](reference/imagem-docker.md).
 - **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Limite de requisições](reference/limite-de-requisicoes.md).
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs.
-- **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate`. Veja [Banco de dados](reference/banco-de-dados.md).
+- **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
 - **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [OpenAPI](reference/openapi.md).
 - **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Segurança HTTP](reference/seguranca-http.md).
+- **Passo de release**: comando que roda uma vez por versão, antes de subir as instâncias novas; é onde as migrations são aplicadas em produção (`npm run db:migrate:release`). Veja [Banco de dados](reference/banco-de-dados.md#comandos).
 - **PGlite**: PostgreSQL compilado para WebAssembly, que roda dentro do processo de teste, sem servidor e com uma conexão só. É o banco dos testes de integração e e2e.
 - **Policy**: classe `*.policy.ts` de uma feature que decide quem pode fazer o quê; uma rota a consulta com `@Can()`. Veja [Autorização](reference/autorizacao.md).
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.

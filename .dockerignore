@@ -1,0 +1,10 @@
+# The build context is only what the Dockerfile copies. Everything else stays
+# out, `.env` included: the environment comes from the platform.
+*
+!package.json
+!package-lock.json
+!nest-cli.json
+!tsconfig.json
+!tsconfig.build.json
+!src
+!drizzle

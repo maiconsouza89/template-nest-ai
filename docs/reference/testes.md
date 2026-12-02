@@ -89,7 +89,8 @@ A criação do banco modelo tem prazo: 60 segundos no PGlite e 5 minutos no cont
 | `test/database/pglite-model.global-setup.ts` | Cria o banco modelo do PGlite. |
 | `test/database/pglite-pool.ts` | `createPglitePool`: o pool do `pg` sobre uma instância do PGlite. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
-| `test/database/migrations.ts` | Aplica as migrations de `drizzle/` a um banco de teste. |
+| `src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `drizzle/` ao banco modelo, com o mesmo código do passo de release. |
+| `test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Imagem de produção](imagem-docker.md#teste-de-fumaça). |
 | `test/database/deadline.ts` | `withDeadline`: o prazo da preparação. |
 
 Para escrever um teste que usa o banco, veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md). O motivo de usar PGlite e de reservar o PostgreSQL real para a concorrência está no [ADR 0008](../adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md).

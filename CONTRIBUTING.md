@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda lint, build nem testes. Veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
+O CI roda as mesmas verificações em todo pull request, mais o build da imagem Docker e o teste de fumaça dela (`docker build -t template-nest-ai . && bash test/image/smoke.sh template-nest-ai`), e o reprova se uma falhar; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda nenhuma delas. Veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
 ## Pull requests
 
@@ -58,7 +58,7 @@ O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversai
 |---|---|
 | nome da pasta em `src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
 | `app` | `main.ts`, `configure-app.ts` e `app.module.ts`. |
-| `deps` | Só troca de versão de dependência de produção, ou de uma action em `ci(deps)`. |
+| `deps` | Só troca de versão de dependência de produção ou da imagem base do `Dockerfile`, ou de uma action em `ci(deps)`. |
 | `deps-dev` | Só troca de versão de `devDependencies`. |
 | `arch` | Regras de arquitetura e lint. |
 | `docker` | `Dockerfile` e `docker-compose.yml`. |
