@@ -2,6 +2,24 @@
 
 ## Não lançado
 
+### 2026-12-02 — Login não desfaz mais uma redefinição de senha
+
+- Correção: quando o hash guardado tinha custo diferente do atual, o login gravava o hash refeito sem condição. Um login com a senha antiga que terminasse depois de uma redefinição gravava a senha antiga por cima da nova. Agora o login grava só por cima do hash que conferiu. Se o hash mudou no meio, nada é gravado e a senha é conferida de novo contra o hash atual: depois de uma redefinição ela não confere, e o login recebe 401 em vez de tokens.
+- Método novo, `replacePasswordHash(id, current, replacement)`, no `UsersService` e no `UsersRepository`: um `UPDATE ... WHERE password_hash = current RETURNING`. Coberto por testes de integração e por um teste de concorrência no PostgreSQL real, em que a gravação espera o lock de uma redefinição e confere o hash de novo depois dela.
+- `REVIEW.md`: o caso aceito do hash gravado sem condição passa a cobrir só o `updatePassword` da redefinição, que segue o contrato do pacote. Caso aceito novo: o login que refaz o hash invalida os links de redefinição pendentes da conta.
+
+Documentos: [Autenticação](reference/autenticacao.md#login) · [Usuários](reference/usuarios.md#usersservice) · [Redefinição de senha](reference/redefinicao-de-senha.md) · [`REVIEW.md`](../REVIEW.md#casos-aceitos)
+
+### 2026-12-02 — Login recusa o caractere NUL e casos aceitos na revisão
+
+- Correção: `POST /auth/login` com o caractere NUL (`\u0000`) no `email` respondia 500, porque o PostgreSQL recusa o NUL no parâmetro da consulta. O `email` do login passa a seguir o formato do cadastro (`z.email()`), depois de tirados os espaços das pontas, e o formato recusa o NUL. Um `email` que não é endereço passa de 401 `invalid_credentials` a 400 `validation_error`.
+- O helper `text()`, que faz um schema de texto recusar o NUL, sai de `src/tasks/tasks.schemas.ts` e vai para `src/http/text.ts`, onde qualquer feature pode usá-lo.
+- `REVIEW.md` ganha a seção **Casos aceitos**: código que parece violar um item do checklist, mas foi avaliado e fica como está, cada um com onde está, o item, por que é aceito e quando volta a ser problema.
+- Antipatterns: o verbete do NUL cobre também a consulta e aponta para o `text()` de `src/http/text.ts`.
+- Verificação de email: a doc do reenvio deixa de prometer um só link pendente. Pedidos simultâneos podem deixar mais de um, até o limite da rota.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#texto-que-chega-ao-banco) · [Autenticação](reference/autenticacao.md#login) · [Antipatterns](reference/antipatterns.md#validação-de-entrada) · [`REVIEW.md`](../REVIEW.md#casos-aceitos) · [Criar uma feature](how-to/criar-uma-feature.md#tipos-de-campo) · [Verificação de email](reference/verificacao-de-email.md#reenviar) · [Tarefas](reference/tarefas.md#campos) · [Glossário](glossario.md)
+
 ### 2026-12-02 — Antipatterns, checklist de revisão e regras de lint novas
 
 - Referência nova, [Antipatterns](reference/antipatterns.md): os antipatterns e code smells de uma API NestJS, escritos para o stack do template (Zod, Drizzle, `NodeAdapter`, `@nestjs/authentication` e `@nestjs/authorization`), cada um com o que fazer e o que o barra hoje (lint, padrão do template, teste ou revisão).

@@ -30,7 +30,7 @@ Ficam sob `/api/v1`.
 
 ### Reenviar
 
-- Envia um link novo para o email da conta autenticada. Os links enviados antes deixam de valer: uma conta tem no máximo um link pendente, por mais que peça.
+- Envia um link novo para o email da conta autenticada. Os links enviados antes deixam de valer: pedidos feitos um depois do outro deixam um link pendente só. Apagar os links antigos e gravar o novo são dois passos, então pedidos simultâneos podem deixar mais de um, até o limite de 3 pedidos abaixo, que vale por instância da aplicação.
 - Conta com o email já verificado recebe 202 e nenhum email.
 - A resposta só sai depois do envio. Se o envio falha, depois das tentativas do [mailer](email.md#envio), a rota responde 500.
 - Cada conta pode pedir 3 emails a cada 10 minutos; passado o limite, a rota responde 429 com `Retry-After`. O limite existe porque o login não exige email verificado: sem ele, uma conta mandaria emails à vontade para um endereço que não é dela. Veja [Limite de requisições](limite-de-requisicoes.md).

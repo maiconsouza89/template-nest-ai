@@ -8,6 +8,8 @@ import { users } from './users.table.js';
 const UUID_V7 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
+
 describe('DrizzleUsersRepository', () => {
   let db: Database;
   let repository: DrizzleUsersRepository;
@@ -82,9 +84,7 @@ describe('DrizzleUsersRepository', () => {
 
       await expect(repository.findById(ana.id)).resolves.toEqual(ana);
       await expect(repository.findByEmail(ana.email)).resolves.toEqual(ana);
-      await expect(
-        repository.findById('0198c0de-0000-7000-8000-000000000000'),
-      ).resolves.toBeUndefined();
+      await expect(repository.findById(NO_SUCH_ID)).resolves.toBeUndefined();
       await expect(
         repository.findByEmail('ghost@example.com'),
       ).resolves.toBeUndefined();
@@ -192,10 +192,7 @@ describe('DrizzleUsersRepository', () => {
 
     it('resolves false for a user that does not exist', async () => {
       await expect(
-        repository.setEmailVerified(
-          '0198c0de-0000-7000-8000-000000000000',
-          'ana@example.com',
-        ),
+        repository.setEmailVerified(NO_SUCH_ID, 'ana@example.com'),
       ).resolves.toBe(false);
     });
   });
@@ -217,6 +214,43 @@ describe('DrizzleUsersRepository', () => {
         passwordHash: 'new',
       });
       await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+  });
+
+  describe('replacePasswordHash', () => {
+    it('replaces the hash while it is still the one read', async () => {
+      const ana = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'old',
+      });
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'old', 'new'),
+      ).resolves.toBe(true);
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        passwordHash: 'new',
+      });
+    });
+
+    it('leaves a hash that changed since it was read', async () => {
+      const ana = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'old',
+      });
+      await repository.setPasswordHash(ana.id, 'reset');
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'old', 'new'),
+      ).resolves.toBe(false);
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        passwordHash: 'reset',
+      });
+    });
+
+    it('resolves false for an id with no user', async () => {
+      await expect(
+        repository.replacePasswordHash(NO_SUCH_ID, 'old', 'new'),
+      ).resolves.toBe(false);
     });
   });
 

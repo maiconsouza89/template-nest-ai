@@ -83,6 +83,19 @@ export class UsersService {
   }
 
   /**
+   * Replaces the password hash only while it is still `current`, the one read
+   * with `findCredentialsByEmail`. Resolves `false` when the password changed
+   * in between, or the user is gone: nothing is written then.
+   */
+  replacePasswordHash(
+    id: string,
+    current: string,
+    replacement: string,
+  ): Promise<boolean> {
+    return this.users.replacePasswordHash(id, current, replacement);
+  }
+
+  /**
    * Marks the email of the user as verified, if `email` is still their
    * address. Resolves `false` when it is not, or the user is gone.
    */

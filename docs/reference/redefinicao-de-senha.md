@@ -54,7 +54,7 @@ Ficam sob `/api/v1` e são públicas.
 - 256 bits aleatórios. O banco guarda só o SHA-256 dele, na tabela `email_tokens`, com a finalidade `password-reset`; veja [Verificação de email](verificacao-de-email.md#armazenamento).
 - Vale 1 hora a partir do envio. O prazo é a constante `PASSWORD_RESET_TTL_HOURS`, em `src/config/auth.config.ts`, que também define o texto do email.
 - De uso único: trocar a senha apaga o token na mesma instrução que o lê.
-- Preso ao endereço para o qual foi enviado e à senha que substitui: o token guarda uma impressão do hash da senha na hora do envio. Qualquer troca de senha, por qualquer caminho, invalida os links enviados antes.
+- Preso ao endereço para o qual foi enviado e à senha que substitui: o token guarda uma impressão do hash da senha na hora do envio. Qualquer troca de senha, por qualquer caminho, invalida os links enviados antes. O login que refaz o hash de custo antigo ([Login](autenticacao.md#login)) também os invalida, mesmo com a senha igual, porque o hash muda; o caso está aceito no [`REVIEW.md`](../../REVIEW.md#casos-aceitos).
 - Se a troca falha no meio (o banco fora do ar), o link volta a valer até vencer.
 - Uma conta pode ter até 3 links pendentes ao mesmo tempo; usar um invalida os outros.
 - Um link que deixou de valer porque a senha mudou continua contando para o teto de 3 até vencer.

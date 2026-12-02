@@ -1,6 +1,6 @@
 # Antipatterns
 
-Referência dos antipatterns e code smells de uma API NestJS, escritos para o stack do template: `NodeAdapter`, Zod, Drizzle com PostgreSQL, `@nestjs/authentication` e `@nestjs/authorization`, Vitest e ESM. O checklist que um revisor percorre a partir desta lista está no [`REVIEW.md`](../../REVIEW.md).
+Referência dos antipatterns e code smells de uma API NestJS, escritos para o stack do template: `NodeAdapter`, Zod, Drizzle com PostgreSQL, `@nestjs/authentication` e `@nestjs/authorization`, Vitest e ESM. O checklist que um revisor percorre a partir desta lista está no [`REVIEW.md`](../../REVIEW.md), que também lista os [casos aceitos](../../REVIEW.md#casos-aceitos): código que parece cair num antipattern daqui, mas foi avaliado e fica como está.
 
 A coluna **Quem pega** diz o que barra o antipattern hoje:
 
@@ -63,7 +63,7 @@ O template valida com Zod; `class-validator` e `class-transformer` são proibido
 | `.nullable()` em campo que só pode ser omitido | `.optional()` aceita chave ausente e recusa `null`. Use `.nullable()` só quando `null` quer dizer "limpar o campo". No update, `.partial()` com um `refine` que exige ao menos um campo, como em `updateTaskSchema`. | revisão |
 | Tipar `limit: number` e esperar que a query string chegue como número | Query e path chegam como string: converta no schema com `z.coerce.number()`, como o `pageQuerySchema`. | revisão |
 | Validar o `:id` com schema e responder 400 | Usar o `IdParamPipe` com o erro de não encontrado da feature: um ID mal formado responde 404 e não chega à coluna `uuid`. Veja [ID na rota](pipeline-http.md#id-na-rota). | padrão |
-| Texto livre sem recusar o caractere NUL | O PostgreSQL não guarda `\u0000` num `text`, e o insert vira 500. Reaproveitar o helper `text()` de `tasks.schemas.ts`. | revisão |
+| Texto que chega ao banco, gravado ou consultado, sem recusar o caractere NUL | Envolver o schema com o `text()` de `src/http/text.ts`; sem ele, a query falha e responde 500. Veja [Texto que chega ao banco](pipeline-http.md#texto-que-chega-ao-banco). | revisão |
 | Lista sem limite, ou paginada por `OFFSET` | Estender o `pageQuerySchema` (`limit` até 100 e cursor). Veja [Paginação](paginacao.md). | revisão |
 | Regra que depende do banco no schema ("email já cadastrado") | O schema valida forma, tamanho e formato; o que depende do banco fica no repositório ou no service. | revisão |
 

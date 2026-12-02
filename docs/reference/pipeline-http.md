@@ -14,6 +14,7 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, l
 | `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
 | `src/http/rate-limit.module.ts`, `src/http/rate-limit.ts` | O limite de requisições. Veja [Limite de requisições](limite-de-requisicoes.md). |
 | `src/http/pagination.ts` | `pageQuerySchema`, a query string das rotas de lista. Veja [Paginação](paginacao.md). |
+| `src/http/text.ts` | `text()`, que faz um schema de texto recusar o caractere NUL. Veja [Texto que chega ao banco](#texto-que-chega-ao-banco). |
 | `src/http/openapi.ts` | `setupOpenApi`, a documentação da API. Veja [OpenAPI](openapi.md). |
 
 ## Prefixo e versão
@@ -64,6 +65,20 @@ list(@Query({ schema: listTasksQuerySchema }) query: ListTasksQuery) { ... }
 - Entrada inválida responde 400 com o problema [`validation_error`](erros.md#catálogo), com um item em `errors` por falha.
 - `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('slug', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
 - A resposta lista no máximo 100 erros.
+
+### Texto que chega ao banco
+
+O PostgreSQL não guarda o caractere NUL (`\u0000`) num `text`. Uma string com ele, gravada numa coluna ou passada como parâmetro de uma consulta, faz a query falhar com `invalid byte sequence for encoding "UTF8": 0x00`, e a resposta vira 500.
+
+Todo texto que chega ao banco passa pelo `text()`, de `src/http/text.ts`, que envolve o schema da string e recusa o NUL com 400 (`expected no NUL character`):
+
+```ts
+import { text } from '../http/text.js';
+
+title: text(z.string().trim().min(1).max(200)),
+```
+
+Não precisam dele um campo cujo formato já exclui o NUL (`z.email()`, `z.uuid()`, `z.enum()`) e um valor que o `@nestjs/authentication` confere ou transforma antes do banco: os tokens, que passam por um hash; a senha; e o `email` de `POST /auth/password/forgot`, que o pacote descarta quando tem caractere de controle.
 
 ## ID na rota
 
