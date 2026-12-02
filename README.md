@@ -62,7 +62,7 @@ Copie `src/tasks/` e troque os nomes e os campos: [Criar uma feature](docs/how-t
 ## Comandos
 
 ```bash
-npm run lint                # oxlint, tipos e regras de arquitetura
+npm run lint                # oxlint, tipos, regras de arquitetura e formatação
 npm run build
 npm test                    # testes unitários
 npm run test:int            # integração (PGlite)

@@ -65,6 +65,8 @@ jobs:
         run: npm run lint:types
       - name: Architecture rules
         run: npm run lint:arch
+      - name: Format
+        run: npm run format:check
       - name: Build
         run: npm run build
 

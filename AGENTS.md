@@ -10,7 +10,7 @@ docker compose up -d        # PostgreSQL e Mailpit locais
 npm run start:dev           # app em watch
 
 # checks da entrega
-npm run lint                # oxlint, tsc e regras de arquitetura
+npm run lint                # oxlint, tsc, regras de arquitetura e formatação
 npm run build
 npm test                    # unitários
 npm run test:int            # integração (PGlite)

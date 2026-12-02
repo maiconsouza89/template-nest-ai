@@ -40,7 +40,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
      src/notes/* test/notes.e2e-spec.ts
    ```
 
-   Um nome mais longo que `task` quebra a formatação; ao terminar os passos seguintes, formate só os arquivos da feature:
+   Um nome mais longo que `task` quebra a formatação, que o `npm run lint` verifica; ao terminar os passos seguintes, formate só os arquivos da feature:
 
    ```bash
    npx prettier --write src/notes test/notes.e2e-spec.ts

@@ -96,10 +96,12 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run build` | Compila para `dist/` e copia os templates de email. |
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
-| `npm run lint` | Roda `lint:code`, `lint:types` e `lint:arch`, nessa ordem; para no primeiro que falha. |
+| `npm run lint` | Roda `lint:code`, `lint:types`, `lint:arch` e `format:check`, nessa ordem; para no primeiro que falha. |
 | `npm run lint:code` | Roda o oxlint em `src/` e `test/`. |
 | `npm run lint:types` | Verifica os tipos de `src/` e `test/` com `tsc --noEmit`. |
 | `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
+| `npm run format:check` | Verifica a [formatação](#formatação) com `prettier --check .`, sem alterar arquivos. Sai com código 1 e lista os arquivos fora do estilo. |
+| `npm run format` | Formata os mesmos arquivos com `prettier --write .`. |
 | `npm run arch:graph` | Regenera o [diagrama da arquitetura](arquitetura.mmd). |
 | `npm run db:generate` | Gera uma migration a partir das tabelas. Veja [Banco de dados](banco-de-dados.md). |
 | `npm run db:migrate` | Aplica as migrations pendentes. |
@@ -111,3 +113,16 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run test:cov` | Roda as três primeiras camadas com relatório de cobertura. |
 
 As camadas de teste estão em [Testes](testes.md). O CI roda os scripts de lint, o build e as quatro camadas de teste em todo pull request; veja [Integração contínua](integracao-continua.md).
+
+### Formatação
+
+O Prettier formata o repositório inteiro, com o estilo de `.prettierrc` (aspas simples e vírgula final). `npm run format:check` é o último passo de `npm run lint` e um passo próprio do CI, `Format`; veja [Integração contínua](integracao-continua.md). Código fora do estilo reprova o pull request: rode `npm run format` antes do commit.
+
+O `.prettierignore` lista o que os dois scripts não tocam, além do que o `.gitignore` já exclui:
+
+| Caminho | Por quê |
+|---|---|
+| `*.md` | O Prettier alinha cada tabela pela célula mais larga e reformata os blocos de código; e um [pull request só de documentação](integracao-continua.md#pull-request-só-de-documentação) não roda o job de lint. |
+| `drizzle/` | Gerado por `npm run db:generate`. |
+| `.claude/` | Skills instaladas, não são código deste repositório. |
+| `src/mail/templates/` | Os estilos inline dos templates de email ficam numa linha só. |
