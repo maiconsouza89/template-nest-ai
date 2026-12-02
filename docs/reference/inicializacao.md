@@ -12,6 +12,8 @@ Referência de como a aplicação é criada, configurada e posta para escutar, e
 | Executor de testes | Vitest 5 | `package.json` |
 | Licença | MIT | `LICENSE` e `license` no `package.json` |
 
+O nome do pacote, a licença e os demais valores com a identidade do template mudam num projeto novo; veja [Começar um projeto a partir do template](../how-to/comecar-um-projeto-a-partir-do-template.md).
+
 ## Arquivos
 
 | Arquivo | Papel |

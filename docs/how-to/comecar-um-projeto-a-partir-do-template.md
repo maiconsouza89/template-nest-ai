@@ -1,0 +1,105 @@
+# Começar um projeto a partir do template
+
+Como criar um projeto novo a partir deste repositório e trocar o que ainda tem a identidade do template: nome do pacote, remetente dos emails, título da documentação da API, README, licença, changelog e nome da imagem Docker. Nos exemplos, o projeto novo se chama `minha-api`, do usuário `minha-org` no GitHub; troque pelos seus.
+
+Antes de começar:
+
+- Node.js 26 e Docker instalados, como no [início rápido](../../README.md#início-rápido).
+- Para os comandos com `gh`, o [GitHub CLI](https://cli.github.com/) autenticado.
+
+## 1. Criar o repositório
+
+### Pelo GitHub
+
+O projeto novo começa com um commit só, sem o histórico do template.
+
+1. No repositório do template, clique em **Use this template → Create a new repository**.
+2. Escolha o dono e o nome (`minha-api`) e a visibilidade, e clique em **Create repository**.
+3. Clone o repositório novo.
+
+O mesmo pela linha de comando, já clonando:
+
+```bash
+gh repo create minha-org/minha-api --template maiconsouza89/template-nest-ai --private --clone
+cd minha-api
+```
+
+O botão **Use this template** só aparece quando o repositório está marcado como template; veja [Marcar o repositório como template](#marcar-o-repositório-como-template). Sem ele, use o caminho abaixo.
+
+### Pelo Git
+
+Clone o template e troque o histórico dele por um repositório novo:
+
+```bash
+git clone --depth 1 https://github.com/maiconsouza89/template-nest-ai.git minha-api
+cd minha-api
+rm -rf .git
+git init -b main
+git add -A
+git commit -m "chore: start from template-nest-ai 0.1.0"
+```
+
+Depois crie o repositório no GitHub e envie a `main` (`gh repo create minha-org/minha-api --private --source . --push`).
+
+## 2. Trocar a identidade do projeto
+
+| Arquivo | O que trocar | Por |
+|---|---|---|
+| `package.json` | `name`, `description`, `author` e `version` | `minha-api`, uma frase sobre o projeto, você e `0.0.0`. Rode `npm install` em seguida: ele grava o nome novo no `package-lock.json`. |
+| `.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `.env`, troque nele também. Veja [Email](../reference/email.md). |
+| `src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../reference/openapi.md). |
+| `README.md` | Título, parágrafo de abertura, URL do badge de CI e URL e pasta do `git clone` | O nome do projeto, o que ele faz e `minha-org/minha-api`. A seção "O que vem pronto" descreve o template: reescreva-a ou apague-a. |
+| `LICENSE` | Ano e titular do copyright | Você ou a sua organização. Com outra licença, troque também `license` no `package.json` e o badge de licença do `README.md`. |
+| `docs/CHANGELOG.md` | As entradas do template | Só o título e uma entrada inicial; veja abaixo. |
+| `Dockerfile`, `.github/workflows/ci.yml`, `CONTRIBUTING.md`, `docs/reference/imagem-docker.md` e `docs/how-to/rodar-a-imagem-de-producao.md` | A tag da imagem, `template-nest-ai` | `minha-api`. Só muda nomes: a imagem funciona com qualquer tag. |
+
+O `docs/CHANGELOG.md` do projeto novo começa assim:
+
+```markdown
+# Changelog
+
+## Não lançado
+
+### 2026-12-02 — Projeto criado
+
+- Projeto criado a partir do template-nest-ai 0.1.0.
+```
+
+Com `version` em `0.0.0`, a primeira versão que você lançar, seguindo [Versões](../../CONTRIBUTING.md#versões), é a `0.1.0`.
+
+### O que fica como está
+
+- `docs/adr/`: as decisões do template continuam valendo para o projeto. Uma decisão que você mudar ganha um ADR novo, que substitui o antigo.
+- `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, `AGENTS.md` e `.claude/skills/`: descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
+- `src/tasks/`: a feature de referência, que o `AGENTS.md` e [Criar uma feature](criar-uma-feature.md) mandam copiar. Para removê-la depois, tire também essas referências.
+- `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template.
+
+## 3. Configurar o repositório no GitHub
+
+O CI e o Dependabot funcionam sem configuração, pelos arquivos de `.github/`. As regras do repositório não vêm na cópia; aplique-as no repositório novo:
+
+- [Exigir o CI antes do merge](exigir-o-ci-antes-do-merge.md).
+- [Configurar o merge por squash](configurar-o-merge-por-squash.md).
+
+## 4. Conferir
+
+Procure o que ainda tem a identidade do template:
+
+```bash
+git grep -n -i -e 'template-nest-ai' -e 'Template Nest AI' -e 'maiconsouza89' -e 'Maicon Souza'
+```
+
+Só a entrada inicial do `docs/CHANGELOG.md` e este documento devem aparecer. Depois rode os checks e suba a aplicação, como no [início rápido](../../README.md#início-rápido):
+
+```bash
+npm run lint && npm run build && npm test && npm run test:int && npm run test:e2e && npm run test:concurrency
+```
+
+Faça o commit das trocas (`chore: rename the project to minha-api`) e abra o primeiro pull request; o CI do repositório novo roda nele.
+
+## Marcar o repositório como template
+
+Para quem mantém o template. Marcado, o repositório mostra o botão **Use this template** e aceita `gh repo create --template`. Com permissão de administrador:
+
+- Pela interface: em **Settings → General**, marque **Template repository**.
+- Pela linha de comando: `gh repo edit maiconsouza89/template-nest-ai --template`.
