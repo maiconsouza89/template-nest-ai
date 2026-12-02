@@ -1,6 +1,8 @@
 # Regras de arquitetura
 
-Referência das regras que o [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) verifica sobre os imports do projeto. Estão em `.dependency-cruiser.cjs`. Todas têm severidade `error` e não existe lista de violações toleradas.
+Referência das regras que o [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) verifica sobre os imports do projeto, em `.dependency-cruiser.cjs`, e das [regras do oxlint](#regras-do-oxlint) ligadas além do padrão, em `.oxlintrc.json`. Todas têm severidade `error` e não existe lista de violações toleradas.
+
+O que as regras não cobrem e o revisor precisa olhar está em [Antipatterns](antipatterns.md) e no [`REVIEW.md`](../../REVIEW.md).
 
 ## Comandos
 
@@ -59,6 +61,25 @@ As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.t
 | `no-class-validator` | `class-validator` e `class-transformer` em qualquer lugar. |
 | `no-non-package-json` | Import de pacote que não está no `package.json`. |
 | `no-deprecated-core` | Módulo depreciado do núcleo do Node.js. |
+
+## Regras do oxlint
+
+O oxlint (`npm run lint:code`) roda sobre `src/` e `test/`. Além das regras padrão dele, estas ficam ligadas como erro:
+
+| Regra | Proíbe |
+|---|---|
+| `typescript/no-explicit-any` | O tipo `any`. Use `unknown` e estreite o tipo. |
+| `typescript/no-floating-promises` | Promise sem `await`, sem `return` e sem tratamento: a rejeição escapa do filtro de exceção. |
+| `no-restricted-properties` | Ler `process.env`, inclusive por desestruturação (`const { env } = process`), e usar `globalThis.process`, fora de `src/config/env.schema.ts`. |
+| `no-restricted-imports` | Importar de `node:process` ou `process`, fora de `src/config/env.schema.ts`, o `env`, o default (`import proc from 'node:process'`) ou o namespace (`import * as proc`). Os outros imports nomeados (`import { argv, exitCode }`) continuam liberados. |
+
+As duas últimas mantêm a leitura do ambiente num lugar só; veja [Configuração](configuracao.md#restrições). A exceção de `src/config/env.schema.ts` fica no bloco `overrides` do `.oxlintrc.json`.
+
+Uma violação aparece com a regra, a posição e a mensagem:
+
+```
+src/http/exemplo.ts:3:18: error eslint(no-restricted-properties): 'process.env' is restricted from being used.
+```
 
 ## Ao criar uma pasta em `src/`
 

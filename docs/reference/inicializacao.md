@@ -99,7 +99,7 @@ A função recebe os metadados de um módulo de teste (`imports`, `controllers`,
 | `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
 | `npm run start:prod` | Roda `dist/main`. |
 | `npm run lint` | Roda `lint:code`, `lint:types`, `lint:arch` e `format:check`, nessa ordem; para no primeiro que falha. |
-| `npm run lint:code` | Roda o oxlint em `src/` e `test/`. |
+| `npm run lint:code` | Roda o oxlint em `src/` e `test/`; as regras ligadas além do padrão estão em [Regras de arquitetura](regras-de-arquitetura.md#regras-do-oxlint). |
 | `npm run lint:types` | Verifica os tipos de `src/` e `test/` com `tsc --noEmit`. |
 | `npm run lint:arch` | Verifica as [regras de arquitetura](regras-de-arquitetura.md). |
 | `npm run format:check` | Verifica a [formatação](#formatação) com `prettier --check .`, sem alterar arquivos. Sai com código 1 e lista os arquivos fora do estilo. |

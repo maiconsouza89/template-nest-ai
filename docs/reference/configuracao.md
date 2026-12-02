@@ -112,7 +112,7 @@ O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `JWT_SECRET`, `EMAIL_VE
 
 ## Restrições
 
-- `process.env` só é lido dentro de `src/config/`. O resto do código injeta um namespace. A exceção é `drizzle.config.ts`, na raiz: o Drizzle Kit roda fora do Nest e lê `DATABASE_URL` direto do ambiente.
+- `process.env` só é lido em `src/config/env.schema.ts`, por `readEnv()`. O resto do código injeta um namespace. O `npm run lint` reprova a leitura em outro arquivo; veja [Regras do oxlint](regras-de-arquitetura.md#regras-do-oxlint). A exceção é `drizzle.config.ts`, na raiz e fora do lint: o Drizzle Kit roda fora do Nest e lê `DATABASE_URL` direto do ambiente.
 - Não use `ConfigService.get()`: ele devolve o valor bruto do ambiente, como string e sem os padrões do schema. Só os namespaces têm os valores convertidos.
 - Um namespace obtém os valores com `readEnv()`, que aplica o `envSchema` ao `process.env`. Toda variável chega ao `process.env` como string, então o schema tem que converter a partir de string (`z.coerce.number()`, `z.stringbool()`, `.transform()` para listas).
 

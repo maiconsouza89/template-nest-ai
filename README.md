@@ -81,6 +81,7 @@ npm run test:concurrency    # concorrência (PostgreSQL em container; precisa de
 | [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
 | [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | O que mudou em cada versão |
+| [`REVIEW.md`](REVIEW.md) | O checklist de revisão: o que o lint não pega, com os antipatterns em [`docs/reference/antipatterns.md`](docs/reference/antipatterns.md) |
 | [`AGENTS.md`](AGENTS.md) | As instruções que os agentes de IA seguem |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Commits, pull requests e versões |
 

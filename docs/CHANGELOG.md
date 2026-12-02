@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-02 — Antipatterns, checklist de revisão e regras de lint novas
+
+- Referência nova, [Antipatterns](reference/antipatterns.md): os antipatterns e code smells de uma API NestJS, escritos para o stack do template (Zod, Drizzle, `NodeAdapter`, `@nestjs/authentication` e `@nestjs/authorization`), cada um com o que fazer e o que o barra hoje (lint, padrão do template, teste ou revisão).
+- `REVIEW.md` novo, na raiz: o checklist de revisão com o que o lint não pega, apontando para os verbetes de Antipatterns e para o documento de cada assunto.
+- oxlint: `typescript/no-explicit-any` passa de desligada a erro. As regras novas `no-restricted-properties` e `no-restricted-imports` reprovam ler `process.env` (inclusive por desestruturação ou por `globalThis.process`) e importar `env`, o default ou o namespace de `node:process` fora de `src/config/env.schema.ts`, que passa a ser o único arquivo que lê o ambiente, e não mais qualquer arquivo de `src/config/`.
+- O `transform` do `ValidationPipe` deixa de declarar `any` no parâmetro de tipo.
+
+Documentos: [Antipatterns](reference/antipatterns.md) · [`REVIEW.md`](../REVIEW.md) · [Regras de arquitetura](reference/regras-de-arquitetura.md#regras-do-oxlint) · [Configuração](reference/configuracao.md#restrições) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](reference/inicializacao.md#scripts) · [Glossário](glossario.md) · [README](../README.md#documentação)
+
 ### 2026-12-02 — Começar um projeto a partir do template
 
 - How-to novo, [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md): criar o repositório pelo **Use this template** ou pelo Git, trocar a identidade do template (nome do pacote, `MAIL_FROM`, título da OpenAPI, README, licença, changelog e tag da imagem Docker), configurar o GitHub e marcar o repositório como template.

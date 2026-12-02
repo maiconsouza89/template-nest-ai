@@ -1,9 +1,48 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "rules": {
-    "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error"
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "process",
+        "property": "env",
+        "message": "Read configuration from a config namespace; the environment is read only in src/config/env.schema.ts."
+      },
+      {
+        "object": "globalThis",
+        "property": "process",
+        "message": "Use the `process` global; the environment is read only in src/config/env.schema.ts."
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "node:process",
+            "importNames": ["env", "default"],
+            "message": "Read configuration from a config namespace; the environment is read only in src/config/env.schema.ts."
+          },
+          {
+            "name": "process",
+            "importNames": ["env", "default"],
+            "message": "Read configuration from a config namespace; the environment is read only in src/config/env.schema.ts."
+          }
+        ]
+      }
+    ]
   },
+  "overrides": [
+    {
+      "files": ["src/config/env.schema.ts"],
+      "rules": {
+        "no-restricted-properties": "off",
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
   "env": {
     "node": true
   }
