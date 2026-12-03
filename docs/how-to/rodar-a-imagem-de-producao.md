@@ -70,7 +70,7 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 - Rode `node dist/database/migrate.cli.js` como comando de release, com a mesma imagem e as mesmas variáveis, antes de trocar as instâncias. Se ele falhar (código 1), não suba a versão nova. Dois releases ao mesmo tempo não se atrapalham: o segundo espera o primeiro.
 - Use `GET /health` como verificação de vida e `GET /ready` como verificação de prontidão.
 - Dê ao container um prazo de encerramento maior que os 5 segundos da espera do encerramento; veja [Saúde e encerramento](../reference/saude.md#encerramento).
-- Atrás de um balanceador, configure `TRUST_PROXY`; veja [Segurança HTTP](../reference/seguranca-http.md).
+- Atrás de um balanceador, configure `TRUST_PROXY`; veja [Pipeline HTTP](../reference/pipeline-http.md#segurança).
 
 ## Se algo falhar
 
@@ -81,4 +81,4 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 | `/ready` responde 503 | O banco não responde; a causa está no log do container. |
 | O container termina com código 137 ao parar | O prazo de encerramento é menor que a espera. Aumente o `-t` do `docker stop`. |
 
-O conteúdo da imagem e os comandos que ela roda estão em [Imagem de produção](../reference/imagem-docker.md).
+O conteúdo da imagem e os comandos que ela roda estão em [Imagem de produção](../reference/entrega.md#imagem-de-produção).

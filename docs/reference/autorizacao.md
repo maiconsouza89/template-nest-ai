@@ -47,7 +47,7 @@ export class UsersPolicy {
 - Uma habilidade usada em `@Can()` aceita `null` no usuário: é o que ela recebe numa rota em que o token é opcional.
 - `@Can()` é conferido pelo compilador: uma habilidade que não existe na policy não compila.
 - O papel vem do usuário carregado do banco na requisição, nunca do token: promover ou rebaixar uma conta vale na requisição seguinte.
-- A policy é privada da feature; outra feature não a importa. Veja [Regras de arquitetura](regras-de-arquitetura.md#fronteiras).
+- A policy é privada da feature; outra feature não a importa. Veja [Regras de arquitetura](arquitetura.md#fronteiras).
 
 | Policy | Habilidade | Permite |
 |---|---|---|
@@ -62,7 +62,7 @@ A policy decide quem pode chamar a rota, não quais registros a conta alcança. 
 
 ## Respostas
 
-Seguem o formato de [Erros](erros.md).
+Seguem o formato de [Erros](pipeline-http.md#erros).
 
 | Situação | Status | `type` |
 |---|---|---|
@@ -72,7 +72,7 @@ Seguem o formato de [Erros](erros.md).
 
 A resposta 403 não diz qual policy negou.
 
-Entre os dois guards roda o do [limite de requisições](limite-de-requisicoes.md): uma requisição negada com 403 conta para o limite do usuário.
+Entre os dois guards roda o do [limite de requisições](pipeline-http.md#limite-de-requisições): uma requisição negada com 403 conta para o limite do usuário.
 
 Os dois guards rodam antes da validação de entrada: uma query inválida de quem não pode chamar a rota recebe 403, e não 400.
 

@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; o build da imagem Docker e o teste de fumaça dela (`docker build -t template-nest-ai . && bash test/image/smoke.sh template-nest-ai`) rodam só no push de uma tag de versão (`v*`), então rode-os na sua máquina ao mexer no `Dockerfile`; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda nenhuma delas. Veja [Integração contínua](docs/reference/integracao-continua.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
+O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; o build da imagem Docker e o teste de fumaça dela (`docker build -t template-nest-ai . && bash test/image/smoke.sh template-nest-ai`) rodam só no push de uma tag de versão (`v*`), então rode-os na sua máquina ao mexer no `Dockerfile`; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda nenhuma delas. Veja [Entrega](docs/reference/entrega.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
 
 ## Pull requests
 
@@ -15,7 +15,7 @@ O CI roda as mesmas verificações em todo pull request e o reprova se uma falha
 - O merge é sempre por squash: o pull request inteiro vira um commit na `main`. O **título do pull request** vira o título desse commit, então siga nele as regras de [Commits](#commits). Os commits da branch entram no corpo.
 - O GitHub apaga a branch do pull request no merge.
 
-A configuração do repositório está em [Exigir o CI antes do merge](docs/how-to/exigir-o-ci-antes-do-merge.md) e [Configurar o merge por squash](docs/how-to/configurar-o-merge-por-squash.md).
+A configuração do repositório está em [Configurar o repositório no GitHub](docs/how-to/configurar-o-repositorio-no-github.md).
 
 ## Commits
 

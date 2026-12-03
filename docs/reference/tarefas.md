@@ -56,7 +56,7 @@ Uma tarefa, em todas as respostas:
 
 ### `GET /tasks`
 
-- Lista as tarefas da conta em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](paginacao.md).
+- Lista as tarefas da conta em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](banco-de-dados.md#paginação).
 - `?status=` deixa só as tarefas naquele status, e vale junto com o cursor. Um status desconhecido responde 400.
 
 ## Quem pode chamar
@@ -156,5 +156,5 @@ O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da 
 | `src/tasks/tasks.repository.ts` | `TasksRepository`. |
 | `src/tasks/tasks.table.ts` | Tabela `tasks` e os tipos `Task` e `TaskStatus`. |
 | `src/tasks/tasks.errors.ts` | Erros de domínio. |
-| `src/database/page.ts` | `Page`, `PageParams`, `toPage` e `mapPage`; veja [Paginação](paginacao.md). |
+| `src/database/page.ts` | `Page`, `PageParams`, `toPage` e `mapPage`; veja [Paginação](banco-de-dados.md#paginação). |
 | `src/database/unique-violation.ts` | `isUniqueViolation`; veja [Banco de dados](banco-de-dados.md#violação-de-unicidade). |

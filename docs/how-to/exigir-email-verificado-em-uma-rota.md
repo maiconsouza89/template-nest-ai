@@ -2,7 +2,7 @@
 
 Como fechar uma rota para contas que ainda não confirmaram o email. O exemplo é um controller de pedidos; `src/tasks/tasks.controller.ts` é a implementação de referência.
 
-Por padrão, uma conta com o email não verificado usa a API normalmente; veja [Verificação de email](../reference/verificacao-de-email.md).
+Por padrão, uma conta com o email não verificado usa a API normalmente; veja [Verificação de email](../reference/autenticacao.md#verificação-de-email).
 
 1. Marque o controller, ou só o método, com `@Authenticate({ verifiedEmail: true })`:
 
@@ -47,4 +47,4 @@ Por padrão, uma conta com o email não verificado usa a API normalmente; veja [
 
 403 com o problema `email_unverified`, antes da validação da entrada e da policy. O cliente resolve pedindo o email de novo em `POST /auth/email/verification` e confirmando o link.
 
-Para verificar uma conta à mão no ambiente local, veja [Verificar o email no ambiente local](verificar-email-no-ambiente-local.md).
+Para verificar uma conta à mão no ambiente local, veja [Testar os emails no ambiente local](testar-emails-no-ambiente-local.md#confirmar-um-email).

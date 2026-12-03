@@ -112,7 +112,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 14. Documente a feature:
 
     - Crie `docs/reference/<recurso em português>.md` com as seções de [Tarefas](../reference/tarefas.md).
-    - Acrescente os `errorCode` novos ao [catálogo de erros](../reference/erros.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/paginacao.md#listas-paginadas).
+    - Acrescente os `errorCode` novos ao [catálogo de erros](../reference/pipeline-http.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/banco-de-dados.md#listas-paginadas).
     - Regenere o diagrama com `npm run arch:graph`.
     - Acrescente a entrada do `docs/CHANGELOG.md`, dizendo que há migration nova, e os termos novos ao [Glossário](../glossario.md).
 
@@ -145,6 +145,6 @@ Um texto é gravado e comparado como chega, depois do `.trim()`: não há normal
 O que não muda em nenhum caso:
 
 - O registro de outra conta responde 404, também para `admin`, e o `:id` que não é UUID responde 400 `validation_error`.
-- O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/regras-de-arquitetura.md).
+- O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/arquitetura.md#regras-do-dependency-cruiser).
 - A unicidade é decidida pela constraint do banco, e não por uma consulta antes da escrita.
 - A lista pagina por cursor; veja [Paginar uma lista](paginar-uma-lista.md).

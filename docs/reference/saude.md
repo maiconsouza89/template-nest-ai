@@ -11,7 +11,7 @@ As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas: o controller �
 | `GET /health` | O processo está vivo? | Nada além do próprio processo. Não toca no banco. | 200 | 503 durante o encerramento |
 | `GET /ready` | A aplicação pode atender? | O banco responde a `SELECT 1` em até 2 segundos. | 200 | 503 com o banco fora do ar, e durante o encerramento |
 
-As duas rotas não têm [limite de requisições](limite-de-requisicoes.md): as verificações vêm sempre dos mesmos poucos endereços.
+As duas rotas não têm [limite de requisições](pipeline-http.md#limite-de-requisições): as verificações vêm sempre dos mesmos poucos endereços.
 
 Use `/health` como verificação de vida (reiniciar o processo não conserta um banco fora do ar) e `/ready` como verificação de prontidão (enquanto ela falha, o balanceador não envia tráfego).
 
@@ -34,7 +34,7 @@ As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
 
 ## Resposta de falha
 
-Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error` do Terminus, `Health Check has failed!`. O 503 é registrado como qualquer 5xx, com a linha da requisição e a do filtro em nível `error`; veja [Logs](logs.md#erros-5xx). Isso inclui as verificações respondidas durante o encerramento: são esperadas, e aparecem como erro no log.
+Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](pipeline-http.md#erros). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error` do Terminus, `Health Check has failed!`. O 503 é registrado como qualquer 5xx, com a linha da requisição e a do filtro em nível `error`; veja [Logs](pipeline-http.md#erros-5xx). Isso inclui as verificações respondidas durante o encerramento: são esperadas, e aparecem como erro no log.
 
 ## Encerramento
 
@@ -52,7 +52,7 @@ O padrão do Nest é terminar reenviando o sinal a si mesmo, o que o orquestrado
 | Espera | 5 segundos com `NODE_ENV=production`, nenhuma nos outros ambientes. É uma constante de `src/health/health.module.ts`. |
 | Sinal que aplica a espera | `SIGTERM`. Com `SIGINT` (Ctrl+C) a aplicação fecha sem esperar. |
 
-O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão; um processo morto antes de terminar sai com código 137. Veja [Imagem de produção](imagem-docker.md#encerramento).
+O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão; um processo morto antes de terminar sai com código 137. Veja [Entrega](entrega.md#encerramento).
 
 ## Conexões ociosas
 

@@ -22,4 +22,4 @@ Como permitir que um frontend em outra origem chame a API pelo navegador. Por pa
 
 Cada origem é comparada por texto exato, sem curinga: liste cada subdomínio que precisa de acesso.
 
-Os detalhes estão em [Segurança HTTP](../reference/seguranca-http.md#cors).
+Os detalhes estão em [Pipeline HTTP](../reference/pipeline-http.md#cors).

@@ -51,8 +51,8 @@ Os templates ficam em `src/mail/templates/` e são copiados para `dist/mail/temp
 | Arquivo | Papel | Contexto |
 |---|---|---|
 | `layout.html` | Envolve o HTML de todo email; o corpo entra em `{{{ body }}}`. | |
-| `email-verification.html` | Confirmação de email, enviado no cadastro e no reenvio. Veja [Verificação de email](verificacao-de-email.md). | `url`, `expiresInHours` |
-| `password-reset.html` | Redefinição de senha. Veja [Redefinição de senha](redefinicao-de-senha.md). | `url`, `expiresInHours` |
+| `email-verification.html` | Confirmação de email, enviado no cadastro e no reenvio. Veja [Verificação de email](autenticacao.md#verificação-de-email). | `url`, `expiresInHours` |
+| `password-reset.html` | Redefinição de senha. Veja [Redefinição de senha](autenticacao.md#redefinição-de-senha). | `url`, `expiresInHours` |
 | `partials/link-fallback.html` | Endereço do link por extenso e prazo de validade. | `url`, `expiresInHours` |
 
 `expiresInHours` é o prazo do link em horas, um número; o partial escreve `O link vale por 24 h`.

@@ -1,141 +1,52 @@
 # Checklist de revisão
 
-O que olhar ao revisar uma mudança neste projeto. A lista traz só o que nenhuma verificação automática pega: o que o `npm run lint` reprova está em [Regras de arquitetura](docs/reference/regras-de-arquitetura.md), e o CI roda o lint, o build e as quatro camadas de teste ([Integração contínua](docs/reference/integracao-continua.md)).
+O que olhar no diff de uma mudança. A lista traz só o que nenhuma ferramenta verifica: o lint, o build e as camadas de teste rodam no CI. Cada item aponta para a seção de [Arquitetura](docs/reference/arquitetura.md) que explica o porquê e o que fazer; os itens resumem os [antipatterns](docs/reference/arquitetura.md#antipatterns) com `revisão` em **Quem pega**, e o revisor também confere o diff contra essa tabela (barrel `index.ts`, `CacheInterceptor` por usuário, `__dirname`, `@Cron()` com `Scope.REQUEST`, segredo no código, regra de banco no schema).
 
-Cada seção corresponde a uma seção de [Antipatterns](docs/reference/antipatterns.md), que explica o porquê e o que fazer em cada item.
+## Estrutura
 
-## [Módulos e fronteiras](docs/reference/antipatterns.md#módulos-e-fronteiras)
+- [ ] A feature tem a forma de `src/tasks/`, sem estrutura além do que precisa, sem `@Global()` nem `SharedModule`, e exporta só o que outro módulo injeta. → [Módulos e fronteiras](docs/reference/arquitetura.md#módulos-e-fronteiras)
+- [ ] O controller só lê parâmetros, chama o service e passa o resultado pelo mapper; nenhuma regra de negócio em guard, interceptor, middleware ou decorator. → [Controller, service e repositório](docs/reference/arquitetura.md#controller-service-e-repositório)
+- [ ] Nenhum service com responsabilidades sem relação, nenhuma herança entre classes do projeto, nenhum helper copiado. → [Controller, service e repositório](docs/reference/arquitetura.md#controller-service-e-repositório)
+- [ ] Dependência nova tem motivo e não repete o que o stack já faz (nada de `class-validator` ao lado do Zod). → [Validação de entrada](docs/reference/arquitetura.md#validação-de-entrada)
+- [ ] Nenhum `new` de provider, nenhum token sem segunda implementação. → [Injeção de dependência e ESM](docs/reference/arquitetura.md#injeção-de-dependência-e-esm)
 
-- [ ] A feature tem a forma de `src/tasks/`, sem estrutura além do que precisa. → [Criar uma feature](docs/how-to/criar-uma-feature.md)
-- [ ] Nenhum módulo de feature `@Global()`, nenhum `SharedModule`, nenhum barrel `index.ts`.
-- [ ] Os `exports` têm só o que outro módulo injeta.
+## Entrada, saída e erros
 
-## [Camadas](docs/reference/antipatterns.md#camadas)
+- [ ] Todo `@Body()`, `@Query()` e `@Param()` declara `schema`, inclusive o `:id` (`z.uuid()`). → [Validação de entrada](docs/reference/arquitetura.md#validação-de-entrada)
+- [ ] `.optional()` onde o campo pode faltar, `.nullable()` só onde `null` limpa o campo, `z.coerce` para números da query; toda lista paginada pelo `pageQuerySchema`. → [Validação de entrada](docs/reference/arquitetura.md#validação-de-entrada)
+- [ ] O repositório grava campos nomeados, nunca o objeto recebido inteiro. → [Validação de entrada](docs/reference/arquitetura.md#validação-de-entrada)
+- [ ] A resposta passa pelo mapper, e o status de cada rota nova é o certo (`200` num `POST` que não cria, `204` sem corpo). → [Contrato HTTP](docs/reference/arquitetura.md#contrato-http)
+- [ ] Nenhum `@Res()` sem `{ passthrough: true }`; mudança incompatível numa resposta vai numa versão nova e no commit com `!`. → [Contrato HTTP](docs/reference/arquitetura.md#contrato-http)
+- [ ] O service lança um erro de domínio com `errorCode` e não devolve `null` para o controller traduzir. → [Erros e logs](docs/reference/arquitetura.md#erros-e-logs)
+- [ ] Um erro convertido leva o original em `{ cause }`; nenhum `catch` só loga e relança; nenhum `@Catch()` sem argumento. → [Erros e logs](docs/reference/arquitetura.md#erros-e-logs)
+- [ ] `Logger` por classe com parâmetros estruturados, nada sensível no texto da mensagem. → [Erros e logs](docs/reference/arquitetura.md#erros-e-logs)
 
-- [ ] O controller só lê parâmetros, chama o service e passa o resultado pelo mapper.
-- [ ] Nenhuma regra de negócio em guard, interceptor, middleware ou decorator.
-- [ ] Nenhum service com responsabilidades sem relação, nenhuma herança entre services ou controllers, nenhum helper copiado.
+## Banco de dados
 
-## [Injeção de dependência e ESM](docs/reference/antipatterns.md#injeção-de-dependência-e-esm)
+- [ ] Update e delete numa só operação condicional com `returning()`; unicidade pela constraint, com `isUniqueViolation`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
+- [ ] Toda query de recurso com dono filtra por `ownerId`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
+- [ ] Mudança de tabela vem com a migration; nenhuma chamada externa dentro de `db.transaction()`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
+- [ ] Escrita que depende de estado tem teste com chamadas simultâneas. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
+- [ ] Nenhum dado da requisição em campo de provider, nenhum `Scope.REQUEST`, nenhuma API `*Sync` no caminho de uma requisição. → [Estado e desempenho](docs/reference/arquitetura.md#estado-e-desempenho)
 
-- [ ] Nenhum `new` de provider.
-- [ ] A classe injetada pelo tipo é importada como valor, não com `import type`.
-- [ ] Interface e token só onde há segunda implementação ou troca nos testes.
+## Acesso, configuração e testes
 
-## [Validação de entrada](docs/reference/antipatterns.md#validação-de-entrada)
-
-- [ ] Todo `@Body()`, `@Query()` e `@Param()` declara `schema`, inclusive o `:id` (`z.uuid()`). → [Pipeline HTTP](docs/reference/pipeline-http.md#validação-de-entrada)
-- [ ] O repositório grava campos nomeados, nunca o objeto recebido inteiro.
-- [ ] `.optional()` onde o campo pode faltar; `.nullable()` só onde `null` limpa o campo.
-- [ ] Números da query string convertidos no schema (`z.coerce`).
-- [ ] Toda lista paginada pelo `pageQuerySchema`. → [Paginação](docs/reference/paginacao.md)
-
-## [Contrato HTTP](docs/reference/antipatterns.md#contrato-http)
-
-- [ ] A resposta passa pelo mapper; nenhuma linha do Drizzle sai direto.
-- [ ] O status de cada rota nova é o certo (`200` num `POST` que não cria, `204` sem corpo, `202` para depois).
-- [ ] Nenhum `@Res()` sem `{ passthrough: true }`, nenhum `CacheInterceptor` em rota por usuário.
-- [ ] Mudança incompatível numa resposta vai numa versão nova e no commit com `!`. → [`CONTRIBUTING.md`](CONTRIBUTING.md)
-
-## [Erros e logs](docs/reference/antipatterns.md#erros-e-logs)
-
-- [ ] O service lança erros de domínio (exceções do Nest com `errorCode`, de `<feature>.errors.ts`) e não devolve `null` para o controller traduzir. → [Criar um erro de domínio](docs/how-to/criar-erro-de-dominio.md)
-- [ ] Um erro convertido leva o original em `{ cause }`.
-- [ ] Nenhum filtro novo com `@Catch()` sem argumento, nenhum `catch` que só loga e relança. → [Erros](docs/reference/erros.md)
-- [ ] `Logger` por classe com parâmetros estruturados, nada sensível no texto. → [Logs](docs/reference/logs.md#escrever-um-log)
-
-## [Banco de dados](docs/reference/antipatterns.md#banco-de-dados)
-
-- [ ] Update e delete numa só operação condicional com `returning()`.
-- [ ] Unicidade pela constraint, convertida com `isUniqueViolation`. → [Violação de unicidade](docs/reference/banco-de-dados.md#violação-de-unicidade)
-- [ ] Toda query de recurso com dono filtra por `ownerId`. → [Recursos com dono](docs/reference/autorizacao.md#recursos-com-dono)
-- [ ] Mudança de tabela vem com a migration. → [Criar uma migration](docs/how-to/criar-migration.md)
-- [ ] Nenhuma chamada HTTP, email ou fila dentro de `db.transaction()`.
-- [ ] Escrita que depende de estado tem teste de concorrência. → [Testar código que usa o banco](docs/how-to/testar-codigo-que-usa-o-banco.md#teste-de-uma-corrida)
-
-## [Estado e desempenho](docs/reference/antipatterns.md#estado-e-desempenho)
-
-- [ ] Nenhum dado da requisição em campo de provider, nenhum `Scope.REQUEST`.
-- [ ] Nenhum trabalho pesado de CPU ou API `*Sync` no caminho de uma requisição.
-
-## [Autenticação e autorização](docs/reference/antipatterns.md#autenticação-e-autorização)
-
-- [ ] Cada `@Public()` novo tem motivo. → [Autorização](docs/reference/autorizacao.md#negada-por-padrão)
-- [ ] Permissão de rota numa policy com `@Can()`, não num guard próprio. → [Restringir uma rota com uma policy](docs/how-to/restringir-rota-com-policy.md)
-- [ ] Senha conferida só com `passwordHasher.verify(password, user?.passwordHash)`.
-
-## [Configuração](docs/reference/antipatterns.md#configuração)
-
-- [ ] Configuração nova lida pelo namespace, nunca por `ConfigService.get()`. → [Adicionar uma variável de ambiente](docs/how-to/adicionar-variavel-de-ambiente.md)
-
-## [Testes](docs/reference/antipatterns.md#testes)
-
-- [ ] As regras novas têm teste unitário no service ou na policy. → [Testes](docs/reference/testes.md)
-- [ ] A mudança atualizou `docs/` e tem entrada no [`docs/CHANGELOG.md`](docs/CHANGELOG.md), como pede o [`AGENTS.md`](AGENTS.md#documentação).
+- [ ] Cada `@Public()` novo tem motivo; permissão de rota numa policy com `@Can()`, não num guard próprio. → [Autenticação e autorização](docs/reference/arquitetura.md#autenticação-e-autorização)
+- [ ] Senha conferida só com `passwordHasher.verify(password, user?.passwordHash)`. → [Autenticação e autorização](docs/reference/arquitetura.md#autenticação-e-autorização)
+- [ ] Configuração nova lida pelo namespace, nunca por `ConfigService.get()`. → [Configuração](docs/reference/arquitetura.md#configuração)
+- [ ] Cada regra nova tem teste na camada mais barata que a prova. → [Testes e documentação](docs/reference/arquitetura.md#testes-e-documentação)
+- [ ] A mudança atualizou `docs/` e tem entrada no `docs/CHANGELOG.md`. → [Testes e documentação](docs/reference/arquitetura.md#testes-e-documentação)
 
 ## Casos aceitos
 
-Código que parece violar um item acima, ou uma recomendação das fontes oficiais do [`AGENTS.md`](AGENTS.md#fontes-de-consulta), mas foi avaliado e aceito. Não reporte um caso desta lista enquanto o código for o que **Onde** descreve. Reporte quando o código mudar ou quando a condição de **Volta a ser problema se** acontecer. Um caso novo entra aqui com os mesmos quatro campos, e sai quando o código for corrigido.
+Não reporte estes casos enquanto o código for o descrito; o motivo de cada um está em [Casos aceitos](docs/reference/arquitetura.md#casos-aceitos).
 
-### Stores de token gravam o record do pacote inteiro
-
-- **Onde:** `saveEmailToken` em `src/auth/email-token.store.ts` e `saveRefreshToken` em `src/auth/refresh-token.store.ts`, com `values(record)`.
-- **Item:** o repositório grava campos nomeados, nunca o objeto recebido inteiro.
-- **Por que é aceito:** o record vem do `@nestjs/authentication`, não da requisição, e tem a forma da tabela. O Drizzle monta o insert pelas colunas da tabela e ignora as outras chaves, então nada além delas chega ao banco. A suíte de contrato do pacote confere o que o store grava e devolve.
-- **Volta a ser problema se:** o store receber um objeto de outra origem, ou a tabela ganhar uma coluna que o record do pacote também tenha e que não deva vir dele.
-
-### Reenvio da verificação de email em dois passos
-
-- **Onde:** `resendEmailVerification` em `src/auth/auth.service.ts`: apaga os links pendentes e depois envia outro.
-- **Item:** escrita que depende de estado tem teste de concorrência.
-- **Por que é aceito:** pedidos simultâneos podem deixar mais de um link pendente, e a doc diz isso ([Verificação de email](docs/reference/verificacao-de-email.md#reenviar)). O limite de 3 pedidos a cada 10 minutos por conta, em cada instância da aplicação, segura o número de links, e cada link só confirma o endereço da própria conta.
-- **Volta a ser problema se:** o limite da rota subir ou sair, ou um link pendente passar a valer mais do que a confirmação do endereço.
-
-### Redefinição de senha grava o hash sem condição
-
-- **Onde:** `setPasswordHash` em `src/users/users.repository.ts`, chamado só pelo `updatePassword` de `src/auth/password-reset.handler.ts`.
-- **Item:** update numa só operação condicional com `returning()`.
-- **Por que é aceito:** o `updatePassword(userId, passwordHash)` é o contrato do `@nestjs/authentication`. O pacote confere a conta e o fingerprint do hash atual antes de chamá-lo, mas não passa ao handler o hash que leu, e sem ele não há condição a gravar. O que sobra são duas redefinições ao mesmo tempo, com links que só o dono da conta recebeu: vence a última.
-- **Volta a ser problema se:** outro código chamar `setPasswordHash`, ou uma versão do pacote passar o hash lido ao `updatePassword`. Nesse caso, grave com um `UPDATE` condicional ao hash lido.
-
-### Logout revoga o refresh token que receber
-
-- **Onde:** `logout` em `src/auth/auth.controller.ts` e `src/auth/auth.service.ts`.
-- **Item:** toda query de recurso com dono filtra por `ownerId`.
-- **Por que é aceito:** o `TokenService.revoke()` do pacote recebe só o token. Quem tem o refresh token de outra conta já pode trocá-lo por um par de tokens; revogar a família dá menos do que isso.
-- **Volta a ser problema se:** o logout passar a fazer mais do que revogar a família do token.
-
-### Métodos de `UsersService` que devolvem `undefined`
-
-- **Onde:** `findById` e `findCredentialsByEmail` em `src/users/users.service.ts`.
-- **Item:** o service não devolve `null` para o controller traduzir.
-- **Por que é aceito:** nenhum controller os chama. O `JwtAuthProvider` precisa de `null` para recusar o token de uma conta apagada. O login e o `findUser` do handler de redefinição precisam seguir sem conta, para conferir a senha contra o hash fictício e para não revelar quais emails existem.
-- **Volta a ser problema se:** um controller chamar um deles e traduzir o `undefined` numa resposta.
-
-### Classes que estendem as bases dos pacotes
-
-- **Onde:** `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `JwtAuthProvider` e `EmptySessionStore` em `src/auth/`, e `ValidationPipe` em `src/http/validation.pipe.ts`.
-- **Item:** nenhuma herança entre services ou controllers.
-- **Por que é aceito:** estender a classe base é a API do `@nestjs/authentication` (`EmailVerificationHandler`, `PasswordResetHandler`, `JwtBearerProvider`, `InMemorySessionStore`) e do `StandardSchemaValidationPipe` do `@nestjs/common`. A regra vale para herança entre classes do projeto.
-- **Volta a ser problema se:** uma classe do projeto estender outra classe do projeto.
-
-### Instâncias criadas com `new` fora da injeção
-
-- **Onde:** `new ValidationPipe()` e `new ProblemDetailsFilter()` em `src/configure-app.ts`, e `new Pool(...)` em `src/database/migrate.cli.ts`.
-- **Item:** nenhum `new` de provider.
-- **Por que é aceito:** nenhum deles é provider de um módulo. O pipe e o filtro globais não têm dependências, e o `useGlobalPipes`/`useGlobalFilters` recebe instâncias. O `Pool` é do comando de migração, que roda sem a aplicação.
-- **Volta a ser problema se:** o pipe ou o filtro global precisar injetar um provider. Nesse caso, registre-o como `APP_PIPE` ou `APP_FILTER` (skill `nestjs-feature`).
-
-### `console` nos comandos de linha de comando
-
-- **Onde:** `src/users/users.cli.ts` e `src/database/migrate.cli.ts`.
-- **Item:** `Logger` por classe com parâmetros estruturados.
-- **Por que é aceito:** o texto é a saída do comando para quem o roda, junto com o código de saída, e não um log da aplicação.
-- **Volta a ser problema se:** o código passar a rodar dentro da aplicação, numa requisição ou num job.
-
-### Limite do login só por endereço
-
-- **Onde:** `CREDENTIALS_RATE_LIMIT` em `src/auth/auth.controller.ts`, e a ordem `AuthenticationModule` antes do `RateLimitModule` em `src/app.module.ts`.
-- **Item:** fora do checklist. A skill oficial `nestjs-auth` recomenda limitar o login por IP **e por conta**.
-- **Por que é aceito:** decisão registrada em [Limite de requisições](docs/reference/limite-de-requisicoes.md): o login conta só por endereço, e uma requisição recusada com 401 não é contada. A proteção contra volume fica com o proxy na frente da aplicação.
-- **Volta a ser problema se:** a aplicação for exposta sem um proxy que limite o volume, ou a conta precisar de bloqueio por tentativas.
+- `values(record)` em `saveEmailToken` (`src/auth/email-token.store.ts`) e `saveRefreshToken` (`src/auth/refresh-token.store.ts`), enquanto o record vier do pacote.
+- `resendEmailVerification` (`src/auth/auth.service.ts`) apaga e depois envia, enquanto o limite de 3 pedidos a cada 10 minutos ficar.
+- `setPasswordHash` sem condição (`src/users/users.repository.ts`), enquanto só o `updatePassword` de `src/auth/password-reset.handler.ts` o chamar.
+- `logout` (`src/auth/auth.service.ts`) revoga o refresh token recebido sem conferir a conta, enquanto só revogar a família.
+- `findById` e `findCredentialsByEmail` de `src/users/users.service.ts` devolvem `undefined`, enquanto nenhum controller os chamar.
+- `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `JwtAuthProvider`, `EmptySessionStore` e `ValidationPipe` estendem classes dos pacotes; herança entre classes do projeto continua sendo reportada.
+- `new ValidationPipe()` e `new ProblemDetailsFilter()` em `src/configure-app.ts` e `new Pool()` em `src/database/migrate.cli.ts`, enquanto não injetarem providers.
+- `console` em `src/users/users.cli.ts` e `src/database/migrate.cli.ts`, enquanto rodarem fora da aplicação.
+- `CREDENTIALS_RATE_LIMIT` (`src/auth/auth.controller.ts`) limita o login só por endereço, enquanto houver um proxy que limite o volume.

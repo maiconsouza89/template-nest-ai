@@ -12,15 +12,15 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
 | `JWT_SECRET` | texto de 32 bytes ou mais | obrigatória | Segredo que assina os access tokens. Veja [Autenticação](autenticacao.md#access-token). |
-| `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. Veja [Verificação de email](verificacao-de-email.md#configuração). |
-| `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. Veja [Redefinição de senha](redefinicao-de-senha.md#configuração). |
-| `CORS_ORIGINS` | lista separada por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Segurança HTTP](seguranca-http.md#cors). |
-| `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](openapi.md). |
-| `TRUST_PROXY` | `true`, `false` ou lista separada por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Segurança HTTP](seguranca-http.md#proxies-confiáveis). |
+| `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. Veja [Autenticação](autenticacao.md#configuração). |
+| `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. Veja [Autenticação](autenticacao.md#configuração). |
+| `CORS_ORIGINS` | lista separada por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Pipeline HTTP](pipeline-http.md#cors). |
+| `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](pipeline-http.md#openapi). |
+| `TRUST_PROXY` | `true`, `false` ou lista separada por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis). |
 
 Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
 
-O schema não confere o formato de cada item de `CORS_ORIGINS` e de `TRUST_PROXY`: uma origem escrita errado só não libera nada, e um proxy que não é nome, endereço nem sub-rede é recusado pelo adaptador HTTP, que interrompe o boot. Veja [Segurança HTTP](seguranca-http.md#proxies-confiáveis).
+O schema não confere o formato de cada item de `CORS_ORIGINS` e de `TRUST_PROXY`: uma origem escrita errado só não libera nada, e um proxy que não é nome, endereço nem sub-rede é recusado pelo adaptador HTTP, que interrompe o boot. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis).
 
 O arquivo `.env.example` lista todas as variáveis. Copie-o para `.env` no ambiente local; o `.env` não é versionado.
 
@@ -107,8 +107,8 @@ O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `JWT_SECRET`, `EMAIL_VE
 
 ## Restrições
 
-- `process.env` só é lido em `src/config/env.schema.ts`, por `loadEnv()`. O resto do código injeta um namespace. O `npm run lint` reprova a leitura em outro arquivo; veja [Regras do oxlint](regras-de-arquitetura.md#regras-do-oxlint). A exceção é `drizzle.config.ts`, na raiz e fora do lint: o Drizzle Kit roda fora do Nest e lê `DATABASE_URL` direto do ambiente.
+- `process.env` só é lido em `src/config/env.schema.ts`, por `loadEnv()`. O resto do código injeta um namespace. O `npm run lint` reprova a leitura em outro arquivo; veja [Regras do oxlint](arquitetura.md#regras-do-oxlint). A exceção é `drizzle.config.ts`, na raiz e fora do lint: o Drizzle Kit roda fora do Nest e lê `DATABASE_URL` direto do ambiente.
 - Não use `ConfigService.get()`: ele devolve o valor bruto do ambiente, como string e sem os padrões do schema. Só os namespaces têm os valores convertidos.
 - Um namespace obtém os valores com `loadEnv()`. Um comando que roda sem o Nest, como o `db:migrate:release`, chama `loadEnv()` direto. Toda variável chega ao `process.env` como string, então o schema tem que converter a partir de string (`z.coerce.number()`, `z.stringbool()`, `.transform()` para listas).
 
-Para acrescentar uma variável, veja [Adicionar uma variável de ambiente](../how-to/adicionar-variavel-de-ambiente.md). O motivo de usar Zod está no [ADR 0003](../adr/0003-validar-tudo-com-zod.md).
+Para acrescentar uma variável, veja [Adicionar uma variável de ambiente](../how-to/adicionar-variavel-de-ambiente.md). O motivo de usar Zod está no [ADR 0013](../adr/0013-validar-tudo-com-zod-imposto-pela-revisao.md).

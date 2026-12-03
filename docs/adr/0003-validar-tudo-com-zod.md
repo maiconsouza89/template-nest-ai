@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-03
 title: 'Validar tudo com Zod'
 description: 'Por que o env, as requisições e (depois) o OpenAPI usam schemas Zod em vez de classes com class-validator.'
 supersedes:
-superseded-by:
+superseded-by: '0013'
 ---
 
 # 0003. Validar tudo com Zod
