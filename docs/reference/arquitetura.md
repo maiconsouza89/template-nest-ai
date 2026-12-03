@@ -2,7 +2,7 @@
 
 Referência da forma do código e de como ela é verificada: as regras que o `npm run lint` aplica, a formatação, os antipatterns que só a revisão pega e os casos avaliados e aceitos. O checklist que o revisor percorre, o [`REVIEW.md`](../../REVIEW.md), aponta para as seções daqui.
 
-O código é modular por feature: cada feature é um módulo Nest em `src/<feature>/`, com controller, service, repositório, schemas e testes juntos, e `src/tasks/` é a feature de referência ([Criar uma feature](../how-to/criar-uma-feature.md)). As fontes dos antipatterns são a documentação oficial do NestJS (https://docs.nestjs.com) e as skills oficiais do Nest (`npx @nestjs/skills`).
+O código é modular por feature: cada feature é um módulo Nest em `src/<feature>/`, com controller, service, repositório, schemas e testes juntos, e `src/tasks/` é a feature de referência ([Criar uma feature](../how-to/criar-uma-feature.md)). O porquê dessa forma e de verificá-la no lint está em [Arquitetura modular](../explanation/arquitetura-modular.md). As fontes dos antipatterns são a documentação oficial do NestJS (https://docs.nestjs.com) e as skills oficiais do Nest (`npx @nestjs/skills`).
 
 ## Diagrama
 

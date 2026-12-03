@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-03 — Tutoriais e explicações: os quatro pilares do Diátaxis
+
+A documentação passa a ter os quatro tipos do Diátaxis: `docs/tutorials/` e `docs/explanation/`, que o `AGENTS.md` já citava, ganham os primeiros documentos.
+
+- Tutorial [Conhecer o template](tutorials/conhecer-o-template.md): sobe a API, cria e confirma uma conta, usa `tasks` como um cliente (201, 409, 400, o 404 da tarefa de outra conta, a linha de log), acrescenta um campo `priority` com migration e testes nas três camadas, passa pelas verificações da entrega, vê o lint reprovar um import entre features e desfaz tudo.
+- Explicação [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md): por que as decisões vêm tomadas, a feature de referência, o lint como cerca, `docs/` como contexto, a ordem das fontes, YAGNI e a ordem do fluxo de entrega.
+- Explicação [Arquitetura modular](explanation/arquitetura-modular.md): por feature e não por camada, o assunto de cada camada, a fronteira por arquivos públicos, as regras no lint, o repositório de classe concreta e os casos aceitos.
+- Explicação [Estratégia de testes](explanation/estrategia-de-testes.md): uma regra numa camada só, a comparação do objeto inteiro, o caminho do PGlite ao PostgreSQL em container e os testes de concorrência.
+- O README aponta para o tutorial no início rápido e lista as quatro pastas; [Arquitetura](reference/arquitetura.md) e [Testes](reference/testes.md) apontam para as explicações; o glossário ganha **Feature de referência**.
+
+Documentos: [Conhecer o template](tutorials/conhecer-o-template.md) · [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md) · [Arquitetura modular](explanation/arquitetura-modular.md) · [Estratégia de testes](explanation/estrategia-de-testes.md) · [Arquitetura](reference/arquitetura.md) · [Testes](reference/testes.md) · [Glossário](glossario.md) · [`README.md`](../README.md)
+
 ### 2026-12-03 — YAGNI e alinhamento às fontes oficiais no `AGENTS.md`
 
 - Toda mudança pondera YAGNI: só o que a tarefa pede hoje, e abstração, opção ou ponto de extensão entram quando um uso real os pede.

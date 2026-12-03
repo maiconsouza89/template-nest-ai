@@ -20,6 +20,7 @@ Termos do template, em ordem alfabética.
 - **Erro de domínio**: exceção do Nest que a feature define em `<feature>.errors.ts`, com um `errorCode` estável, e que um service lança quando uma expectativa de negócio é quebrada. Veja [Pipeline HTTP](reference/pipeline-http.md#erros-de-domínio).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
+- **Feature de referência**: `src/tasks/`, a feature completa que todo recurso novo copia. Veja [Criar uma feature](how-to/criar-uma-feature.md) e [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md#uma-feature-de-referência-para-copiar).
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
 - **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Entrega](reference/entrega.md#imagem-de-produção).
 - **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações e os tokens de email vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
