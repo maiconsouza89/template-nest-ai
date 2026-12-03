@@ -291,7 +291,7 @@ O `AppModule` passa os valores ao `AuthenticationModule`.
 
 ## Rotas fechadas por padrão
 
-O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller.
+O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller. A rota fechada leva também `@ApiBearerAuth()`, para o [documento OpenAPI](pipeline-http.md#autenticação-no-documento) pedir o token nela.
 
 Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health` e `GET /ready`. `/docs` e `/docs-json` não passam pelo guard.
 

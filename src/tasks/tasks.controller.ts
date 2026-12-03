@@ -11,6 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
 import { type TaskResponse, toTaskResponse } from './tasks.mapper.js';
 import {
@@ -27,6 +28,7 @@ import { TasksService } from './tasks.service.js';
 // Any signed-in user with a verified email (403 `email_unverified` otherwise);
 // which tasks they reach is decided by the queries, all scoped by owner.
 @Controller('tasks')
+@ApiBearerAuth()
 @Authenticate({ verifiedEmail: true })
 @Can.Anyone()
 export class TasksController {

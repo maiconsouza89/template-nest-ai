@@ -10,7 +10,11 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
-import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiNoContentResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
 import {
   type PageQuery,
@@ -41,6 +45,7 @@ import { OrganizationsService } from './organizations.service.js';
 // role there lets them do (`OrganizationsPolicy`, 403 otherwise). The routes
 // that change something also need a verified email (403 `email_unverified`).
 @Controller('organizations')
+@ApiBearerAuth()
 @Can.Anyone()
 export class OrganizationsController {
   constructor(private readonly organizations: OrganizationsService) {}

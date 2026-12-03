@@ -560,11 +560,20 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 | Corpo, query e parâmetros de rota | O schema Zod de `@Body/@Query/@Param({ schema })`, o mesmo que valida a requisição. |
 | Respostas de erro | Toda operação tem a resposta `default` em `application/problem+json`, com o schema `ProblemDetails`. |
 | `operationId` | `<Controller>_<método>_api_v<versão>`, como `TasksController_create_api_v1`. |
+| Autenticação | O esquema `bearer`, exigido nas operações marcadas com `@ApiBearerAuth()`. Veja [Autenticação no documento](#autenticação-no-documento). |
 
 - Um parâmetro sem `schema` não tem o formato descrito.
 - Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
 - As respostas de sucesso não são derivadas do código: declare-as no handler com os decorators do `@nestjs/swagger`, como `@ApiOkResponse()`. Uma resposta declarada no handler prevalece sobre a `default`.
 - Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `src/http/pagination.ts`. Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`. Hoje só `organizations` declara as respostas assim; veja [Organizações](organizacoes.md#rotas).
+
+### Autenticação no documento
+
+O documento declara o esquema `bearer` (HTTP, `bearerFormat: JWT`), com `addBearerAuth()` em `src/http/openapi.ts`. Por isso o Swagger UI mostra o botão **Authorize**. Cole nele o `accessToken` de `POST /api/v1/auth/login`, sem o prefixo `Bearer`, e as chamadas feitas pela página passam a levar `Authorization: Bearer <token>`. O token vale 15 minutos.
+
+O Swagger não lê o [guard global](autenticacao.md#rotas-fechadas-por-padrão). Uma rota fechada pede o token no documento com `@ApiBearerAuth()`, do `@nestjs/swagger`, no controller ou no método: a operação ganha `security: [{ bearer: [] }]`, e o Swagger UI mostra o cadeado nela. Num controller só de rotas fechadas, marque o controller, como em `tasks`, `users` e `organizations`. Num controller com rotas dos dois tipos, marque método por método, como em `auth` (`logout` e `email/verification`). Uma rota `@Public()` não leva o decorator.
+
+O `test/openapi.e2e-spec.ts` chama cada operação do documento sem token e confere que as que pedem o token são exatamente as que o guard recusa, com o 401 `missing_credentials`. Uma rota fechada sem `@ApiBearerAuth()`, ou uma pública com ele, faz o teste falhar.
 
 ### Schema `ProblemDetails`
 

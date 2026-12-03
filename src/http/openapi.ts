@@ -17,6 +17,9 @@ export function setupOpenApi(app: NestNodeApplication): void {
   const config = new DocumentBuilder()
     .setTitle('Template Nest AI')
     .setVersion('1')
+    // The access token; a closed controller or route asks for it with
+    // `@ApiBearerAuth()`.
+    .addBearerAuth()
     // The global filter answers every error of every route the same way.
     .addGlobalResponse({
       status: 'default',

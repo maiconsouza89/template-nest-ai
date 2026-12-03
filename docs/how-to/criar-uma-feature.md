@@ -79,7 +79,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. O dono fica de fora.
 
-10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, e as queries limitam cada uma aos próprios registros.
+10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, e as queries limitam cada uma aos próprios registros. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
 
 11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
 
