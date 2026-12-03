@@ -44,7 +44,7 @@ Como fazer um service sinalizar uma falha de negócio que a API responde com o s
    }
    ```
 
-4. Acrescente o `type` ao [catálogo de problemas](../reference/erros.md#catálogo).
+4. Acrescente o `type` ao [catálogo de problemas](../reference/pipeline-http.md#catálogo).
 
 5. Teste a regra no teste unitário do service (`rejects.toThrow(TaskNotFoundError)`) e o status e o `type` no teste e2e da rota.
 

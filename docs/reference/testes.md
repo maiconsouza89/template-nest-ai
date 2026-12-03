@@ -68,7 +68,7 @@ function createTestDatabase(): Promise<Database>
 
 Ambas vêm de `test/database/postgres-database.ts`.
 
-- `testDatabaseUrl` devolve a URL do banco do arquivo de teste. `createTestApp` a usa: ele sobrescreve o namespace `databaseConfig.KEY` com `{ url }`, e o `DatabaseModule` conecta nesse banco. `app.close()` encerra o pool da aplicação; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
+- `testDatabaseUrl` devolve a URL do banco do arquivo de teste. `createTestApp` a usa: ele sobrescreve o namespace `databaseConfig.KEY` com `{ url }`, e o `DatabaseModule` conecta nesse banco. `app.close()` encerra o pool da aplicação; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
 - `createTestDatabase` devolve o banco do arquivo sobre um pool novo, com o tipo que a aplicação injeta. Encerre o pool no `afterAll` com `db.$client.end()`.
 
 ## Funções de apoio dos testes e2e
@@ -79,7 +79,7 @@ function signIn(app, email: string, options?: { verified?: boolean }): Promise<T
 function mailbox(app): InMemoryMailTransport
 ```
 
-- `createTestApp` cria a aplicação como o `main.ts`; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
+- `createTestApp` cria a aplicação como o `main.ts`; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
 - `signIn` cria uma conta e emite os tokens dela com `TokenService.issue`, sem passar pelo cadastro nem pelo login. O email fica verificado, salvo com `{ verified: false }`. Só `test/auth.e2e-spec.ts` entra pelo login real.
 - `mailbox` devolve a [caixa de teste](email.md#nos-testes).
 
@@ -92,6 +92,6 @@ function mailbox(app): InMemoryMailTransport
 | `test/database/postgres-database.ts` | `testDatabaseUrl` e `createTestDatabase`. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `drizzle/` ao banco modelo, com o mesmo código do passo de release. |
-| `test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Imagem de produção](imagem-docker.md#teste-de-fumaça). |
+| `test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Teste de fumaça](entrega.md#teste-de-fumaça). |
 
 Para escrever um teste que usa o banco, veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md). O motivo de testar com PostgreSQL real está no [ADR 0010](../adr/0010-testar-com-postgresql-real-em-container.md).

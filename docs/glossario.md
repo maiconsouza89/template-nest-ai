@@ -3,62 +3,62 @@
 Termos do template, em ordem alfabética.
 
 - **Access token**: JWT de vida curta que o login e o refresh devolvem e que o cliente manda em `Authorization: Bearer` a cada requisição. Veja [Autenticação](reference/autenticacao.md).
-- **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
+- **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`. Veja [Pipeline HTTP](reference/pipeline-http.md#adaptador-http).
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
-- **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Antipatterns](reference/antipatterns.md).
-- **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
+- **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Arquitetura](reference/arquitetura.md#antipatterns).
+- **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. Veja [Arquitetura](reference/arquitetura.md#conceitos-que-as-regras-usam).
 - **Banco modelo**: o banco `model` do container de teste, que recebe as migrations uma vez por execução e é clonado (`CREATE DATABASE ... TEMPLATE model`) para cada arquivo de teste. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
-- **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o item, por que é aceito e quando volta a ser problema. Veja [`REVIEW.md`](../REVIEW.md#casos-aceitos).
-- **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega.
-- **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build, as três camadas de teste e a imagem Docker em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
-- **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
-- **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Inicialização da aplicação](reference/inicializacao.md).
-- **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
+- **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o antipattern, por que é aceito e quando volta a ser problema. Veja [Arquitetura](reference/arquitetura.md#casos-aceitos).
+- **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega, cada item com o link para a seção de [Arquitetura](reference/arquitetura.md) que o explica.
+- **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build e as três camadas de teste em todo pull request que não seja só de documentação, e a imagem Docker no push de uma tag de versão. Sua verificação obrigatória é `CI passed`. Veja [Entrega](reference/entrega.md).
+- **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
+- **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Pipeline HTTP](reference/pipeline-http.md#configureappapp-config).
+- **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Entrega](reference/entrega.md#dependabot).
 - **Dono**: a conta a que um registro pertence. As queries de um recurso com dono filtram por ele, e o registro de outra conta responde 404. Veja [Autorização](reference/autorizacao.md#recursos-com-dono).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
-- **Erro de domínio**: exceção do Nest que a feature define em `<feature>.errors.ts`, com um `errorCode` estável, e que um service lança quando uma expectativa de negócio é quebrada. Veja [Erros](reference/erros.md#erros-de-domínio).
+- **Erro de domínio**: exceção do Nest que a feature define em `<feature>.errors.ts`, com um `errorCode` estável, e que um service lança quando uma expectativa de negócio é quebrada. Veja [Pipeline HTTP](reference/pipeline-http.md#erros-de-domínio).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
-- **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Imagem de produção](reference/imagem-docker.md).
+- **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Entrega](reference/entrega.md#imagem-de-produção).
 - **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações e os tokens de email vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
-- **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Limite de requisições](reference/limite-de-requisicoes.md).
-- **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
+- **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Pipeline HTTP](reference/pipeline-http.md#limite-de-requisições).
+- **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, rota, status, duração e request ID. Veja [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
-- **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs.
+- **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs. Veja [Pipeline HTTP](reference/pipeline-http.md#mascaramento).
 - **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
-- **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [OpenAPI](reference/openapi.md).
-- **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Segurança HTTP](reference/seguranca-http.md).
+- **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [Pipeline HTTP](reference/pipeline-http.md#openapi).
+- **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Pipeline HTTP](reference/pipeline-http.md#cors).
 - **Passo de release**: comando que roda uma vez por versão, antes de subir as instâncias novas; é onde as migrations são aplicadas em produção (`npm run db:migrate:release`). Veja [Banco de dados](reference/banco-de-dados.md#comandos).
 - **Policy**: classe `*.policy.ts` de uma feature que decide quem pode fazer o quê; uma rota a consulta com `@Can()`. Veja [Autorização](reference/autorizacao.md).
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
-- **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`.
+- **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
 - **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Veja [Usuários](reference/usuarios.md).
-- **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<errorCode>`).
-- **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
+- **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<errorCode>`). Veja [Pipeline HTTP](reference/pipeline-http.md#catálogo).
+- **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Pipeline HTTP](reference/pipeline-http.md#proxies-confiáveis).
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
-- **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/redefinicao-de-senha.md).
-- **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
+- **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha).
+- **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`. Veja [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser).
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, que o service injeta pela própria classe.
-- **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
+- **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md#request-id).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
-- **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
+- **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md#merge-por-squash).
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote e nada mais: os métodos da interface que o pacote define e o `deleteExpired(now)` que o job de limpeza chama. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma conta. Veja [Tarefas](reference/tarefas.md).
 - **Template**: este repositório, como ponto de partida de um projeto novo. No GitHub, um repositório marcado como template oferece o botão **Use this template**. Veja [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md).
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
-- **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
+- **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Autenticação](reference/autenticacao.md#token).
 - **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. Os stores de refresh tokens e de tokens de email rodam a de `@nestjs/authentication`.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um job contra um PostgreSQL real, em container, inclusive as corridas entre operações simultâneas.
 - **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente. Há um por feature, mais `health` e `http-pipeline`.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita a regra de um service, de uma policy ou de uma função, sem banco.
 - **Usuário autenticado**: a conta dona do access token da requisição, carregada do banco a cada requisição e entregue por `@CurrentUser()`; do tipo `UserAccount`.
-- **Verificação de email**: confirmação de que o endereço de email é da conta, por um link enviado no cadastro; marca `emailVerified`. Veja [Verificação de email](reference/verificacao-de-email.md).
+- **Verificação de email**: confirmação de que o endereço de email é da conta, por um link enviado no cadastro; marca `emailVerified`. Veja [Verificação de email](reference/autenticacao.md#verificação-de-email).
 - **Verificação de prontidão**: `GET /ready`, que diz se a aplicação pode atender requisições. Veja [Saúde e encerramento](reference/saude.md).
 - **Verificação de vida**: `GET /health`, que diz se o processo está no ar.

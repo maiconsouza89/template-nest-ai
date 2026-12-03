@@ -26,7 +26,7 @@ Um usuário, nas duas rotas:
 
 - A resposta é montada por `toUserResponse`, de `src/users/users.mapper.ts`, que lista os campos um a um: o hash da senha nunca sai, e um campo novo da conta só aparece depois de listado no mapper.
 - `GET /users/me` devolve a conta que a autenticação já carregou do banco na requisição.
-- `GET /users` lista as contas em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](paginacao.md). Quem não é `admin` recebe 403 antes de a query ser validada.
+- `GET /users` lista as contas em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](banco-de-dados.md#paginação). Quem não é `admin` recebe 403 antes de a query ser validada.
 - Quem pode listar é decidido por `UsersPolicy.list`; veja [Autorização](autorizacao.md#policies).
 
 ## Tabela `users`
@@ -127,7 +127,7 @@ O email é normalizado pelo service. Só o primeiro argumento é lido. A mensage
 | `src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |
 | `src/users/users.errors.ts` | Erros de domínio. |
 | `src/users/users.cli.ts` | Comando `users:promote`. |
-| `src/database/page.ts` | `Page`, `PageParams`, `toPage` e `mapPage`; veja [Paginação](paginacao.md). |
+| `src/database/page.ts` | `Page`, `PageParams`, `toPage` e `mapPage`; veja [Paginação](banco-de-dados.md#paginação). |
 | `src/database/unique-violation.ts` | `isUniqueViolation`; veja [Banco de dados](banco-de-dados.md#violação-de-unicidade). |
 
 Para promover uma conta passo a passo, veja [Promover um usuário a administrador](../how-to/promover-usuario-a-admin.md).

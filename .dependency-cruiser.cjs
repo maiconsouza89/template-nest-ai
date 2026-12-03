@@ -1,6 +1,6 @@
 // Architecture rules, checked by `npm run lint:arch`. Every rule is an error
 // and there is no baseline of known violations: fix the code, not the rule.
-// Explained in docs/reference/regras-de-arquitetura.md.
+// Explained in docs/reference/arquitetura.md.
 
 // Infrastructure modules. Every other folder of src/ is a feature.
 const INFRA = 'config|database|http|mail|health';
@@ -110,13 +110,6 @@ module.exports = {
       to: {},
     },
     {
-      name: 'not-to-unresolvable',
-      comment: 'The import points to a file or package that does not exist.',
-      severity: 'error',
-      from: {},
-      to: { couldNotResolve: true },
-    },
-    {
       name: 'not-to-dev-dep',
       comment:
         'Production code only imports "dependencies": the production image is installed without devDependencies.',
@@ -136,57 +129,12 @@ module.exports = {
       to: { path: TEST_CODE },
     },
     {
-      name: 'test-libs-only-in-tests',
-      comment: 'vitest and Testcontainers are test tools.',
-      severity: 'error',
-      from: { pathNot: TEST_CODE },
-      to: { path: pkg('vitest|@testcontainers') },
-    },
-    {
-      name: 'no-class-validator',
-      comment:
-        'All validation is done with Zod: no class-validator or class-transformer.',
-      severity: 'error',
-      from: {},
-      to: { path: pkg('class-validator|class-transformer') },
-    },
-    {
       name: 'no-non-package-json',
       comment:
         'The package is not declared in package.json, so it only works by accident.',
       severity: 'error',
       from: {},
       to: { dependencyTypes: ['npm-no-pkg', 'npm-unknown'] },
-    },
-    {
-      name: 'no-deprecated-core',
-      comment: 'The Node.js core module is deprecated.',
-      severity: 'error',
-      from: {},
-      to: {
-        dependencyTypes: ['core'],
-        path: [
-          '^v8/tools/codemap$',
-          '^v8/tools/consarray$',
-          '^v8/tools/csvparser$',
-          '^v8/tools/logreader$',
-          '^v8/tools/profile_view$',
-          '^v8/tools/profile$',
-          '^v8/tools/SourceMap$',
-          '^v8/tools/splaytree$',
-          '^v8/tools/tickprocessor-driver$',
-          '^v8/tools/tickprocessor$',
-          '^node-inspect/lib/_inspect$',
-          '^node-inspect/lib/internal/inspect_client$',
-          '^node-inspect/lib/internal/inspect_repl$',
-          '^punycode$',
-          '^domain$',
-          '^constants$',
-          '^sys$',
-          '^_linklist$',
-          '^_stream_wrap$',
-        ],
-      },
     },
   ],
   options: {

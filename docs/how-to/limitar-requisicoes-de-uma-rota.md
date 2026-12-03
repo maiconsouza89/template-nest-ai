@@ -60,4 +60,4 @@ done
 
 As dez primeiras respostas são 401 e a décima primeira é 429. Reiniciar a aplicação zera os contadores.
 
-As regras do limite, a resposta 429 e o que ele não cobre estão em [Limite de requisições](../reference/limite-de-requisicoes.md).
+As regras do limite, a resposta 429 e o que ele não cobre estão em [Limite de requisições](../reference/pipeline-http.md#limite-de-requisições).

@@ -25,7 +25,7 @@ Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com con
 O detalhe de cada módulo e de cada convenção (configuração, erros, logs, banco, testes...) está em `docs/`:
 - `docs/reference/`: um documento por módulo ou assunto. Leia o do que a tarefa toca antes de mexer nele.
 - `docs/how-to/`: receitas de tarefas recorrentes (variável de ambiente, erro de domínio, migration, teste com banco...).
-- `docs/reference/regras-de-arquitetura.md`: as fronteiras que o `npm run lint` verifica.
+- `docs/reference/arquitetura.md`: as fronteiras que o `npm run lint` verifica.
 - `docs/adr/`: o porquê das decisões.
 - `docs/glossario.md`: os termos do projeto.
 

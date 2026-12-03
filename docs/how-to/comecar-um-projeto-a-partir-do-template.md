@@ -47,11 +47,11 @@ Depois crie o repositório no GitHub e envie a `main` (`gh repo create minha-org
 |---|---|---|
 | `package.json` | `name`, `description`, `author` e `version` | `minha-api`, uma frase sobre o projeto, você e `0.0.0`. Rode `npm install` em seguida: ele grava o nome novo no `package-lock.json`. |
 | `.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `.env`, troque nele também. Veja [Email](../reference/email.md). |
-| `src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../reference/openapi.md). |
+| `src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../reference/pipeline-http.md#openapi). |
 | `README.md` | Título, parágrafo de abertura, URL do badge de CI e URL e pasta do `git clone` | O nome do projeto, o que ele faz e `minha-org/minha-api`. A seção "O que vem pronto" descreve o template: reescreva-a ou apague-a. |
 | `LICENSE` | Ano e titular do copyright | Você ou a sua organização. Com outra licença, troque também `license` no `package.json` e o badge de licença do `README.md`. |
 | `docs/CHANGELOG.md` | As entradas do template | Só o título e uma entrada inicial; veja abaixo. |
-| `Dockerfile`, `.github/workflows/ci.yml`, `CONTRIBUTING.md`, `docs/reference/imagem-docker.md` e `docs/how-to/rodar-a-imagem-de-producao.md` | A tag da imagem, `template-nest-ai` | `minha-api`. Só muda nomes: a imagem funciona com qualquer tag. |
+| `Dockerfile`, `.github/workflows/ci.yml`, `CONTRIBUTING.md`, `docs/reference/entrega.md` e `docs/how-to/rodar-a-imagem-de-producao.md` | A tag da imagem, `template-nest-ai` | `minha-api`. Só muda nomes: a imagem funciona com qualquer tag. |
 
 O `docs/CHANGELOG.md` do projeto novo começa assim:
 
@@ -76,10 +76,7 @@ Com `version` em `0.0.0`, a primeira versão que você lançar, seguindo [Versõ
 
 ## 3. Configurar o repositório no GitHub
 
-O CI e o Dependabot funcionam sem configuração, pelos arquivos de `.github/`. As regras do repositório não vêm na cópia; aplique-as no repositório novo:
-
-- [Exigir o CI antes do merge](exigir-o-ci-antes-do-merge.md).
-- [Configurar o merge por squash](configurar-o-merge-por-squash.md).
+O CI e o Dependabot funcionam sem configuração, pelos arquivos de `.github/`. As regras do repositório não vêm na cópia; aplique-as no repositório novo com [Configurar o repositório no GitHub](configurar-o-repositorio-no-github.md): merge só por squash e o CI obrigatório antes do merge.
 
 ## 4. Conferir
 

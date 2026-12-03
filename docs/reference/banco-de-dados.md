@@ -1,6 +1,6 @@
 # Banco de dados
 
-Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação registra, os comandos de migration e os arquivos envolvidos.
+Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação registra, a paginação das listas, os comandos de migration e os arquivos envolvidos.
 
 ## Versões
 
@@ -58,7 +58,7 @@ export class ExampleRepository {
 
 `Database`, de `src/database/database.ts`, é o tipo do banco injetado: o Drizzle sobre um pool do `pg`, acessível em `db.$client`.
 
-O provider é global: nenhum módulo precisa importar o `DatabaseModule` para injetar o banco. Controllers e services não importam `drizzle-orm`, `pg` nem `@nestjs/drizzle`; as [regras de arquitetura](regras-de-arquitetura.md) reprovam o import.
+O provider é global: nenhum módulo precisa importar o `DatabaseModule` para injetar o banco. Controllers e services não importam `drizzle-orm`, `pg` nem `@nestjs/drizzle`; as [regras de arquitetura](arquitetura.md) reprovam o import.
 
 ## Tabelas
 
@@ -67,8 +67,8 @@ Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Dr
 | Tabela | Arquivo | Documento |
 |---|---|---|
 | `users` | `src/users/users.table.ts` | [Usuários](usuarios.md) |
-| `refresh_tokens`, `revoked_refresh_token_families` | `src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#armazenamento) |
-| `email_tokens` | `src/auth/email-tokens.table.ts` | [Verificação de email](verificacao-de-email.md#armazenamento) |
+| `refresh_tokens`, `revoked_refresh_token_families` | `src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#tabelas-dos-refresh-tokens) |
+| `email_tokens` | `src/auth/email-tokens.table.ts` | [Autenticação](autenticacao.md#tabela-email_tokens) |
 | `tasks` | `src/tasks/tasks.table.ts` | [Tarefas](tarefas.md#tabela-tasks) |
 
 ## Violação de unicidade
@@ -98,6 +98,68 @@ try {
 
 Dê nome à constraint na tabela (`text().unique('users_email_unique')`) e compare com esse nome: uma tabela com mais de uma constraint única precisa saber qual falhou.
 
+## Paginação
+
+Toda lista da API pagina por cursor, do mesmo jeito.
+
+### Contrato
+
+```http
+GET /api/v1/users?limit=2&cursor=0198c0de-0000-7000-8000-000000000002
+```
+
+| Parâmetro | Regra | Padrão |
+|---|---|---|
+| `limit` | Inteiro de 1 a 100: o máximo de itens da página. | 20 |
+| `cursor` | O `nextCursor` da página anterior. Sem ele, a resposta é a primeira página. | ausente |
+
+```json
+{
+  "items": [{ "id": "0198c0de-0000-7000-8000-000000000003" }],
+  "nextCursor": null
+}
+```
+
+| Campo | Conteúdo |
+|---|---|
+| `items` | Os itens da página, em ordem de criação, do mais antigo para o mais novo. Vazio quando não há mais nada. |
+| `nextCursor` | O valor a mandar em `cursor` para ler a página seguinte, ou `null` na última página. |
+
+- Para ler a lista inteira, o cliente repete a chamada com o `nextCursor` recebido até vir `null`.
+- O cursor é o `id` do último item da página. O cliente o trata como opaco: só devolve o que recebeu.
+- `limit` fora da faixa, não inteiro ou vazio, e `cursor` que não é um UUID, respondem 400 [`validation_error`](pipeline-http.md#catálogo), com o campo em `errors`.
+- A resposta não traz o total de itens nem o número de páginas.
+
+### Como a página é lida
+
+- A lista é ordenada pela chave primária. Os IDs são UUID v7, gerados pelo banco, e por isso seguem a ordem de criação.
+- A query pede os registros com `id` maior que o cursor (`WHERE id > $cursor ORDER BY id LIMIT $limit + 1`), sem `OFFSET` e sem `COUNT(*)`. O custo de uma página não cresce com a posição dela na lista.
+- A query pede um registro a mais que o `limit`. Ele não entra em `items`: só diz que existe uma página seguinte.
+- Nenhum item se repete: cada página começa depois do último item da anterior.
+- Um registro criado entre duas chamadas aparece nas páginas seguintes.
+- A lista não é uma fotografia do banco. O `id` é gerado no `INSERT`, e o registro só fica visível no `COMMIT`: um registro cuja transação termina depois de a caminhada já ter passado pelo `id` dele não aparece nessa caminhada, só na próxima. Não use a caminhada como sincronização exata.
+
+### Tipos e funções da paginação
+
+| Nome | Arquivo | Papel |
+|---|---|---|
+| `pageQuerySchema`, `PageQuery` | `src/http/pagination.ts` | Schema Zod da query string. Usado só por controllers. |
+| `PageParams` | `src/database/page.ts` | `{ limit, cursor? }`: o que services e repositórios recebem. A saída do `pageQuerySchema` tem esse formato. |
+| `Page<T>` | `src/database/page.ts` | `{ items, nextCursor }`. |
+| `toPage(rows, limit)` | `src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. As linhas precisam ter `id`. |
+| `mapPage(page, fn)` | `src/database/page.ts` | Converte os itens e mantém o cursor. |
+
+Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de linhas da tabela, o service devolve `Page` do tipo que a feature expõe, e o controller devolve `Page` da resposta, pelo mapper.
+
+### Listas paginadas
+
+| Rota | Itens |
+|---|---|
+| `GET /users` | Contas; veja [Usuários](usuarios.md#rotas). |
+| `GET /tasks` | Tarefas da conta, com filtro por `?status=`; veja [Tarefas](tarefas.md#get-tasks). |
+
+Para paginar uma lista nova, veja [Paginar uma lista](../how-to/paginar-uma-lista.md).
+
 ## Comandos
 
 | Comando | O que faz |
@@ -114,7 +176,7 @@ Os dois primeiros rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts`
 node --env-file-if-exists=.env dist/database/migrate.cli.js
 ```
 
-O Drizzle Kit é dependência de desenvolvimento e não existe na [imagem de produção](imagem-docker.md). Este comando aplica as mesmas migrations com o `drizzle-orm`, e grava no mesmo registro (`drizzle.__drizzle_migrations`): um banco migrado por um dos comandos não tem nada pendente para o outro.
+O Drizzle Kit é dependência de desenvolvimento e não existe na [imagem de produção](entrega.md#imagem-de-produção). Este comando aplica as mesmas migrations com o `drizzle-orm`, e grava no mesmo registro (`drizzle.__drizzle_migrations`): um banco migrado por um dos comandos não tem nada pendente para o outro.
 
 Como o `start:prod`, roda o código de `dist/`, mas sem subir o Nest. O script carrega o `.env`, quando o arquivo existe; na imagem de produção o comando é `node dist/database/migrate.cli.js`, com as variáveis da plataforma. Valida todas as variáveis da aplicação, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância.
 
