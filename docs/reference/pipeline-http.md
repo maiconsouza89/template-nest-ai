@@ -11,10 +11,8 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, l
 | `src/http/request-log.middleware.ts` | `requestLogMiddleware`, a linha de log por requisição. |
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
-| `src/http/domain-error.ts` | `DomainError` e as categorias de erro de domínio. |
 | `src/http/rate-limit.module.ts`, `src/http/rate-limit.ts` | O limite de requisições. Veja [Limite de requisições](limite-de-requisicoes.md). |
 | `src/http/pagination.ts` | `pageQuerySchema`, a query string das rotas de lista. Veja [Paginação](paginacao.md). |
-| `src/http/text.ts` | `text()`, que faz um schema de texto recusar o caractere NUL. Veja [Texto que chega ao banco](#texto-que-chega-ao-banco). |
 | `src/http/openapi.ts` | `setupOpenApi`, a documentação da API. Veja [OpenAPI](openapi.md). |
 
 ## Prefixo e versão
@@ -68,33 +66,26 @@ list(@Query({ schema: listTasksQuerySchema }) query: ListTasksQuery) { ... }
 
 ### Texto que chega ao banco
 
-O PostgreSQL não guarda o caractere NUL (`\u0000`) num `text`. Uma string com ele, gravada numa coluna ou passada como parâmetro de uma consulta, faz a query falhar com `invalid byte sequence for encoding "UTF8": 0x00`, e a resposta vira 500.
+O PostgreSQL não guarda o caractere NUL (`\u0000`) num `text`. Uma string com ele, gravada numa coluna ou passada como parâmetro de uma consulta, faz a query falhar com `invalid byte sequence for encoding "UTF8": 0x00`, e a resposta é 500.
 
-Todo texto que chega ao banco passa pelo `text()`, de `src/http/text.ts`, que envolve o schema da string e recusa o NUL com 400 (`expected no NUL character`):
-
-```ts
-import { text } from '../http/text.js';
-
-title: text(z.string().trim().min(1).max(200)),
-```
-
-Não precisam dele um campo cujo formato já exclui o NUL (`z.email()`, `z.uuid()`, `z.enum()`) e um valor que o `@nestjs/authentication` confere ou transforma antes do banco: os tokens, que passam por um hash; a senha; e o `email` de `POST /auth/password/forgot`, que o pacote descarta quando tem caractere de controle.
+Os schemas do template não recusam o NUL num texto livre, como o `title` de uma tarefa: é um caso raro, que só afeta a requisição de quem o manda. Um projeto que precise do 400 acrescenta ao campo um `refine` que recuse `\u0000`. Um campo cujo formato já exclui o NUL (`z.email()`, `z.uuid()`, `z.enum()`) não precisa de nada.
 
 ## ID na rota
 
-Um `:id` que não é um UUID responde 404 com o erro de recurso não encontrado da feature, e não 400: um valor assim não identifica nenhum recurso. O `IdParamPipe`, de `src/http/id-param.pipe.ts`, recebe a classe do erro:
+O `:id` é validado como qualquer outra entrada, com um schema no `@Param`:
 
 ```ts
-const taskId = new IdParamPipe(TaskNotFoundError);
+// tasks.schemas.ts
+export const taskIdSchema = z.uuid();
 
+// tasks.controller.ts
 @Get(':id')
-findOne(@Param('id', taskId) id: string) { ... }
+findOne(@Param('id', { schema: taskIdSchema }) id: string) { ... }
 ```
 
-- O erro é uma subclasse de `NotFoundError` com construtor sem argumentos; veja [Erros](erros.md#categorias-de-erro-de-domínio).
+- Um `:id` que não é um UUID responde 400 `validation_error`, com `errors: [{ path: 'id', message }]`.
+- Um UUID que não é de nenhum recurso de quem chama responde 404 com o erro de domínio da feature (`task_not_found`).
 - O handler só recebe um UUID: um valor mal formado não chega à coluna `uuid` do banco, que o recusaria com um erro inesperado.
-- A regra vale para o ID no caminho. Um ID na query string, como o `cursor`, é validado por schema e responde 400; veja [Paginação](paginacao.md).
-- No documento [OpenAPI](openapi.md), o parâmetro aparece como texto, sem o formato UUID.
 
 ## Erros
 

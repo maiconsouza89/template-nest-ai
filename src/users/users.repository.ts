@@ -17,42 +17,8 @@ export interface NewUser {
   passwordHash: string;
 }
 
-/** The queries of the users feature. Inject it with `USERS_REPOSITORY`. */
-export interface UsersRepository {
-  /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
-  create(user: NewUser): Promise<User>;
-  findById(id: string): Promise<User | undefined>;
-  /** `email` as stored: in lower case. */
-  findByEmail(email: string): Promise<User | undefined>;
-  /**
-   * A page of users in id order, which follows the order they were created
-   * in. Not a snapshot: a user whose insert commits after the walk has passed
-   * its id is left for the next walk.
-   */
-  findPage(page: PageParams): Promise<Page<User>>;
-  setPasswordHash(id: string, passwordHash: string): Promise<void>;
-  /**
-   * Replaces the password hash only while it is still `current`. Resolves
-   * `false` when it changed since it was read, or no user has the id.
-   */
-  replacePasswordHash(
-    id: string,
-    current: string,
-    replacement: string,
-  ): Promise<boolean>;
-  /**
-   * Marks the user verified only while `email` is their address. Resolves
-   * `false` when no such user has it.
-   */
-  setEmailVerified(id: string, email: string): Promise<boolean>;
-  /** Resolves with the updated user, or `undefined` when no user has the email. */
-  setRoleByEmail(email: string, role: UserRole): Promise<User | undefined>;
-}
-
-export const USERS_REPOSITORY = Symbol('USERS_REPOSITORY');
-
 @Injectable()
-export class DrizzleUsersRepository implements UsersRepository {
+export class UsersRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async create(user: NewUser): Promise<User> {
@@ -66,7 +32,7 @@ export class DrizzleUsersRepository implements UsersRepository {
       return created;
     } catch (error) {
       if (isUniqueViolation(error, USERS_EMAIL_UNIQUE)) {
-        throw new EmailAlreadyRegisteredError({ cause: error });
+        throw new EmailAlreadyRegisteredError(error);
       }
       throw error;
     }
@@ -77,6 +43,7 @@ export class DrizzleUsersRepository implements UsersRepository {
     return user;
   }
 
+  // `email` as stored: in lower case.
   async findByEmail(email: string): Promise<User | undefined> {
     const [user] = await this.db
       .select()

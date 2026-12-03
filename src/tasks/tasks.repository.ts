@@ -19,51 +19,22 @@ export interface NewTask {
   dueAt?: Date;
 }
 
-/**
- * The fields to change: at least one. A field left out, or `undefined`, keeps
- * its value.
- */
+// A field left out, or `undefined`, keeps its value.
 export type TaskChanges = Partial<NewTask>;
 
 export interface TaskPageParams extends PageParams {
-  /** Only the tasks in this status. */
   status?: TaskStatus;
 }
 
-/**
- * The queries of the tasks feature. Inject it with `TASKS_REPOSITORY`. Every
- * method takes the owner and only sees their tasks: the task of another user
- * is the same as no task.
- */
-export interface TasksRepository {
-  /** Rejects with `TaskTitleTakenError` when the owner has a task with the title. */
-  create(ownerId: string, task: NewTask): Promise<Task>;
-  findById(ownerId: string, id: string): Promise<Task | undefined>;
-  /** A page of the owner's tasks in id order, which follows the order they were created in. */
-  findPage(ownerId: string, page: TaskPageParams): Promise<Page<Task>>;
-  /**
-   * Resolves with the updated task, or `undefined` when the owner has no such
-   * task. Rejects with `TaskTitleTakenError` when the new title is taken.
-   */
-  update(
-    ownerId: string,
-    id: string,
-    changes: TaskChanges,
-  ): Promise<Task | undefined>;
-  /** Resolves `false` when the owner has no such task. */
-  delete(ownerId: string, id: string): Promise<boolean>;
-}
-
-export const TASKS_REPOSITORY = Symbol('TASKS_REPOSITORY');
-
+// Every method takes the owner and only sees their tasks.
 @Injectable()
-export class DrizzleTasksRepository implements TasksRepository {
+export class TasksRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async create(ownerId: string, task: NewTask): Promise<Task> {
     return this.mappingTitleTaken(async () => {
-      // The named fields only: whatever else the object carries (an `ownerId`
-      // from a request body) must not reach a column.
+      // The named fields only: an `ownerId` from a request body must not
+      // reach a column.
       const [created] = await this.db
         .insert(tasks)
         .values({
@@ -90,9 +61,8 @@ export class DrizzleTasksRepository implements TasksRepository {
     ownerId: string,
     { limit, cursor, status }: TaskPageParams,
   ): Promise<Page<Task>> {
-    // Keyset paging on the primary key: no OFFSET, and one row more than the
-    // page to learn whether there is a next one. `and()` skips the filters
-    // that are `undefined`.
+    // Keyset paging: no OFFSET, and one row more than the page to learn
+    // whether there is a next one. `and()` skips the `undefined` filters.
     const rows = await this.db
       .select()
       .from(tasks)
@@ -145,7 +115,7 @@ export class DrizzleTasksRepository implements TasksRepository {
       return await write();
     } catch (error) {
       if (isUniqueViolation(error, TASKS_OWNER_TITLE_UNIQUE)) {
-        throw new TaskTitleTakenError({ cause: error });
+        throw new TaskTitleTakenError(error);
       }
       throw error;
     }

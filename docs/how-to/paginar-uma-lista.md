@@ -4,7 +4,7 @@ Como fazer uma rota de lista devolver páginas por cursor, do repositório ao co
 
 A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a página é ordenada por ele.
 
-1. No repositório, acrescente o método à interface e implemente a query. Peça `limit + 1` linhas em ordem de `id` e entregue-as a `toPage`:
+1. No repositório, acrescente o método com a query. Peça `limit + 1` linhas em ordem de `id` e entregue-as a `toPage`:
 
    ```ts
    // src/reports/reports.repository.ts

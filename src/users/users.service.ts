@@ -1,23 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { mapPage, type Page, type PageParams } from '../database/page.js';
 import { UserNotFoundError } from './users.errors.js';
-import {
-  USERS_REPOSITORY,
-  type NewUser,
-  type UsersRepository,
-} from './users.repository.js';
+import { type NewUser, UsersRepository } from './users.repository.js';
 import type { User } from './users.table.js';
 
-/**
- * A user as the rest of the app sees it: the row without the password hash.
- * It is also the signed-in user that `@CurrentUser()` gives a handler.
- */
+/** The row without the password hash; also what `@CurrentUser()` gives a handler. */
 export type UserAccount = Omit<User, 'passwordHash'>;
 
-/**
- * What checking or resetting a password needs, and nothing else gets: the
- * password hash, and the address as the account has it stored.
- */
+/** What checking or resetting a password needs, and nothing else gets. */
 export type UserCredentials = Pick<User, 'id' | 'email' | 'passwordHash'>;
 
 /** Emails are stored and looked up in one form, so casing never makes two accounts. */
@@ -40,11 +30,8 @@ function toUserAccount(user: User): UserAccount {
 
 @Injectable()
 export class UsersService {
-  constructor(
-    @Inject(USERS_REPOSITORY) private readonly users: UsersRepository,
-  ) {}
+  constructor(private readonly users: UsersRepository) {}
 
-  /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
   async create(user: NewUser): Promise<UserAccount> {
     const created = await this.users.create({
       email: normalizeEmail(user.email),
@@ -58,12 +45,10 @@ export class UsersService {
     return user && toUserAccount(user);
   }
 
-  /** A page of the accounts, oldest first. */
   async list(page: PageParams): Promise<Page<UserAccount>> {
     return mapPage(await this.users.findPage(page), toUserAccount);
   }
 
-  /** The password hash of the account with the email, to check or reset a password. */
   async findCredentialsByEmail(
     email: string,
   ): Promise<UserCredentials | undefined> {
@@ -77,16 +62,11 @@ export class UsersService {
     );
   }
 
-  /** Replaces the password hash of an existing user. */
   setPasswordHash(id: string, passwordHash: string): Promise<void> {
     return this.users.setPasswordHash(id, passwordHash);
   }
 
-  /**
-   * Replaces the password hash only while it is still `current`, the one read
-   * with `findCredentialsByEmail`. Resolves `false` when the password changed
-   * in between, or the user is gone: nothing is written then.
-   */
+  /** Writes only while the hash is still `current`; resolves `false` otherwise. */
   replacePasswordHash(
     id: string,
     current: string,
@@ -95,15 +75,11 @@ export class UsersService {
     return this.users.replacePasswordHash(id, current, replacement);
   }
 
-  /**
-   * Marks the email of the user as verified, if `email` is still their
-   * address. Resolves `false` when it is not, or the user is gone.
-   */
+  /** Resolves `false` when `email` is no longer the address of the user. */
   markEmailVerified(id: string, email: string): Promise<boolean> {
     return this.users.setEmailVerified(id, normalizeEmail(email));
   }
 
-  /** Rejects with `UserNotFoundError` when no user has the email. */
   async promoteToAdmin(email: string): Promise<UserAccount> {
     const user = await this.users.setRoleByEmail(
       normalizeEmail(email),

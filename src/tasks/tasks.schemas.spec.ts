@@ -41,11 +41,6 @@ describe('createTaskSchema', () => {
     ['a date without a time', { title: 'a', dueAt: '2026-02-01' }],
     ['a time without a zone', { title: 'a', dueAt: '2026-02-01T09:00:00' }],
     ['a null description', { title: 'a', description: null }],
-    ['a NUL character in the title', { title: 'a\u0000b' }],
-    [
-      'a NUL character in the description',
-      { title: 'a', description: 'a\u0000b' },
-    ],
   ])('refuses %s', (_case, input) => {
     expect(createTaskSchema.safeParse(input).success).toBe(false);
   });

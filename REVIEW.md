@@ -24,10 +24,10 @@ Cada seção corresponde a uma seção de [Antipatterns](docs/reference/antipatt
 
 ## [Validação de entrada](docs/reference/antipatterns.md#validação-de-entrada)
 
-- [ ] Todo `@Body()`, `@Query()` e `@Param()` declara `schema`; o `:id` usa o `IdParamPipe`. → [Pipeline HTTP](docs/reference/pipeline-http.md#validação-de-entrada)
+- [ ] Todo `@Body()`, `@Query()` e `@Param()` declara `schema`, inclusive o `:id` (`z.uuid()`). → [Pipeline HTTP](docs/reference/pipeline-http.md#validação-de-entrada)
 - [ ] O repositório grava campos nomeados, nunca o objeto recebido inteiro.
 - [ ] `.optional()` onde o campo pode faltar; `.nullable()` só onde `null` limpa o campo.
-- [ ] Números da query string convertidos no schema (`z.coerce`); texto que chega ao banco, gravado ou consultado, passa pelo `text()` de `src/http/text.ts`, salvo as [exceções](docs/reference/pipeline-http.md#texto-que-chega-ao-banco) (formato que já exclui o NUL, valor que o pacote confere antes).
+- [ ] Números da query string convertidos no schema (`z.coerce`).
 - [ ] Toda lista paginada pelo `pageQuerySchema`. → [Paginação](docs/reference/paginacao.md)
 
 ## [Contrato HTTP](docs/reference/antipatterns.md#contrato-http)
@@ -39,7 +39,7 @@ Cada seção corresponde a uma seção de [Antipatterns](docs/reference/antipatt
 
 ## [Erros e logs](docs/reference/antipatterns.md#erros-e-logs)
 
-- [ ] O service lança erros de domínio, não exceções HTTP, e não devolve `null` para o controller traduzir. → [Criar um erro de domínio](docs/how-to/criar-erro-de-dominio.md)
+- [ ] O service lança erros de domínio (exceções do Nest com `errorCode`, de `<feature>.errors.ts`) e não devolve `null` para o controller traduzir. → [Criar um erro de domínio](docs/how-to/criar-erro-de-dominio.md)
 - [ ] Um erro convertido leva o original em `{ cause }`.
 - [ ] Nenhum filtro novo com `@Catch()` sem argumento, nenhum `catch` que só loga e relança. → [Erros](docs/reference/erros.md)
 - [ ] `Logger` por classe com parâmetros estruturados, nada sensível no texto. → [Logs](docs/reference/logs.md#escrever-um-log)
@@ -135,9 +135,9 @@ Código que parece violar um item acima, ou uma recomendação das fontes oficia
 
 ### Instâncias criadas com `new` fora da injeção
 
-- **Onde:** `new IdParamPipe(...)` nos controllers, `new ValidationPipe()` e `new ProblemDetailsFilter()` em `src/configure-app.ts`, e `new Pool(...)` em `src/database/migrate.cli.ts`.
+- **Onde:** `new ValidationPipe()` e `new ProblemDetailsFilter()` em `src/configure-app.ts`, e `new Pool(...)` em `src/database/migrate.cli.ts`.
 - **Item:** nenhum `new` de provider.
-- **Por que é aceito:** nenhum deles é provider de um módulo. O pipe recebe a classe do erro da feature. O pipe e o filtro globais não têm dependências, e o `useGlobalPipes`/`useGlobalFilters` recebe instâncias. O `Pool` é do comando de migração, que roda sem a aplicação.
+- **Por que é aceito:** nenhum deles é provider de um módulo. O pipe e o filtro globais não têm dependências, e o `useGlobalPipes`/`useGlobalFilters` recebe instâncias. O `Pool` é do comando de migração, que roda sem a aplicação.
 - **Volta a ser problema se:** o pipe ou o filtro global precisar injetar um provider. Nesse caso, registre-o como `APP_PIPE` ou `APP_FILTER` (skill `nestjs-feature`).
 
 ### `console` nos comandos de linha de comando

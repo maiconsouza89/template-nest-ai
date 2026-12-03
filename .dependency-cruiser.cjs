@@ -23,12 +23,12 @@ module.exports = {
       name: 'feature-public-files-only',
       comment:
         'A feature uses another only through its public files: *.module.ts, *.service.ts, ' +
-        '*.table.ts and *.errors.ts. Repositories, controllers, policies, schemas and mappers are private.',
+        '*.table.ts, *.errors.ts and *.mapper.ts. Repositories, controllers, policies and schemas are private.',
       severity: 'error',
       from: { path: FEATURE },
       to: {
         path: FEATURE,
-        pathNot: ['^src/$1/', '\\.(module|service|table|errors)\\.ts$'],
+        pathNot: ['^src/$1/', '\\.(module|service|table|errors|mapper)\\.ts$'],
       },
     },
     {
@@ -52,8 +52,7 @@ module.exports = {
     {
       name: 'service-not-to-http-or-driver',
       comment:
-        'A service holds the rules: it knows neither HTTP (controllers, platform types) nor the database driver. ' +
-        'It depends on the repository through its interface and token.',
+        'A service holds the rules: it knows neither HTTP (controllers, platform types) nor the database driver.',
       severity: 'error',
       from: { path: '\\.service\\.ts$' },
       to: {
@@ -71,13 +70,6 @@ module.exports = {
       severity: 'error',
       from: { path: '\\.repository\\.ts$' },
       to: { path: '\\.(service|controller)\\.ts$' },
-    },
-    {
-      name: 'errors-not-to-nest',
-      comment: 'Domain errors are plain classes: no @nestjs/* in *.errors.ts.',
-      severity: 'error',
-      from: { path: '\\.errors\\.ts$' },
-      to: { path: pkg('@nestjs') },
     },
     {
       name: 'data-access-only-in-data-files',

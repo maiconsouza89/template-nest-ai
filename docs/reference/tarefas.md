@@ -10,9 +10,9 @@ Ficam sob `/api/v1`. Todas exigem o access token de uma conta com o email verifi
 |---|---|---|---|
 | `POST /tasks` | Body com os [campos](#campos) | 201 com a tarefa | 400 `validation_error`, 409 `task_title_taken` |
 | `GET /tasks` | `?status=&limit=&cursor=` | 200 com `{ items, nextCursor }` | 400 `validation_error` |
-| `GET /tasks/:id` | | 200 com a tarefa | 404 `task_not_found` |
+| `GET /tasks/:id` | | 200 com a tarefa | 400 `validation_error`, 404 `task_not_found` |
 | `PATCH /tasks/:id` | Body com os campos a mudar | 200 com a tarefa | 400 `validation_error`, 404 `task_not_found`, 409 `task_title_taken` |
-| `DELETE /tasks/:id` | | 204, sem corpo | 404 `task_not_found` |
+| `DELETE /tasks/:id` | | 204, sem corpo | 400 `validation_error`, 404 `task_not_found` |
 
 Todas respondem também 401 sem token e 403 `email_unverified` enquanto a conta não verifica o email; veja [Quem pode chamar](#quem-pode-chamar).
 
@@ -44,7 +44,7 @@ Uma tarefa, em todas as respostas:
 | `dueAt` | Data e hora em ISO 8601 com fuso (`2026-12-24T09:00:00-03:00` ou terminada em `Z`). É devolvida em UTC. | Opcional. |
 
 - Qualquer outro campo do body é ignorado: `id` e o dono não são definidos por quem chama.
-- `title` e `description` não aceitam o caractere NUL (`\u0000`), que o PostgreSQL não grava; veja [Texto que chega ao banco](pipeline-http.md#texto-que-chega-ao-banco).
+- `title` e `description` com o caractere NUL (`\u0000`), que o PostgreSQL não grava num `text`, não são recusados pelo schema: a query falha e a resposta é 500. Um projeto que precise do 400 acrescenta um `refine` ao campo.
 - Os schemas estão em `src/tasks/tasks.schemas.ts`.
 
 ### `PATCH`
@@ -68,15 +68,15 @@ Uma tarefa, em todas as respostas:
 | Conta com o email verificado, de qualquer papel | A rota atende, sobre as tarefas da própria conta. |
 
 - O email verificado é exigido por `@Authenticate({ verifiedEmail: true })` no controller. A conferência é do guard de autenticação e acontece antes da validação: um body inválido de uma conta não verificada recebe 403, e não 400.
-- `@Can(TasksPolicy, 'manage')` no controller libera as rotas a toda conta autenticada; veja [Autorização](autorizacao.md#policies).
-- Quais tarefas a conta alcança não é decidido pela policy, e sim pelas queries: todas filtram pelo dono.
+- `@Can.Anyone()` no controller libera as rotas a toda conta autenticada, sem policy; veja [Autorização](autorizacao.md#negada-por-padrão).
+- Quais tarefas a conta alcança é decidido pelas queries: todas filtram pelo dono.
 
 ## Tarefa de outra conta
 
 A tarefa de outra conta responde 404 `task_not_found` em `GET`, `PATCH` e `DELETE`, igual a uma tarefa que não existe. A resposta não revela que o ID existe.
 
-- Vale também para `admin`: a `TasksPolicy` não tem `before()` que libere o papel, e as queries não têm exceção para ele.
-- Um `:id` que não é um UUID também responde 404 `task_not_found`, e não 400; veja [Pipeline HTTP](pipeline-http.md#id-na-rota).
+- Vale também para `admin`: as queries não têm exceção para o papel.
+- Um `:id` que não é um UUID responde 400 `validation_error`, com `errors: [{ path: 'id', ... }]`: o controller o valida com `@Param('id', { schema: taskIdSchema })`. Veja [Pipeline HTTP](pipeline-http.md#id-na-rota).
 
 ## Tabela `tasks`
 
@@ -86,7 +86,7 @@ Declarada em `src/tasks/tasks.table.ts`.
 |---|---|---|
 | `id` | `uuid` | Chave primária, gerada pelo banco com `uuidv7()`. |
 | `owner_id` | `uuid` | Obrigatório. Chave estrangeira para `users.id`, com `ON DELETE CASCADE`: as tarefas somem com a conta. |
-| `title` | `text` | Obrigatório. Único por dono (`tasks_owner_id_title_unique`). |
+| `title` | `text` | Obrigatório. Único por dono (`tasks_owner_id_title_unique`): é o exemplo de violação de unicidade que vira 409, e pode sair num projeto que não precise dela. |
 | `description` | `text` | Opcional. |
 | `status` | `text` | `todo`, `doing` ou `done` (`tasks_status_check`); `todo` por padrão. |
 | `due_at` | `timestamptz` | Opcional. |
@@ -101,10 +101,10 @@ Declarada em `src/tasks/tasks.table.ts`.
 
 Declarados em `src/tasks/tasks.errors.ts`.
 
-| Classe | Categoria | `code` | Status |
+| Classe | Estende | `errorCode` | Status |
 |---|---|---|---|
-| `TaskNotFoundError` | `NotFoundError` | `task_not_found` | 404 |
-| `TaskTitleTakenError` | `ConflictError` | `task_title_taken` | 409 |
+| `TaskNotFoundError` | `NotFoundException` | `task_not_found` | 404 |
+| `TaskTitleTakenError` | `ConflictException` | `task_title_taken` | 409 |
 
 ## `TasksService`
 
@@ -120,7 +120,7 @@ Todo método recebe o dono como primeiro argumento. O controller passa o `id` do
 
 ## Repositório
 
-O service depende da interface `TasksRepository`, injetada pelo token `TASKS_REPOSITORY`. A implementação é `DrizzleTasksRepository`. Os três estão em `src/tasks/tasks.repository.ts`.
+O `TasksRepository`, de `src/tasks/tasks.repository.ts`, é uma classe `@Injectable()` registrada nos `providers` do módulo. O service a injeta pela própria classe: `constructor(private readonly tasks: TasksRepository)`.
 
 | Método | Comportamento |
 |---|---|
@@ -138,10 +138,9 @@ O service depende da interface `TasksRepository`, injetada pelo token `TASKS_REP
 
 | Arquivo | Camada | O que cobre |
 |---|---|---|
-| `src/tasks/tasks.policy.spec.ts` | Unitário | A habilidade `manage`. |
 | `src/tasks/tasks.mapper.spec.ts` | Unitário | Os campos da resposta. |
 | `src/tasks/tasks.schemas.spec.ts` | Unitário | Os limites dos campos, o `null` recusado e o filtro da lista. |
-| `src/tasks/tasks.service.spec.ts` | Unitário | As regras do service, com o repositório simulado. |
+| `src/tasks/tasks.service.spec.ts` | Unitário | As regras do service, com o repositório trocado por `{ provide: TasksRepository, useValue }`. |
 | `src/tasks/tasks.repository.int-spec.ts` | Integração | As queries, o filtro por dono, a constraint única (inclusive duas criações simultâneas com o mesmo título) e a cascata. |
 | `test/tasks.e2e-spec.ts` | E2E | O contrato HTTP de cada rota. |
 
@@ -151,15 +150,13 @@ As camadas estão em [Testes](testes.md).
 
 | Arquivo | Papel |
 |---|---|
-| `src/tasks/tasks.module.ts` | `TasksModule`: registra o controller, o service, a policy e o repositório. |
+| `src/tasks/tasks.module.ts` | `TasksModule`: registra o controller, o service e o repositório. |
 | `src/tasks/tasks.controller.ts` | As cinco rotas. |
-| `src/tasks/tasks.schemas.ts` | Schemas Zod do body de criação, do body de alteração e da query da lista. |
-| `src/tasks/tasks.policy.ts` | `TasksPolicy`. |
+| `src/tasks/tasks.schemas.ts` | Schemas Zod do `:id`, do body de criação, do body de alteração e da query da lista. |
 | `src/tasks/tasks.mapper.ts` | `toTaskResponse`: a resposta das rotas. |
 | `src/tasks/tasks.service.ts` | `TasksService`. |
-| `src/tasks/tasks.repository.ts` | `TasksRepository`, `TASKS_REPOSITORY` e `DrizzleTasksRepository`. |
+| `src/tasks/tasks.repository.ts` | `TasksRepository`. |
 | `src/tasks/tasks.table.ts` | Tabela `tasks` e os tipos `Task` e `TaskStatus`. |
 | `src/tasks/tasks.errors.ts` | Erros de domínio. |
-| `src/http/id-param.pipe.ts` | `IdParamPipe`; veja [Pipeline HTTP](pipeline-http.md#id-na-rota). |
 | `src/database/page.ts` | `Page`, `PageParams`, `toPage` e `mapPage`; veja [Paginação](paginacao.md). |
 | `src/database/unique-violation.ts` | `isUniqueViolation`; veja [Banco de dados](banco-de-dados.md#violação-de-unicidade). |

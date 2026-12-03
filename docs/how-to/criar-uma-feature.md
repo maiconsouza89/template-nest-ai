@@ -13,15 +13,14 @@ A pasta, a rota e a tabela levam o nome do recurso no plural, em inglês e em mi
 | Em `tasks` | Em `notes` |
 |---|---|
 | `src/tasks/`, `tasks.*.ts`, `test/tasks.e2e-spec.ts` | `src/notes/`, `notes.*.ts`, `test/notes.e2e-spec.ts` |
-| `TasksModule`, `TasksController`, `TasksService`, `TasksPolicy` | `NotesModule`, `NotesController`, `NotesService`, `NotesPolicy` |
-| `TasksRepository`, `DrizzleTasksRepository`, `TASKS_REPOSITORY` | `NotesRepository`, `DrizzleNotesRepository`, `NOTES_REPOSITORY` |
+| `TasksModule`, `TasksController`, `TasksService`, `TasksRepository` | `NotesModule`, `NotesController`, `NotesService`, `NotesRepository` |
 | `tasks` (tabela), `Task`, `NewTask`, `TaskChanges`, `TaskPageParams` | `notes`, `Note`, `NewNote`, `NoteChanges`, `NotePageParams` |
-| `createTaskSchema`, `updateTaskSchema`, `listTasksQuerySchema` | `createNoteSchema`, `updateNoteSchema`, `listNotesQuerySchema` |
+| `taskIdSchema`, `createTaskSchema`, `updateTaskSchema`, `listTasksQuerySchema` | `noteIdSchema`, `createNoteSchema`, `updateNoteSchema`, `listNotesQuerySchema` |
 | `TaskResponse`, `toTaskResponse` | `NoteResponse`, `toNoteResponse` |
 | `TaskNotFoundError` (`task_not_found`), `TaskTitleTakenError` (`task_title_taken`) | `NoteNotFoundError` (`note_not_found`), `NoteTitleTakenError` (`note_title_taken`) |
 | `@Controller('tasks')` | `@Controller('notes')` |
 
-Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`src/blog-posts/`, `blog-posts.service.ts`, `/blog-posts`) e snake_case na tabela, nas colunas e nos `code` de erro (`blog_posts`, `blog_post_not_found`).
+Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`src/blog-posts/`, `blog-posts.service.ts`, `/blog-posts`) e snake_case na tabela, nas colunas e nos `errorCode` (`blog_posts`, `blog_post_not_found`).
 
 ## Passos
 
@@ -68,7 +67,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
    - O schema de alteração não muda: `.partial()` sobre os campos, recusando `null` e o body vazio.
    - O schema da lista estende `pageQuerySchema` com um campo opcional por filtro. O filtro por um campo de valores fixos reaproveita o campo do body; o de um booleano ou de um número tem validador próprio, porque a query string só traz texto (veja [Tipos de campo](#tipos-de-campo)). Sem filtro, use `pageQuerySchema` direto no controller, com o tipo `PageQuery`, e apague `listNotesQuerySchema` e `NotePageParams` (o repositório recebe `PageParams`).
 
-6. Ajuste os erros em `notes.errors.ts`: o `code` e a mensagem, em inglês. Para um erro além dos dois copiados, veja [Criar um erro de domínio](criar-erro-de-dominio.md).
+6. Ajuste os erros em `notes.errors.ts`: o `errorCode` e a mensagem, em inglês. Para um erro além dos dois copiados, veja [Criar um erro de domínio](criar-erro-de-dominio.md).
 
 7. Ajuste o repositório em `notes.repository.ts`:
 
@@ -80,7 +79,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. O dono fica de fora.
 
-10. Policy e controller não mudam além dos nomes e dos tipos dos schemas.
+10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, e as queries limitam cada uma aos próprios registros.
 
 11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
 
@@ -98,8 +97,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
     |---|---|
     | `notes.schemas.spec.ts` | Os limites de cada campo, o `null` recusado e os filtros da lista. |
     | `notes.mapper.spec.ts` | Os campos da resposta. |
-    | `notes.policy.spec.ts` | Só os nomes. |
-    | `notes.service.spec.ts` | O registro de exemplo e os campos passados ao repositório. |
+    | `notes.service.spec.ts` | O registro de exemplo e os campos passados ao repositório, que o teste troca com `{ provide: NotesRepository, useValue }`. |
     | `notes.repository.int-spec.ts` | Os campos gravados, os filtros, o dono, a constraint única (inclusive as duas criações simultâneas com o mesmo valor) e a cascata. |
     | `test/notes.e2e-spec.ts` | As rotas, os corpos e os `type` dos problemas. |
 
@@ -116,7 +114,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 14. Documente a feature:
 
     - Crie `docs/reference/<recurso em português>.md` com as seções de [Tarefas](../reference/tarefas.md).
-    - Acrescente os `code` novos ao [catálogo de erros](../reference/erros.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/paginacao.md#listas-paginadas).
+    - Acrescente os `errorCode` novos ao [catálogo de erros](../reference/erros.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/paginacao.md#listas-paginadas).
     - Regenere o diagrama com `npm run arch:graph`.
     - Acrescente a entrada do `docs/CHANGELOG.md`, dizendo que há migration nova, e os termos novos ao [Glossário](../glossario.md).
 
@@ -124,13 +122,13 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 | Campo | Coluna (`drizzle-orm/pg-core`) | Schema do body | Filtro na query |
 |---|---|---|---|
-| Texto livre | `text()`, sem tamanho: o limite fica no schema | `text(z.string().max(n))`, com o `text` de `src/http/text.ts`, que recusa o caractere NUL | |
-| Texto que dá nome ou identifica o registro | `text()` | `text(z.string().trim().min(1).max(n))` | |
+| Texto livre | `text()`, sem tamanho: o limite fica no schema | `z.string().max(n)` | |
+| Texto que dá nome ou identifica o registro | `text()` | `z.string().trim().min(1).max(n)` | |
 | Valores fixos | Constante `as const`, `text({ enum })` e um `check`, como o `status` de `tasks` | `z.enum(CONSTANTE)` | O mesmo campo, `.optional()` |
 | Data e hora | `timestamp('nome', { withTimezone: true })` | `z.iso.datetime({ offset: true }).transform((value) => new Date(value))` | |
 | Booleano | `boolean()` | `z.boolean()` | `z.stringbool({ truthy: ['true'], falsy: ['false'], case: 'sensitive' }).optional()`: só `true` e `false` |
 | Número inteiro | `integer()` | `z.int().min(a).max(b)` | `z.coerce.number().int().min(a).max(b).optional()` |
-| URL | `text()` | `text(z.string().trim().max(2000)).pipe(z.httpUrl())`: `http` ou `https` com nome de domínio | |
+| URL | `text()` | `z.string().trim().max(2000).pipe(z.httpUrl())`: `http` ou `https` com nome de domínio | |
 
 Um texto é gravado e comparado como chega, depois do `.trim()`: não há normalização de maiúsculas, nem de URL.
 
@@ -138,17 +136,17 @@ Um texto é gravado e comparado como chega, depois do `.trim()`: não há normal
 
 | O recurso | O que muda |
 |---|---|
-| Não tem campo único por dono | Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive o das duas criações simultâneas. |
-| Tem outro campo único | A constraint `unique` é sobre `ownerId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_owner_id_slug_unique`), a constante (`NOTES_OWNER_SLUG_UNIQUE`), o erro e o `code` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
+| Não tem campo único por dono | Em `tasks`, o título único é o exemplo de violação de unicidade que vira 409. Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive o das duas criações simultâneas. |
+| Tem outro campo único | A constraint `unique` é sobre `ownerId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_owner_id_slug_unique`), a constante (`NOTES_OWNER_SLUG_UNIQUE`), o erro e o `errorCode` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
 | Dispensa email verificado | Tire `@Authenticate({ verifiedEmail: true })` do controller e os testes do 403 `email_unverified`. |
 | Não tem alteração, ou não tem exclusão | Apague a rota, o método do service e o do repositório, o schema de alteração e os testes. |
 | Um campo opcional precisa ser apagável pelo `PATCH` | Declare o campo como `.nullable()` nos campos compartilhados e trate `null` como "apagar" no tipo `NoteChanges`. Os demais campos continuam recusando `null`. |
-| É restrito a um papel | Troque a habilidade da policy; veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md). |
+| É restrito a um papel | Crie uma policy e troque o `@Can.Anyone()` por `@Can(NotesPolicy, 'habilidade')`; veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md). |
 | Referencia outro recurso do mesmo dono | A coluna referencia a tabela do outro recurso (`references(() => tasks.id, { onDelete: 'cascade' })`, importando o `*.table.ts`). O service confere que o registro referenciado é do dono, pelo service da outra feature, importando o módulo dela. |
 
 O que não muda em nenhum caso:
 
-- O registro de outra conta e o `:id` que não é UUID respondem 404, também para `admin`.
+- O registro de outra conta responde 404, também para `admin`, e o `:id` que não é UUID responde 400 `validation_error`.
 - O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/regras-de-arquitetura.md).
 - A unicidade é decidida pela constraint do banco, e não por uma consulta antes da escrita.
 - A lista pagina por cursor; veja [Paginar uma lista](paginar-uma-lista.md).

@@ -3,22 +3,22 @@ import { createTestDatabase } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { users } from '../users/users.table.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
-import { DrizzleTasksRepository, type NewTask } from './tasks.repository.js';
+import { TasksRepository, type NewTask } from './tasks.repository.js';
 import { tasks } from './tasks.table.js';
 
 const UUID_V7 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
-describe('DrizzleTasksRepository', () => {
+describe('TasksRepository', () => {
   let db: Database;
-  let repository: DrizzleTasksRepository;
+  let repository: TasksRepository;
   let ana: string;
   let bia: string;
 
   beforeAll(async () => {
     db = await createTestDatabase();
-    repository = new DrizzleTasksRepository(db);
+    repository = new TasksRepository(db);
   });
 
   afterAll(async () => {

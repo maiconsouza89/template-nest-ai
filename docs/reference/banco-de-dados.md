@@ -79,7 +79,7 @@ function isUniqueViolation(error: unknown, constraint: string): boolean
 
 `isUniqueViolation`, de `src/database/unique-violation.ts`, diz se uma query falhou na constraint única `constraint` (erro `23505` do PostgreSQL). Procura em toda a cadeia de `cause`, porque o Drizzle embrulha o erro do driver.
 
-O repositório grava e converte a violação num erro de domínio da categoria `ConflictError`, em vez de consultar antes se o valor existe: duas requisições simultâneas passariam as duas pela consulta.
+O repositório grava e converte a violação num erro de domínio que estende `ConflictException`, em vez de consultar antes se o valor existe: duas requisições simultâneas passariam as duas pela consulta.
 
 ```ts
 try {
@@ -168,4 +168,4 @@ drizzle/
 | `src/database/unique-violation.ts` | `isUniqueViolation`. |
 | `src/database/database.probe.ts` | `DatabaseProbe`, exportado pelo `DatabaseModule`: `ping()` falha quando o banco não responde. Usado por `GET /ready`; veja [Saúde e encerramento](saude.md). |
 
-Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0006](../adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md).
+Para criar e aplicar uma migration, veja [Criar uma migration](../how-to/criar-migration.md). O motivo de usar PostgreSQL com Drizzle está no [ADR 0012](../adr/0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md).

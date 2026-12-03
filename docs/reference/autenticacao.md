@@ -8,7 +8,7 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 
 | Rota | Body | Resposta | Erros |
 |---|---|---|---|
-| `POST /auth/register` | `{ email, password }` | 201 com `{ id, email, emailVerified, createdAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests` |
+| `POST /auth/register` | `{ email, password }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests` |
 | `POST /auth/login` | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials`, 429 `too_many_requests` |
 | `POST /auth/refresh` | `{ refreshToken }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_refresh_token` |
 | `POST /auth/logout` | `{ refreshToken }` | 204, sem corpo | 400 `validation_error`, 401 `missing_credentials` ou `unauthorized` |
@@ -166,6 +166,5 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
 | `src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`: os refresh tokens no PostgreSQL. |
 | `src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
-| `src/auth/auth.mapper.ts` | Resposta do cadastro. |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `src/config/auth.config.ts` | Namespace `auth`. |

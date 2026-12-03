@@ -62,15 +62,15 @@ Deixar `tasks`, a feature que todo projeto copia, com a forma exata das docs ofi
 
 ## Critérios de aceite
 
-- [ ] `grep -rn "Symbol(" src` não encontra token de repositório, e nenhum service usa `@Inject(` para chegar a um repositório.
-- [ ] `src/http/domain-error.ts`, `src/http/id-param.pipe.ts`, `src/http/text.ts`, `src/tasks/tasks.policy.ts` e `src/auth/auth.mapper.ts` não existem.
-- [ ] Todo `*.errors.ts` estende uma exceção do Nest e passa um `errorCode`. Os códigos de erro das respostas são os mesmos de antes, e o e2e confere cada um.
-- [ ] `GET /api/v1/tasks/abc` responde 400 `application/problem+json`, com `type: /problems/validation_error` e `errors[0].path === 'id'`.
-- [ ] A tarefa de outra conta continua respondendo 404 `task_not_found`.
-- [ ] `POST /api/v1/auth/register` responde o mesmo formato de `GET /api/v1/users/me`.
-- [ ] Dois `POST /tasks` simultâneos com o mesmo título resultam em um 201 e um 409 `task_title_taken`, no int do repositório.
-- [ ] `src/tasks/` tem só: `tasks.module.ts`, `tasks.controller.ts`, `tasks.service.ts`, `tasks.repository.ts`, `tasks.table.ts`, `tasks.schemas.ts`, `tasks.mapper.ts`, `tasks.errors.ts` e os testes.
-- [ ] `npm run lint` passa sem a regra `errors-not-to-nest`.
+- [x] `grep -rn "Symbol(" src` não encontra token de repositório, e nenhum service usa `@Inject(` para chegar a um repositório.
+- [x] `src/http/domain-error.ts`, `src/http/id-param.pipe.ts`, `src/http/text.ts`, `src/tasks/tasks.policy.ts` e `src/auth/auth.mapper.ts` não existem.
+- [x] Todo `*.errors.ts` estende uma exceção do Nest e passa um `errorCode`. Os códigos de erro das respostas são os mesmos de antes, e o e2e confere cada um.
+- [x] `GET /api/v1/tasks/abc` responde 400 `application/problem+json`, com `type: /problems/validation_error` e `errors[0].path === 'id'`.
+- [x] A tarefa de outra conta continua respondendo 404 `task_not_found`.
+- [x] `POST /api/v1/auth/register` responde o mesmo formato de `GET /api/v1/users/me`.
+- [x] Dois `POST /tasks` simultâneos com o mesmo título resultam em um 201 e um 409 `task_title_taken`, no int do repositório.
+- [x] `src/tasks/` tem só: `tasks.module.ts`, `tasks.controller.ts`, `tasks.service.ts`, `tasks.repository.ts`, `tasks.table.ts`, `tasks.schemas.ts`, `tasks.mapper.ts`, `tasks.errors.ts` e os testes.
+- [x] `npm run lint` passa sem a regra `errors-not-to-nest`.
 
 ## Documentação
 

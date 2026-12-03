@@ -6,11 +6,10 @@ Termos do template, em ordem alfabética.
 - **Adaptador HTTP**: camada pela qual o Nest fala com o servidor HTTP. O template usa o `NodeAdapter`.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
 - **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Antipatterns](reference/antipatterns.md).
-- **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
+- **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. Veja [Regras de arquitetura](reference/regras-de-arquitetura.md).
 - **Banco modelo**: o banco `model` do container de teste, que recebe as migrations uma vez por execução e é clonado (`CREATE DATABASE ... TEMPLATE model`) para cada arquivo de teste. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o item, por que é aceito e quando volta a ser problema. Veja [`REVIEW.md`](../REVIEW.md#casos-aceitos).
-- **Categoria de erro**: uma das quatro classes que um erro de domínio estende e que define o status HTTP da resposta: `NotFoundError`, `ConflictError`, `ForbiddenError` e `BusinessRuleError`.
 - **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega.
 - **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build, as três camadas de teste e a imagem Docker em todo pull request que não seja só de documentação. Sua verificação obrigatória é `CI passed`. Veja [Integração contínua](reference/integracao-continua.md).
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Paginação](reference/paginacao.md).
@@ -18,7 +17,7 @@ Termos do template, em ordem alfabética.
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Integração contínua](reference/integracao-continua.md#dependabot).
 - **Dono**: a conta a que um registro pertence. As queries de um recurso com dono filtram por ele, e o registro de outra conta responde 404. Veja [Autorização](reference/autorizacao.md#recursos-com-dono).
 - **Encerramento**: sequência que a aplicação segue ao receber `SIGTERM`: falha as verificações, espera e fecha. Veja [Saúde e encerramento](reference/saude.md).
-- **Erro de domínio**: exceção que um service lança quando uma expectativa de negócio é quebrada; estende uma categoria de erro e tem um `code`. Veja [Erros](reference/erros.md).
+- **Erro de domínio**: exceção do Nest que a feature define em `<feature>.errors.ts`, com um `errorCode` estável, e que um service lança quando uma expectativa de negócio é quebrada. Veja [Erros](reference/erros.md#erros-de-domínio).
 - **Família de refresh tokens**: os refresh tokens que descendem de um mesmo login, cada um emitido na troca do anterior. É revogada inteira pelo logout ou pelo reuso de um token gasto. Veja [Autenticação](reference/autenticacao.md#refresh-token).
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
@@ -38,12 +37,12 @@ Termos do template, em ordem alfabética.
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
 - **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`.
 - **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Veja [Usuários](reference/usuarios.md).
-- **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<code>`).
+- **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<errorCode>`).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Segurança HTTP](reference/seguranca-http.md).
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
 - **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/redefinicao-de-senha.md).
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`.
-- **Repositório**: classe `*.repository.ts` com as queries de uma feature, atrás de uma interface que o service injeta por token.
+- **Repositório**: classe `*.repository.ts` com as queries de uma feature, que o service injeta pela própria classe.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.

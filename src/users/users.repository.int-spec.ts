@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { createTestDatabase } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
-import { DrizzleUsersRepository, type NewUser } from './users.repository.js';
+import { UsersRepository, type NewUser } from './users.repository.js';
 import { users } from './users.table.js';
 
 const UUID_V7 =
@@ -10,13 +10,13 @@ const UUID_V7 =
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
-describe('DrizzleUsersRepository', () => {
+describe('UsersRepository', () => {
   let db: Database;
-  let repository: DrizzleUsersRepository;
+  let repository: UsersRepository;
 
   beforeAll(async () => {
     db = await createTestDatabase();
-    repository = new DrizzleUsersRepository(db);
+    repository = new UsersRepository(db);
   });
 
   afterAll(async () => {
