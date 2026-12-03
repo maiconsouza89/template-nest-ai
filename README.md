@@ -57,6 +57,8 @@ Com a aplicação no ar:
 
 Para criar a primeira conta, chame `POST /api/v1/auth/register` e confirme o email pelo link que chega ao Mailpit; veja [Testar os emails no ambiente local](docs/how-to/testar-emails-no-ambiente-local.md).
 
+Primeira vez no template? O tutorial [Conhecer o template](docs/tutorials/conhecer-o-template.md) parte daqui, usa a API como um cliente e faz uma mudança completa, até as verificações da entrega.
+
 ## Criar uma feature
 
 Copie `src/tasks/` e troque os nomes e os campos: [Criar uma feature](docs/how-to/criar-uma-feature.md).
@@ -75,8 +77,10 @@ npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
 
 | Onde | O que há |
 |---|---|
-| [`docs/reference/`](docs/reference/) | Um documento por módulo ou assunto: rotas, configuração, erros, banco, testes |
+| [`docs/tutorials/`](docs/tutorials/) | Lições para quem está chegando: [Conhecer o template](docs/tutorials/conhecer-o-template.md) |
 | [`docs/how-to/`](docs/how-to/) | Receitas de tarefas recorrentes |
+| [`docs/reference/`](docs/reference/) | Um documento por módulo ou assunto: rotas, configuração, erros, banco, testes |
+| [`docs/explanation/`](docs/explanation/) | Por que o template tem essa forma: desenvolvimento com IA, arquitetura modular, estratégia de testes |
 | [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
 | [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | O que mudou em cada versão |

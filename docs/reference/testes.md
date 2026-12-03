@@ -16,7 +16,7 @@ Um teste unitário ou de integração fica ao lado do código que exercita: `use
 
 ## O que testar em cada camada
 
-Cada regra é testada uma vez, na camada mais barata que a prova.
+Cada regra é testada uma vez, na camada mais barata que a prova. O raciocínio está em [Estratégia de testes](../explanation/estrategia-de-testes.md).
 
 | Camada | O que cobre | O que não cobre |
 |---|---|---|
