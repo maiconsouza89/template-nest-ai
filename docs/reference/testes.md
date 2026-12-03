@@ -43,7 +43,7 @@ O banco é o PostgreSQL 19 de produção, num container criado pelo Testcontaine
 | Banco modelo | Logo depois de subir o container, o banco `model` é criado e recebe as migrations de `drizzle/`. |
 | Um banco por arquivo de teste | Na primeira chamada de um arquivo, `testDatabaseUrl` cria um banco `test_<id>` com `CREATE DATABASE ... TEMPLATE model`. Um arquivo nunca vê as linhas de outro. O banco some com o container. |
 | Dentro de um arquivo | Os testes e as aplicações que o arquivo cria usam o mesmo banco. Cada `createTestDatabase` e cada aplicação abre o seu pool. |
-| Pool | Até 10 conexões, com as opções de conexão da aplicação (`connectionOptions`): as queries rodam de fato ao mesmo tempo, e as corridas aparecem nos testes de integração. |
+| Pool | Até 10 conexões (padrão do driver): as queries rodam de fato ao mesmo tempo, e as corridas aparecem nos testes de integração. |
 
 ```ts
 function testDatabaseUrl(): Promise<string>

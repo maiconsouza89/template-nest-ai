@@ -66,15 +66,15 @@ Deixar a infraestrutura com a forma das docs oficiais e o ajuste fino dentro do 
 
 ## Critérios de aceite
 
-- [ ] O `envSchema` tem 11 variáveis, e as quatro que saíram não aparecem em `.env.example`, `docker-compose.yml`, `vitest.config.ts`, `Dockerfile` nem `docs/`.
-- [ ] O schema do env é aplicado uma vez por processo.
-- [ ] `/api/v1/tasks`, `/health`, `/ready`, `/docs` e `/docs-json` respondem nos mesmos caminhos de antes.
-- [ ] Um cliente que passa de 100 requisições por minuto numa rota recebe 429 com `Retry-After`. As rotas de autenticação têm `@Throttle` com o limite próprio. Não existe `generateKey` nem `RateLimited` no código.
-- [ ] `src/http/expected-unavailable.exception.ts` não existe, e `request-log.middleware.ts` não exporta nada além do middleware.
-- [ ] `/ready` com o banco fora do ar responde 503 `application/problem+json`, e a linha de log da requisição sai como `error`.
-- [ ] O documento OpenAPI tem todas as rotas de antes, com os mesmos `operationId` e o componente `ProblemDetails`.
-- [ ] `npm run db:migrate:release` e `npm run users:promote -- <email>` funcionam na imagem de produção. `test/image/smoke.sh` passa.
-- [ ] `src/database/migrate.cli.spec.ts` e `src/users/users.cli.spec.ts` não existem.
+- [x] O `envSchema` tem 11 variáveis, e as quatro que saíram não aparecem em `.env.example`, `docker-compose.yml`, `vitest.config.ts`, `Dockerfile` nem `docs/`.
+- [x] O schema do env é aplicado uma vez por processo.
+- [x] `/api/v1/tasks`, `/health`, `/ready`, `/docs` e `/docs-json` respondem nos mesmos caminhos de antes.
+- [x] Um cliente que passa de 100 requisições por minuto numa rota recebe 429 com `Retry-After`. As rotas de autenticação têm `@Throttle` com o limite próprio. Não existe `generateKey` nem `RateLimited` no código.
+- [x] `src/http/expected-unavailable.exception.ts` não existe, e `request-log.middleware.ts` não exporta nada além do middleware.
+- [x] `/ready` com o banco fora do ar responde 503 `application/problem+json`, e a linha de log da requisição sai como `error`.
+- [x] O documento OpenAPI tem todas as rotas de antes, com os mesmos `operationId` e o componente `ProblemDetails`.
+- [x] `npm run db:migrate:release` e `npm run users:promote -- <email>` funcionam na imagem de produção. `test/image/smoke.sh` passa.
+- [x] `src/database/migrate.cli.spec.ts` e `src/users/users.cli.spec.ts` não existem.
 
 ## Documentação
 

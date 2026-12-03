@@ -111,19 +111,19 @@ Os dois primeiros rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts`
 ### `db:migrate:release`
 
 ```bash
-node dist/database/migrate.cli.js
+node --env-file-if-exists=.env dist/database/migrate.cli.js
 ```
 
 O Drizzle Kit é dependência de desenvolvimento e não existe na [imagem de produção](imagem-docker.md). Este comando aplica as mesmas migrations com o `drizzle-orm`, e grava no mesmo registro (`drizzle.__drizzle_migrations`): um banco migrado por um dos comandos não tem nada pendente para o outro.
 
-Como o `start:prod`, roda o código de `dist/`. Lê o mesmo ambiente da aplicação e valida todas as variáveis, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância. Falha em 5 segundos quando não alcança o banco.
+Como o `start:prod`, roda o código de `dist/`, mas sem subir o Nest. O script carrega o `.env`, quando o arquivo existe; na imagem de produção o comando é `node dist/database/migrate.cli.js`, com as variáveis da plataforma. Valida todas as variáveis da aplicação, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância.
 
 | Código de saída | Quando | Saída |
 |---|---|---|
 | 0 | As migrations pendentes foram aplicadas, ou não havia nenhuma. | `Migrations are up to date.` |
-| 1 | Ambiente inválido, banco inacessível ou SQL que falhou. | `db:migrate:release failed.` e o erro. |
+| 1 | Ambiente inválido, banco inacessível ou SQL que falhou. | O erro não capturado, com a pilha, na saída de erro. Com ambiente inválido, `Config validation error:` e uma linha por variável. |
 
-Rode o comando uma vez por release, e não em cada instância. Duas execuções ao mesmo tempo não aplicam a mesma migration duas vezes: o comando segura um advisory lock do PostgreSQL enquanto migra, e a segunda espera a primeira terminar.
+Rode o comando uma vez por release, e não em cada instância. Duas execuções ao mesmo tempo não aplicam a mesma migration duas vezes: o comando segura um advisory lock do PostgreSQL enquanto migra, e a segunda espera a primeira terminar. Com o banco inacessível, o comando falha em 5 segundos.
 
 ## Migrations
 
@@ -160,9 +160,8 @@ drizzle/
 | `drizzle.config.ts` | Configuração do Drizzle Kit: dialeto, caminho das tabelas, pasta das migrations e URL do banco. |
 | `drizzle/` | Migrations. A pasta é criada pela primeira migration. |
 | `src/config/database.config.ts` | Namespace `database`. |
-| `src/database/database.module.ts` | `DatabaseModule`: registra o banco com a URL do namespace `database`. Os testes trocam o namespace para conectar no banco deles; veja [Testes](testes.md). |
+| `src/database/database.module.ts` | `DatabaseModule`: registra o banco com a URL do namespace `database` e a espera de 5 segundos por conexão. Os testes trocam o namespace para conectar no banco deles; veja [Testes](testes.md). |
 | `src/database/database.ts` | O tipo `Database`. |
-| `src/database/connection.ts` | `connectionOptions(url)`: as opções de conexão do pool, usadas pela aplicação e pelo passo de release. |
 | `src/database/migrations.ts` | `applyMigrations(pool)`: aplica as migrations de `drizzle/`. Usado pelo passo de release e pelos bancos de teste. |
 | `src/database/migrate.cli.ts` | Comando `db:migrate:release`. |
 | `src/database/unique-violation.ts` | `isUniqueViolation`. |

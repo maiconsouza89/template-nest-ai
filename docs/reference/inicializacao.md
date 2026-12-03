@@ -66,15 +66,14 @@ O que a função aplica, nesta ordem:
 
 | Configuração | Efeito |
 |---|---|
-| Versionamento por URI, prefixo `api/v`, versão padrão `1` | Rotas de negócio em `/api/v1`. |
-| `keepAliveTimeout` e `headersTimeout` do servidor | Conexões ociosas abertas por `KEEP_ALIVE_TIMEOUT_MS`. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
+| Prefixo global `api`, sem `health` e `ready`, e versionamento por URI com a versão padrão `1` | Rotas de negócio em `/api/v1`; `/health` e `/ready` na raiz. |
+| `keepAliveTimeout` e `headersTimeout` do servidor | Conexões ociosas abertas por 65 segundos. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
 | `requestIdMiddleware` | Header `X-Request-Id` em toda resposta. |
 | `requestLogMiddleware` | Uma linha de log por requisição. Veja [Logs](logs.md). |
 | `helmet` | Headers de segurança em toda resposta. Veja [Segurança HTTP](seguranca-http.md). |
 | CORS, quando `CORS_ORIGINS` lista alguma origem | Libera as origens listadas. |
-| Parsers de JSON e de formulário com limite de 100 kB | Corpo maior responde 413. |
 | `ValidationPipe` global | Valida parâmetros que declaram `schema`. |
-| `ProblemDetailsFilter` global | Toda resposta de erro em `application/problem+json`. |
+| `ProblemDetailsFilter` global | Respostas de erro em `application/problem+json`. Veja [Erros](erros.md). |
 | `setupOpenApi`, quando a documentação está ligada | Swagger UI em `/docs` e documento em `/docs-json`. Veja [OpenAPI](openapi.md). |
 
 Os detalhes estão em [Pipeline HTTP](pipeline-http.md).

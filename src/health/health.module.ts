@@ -5,17 +5,18 @@ import { appConfig } from '../config/app.config.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { HealthController } from './health.controller.js';
 
-/**
- * Serves `GET /health` and `GET /ready`. After SIGTERM both answer 503 and
- * the app keeps serving for `SHUTDOWN_DELAY_MS` before it closes.
- */
+// How long the app keeps serving after SIGTERM, with the probes answering
+// 503, so the load balancer stops routing to it before it closes.
+const SHUTDOWN_DELAY_MS = 5_000;
+
 @Module({
   imports: [
     DatabaseModule,
     TerminusModule.forRootAsync({
       inject: [appConfig.KEY],
       useFactory: (config: ConfigType<typeof appConfig>) => ({
-        gracefulShutdownTimeoutMs: config.shutdownDelayMs,
+        gracefulShutdownTimeoutMs:
+          config.nodeEnv === 'production' ? SHUTDOWN_DELAY_MS : 0,
       }),
     }),
   ],

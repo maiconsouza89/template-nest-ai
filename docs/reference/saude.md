@@ -34,14 +34,14 @@ As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
 
 ## Resposta de falha
 
-Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error`, `Health Check has failed!`, com o erro do driver. O 503 dessas rotas aparece só na linha da requisição, como aviso, então o encerramento, que é esperado, não gera linha de erro; veja [Logs](logs.md#erros-5xx).
+Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](erros.md). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error` do Terminus, `Health Check has failed!`. O 503 é registrado como qualquer 5xx, com a linha da requisição e a do filtro em nível `error`; veja [Logs](logs.md#erros-5xx). Isso inclui as verificações respondidas durante o encerramento: são esperadas, e aparecem como erro no log.
 
 ## Encerramento
 
 `main.ts` liga os hooks de encerramento para `SIGTERM` e `SIGINT`, com `useProcessExit`. Ao receber `SIGTERM`:
 
 1. `/health` e `/ready` passam a responder 503. As outras rotas continuam atendendo.
-2. A aplicação espera `SHUTDOWN_DELAY_MS`, para o balanceador notar a falha e parar de enviar tráfego.
+2. A aplicação espera 5 segundos em produção, para o balanceador notar a falha e parar de enviar tráfego.
 3. O servidor HTTP deixa de aceitar conexões, e o pool do banco e o transporte de email são fechados.
 4. O processo termina com código 0.
 
@@ -49,7 +49,7 @@ O padrão do Nest é terminar reenviando o sinal a si mesmo, o que o orquestrado
 
 | Parâmetro | Valor |
 |---|---|
-| `SHUTDOWN_DELAY_MS` não definida | 5000 com `NODE_ENV=production`, 0 nos outros ambientes |
+| Espera | 5 segundos com `NODE_ENV=production`, nenhuma nos outros ambientes. É uma constante de `src/health/health.module.ts`. |
 | Sinal que aplica a espera | `SIGTERM`. Com `SIGINT` (Ctrl+C) a aplicação fecha sem esperar. |
 
 O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior que a espera. O `docker stop` dá 10 segundos por padrão; um processo morto antes de terminar sai com código 137. Veja [Imagem de produção](imagem-docker.md#encerramento).
@@ -60,10 +60,10 @@ O prazo que o orquestrador dá ao processo antes de matá-lo precisa ser maior q
 
 | Parâmetro | Valor | Origem |
 |---|---|---|
-| `keepAliveTimeout` | 65 segundos por padrão | `KEEP_ALIVE_TIMEOUT_MS` |
+| `keepAliveTimeout` | 65 segundos | constante de `src/configure-app.ts` |
 | `headersTimeout` | `keepAliveTimeout` mais 1 segundo | calculado |
 
-O valor precisa ser maior que o tempo de ociosidade do balanceador à frente da aplicação (60 segundos num ALB da AWS). Com um valor menor, o balanceador reutiliza uma conexão que a aplicação acabou de fechar e responde 502.
+O valor precisa ser maior que o tempo de ociosidade do balanceador à frente da aplicação (60 segundos num ALB da AWS). Com um valor menor, o balanceador reutiliza uma conexão que a aplicação acabou de fechar e responde 502. Atrás de um balanceador com ociosidade maior, aumente a constante.
 
 ## Arquivos
 
@@ -74,5 +74,3 @@ O valor precisa ser maior que o tempo de ociosidade do balanceador à frente da 
 | `src/database/database.probe.ts` | `DatabaseProbe`: o `SELECT 1` da verificação de prontidão. |
 | `src/main.ts` | Liga os hooks de encerramento. |
 | `src/configure-app.ts` | Define `keepAliveTimeout` e `headersTimeout`. |
-
-As variáveis estão em [Configuração](configuracao.md).

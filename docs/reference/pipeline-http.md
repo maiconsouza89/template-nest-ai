@@ -6,26 +6,29 @@ Referência do que toda requisição atravessa: prefixo e versão, request ID, l
 
 | Arquivo | Papel |
 |---|---|
-| `src/configure-app.ts` | Liga versão, middleware, proteções de segurança, pipe e filtro na aplicação. |
+| `src/configure-app.ts` | Liga prefixo, versão, middleware, proteções de segurança, pipe e filtro na aplicação. |
 | `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
 | `src/http/request-log.middleware.ts` | `requestLogMiddleware`, a linha de log por requisição. |
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
-| `src/http/rate-limit.module.ts`, `src/http/rate-limit.ts` | O limite de requisições. Veja [Limite de requisições](limite-de-requisicoes.md). |
+| `src/http/rate-limit.module.ts` | O limite de requisições. Veja [Limite de requisições](limite-de-requisicoes.md). |
 | `src/http/pagination.ts` | `pageQuerySchema`, a query string das rotas de lista. Veja [Paginação](paginacao.md). |
 | `src/http/openapi.ts` | `setupOpenApi`, a documentação da API. Veja [OpenAPI](openapi.md). |
 
 ## Prefixo e versão
 
-As rotas de negócio ficam sob `/api/v1`. A aplicação usa versionamento por URI com o prefixo `api/v` e a versão padrão `1`.
+As rotas de negócio ficam sob `/api/v1`. A aplicação tem o prefixo global `api`, do qual as rotas `health` e `ready` ficam de fora, e versionamento por URI com a versão padrão `1`.
 
 | Declaração do controller | Caminho |
 |---|---|
 | `@Controller('tasks')` | `/api/v1/tasks` |
 | `@Controller({ path: 'tasks', version: '2' })` | `/api/v2/tasks` |
-| `@Controller({ path: 'health', version: VERSION_NEUTRAL })` | `/health` |
+| `@Controller({ path: 'status', version: VERSION_NEUTRAL })` | `/api/status` |
+| O `HealthController`, neutro de versão e fora do prefixo | `/health` e `/ready` |
 
-Não há prefixo global (`setGlobalPrefix`). Com um prefixo global, o Nest só entrega ao filtro de erros as rotas inexistentes que estão dentro do prefixo; as de fora sairiam em `text/plain`. Como o `/api` faz parte da versão, um controller neutro de versão fica na raiz, sem `/api`. A documentação da API (`/docs` e `/docs-json`) também fica na raiz.
+A documentação da API (`/docs` e `/docs-json`) também fica na raiz, fora do prefixo.
+
+Uma URL que não é de nenhuma rota responde 404. Dentro de `/api`, a resposta é o problema [`not_found`](erros.md#catálogo). Fora de `/api`, o Nest não entrega a requisição ao filtro de erros: a resposta é a do adaptador, em `text/plain` (`Cannot GET /x`), ainda com o `X-Request-Id`, os headers de segurança e a linha de log.
 
 ## Request ID
 
@@ -36,11 +39,11 @@ Toda resposta tem o header `X-Request-Id`.
 | Traz `X-Request-Id` com 1 a 128 caracteres entre letras, dígitos, `_`, `.` e `-` | o mesmo valor |
 | Não traz o header, ou o valor é inválido | um UUID novo |
 
-O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nas respostas de erro ele se repete no campo `requestId` do corpo. `ensureRequestId(req, res)` devolve o ID da requisição.
+O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nos [problemas](erros.md#formato) ele se repete no campo `requestId` do corpo. `ensureRequestId(req, res)` devolve o ID da requisição.
 
 ## Log da requisição
 
-Cada requisição gera uma linha de log quando a resposta termina, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`. Os campos estão em [Logs](logs.md#linha-por-requisição).
+Cada requisição respondida gera uma linha de log quando a resposta termina, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`. Os campos estão em [Logs](logs.md#linha-por-requisição).
 
 ## Segurança
 
@@ -62,7 +65,6 @@ list(@Query({ schema: listTasksQuerySchema }) query: ListTasksQuery) { ... }
 - O handler recebe a saída do schema (valores convertidos e com padrões aplicados).
 - Entrada inválida responde 400 com o problema [`validation_error`](erros.md#catálogo), com um item em `errors` por falha.
 - `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('slug', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
-- A resposta lista no máximo 100 erros.
 
 ### Texto que chega ao banco
 
@@ -89,4 +91,4 @@ findOne(@Param('id', { schema: taskIdSchema }) id: string) { ... }
 
 ## Erros
 
-Toda resposta de erro sai do `ProblemDetailsFilter`, em `application/problem+json`. O formato, o mapeamento de exceções e o catálogo de problemas estão em [Erros](erros.md).
+As respostas de erro saem do `ProblemDetailsFilter`, em `application/problem+json`; a exceção é o 404 de uma URL fora de `/api`, descrito em [Prefixo e versão](#prefixo-e-versão). O formato, o mapeamento de exceções e o catálogo de problemas estão em [Erros](erros.md).

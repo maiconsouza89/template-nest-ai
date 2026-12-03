@@ -10,7 +10,7 @@ Como permitir que um frontend em outra origem chame a API pelo navegador. Por pa
    CORS_ORIGINS=https://app.example.com,http://localhost:5173
    ```
 
-3. Reinicie a aplicação. A variável só é lida no boot; um valor que não é uma origem (`*`, `app.example.com`, `https://app.example.com/`) impede a aplicação de subir.
+3. Reinicie a aplicação: a variável só é lida no boot. O formato não é conferido: um valor que não é uma origem (`*`, `app.example.com`, `https://app.example.com/`) é aceito e não libera nada.
 
 4. Confira com uma requisição que simula o navegador:
 

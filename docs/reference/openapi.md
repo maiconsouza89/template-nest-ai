@@ -22,7 +22,7 @@ A variável `OPENAPI_ENABLED` aceita `true` ou `false`.
 | não definida | `development` ou `test` | ligada |
 | não definida | `production` | desligada |
 
-Desligada, `/docs` e `/docs-json` respondem 404, como qualquer rota inexistente.
+Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [fora de `/api`](pipeline-http.md#prefixo-e-versão).
 
 `NODE_ENV` tem `development` como padrão: um deploy que não define `NODE_ENV=production` nem `OPENAPI_ENABLED=false` publica a documentação.
 
@@ -36,7 +36,7 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer rota inexistente.
 | `operationId` | `<Controller>_<método>_api_v<versão>`, como `TasksController_create_api_v1`. |
 
 - Um parâmetro sem `schema` não tem o formato descrito.
-- Um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) aparece sem restrição de formato.
+- Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
 - As respostas de sucesso não são derivadas do código: declare-as no handler com os decorators do `@nestjs/swagger`, como `@ApiOkResponse()`. Uma resposta declarada no handler prevalece sobre a `default`.
 
 ## Schema `ProblemDetails`

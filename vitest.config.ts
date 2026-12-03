@@ -25,14 +25,10 @@ export default defineConfig({
       JWT_SECRET: 'test-secret-of-at-least-32-bytes!!',
       EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
       PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
-      ACCESS_TOKEN_TTL: '',
-      REFRESH_TOKEN_TTL: '',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',
       TRUST_PROXY: 'false',
-      KEEP_ALIVE_TIMEOUT_MS: '',
-      SHUTDOWN_DELAY_MS: '',
     },
     coverage: {
       include: ['src/**/*.ts'],

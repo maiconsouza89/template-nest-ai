@@ -24,7 +24,7 @@ Termos do template, em ordem alfabética.
 - **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Imagem de produção](reference/imagem-docker.md).
 - **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações e os tokens de email vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
 - **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Limite de requisições](reference/limite-de-requisicoes.md).
-- **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
+- **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs.
 - **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).

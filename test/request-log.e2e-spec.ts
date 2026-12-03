@@ -10,7 +10,6 @@ import {
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { CapturingLogger } from '@nestjs/testing';
 import request from 'supertest';
-import { ExpectedUnavailableException } from '../src/http/expected-unavailable.exception.js';
 import { createTestApp } from './create-test-app.js';
 
 // Stands in for the authentication guard: it leaves the user on the request.
@@ -22,8 +21,6 @@ class SignedInGuard implements CanActivate {
   }
 }
 
-let slowRequests = 0;
-
 @Controller('widgets')
 class WidgetsController {
   @Get('broken')
@@ -34,18 +31,6 @@ class WidgetsController {
   @Get('unavailable')
   unavailable(): never {
     throw new ServiceUnavailableException('Provider down');
-  }
-
-  @Get('draining')
-  draining(): never {
-    throw new ExpectedUnavailableException();
-  }
-
-  // Never answers: the test drops the connection instead.
-  @Get('slow')
-  slow() {
-    slowRequests += 1;
-    return new Promise(() => undefined);
   }
 
   @Get(':id')
@@ -64,7 +49,7 @@ describe('Request log (e2e)', () => {
   let app: NestNodeApplication;
   const logger = new CapturingLogger();
 
-  // The line is written when the response closes, just after the client has it.
+  // The line is written when the response finishes, just after the client has it.
   const requestLine = () =>
     vi.waitFor(() => logger.assertLogged({ context: 'HTTP' }));
 
@@ -121,25 +106,6 @@ describe('Request log (e2e)', () => {
     expect(line.params).toMatchObject({ route: 'unmatched', status: 404 });
   });
 
-  it('warns, without a status, when the client leaves before the response', async () => {
-    const { port } = app.getHttpServer().address() as { port: number };
-    const abort = new AbortController();
-    const pending = fetch(`http://127.0.0.1:${port}/api/v1/widgets/slow`, {
-      signal: abort.signal,
-    }).catch(() => undefined);
-    await vi.waitFor(() => expect(slowRequests).toBe(1));
-    abort.abort();
-    await pending;
-
-    const line = await requestLine();
-    expect(line.level).toBe('warn');
-    expect(line.message).toMatch(
-      /^GET \/api\/v1\/widgets\/slow no response \d+ms$/,
-    );
-    expect(line.params).toMatchObject({ incomplete: true });
-    expect(line.params).not.toHaveProperty('status');
-  });
-
   it('logs a 5xx at the error level, with the request id of the stack line', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/v1/widgets/broken')
@@ -157,19 +123,7 @@ describe('Request log (e2e)', () => {
     });
   });
 
-  it('logs an expected 503 as one warning, with no error line', async () => {
-    await request(app.getHttpServer())
-      .get('/api/v1/widgets/draining')
-      .expect(503);
-
-    const line = await requestLine();
-    expect(line.level).toBe('warn');
-    expect(
-      logger.entries.filter((log) => log.context === 'ProblemDetailsFilter'),
-    ).toEqual([]);
-  });
-
-  it('logs any other 503 as the error it is', async () => {
+  it('logs a 503 as the error it is', async () => {
     await request(app.getHttpServer())
       .get('/api/v1/widgets/unavailable')
       .expect(503);

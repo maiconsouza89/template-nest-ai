@@ -34,7 +34,7 @@ export class ExampleService {
 | Comportamento | Detalhe |
 |---|---|
 | Transporte | SMTP, uma conexão por mensagem. |
-| Tentativas | 3 por envio, contando a primeira. |
+| Tentativas | 3 por envio, contando a primeira. É o padrão do `@nestjs/mail`, como a espera entre elas. |
 | Espera entre tentativas | Até 1 segundo depois da primeira falha e até 2 segundos depois da segunda (com jitter). |
 | Erros sem nova tentativa | Os que repetir não resolve: mensagem inválida (`MailMessageError`), template com erro (`MailTemplateError`), resposta SMTP 5xx. |
 | Depois da última tentativa | `mailer.send()` rejeita com o erro da última tentativa. |
@@ -111,7 +111,7 @@ Num teste unitário, a troca é feita com `overrideProvider(MailTransport).useVa
 | Arquivo | Papel |
 |---|---|
 | `src/config/mail.config.ts` | Namespace `mail`. |
-| `src/mail/mail.module.ts` | `AppMailModule`: transporte, remetente, templates e tentativas. |
+| `src/mail/mail.module.ts` | `AppMailModule`: transporte, com os prazos, remetente e templates. |
 | `src/mail/templates/` | Templates, layout e parciais. |
 | `test/create-test-app.ts` | `createTestApp` e `mailbox`. |
 | `docker-compose.yml` | Serviço `mailpit`. |

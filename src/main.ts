@@ -16,8 +16,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
     AppModule,
     createHttpAdapter(http),
-    // Holds the boot lines until the logger below, which depends on the
-    // configuration, is in place.
+    // Holds the boot lines until the logger below is in place.
     { bufferLogs: true },
   );
   const { nodeEnv, port } = app.get<ConfigType<typeof appConfig>>(
@@ -25,12 +24,8 @@ async function bootstrap() {
   );
   app.useLogger(createAppLogger(nodeEnv));
   configureApp(app, http);
-  // On SIGTERM or SIGINT, runs the shutdown hooks (the wait of the health
-  // module, then closing the server, the pool and the mailer) and exits with
-  // 0. Nest's default is to end by re-sending the signal to itself, which an
-  // orchestrator reports as a failure (143) and which PID 1 of a container
-  // ignores. Only the two signals that ask for a stop: any other one (SIGABRT,
-  // SIGSEGV...) still kills the process, with its own exit code.
+  // Exits with 0 after the shutdown hooks: Nest's default re-sends the signal,
+  // which an orchestrator reports as a failure and PID 1 of a container ignores.
   app.enableShutdownHooks([ShutdownSignal.SIGTERM, ShutdownSignal.SIGINT], {
     useProcessExit: true,
   });

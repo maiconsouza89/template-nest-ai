@@ -2,9 +2,9 @@ import { Public, TokenService } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Controller, Get } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { Throttle } from '@nestjs/throttler';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { RateLimited } from '../src/http/rate-limit.js';
 import { UsersService } from '../src/users/users.service.js';
 import {
   createTestApp,
@@ -34,7 +34,7 @@ class LimitedController {
 
   @Get('tight')
   @Can.Anyone()
-  @RateLimited({ limit: 2, ttl: 60_000 })
+  @Throttle({ default: { limit: 2, ttl: 60_000 } })
   tight() {
     return { ok: true };
   }
@@ -92,13 +92,12 @@ describe('Rate limit (e2e)', () => {
   };
 
   describe('the default limit', () => {
-    it('answers 429 with Retry-After after 100 requests in a minute, over all the routes', async () => {
+    it('answers 429 with Retry-After after 100 requests in a minute on a route', async () => {
       const address = newAddress();
-      const half = await times(50, () => get('/api/v1/limited/open', address));
-      const rest = await times(50, () =>
-        get('/api/v1/limited/open/other', address),
+      const statuses = await times(100, () =>
+        get('/api/v1/limited/open', address),
       );
-      expect([...half, ...rest]).toEqual(Array(100).fill(200));
+      expect(statuses).toEqual(Array(100).fill(200));
 
       const res = await get('/api/v1/limited/open', address).expect(429);
 
@@ -111,8 +110,9 @@ describe('Rate limit (e2e)', () => {
         status: 429,
         detail: 'Too many requests.',
       });
-      // Another address has a counter of its own.
+      // Another address, and another route, have a counter of their own.
       await get('/api/v1/limited/open', newAddress()).expect(200);
+      await get('/api/v1/limited/open/other', address).expect(200);
     });
 
     it('says how many requests are left', async () => {
@@ -131,8 +131,6 @@ describe('Rate limit (e2e)', () => {
 
       await get('/api/v1/limited/mine', address, ana).expect(429);
       await get('/api/v1/limited/mine', address, bia).expect(200);
-      // The address itself, anonymous, has a counter of its own.
-      await get('/api/v1/limited/open', address).expect(200);
     });
 
     it('does not limit the health checks', async () => {
@@ -146,7 +144,7 @@ describe('Rate limit (e2e)', () => {
   });
 
   describe('a route with a limit of its own', () => {
-    it('counts apart from the default limit, per user', async () => {
+    it('uses its own limit, per user', async () => {
       const address = newAddress();
       const ana = await signedIn('tight-ana@example.com');
       const bia = await signedIn('tight-bia@example.com');

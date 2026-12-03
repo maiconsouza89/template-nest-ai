@@ -128,9 +128,9 @@ Código que parece violar um item acima, ou uma recomendação das fontes oficia
 
 ### `console` nos comandos de linha de comando
 
-- **Onde:** `promote` em `src/users/users.cli.ts` e `migrateForRelease` em `src/database/migrate.cli.ts`.
+- **Onde:** `src/users/users.cli.ts` e `src/database/migrate.cli.ts`.
 - **Item:** `Logger` por classe com parâmetros estruturados.
-- **Por que é aceito:** o texto é a saída do comando para quem o roda, junto com o código de saída, e não um log da aplicação. O `console` entra como parâmetro, e os testes o trocam.
+- **Por que é aceito:** o texto é a saída do comando para quem o roda, junto com o código de saída, e não um log da aplicação.
 - **Volta a ser problema se:** o código passar a rodar dentro da aplicação, numa requisição ou num job.
 
 ### Limite do login só por endereço

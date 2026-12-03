@@ -8,17 +8,13 @@ import {
 import { z } from 'zod';
 import { problemDetailsSchema } from './problem-details.schema.js';
 
-/**
- * Serves Swagger UI at `/docs` and the OpenAPI document at `/docs-json`, both
- * outside `/api/v1`. Request schemas come from the Zod schemas of
- * `@Body/@Query/@Param({ schema })`; the document is built on first use.
- */
+// Serves Swagger UI at `/docs` and the document at `/docs-json`. Request
+// schemas come from the Zod schemas of `@Body/@Query/@Param({ schema })`.
 export function setupOpenApi(app: NestNodeApplication): void {
   const config = new DocumentBuilder()
     .setTitle('Template Nest AI')
     .setVersion('1')
-    // The global filter answers every error of every route the same way, so
-    // the document says it once, as the `default` response of each operation.
+    // The global filter answers every error of every route the same way.
     .addGlobalResponse({
       status: 'default',
       description: 'Any error, as RFC 9457 problem details.',
@@ -35,21 +31,9 @@ export function setupOpenApi(app: NestNodeApplication): void {
     () =>
       withProblemDetailsSchema(
         SwaggerModule.createDocument(app, config, {
-          // A schema with no JSON Schema form (a date, a bigint) is published
-          // as "any value" instead of failing the whole document.
-          standardSchemaConverter: (schema, { schemaType }) =>
-            schema instanceof z.ZodType
-              ? {
-                  schema: z.toJSONSchema(schema, {
-                    target: 'openapi-3.0',
-                    io: schemaType,
-                    unrepresentable: 'any',
-                  }),
-                }
-              : undefined,
-          // The default id carries the version as `api/v1`, slash included.
+          // Keeps the ids generated clients depend on (`..._api_v1`).
           operationIdFactory: (controller, method, version) =>
-            [controller, method, version?.replace(/\W+/g, '_')]
+            [controller, method, version && `api_${version}`]
               .filter(Boolean)
               .join('_'),
         }),
@@ -63,7 +47,6 @@ function withProblemDetailsSchema(document: OpenAPIObject): OpenAPIObject {
   document.components ??= {};
   document.components.schemas ??= {};
   // `input` leaves the object open: RFC 9457 lets a problem carry extensions.
-  // Zod's JSON Schema type is wider than the OpenAPI one (`not: false`).
   document.components.schemas.ProblemDetails = z.toJSONSchema(
     problemDetailsSchema,
     { target: 'openapi-3.0', io: 'input' },

@@ -5,17 +5,13 @@ import { authConfig } from './auth.config.js';
 import { databaseConfig } from './database.config.js';
 import { httpConfig } from './http.config.js';
 import { mailConfig } from './mail.config.js';
-import { validateEnv } from './env.schema.js';
 
-/**
- * Loads `.env`, validates the environment at boot and registers the typed
- * namespaces. Global: inject a namespace by its `KEY` from any module.
- */
+// Copies `.env` to `process.env` and registers the typed namespaces, which
+// validate it at boot (`loadEnv`). Global: inject a namespace by its `KEY`.
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      validate: validateEnv,
       load: [appConfig, authConfig, databaseConfig, httpConfig, mailConfig],
     }),
   ],

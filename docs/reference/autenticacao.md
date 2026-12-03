@@ -69,7 +69,7 @@ Revoga a família do refresh token enviado: aquele login deixa de poder renovar 
 ## Access token
 
 - JWT assinado com HS256 e o segredo de `JWT_SECRET`, que precisa ter 32 bytes ou mais; com um menor a aplicação não sobe. Gere um por ambiente com `openssl rand -base64 32`.
-- Vale pelo tempo de `ACCESS_TOKEN_TTL`, 15 minutos por padrão.
+- Vale 15 minutos: uma constante de `src/config/auth.config.ts`.
 - Só identifica o usuário, na claim `sub`. Não carrega papel nem email.
 - Não pode ser revogado antes de vencer, nem pelo logout. Trocar `JWT_SECRET` invalida todos os access tokens já emitidos.
 - Quando vence, o cliente pede outro em `POST /auth/refresh`.
@@ -85,9 +85,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 - Texto opaco, sem significado para o cliente. O banco guarda só o SHA-256 dele.
 - De uso único: cada troca em `POST /auth/refresh` gasta o token e emite o sucessor, na mesma família.
-- Vale pelo tempo de `REFRESH_TOKEN_TTL`, 30 dias por padrão, contados da emissão. Cada troca recomeça a contagem.
-- Uma família dura no máximo 90 dias a partir do login, por mais que seja renovada. Depois disso o usuário faz login de novo. O limite é a constante `REFRESH_TOKEN_FAMILY_TTL_DAYS`, em `src/config/env.schema.ts`, e `REFRESH_TOKEN_TTL` não pode passar dele.
+- Vale 30 dias, contados da emissão: outra constante do mesmo arquivo. Cada troca recomeça a contagem.
+- Uma família dura no máximo 90 dias a partir do login, por mais que seja renovada. Depois disso o usuário faz login de novo. O limite é a constante `REFRESH_TOKEN_FAMILY_TTL`, também em `src/config/auth.config.ts`.
 - **Reuso revoga a família.** Um token gasto que volta significa que duas partes o têm: a aplicação revoga a família inteira, inclusive o token mais novo, e as duas fazem login de novo. O `AuthService` registra um aviso no log. Duas trocas simultâneas do mesmo token contam como reuso: uma recebe o par novo, que já nasce revogado.
+- As validades não são variáveis de ambiente: mudar uma delas é editar a constante.
 - Trocar `JWT_SECRET` não invalida os refresh tokens.
 - A [redefinição de senha](redefinicao-de-senha.md#o-que-a-redefinição-faz) revoga todas as famílias da conta.
 
@@ -106,7 +107,7 @@ O `DrizzleRefreshTokenStore`, de `src/auth/refresh-token.store.ts`, guarda os re
 - O store não apaga nada ao gravar: os tokens de famílias vencidas e as revogações vencidas saem pelo [job de limpeza](#job-de-limpeza).
 - Com `NODE_ENV=production`, a aplicação não sobe se os refresh tokens fossem ficar em memória, isto é, sem o store registrado.
 
-As variáveis estão em [Configuração](configuracao.md).
+A variável `JWT_SECRET` está em [Configuração](configuracao.md).
 
 ### Job de limpeza
 
@@ -184,4 +185,4 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 | `src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
 | `src/auth/expired-tokens.job.ts` | `ExpiredTokensJob`: o [job de limpeza](#job-de-limpeza). |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
-| `src/config/auth.config.ts` | Namespace `auth`. |
+| `src/config/auth.config.ts` | Namespace `auth` e as constantes das validades. |

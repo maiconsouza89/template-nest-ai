@@ -1,5 +1,6 @@
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { CapturingLogger } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import type { Database } from '../src/database/database.js';
@@ -7,14 +8,16 @@ import { createTestApp } from './create-test-app.js';
 
 describe('Health (e2e)', () => {
   let app: NestNodeApplication;
+  const logger = new CapturingLogger();
 
   beforeEach(async () => {
     app = await createTestApp({ imports: [AppModule] });
+    logger.clear();
+    app.useLogger(logger);
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    vi.unstubAllEnvs();
     await app.close();
   });
 
@@ -55,26 +58,15 @@ describe('Health (e2e)', () => {
     });
     // The cause is for the log, not for whoever calls the probe.
     expect(JSON.stringify(res.body)).not.toContain('ECONNREFUSED');
+    // The line is written when the response finishes, just after the client has it.
+    const line = await vi.waitFor(() =>
+      logger.assertLogged({ context: 'HTTP' }),
+    );
+    expect(line).toMatchObject({
+      level: 'error',
+      params: { route: '/ready', status: 503 },
+    });
     await http().get('/health').expect(200);
-  });
-
-  it('answers 503 on both probes while it waits to shut down', async () => {
-    vi.stubEnv('SHUTDOWN_DELAY_MS', '300');
-    const closing = await createTestApp({ imports: [AppModule] });
-    const server = closing.getHttpServer();
-    await request(server).get('/health').expect(200);
-
-    // What the shutdown hooks do when the process receives the signal. The
-    // signal is accepted at runtime but missing from the declared type.
-    const close: (signal: string) => Promise<void> =
-      closing.close.bind(closing);
-    const closed = close('SIGTERM');
-    try {
-      await request(server).get('/health').expect(503);
-      await request(server).get('/ready').expect(503);
-    } finally {
-      await closed;
-    }
   });
 
   it('serves the probes outside /api/v1', async () => {
@@ -82,16 +74,9 @@ describe('Health (e2e)', () => {
     await http().get('/api/v1/ready').expect(404);
   });
 
-  it('keeps idle connections open for KEEP_ALIVE_TIMEOUT_MS', async () => {
+  it('keeps idle connections open longer than a load balancer does', () => {
     const server = app.getHttpServer();
     expect(server.keepAliveTimeout).toBe(65_000);
     expect(server.headersTimeout).toBeGreaterThan(server.keepAliveTimeout);
-
-    const tuned = await createTestApp({}, { keepAliveTimeoutMs: 120_000 });
-    try {
-      expect(tuned.getHttpServer().keepAliveTimeout).toBe(120_000);
-    } finally {
-      await tuned.close();
-    }
   });
 });
