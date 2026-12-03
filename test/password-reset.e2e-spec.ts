@@ -2,8 +2,6 @@ import { PasswordResetService } from '@nestjs/authentication';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { DrizzleEmailTokenStore } from '../src/auth/email-token.store.js';
-import { UsersService } from '../src/users/users.service.js';
 import { createTestApp, mailbox, PROBLEM_JSON } from './create-test-app.js';
 
 const PASSWORD = 'correct horse battery';
@@ -69,7 +67,7 @@ describe('Password reset (e2e)', () => {
       const mail = resetMail('ana@example.com');
       const link = mail.link('/reset-password');
       expect(mail.subject).toBe('Redefina a sua senha');
-      expect(mail.text).toContain('1 hora ');
+      expect(mail.text).toContain('vale por 1 h ');
       expect(link.origin + link.pathname).toBe(
         'https://app.example.com/reset-password',
       );
@@ -86,52 +84,6 @@ describe('Password reset (e2e)', () => {
         expect(mailbox(app).mails).toHaveLength(0);
       },
     );
-
-    it('mails an account at most 3 links at a time, and still answers 202', async () => {
-      await register('flood@example.com');
-      const tokens = [
-        await requestToken('flood@example.com'),
-        await requestToken('flood@example.com'),
-        await requestToken('flood@example.com'),
-      ];
-      mailbox(app).clear();
-
-      await forgot('flood@example.com').expect(202);
-      await resetRequestsDone();
-
-      expect(mailbox(app).mails).toHaveLength(0);
-      // The link that was not sent was deleted, not left waiting.
-      const user = await app
-        .get(UsersService)
-        .findCredentialsByEmail('flood@example.com');
-      await expect(
-        app
-          .get(DrizzleEmailTokenStore)
-          .countPendingEmailTokens(user!.id, 'password-reset', new Date()),
-      ).resolves.toBe(3);
-      // The links already mailed still work, and using one makes room again.
-      await reset(tokens[0]).expect(200);
-      await requestToken('flood@example.com');
-    });
-
-    it('mails at most 3 links when the requests come together', async () => {
-      await register('burst@example.com');
-      mailbox(app).clear();
-
-      await Promise.all(
-        Array.from({ length: 6 }, () => forgot('burst@example.com')),
-      );
-      await resetRequestsDone();
-
-      const sent = mailbox(app).filter({ template: 'password-reset' });
-      expect(sent.length).toBeLessThanOrEqual(3);
-      // Every link that was mailed works: none was dropped after the email.
-      const [first] = sent;
-      if (first) {
-        const token = first.link('/reset-password').searchParams.get('token')!;
-        await reset(token).expect(200);
-      }
-    });
 
     it('refuses a body without the email', async () => {
       const res = await post('password/forgot', {}).expect(400);

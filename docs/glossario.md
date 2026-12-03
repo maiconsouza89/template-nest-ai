@@ -22,6 +22,7 @@ Termos do template, em ordem alfabética.
 - **Feature**: pasta de `src/` com um módulo Nest de negócio (controller, service, repositório, schemas e testes juntos). Toda pasta de `src/` que não é módulo de infraestrutura.
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
 - **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Imagem de produção](reference/imagem-docker.md).
+- **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações e os tokens de email vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
 - **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Limite de requisições](reference/limite-de-requisicoes.md).
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição, com método, rota, status, duração e request ID. Veja [Logs](reference/logs.md).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
@@ -47,13 +48,13 @@ Termos do template, em ordem alfabética.
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o merge por squash](how-to/configurar-o-merge-por-squash.md).
-- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote, atrás da interface que o pacote define. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
+- **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote e nada mais: os métodos da interface que o pacote define e o `deleteExpired(now)` que o job de limpeza chama. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma conta. Veja [Tarefas](reference/tarefas.md).
 - **Template**: este repositório, como ponto de partida de um projeto novo. No GitHub, um repositório marcado como template oferece o botão **Use this template**. Veja [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md).
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
-- **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. O store de refresh tokens roda a de `@nestjs/authentication`.
+- **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. Os stores de refresh tokens e de tokens de email rodam a de `@nestjs/authentication`.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra um PostgreSQL real, em container, inclusive as corridas entre operações simultâneas.
 - **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.

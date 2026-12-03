@@ -2,6 +2,27 @@
 
 ## Não lançado
 
+### 2026-12-03 — Autenticação enxuta
+
+Mudanças de contrato:
+
+- A senha do cadastro e da redefinição tem de 12 a 128 caracteres contados por `String.length`: um emoji passa a contar dois. Antes a conta era por caractere.
+- Uma senha que passa de 4096 bytes depois da normalização NFKC deixa de ser recusada com 400: o cadastro responde 500, e a redefinição, 422.
+- `POST /auth/password/forgot` deixa de descartar o pedido de uma conta com 3 links pendentes. O limite que sobra é o da rota, por IP.
+- O email diz o prazo do link como `24 h` e `1 h`, no lugar de `24 horas` e `1 hora`.
+
+Código:
+
+- O login só confere a senha e emite os tokens: não refaz mais o hash de custo antigo. Saem `replacePasswordHash` do `UsersService` e do `UsersRepository`.
+- Entra o job de limpeza, `ExpiredTokensJob`, com o `@nestjs/schedule` 12.0.4 (`ScheduleModule.forRoot()` no `AppModule`): a cada hora, apaga os refresh tokens de famílias vencidas, as revogações vencidas e os tokens de email vencidos.
+- `DrizzleRefreshTokenStore` não apaga mais nada ao gravar. `DrizzleEmailTokenStore` apaga só os tokens vencidos, antes do insert, porque o contrato do pacote exige; saem `maxPending`, o teto de 10.000 tokens e `countPendingEmailTokens`. Os dois ganham `deleteExpired(now)`.
+- `MailPasswordResetHandler.send()` só envia o email: saem `MAX_PENDING_PASSWORD_RESETS` e o cálculo do hash do token.
+- Sai `formatHours` (`src/mail/format-hours.ts`): os templates recebem `expiresInHours`, um número.
+- Migration `index_email_tokens_by_expiry`: o índice `email_tokens_purpose_expires_at_index` dá lugar a `email_tokens_expires_at_index`.
+- Dois casos aceitos saem do `REVIEW.md`: o teto de links de redefinição e o login que refaz o hash.
+
+Documentos: [Autenticação](reference/autenticacao.md#job-de-limpeza) · [Verificação de email](reference/verificacao-de-email.md#armazenamento) · [Redefinição de senha](reference/redefinicao-de-senha.md#pedir-o-link) · [Email](reference/email.md#templates) · [Usuários](reference/usuarios.md) · [Antipatterns](reference/antipatterns.md#estado-e-desempenho) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+
 ### 2026-12-02 — Feature de referência e `users` na forma das docs do Nest
 
 Mudanças de contrato:

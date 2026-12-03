@@ -45,7 +45,7 @@ Ficam sob `/api/v1`.
 ## Token
 
 - 256 bits aleatórios. O banco guarda só o SHA-256 dele; o token existe apenas no email.
-- Vale 24 horas a partir do envio. O prazo é a constante `EMAIL_VERIFICATION_TTL_HOURS`, em `src/config/auth.config.ts`, que também define o texto do email.
+- Vale 24 horas a partir do envio. O prazo é a constante `EMAIL_VERIFICATION_TTL_HOURS`, em `src/config/auth.config.ts`, que também vai para o texto do email (`O link vale por 24 h`).
 - De uso único: confirmar apaga o token na mesma instrução que o lê. De duas confirmações simultâneas com o mesmo token, só uma vale.
 - Preso à conta e ao endereço para o qual foi enviado. A confirmação é um `UPDATE` condicional (`WHERE id = ... AND email = ...`): se o email da conta mudou depois do envio, ou a conta não existe mais, o token não confirma nada.
 - Uma confirmação bem-sucedida apaga os outros links de verificação pendentes da conta.
@@ -75,7 +75,9 @@ Tabela `email_tokens`, declarada em `src/auth/email-tokens.table.ts`:
 | `created_at`, `expires_at` | Datas de envio e de vencimento, pelo relógio da aplicação. |
 
 - A tabela só tem tokens ainda não usados: um token usado é apagado.
-- A cada token gravado, o store apaga até 100 tokens vencidos da mesma finalidade e, se a finalidade passar de 10.000 tokens pendentes, os que vencem primeiro, de qualquer conta. O token recém-gravado nunca é apagado. Tokens vencidos de uma finalidade ficam na tabela até o próximo token dela ser gravado. Não há tarefa agendada de limpeza. Uma falha nessa limpeza vira um aviso no log e não derruba a requisição.
+- A cada token gravado, o store apaga antes os tokens já vencidos, das duas finalidades: é o que o contrato do `EmailTokenStore` do pacote pede. Uma falha nesse `DELETE` falha a gravação, e nenhum token fica guardado sem ter sido enviado.
+- O [job de limpeza](autenticacao.md#job-de-limpeza) apaga os vencidos a cada hora, haja ou não gravações.
+- Não há teto de tokens pendentes. O que limita o crescimento da tabela é o [limite de requisições](limite-de-requisicoes.md) das rotas que enviam email.
 - Com `NODE_ENV=production`, a aplicação não sobe se os tokens fossem ficar em memória, isto é, sem o store registrado.
 
 ## Peças
@@ -94,7 +96,7 @@ Tabela `email_tokens`, declarada em `src/auth/email-tokens.table.ts`:
 
 ## Nos testes
 
-- O store roda a suíte de contrato do pacote: em `src/auth/email-token.store.int-spec.ts`, com o limite de tokens pendentes reduzido e as corridas (`concurrent: true`).
+- O store roda a suíte de contrato do pacote: em `src/auth/email-token.store.int-spec.ts`, com as corridas (`concurrent: true`).
 - `test/email-verification.e2e-spec.ts` lê o link na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to, template: 'email-verification' }).link('/verify-email')`, e o token em `searchParams.get('token')`.
 - Para testar o vencimento, o teste adianta só o relógio: `vi.useFakeTimers({ toFake: ['Date'], now })`.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email`.

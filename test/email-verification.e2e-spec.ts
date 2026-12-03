@@ -71,7 +71,7 @@ describe('Email verification (e2e)', () => {
       const mail = mailbox(app).assertSent({ to: 'ana@example.com' });
       const link = sentLink('ana@example.com');
       expect(mail.subject).toBe('Confirme o seu email');
-      expect(mail.text).toContain('24 horas');
+      expect(mail.text).toContain('vale por 24 h ');
       expect(link.origin + link.pathname).toBe(
         'https://app.example.com/verify-email',
       );

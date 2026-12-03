@@ -104,6 +104,7 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
+| Classe com `@Cron()` em provider com `Scope.REQUEST` | O `@nestjs/schedule` só registra o job de um provider singleton; num provider de escopo de requisição o job não roda, e só um aviso vai para o log. O job fica numa classe singleton, como o `ExpiredTokensJob`. | revisão |
 | Dado da requisição num campo de um provider, ou `Scope.REQUEST` para tê-lo à mão | Providers são singletons sem estado: o usuário chega como argumento (`@CurrentUser('id') userId`) e segue como parâmetro até o repositório. Num campo, o dado de uma requisição vaza para outra; com `Scope.REQUEST`, o escopo se propaga para tudo que depende do provider, cria uma cadeia de instâncias por requisição e não roda os hooks de ciclo de vida. | revisão |
 | Trabalho pesado de CPU no handler (imagem, PDF, JSON grande, `*Sync` de crypto, regex sobre entrada do usuário) | Usar as APIs assíncronas e levar o trabalho pesado para um worker ou uma fila. Um processo Node atende todas as requisições numa thread: um laço longo trava todas. | revisão |
 
@@ -139,4 +140,4 @@ Estes antipatterns aparecem nas fontes, mas não se aplicam ao stack atual. Volt
 |---|---|
 | Rota com parâmetro (`:id`) declarada antes de rota fixa (`/me`), e outras particularidades do Express e do Fastify | No Express, a primeira rota declarada vence. O [`NodeAdapter`](inicializacao.md#adaptador-http) escolhe a rota mais específica, independente da ordem. |
 | `@OnEvent()` engolindo o erro do listener | O template não usa `@nestjs/event-emitter`. Ao adotá-lo, passe `{ suppressErrors: false }` onde quem emite precisa saber da falha. |
-| Provider com `Scope.REQUEST` numa estratégia do Passport ou numa classe com `@Cron()` | O template não usa Passport nem `@nestjs/schedule`. |
+| Provider com `Scope.REQUEST` numa estratégia do Passport | O template não usa Passport. |

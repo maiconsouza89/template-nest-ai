@@ -47,12 +47,12 @@ describe('AppMailModule', () => {
     const message = await mailer.render({
       subject: heading,
       template,
-      context: { url, expiresIn: '24 horas' },
+      context: { url, expiresInHours: 24 },
     });
 
     expect(message.html).toContain('<html lang="pt-BR">');
     expect(message.html).toContain(heading);
-    expect(message.html).toContain('O link vale por 24 horas');
+    expect(message.html).toContain('O link vale por 24 h ');
     // The value is escaped where it lands in the HTML and intact in the text.
     expect(message.html).toContain(
       'href="https://app.example.com/confirm?token=a&amp;next=&lt;b&gt;"',

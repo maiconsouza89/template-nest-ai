@@ -233,67 +233,6 @@ describe('UsersRepository', () => {
     });
   });
 
-  describe('replacePasswordHash', () => {
-    it('replaces the hash while it is still the one read', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'old',
-      });
-
-      await expect(
-        repository.replacePasswordHash(ana.id, 'old', 'new'),
-      ).resolves.toBe(true);
-      await expect(repository.findById(ana.id)).resolves.toMatchObject({
-        passwordHash: 'new',
-      });
-    });
-
-    it('leaves a hash that changed since it was read', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'old',
-      });
-      await repository.setPasswordHash(ana.id, 'reset');
-
-      await expect(
-        repository.replacePasswordHash(ana.id, 'old', 'new'),
-      ).resolves.toBe(false);
-      await expect(repository.findById(ana.id)).resolves.toMatchObject({
-        passwordHash: 'reset',
-      });
-    });
-
-    it('resolves false for an id with no user', async () => {
-      await expect(
-        repository.replacePasswordHash(NO_SUCH_ID, 'old', 'new'),
-      ).resolves.toBe(false);
-    });
-
-    // A login upgrading the hash it checked while a password reset writes the
-    // row: the replacement waits for the reset's lock, then leaves it in place.
-    it('keeps a password set while the replacement of the old hash waited', async () => {
-      const bia = await repository.create({
-        email: 'bia@example.com',
-        passwordHash: 'old',
-      });
-
-      let replaced: Promise<boolean> | undefined;
-      await db.transaction(async (tx) => {
-        await tx
-          .update(users)
-          .set({ passwordHash: 'reset' })
-          .where(eq(users.id, bia.id));
-        replaced = repository.replacePasswordHash(bia.id, 'old', 'rehash');
-        await untilWaitingForALock(replaced);
-      });
-
-      await expect(replaced).resolves.toBe(false);
-      await expect(repository.findById(bia.id)).resolves.toMatchObject({
-        passwordHash: 'reset',
-      });
-    });
-  });
-
   describe('setRoleByEmail', () => {
     it('changes the role of that user only and touches updatedAt', async () => {
       const ana = await repository.create({
@@ -341,37 +280,4 @@ describe('UsersRepository', () => {
       ),
     ).rejects.toMatchObject({ cause: { code: '23514' } });
   });
-
-  /**
-   * Resolves once a query waits for a row lock. Rejects as soon as `write`
-   * settles first: it was the query that should have been waiting.
-   */
-  async function untilWaitingForALock(write: Promise<unknown>): Promise<void> {
-    let waiting = false;
-    let settled = false;
-    const settledFirst = write.then(
-      () => {
-        settled = true;
-        if (!waiting) throw new Error('expected the write to wait for a lock');
-      },
-      (error: unknown) => {
-        settled = true;
-        if (!waiting) throw error;
-      },
-    );
-    const lockWait = async () => {
-      while (!settled) {
-        const { rows } = await db.execute<{ waiting: number }>(
-          sql`SELECT count(*)::int AS waiting FROM pg_stat_activity
-              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
-        );
-        if (rows[0].waiting > 0) {
-          waiting = true;
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      }
-    };
-    await Promise.race([lockWait(), settledFirst]);
-  }
 });

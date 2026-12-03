@@ -91,26 +91,12 @@ Código que parece violar um item acima, ou uma recomendação das fontes oficia
 - **Por que é aceito:** pedidos simultâneos podem deixar mais de um link pendente, e a doc diz isso ([Verificação de email](docs/reference/verificacao-de-email.md#reenviar)). O limite de 3 pedidos a cada 10 minutos por conta, em cada instância da aplicação, segura o número de links, e cada link só confirma o endereço da própria conta.
 - **Volta a ser problema se:** o limite da rota subir ou sair, ou um link pendente passar a valer mais do que a confirmação do endereço.
 
-### Teto de links de redefinição sem teste de concorrência
-
-- **Onde:** `send` em `src/auth/password-reset.handler.ts` (`MAX_PENDING_PASSWORD_RESETS`).
-- **Item:** escrita que depende de estado tem teste de concorrência.
-- **Por que é aceito:** o teto conta os links depois de o novo estar gravado, cada passo na sua própria instrução, fora de transação. Com pedidos simultâneos, o último a contar vê os links de todos os que contaram antes, e por isso no máximo 3 são enviados. O e2e de `test/password-reset.e2e-spec.ts` cobre os pedidos simultâneos.
-- **Volta a ser problema se:** a contagem passar a rodar antes da gravação ou dentro de uma transação. Nesse caso, cubra o teto com pedidos simultâneos no `*.int-spec.ts` do store.
-
 ### Redefinição de senha grava o hash sem condição
 
-- **Onde:** `setPasswordHash` em `src/users/users.repository.ts`, chamado só pelo `updatePassword` de `src/auth/password-reset.handler.ts`. O login refaz o hash com `replacePasswordHash`, que é condicional.
+- **Onde:** `setPasswordHash` em `src/users/users.repository.ts`, chamado só pelo `updatePassword` de `src/auth/password-reset.handler.ts`.
 - **Item:** update numa só operação condicional com `returning()`.
 - **Por que é aceito:** o `updatePassword(userId, passwordHash)` é o contrato do `@nestjs/authentication`. O pacote confere a conta e o fingerprint do hash atual antes de chamá-lo, mas não passa ao handler o hash que leu, e sem ele não há condição a gravar. O que sobra são duas redefinições ao mesmo tempo, com links que só o dono da conta recebeu: vence a última.
-- **Volta a ser problema se:** outro código chamar `setPasswordHash`, ou uma versão do pacote passar o hash lido ao `updatePassword`. Nesse caso, grave com `replacePasswordHash`.
-
-### Login que refaz o hash invalida os links de redefinição pendentes
-
-- **Onde:** `login` em `src/auth/auth.service.ts`, quando `needsRehash` e `replacePasswordHash` gravam o hash refeito.
-- **Item:** fora do checklist. É uma interação com o `@nestjs/authentication`, que amarra cada link de redefinição à impressão (fingerprint) do hash da senha no momento do envio.
-- **Por que é aceito:** refazer o hash muda o hash, mesmo com a senha igual, então os links de redefinição pendentes da conta passam a responder 422 `invalid_password_reset_token`. Só acontece no primeiro login de cada conta depois de uma troca do custo do hash e só afeta quem tem um link pendente, que vale 1 hora. Nesse caso, a pessoa entrou com a senha que tinha e pode pedir outro link.
-- **Volta a ser problema se:** o custo do `PasswordHasher` mudar enquanto muitas contas têm links pendentes, ou a validade do link ficar longa. Nesse caso, faça o login deixar de refazer o hash enquanto a conta tiver link pendente (`countPendingEmailTokens` do `DrizzleEmailTokenStore`).
+- **Volta a ser problema se:** outro código chamar `setPasswordHash`, ou uma versão do pacote passar o hash lido ao `updatePassword`. Nesse caso, grave com um `UPDATE` condicional ao hash lido.
 
 ### Logout revoga o refresh token que receber
 

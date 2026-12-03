@@ -7,14 +7,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { Mailer } from '@nestjs/mail';
 import { authConfig } from '../config/auth.config.js';
-import { formatHours } from '../mail/format-hours.js';
 import { UsersService } from '../users/users.service.js';
 
-/**
- * What `EmailVerificationService` needs from the app: it mails the links and
- * records a verified address. It registers itself as the `emailVerification`
- * handler of `@nestjs/authentication`; nothing else calls it.
- */
+// Registers itself as the `emailVerification` handler of `@nestjs/authentication`.
 @Injectable()
 export class MailEmailVerificationHandler extends EmailVerificationHandler {
   constructor(
@@ -35,7 +30,7 @@ export class MailEmailVerificationHandler extends EmailVerificationHandler {
       template: 'email-verification',
       context: {
         url: link.url,
-        expiresIn: formatHours(this.config.emailVerificationTtlHours),
+        expiresInHours: this.config.emailVerificationTtlHours,
       },
     });
   }
