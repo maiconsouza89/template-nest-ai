@@ -51,7 +51,7 @@ Cada seção corresponde a uma seção de [Antipatterns](docs/reference/antipatt
 - [ ] Toda query de recurso com dono filtra por `ownerId`. → [Recursos com dono](docs/reference/autorizacao.md#recursos-com-dono)
 - [ ] Mudança de tabela vem com a migration. → [Criar uma migration](docs/how-to/criar-migration.md)
 - [ ] Nenhuma chamada HTTP, email ou fila dentro de `db.transaction()`.
-- [ ] Escrita que depende de estado tem teste de concorrência. → [Testar código que usa o banco](docs/how-to/testar-codigo-que-usa-o-banco.md#teste-de-concorrência)
+- [ ] Escrita que depende de estado tem teste de concorrência. → [Testar código que usa o banco](docs/how-to/testar-codigo-que-usa-o-banco.md#teste-de-uma-corrida)
 
 ## [Estado e desempenho](docs/reference/antipatterns.md#estado-e-desempenho)
 
@@ -95,8 +95,8 @@ Código que parece violar um item acima, ou uma recomendação das fontes oficia
 
 - **Onde:** `send` em `src/auth/password-reset.handler.ts` (`MAX_PENDING_PASSWORD_RESETS`).
 - **Item:** escrita que depende de estado tem teste de concorrência.
-- **Por que é aceito:** o teto conta os links depois de o novo estar gravado, cada passo na sua própria instrução, fora de transação. Com pedidos simultâneos, o último a contar vê os links de todos os que contaram antes, e por isso no máximo 3 são enviados. O e2e de `test/password-reset.e2e-spec.ts` cobre os pedidos simultâneos, mas no PGlite, que roda uma conexão só.
-- **Volta a ser problema se:** a contagem passar a rodar antes da gravação ou dentro de uma transação. Nesse caso, cubra o teto num `*.concurrency-spec.ts`.
+- **Por que é aceito:** o teto conta os links depois de o novo estar gravado, cada passo na sua própria instrução, fora de transação. Com pedidos simultâneos, o último a contar vê os links de todos os que contaram antes, e por isso no máximo 3 são enviados. O e2e de `test/password-reset.e2e-spec.ts` cobre os pedidos simultâneos.
+- **Volta a ser problema se:** a contagem passar a rodar antes da gravação ou dentro de uma transação. Nesse caso, cubra o teto com pedidos simultâneos no `*.int-spec.ts` do store.
 
 ### Redefinição de senha grava o hash sem condição
 

@@ -92,7 +92,7 @@ git grep -n -i -e 'template-nest-ai' -e 'Template Nest AI' -e 'maiconsouza89' -e
 Só a entrada inicial do `docs/CHANGELOG.md` e este documento devem aparecer. Depois rode os checks e suba a aplicação, como no [início rápido](../../README.md#início-rápido):
 
 ```bash
-npm run lint && npm run build && npm test && npm run test:int && npm run test:e2e && npm run test:concurrency
+npm run lint && npm run build && npm test && npm run test:int && npm run test:e2e
 ```
 
 Faça o commit das trocas (`chore: rename the project to minha-api`) e abra o primeiro pull request; o CI do repositório novo roda nele.

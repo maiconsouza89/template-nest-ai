@@ -21,7 +21,7 @@ Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agen
 | Autorização | Policies por feature; toda rota é negada até declarar quem pode chamá-la |
 | Erros | RFC 9457 (`application/problem+json`) com erros de domínio por categoria |
 | Operação | Logs estruturados, `/health` e `/ready`, encerramento limpo, limite de requisições, `helmet`, CORS e OpenAPI |
-| Testes | Vitest em quatro camadas: unitária, integração, e2e e concorrência |
+| Testes | Vitest em três camadas: unitária, integração e e2e, as duas últimas em PostgreSQL real |
 | Entrega | Imagem Docker, GitHub Actions e Dependabot |
 | Arquitetura | Fronteiras entre features e camadas verificadas no lint |
 | Features | `auth`, `users` e `tasks`, a feature de referência |
@@ -67,9 +67,8 @@ Copie `src/tasks/` e troque os nomes e os campos: [Criar uma feature](docs/how-t
 npm run lint                # oxlint, tipos, regras de arquitetura e formatação
 npm run build
 npm test                    # testes unitários
-npm run test:int            # integração (PGlite)
-npm run test:e2e            # e2e (PGlite)
-npm run test:concurrency    # concorrência (PostgreSQL em container; precisa de Docker)
+npm run test:int            # integração (PostgreSQL em container; precisa de Docker)
+npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
 ```
 
 ## Documentação

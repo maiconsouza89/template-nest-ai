@@ -94,7 +94,7 @@ Tabela `email_tokens`, declarada em `src/auth/email-tokens.table.ts`:
 
 ## Nos testes
 
-- O store roda a suíte de contrato do pacote: em `src/auth/email-token.store.int-spec.ts` no PGlite, com o limite de tokens pendentes reduzido, e, com as corridas (`concurrent: true`), em `src/auth/email-token.store.concurrency-spec.ts` no PostgreSQL real.
+- O store roda a suíte de contrato do pacote: em `src/auth/email-token.store.int-spec.ts`, com o limite de tokens pendentes reduzido e as corridas (`concurrent: true`).
 - `test/email-verification.e2e-spec.ts` lê o link na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to, template: 'email-verification' }).link('/verify-email')`, e o token em `searchParams.get('token')`.
 - Para testar o vencimento, o teste adianta só o relógio: `vi.useFakeTimers({ toFake: ['Date'], now })`.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email`.

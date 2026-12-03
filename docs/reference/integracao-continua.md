@@ -4,7 +4,7 @@ Referência do workflow do GitHub Actions que verifica cada pull request e da co
 
 | Arquivo | Papel |
 |---|---|
-| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, formatação, build, as quatro camadas de teste e a imagem Docker. |
+| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, formatação, build, as três camadas de teste e a imagem Docker. |
 | `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
 
 ## Quando o CI roda
@@ -35,9 +35,8 @@ Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubunt
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
 | `Lint and build` | `npm run lint:code`, `npm run lint:types`, `npm run lint:arch`, `npm run format:check` e `npm run build`, um passo cada, nessa ordem | 15 min |
 | `Test (unit)` | `npm test` | 20 min |
-| `Test (int)` | `npm run test:int` | 20 min |
-| `Test (e2e)` | `npm run test:e2e` | 20 min |
-| `Test (concurrency)` | `npm run test:concurrency`, com o Docker do runner | 20 min |
+| `Test (int)` | `npm run test:int`, com o Docker do runner | 20 min |
+| `Test (e2e)` | `npm run test:e2e`, com o Docker do runner | 20 min |
 | `Docker image` | `docker build` da [imagem de produção](imagem-docker.md), sem publicá-la, e o [teste de fumaça](imagem-docker.md#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado; num pull request só de documentação, os jobs pulados não reprovam | 5 min |
 

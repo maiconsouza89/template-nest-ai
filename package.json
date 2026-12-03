@@ -23,7 +23,6 @@
     "test:watch": "vitest --project unit",
     "test:int": "vitest run --project int",
     "test:e2e": "vitest run --project e2e",
-    "test:concurrency": "vitest run --project concurrency",
     "test:cov": "vitest run --coverage --project unit --project int --project e2e",
     "test:debug": "vitest --inspect-brk --no-file-parallelism --project unit",
     "db:generate": "drizzle-kit generate",
@@ -52,7 +51,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.1",
     "@nestjs/cli": "^12.0.0",
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",

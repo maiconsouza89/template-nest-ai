@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-02 — Testes de integração e e2e em PostgreSQL real
+
+- Os testes de integração e e2e rodam no PostgreSQL 19 de produção, num container do Testcontainers, e passam a precisar de Docker. Cada projeto sobe o container uma vez por execução e migra o banco `model`; cada arquivo de teste recebe o seu banco, clonado com `CREATE DATABASE ... TEMPLATE model`.
+- Sai o PGlite (`@electric-sql/pglite`), com o adaptador para o `pg`, o banco modelo em arquivo, o `withDeadline` e os testes da infraestrutura de teste.
+- Sai a camada de concorrência: o script `test:concurrency`, o projeto `concurrency` do Vitest e o job `Test (concurrency)` do CI. Os casos de corrida estão nos `*.int-spec.ts` de `users`, `tasks` e dos stores de `auth`, que fecham o próprio pool no `afterAll`.
+- `test/database/postgres-database.ts` tem as funções do banco de teste: `testDatabaseUrl()` e `createTestDatabase()`, que devolve o banco sobre um pool novo. `test-database.ts` sai.
+- `createTestApp` sobrescreve o namespace `databaseConfig.KEY` com a URL do banco do arquivo. Com isso, `DATABASE_OPTIONS` e o `DatabaseOptionsModule` saem de `src/database/database.module.ts`.
+- Tempo medido com a imagem em cache: `npm run test:int` de 24,9 s para 8,3 s; `npm run test:e2e` de 14,1 s para 11,8 s.
+- O ADR 0010 substitui o 0008.
+
+Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Integração contínua](reference/integracao-continua.md) · [Banco de dados](reference/banco-de-dados.md#arquivos) · [Inicialização](reference/inicializacao.md#scripts) · [ADR 0010](adr/0010-testar-com-postgresql-real-em-container.md) · [Glossário](glossario.md)
+
 ### 2026-12-02 — Login não desfaz mais uma redefinição de senha
 
 - Correção: quando o hash guardado tinha custo diferente do atual, o login gravava o hash refeito sem condição. Um login com a senha antiga que terminasse depois de uma redefinição gravava a senha antiga por cima da nova. Agora o login grava só por cima do hash que conferiu. Se o hash mudou no meio, nada é gravado e a senha é conferida de novo contra o hash atual: depois de uma redefinição ela não confere, e o login recebe 401 em vez de tokens.

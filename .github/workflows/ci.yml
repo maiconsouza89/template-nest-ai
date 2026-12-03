@@ -83,13 +83,11 @@ jobs:
         include:
           - layer: unit
             script: test
+          # int and e2e start their PostgreSQL container with the runner's Docker.
           - layer: int
             script: test:int
           - layer: e2e
             script: test:e2e
-          # Starts its PostgreSQL container with the runner's Docker.
-          - layer: concurrency
-            script: test:concurrency
     steps:
       - uses: actions/checkout@v7
         with:

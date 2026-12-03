@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { createTestDatabase } from '../../test/database/test-database.js';
+import { createTestDatabase } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { users } from '../users/users.table.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
@@ -19,6 +19,10 @@ describe('DrizzleTasksRepository', () => {
   beforeAll(async () => {
     db = await createTestDatabase();
     repository = new DrizzleTasksRepository(db);
+  });
+
+  afterAll(async () => {
+    await db.$client.end();
   });
 
   beforeEach(async () => {
@@ -84,6 +88,18 @@ describe('DrizzleTasksRepository', () => {
       await expect(
         repository.create(ana, { title: 'Write the report' }),
       ).rejects.toThrow(TaskTitleTakenError);
+      await expect(db.select().from(tasks)).resolves.toHaveLength(1);
+    });
+
+    it('creates one task when two requests send the same title at once', async () => {
+      const create = () =>
+        repository.create(ana, { title: 'Write the report' });
+
+      const results = await Promise.allSettled([create(), create()]);
+
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(TaskTitleTakenError);
       await expect(db.select().from(tasks)).resolves.toHaveLength(1);
     });
 

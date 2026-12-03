@@ -151,7 +151,7 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
 - Para autenticar um usuário de teste sem passar pelo login: `app.get(TokenService).issue(user.id)` devolve `{ accessToken, expiresIn, refreshToken }`.
-- O store roda a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`: em `src/auth/refresh-token.store.int-spec.ts` no PGlite e, com as corridas (`concurrent: true`), em `src/auth/refresh-token.store.concurrency-spec.ts` no PostgreSQL real.
+- O store roda a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`: em `src/auth/refresh-token.store.int-spec.ts`, com as corridas (`concurrent: true`).
 - `test/auth-storage.e2e-spec.ts` sobe a aplicação com `NODE_ENV=production`, com e sem o store.
 - `test/auth.e2e-spec.ts` mantém um teste que entra pelo login real e chama uma rota fechada.
 

@@ -9,18 +9,16 @@ O Vitest roda um projeto por camada. O sufixo do arquivo define a camada.
 | Camada | Comando | Arquivos | Banco | Precisa de Docker |
 |---|---|---|---|---|
 | Unitária | `npm test` | `src/**/*.spec.ts` | nenhum | não |
-| Integração | `npm run test:int` | `*.int-spec.ts`, em `src/` ou `test/` | PGlite | não |
-| E2E | `npm run test:e2e` | `test/**/*.e2e-spec.ts` | PGlite | não |
-| Concorrência | `npm run test:concurrency` | `*.concurrency-spec.ts`, em `src/` ou `test/` | PostgreSQL 19 em container | sim |
+| Integração | `npm run test:int` | `src/**/*.int-spec.ts` | PostgreSQL 19 em container | sim |
+| E2E | `npm run test:e2e` | `test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | sim |
 
 | Camada | O que cobre |
 |---|---|
 | Unitária | Policies, mappers e regras de um service com o repositório mockado. |
-| Integração | Repositórios e stores com SQL real; services com as policies reais. |
+| Integração | Repositórios e stores com SQL real, inclusive corridas, locks e transações que se cruzam. |
 | E2E | O contrato HTTP: status, corpo e headers de cada rota, com a aplicação inteira. |
-| Concorrência | Corridas, locks e transações que se cruzam. |
 
-Um teste de integração ou de concorrência fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
+Um teste de integração fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
 
 ## Outros comandos
 
@@ -29,68 +27,43 @@ Um teste de integração ou de concorrência fica ao lado do código que exercit
 | `npm run test:watch` | Roda os testes unitários e os repete a cada mudança. |
 | `npm run test:cov` | Roda as camadas unitária, de integração e e2e e grava o relatório de cobertura em `coverage/`. Não há meta mínima. |
 | `npm run test:debug` | Roda os testes unitários à espera de um depurador. |
-| `npx vitest run --project <camada> <arquivo>` | Roda um arquivo. As camadas são `unit`, `int`, `e2e` e `concurrency`. |
+| `npx vitest run --project <camada> <arquivo>` | Roda um arquivo. As camadas são `unit`, `int` e `e2e`. |
 
 ## Ambiente
 
-O campo `env` de `vitest.config.ts` fixa as variáveis de ambiente de todos os projetos; veja [Configuração](configuracao.md#nos-testes). A `DATABASE_URL` fixada não aponta para banco nenhum: os testes recebem o banco pelas funções abaixo.
+O campo `env` de `vitest.config.ts` fixa as variáveis de ambiente de todos os projetos; veja [Configuração](configuracao.md#nos-testes). A `DATABASE_URL` fixada não aponta para banco nenhum: os testes recebem o banco pelas funções abaixo, e a aplicação do e2e, pelo `createTestApp`.
 
 ## Banco dos testes de integração e e2e
 
-O banco é o PGlite: o PostgreSQL 19 rodando dentro do processo de teste, sem servidor.
+O banco é o PostgreSQL 19 de produção, num container criado pelo Testcontainers.
 
 | Comportamento | Detalhe |
 |---|---|
-| Banco modelo | No início da execução de cada projeto, um banco é criado, recebe as migrations de `drizzle/` e é gravado num arquivo temporário, apagado ao fim. |
-| Um banco por arquivo de teste | Cada arquivo carrega a sua cópia do modelo. Um arquivo nunca vê as linhas de outro. |
-| Dentro de um arquivo | Toda chamada de `createTestDatabase` devolve o mesmo banco, sobre o mesmo pool: os testes e as aplicações que o arquivo cria o compartilham. |
-| Conexão única | O pool tem uma conexão. Uma query feita fora de uma transação aberta espera por ela e falha depois de 5 segundos. |
-| Concorrência | Não há: duas queries nunca rodam ao mesmo tempo. Corridas são testadas na camada de concorrência. |
-| Driver | O mesmo `pg` da aplicação, sobre o PGlite: `createPglitePool` adapta os dois, para as queries do Drizzle e as falhas de query se comportarem como no PostgreSQL real. |
+| Container | Imagem `postgres:19`. Cada projeto (`int`, `e2e`) sobe o seu container no início da execução e o remove ao fim; se o processo morrer antes, o próprio Testcontainers o remove. A primeira execução numa máquina também baixa a imagem. |
+| Banco modelo | Logo depois de subir o container, o banco `model` é criado e recebe as migrations de `drizzle/`. |
+| Um banco por arquivo de teste | Na primeira chamada de um arquivo, `testDatabaseUrl` cria um banco `test_<id>` com `CREATE DATABASE ... TEMPLATE model`. Um arquivo nunca vê as linhas de outro. O banco some com o container. |
+| Dentro de um arquivo | Os testes e as aplicações que o arquivo cria usam o mesmo banco. Cada `createTestDatabase` e cada aplicação abre o seu pool. |
+| Pool | Até 10 conexões, com as opções de conexão da aplicação (`connectionOptions`): as queries rodam de fato ao mesmo tempo, e as corridas aparecem nos testes de integração. |
 
 ```ts
+function testDatabaseUrl(): Promise<string>
 function createTestDatabase(): Promise<Database>
 ```
 
-`createTestDatabase`, de `test/database/test-database.ts`, devolve o banco do arquivo de teste, com o tipo que a aplicação injeta. Não encerre o pool: ele é do arquivo inteiro e some com ele.
+Ambas vêm de `test/database/postgres-database.ts`.
 
-`createTestApp` já entrega esse banco à aplicação, e `app.close()` não o encerra; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
-
-## Banco dos testes de concorrência
-
-O banco é um PostgreSQL 19 real, num container criado pelo Testcontainers.
-
-| Comportamento | Detalhe |
-|---|---|
-| Container | Imagem `postgres:19`. Cada execução cria o seu container e o remove ao fim; se o processo morrer antes, o próprio Testcontainers o remove. |
-| Banco modelo | No início da execução, o banco `model` é criado e recebe as migrations. |
-| Um banco por chamada | Cada chamada de `createPostgresDatabase` cria um banco `test_<id>` com `CREATE DATABASE ... TEMPLATE model`. |
-| Execuções simultâneas | Cada execução tem o seu container, então duas não interferem uma na outra. |
-| Pool | Até 10 conexões: as queries rodam de fato ao mesmo tempo. |
-
-```ts
-function createPostgresDatabase(): Promise<Database>
-```
-
-`createPostgresDatabase`, de `test/database/postgres-database.ts`, devolve um banco novo. Encerre o pool ao fim da suíte com `db.$client.end()`.
-
-## Prazo da preparação
-
-A criação do banco modelo tem prazo: 60 segundos no PGlite e 5 minutos no container, que na primeira execução também baixa a imagem. Passado o prazo, a execução falha com `did not finish in <n> s`. Sem o prazo, uma preparação travada encerraria a execução com código 0 e nenhum teste rodado.
+- `testDatabaseUrl` devolve a URL do banco do arquivo de teste. `createTestApp` a usa: ele sobrescreve o namespace `databaseConfig.KEY` com `{ url }`, e o `DatabaseModule` conecta nesse banco. `app.close()` encerra o pool da aplicação; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
+- `createTestDatabase` devolve o banco do arquivo sobre um pool novo, com o tipo que a aplicação injeta. Encerre o pool no `afterAll` com `db.$client.end()`.
 
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
-| `vitest.config.ts` | Os quatro projetos, o ambiente e a cobertura. |
+| `vitest.config.ts` | Os três projetos, o ambiente e a cobertura. |
 | `test/create-test-app.ts` | `createTestApp`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
-| `test/database/test-database.ts` | `createTestDatabase`. |
-| `test/database/postgres-database.ts` | `createPostgresDatabase`. |
-| `test/database/pglite-model.global-setup.ts` | Cria o banco modelo do PGlite. |
-| `test/database/pglite-pool.ts` | `createPglitePool`: o pool do `pg` sobre uma instância do PGlite. |
+| `test/database/postgres-database.ts` | `testDatabaseUrl` e `createTestDatabase`. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `drizzle/` ao banco modelo, com o mesmo código do passo de release. |
 | `test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Imagem de produção](imagem-docker.md#teste-de-fumaça). |
-| `test/database/deadline.ts` | `withDeadline`: o prazo da preparação. |
 
-Para escrever um teste que usa o banco, veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md). O motivo de usar PGlite e de reservar o PostgreSQL real para a concorrência está no [ADR 0008](../adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md).
+Para escrever um teste que usa o banco, veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md). O motivo de testar com PostgreSQL real está no [ADR 0010](../adr/0010-testar-com-postgresql-real-em-container.md).
