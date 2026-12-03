@@ -12,7 +12,9 @@ Antes de começar, os repositórios envolvidos precisam consultar por `this.txHo
    // src/organizations/organizations.module.ts
    @Module({
      imports: [UsersModule],
-     providers: [OrganizationsService, OrganizationsRepository],
+     controllers: [OrganizationsController],
+     providers: [OrganizationsService, OrganizationsPolicy, OrganizationsRepository],
+     exports: [OrganizationsService],
    })
    export class OrganizationsModule {}
    ```
@@ -25,7 +27,7 @@ Antes de começar, os repositórios envolvidos precisam consultar por `this.txHo
    // src/organizations/organizations.service.ts
    import { Injectable } from '@nestjs/common';
    import { Transactional } from '@nestjs-cls/transactional';
-   import { UsersService } from '../users/users.service.js';
+   import { type NewUser, UsersService } from '../users/users.service.js';
    import { OrganizationsRepository } from './organizations.repository.js';
 
    @Injectable()
@@ -36,14 +38,18 @@ Antes de começar, os repositórios envolvidos precisam consultar por `this.txHo
      ) {}
 
      @Transactional()
-     async createWithOwner(owner: NewUser, name: string): Promise<Organization> {
+     async createWithOwner(owner: NewUser, name: string) {
        const user = await this.users.create(owner);
-       return this.organizations.create({ name, ownerId: user.id });
+       const organization = await this.organizations.create(name);
+       await this.organizations.addMember(organization.id, user.id, 'owner');
+       return { owner: user, organization: { ...organization, role: 'owner' } };
      }
    }
    ```
 
-   O service não recebe nem repassa a transação: `UsersRepository` e `OrganizationsRepository` a encontram em `txHost.tx`. Se `organizations.create` lançar, a conta criada um passo antes é desfeita.
+   O service não recebe nem repassa a transação: `UsersRepository` e `OrganizationsRepository` a encontram em `txHost.tx`. Se `addMember` lançar, a conta e a organização criadas antes são desfeitas.
+
+   Um tipo que a outra feature declara no repositório, privado, chega pelo service dela: `users.service.ts` reexporta `NewUser`.
 
 3. Mantenha dentro do método só as escritas no banco:
 
@@ -52,39 +58,41 @@ Antes de começar, os repositórios envolvidos precisam consultar por `this.txHo
    - Não capture um erro do banco para seguir adiante. A query que falhou encerra a transação, e o resto é desfeito mesmo que o método retorne. Deixe o erro de domínio (`EmailAlreadyRegisteredError`) subir até quem chamou.
    - Não chame as operações de token do `@nestjs/authentication` (`TokenService.refresh`, `revoke`, a redefinição de senha, a verificação de email): o que elas gravam antes de um erro seria desfeito junto.
 
-4. Chame o método como qualquer outro, do controller ou de outro service. Um método transacional chamado dentro de outro entra na transação que já está aberta.
+4. Chame o método como qualquer outro, do controller ou de outro service. Um método transacional chamado dentro de outro entra na transação que já está aberta. O cadastro, em `AuthService.register`, faz o hash da senha antes, chama `createWithOwner` e só depois que ele retorna envia o email de verificação.
 
 ## Teste
 
-A regra "tudo ou nada" é provada num teste de integração, com SQL real. Monte o service e o repositório da feature com `createTestDatabaseModule`, importando o módulo da outra; faça a segunda escrita falhar e confira que a primeira não ficou:
+A regra "tudo ou nada" é provada num teste de integração, com SQL real. Monte o módulo da feature com `createTestDatabaseModule`; faça uma escrita falhar, trocando o método do repositório por um que lança, e confira que nenhuma ficou:
 
 ```ts
 // src/organizations/organizations.service.int-spec.ts
 beforeAll(async () => {
   module = await createTestDatabaseModule({
-    imports: [UsersModule],
-    providers: [OrganizationsService, OrganizationsRepository],
+    imports: [OrganizationsModule, AuthorizationModule.forRoot()],
   });
   db = testDatabase(module);
   service = module.get(OrganizationsService);
+  repository = module.get(OrganizationsRepository);
 });
 
 afterAll(async () => {
   await module.close();
 });
 
-it('creates no account when the organization fails', async () => {
-  await service.createWithOwner(ana, 'Acme');
+it('persists nothing when writing the membership fails', async () => {
+  vi.spyOn(repository, 'addMember').mockRejectedValue(new Error('boom'));
 
   await expect(
-    service.createWithOwner(bia, 'Acme'),
-  ).rejects.toBeInstanceOf(OrganizationNameTakenError);
+    service.createWithOwner({ email: 'ana@example.com', passwordHash: 'hash' }, 'Acme'),
+  ).rejects.toThrow('boom');
 
-  await expect(db.select().from(users)).resolves.toHaveLength(1);
+  await expect(db.select().from(users)).resolves.toEqual([]);
+  await expect(db.select().from(organizations)).resolves.toEqual([]);
 });
 ```
 
-- O teste importa o `UsersModule`, e não o `UsersRepository`: a fronteira entre features vale também para os testes.
+- O teste importa o `OrganizationsModule`, que traz o `UsersModule`, e não o `UsersRepository`: a fronteira entre features vale também para os testes.
+- O `AuthorizationModule.forRoot()` entra porque o service injeta o `AuthorizationService`.
 - O `src/database/transactions.int-spec.ts` é um exemplo completo, com dois repositórios do próprio arquivo.
 - Num teste unitário, um método com `@Transactional()` lança `TransactionHost not initialized`: o decorator precisa do plugin registrado. Teste a regra do método na integração.
 

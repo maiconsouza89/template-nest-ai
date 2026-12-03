@@ -10,6 +10,7 @@ import {
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { OrganizationsService } from '../organizations/organizations.service.js';
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
@@ -23,6 +24,16 @@ const account = {
   email: 'ana@example.com',
   emailVerified: false,
 } as UserAccount;
+const created = {
+  owner: account,
+  organization: {
+    id: '0198c0de-0000-7000-8000-000000000001',
+    name: 'Acme',
+    role: 'owner',
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+  },
+} as const;
 const pair: TokenPair = {
   accessToken: 'jwt',
   expiresIn: 900,
@@ -33,8 +44,10 @@ describe('AuthService', () => {
   // The cheapest cost: the default takes ~0.3 s per hash.
   const passwordHasher = new PasswordHasher({ logN: 10 });
   const users = {
-    create: vi.fn<UsersService['create']>(),
     findCredentialsByEmail: vi.fn<UsersService['findCredentialsByEmail']>(),
+  };
+  const organizations = {
+    createWithOwner: vi.fn<OrganizationsService['createWithOwner']>(),
   };
   const tokens = {
     issue: vi.fn<TokenService['issue']>(),
@@ -53,6 +66,7 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         { provide: UsersService, useValue: users },
+        { provide: OrganizationsService, useValue: organizations },
         { provide: PasswordHasher, useValue: passwordHasher },
         { provide: TokenService, useValue: tokens },
         { provide: EmailVerificationService, useValue: emailVerification },
@@ -68,28 +82,38 @@ describe('AuthService', () => {
   });
 
   describe('register', () => {
-    it('stores a hash of the password and mails the verification link', async () => {
-      users.create.mockResolvedValue(account);
+    it('creates the account with a hash of the password, and its organization, then mails the verification link', async () => {
+      organizations.createWithOwner.mockResolvedValue(created);
 
-      await expect(service.register(account.email, PASSWORD)).resolves.toBe(
-        account,
-      );
-
-      const [created] = users.create.mock.calls[0];
       await expect(
-        passwordHasher.verify(PASSWORD, created.passwordHash),
+        service.register(account.email, PASSWORD, 'Acme'),
+      ).resolves.toBe(account);
+
+      const [owner, name] = organizations.createWithOwner.mock.calls[0];
+      expect(name).toBe('Acme');
+      await expect(
+        passwordHasher.verify(PASSWORD, owner.passwordHash),
       ).resolves.toBe(true);
       expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
     });
 
+    it('mails nothing when the account is not created', async () => {
+      organizations.createWithOwner.mockRejectedValue(new Error('taken'));
+
+      await expect(
+        service.register(account.email, PASSWORD, 'Acme'),
+      ).rejects.toThrow('taken');
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
     it('keeps the account, and logs, when the email cannot be sent', async () => {
       const error = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
-      users.create.mockResolvedValue(account);
+      organizations.createWithOwner.mockResolvedValue(created);
       emailVerification.send.mockRejectedValue(new Error('smtp down'));
 
-      await expect(service.register(account.email, PASSWORD)).resolves.toBe(
-        account,
-      );
+      await expect(
+        service.register(account.email, PASSWORD, 'Acme'),
+      ).resolves.toBe(account);
       expect(error).toHaveBeenCalledTimes(1);
     });
   });

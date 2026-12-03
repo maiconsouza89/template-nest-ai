@@ -10,6 +10,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { RateLimitModule } from './http/rate-limit.module.js';
 import { AppMailModule } from './mail/mail.module.js';
+import { OrganizationsModule } from './organizations/organizations.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -52,6 +53,7 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
     UsersModule,
     TasksModule,
+    OrganizationsModule,
   ],
 })
 export class AppModule {}

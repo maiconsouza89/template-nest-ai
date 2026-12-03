@@ -421,9 +421,12 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
 | `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
+| `/problems/organization_not_found` | 404 | A conta não é membro da organização, ou ela não existe: a resposta não diz qual. Veja [Organizações](organizacoes.md#quem-pode-chamar). |
+| `/problems/member_not_found` | 404 | O usuário da rota não é membro da organização. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/task_title_taken` | 409 | A conta já tem uma tarefa com o título. |
+| `/problems/last_owner` | 409 | A mudança deixaria a organização sem `owner`. Veja [Organizações](organizacoes.md#o-último-owner). |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do [limite do corpo](#limite-do-corpo). |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Autenticação](autenticacao.md#confirmar). |
 | `/problems/invalid_password_reset_token` | 422 | O token de redefinição de senha é desconhecido, já foi usado, venceu ou é de uma conta que trocou de email ou de senha. Veja [Autenticação](autenticacao.md#trocar-a-senha). |

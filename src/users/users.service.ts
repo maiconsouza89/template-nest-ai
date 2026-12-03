@@ -4,6 +4,8 @@ import { UserNotFoundError } from './users.errors.js';
 import { type NewUser, UsersRepository } from './users.repository.js';
 import type { User } from './users.table.js';
 
+export type { NewUser };
+
 /** The row without the password hash; also what `@CurrentUser()` gives a handler. */
 export type UserAccount = Omit<User, 'passwordHash'>;
 
