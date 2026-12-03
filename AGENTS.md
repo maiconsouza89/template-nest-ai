@@ -20,7 +20,7 @@ npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
 Os demais scripts estão no `package.json`; cada um é explicado no documento de `docs/` do assunto.
 
 ## Arquitetura
-Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com controller, service, repositório, schemas e testes juntos, e outra feature só usa o que ele exporta. Siga SOLID: o controller cuida de HTTP, o service da regra de negócio, o repositório do acesso a dados; dependa de abstrações injetadas por token e provider do Nest. `src/tasks/` é a feature de referência: para criar uma feature, copie-a seguindo `docs/how-to/criar-uma-feature.md`.
+Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com controller, service, repositório, schemas e testes juntos, e outra feature só usa o que ele exporta. Siga SOLID: o controller cuida de HTTP, o service da regra de negócio, o repositório do acesso a dados; dependa de abstrações injetadas por token e provider do Nest. Pondere YAGNI em toda mudança: escreva só o que a tarefa pede hoje, e cada abstração, opção ou ponto de extensão entra quando um uso real o pede. `src/tasks/` é a feature de referência: para criar uma feature, copie-a seguindo `docs/how-to/criar-uma-feature.md`.
 
 O detalhe de cada módulo e de cada convenção (configuração, erros, logs, banco, testes...) está em `docs/`:
 - `docs/reference/`: um documento por módulo ou assunto. Leia o do que a tarefa toca antes de mexer nele.
@@ -34,6 +34,8 @@ Em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobre
 1. Skills oficiais do Nest (instale ou atualize com `npx @nestjs/skills add --agent claude`).
 2. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 3. Documentação oficial na web (índice: https://docs.nestjs.com/llms.txt).
+
+O código fica alinhado às recomendações dessas fontes. Quando um motivo concreto justificar divergir delas, leve a decisão ao usuário antes de implementar: o que a fonte recomenda, o que você propõe, por que compensa e o custo de cada caminho.
 
 Consulte o Context7 antes de adicionar ou atualizar uma biblioteca e antes de usar uma API dela que o repositório ainda não usa; ao adicionar, confira a versão estável mais recente; ao migrar de versão ou corrigir erro de biblioteca, leia o guia de migração antes. O código do repositório mostra a API da versão instalada. Sem a biblioteca no Context7, use a web e diga isso.
 
