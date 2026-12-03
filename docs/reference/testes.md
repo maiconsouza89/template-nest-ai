@@ -58,18 +58,26 @@ O banco é o PostgreSQL 19 de produção, num container criado pelo Testcontaine
 | Container | Imagem `postgres:19`. Cada projeto (`int`, `e2e`) sobe o seu container no início da execução e o remove ao fim; se o processo morrer antes, o próprio Testcontainers o remove. A primeira execução numa máquina também baixa a imagem. |
 | Banco modelo | Logo depois de subir o container, o banco `model` é criado e recebe as migrations de `drizzle/`. |
 | Um banco por arquivo de teste | Na primeira chamada de um arquivo, `testDatabaseUrl` cria um banco `test_<id>` com `CREATE DATABASE ... TEMPLATE model`. Um arquivo nunca vê as linhas de outro. O banco some com o container. |
-| Dentro de um arquivo | Os testes e as aplicações que o arquivo cria usam o mesmo banco. Cada `createTestDatabase` e cada aplicação abre o seu pool. |
+| Dentro de um arquivo | Os testes e as aplicações que o arquivo cria usam o mesmo banco. Cada `createTestDatabaseModule` e cada aplicação abre o seu pool. |
 | Pool | Até 10 conexões (padrão do driver): as queries rodam de fato ao mesmo tempo, e as corridas aparecem nos testes de integração. |
 
 ```ts
 function testDatabaseUrl(): Promise<string>
-function createTestDatabase(): Promise<Database>
+function useTestDatabase(builder: TestingModuleBuilder): TestingModuleBuilder
+function createTestDatabaseModule(metadata: { imports?; providers? }): Promise<TestingModule>
+function testDatabase(app: INestApplicationContext): Database
 ```
 
-Ambas vêm de `test/database/postgres-database.ts`.
+Todas vêm de `test/database/postgres-database.ts`.
 
-- `testDatabaseUrl` devolve a URL do banco do arquivo de teste. `createTestApp` a usa: ele sobrescreve o namespace `databaseConfig.KEY` com `{ url }`, e o `DatabaseModule` conecta nesse banco. `app.close()` encerra o pool da aplicação; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
-- `createTestDatabase` devolve o banco do arquivo sobre um pool novo, com o tipo que a aplicação injeta. Encerre o pool no `afterAll` com `db.$client.end()`.
+- `testDatabaseUrl` devolve a URL do banco do arquivo de teste.
+- `useTestDatabase` sobrescreve o namespace `databaseConfig.KEY` com `{ url }` num módulo de teste, e o `DatabaseModule` conecta nesse banco. `createTestApp` e `createTestDatabaseModule` a usam. `app.close()` encerra o pool da aplicação; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
+- `createTestDatabaseModule` monta, para um teste de integração, o `DatabaseModule` da aplicação com os `providers` (repositórios, stores, um job) e os módulos de feature de `imports`: eles recebem o `TransactionHost` de produção. Pegue cada um com `module.get()` e encerre o pool no `afterAll` com `module.close()`.
+- `testDatabase` devolve o client de um módulo ou de uma aplicação de teste, para preparar e conferir as tabelas.
+
+`authenticationStorageProvider()`, de `test/authentication-storage.ts`, é o provider do `AuthenticationStorage` para um teste que monta um store sem o `AuthenticationModule`.
+
+`@Transactional()` usa o `TransactionHost` da última aplicação ou módulo criado no processo. Num arquivo de teste, mantenha uma aplicação viva por vez quando o código exercitado abre transação: com duas, a transação de uma roda no pool da mais nova.
 
 ## Funções de apoio dos testes e2e
 
@@ -89,7 +97,8 @@ function mailbox(app): InMemoryMailTransport
 |---|---|
 | `vitest.config.ts` | Os três projetos, o ambiente e a cobertura. |
 | `test/create-test-app.ts` | `createTestApp`, `signIn`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
-| `test/database/postgres-database.ts` | `testDatabaseUrl` e `createTestDatabase`. |
+| `test/database/postgres-database.ts` | `testDatabaseUrl`, `useTestDatabase`, `createTestDatabaseModule` e `testDatabase`. |
+| `test/authentication-storage.ts` | `authenticationStorageProvider`. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `drizzle/` ao banco modelo, com o mesmo código do passo de release. |
 | `test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Teste de fumaça](entrega.md#teste-de-fumaça). |

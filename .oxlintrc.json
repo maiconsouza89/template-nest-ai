@@ -41,6 +41,37 @@
         "no-restricted-properties": "off",
         "no-restricted-imports": "off"
       }
+    },
+    {
+      "files": ["src/**/*.service.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:process",
+                "importNames": ["env", "default"],
+                "message": "Read configuration from a config namespace; the environment is read only in src/config/env.schema.ts."
+              },
+              {
+                "name": "process",
+                "importNames": ["env", "default"],
+                "message": "Read configuration from a config namespace; the environment is read only in src/config/env.schema.ts."
+              },
+              {
+                "name": "@nestjs-cls/transactional",
+                "importNames": [
+                  "TransactionHost",
+                  "InjectTransactionHost",
+                  "InjectTransaction"
+                ],
+                "message": "A service opens a transaction with @Transactional() and leaves the client to the repositories: only they inject TransactionHost."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "env": {

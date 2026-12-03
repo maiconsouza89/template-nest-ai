@@ -1,4 +1,8 @@
-import { createTestDatabase } from '../../test/database/postgres-database.js';
+import type { TestingModule } from '@nestjs/testing';
+import {
+  createTestDatabaseModule,
+  testDatabase,
+} from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
 import { type NewUser, UsersRepository } from './users.repository.js';
@@ -7,6 +11,7 @@ import { users } from './users.table.js';
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
 describe('UsersRepository', () => {
+  let module: TestingModule;
   let db: Database;
   let repository: UsersRepository;
 
@@ -14,12 +19,13 @@ describe('UsersRepository', () => {
     repository.create({ email, passwordHash: 'hash' });
 
   beforeAll(async () => {
-    db = await createTestDatabase();
-    repository = new UsersRepository(db);
+    module = await createTestDatabaseModule({ providers: [UsersRepository] });
+    db = testDatabase(module);
+    repository = module.get(UsersRepository);
   });
 
   afterAll(async () => {
-    await db.$client.end();
+    await module.close();
   });
 
   beforeEach(async () => {

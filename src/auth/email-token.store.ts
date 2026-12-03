@@ -5,9 +5,9 @@ import {
   type EmailTokenStore,
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, lte } from 'drizzle-orm';
-import type { Database } from '../database/database.js';
+import type { DatabaseAdapter } from '../database/database.js';
 import { emailTokens } from './email-tokens.table.js';
 
 // Registers itself as the `emailTokens` store of `@nestjs/authentication`,
@@ -15,7 +15,7 @@ import { emailTokens } from './email-tokens.table.js';
 @Injectable()
 export class DrizzleEmailTokenStore implements EmailTokenStore {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    private readonly txHost: TransactionHost<DatabaseAdapter>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ emailTokens: this });
@@ -25,7 +25,7 @@ export class DrizzleEmailTokenStore implements EmailTokenStore {
     // The package's contract: a save drops the tokens expired by then. First,
     // so a failure here leaves no token saved that was never mailed.
     await this.deleteExpired(record.createdAt);
-    await this.db.insert(emailTokens).values(record);
+    await this.txHost.tx.insert(emailTokens).values(record);
   }
 
   async consumeEmailToken(
@@ -34,7 +34,7 @@ export class DrizzleEmailTokenStore implements EmailTokenStore {
   ): Promise<EmailTokenRecord | undefined> {
     // One statement: of several concurrent calls, the database lets exactly
     // one delete the row, and only that one gets it back.
-    const [row] = await this.db
+    const [row] = await this.txHost.tx
       .delete(emailTokens)
       .where(and(eq(emailTokens.id, id), eq(emailTokens.purpose, purpose)))
       .returning();
@@ -48,7 +48,7 @@ export class DrizzleEmailTokenStore implements EmailTokenStore {
     userId: string,
     purpose: EmailTokenPurpose,
   ): Promise<void> {
-    await this.db
+    await this.txHost.tx
       .delete(emailTokens)
       .where(
         and(eq(emailTokens.userId, userId), eq(emailTokens.purpose, purpose)),
@@ -57,6 +57,8 @@ export class DrizzleEmailTokenStore implements EmailTokenStore {
 
   // A token is expired at the instant it expires.
   async deleteExpired(now: Date): Promise<void> {
-    await this.db.delete(emailTokens).where(lte(emailTokens.expiresAt, now));
+    await this.txHost.tx
+      .delete(emailTokens)
+      .where(lte(emailTokens.expiresAt, now));
   }
 }

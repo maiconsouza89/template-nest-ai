@@ -44,7 +44,7 @@ Termos do template, em ordem alfabética.
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
 - **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha).
 - **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`. Veja [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser).
-- **Repositório**: classe `*.repository.ts` com as queries de uma feature, que o service injeta pela própria classe.
+- **Repositório**: classe `*.repository.ts` com as queries de uma feature, que o service injeta pela própria classe. Consulta por `txHost.tx`, e por isso entra na transação de quem o chama.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro. Veja [Pipeline HTTP](reference/pipeline-http.md#request-id).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.
 - **Rota pública**: rota marcada com `@Public()`, que atende sem token. Toda outra rota exige um usuário autenticado e uma declaração de quem pode chamá-la.
@@ -59,6 +59,8 @@ Termos do template, em ordem alfabética.
 - **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um job contra um PostgreSQL real, em container, inclusive as corridas entre operações simultâneas.
 - **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente. Há um por feature, mais `health` e `http-pipeline`.
 - **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita a regra de um service, de uma policy ou de uma função, sem banco.
+- **Transação**: escritas que valem todas ou nenhuma. Um método de service marcado com `@Transactional()` abre uma, e os repositórios e stores chamados dentro dele, de qualquer feature, rodam nela. Veja [Banco de dados](reference/banco-de-dados.md#transações).
+- **`TransactionHost`**: provider do `@nestjs-cls/transactional` que repositórios e stores injetam; o `tx` dele é a transação aberta ou, fora de uma, o client do Drizzle. Veja [Banco de dados](reference/banco-de-dados.md#injeção).
 - **Usuário autenticado**: a conta dona do access token da requisição, carregada do banco a cada requisição e entregue por `@CurrentUser()`; do tipo `UserAccount`.
 - **Verificação de email**: confirmação de que o endereço de email é da conta, por um link enviado no cadastro; marca `emailVerified`. Veja [Verificação de email](reference/autenticacao.md#verificação-de-email).
 - **Verificação de prontidão**: `GET /ready`, que diz se a aplicação pode atender requisições. Veja [Saúde e encerramento](reference/saude.md).

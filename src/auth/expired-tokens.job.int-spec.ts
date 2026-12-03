@@ -1,5 +1,9 @@
-import { AuthenticationStorage } from '@nestjs/authentication';
-import { createTestDatabase } from '../../test/database/postgres-database.js';
+import type { TestingModule } from '@nestjs/testing';
+import { authenticationStorageProvider } from '../../test/authentication-storage.js';
+import {
+  createTestDatabaseModule,
+  testDatabase,
+} from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { DrizzleEmailTokenStore } from './email-token.store.js';
 import { emailTokens } from './email-tokens.table.js';
@@ -13,23 +17,25 @@ import {
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('ExpiredTokensJob', () => {
+  let module: TestingModule;
   let db: Database;
   let job: ExpiredTokensJob;
 
   beforeAll(async () => {
-    db = await createTestDatabase();
-    const storage = new AuthenticationStorage({
-      contracts: [],
-      allowInMemoryStorage: true,
+    module = await createTestDatabaseModule({
+      providers: [
+        ExpiredTokensJob,
+        DrizzleRefreshTokenStore,
+        DrizzleEmailTokenStore,
+        authenticationStorageProvider(),
+      ],
     });
-    job = new ExpiredTokensJob(
-      new DrizzleRefreshTokenStore(db, storage),
-      new DrizzleEmailTokenStore(db, storage),
-    );
+    db = testDatabase(module);
+    job = module.get(ExpiredTokensJob);
   });
 
   afterAll(async () => {
-    await db.$client.end();
+    await module.close();
   });
 
   it('deletes the expired rows of the three tables, and only those', async () => {

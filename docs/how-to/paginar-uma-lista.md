@@ -12,7 +12,7 @@ A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a
    import { type Page, type PageParams, toPage } from '../database/page.js';
 
    async findPage({ limit, cursor }: PageParams): Promise<Page<Report>> {
-     const rows = await this.db
+     const rows = await this.txHost.tx
        .select()
        .from(reports)
        .where(cursor ? gt(reports.id, cursor) : undefined)

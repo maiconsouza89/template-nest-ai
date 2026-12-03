@@ -4,9 +4,9 @@ import {
   type RefreshTokenStore,
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, isNull, lte, max, type SQL } from 'drizzle-orm';
-import type { Database } from '../database/database.js';
+import type { DatabaseAdapter } from '../database/database.js';
 import {
   refreshTokens,
   revokedRefreshTokenFamilies,
@@ -17,14 +17,14 @@ import {
 @Injectable()
 export class DrizzleRefreshTokenStore implements RefreshTokenStore {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    private readonly txHost: TransactionHost<DatabaseAdapter>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ refreshTokens: this });
   }
 
   async getRefreshToken(id: string): Promise<RefreshTokenRecord | undefined> {
-    const [row] = await this.db
+    const [row] = await this.txHost.tx
       .select()
       .from(refreshTokens)
       .where(eq(refreshTokens.id, id));
@@ -35,13 +35,13 @@ export class DrizzleRefreshTokenStore implements RefreshTokenStore {
   }
 
   async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
-    await this.db.insert(refreshTokens).values(record);
+    await this.txHost.tx.insert(refreshTokens).values(record);
   }
 
   async markRefreshTokenUsed(id: string, at: Date): Promise<boolean> {
     // One conditional write: of several concurrent calls, the database lets
     // exactly one find the token unused.
-    const marked = await this.db
+    const marked = await this.txHost.tx
       .update(refreshTokens)
       .set({ usedAt: at })
       .where(and(eq(refreshTokens.id, id), isNull(refreshTokens.usedAt)))
@@ -54,7 +54,7 @@ export class DrizzleRefreshTokenStore implements RefreshTokenStore {
   }
 
   async isRefreshTokenFamilyRevoked(familyId: string): Promise<boolean> {
-    const [revoked] = await this.db
+    const [revoked] = await this.txHost.tx
       .select({ familyId: revokedRefreshTokenFamilies.familyId })
       .from(revokedRefreshTokenFamilies)
       .where(eq(revokedRefreshTokenFamilies.familyId, familyId));
@@ -68,10 +68,10 @@ export class DrizzleRefreshTokenStore implements RefreshTokenStore {
   // Each revocation lasts as long as its family: one whose tokens were all
   // deleted has expired, and needs none.
   private async revokeFamilies(tokens: SQL): Promise<void> {
-    await this.db
+    await this.txHost.tx
       .insert(revokedRefreshTokenFamilies)
       .select(
-        this.db
+        this.txHost.tx
           .select({
             familyId: refreshTokens.familyId,
             expiresAt: max(refreshTokens.familyExpiresAt).as('expires_at'),
@@ -85,13 +85,12 @@ export class DrizzleRefreshTokenStore implements RefreshTokenStore {
 
   // Families past their absolute expiry, and their revocations.
   async deleteExpired(now: Date): Promise<void> {
-    await Promise.all([
-      this.db
-        .delete(refreshTokens)
-        .where(lte(refreshTokens.familyExpiresAt, now)),
-      this.db
-        .delete(revokedRefreshTokenFamilies)
-        .where(lte(revokedRefreshTokenFamilies.expiresAt, now)),
-    ]);
+    // One at a time: inside a transaction both run on one connection.
+    await this.txHost.tx
+      .delete(refreshTokens)
+      .where(lte(refreshTokens.familyExpiresAt, now));
+    await this.txHost.tx
+      .delete(revokedRefreshTokenFamilies)
+      .where(lte(revokedRefreshTokenFamilies.expiresAt, now));
   }
 }

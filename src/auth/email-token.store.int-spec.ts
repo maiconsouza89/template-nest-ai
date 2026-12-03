@@ -1,6 +1,10 @@
-import { AuthenticationStorage } from '@nestjs/authentication';
+import type { TestingModule } from '@nestjs/testing';
+import { authenticationStorageProvider } from '../../test/authentication-storage.js';
 import { authenticationStoreContract } from '@nestjs/authentication/testing';
-import { createTestDatabase } from '../../test/database/postgres-database.js';
+import {
+  createTestDatabaseModule,
+  testDatabase,
+} from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { DrizzleEmailTokenStore } from './email-token.store.js';
 import { emailTokens } from './email-tokens.table.js';
@@ -10,19 +14,20 @@ const T0 = Date.UTC(2026, 0, 1);
 const at = (ms: number) => new Date(T0 + ms);
 
 describe('DrizzleEmailTokenStore', () => {
+  let module: TestingModule;
   let db: Database;
   let store: DrizzleEmailTokenStore;
 
   beforeAll(async () => {
-    db = await createTestDatabase();
-    store = new DrizzleEmailTokenStore(
-      db,
-      new AuthenticationStorage({ contracts: [], allowInMemoryStorage: true }),
-    );
+    module = await createTestDatabaseModule({
+      providers: [DrizzleEmailTokenStore, authenticationStorageProvider()],
+    });
+    db = testDatabase(module);
+    store = module.get(DrizzleEmailTokenStore);
   });
 
   afterAll(async () => {
-    await db.$client.end();
+    await module.close();
   });
 
   beforeEach(async () => {

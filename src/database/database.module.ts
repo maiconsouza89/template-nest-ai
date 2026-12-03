@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import { DrizzleModule } from '@nestjs/drizzle';
+import { DrizzleModule, getDrizzleToken } from '@nestjs/drizzle';
+import { ClsPluginTransactional } from '@nestjs-cls/transactional';
+import { TransactionalAdapterDrizzleOrm } from '@nestjs-cls/transactional-adapter-drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { ClsModule } from 'nestjs-cls';
 import { databaseConfig } from '../config/database.config.js';
 import { DatabaseProbe } from './database.probe.js';
 
@@ -19,6 +22,21 @@ import { DatabaseProbe } from './database.probe.js';
           connectionTimeoutMillis: 5_000,
         },
       }),
+    }),
+    // Carries the transaction of `@Transactional()` to every repository and
+    // store called inside it, through `AsyncLocalStorage`. Global, like the
+    // client: they inject `TransactionHost` without importing this module.
+    ClsModule.forRoot({
+      global: true,
+      plugins: [
+        new ClsPluginTransactional({
+          // No `imports`: the module of `@nestjs/drizzle` that provides the
+          // client is global, so the plugin resolves the token as it is.
+          adapter: new TransactionalAdapterDrizzleOrm({
+            drizzleInstanceToken: getDrizzleToken(),
+          }),
+        }),
+      ],
     }),
   ],
   providers: [DatabaseProbe],
