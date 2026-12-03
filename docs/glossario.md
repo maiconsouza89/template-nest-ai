@@ -12,6 +12,7 @@ Termos do template, em ordem alfabética.
 - **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o antipattern, por que é aceito e quando volta a ser problema. Veja [Arquitetura](reference/arquitetura.md#casos-aceitos).
 - **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega, cada item com o link para a seção de [Arquitetura](reference/arquitetura.md) que o explica.
 - **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build e as três camadas de teste em todo pull request que não seja só de documentação, e a imagem Docker no push de uma tag de versão. Sua verificação obrigatória é `CI passed`. Veja [Entrega](reference/entrega.md).
+- **Convite**: oferta enviada a um email para entrar numa organização com um papel na organização; quem o aceita vira membro.
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Pipeline HTTP](reference/pipeline-http.md#configureappapp-config).
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Entrega](reference/entrega.md#dependabot).
@@ -28,17 +29,20 @@ Termos do template, em ordem alfabética.
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, rota, status, duração e request ID. Veja [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[REDACTED]` nos logs. Veja [Pipeline HTTP](reference/pipeline-http.md#mascaramento).
+- **Membro**: usuário que faz parte de uma organização. Um usuário pode ser membro de várias organizações.
 - **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
 - **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [Pipeline HTTP](reference/pipeline-http.md#openapi).
+- **Organização**: grupo de usuários que trabalham juntos na aplicação; todo usuário ganha uma ao se cadastrar. _Evitar_: conta (é o usuário), time, workspace.
 - **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Pipeline HTTP](reference/pipeline-http.md#cors).
 - **Passo de release**: comando que roda uma vez por versão, antes de subir as instâncias novas; é onde as migrations são aplicadas em produção (`npm run db:migrate:release`). Veja [Banco de dados](reference/banco-de-dados.md#comandos).
 - **Policy**: classe `*.policy.ts` de uma feature que decide quem pode fazer o quê; uma rota a consulta com `@Can()`. Veja [Autorização](reference/autorizacao.md).
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
 - **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
-- **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Veja [Usuários](reference/usuarios.md).
+- **Papel**: o que uma conta pode fazer na aplicação: `user` (padrão) ou `admin`. Não vale dentro de uma organização, que tem o papel na organização. Veja [Usuários](reference/usuarios.md).
+- **Papel na organização**: o que um membro pode fazer na organização: `owner`, `admin` ou `member`. Quem se cadastra é `owner` da organização criada no cadastro.
 - **Problema**: resposta de erro no formato da RFC 9457 (`application/problem+json`), identificada pelo campo `type` (`/problems/<errorCode>`). Veja [Pipeline HTTP](reference/pipeline-http.md#catálogo).
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Pipeline HTTP](reference/pipeline-http.md#proxies-confiáveis).
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
