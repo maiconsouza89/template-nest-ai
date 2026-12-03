@@ -55,9 +55,9 @@ Termos do template, em ordem alfabética.
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Verificação de email](reference/verificacao-de-email.md#token).
 - **Teste de contrato**: suíte que um pacote publica para conferir a implementação de uma interface dele. Os stores de refresh tokens e de tokens de email rodam a de `@nestjs/authentication`.
-- **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um service contra um PostgreSQL real, em container, inclusive as corridas entre operações simultâneas.
-- **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente.
-- **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita uma classe ou função isolada, sem banco.
+- **Teste de integração**: teste `*.int-spec.ts` ao lado do código, que exercita um repositório, um store ou um job contra um PostgreSQL real, em container, inclusive as corridas entre operações simultâneas.
+- **Teste e2e**: teste `*.e2e-spec.ts` em `test/`, que sobe a aplicação inteira e a exercita por HTTP, como um cliente. Há um por feature, mais `health` e `http-pipeline`.
+- **Teste unitário**: teste `*.spec.ts` ao lado do código, que exercita a regra de um service, de uma policy ou de uma função, sem banco.
 - **Usuário autenticado**: a conta dona do access token da requisição, carregada do banco a cada requisição e entregue por `@CurrentUser()`; do tipo `UserAccount`.
 - **Verificação de email**: confirmação de que o endereço de email é da conta, por um link enviado no cadastro; marca `emailVerified`. Veja [Verificação de email](reference/verificacao-de-email.md).
 - **Verificação de prontidão**: `GET /ready`, que diz se a aplicação pode atender requisições. Veja [Saúde e encerramento](reference/saude.md).

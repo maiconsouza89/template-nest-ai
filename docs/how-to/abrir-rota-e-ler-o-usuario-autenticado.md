@@ -90,7 +90,8 @@ export class OrdersService {
 Escreva um teste e2e para cada rota: a pública responde sem token, e a fechada responde 401 sem token e 200 com um. Um 403 com um token válido quer dizer que a rota não declarou `@Can.Anyone()` nem `@Can()`.
 
 ```ts
-const { accessToken } = await app.get(TokenService).issue(user.id);
+// De `test/create-test-app.ts`: cria a conta e emite os tokens, sem o login.
+const { accessToken } = await signIn(app, 'ana@example.com');
 
 await request(app.getHttpServer()).get('/api/v1/orders').expect(401);
 await request(app.getHttpServer())

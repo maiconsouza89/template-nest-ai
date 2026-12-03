@@ -12,13 +12,29 @@ O Vitest roda um projeto por camada. O sufixo do arquivo define a camada.
 | Integração | `npm run test:int` | `src/**/*.int-spec.ts` | PostgreSQL 19 em container | sim |
 | E2E | `npm run test:e2e` | `test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | sim |
 
-| Camada | O que cobre |
-|---|---|
-| Unitária | Policies, mappers e regras de um service com o repositório mockado. |
-| Integração | Repositórios e stores com SQL real, inclusive corridas, locks e transações que se cruzam. |
-| E2E | O contrato HTTP: status, corpo e headers de cada rota, com a aplicação inteira. |
+Um teste unitário ou de integração fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
 
-Um teste de integração fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
+## O que testar em cada camada
+
+Cada regra é testada uma vez, na camada mais barata que a prova.
+
+| Camada | O que cobre | O que não cobre |
+|---|---|---|
+| Unitária | A regra de um service com o repositório trocado por `useValue`, uma policy com regra, uma função com lógica (`toPage`, `isUniqueViolation`) e o `envSchema`. | A ligação de um módulo do Nest (que um provider existe, que um `forRoot` recebeu as opções), um mapper ou um schema que o e2e já exercita. |
+| Integração | Um caso por comportamento de cada método de um repositório ou store, com SQL real: o filtro por dono, a paginação, a constraint que vira erro de domínio, a escrita numa linha que não existe. As corridas que provam uma regra, com chamadas simultâneas. A suíte de contrato do `@nestjs/authentication` nos stores e o job de limpeza. | O que o banco já garante sozinho e nenhum método promete, como um `check` da tabela. |
+| E2E | O que o cliente vê: de cada rota, o caminho feliz e o erro principal, com status, corpo e headers, mais o que só aparece por HTTP (401, 403). | Detalhe interno, como qual método do repositório foi chamado, e as variações de uma regra já provada numa camada abaixo. |
+
+Os arquivos e2e são um por feature (`auth`, `users`, `tasks`), mais `health` e `http-pipeline`. O `test/http-pipeline.e2e-spec.ts` cobre o que vale para toda rota, com um controller de teste: o prefixo, o request ID, o formato do problema, a validação de body, query e `:id`, a rota inexistente, a linha de log por requisição, os headers de segurança, o CORS, o limite de requisições e o documento OpenAPI.
+
+`tasks` é o exemplo das três camadas, e os testes de `users` e `auth` têm a mesma organização:
+
+| Arquivo | Camada | Casos |
+|---|---|---|
+| `src/tasks/tasks.service.spec.ts` | Unitária | Buscar, alterar e apagar uma tarefa que o dono não tem rejeitam com `TaskNotFoundError`. |
+| `src/tasks/tasks.repository.int-spec.ts` | Integração | Os padrões do banco, duas criações simultâneas do mesmo título, a tarefa de outra conta invisível, as páginas em ordem, o filtro por status. |
+| `test/tasks.e2e-spec.ts` | E2E | 201, 409 e 400 no `POST`; a lista paginada; 200, 404 e 400 no `GET /:id`; 200, 404 e 400 no `PATCH`; 204 e 404 no `DELETE`; 401 e 403. |
+
+Antes de apagar um teste, veja que regra ele prova. Se a regra fica e nenhum outro teste a prova, o teste fica, ou muda para a camada mais barata.
 
 ## Outros comandos
 
@@ -55,12 +71,24 @@ Ambas vêm de `test/database/postgres-database.ts`.
 - `testDatabaseUrl` devolve a URL do banco do arquivo de teste. `createTestApp` a usa: ele sobrescreve o namespace `databaseConfig.KEY` com `{ url }`, e o `DatabaseModule` conecta nesse banco. `app.close()` encerra o pool da aplicação; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
 - `createTestDatabase` devolve o banco do arquivo sobre um pool novo, com o tipo que a aplicação injeta. Encerre o pool no `afterAll` com `db.$client.end()`.
 
+## Funções de apoio dos testes e2e
+
+```ts
+function createTestApp(metadata: ModuleMetadata, options?: { http?: Partial<HttpConfig>; rateLimit?: boolean }): Promise<NestNodeApplication>
+function signIn(app, email: string, options?: { verified?: boolean }): Promise<TokenPair>
+function mailbox(app): InMemoryMailTransport
+```
+
+- `createTestApp` cria a aplicação como o `main.ts`; veja [Inicialização da aplicação](inicializacao.md#aplicação-nos-testes-e2e).
+- `signIn` cria uma conta e emite os tokens dela com `TokenService.issue`, sem passar pelo cadastro nem pelo login. O email fica verificado, salvo com `{ verified: false }`. Só `test/auth.e2e-spec.ts` entra pelo login real.
+- `mailbox` devolve a [caixa de teste](email.md#nos-testes).
+
 ## Arquivos
 
 | Arquivo | Papel |
 |---|---|
 | `vitest.config.ts` | Os três projetos, o ambiente e a cobertura. |
-| `test/create-test-app.ts` | `createTestApp`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
+| `test/create-test-app.ts` | `createTestApp`, `signIn`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
 | `test/database/postgres-database.ts` | `testDatabaseUrl` e `createTestDatabase`. |
 | `test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
 | `src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `drizzle/` ao banco modelo, com o mesmo código do passo de release. |

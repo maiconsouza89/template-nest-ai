@@ -97,8 +97,8 @@ Tabela `email_tokens`, declarada em `src/auth/email-tokens.table.ts`:
 ## Nos testes
 
 - O store roda a suíte de contrato do pacote: em `src/auth/email-token.store.int-spec.ts`, com as corridas (`concurrent: true`).
-- `test/email-verification.e2e-spec.ts` lê o link na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to, template: 'email-verification' }).link('/verify-email')`, e o token em `searchParams.get('token')`.
-- Para testar o vencimento, o teste adianta só o relógio: `vi.useFakeTimers({ toFake: ['Date'], now })`.
+- `test/auth.e2e-spec.ts` cobre as rotas e lê o link na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to }).link('/verify-email')`, e o token em `searchParams.get('token')`.
+- O vencimento do token é provado pela suíte de contrato do store, não por um e2e.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email`.
 
 Para confirmar um email no ambiente local, sem front end, veja [Verificar um email no ambiente local](../how-to/verificar-email-no-ambiente-local.md).

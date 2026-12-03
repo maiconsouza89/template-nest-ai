@@ -71,12 +71,12 @@ A opção pertence ao construtor do adaptador HTTP, por isso é aplicada em `cre
 
 ## Nos testes
 
-O Vitest fixa `CORS_ORIGINS` vazia e `TRUST_PROXY=false`. Para testar outro valor, passe-o no segundo argumento de `createTestApp`, com os campos do namespace `http`:
+O Vitest fixa `CORS_ORIGINS` vazia e `TRUST_PROXY=false`. Para testar outro valor, passe-o na opção `http` de `createTestApp`, com os campos do namespace `http`:
 
 ```ts
 app = await createTestApp(
   { imports: [AppModule] },
-  { corsOrigins: ['https://app.example.com'], trustProxy: ['loopback'] },
+  { http: { corsOrigins: ['https://app.example.com'] } },
 );
 ```
 
@@ -86,4 +86,4 @@ app = await createTestApp(
 |---|---|
 | `src/configure-app.ts` | `configureApp` liga `helmet` e o CORS; `createHttpAdapter` cria o adaptador com os proxies confiáveis. |
 | `src/config/http.config.ts` | Namespace `http` (`corsOrigins`, `trustProxy`). Veja [Configuração](configuracao.md). |
-| `test/http-security.e2e-spec.ts` | Testes e2e destas proteções. |
+| `test/http-pipeline.e2e-spec.ts` | Testes e2e dos headers de segurança e do CORS, ligado e desligado. |

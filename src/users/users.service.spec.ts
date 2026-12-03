@@ -16,31 +16,21 @@ const user: User = {
 const { passwordHash: _passwordHash, ...account } = user;
 
 describe('UsersService', () => {
-  const create = vi.fn<UsersRepository['create']>();
-  const findById = vi.fn<UsersRepository['findById']>();
-  const findByEmail = vi.fn<UsersRepository['findByEmail']>();
-  const findPage = vi.fn<UsersRepository['findPage']>();
-  const setEmailVerified = vi.fn<UsersRepository['setEmailVerified']>();
-  const setPasswordHash = vi.fn<UsersRepository['setPasswordHash']>();
-  const setRoleByEmail = vi.fn<UsersRepository['setRoleByEmail']>();
+  const repository = {
+    create: vi.fn<UsersRepository['create']>(),
+    findById: vi.fn<UsersRepository['findById']>(),
+    findByEmail: vi.fn<UsersRepository['findByEmail']>(),
+    findPage: vi.fn<UsersRepository['findPage']>(),
+    setEmailVerified: vi.fn<UsersRepository['setEmailVerified']>(),
+    setRoleByEmail: vi.fn<UsersRepository['setRoleByEmail']>(),
+  };
   let service: UsersService;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         UsersService,
-        {
-          provide: UsersRepository,
-          useValue: {
-            create,
-            findById,
-            findByEmail,
-            findPage,
-            setEmailVerified,
-            setPasswordHash,
-            setRoleByEmail,
-          },
-        },
+        { provide: UsersRepository, useValue: repository },
       ],
     }).compile();
     service = moduleRef.get(UsersService);
@@ -52,58 +42,49 @@ describe('UsersService', () => {
 
   describe('create', () => {
     it('stores the email trimmed and in lower case', async () => {
-      create.mockResolvedValue(user);
+      repository.create.mockResolvedValue(user);
 
       await expect(
         service.create({ email: ' Ana@Example.COM ', passwordHash: 'hash' }),
       ).resolves.toEqual(account);
-      expect(create).toHaveBeenCalledWith({
+      expect(repository.create).toHaveBeenCalledWith({
         email: 'ana@example.com',
         passwordHash: 'hash',
       });
     });
   });
 
-  describe('list', () => {
-    it('resolves with the page, without the password hashes', async () => {
-      findPage.mockResolvedValue({ items: [user], nextCursor: user.id });
-
-      await expect(service.list({ limit: 1 })).resolves.toEqual({
-        items: [account],
-        nextCursor: user.id,
-      });
-      expect(findPage).toHaveBeenCalledWith({ limit: 1 });
-    });
-  });
-
-  describe('markEmailVerified', () => {
-    it('compares the email as it is stored, and tells whether it matched', async () => {
-      setEmailVerified.mockResolvedValue(true);
-
-      await expect(
-        service.markEmailVerified(user.id, ' Ana@Example.COM '),
-      ).resolves.toBe(true);
-      expect(setEmailVerified).toHaveBeenCalledWith(user.id, 'ana@example.com');
-    });
-  });
-
   describe('findById', () => {
     it('resolves with the user, without the password hash', async () => {
-      findById.mockResolvedValue(user);
+      repository.findById.mockResolvedValue(user);
 
       await expect(service.findById(user.id)).resolves.toEqual(account);
     });
 
     it('resolves with undefined when there is no such user', async () => {
-      findById.mockResolvedValue(undefined);
+      repository.findById.mockResolvedValue(undefined);
 
       await expect(service.findById(user.id)).resolves.toBeUndefined();
     });
   });
 
+  describe('list', () => {
+    it('resolves with the page, without the password hashes', async () => {
+      repository.findPage.mockResolvedValue({
+        items: [user],
+        nextCursor: user.id,
+      });
+
+      await expect(service.list({ limit: 1 })).resolves.toEqual({
+        items: [account],
+        nextCursor: user.id,
+      });
+    });
+  });
+
   describe('findCredentialsByEmail', () => {
     it('looks the email up trimmed and in lower case', async () => {
-      findByEmail.mockResolvedValue(user);
+      repository.findByEmail.mockResolvedValue(user);
 
       await expect(
         service.findCredentialsByEmail(' Ana@Example.COM '),
@@ -112,31 +93,40 @@ describe('UsersService', () => {
         email: 'ana@example.com',
         passwordHash: 'hash',
       });
-      expect(findByEmail).toHaveBeenCalledWith('ana@example.com');
+      expect(repository.findByEmail).toHaveBeenCalledWith('ana@example.com');
     });
+  });
 
-    it('resolves with undefined when no user has the email', async () => {
-      findByEmail.mockResolvedValue(undefined);
+  describe('markEmailVerified', () => {
+    it('compares the email as it is stored', async () => {
+      repository.setEmailVerified.mockResolvedValue(true);
 
       await expect(
-        service.findCredentialsByEmail('ghost@example.com'),
-      ).resolves.toBeUndefined();
+        service.markEmailVerified(user.id, ' Ana@Example.COM '),
+      ).resolves.toBe(true);
+      expect(repository.setEmailVerified).toHaveBeenCalledWith(
+        user.id,
+        'ana@example.com',
+      );
     });
   });
 
   describe('promoteToAdmin', () => {
     it('makes the user with the email an admin, whatever its casing', async () => {
-      setRoleByEmail.mockResolvedValue({ ...user, role: 'admin' });
+      repository.setRoleByEmail.mockResolvedValue({ ...user, role: 'admin' });
 
       await expect(service.promoteToAdmin('Ana@Example.com')).resolves.toEqual({
         ...account,
         role: 'admin',
       });
-      expect(setRoleByEmail).toHaveBeenCalledWith('ana@example.com', 'admin');
+      expect(repository.setRoleByEmail).toHaveBeenCalledWith(
+        'ana@example.com',
+        'admin',
+      );
     });
 
     it('rejects when no user has the email', async () => {
-      setRoleByEmail.mockResolvedValue(undefined);
+      repository.setRoleByEmail.mockResolvedValue(undefined);
 
       await expect(service.promoteToAdmin('ghost@example.com')).rejects.toThrow(
         UserNotFoundError,

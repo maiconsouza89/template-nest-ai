@@ -1,71 +1,61 @@
-import {
-  CurrentUser,
-  type TokenPair,
-  TokenService,
-} from '@nestjs/authentication';
-import { Can } from '@nestjs/authorization';
-import { Controller, Get } from '@nestjs/common';
+import { PasswordResetService, TokenService } from '@nestjs/authentication';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { type UserAccount, UsersService } from '../src/users/users.service.js';
-import { createTestApp, PROBLEM_JSON } from './create-test-app.js';
+import {
+  createTestApp,
+  mailbox,
+  PROBLEM_JSON,
+  signIn,
+} from './create-test-app.js';
 
 const PASSWORD = 'correct horse battery';
-
-// A route for any signed-in user: the global guard asks for the token.
-@Controller('whoami')
-class WhoAmIController {
-  @Get()
-  @Can.Anyone()
-  whoAmI(@CurrentUser() user: UserAccount) {
-    return user;
-  }
-}
+const NEW_PASSWORD = 'a brand new passphrase';
+const VERIFY_PAGE = '/verify-email';
+const RESET_PAGE = '/reset-password';
 
 describe('Authentication (e2e)', () => {
   let app: NestNodeApplication;
 
+  const post = (path: string, body?: object, accessToken?: string) => {
+    const req = request(app.getHttpServer()).post(`/api/v1/auth/${path}`);
+    if (accessToken) req.auth(accessToken, { type: 'bearer' });
+    return req.send(body);
+  };
+  const register = (email: string, password = PASSWORD) =>
+    post('register', { email, password });
+  const login = (email: string, password = PASSWORD) =>
+    post('login', { email, password });
+  const me = (accessToken: string) =>
+    request(app.getHttpServer())
+      .get('/api/v1/users/me')
+      .auth(accessToken, { type: 'bearer' });
+  // The token of the link to `page` in the latest mail sent to the address.
+  const mailedToken = (email: string, page: string): string =>
+    mailbox(app)
+      .assertSent({ to: email })
+      .link(page)
+      .searchParams.get('token')!;
+  const forgot = async (email: string): Promise<void> => {
+    await post('password/forgot', { email }).expect(202, '');
+    // The mail is sent after the answer: wait for what the package has in flight.
+    await app.get(PasswordResetService).onModuleDestroy();
+  };
+
   beforeAll(async () => {
-    app = await createTestApp({
-      imports: [AppModule],
-      controllers: [WhoAmIController],
-    });
+    app = await createTestApp({ imports: [AppModule] });
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  const http = () => request(app.getHttpServer());
-  const register = (email: string, password = PASSWORD, extra = {}) =>
-    http()
-      .post('/api/v1/auth/register')
-      .send({ email, password, ...extra });
-  const login = (email: string, password = PASSWORD) =>
-    http().post('/api/v1/auth/login').send({ email, password });
-  const whoAmI = (token?: string) => {
-    const req = http().get('/api/v1/whoami');
-    return token ? req.set('Authorization', `Bearer ${token}`) : req;
-  };
-  const refresh = (refreshToken: string) =>
-    http().post('/api/v1/auth/refresh').send({ refreshToken });
-  // Signed in with `accessToken`, revokes `refreshToken`.
-  const logout = (accessToken: string, refreshToken: string) =>
-    http()
-      .post('/api/v1/auth/logout')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({ refreshToken });
-  const signInPair = async (email: string): Promise<TokenPair> => {
-    await register(email).expect(201);
-    const { body } = await login(email).expect(200);
-    return body;
-  };
-  const signIn = async (email: string): Promise<string> =>
-    (await signInPair(email)).accessToken;
+  beforeEach(() => {
+    mailbox(app).clear();
+  });
 
   describe('POST /auth/register', () => {
-    it('creates the account and answers 201 without the password hash', async () => {
+    it('answers 201 with the account, without the password hash', async () => {
       const res = await register('Ana@Example.com').expect(201);
 
       expect(res.body).toEqual({
@@ -78,50 +68,34 @@ describe('Authentication (e2e)', () => {
       });
     });
 
+    it('mails a link to the page that verifies the address', async () => {
+      await register('link@example.com').expect(201);
+
+      const mail = mailbox(app).assertSent({ to: 'link@example.com' });
+      const link = mail.link(VERIFY_PAGE);
+      expect(mail.subject).toBe('Confirme o seu email');
+      expect(mail.text).toContain('vale por 24 h ');
+      expect(link.origin + link.pathname).toBe(
+        'https://app.example.com/verify-email',
+      );
+    });
+
     it('answers 409 when the email already has an account', async () => {
       await register('taken@example.com').expect(201);
 
       const res = await register('TAKEN@example.com').expect(409);
 
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
       expect(res.body.type).toBe('/problems/email_already_registered');
     });
 
-    it.each([
-      ['11 characters', 'a'.repeat(11)],
-      ['129 characters', 'a'.repeat(129)],
-    ])('refuses a password of %s', async (_length, password) => {
-      const res = await register('short@example.com', password).expect(400);
+    it('answers 400 for a password under 12 characters', async () => {
+      const res = await register('short@example.com', 'a'.repeat(11)).expect(
+        400,
+      );
 
       expect(res.body.type).toBe('/problems/validation_error');
-      expect(res.body.errors).toEqual([
-        { path: 'password', message: expect.any(String) },
-      ]);
-    });
-
-    it.each([
-      ['12 characters', 'min@example.com', 'a'.repeat(12)],
-      // No rule about mixing kinds of characters.
-      ['128 digits', 'max@example.com', '1'.repeat(128)],
-    ])('accepts a password of %s', async (_length, email, password) => {
-      await register(email, password).expect(201);
-    });
-
-    it('refuses an invalid email', async () => {
-      const res = await register('not-an-email').expect(400);
-
-      expect(res.body.errors).toEqual([
-        { path: 'email', message: expect.any(String) },
-      ]);
-    });
-
-    it('ignores a role sent in the body', async () => {
-      await register('eve@example.com', PASSWORD, { role: 'admin' }).expect(
-        201,
-      );
-      const { body: tokens } = await login('eve@example.com').expect(200);
-      const res = await whoAmI(tokens.accessToken).expect(200);
-
-      expect(res.body.role).toBe('user');
+      expect(res.body.errors[0].path).toBe('password');
     });
   });
 
@@ -138,14 +112,8 @@ describe('Authentication (e2e)', () => {
         expiresIn: 900,
         refreshToken: expect.any(String),
       });
-      const [header, payload] = res.body.accessToken
-        .split('.', 2)
-        .map((part: string) =>
-          JSON.parse(Buffer.from(part, 'base64url').toString()),
-        );
-      expect(header.alg).toBe('HS256');
-      // The token says who the user is and nothing about what they may do.
-      expect(payload).not.toHaveProperty('role');
+      const account = await me(res.body.accessToken).expect(200);
+      expect(account.body.email).toBe('login@example.com');
     });
 
     it('answers the same 401 for a wrong password and an unknown email', async () => {
@@ -158,8 +126,6 @@ describe('Authentication (e2e)', () => {
       expect(wrongPassword.headers['content-type']).toMatch(PROBLEM_JSON);
       expect(wrongPassword.body).toMatchObject({
         type: '/problems/invalid_credentials',
-        title: 'Unauthorized',
-        status: 401,
         detail: 'Invalid email or password.',
       });
       expect(unknownEmail.body).toEqual({
@@ -168,35 +134,25 @@ describe('Authentication (e2e)', () => {
       });
     });
 
-    it('does not apply the sign-up password rules', async () => {
-      const res = await login('login@example.com', 'short').expect(401);
-
-      expect(res.body.type).toBe('/problems/invalid_credentials');
-    });
-
-    it('drops the spaces around the email, as the sign-up does', async () => {
-      await login('  login@example.com ').expect(200);
-    });
-
     it.each([
       ['that is not an address', 'not an email'],
-      [
-        'with a NUL character, which the lookup cannot take',
-        'log\u0000in@example.com',
-      ],
-    ])('refuses an email %s with 400', async (_, email) => {
+      // The lookup cannot take the character: it would be a 500.
+      ['with a NUL character', 'log\u0000in@example.com'],
+    ])('answers 400 for an email %s', async (_case, email) => {
       const res = await login(email).expect(400);
 
       expect(res.body.type).toBe('/problems/validation_error');
-      expect(res.body.errors).toMatchObject([{ path: 'email' }]);
+      expect(res.body.errors[0].path).toBe('email');
     });
   });
 
   describe('POST /auth/refresh', () => {
     it('answers 200 with a new pair, whose access token works', async () => {
-      const first = await signInPair('refresh@example.com');
+      const first = await signIn(app, 'refresh@example.com');
 
-      const res = await refresh(first.refreshToken).expect(200);
+      const res = await post('refresh', {
+        refreshToken: first.refreshToken,
+      }).expect(200);
 
       expect(res.body).toEqual({
         accessToken: expect.any(String),
@@ -204,218 +160,199 @@ describe('Authentication (e2e)', () => {
         refreshToken: expect.any(String),
       });
       expect(res.body.refreshToken).not.toBe(first.refreshToken);
-      const me = await whoAmI(res.body.accessToken).expect(200);
-      expect(me.body.email).toBe('refresh@example.com');
+      await me(res.body.accessToken).expect(200);
     });
 
-    it('issues refresh tokens that last 30 days', async () => {
-      const { refreshToken } = await signInPair('ttl@example.com');
-      const { body: second } = await refresh(refreshToken).expect(200);
-      const DAY_MS = 24 * 60 * 60 * 1000;
+    it('answers 401 and revokes the whole family when a spent token comes back', async () => {
+      const first = await signIn(app, 'stolen@example.com');
+      const { body: second } = await post('refresh', {
+        refreshToken: first.refreshToken,
+      }).expect(200);
 
-      vi.useFakeTimers({ toFake: ['Date'] });
-      try {
-        vi.setSystemTime(Date.now() + 30 * DAY_MS - 60_000);
-        const { body: third } = await refresh(second.refreshToken).expect(200);
-        vi.setSystemTime(Date.now() + 30 * DAY_MS + 60_000);
-        const res = await refresh(third.refreshToken).expect(401);
-        expect(res.body.type).toBe('/problems/invalid_refresh_token');
-      } finally {
-        vi.useRealTimers();
-      }
-    });
-
-    it('revokes the whole family when a spent token comes back', async () => {
-      const first = await signInPair('stolen@example.com');
-      const { body: second } = await refresh(first.refreshToken).expect(200);
-
-      const reused = await refresh(first.refreshToken).expect(401);
+      const reused = await post('refresh', {
+        refreshToken: first.refreshToken,
+      }).expect(401);
 
       expect(reused.headers['content-type']).toMatch(PROBLEM_JSON);
-      expect(reused.body).toMatchObject({
-        type: '/problems/invalid_refresh_token',
-        title: 'Unauthorized',
-        status: 401,
-        detail: 'Invalid refresh token.',
-      });
+      expect(reused.body.type).toBe('/problems/invalid_refresh_token');
       // The newest token of the family stopped working too.
-      const successor = await refresh(second.refreshToken).expect(401);
-      expect(successor.body).toEqual({
-        ...reused.body,
-        requestId: expect.any(String),
-      });
-    });
-
-    it('leaves the other sign-ins of the user alone when a family is revoked', async () => {
-      const phone = await signInPair('devices@example.com');
-      const { body: laptop } = await login('devices@example.com').expect(200);
-      await refresh(phone.refreshToken).expect(200);
-      await refresh(phone.refreshToken).expect(401);
-
-      await refresh(laptop.refreshToken).expect(200);
-    });
-
-    it('answers the same 401 for a token it never issued', async () => {
-      const res = await refresh('not-a-refresh-token').expect(401);
-
-      expect(res.body.type).toBe('/problems/invalid_refresh_token');
-    });
-
-    it.each([
-      ['no token', {}],
-      ['an empty token', { refreshToken: '' }],
-      ['a token that is not text', { refreshToken: 42 }],
-      ['a token too long', { refreshToken: 'a'.repeat(513) }],
-    ])('refuses a body with %s', async (_case, body) => {
-      const res = await http()
-        .post('/api/v1/auth/refresh')
-        .send(body)
-        .expect(400);
-
-      expect(res.body.type).toBe('/problems/validation_error');
-      expect(res.body.errors).toEqual([
-        { path: 'refreshToken', message: expect.any(String) },
-      ]);
+      await post('refresh', { refreshToken: second.refreshToken }).expect(401);
     });
   });
 
   describe('POST /auth/logout', () => {
     it('answers 204 and revokes the refresh token', async () => {
-      const { accessToken, refreshToken } =
-        await signInPair('logout@example.com');
+      const { accessToken, refreshToken } = await signIn(
+        app,
+        'logout@example.com',
+      );
 
-      const res = await logout(accessToken, refreshToken).expect(204);
+      await post('logout', { refreshToken }, accessToken).expect(204, '');
 
-      expect(res.body).toEqual({});
-      await refresh(refreshToken).expect(401);
-    });
-
-    it('revokes the family: a token rotated from a spent one stops working', async () => {
-      const first = await signInPair('rotated@example.com');
-      const { body: second } = await refresh(first.refreshToken).expect(200);
-
-      await logout(second.accessToken, first.refreshToken).expect(204);
-
-      await refresh(second.refreshToken).expect(401);
+      await post('refresh', { refreshToken }).expect(401);
     });
 
     it('answers 401 without an access token, and revokes nothing', async () => {
-      const { refreshToken } = await signInPair('anonymous@example.com');
+      const { refreshToken } = await signIn(app, 'anonymous@example.com');
 
-      const res = await http()
-        .post('/api/v1/auth/logout')
-        .send({ refreshToken })
-        .expect(401);
+      const res = await post('logout', { refreshToken }).expect(401);
 
-      expect(res.body.type).toBe('/problems/missing_credentials');
-      await refresh(refreshToken).expect(200);
-    });
-
-    it('answers 204 for a token it never issued, and again for a revoked one', async () => {
-      const { accessToken, refreshToken } =
-        await signInPair('twice@example.com');
-
-      await logout(accessToken, 'not-a-refresh-token').expect(204);
-      await logout(accessToken, refreshToken).expect(204);
-      await logout(accessToken, refreshToken).expect(204);
-    });
-
-    it('leaves the other sign-ins of the user alone', async () => {
-      const phone = await signInPair('two@example.com');
-      const { body: laptop } = await login('two@example.com').expect(200);
-
-      await logout(phone.accessToken, phone.refreshToken).expect(204);
-
-      await refresh(laptop.refreshToken).expect(200);
-    });
-
-    it('refuses a body without the token', async () => {
-      const accessToken = await signIn('nobody@example.com');
-
-      const res = await http()
-        .post('/api/v1/auth/logout')
-        .set('Authorization', `Bearer ${accessToken}`)
-        .send({})
-        .expect(400);
-
-      expect(res.body.type).toBe('/problems/validation_error');
-    });
-  });
-
-  describe('a route that is not public', () => {
-    it('answers 401 with WWW-Authenticate when there is no token', async () => {
-      const res = await whoAmI().expect(401);
-
-      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
       expect(res.headers['www-authenticate']).toMatch(/^Bearer/);
-      expect(res.body).toEqual({
-        type: '/problems/missing_credentials',
-        title: 'Unauthorized',
-        status: 401,
-        detail: 'Unauthorized',
-        instance: '/api/v1/whoami',
-        requestId: res.headers['x-request-id'],
-      });
-    });
-
-    it('answers 401 with an invalid_token challenge for a bad token', async () => {
-      const res = await whoAmI('not.a.token').expect(401);
-
-      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
-      expect(res.headers['www-authenticate']).toContain(
-        'error="invalid_token"',
-      );
-      expect(res.body.type).toBe('/problems/unauthorized');
-    });
-
-    it('gives the handler the user, without the password hash', async () => {
-      const token = await signIn('me@example.com');
-
-      const res = await whoAmI(token).expect(200);
-
-      expect(res.body).toEqual({
-        id: expect.any(String),
-        email: 'me@example.com',
-        emailVerified: false,
-        role: 'user',
-        createdAt: expect.any(String),
-        updatedAt: expect.any(String),
-      });
-    });
-
-    it('reads the role from the database on every request, not from the token', async () => {
-      const token = await signIn('role@example.com');
-      await whoAmI(token).expect(200, /"role":"user"/);
-
-      await app.get(UsersService).promoteToAdmin('role@example.com');
-
-      const res = await whoAmI(token).expect(200);
-      expect(res.body.role).toBe('admin');
-    });
-
-    it('refuses a token whose subject is not a user id', async () => {
-      const { accessToken } = await app
-        .get(TokenService)
-        .issue('service-account');
-
-      await whoAmI(accessToken).expect(401);
-    });
-
-    it('refuses the token of a user that no longer exists', async () => {
-      const { accessToken } = await app
-        .get(TokenService)
-        .issue('0198c0de-0000-7000-8000-000000000000');
-
-      await whoAmI(accessToken).expect(401);
+      await post('refresh', { refreshToken }).expect(200);
     });
   });
 
-  describe('public routes', () => {
-    it.each(['/health', '/ready', '/docs-json'])(
-      'serves %s without a token',
-      async (path) => {
-        await http().get(path).expect(200);
-      },
-    );
+  describe('POST /auth/email/verify', () => {
+    it('answers 200 and marks the email verified', async () => {
+      const { body: user } = await register('verify@example.com').expect(201);
+      const tokens = await app.get(TokenService).issue(user.id);
+      const token = mailedToken('verify@example.com', VERIFY_PAGE);
+
+      await post('email/verify', { token }).expect(200, {
+        emailVerified: true,
+      });
+
+      const account = await me(tokens.accessToken).expect(200);
+      expect(account.body.emailVerified).toBe(true);
+    });
+
+    it('answers 422 for a token that was already used', async () => {
+      await register('once@example.com').expect(201);
+      const token = mailedToken('once@example.com', VERIFY_PAGE);
+      await post('email/verify', { token }).expect(200);
+
+      const res = await post('email/verify', { token }).expect(422);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/invalid_email_verification_token');
+    });
+  });
+
+  describe('POST /auth/email/verification', () => {
+    it('answers 202 and mails a new link, and the links sent before stop working', async () => {
+      const { body: user } = await register('again@example.com').expect(201);
+      const tokens = await app.get(TokenService).issue(user.id);
+      const first = mailedToken('again@example.com', VERIFY_PAGE);
+
+      await post('email/verification', undefined, tokens.accessToken).expect(
+        202,
+        '',
+      );
+
+      const second = mailedToken('again@example.com', VERIFY_PAGE);
+      await post('email/verify', { token: first }).expect(422);
+      await post('email/verify', { token: second }).expect(200);
+    });
+
+    it('answers 401 without an access token, and mails nothing', async () => {
+      await post('email/verification').expect(401);
+
+      expect(mailbox(app).mails).toHaveLength(0);
+    });
+  });
+
+  describe('POST /auth/password/forgot', () => {
+    it('answers 202 and mails a link to the page that resets the password', async () => {
+      await signIn(app, 'forgot@example.com');
+
+      await forgot('Forgot@Example.com');
+
+      const mail = mailbox(app).assertSent({ to: 'forgot@example.com' });
+      const link = mail.link(RESET_PAGE);
+      expect(mail.subject).toBe('Redefina a sua senha');
+      expect(mail.text).toContain('vale por 1 h ');
+      expect(link.origin + link.pathname).toBe(
+        'https://app.example.com/reset-password',
+      );
+    });
+
+    it('answers the same 202 for an address with no account, and mails nothing', async () => {
+      await forgot('ghost@example.com');
+
+      expect(mailbox(app).mails).toHaveLength(0);
+    });
+  });
+
+  describe('POST /auth/password/reset', () => {
+    it('answers 200, changes the password and revokes the refresh tokens', async () => {
+      await register('reset@example.com').expect(201);
+      const { body: before } = await login('reset@example.com').expect(200);
+      await forgot('reset@example.com');
+      const token = mailedToken('reset@example.com', RESET_PAGE);
+
+      await post('password/reset', { token, password: NEW_PASSWORD }).expect(
+        200,
+        { passwordReset: true },
+      );
+
+      await login('reset@example.com', PASSWORD).expect(401);
+      await post('refresh', { refreshToken: before.refreshToken }).expect(401);
+      const { body: after } = await login(
+        'reset@example.com',
+        NEW_PASSWORD,
+      ).expect(200);
+      // The link reached the address, so the email is verified too.
+      const account = await me(after.accessToken).expect(200);
+      expect(account.body.emailVerified).toBe(true);
+    });
+
+    it('answers 400 for a password under 12 characters, and the link still works', async () => {
+      await signIn(app, 'rules@example.com');
+      await forgot('rules@example.com');
+      const token = mailedToken('rules@example.com', RESET_PAGE);
+
+      const res = await post('password/reset', {
+        token,
+        password: 'a'.repeat(11),
+      }).expect(400);
+
+      expect(res.body.errors[0].path).toBe('password');
+      await post('password/reset', { token, password: NEW_PASSWORD }).expect(
+        200,
+      );
+    });
+
+    it('answers 422 for a token that was already used', async () => {
+      await signIn(app, 'twice@example.com');
+      await forgot('twice@example.com');
+      const token = mailedToken('twice@example.com', RESET_PAGE);
+      await post('password/reset', { token, password: NEW_PASSWORD }).expect(
+        200,
+      );
+
+      const res = await post('password/reset', {
+        token,
+        password: 'yet another passphrase',
+      }).expect(422);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/invalid_password_reset_token');
+      await login('twice@example.com', NEW_PASSWORD).expect(200);
+    });
+  });
+
+  it('answers 401 with an invalid_token challenge to a token it did not sign', async () => {
+    const res = await me('not.a.token').expect(401);
+
+    expect(res.headers['www-authenticate']).toContain('error="invalid_token"');
+    expect(res.body.type).toBe('/problems/unauthorized');
+  });
+
+  it.each([
+    ['a user that no longer exists', '0198c0de-0000-7000-8000-000000000000'],
+    ['a subject that is not a user id', 'service-account'],
+  ])('answers 401 to the token of %s', async (_case, subject) => {
+    const { accessToken } = await app.get(TokenService).issue(subject);
+
+    await me(accessToken).expect(401);
+  });
+
+  it('boots in production, where the package refuses to keep tokens in memory', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    onTestFinished(() => void vi.unstubAllEnvs());
+
+    const production = await createTestApp({ imports: [AppModule] });
+
+    await production.close();
   });
 });

@@ -49,6 +49,6 @@ A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a
 
    Para uma lista com filtros na query string, estenda o schema no `<feature>.schemas.ts`: `pageQuerySchema.extend({ status: z.enum(STATUSES).optional() })`.
 
-4. Teste o repositório num teste de integração: as páginas saem em ordem de criação, a última tem `nextCursor: null`, e um registro criado depois de uma página aparece nas seguintes. Copie os casos de `findPage` em `src/users/users.repository.int-spec.ts`.
+4. Teste o repositório num teste de integração: as páginas saem em ordem de criação, e a última tem `nextCursor: null`. Copie o caso de `findPage` em `src/users/users.repository.int-spec.ts`.
 
 5. Teste a rota num teste e2e: siga o `nextCursor` até `null` e confira que `limit=0` e `limit=101` respondem 400 `validation_error`.

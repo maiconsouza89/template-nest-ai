@@ -18,7 +18,7 @@ Antes de começar:
 
 A lista de sugestões só mostra verificações que já rodaram no repositório. Se o CI ainda não rodou, `CI passed` pode não aparecer como sugestão; digite o nome exato mesmo assim.
 
-Exija só `CI passed`, não os jobs um a um: ele falha quando qualquer job falha, e continua valendo quando um job novo entra no workflow. Os outros jobs são pulados num pull request só de documentação, e um deles exigido na regra deixaria esse pull request bloqueado. Veja [Integração contínua](../reference/integracao-continua.md#jobs).
+Exija só `CI passed`, não os jobs um a um: ele falha quando qualquer job falha, e continua valendo quando um job novo entra no `needs` dele. Os outros jobs são pulados num pull request só de documentação, e o da imagem Docker, fora de uma tag de versão, e um deles exigido na regra deixaria esse pull request bloqueado. Veja [Integração contínua](../reference/integracao-continua.md#jobs).
 
 ## Pela linha de comando
 
