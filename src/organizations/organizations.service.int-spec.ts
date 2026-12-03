@@ -8,7 +8,10 @@ import type { Database } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from '../users/users.errors.js';
 import type { UserAccount } from '../users/users.service.js';
 import { users } from '../users/users.table.js';
-import { LastOwnerError } from './organizations.errors.js';
+import {
+  LastOwnerError,
+  OrganizationNotFoundError,
+} from './organizations.errors.js';
 import { OrganizationsModule } from './organizations.module.js';
 import { OrganizationsRepository } from './organizations.repository.js';
 import { OrganizationsService } from './organizations.service.js';
@@ -111,6 +114,19 @@ describe('OrganizationsService', () => {
       const rejected = results.filter((result) => result.status === 'rejected');
       expect(rejected).toHaveLength(1);
       expect(rejected[0].reason).toBeInstanceOf(LastOwnerError);
+      await expect(repository.countOwners(organizationId)).resolves.toBe(1);
+    });
+
+    it('stays when two owners remove each other at once', async () => {
+      const results = await Promise.allSettled([
+        service.removeMember(ana, organizationId, bia.id),
+        service.removeMember(bia, organizationId, ana.id),
+      ]);
+
+      // The second, once it has the lock, is no longer a member.
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(OrganizationNotFoundError);
       await expect(repository.countOwners(organizationId)).resolves.toBe(1);
     });
 

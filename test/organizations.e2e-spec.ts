@@ -1,6 +1,10 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import {
+  memberResponseSchema,
+  organizationResponseSchema,
+} from '../src/organizations/organizations.mapper.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import type { OrganizationRole } from '../src/organizations/organizations.table.js';
 import { UsersService } from '../src/users/users.service.js';
@@ -106,10 +110,11 @@ describe('Organizations (e2e)', () => {
   });
 
   describe('GET /organizations/:organizationId', () => {
-    it('answers 200 to a member', async () => {
+    it('answers 200 to a member, as the OpenAPI document describes', async () => {
       const res = await http('get', `/${organizationId}`, member).expect(200);
 
       expect(res.body).toMatchObject({ id: organizationId, role: 'member' });
+      organizationResponseSchema.parse(res.body);
     });
 
     it('answers the same 404 to someone who is not a member, and for an id that does not exist', async () => {
@@ -199,6 +204,7 @@ describe('Organizations (e2e)', () => {
         { userId: member.id, role: 'member' },
       ]);
       expect(rest.body.nextCursor).toBeNull();
+      memberResponseSchema.array().parse(page.body.items);
     });
 
     it('answers 404 to someone who is not a member', async () => {
@@ -317,6 +323,31 @@ describe('Organizations (e2e)', () => {
       const res = await leave(await account()).expect(404);
 
       expect(res.body.type).toBe('/problems/organization_not_found');
+    });
+  });
+
+  describe('OpenAPI', () => {
+    it('documents the success responses, with their schema and example', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/docs-json')
+        .expect(200);
+      const routes = body.paths['/api/v1/organizations/{organizationId}'];
+      const members =
+        body.paths['/api/v1/organizations/{organizationId}/members'];
+      const membership =
+        body.paths['/api/v1/organizations/{organizationId}/membership'];
+
+      expect(
+        routes.get.responses['200'].content['application/json'].schema,
+      ).toEqual({ $ref: '#/components/schemas/OrganizationResponse' });
+      expect(
+        members.get.responses['200'].content['application/json'].schema
+          .properties.items.items,
+      ).toEqual({ $ref: '#/components/schemas/MemberResponse' });
+      expect(
+        body.components.schemas.OrganizationResponse.example,
+      ).toMatchObject({ name: 'Acme', role: 'owner' });
+      expect(membership.delete.responses).toHaveProperty('204');
     });
   });
 });

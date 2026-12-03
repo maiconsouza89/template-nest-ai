@@ -187,6 +187,7 @@ GET /api/v1/users?limit=2&cursor=0198c0de-0000-7000-8000-000000000002
 | Nome | Arquivo | Papel |
 |---|---|---|
 | `pageQuerySchema`, `PageQuery` | `src/http/pagination.ts` | Schema Zod da query string. Usado só por controllers. |
+| `pageResponseSchema(item)` | `src/http/pagination.ts` | Schema Zod de `{ items, nextCursor }`, para declarar a resposta de uma lista no OpenAPI. Usado só por controllers. |
 | `PageParams` | `src/database/page.ts` | `{ limit, cursor? }`: o que services e repositórios recebem. A saída do `pageQuerySchema` tem esse formato. |
 | `Page<T>` | `src/database/page.ts` | `{ items, nextCursor }`. |
 | `toPage(rows, limit, cursorOf?)` | `src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. O cursor é o `id` da última linha; linhas ordenadas por outra coluna dizem qual em `cursorOf`, como os membros de uma organização: `toPage(rows, limit, (member) => member.userId)`. |

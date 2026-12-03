@@ -55,6 +55,7 @@ Um membro:
 ```
 
 - As respostas são montadas por `toOrganizationResponse` e `toMemberResponse`, de `src/organizations/organizations.mapper.ts`, que listam os campos um a um.
+- Os formatos vêm de `organizationResponseSchema` e `memberResponseSchema`, schemas Zod do mesmo arquivo, com um `example` cada, que o documento OpenAPI mostra como os componentes `OrganizationResponse` e `MemberResponse`. Os tipos `OrganizationResponse` e `MemberResponse` são inferidos deles, e o controller os declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) com `@ApiOkResponse({ standardSchema })`; as listas, com `pageResponseSchema(item)`. As datas saem como texto ISO 8601.
 - `joinedAt` é quando o usuário entrou na organização, não quando criou a conta.
 
 ## Campos
@@ -183,8 +184,8 @@ O `OrganizationsRepository`, de `src/organizations/organizations.repository.ts`,
 |---|---|---|
 | `src/organizations/organizations.policy.spec.ts` | Unitário | Cada habilidade, com os papéis que permite e os que nega. |
 | `src/organizations/organizations.repository.int-spec.ts` | Integração | As duas listas paginadas, com o papel e com o email. |
-| `src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado) e o último owner sob concorrência: dois owners que se rebaixam, ou saem, ao mesmo tempo. |
-| `test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. |
+| `src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. |
+| `test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. |
 | `test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização e recusa o `organizationName` ausente, vazio ou longo. |
 
 O teste de concorrência atrasa `countOwners` para que as duas mudanças contem os owners antes de qualquer uma gravar; sem a trava, ele falha.
@@ -196,7 +197,7 @@ O teste de concorrência atrasa `countOwners` para que as duas mudanças contem 
 | `src/organizations/organizations.module.ts` | `OrganizationsModule`: registra o controller, o service, a policy e o repositório; exporta o service. |
 | `src/organizations/organizations.controller.ts` | As sete rotas. |
 | `src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome e do papel. |
-| `src/organizations/organizations.mapper.ts` | `toOrganizationResponse` e `toMemberResponse`. |
+| `src/organizations/organizations.mapper.ts` | Os schemas das respostas, com exemplo, e `toOrganizationResponse` e `toMemberResponse`. |
 | `src/organizations/organizations.service.ts` | `OrganizationsService`. |
 | `src/organizations/organizations.policy.ts` | `OrganizationsPolicy`. |
 | `src/organizations/organizations.repository.ts` | `OrganizationsRepository`. |

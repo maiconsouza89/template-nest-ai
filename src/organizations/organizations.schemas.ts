@@ -10,7 +10,9 @@ export const renameOrganizationSchema = z.object({
 });
 export type RenameOrganizationInput = z.infer<typeof renameOrganizationSchema>;
 
+export const organizationRoleSchema = z.enum(ORGANIZATION_ROLES);
+
 export const changeMemberRoleSchema = z.object({
-  role: z.enum(ORGANIZATION_ROLES),
+  role: organizationRoleSchema,
 });
 export type ChangeMemberRoleInput = z.infer<typeof changeMemberRoleSchema>;

@@ -105,7 +105,8 @@ export class OrganizationsService {
     );
     const member = await this.member(organizationId, userId);
     if (role !== 'owner') await this.keepAnotherOwner(organizationId, member);
-    // Gone in between through a path that skips the lock (its account deleted).
+    // A guard: only a write outside this service (a user row deleted straight
+    // in the database, cascading) drops a membership without the lock.
     if (!(await this.organizations.setRole(organizationId, userId, role))) {
       throw new MemberNotFoundError();
     }

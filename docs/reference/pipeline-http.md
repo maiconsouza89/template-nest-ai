@@ -564,6 +564,7 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 - Um parâmetro sem `schema` não tem o formato descrito.
 - Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
 - As respostas de sucesso não são derivadas do código: declare-as no handler com os decorators do `@nestjs/swagger`, como `@ApiOkResponse()`. Uma resposta declarada no handler prevalece sobre a `default`.
+- Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `src/http/pagination.ts`. Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`. Hoje só `organizations` declara as respostas assim; veja [Organizações](organizacoes.md#rotas).
 
 ### Schema `ProblemDetails`
 

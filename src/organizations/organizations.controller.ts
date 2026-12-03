@@ -10,12 +10,19 @@ import {
   Patch,
   Query,
 } from '@nestjs/common';
+import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
-import { type PageQuery, pageQuerySchema } from '../http/pagination.js';
+import {
+  type PageQuery,
+  pageQuerySchema,
+  pageResponseSchema,
+} from '../http/pagination.js';
 import type { UserAccount } from '../users/users.service.js';
 import {
   type MemberResponse,
+  memberResponseSchema,
   type OrganizationResponse,
+  organizationResponseSchema,
   toMemberResponse,
   toOrganizationResponse,
 } from './organizations.mapper.js';
@@ -39,6 +46,10 @@ export class OrganizationsController {
   constructor(private readonly organizations: OrganizationsService) {}
 
   @Get()
+  @ApiOkResponse({
+    description: 'The organizations the caller is a member of.',
+    standardSchema: pageResponseSchema(organizationResponseSchema),
+  })
   async list(
     @CurrentUser() user: UserAccount,
     @Query({ schema: pageQuerySchema }) query: PageQuery,
@@ -50,6 +61,10 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId')
+  @ApiOkResponse({
+    description: "The organization, with the caller's role in it.",
+    standardSchema: organizationResponseSchema,
+  })
   async findOne(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -62,6 +77,10 @@ export class OrganizationsController {
 
   @Patch(':organizationId')
   @Authenticate({ verifiedEmail: true })
+  @ApiOkResponse({
+    description: 'The renamed organization.',
+    standardSchema: organizationResponseSchema,
+  })
   async rename(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -74,6 +93,10 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/members')
+  @ApiOkResponse({
+    description: 'The members of the organization.',
+    standardSchema: pageResponseSchema(memberResponseSchema),
+  })
   async listMembers(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -88,6 +111,10 @@ export class OrganizationsController {
 
   @Patch(':organizationId/members/:userId')
   @Authenticate({ verifiedEmail: true })
+  @ApiOkResponse({
+    description: 'The member, with their new role.',
+    standardSchema: memberResponseSchema,
+  })
   async changeMemberRole(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -108,6 +135,7 @@ export class OrganizationsController {
   @Delete(':organizationId/members/:userId')
   @Authenticate({ verifiedEmail: true })
   @HttpCode(204)
+  @ApiNoContentResponse({ description: 'The member was removed.' })
   removeMember(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -119,6 +147,7 @@ export class OrganizationsController {
 
   @Delete(':organizationId/membership')
   @HttpCode(204)
+  @ApiNoContentResponse({ description: 'The caller left the organization.' })
   leave(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
