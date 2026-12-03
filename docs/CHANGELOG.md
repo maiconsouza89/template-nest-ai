@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+### 2026-12-03 — YAGNI e alinhamento às fontes oficiais no `AGENTS.md`
+
+- Toda mudança pondera YAGNI: só o que a tarefa pede hoje, e abstração, opção ou ponto de extensão entram quando um uso real os pede.
+- O código fica alinhado às skills do Nest e às documentações oficiais. Divergir delas por um motivo que compense é decisão do usuário: o agente apresenta a recomendação da fonte, a proposta, o motivo e o custo de cada caminho antes de implementar.
+
+Documentos: [`AGENTS.md`](../AGENTS.md)
+
 ### 2026-12-03 — Simplificação do template
 
 Fecha a simplificação do template, feita em seis pull requests: o código segue as skills oficiais do Nest na forma e fica só com o que elas recomendam, e o que cerca o código encolhe junto. O resumo das cinco primeiras está nas entradas de 2026-12-02 e 2026-12-03 abaixo:
