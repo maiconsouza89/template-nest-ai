@@ -1,10 +1,9 @@
-import { getDrizzleToken } from '@nestjs/drizzle';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { CapturingLogger } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import type { Database } from '../src/database/database.js';
 import { createTestApp } from './create-test-app.js';
+import { testDatabase } from './database/postgres-database.js';
 
 describe('Health (e2e)', () => {
   let app: NestNodeApplication;
@@ -22,8 +21,7 @@ describe('Health (e2e)', () => {
   });
 
   const http = () => request(app.getHttpServer());
-  const pool = () =>
-    app.get<Database>(getDrizzleToken(), { strict: false }).$client;
+  const pool = () => testDatabase(app).$client;
 
   it('GET /health answers 200 without touching the database', async () => {
     const query = vi.spyOn(pool(), 'query');

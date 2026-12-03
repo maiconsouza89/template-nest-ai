@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-03 — Transações entre providers com nestjs-cls
+
+Nenhuma mudança no contrato HTTP. Prepara a etapa 2 do roadmap de Organizações, em que o cadastro grava por duas features numa transação só.
+
+- Entram `nestjs-cls`, `@nestjs-cls/transactional` e `@nestjs-cls/transactional-adapter-drizzle-orm`. O `DatabaseModule` registra o `ClsModule` global com o plugin transacional sobre o client do `@nestjs/drizzle`.
+- `UsersRepository`, `TasksRepository`, `DrizzleRefreshTokenStore` e `DrizzleEmailTokenStore` injetam `TransactionHost<DatabaseAdapter>` e consultam por `txHost.tx`. Dentro de um método com `@Transactional()` eles rodam na mesma transação; fora, cada query é confirmada sozinha, como antes. Só a `DatabaseProbe` continua com o client.
+- Nenhuma feature usa `@Transactional()` ainda. `src/database/transactions.int-spec.ts` prova o tudo ou nada com dois repositórios.
+- `deleteExpired` do store de refresh tokens roda os dois deletes em sequência, e não mais com `Promise.all`: numa transação eles dividem uma conexão.
+- Lint: a regra nova `database-client-only-in-database` reprova `@nestjs/drizzle` fora de `src/database/`; controllers e services não importam os tipos do client (`src/database/database.ts`); o oxlint reprova `TransactionHost` em `*.service.ts`, e o dependency-cruiser, `@nestjs-cls/transactional` em controllers.
+- Testes: `createTestDatabase` sai. `createTestDatabaseModule({ providers, imports })` monta o `DatabaseModule` da aplicação sobre o banco do arquivo, `testDatabase(app)` devolve o client e `useTestDatabase(builder)` é o override que `createTestApp` também usa. `test/authentication-storage.ts` tem o `authenticationStorageProvider()` dos testes dos stores.
+
+Documentos: [ADR 0014](adr/0014-propagar-transacoes-com-nestjs-cls.md) · [Banco de dados](reference/banco-de-dados.md#transações) · [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Testes](reference/testes.md#banco-dos-testes-de-integração-e-e2e) · [Gravar por duas features numa transação](how-to/gravar-por-duas-features-numa-transacao.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+
 ### 2026-12-03 — Tutoriais e explicações: os quatro pilares do Diátaxis
 
 A documentação passa a ter os quatro tipos do Diátaxis: `docs/tutorials/` e `docs/explanation/`, que o `AGENTS.md` já citava, ganham os primeiros documentos.

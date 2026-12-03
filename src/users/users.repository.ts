@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, asc, eq, gt } from 'drizzle-orm';
-import type { Database } from '../database/database.js';
+import type { DatabaseAdapter } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
@@ -19,13 +19,13 @@ export interface NewUser {
 
 @Injectable()
 export class UsersRepository {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(private readonly txHost: TransactionHost<DatabaseAdapter>) {}
 
   async create(user: NewUser): Promise<User> {
     try {
       // The named fields only: whatever else the object carries (a `role`
       // from a request body) must not reach a column.
-      const [created] = await this.db
+      const [created] = await this.txHost.tx
         .insert(users)
         .values({ email: user.email, passwordHash: user.passwordHash })
         .returning();
@@ -39,13 +39,16 @@ export class UsersRepository {
   }
 
   async findById(id: string): Promise<User | undefined> {
-    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    const [user] = await this.txHost.tx
+      .select()
+      .from(users)
+      .where(eq(users.id, id));
     return user;
   }
 
   // `email` as stored: in lower case.
   async findByEmail(email: string): Promise<User | undefined> {
-    const [user] = await this.db
+    const [user] = await this.txHost.tx
       .select()
       .from(users)
       .where(eq(users.email, email));
@@ -55,7 +58,7 @@ export class UsersRepository {
   async findPage({ limit, cursor }: PageParams): Promise<Page<User>> {
     // Keyset paging on the primary key: no OFFSET, and one row more than the
     // page to learn whether there is a next one.
-    const rows = await this.db
+    const rows = await this.txHost.tx
       .select()
       .from(users)
       .where(cursor ? gt(users.id, cursor) : undefined)
@@ -65,13 +68,16 @@ export class UsersRepository {
   }
 
   async setPasswordHash(id: string, passwordHash: string): Promise<void> {
-    await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
+    await this.txHost.tx
+      .update(users)
+      .set({ passwordHash })
+      .where(eq(users.id, id));
   }
 
   async setEmailVerified(id: string, email: string): Promise<boolean> {
     // One conditional write: a link mailed to an address the user has since
     // changed verifies nothing.
-    const updated = await this.db
+    const updated = await this.txHost.tx
       .update(users)
       .set({ emailVerified: true })
       .where(and(eq(users.id, id), eq(users.email, email)))
@@ -83,7 +89,7 @@ export class UsersRepository {
     email: string,
     role: UserRole,
   ): Promise<User | undefined> {
-    const [updated] = await this.db
+    const [updated] = await this.txHost.tx
       .update(users)
       .set({ role })
       .where(eq(users.email, email))

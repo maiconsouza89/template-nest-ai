@@ -1,6 +1,6 @@
 # Banco de dados
 
-Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação registra, a paginação das listas, os comandos de migration e os arquivos envolvidos.
+Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação registra, as transações, a paginação das listas, os comandos de migration e os arquivos envolvidos.
 
 ## Versões
 
@@ -11,6 +11,9 @@ Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação 
 | `drizzle-kit` | 1.0.0-rc.6 | Versão exata; dependência de desenvolvimento. |
 | `@nestjs/drizzle` | 0.0.2 | Versão exata. |
 | `pg` | 8 | Driver. |
+| `nestjs-cls` | 7 | Guarda a transação em `AsyncLocalStorage`. De terceiros. |
+| `@nestjs-cls/transactional` | 4 | `@Transactional()` e `TransactionHost`. |
+| `@nestjs-cls/transactional-adapter-drizzle-orm` | 2 | Adapter do plugin para o Drizzle. |
 
 ## Serviço local
 
@@ -43,22 +46,61 @@ Referência do banco PostgreSQL: o serviço local, a conexão que a aplicação 
 
 ## Injeção
 
-O banco é injetado com `@InjectDrizzle()`, em repositórios (`*.repository.ts`) e stores (`*.store.ts`):
+Repositórios (`*.repository.ts`) e stores (`*.store.ts`) injetam o `TransactionHost` e rodam toda query por `txHost.tx`:
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
-import type { Database } from '../database/database.js';
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { eq } from 'drizzle-orm';
+import type { DatabaseAdapter } from '../database/database.js';
+import { examples } from './examples.table.js';
 
 @Injectable()
 export class ExampleRepository {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(private readonly txHost: TransactionHost<DatabaseAdapter>) {}
+
+  async findById(id: string) {
+    const [row] = await this.txHost.tx
+      .select()
+      .from(examples)
+      .where(eq(examples.id, id));
+    return row;
+  }
 }
 ```
 
-`Database`, de `src/database/database.ts`, é o tipo do banco injetado: o Drizzle sobre um pool do `pg`, acessível em `db.$client`.
+| Nome | Arquivo | Papel |
+|---|---|---|
+| `TransactionHost` | `@nestjs-cls/transactional` | Classe injetada pelo tipo: importe o valor, não `import type`. |
+| `DatabaseAdapter` | `src/database/database.ts` | Argumento de tipo do `TransactionHost`: dá a `txHost.tx` a API de queries do Drizzle. |
+| `txHost.tx` | | A transação aberta por `@Transactional()`; fora de uma, o client, e cada query é confirmada sozinha. Leia a cada query: não guarde o valor num campo. |
+| `Database` | `src/database/database.ts` | O client: o Drizzle sobre um pool do `pg`, acessível em `db.$client`. |
 
-O provider é global: nenhum módulo precisa importar o `DatabaseModule` para injetar o banco. Controllers e services não importam `drizzle-orm`, `pg` nem `@nestjs/drizzle`; as [regras de arquitetura](arquitetura.md) reprovam o import.
+O client é injetado com `@InjectDrizzle()` só em `src/database/`. Quem o usa é a `DatabaseProbe`: a verificação de prontidão testa a conexão e nunca participa de uma transação. Um repositório que guardasse o client rodaria fora da transação de quem o chama.
+
+Os dois providers são globais: nenhum módulo precisa importar o `DatabaseModule` para injetá-los. As [regras de arquitetura](arquitetura.md) reprovam `@nestjs/drizzle` fora de `src/database/`, e `drizzle-orm`, `pg`, `DatabaseAdapter` e `TransactionHost` em controllers e services.
+
+## Transações
+
+O `DatabaseModule` registra o `ClsModule` do `nestjs-cls` com o plugin transacional e o adapter do Drizzle, sobre o token do client. Um método marcado com `@Transactional()` abre uma transação e a guarda num `AsyncLocalStorage`; todo repositório e store chamado dentro dele, de qualquer feature, a encontra em `txHost.tx`.
+
+| Situação | O que acontece |
+|---|---|
+| O método retorna | `COMMIT`: todas as escritas valem. |
+| O método lança | `ROLLBACK`: nenhuma escrita vale, e o erro segue para quem chamou. |
+| `@Transactional()` dentro de outro | Entra na transação que já está aberta. |
+| Fora de `@Transactional()` | Cada query é confirmada sozinha, numa conexão do pool: numa requisição, no comando `users:promote` e no job de limpeza. |
+
+Nenhuma feature usa `@Transactional()` ainda. O `ClsModule` não monta middleware: o contexto só existe dentro de um método transacional.
+
+Dentro de um método transacional:
+
+- Todas as queries usam a mesma conexão, uma depois da outra. Não dispare duas com `Promise.all`.
+- Nada de chamada HTTP, envio de email ou fila: a conexão e os locks ficam presos enquanto o serviço externo não responde.
+- Um erro do banco encerra a transação. Depois de uma query que falhou (inclusive uma violação de unicidade convertida em erro de domínio, como `EmailAlreadyRegisteredError`), o PostgreSQL recusa as seguintes e desfaz tudo no fim, mesmo que o método capture o erro e retorne. Deixe o erro subir.
+- As operações de token do `@nestjs/authentication` (`tokens.refresh`, `tokens.revoke`, a redefinição de senha e a verificação de email) ficam de fora: os stores entram na transação, e o token gasto ou a família revogada antes de um erro seriam desfeitos com ela.
+
+Para usar, veja [Gravar por duas features numa transação](../how-to/gravar-por-duas-features-numa-transacao.md). O motivo da escolha está no [ADR 0014](../adr/0014-propagar-transacoes-com-nestjs-cls.md).
 
 ## Tabelas
 
@@ -83,7 +125,7 @@ O repositório grava e converte a violação num erro de domínio que estende `C
 
 ```ts
 try {
-  const [created] = await this.db
+  const [created] = await this.txHost.tx
     .insert(users)
     .values({ email: user.email, passwordHash: user.passwordHash })
     .returning();
@@ -222,8 +264,9 @@ drizzle/
 | `drizzle.config.ts` | Configuração do Drizzle Kit: dialeto, caminho das tabelas, pasta das migrations e URL do banco. |
 | `drizzle/` | Migrations. A pasta é criada pela primeira migration. |
 | `src/config/database.config.ts` | Namespace `database`. |
-| `src/database/database.module.ts` | `DatabaseModule`: registra o banco com a URL do namespace `database` e a espera de 5 segundos por conexão. Os testes trocam o namespace para conectar no banco deles; veja [Testes](testes.md). |
-| `src/database/database.ts` | O tipo `Database`. |
+| `src/database/database.module.ts` | `DatabaseModule`: registra o banco com a URL do namespace `database` e a espera de 5 segundos por conexão, e o plugin transacional. Os testes trocam o namespace para conectar no banco deles; veja [Testes](testes.md). |
+| `src/database/database.ts` | Os tipos `Database` e `DatabaseAdapter`. |
+| `src/database/transactions.int-spec.ts` | Prova a transação entre dois repositórios: tudo ou nada dentro de `@Transactional()`, cada escrita por si fora dele. |
 | `src/database/migrations.ts` | `applyMigrations(pool)`: aplica as migrations de `drizzle/`. Usado pelo passo de release e pelos bancos de teste. |
 | `src/database/migrate.cli.ts` | Comando `db:migrate:release`. |
 | `src/database/unique-violation.ts` | `isUniqueViolation`. |

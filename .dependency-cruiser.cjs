@@ -12,8 +12,8 @@ const TEST_CODE = ['[.-]spec\\.ts$', '^test/', '^vitest\\.config'];
 /** Matches an npm package whether or not it is installed. */
 const pkg = (names) => `(^|node_modules/)(${names})(/|$)`;
 const DATA_ACCESS = pkg('drizzle-orm|pg');
-// What controllers and services may not touch: the driver and its Nest wrapper.
-const DATABASE_CLIENT = pkg('drizzle-orm|pg|@nestjs/drizzle');
+// The types of the client and of the `TransactionHost` that hands it out.
+const CLIENT_TYPES = '^src/database/database\\.ts$';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -44,21 +44,30 @@ module.exports = {
     {
       name: 'controller-not-to-data',
       comment:
-        'A controller only does HTTP: it reaches data through the service, never through a repository, a table or the driver.',
+        'A controller only does HTTP: it reaches data through the service, never through a repository, a table, the driver, the client or a transaction.',
       severity: 'error',
       from: { path: '\\.controller\\.ts$' },
-      to: { path: ['\\.(repository|table)\\.ts$', DATABASE_CLIENT] },
+      to: {
+        path: [
+          '\\.(repository|table)\\.ts$',
+          DATA_ACCESS,
+          CLIENT_TYPES,
+          pkg('@nestjs-cls/transactional'),
+        ],
+      },
     },
     {
       name: 'service-not-to-http-or-driver',
       comment:
-        'A service holds the rules: it knows neither HTTP (controllers, platform types) nor the database driver.',
+        'A service holds the rules: it knows neither HTTP (controllers, platform types) nor the database driver or client. ' +
+        'It opens a transaction with @Transactional() and leaves txHost.tx to the repositories.',
       severity: 'error',
       from: { path: '\\.service\\.ts$' },
       to: {
         path: [
           '\\.controller\\.ts$',
-          DATABASE_CLIENT,
+          DATA_ACCESS,
+          CLIENT_TYPES,
           pkg('@nestjs/platform-[^/]+'),
         ],
       },
@@ -82,6 +91,15 @@ module.exports = {
         pathNot: ['^(src|test)/database/', '\\.(repository|table|store)\\.'],
       },
       to: { path: DATA_ACCESS },
+    },
+    {
+      name: 'database-client-only-in-database',
+      comment:
+        'Only src/database/ injects the Drizzle client (@nestjs/drizzle). A repository or store that held it ' +
+        'would run outside the transaction of @Transactional(): they inject TransactionHost and query through txHost.tx.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/database/' },
+      to: { path: pkg('@nestjs/drizzle') },
     },
 
     // ── Hygiene ─────────────────────────────────────────────────────────────

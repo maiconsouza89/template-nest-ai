@@ -54,10 +54,11 @@ error controller-not-to-data: src/tasks/tasks.controller.ts → drizzle-orm
 
 | Regra | Proíbe |
 |---|---|
-| `controller-not-to-data` | Controller importar `*.repository.ts`, `*.table.ts`, `drizzle-orm`, `pg` ou `@nestjs/drizzle`. |
-| `service-not-to-http-or-driver` | Service importar controller, `drizzle-orm`, `pg`, `@nestjs/drizzle` ou `@nestjs/platform-*`. |
+| `controller-not-to-data` | Controller importar `*.repository.ts`, `*.table.ts`, `drizzle-orm`, `pg`, `src/database/database.ts` (os tipos do client) ou `@nestjs-cls/transactional`. |
+| `service-not-to-http-or-driver` | Service importar controller, `drizzle-orm`, `pg`, `src/database/database.ts` (os tipos do client) ou `@nestjs/platform-*`. |
 | `repository-not-to-upper-layers` | Repositório importar service ou controller. |
 | `data-access-only-in-data-files` | `drizzle-orm` e `pg` fora de `src/database/`, `*.repository.ts`, `*.table.ts` e `*.store.ts` (e dos testes desses arquivos) e de `test/database/`, que cria os bancos dos testes. |
+| `database-client-only-in-database` | `@nestjs/drizzle` em `src/` fora de `src/database/`: só ali o client é injetado. Repositórios e stores injetam o `TransactionHost`. |
 
 ### Higiene
 
@@ -82,7 +83,9 @@ O oxlint roda sobre `src/` e `test/`. Além das regras padrão dele, estas ficam
 | `no-restricted-properties` | Ler `process.env`, inclusive por desestruturação (`const { env } = process`), e usar `globalThis.process`, fora de `src/config/env.schema.ts`. |
 | `no-restricted-imports` | Importar de `node:process` ou `process`, fora de `src/config/env.schema.ts`, o `env`, o default (`import proc from 'node:process'`) ou o namespace (`import * as proc`). Os outros imports nomeados (`import { argv, exitCode }`) continuam liberados. |
 
-As duas últimas mantêm a leitura do ambiente num lugar só; veja [Configuração](configuracao.md#restrições). A exceção de `src/config/env.schema.ts` fica no bloco `overrides` do `.oxlintrc.json`. Uma violação aparece com a regra, a posição e a mensagem:
+As duas últimas mantêm a leitura do ambiente num lugar só; veja [Configuração](configuracao.md#restrições). A exceção de `src/config/env.schema.ts` fica no bloco `overrides` do `.oxlintrc.json`.
+
+Em `*.service.ts`, o `no-restricted-imports` proíbe também importar `TransactionHost`, `InjectTransactionHost` e `InjectTransaction` de `@nestjs-cls/transactional`: o service abre a transação com `@Transactional()`, que continua liberado, e só repositórios e stores chegam ao client. A lista fica noutro bloco de `overrides`, que repete as restrições de `process`. Uma violação aparece com a regra, a posição e a mensagem:
 
 ```
 src/http/exemplo.ts:3:18: error eslint(no-restricted-properties): 'process.env' is restricted from being used.
@@ -125,7 +128,7 @@ Formas de escrever código que parecem resolver o problema, mas causam outro, es
 |---|---|---|
 | Controller com query ou regra de negócio | O controller lê os parâmetros, chama um método do service, passa o resultado pelo mapper e define o status. | lint (`controller-not-to-data`) + revisão |
 | Service que conhece HTTP (`Request`, `Response`, `@Res()`, tipos de `@nestjs/platform-node`) | O service recebe valores e devolve valores; assim um comando CLI ou um job também o chamam. | lint (`service-not-to-http-or-driver`) |
-| Service que usa o Drizzle direto | O service injeta a classe do repositório (`TasksRepository`), que é quem tem as queries. | lint (`service-not-to-http-or-driver`, `data-access-only-in-data-files`) |
+| Service que usa o Drizzle direto, ou que injeta o `TransactionHost` para consultar | O service injeta a classe do repositório (`TasksRepository`), que é quem tem as queries, e abre uma transação com `@Transactional()`. | lint (`service-not-to-http-or-driver`, `data-access-only-in-data-files`, `no-restricted-imports`) |
 | Regra de negócio em guard, interceptor, middleware ou decorator | Regra de negócio vai no service; quem pode chamar a rota, na [policy](autorizacao.md#policies). Um decorator carrega metadado ou extrai um parâmetro, e não consulta o banco. | revisão |
 | "God service" (um service com login, perfil, cobrança e email) | Dividir o service que injeta colaboradores sem relação entre si ou cujos métodos não compartilham nada. | revisão |
 | Herança entre services ou controllers | Compor: injetar o colaborador em vez de estender a classe. | revisão |
@@ -188,7 +191,10 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 | Consultar se o valor existe antes de inserir | Inserir e converter a violação com `isUniqueViolation(error, CONSTRAINT)` num erro de domínio que estende `ConflictException`, comparando pelo nome da constraint. Veja [Violação de unicidade](banco-de-dados.md#violação-de-unicidade). | revisão + teste (integração) |
 | Query de recurso com dono sem filtrar por `ownerId`, ou o service lendo o registro para conferir o dono depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono); o registro de outra conta responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
 | Mudar o banco com `drizzle-kit push`, ou uma tabela sem migration | Gerar a migration com `npm run db:generate` e aplicar com `npm run db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
-| Chamada HTTP, envio de email ou fila dentro de `db.transaction()` | Chamar antes ou depois da transação. Esperar um serviço externo dentro dela segura uma conexão do pool e os locks; um serviço lento esgota o pool. | revisão |
+| Repositório ou store que injeta o client do Drizzle (`@InjectDrizzle()`) | Injetar `TransactionHost<DatabaseAdapter>` e consultar por `this.txHost.tx`. Com o client, a query sai por outra conexão do pool e fica fora da transação de quem chamou: a escrita persiste mesmo quando o resto é desfeito. Veja [Injeção](banco-de-dados.md#injeção). | lint (`database-client-only-in-database`) |
+| `db.transaction()`, ou o `tx` passado como parâmetro entre providers | Marcar o método do service com `@Transactional()`; os repositórios chamados dentro dele já rodam na transação. Veja [Transações](banco-de-dados.md#transações). | lint (`service-not-to-http-or-driver`) + revisão |
+| Chamada HTTP, envio de email ou fila dentro de `@Transactional()` | Chamar antes ou depois da transação. Esperar um serviço externo dentro dela segura uma conexão do pool e os locks; um serviço lento esgota o pool. | revisão |
+| Capturar um erro do banco dentro de `@Transactional()` e seguir, ou chamar ali uma operação de token do `@nestjs/authentication` | Deixar o erro subir: a query que falhou já encerrou a transação, e o `COMMIT` vira `ROLLBACK` sem avisar. As operações de token ficam fora da transação, ou o token gasto antes de um erro volta a valer. Veja [Transações](banco-de-dados.md#transações). | revisão |
 | Testar uma escrita que depende de estado só com chamadas em sequência | Uma corrida só aparece com chamadas simultâneas. Dispare as duas juntas no `*.int-spec.ts`, cujo pool tem várias conexões. Veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md#teste-de-uma-corrida). | revisão |
 
 ### Estado e desempenho

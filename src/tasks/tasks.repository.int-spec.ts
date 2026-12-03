@@ -1,5 +1,9 @@
+import type { TestingModule } from '@nestjs/testing';
 import { eq, sql } from 'drizzle-orm';
-import { createTestDatabase } from '../../test/database/postgres-database.js';
+import {
+  createTestDatabaseModule,
+  testDatabase,
+} from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { users } from '../users/users.table.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
@@ -9,18 +13,20 @@ import { tasks } from './tasks.table.js';
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
 describe('TasksRepository', () => {
+  let module: TestingModule;
   let db: Database;
   let repository: TasksRepository;
   let ana: string;
   let bia: string;
 
   beforeAll(async () => {
-    db = await createTestDatabase();
-    repository = new TasksRepository(db);
+    module = await createTestDatabaseModule({ providers: [TasksRepository] });
+    db = testDatabase(module);
+    repository = module.get(TasksRepository);
   });
 
   afterAll(async () => {
-    await db.$client.end();
+    await module.close();
   });
 
   beforeEach(async () => {

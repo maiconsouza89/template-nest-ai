@@ -10,9 +10,8 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
-import { databaseConfig } from '../src/config/database.config.js';
 import { UsersService } from '../src/users/users.service.js';
-import { testDatabaseUrl } from './database/postgres-database.js';
+import { useTestDatabase } from './database/postgres-database.js';
 
 export interface TestAppOptions {
   http?: Partial<HttpConfig>;
@@ -32,10 +31,7 @@ export async function createTestApp(
   { http = {}, rateLimit = false }: TestAppOptions = {},
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
-  const builder = Test.createTestingModule(metadata)
-    // A factory, so only an app that imports the database creates one.
-    .overrideProvider(databaseConfig.KEY)
-    .useFactory({ factory: async () => ({ url: await testDatabaseUrl() }) })
+  const builder = useTestDatabase(Test.createTestingModule(metadata))
     .overrideProvider(MailTransport)
     .useValue(new InMemoryMailTransport())
     // The real cost is ~0.3 s and 128 MiB per hash.

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { InjectDrizzle } from '@nestjs/drizzle';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, asc, eq, gt } from 'drizzle-orm';
-import type { Database } from '../database/database.js';
+import type { DatabaseAdapter } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
@@ -29,13 +29,13 @@ export interface TaskPageParams extends PageParams {
 // Every method takes the owner and only sees their tasks.
 @Injectable()
 export class TasksRepository {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(private readonly txHost: TransactionHost<DatabaseAdapter>) {}
 
   async create(ownerId: string, task: NewTask): Promise<Task> {
     return this.mappingTitleTaken(async () => {
       // The named fields only: an `ownerId` from a request body must not
       // reach a column.
-      const [created] = await this.db
+      const [created] = await this.txHost.tx
         .insert(tasks)
         .values({
           ownerId,
@@ -50,7 +50,7 @@ export class TasksRepository {
   }
 
   async findById(ownerId: string, id: string): Promise<Task | undefined> {
-    const [task] = await this.db
+    const [task] = await this.txHost.tx
       .select()
       .from(tasks)
       .where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, id)));
@@ -63,7 +63,7 @@ export class TasksRepository {
   ): Promise<Page<Task>> {
     // Keyset paging: no OFFSET, and one row more than the page to learn
     // whether there is a next one. `and()` skips the `undefined` filters.
-    const rows = await this.db
+    const rows = await this.txHost.tx
       .select()
       .from(tasks)
       .where(
@@ -86,7 +86,7 @@ export class TasksRepository {
     return this.mappingTitleTaken(async () => {
       // One conditional write, not a read and then a save: a task deleted in
       // between stays deleted. Drizzle leaves `undefined` fields untouched.
-      const [updated] = await this.db
+      const [updated] = await this.txHost.tx
         .update(tasks)
         .set({
           title: changes.title,
@@ -101,7 +101,7 @@ export class TasksRepository {
   }
 
   async delete(ownerId: string, id: string): Promise<boolean> {
-    const deleted = await this.db
+    const deleted = await this.txHost.tx
       .delete(tasks)
       .where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, id)))
       .returning({ id: tasks.id });

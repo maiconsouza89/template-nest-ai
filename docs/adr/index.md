@@ -17,3 +17,4 @@
 | [0011](0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md) | Responder erros em RFC 9457 com exceções do Nest e errorCode | accepted | 2026-12-02 |
 | [0012](0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md) | Usar PostgreSQL 19 com Drizzle em repositório de classe concreta | accepted | 2026-12-02 |
 | [0013](0013-validar-tudo-com-zod-imposto-pela-revisao.md) | Validar tudo com Zod, imposto pela revisão | accepted | 2026-12-03 |
+| [0014](0014-propagar-transacoes-com-nestjs-cls.md) | Propagar transações entre providers com nestjs-cls | accepted | 2026-12-03 |

@@ -11,25 +11,33 @@ Antes de começar:
 
 1. Crie o arquivo ao lado do repositório, com o sufixo `.int-spec.ts`: `src/notes/notes.repository.int-spec.ts`.
 
-2. Peça o banco do arquivo com `createTestDatabase`, entregue-o ao repositório e encerre o pool no `afterAll`:
+2. Monte um módulo com o repositório sobre o banco do arquivo com `createTestDatabaseModule`, pegue dele o repositório e o client, e feche o módulo no `afterAll`:
 
    ```ts
-   import { createTestDatabase } from '../../test/database/postgres-database.js';
+   import type { TestingModule } from '@nestjs/testing';
+   import {
+     createTestDatabaseModule,
+     testDatabase,
+   } from '../../test/database/postgres-database.js';
    import type { Database } from '../database/database.js';
    import { notes as notesTable } from './notes.table.js';
    import { NotesRepository } from './notes.repository.js';
 
    describe('NotesRepository', () => {
+     let module: TestingModule;
      let db: Database;
      let notes: NotesRepository;
 
      beforeAll(async () => {
-       db = await createTestDatabase();
-       notes = new NotesRepository(db);
+       module = await createTestDatabaseModule({
+         providers: [NotesRepository],
+       });
+       db = testDatabase(module);
+       notes = module.get(NotesRepository);
      });
 
      afterAll(async () => {
-       await db.$client.end();
+       await module.close();
      });
 
      beforeEach(async () => {
@@ -44,6 +52,8 @@ Antes de começar:
    });
    ```
 
+   O módulo é o `DatabaseModule` da aplicação mais os `providers` (e os módulos de `imports`) que o teste passa: o repositório recebe o mesmo `TransactionHost` que em produção. O `db` é o client, para o teste preparar e conferir as tabelas. Um provider que o repositório ou o store injeta entra em `providers` também; os stores de `src/auth/` recebem `authenticationStorageProvider()`, de `test/authentication-storage.ts`.
+
 3. Rode a camada, ou só o arquivo:
 
    ```bash
@@ -57,7 +67,7 @@ Os testes de um mesmo arquivo compartilham o banco. Use dados diferentes em cada
 
 ## Teste de uma corrida
 
-Escreva um quando o comportamento depende de duas operações ao mesmo tempo: uma constraint que decide uma corrida, um lock, uma transação. Ele fica no mesmo `*.int-spec.ts`: o pool de `createTestDatabase` tem várias conexões, então as operações rodam de fato ao mesmo tempo.
+Escreva um quando o comportamento depende de duas operações ao mesmo tempo: uma constraint que decide uma corrida, um lock, uma transação. Ele fica no mesmo `*.int-spec.ts`: o pool do módulo tem várias conexões, então as operações rodam de fato ao mesmo tempo.
 
 ```ts
 it('creates one note when two requests send the same title at once', async () => {
@@ -70,5 +80,9 @@ it('creates one note when two requests send the same title at once', async () =>
   await expect(db.select().from(notesTable)).resolves.toHaveLength(1);
 });
 ```
+
+## Teste de uma transação
+
+Um método com `@Transactional()` é testado aqui também, com o service e os repositórios em `createTestDatabaseModule`: faça a segunda escrita falhar e confira que a primeira não ficou. O `src/database/transactions.int-spec.ts` é o exemplo. Veja [Gravar por duas features numa transação](gravar-por-duas-features-numa-transacao.md#teste).
 
 Os detalhes do banco dos testes estão em [Testes](../reference/testes.md).

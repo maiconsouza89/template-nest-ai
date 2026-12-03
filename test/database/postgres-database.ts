@@ -1,7 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import {
+  Test,
+  type TestingModule,
+  type TestingModuleBuilder,
+} from '@nestjs/testing';
 import { Pool } from 'pg';
 import { inject } from 'vitest';
+import { AppConfigModule } from '../../src/config/config.module.js';
+import { databaseConfig } from '../../src/config/database.config.js';
+import { DatabaseModule } from '../../src/database/database.module.js';
 import type { Database } from '../../src/database/database.js';
 
 /** The migrated database every test database is cloned from. */
@@ -48,12 +57,38 @@ export function testDatabaseUrl(): Promise<string> {
   return fileDatabaseUrl;
 }
 
+/** Connects the `DatabaseModule` of `builder` to the current test file's database. */
+export function useTestDatabase(
+  builder: TestingModuleBuilder,
+): TestingModuleBuilder {
+  return (
+    builder
+      .overrideProvider(databaseConfig.KEY)
+      // A factory, so only a module that imports the database creates one.
+      .useFactory({ factory: async () => ({ url: await testDatabaseUrl() }) })
+  );
+}
+
 /**
- * The current test file's database, over a new pool of several connections,
- * so concurrent calls really race. End it in `afterAll` with `db.$client.end()`.
+ * The providers of `metadata` (repositories, stores) and the feature modules
+ * it imports, over the `DatabaseModule` of the app, connected to the current
+ * test file's database. Its pool has several
+ * connections, so concurrent calls really race. Get a provider with
+ * `module.get()` and the client with `testDatabase(module)`; end the pool in
+ * `afterAll` with `module.close()`.
  */
-export async function createTestDatabase(): Promise<Database> {
-  return drizzle({
-    client: new Pool({ connectionString: await testDatabaseUrl() }),
-  });
+export function createTestDatabaseModule(
+  metadata: Pick<ModuleMetadata, 'imports' | 'providers'>,
+): Promise<TestingModule> {
+  return useTestDatabase(
+    Test.createTestingModule({
+      imports: [AppConfigModule, DatabaseModule, ...(metadata.imports ?? [])],
+      providers: metadata.providers,
+    }),
+  ).compile();
+}
+
+/** The client of a module or app: what a test seeds and reads the tables with. */
+export function testDatabase(app: INestApplicationContext): Database {
+  return app.get<Database>(getDrizzleToken(), { strict: false });
 }
