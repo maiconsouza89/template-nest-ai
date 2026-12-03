@@ -44,8 +44,8 @@ Um banco só em todos os testes: o PostgreSQL 19 de produção, num container do
 - [x] Não existe nenhum arquivo `*.concurrency-spec.ts`. Cada caso de corrida que existia está num `*.int-spec.ts` e passa contra o PostgreSQL real.
 - [x] Cada arquivo de teste com banco usa um banco próprio. Um teste que grava uma linha não aparece para outro arquivo, e isso fica provado por rodar a suíte em paralelo, sem nenhum teste dedicado a isso.
 - [x] `src/database/database.module.ts` não tem mais `DatabaseOptionsModule` nem `DATABASE_OPTIONS`.
-- [ ] `npm test`, `npm run test:int` e `npm run test:e2e` passam localmente e no CI. O tempo antes e depois está na descrição do PR.
-- [ ] O CI não tem mais a camada `concurrency`, e o check obrigatório `CI passed` continua verde.
+- [x] `npm test`, `npm run test:int` e `npm run test:e2e` passam localmente e no CI. O tempo antes e depois está na descrição do PR.
+- [x] O CI não tem mais a camada `concurrency`, e o check obrigatório `CI passed` continua verde.
 - [x] `AGENTS.md`, `README.md` e `CONTRIBUTING.md` listam os comandos novos.
 
 ## Documentação
