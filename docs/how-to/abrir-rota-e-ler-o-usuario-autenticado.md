@@ -22,6 +22,8 @@ export class PlansController {
 
 Marque o controller só quando todas as rotas dele forem públicas. Num controller com rotas dos dois tipos, marque método por método: uma rota nova nesse controller continua nascendo fechada.
 
+O Swagger não lê o guard. A rota fechada pede o token no documento OpenAPI com `@ApiBearerAuth()`, do `@nestjs/swagger`, no controller ou no método; a pública não leva o decorator. Sem ele, o Swagger UI não mostra o cadeado nem manda o token, e o `test/openapi.e2e-spec.ts` falha. Veja [Autenticação no documento](../reference/pipeline-http.md#autenticação-no-documento).
+
 ## Abrir uma rota para qualquer usuário autenticado
 
 Marque o método com `@Can.Anyone()`. A rota continua exigindo o token, mas não confere papel:

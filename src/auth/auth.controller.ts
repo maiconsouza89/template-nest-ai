@@ -1,6 +1,7 @@
 import { CurrentUser, Public, type TokenPair } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   type ForgotPasswordInput,
@@ -59,6 +60,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @ApiBearerAuth()
   @Can.Anyone()
   @HttpCode(204)
   logout(
@@ -80,6 +82,7 @@ export class AuthController {
   }
 
   @Post('email/verification')
+  @ApiBearerAuth()
   @Can.Anyone()
   // Each call sends an email.
   @Throttle({ default: { limit: 3, ttl: 10 * 60_000 } })

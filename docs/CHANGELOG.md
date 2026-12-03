@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+### 2026-12-03 — Botão Authorize no Swagger UI
+
+- O documento OpenAPI declara o esquema `bearer` (JWT), com `addBearerAuth()` em `src/http/openapi.ts`. O Swagger UI ganha o botão **Authorize**, que recebe o access token e o manda nas chamadas feitas pela página.
+- As rotas fechadas pedem o token no documento com `@ApiBearerAuth()`: os controllers `tasks`, `users` e `organizations`, e `POST /auth/logout` e `POST /auth/email/verification`. Elas aparecem com cadeado.
+- Teste novo, `test/openapi.e2e-spec.ts`: chama cada operação sem token e confere que as que pedem o token são exatamente as que o guard recusa, com o 401 `missing_credentials`.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#autenticação-no-documento), [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão), [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota), [Criar uma feature](how-to/criar-uma-feature.md), [Testes](reference/testes.md)
+
 ### 2026-12-03 — Linha de log dos arquivos do Swagger UI
 
 - Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saíam no log como `GET unmatched 200` ou `304`, como se nada tivesse atendido. Agora a linha traz o caminho da montagem: `GET /docs/* 304`. O `requestLogMiddleware` lê o `req.baseUrl` que o `NodeRouter` deixa quando um middleware montado responde, só para os caminhos de `STATIC_MOUNTS`: o `baseUrl` é o trecho da URL que casou, e uma montagem com parâmetro levaria o valor dele ao log.
