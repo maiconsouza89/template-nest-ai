@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-02
 title: 'Testar com PGlite e reservar o PostgreSQL real para concorrência'
 description: 'Por que os testes de integração e e2e rodam em PGlite, em processo, e só a suíte de concorrência sobe um PostgreSQL em container.'
 supersedes:
-superseded-by:
+superseded-by: '0010'
 ---
 
 # 0008. Testar com PGlite e reservar o PostgreSQL real para concorrência

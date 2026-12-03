@@ -57,7 +57,7 @@ As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.t
 | `not-to-unresolvable` | Import de arquivo ou pacote que não existe. |
 | `not-to-dev-dep` | Código de produção importar um pacote de `devDependencies` (exceto `import type`). |
 | `not-to-test-code` | Código de produção importar código de teste. |
-| `test-libs-only-in-tests` | `vitest`, `@electric-sql/pglite` e `@testcontainers/*` fora do código de teste. |
+| `test-libs-only-in-tests` | `vitest` e `@testcontainers/*` fora do código de teste. |
 | `no-class-validator` | `class-validator` e `class-transformer` em qualquer lugar. |
 | `no-non-package-json` | Import de pacote que não está no `package.json`. |
 | `no-deprecated-core` | Módulo depreciado do núcleo do Node.js. |

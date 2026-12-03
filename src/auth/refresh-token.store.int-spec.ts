@@ -1,7 +1,7 @@
 import { authenticationStoreContract } from '@nestjs/authentication/testing';
 import { AuthenticationStorage } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
-import { createTestDatabase } from '../../test/database/test-database.js';
+import { createTestDatabase } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { DrizzleRefreshTokenStore } from './refresh-token.store.js';
 import {
@@ -25,6 +25,10 @@ describe('DrizzleRefreshTokenStore', () => {
     );
   });
 
+  afterAll(async () => {
+    await db.$client.end();
+  });
+
   beforeEach(async () => {
     await db.delete(refreshTokens);
     await db.delete(revokedRefreshTokenFamilies);
@@ -33,9 +37,7 @@ describe('DrizzleRefreshTokenStore', () => {
   describe('the contract of @nestjs/authentication', () => {
     const cases = authenticationStoreContract(
       () => ({ refreshTokens: store }),
-      {
-        contracts: ['refreshTokens'],
-      },
+      { contracts: ['refreshTokens'], concurrent: true },
     );
     for (const contractCase of cases) {
       it(contractCase.name, () => contractCase.run());

@@ -1,18 +1,22 @@
 # Testar código que usa o banco
 
-Como escrever um teste de integração para um repositório e um teste de concorrência para uma corrida. O exemplo usa um `NotesRepository` com a tabela `notes`, cujo título é único.
+Como escrever um teste de integração para um repositório, inclusive para uma corrida entre duas operações. O exemplo usa um `NotesRepository` com a tabela `notes`, cujo título é único.
 
-Antes de começar, a tabela precisa ter migration em `drizzle/`: os bancos de teste são criados a partir das migrations. Veja [Criar uma migration](criar-migration.md).
+Antes de começar:
+
+- A tabela precisa ter migration em `drizzle/`: os bancos de teste são clonados de um banco que recebeu as migrations. Veja [Criar uma migration](criar-migration.md).
+- O Docker precisa estar no ar: o banco é um PostgreSQL 19 em container.
 
 ## Teste de integração
 
 1. Crie o arquivo ao lado do repositório, com o sufixo `.int-spec.ts`: `src/notes/notes.repository.int-spec.ts`.
 
-2. Peça o banco do arquivo com `createTestDatabase` e entregue-o ao repositório:
+2. Peça o banco do arquivo com `createTestDatabase`, entregue-o ao repositório e encerre o pool no `afterAll`:
 
    ```ts
-   import { createTestDatabase } from '../../test/database/test-database.js';
+   import { createTestDatabase } from '../../test/database/postgres-database.js';
    import type { Database } from '../database/database.js';
+   import { notes as notesTable } from './notes.table.js';
    import { NotesRepository } from './notes.repository.js';
 
    describe('NotesRepository', () => {
@@ -22,6 +26,14 @@ Antes de começar, a tabela precisa ter migration em `drizzle/`: os bancos de te
      beforeAll(async () => {
        db = await createTestDatabase();
        notes = new NotesRepository(db);
+     });
+
+     afterAll(async () => {
+       await db.$client.end();
+     });
+
+     beforeEach(async () => {
+       await db.delete(notesTable);
      });
 
      it('finds a note by its title', async () => {
@@ -39,58 +51,26 @@ Antes de começar, a tabela precisa ter migration em `drizzle/`: os bancos de te
    npx vitest run --project int src/notes/notes.repository.int-spec.ts
    ```
 
-Os testes de um mesmo arquivo compartilham o banco. Use dados diferentes em cada teste, ou apague no `beforeEach` o que o teste anterior criou. O pool desse banco não é encerrado pelo teste.
+   Cada execução sobe um container `postgres:19` e o remove ao fim; a primeira numa máquina também baixa a imagem.
 
-## Teste de concorrência
+Os testes de um mesmo arquivo compartilham o banco. Use dados diferentes em cada teste, ou apague no `beforeEach` o que o teste anterior criou. Outros arquivos têm cada um o seu banco.
 
-Escreva um quando o comportamento depende de duas operações ao mesmo tempo: uma constraint que decide uma corrida, um lock, uma transação. O Docker precisa estar no ar.
+## Teste de uma corrida
 
-1. Crie o arquivo ao lado do repositório, com o sufixo `.concurrency-spec.ts`: `src/notes/notes.repository.concurrency-spec.ts`.
+Escreva um quando o comportamento depende de duas operações ao mesmo tempo: uma constraint que decide uma corrida, um lock, uma transação. Ele fica no mesmo `*.int-spec.ts`: o pool de `createTestDatabase` tem várias conexões, então as operações rodam de fato ao mesmo tempo.
 
-2. Peça o banco com `createPostgresDatabase` e dispare as operações juntas:
+```ts
+it('creates one note when two requests send the same title at once', async () => {
+  const create = () => notes.create({ title: 'Same' });
 
-   ```ts
-   import { createPostgresDatabase } from '../../test/database/postgres-database.js';
-   import type { Database } from '../database/database.js';
-   import { NotesRepository } from './notes.repository.js';
+  const results = await Promise.allSettled([create(), create()]);
 
-   describe('NotesRepository (concurrency)', () => {
-     let db: Database;
-     let notes: NotesRepository;
+  const rejected = results.filter((result) => result.status === 'rejected');
+  expect(rejected).toHaveLength(1);
+  await expect(db.select().from(notesTable)).resolves.toHaveLength(1);
+});
+```
 
-     beforeAll(async () => {
-       db = await createPostgresDatabase();
-       notes = new NotesRepository(db);
-     });
+Para um teste em que uma operação precisa esperar o lock de outra, veja `untilWaitingForALock` em `src/users/users.repository.int-spec.ts`.
 
-     afterAll(async () => {
-       await db.$client.end();
-     });
-
-     it('creates one note when two requests send the same title', async () => {
-       const results = await Promise.allSettled([
-         notes.create({ title: 'Same' }),
-         notes.create({ title: 'Same' }),
-       ]);
-
-       expect(results.map((result) => result.status).sort()).toEqual([
-         'fulfilled',
-         'rejected',
-       ]);
-     });
-   });
-   ```
-
-3. Rode a camada:
-
-   ```bash
-   npm run test:concurrency
-   ```
-
-   Cada execução sobe um container `postgres:19` e o remove ao fim; a primeira também baixa a imagem.
-
-## Se o teste de integração travar
-
-Um teste de integração ou e2e que falha com `timeout exceeded when trying to connect` fez uma query fora de uma transação que estava aberta: o banco desses testes tem uma conexão só. Passe a transação (`tx`) a toda query feita dentro dela.
-
-Os detalhes de cada banco estão em [Testes](../reference/testes.md).
+Os detalhes do banco dos testes estão em [Testes](../reference/testes.md).

@@ -145,10 +145,10 @@ module.exports = {
     },
     {
       name: 'test-libs-only-in-tests',
-      comment: 'vitest, PGlite and Testcontainers are test tools.',
+      comment: 'vitest and Testcontainers are test tools.',
       severity: 'error',
       from: { pathNot: TEST_CODE },
-      to: { path: pkg('vitest|@electric-sql/pglite|@testcontainers') },
+      to: { path: pkg('vitest|@testcontainers') },
     },
     {
       name: 'no-class-validator',

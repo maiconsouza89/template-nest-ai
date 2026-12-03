@@ -99,7 +99,7 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 | Query de recurso com dono sem filtrar por `ownerId`, ou o service lendo o registro para conferir o dono depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono); o registro de outra conta responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
 | Mudar o banco com `drizzle-kit push` | Gerar a migration com `npm run db:generate` e aplicar com `npm run db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
 | Chamada HTTP, envio de email ou fila dentro de `db.transaction()` | Chamar antes ou depois da transação. Esperar um serviço externo dentro dela segura uma conexão do pool e os locks; um serviço lento esgota o pool. | revisão |
-| Confiar só nos testes de integração para uma escrita que depende de estado | O PGlite roda com uma conexão só e esconde condições de corrida. Cubra a escrita num `*.concurrency-spec.ts`, contra PostgreSQL real. Veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md#teste-de-concorrência). | revisão |
+| Testar uma escrita que depende de estado só com chamadas em sequência | Uma corrida só aparece com chamadas simultâneas. Dispare as duas juntas no `*.int-spec.ts`, cujo pool tem várias conexões. Veja [Testar código que usa o banco](../how-to/testar-codigo-que-usa-o-banco.md#teste-de-uma-corrida). | revisão |
 
 ## Estado e desempenho
 

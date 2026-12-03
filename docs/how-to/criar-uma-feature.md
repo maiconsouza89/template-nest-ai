@@ -100,8 +100,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
     | `notes.mapper.spec.ts` | Os campos da resposta. |
     | `notes.policy.spec.ts` | Só os nomes. |
     | `notes.service.spec.ts` | O registro de exemplo e os campos passados ao repositório. |
-    | `notes.repository.int-spec.ts` | Os campos gravados, os filtros, o dono, a constraint única e a cascata. |
-    | `notes.repository.concurrency-spec.ts` | Só os nomes: duas criações simultâneas com o mesmo valor único. |
+    | `notes.repository.int-spec.ts` | Os campos gravados, os filtros, o dono, a constraint única (inclusive as duas criações simultâneas com o mesmo valor) e a cascata. |
     | `test/notes.e2e-spec.ts` | As rotas, os corpos e os `type` dos problemas. |
 
 13. Rode as verificações:
@@ -112,7 +111,6 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
     npm test
     npm run test:int
     npm run test:e2e
-    npm run test:concurrency
     ```
 
 14. Documente a feature:
@@ -140,7 +138,7 @@ Um texto é gravado e comparado como chega, depois do `.trim()`: não há normal
 
 | O recurso | O que muda |
 |---|---|
-| Não tem campo único por dono | Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive `notes.repository.concurrency-spec.ts`. |
+| Não tem campo único por dono | Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive o das duas criações simultâneas. |
 | Tem outro campo único | A constraint `unique` é sobre `ownerId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_owner_id_slug_unique`), a constante (`NOTES_OWNER_SLUG_UNIQUE`), o erro e o `code` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
 | Dispensa email verificado | Tire `@Authenticate({ verifiedEmail: true })` do controller e os testes do 403 `email_unverified`. |
 | Não tem alteração, ou não tem exclusão | Apague a rota, o método do service e o do repositório, o schema de alteração e os testes. |

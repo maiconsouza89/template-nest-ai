@@ -142,8 +142,7 @@ O service depende da interface `TasksRepository`, injetada pelo token `TASKS_REP
 | `src/tasks/tasks.mapper.spec.ts` | Unitário | Os campos da resposta. |
 | `src/tasks/tasks.schemas.spec.ts` | Unitário | Os limites dos campos, o `null` recusado e o filtro da lista. |
 | `src/tasks/tasks.service.spec.ts` | Unitário | As regras do service, com o repositório simulado. |
-| `src/tasks/tasks.repository.int-spec.ts` | Integração | As queries, o filtro por dono, a constraint única e a cascata. |
-| `src/tasks/tasks.repository.concurrency-spec.ts` | Concorrência | Duas criações simultâneas com o mesmo título. |
+| `src/tasks/tasks.repository.int-spec.ts` | Integração | As queries, o filtro por dono, a constraint única (inclusive duas criações simultâneas com o mesmo título) e a cascata. |
 | `test/tasks.e2e-spec.ts` | E2E | O contrato HTTP de cada rota. |
 
 As camadas estão em [Testes](testes.md).

@@ -13,9 +13,8 @@ npm run start:dev           # app em watch
 npm run lint                # oxlint, tsc, regras de arquitetura e formatação
 npm run build
 npm test                    # unitários
-npm run test:int            # integração (PGlite)
-npm run test:e2e            # e2e (PGlite)
-npm run test:concurrency    # concorrência (PostgreSQL em container; precisa de Docker)
+npm run test:int            # integração (PostgreSQL em container; precisa de Docker)
+npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
 ```
 
 Os demais scripts estão no `package.json`; cada um é explicado no documento de `docs/` do assunto.

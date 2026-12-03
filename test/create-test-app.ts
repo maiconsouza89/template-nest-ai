@@ -6,15 +6,15 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
-import { DATABASE_OPTIONS } from '../src/database/database.module.js';
-import { createTestDatabase } from './database/test-database.js';
+import { databaseConfig } from '../src/config/database.config.js';
+import { testDatabaseUrl } from './database/postgres-database.js';
 
 /** The `Content-Type` of every error response. */
 export const PROBLEM_JSON = /^application\/problem\+json/;
 
 /**
  * Builds an initialized app the way `main.ts` does: same adapter, same
- * `configureApp`. The database is the test file's own (`createTestDatabase`),
+ * `configureApp`. The database is the test file's own (`testDatabaseUrl`),
  * shared by the apps the file creates. Mail goes to memory instead of SMTP:
  * read it with `mailbox(app)`. The rate limit is off, unless `customize` is
  * `withRateLimit`. `http` replaces values of the `http` namespace (CORS
@@ -31,15 +31,9 @@ export async function createTestApp(
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
   const builder = Test.createTestingModule(metadata)
-    // Only runs for an app that imports the database. The pool belongs to
-    // the test file, which may create another app: the app must not end it.
-    .overrideProvider(DATABASE_OPTIONS)
-    .useFactory({
-      factory: async () => ({
-        db: await createTestDatabase(),
-        autoCloseConnection: false,
-      }),
-    })
+    // A factory, so only an app that imports the database creates one.
+    .overrideProvider(databaseConfig.KEY)
+    .useFactory({ factory: async () => ({ url: await testDatabaseUrl() }) })
     .overrideProvider(MailTransport)
     .useValue(new InMemoryMailTransport())
     // The real cost is ~0.3 s and 128 MiB per hash.

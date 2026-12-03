@@ -160,7 +160,7 @@ drizzle/
 | `drizzle.config.ts` | Configuração do Drizzle Kit: dialeto, caminho das tabelas, pasta das migrations e URL do banco. |
 | `drizzle/` | Migrations. A pasta é criada pela primeira migration. |
 | `src/config/database.config.ts` | Namespace `database`. |
-| `src/database/database.module.ts` | `DatabaseModule` e `DATABASE_OPTIONS`, o provider das opções com que o banco é registrado. Os testes o trocam para entregar o banco deles; veja [Testes](testes.md). |
+| `src/database/database.module.ts` | `DatabaseModule`: registra o banco com a URL do namespace `database`. Os testes trocam o namespace para conectar no banco deles; veja [Testes](testes.md). |
 | `src/database/database.ts` | O tipo `Database`. |
 | `src/database/connection.ts` | `connectionOptions(url)`: as opções de conexão do pool, usadas pela aplicação e pelo passo de release. |
 | `src/database/migrations.ts` | `applyMigrations(pool)`: aplica as migrations de `drizzle/`. Usado pelo passo de release e pelos bancos de teste. |

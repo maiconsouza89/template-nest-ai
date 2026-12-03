@@ -1,11 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
-// Builds the migrated PGlite database that integration and e2e files copy.
-const pgliteModel = './test/database/pglite-model.global-setup.ts';
-
-// A test with a database first loads it (and, in e2e, the whole app), which
-// takes seconds on a busy machine or a small CI runner.
-const withDatabase = { testTimeout: 15_000, hookTimeout: 30_000 };
+// A project with a database starts PostgreSQL in a container. A test first
+// clones its database (and, in e2e, loads the app): seconds on a slow runner.
+const withDatabase = {
+  globalSetup: ['./test/database/postgres-container.global-setup.ts'],
+  testTimeout: 15_000,
+  hookTimeout: 30_000,
+};
 
 export default defineConfig({
   // Resolves the path aliases declared in tsconfig.json, including the ones
@@ -35,7 +36,7 @@ export default defineConfig({
     },
     coverage: {
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.{spec,int-spec,concurrency-spec}.ts'],
+      exclude: ['src/**/*.{spec,int-spec}.ts'],
     },
     // One project per layer of the test pyramid, told apart by file suffix.
     // Each inherits the options above.
@@ -46,8 +47,7 @@ export default defineConfig({
         test: {
           name: 'int',
           ...withDatabase,
-          include: ['{src,test}/**/*.int-spec.ts'],
-          globalSetup: [pgliteModel],
+          include: ['src/**/*.int-spec.ts'],
         },
       },
       {
@@ -56,16 +56,6 @@ export default defineConfig({
           name: 'e2e',
           ...withDatabase,
           include: ['test/**/*.e2e-spec.ts'],
-          globalSetup: [pgliteModel],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'concurrency',
-          ...withDatabase,
-          include: ['{src,test}/**/*.concurrency-spec.ts'],
-          globalSetup: ['./test/database/postgres-container.global-setup.ts'],
         },
       },
     ],
