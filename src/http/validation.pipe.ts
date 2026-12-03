@@ -6,9 +6,6 @@ import {
 
 import type { ValidationIssue } from './problem-details.schema.js';
 
-// A large invalid array yields one issue per element: report the first ones.
-const MAX_ISSUES = 100;
-
 /** Thrown for invalid request input; the filter exposes `errors` in the body. */
 export class ValidationException extends BadRequestException {
   constructor(readonly errors: ValidationIssue[]) {
@@ -25,7 +22,7 @@ export class ValidationPipe extends StandardSchemaValidationPipe {
     super({
       exceptionFactory: (issues) =>
         new ValidationException(
-          issues.slice(0, MAX_ISSUES).map((issue) => ({
+          issues.map((issue) => ({
             path: (issue.path ?? [])
               .map((segment) =>
                 String(typeof segment === 'object' ? segment.key : segment),
@@ -45,8 +42,7 @@ export class ValidationPipe extends StandardSchemaValidationPipe {
       return await super.transform(value, metadata);
     } catch (error) {
       if (error instanceof ValidationException) {
-        // The issues of a single value (`@Param('id', { schema })`) or of a
-        // body that is not an object at all have no path: name the input.
+        // A single value (`@Param('id', { schema })`) has no path: name it.
         const { data: parameter, type } = metadata;
         throw new ValidationException(
           error.errors.map(({ path, message }) => ({

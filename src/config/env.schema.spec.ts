@@ -1,4 +1,4 @@
-import { envSchema, validateEnv } from './env.schema.js';
+import { envSchema } from './env.schema.js';
 
 // The variables with no default.
 const required = {
@@ -16,11 +16,8 @@ describe('envSchema', () => {
       ...required,
       NODE_ENV: 'development',
       PORT: 3000,
-      ACCESS_TOKEN_TTL: '15m',
-      REFRESH_TOKEN_TTL: '30d',
       CORS_ORIGINS: [],
       TRUST_PROXY: false,
-      KEEP_ALIVE_TIMEOUT_MS: 65_000,
     });
   });
 
@@ -52,19 +49,6 @@ describe('envSchema', () => {
     expect(
       envSchema.parse({ ...required, JWT_SECRET: secret }).JWT_SECRET,
     ).toBe(secret);
-  });
-
-  it.each(['30s', '15m', '1h', '7d'])('reads ACCESS_TOKEN_TTL=%s', (ttl) => {
-    expect(
-      envSchema.parse({ ...required, ACCESS_TOKEN_TTL: ttl }).ACCESS_TOKEN_TTL,
-    ).toBe(ttl);
-  });
-
-  it.each(['12h', '7d', '90d'])('reads REFRESH_TOKEN_TTL=%s', (ttl) => {
-    expect(
-      envSchema.parse({ ...required, REFRESH_TOKEN_TTL: ttl })
-        .REFRESH_TOKEN_TTL,
-    ).toBe(ttl);
   });
 
   it('coerces PORT to a number', () => {
@@ -102,28 +86,7 @@ describe('envSchema', () => {
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'ftp://example.com' }],
     ['JWT_SECRET', { JWT_SECRET: 'a'.repeat(31) }],
-    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '15' }],
-    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '15 minutes' }],
-    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '0m' }],
-    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '500ms' }],
-    ['ACCESS_TOKEN_TTL', { ACCESS_TOKEN_TTL: '53000d' }],
-    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '30' }],
-    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '1 month' }],
-    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '91d' }],
-    ['REFRESH_TOKEN_TTL', { REFRESH_TOKEN_TTL: '2161h' }],
-    ['CORS_ORIGINS', { CORS_ORIGINS: '*' }],
-    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://*.example.com' }],
-    ['CORS_ORIGINS', { CORS_ORIGINS: 'app.example.com' }],
-    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com/' }],
-    ['CORS_ORIGINS', { CORS_ORIGINS: 'https://app.example.com,nope' }],
     ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
-    ['OPENAPI_ENABLED', { OPENAPI_ENABLED: '1' }],
-    ['TRUST_PROXY', { TRUST_PROXY: '1' }],
-    ['TRUST_PROXY', { TRUST_PROXY: 'yes' }],
-    ['TRUST_PROXY', { TRUST_PROXY: '10.0.0.0/33' }],
-    ['TRUST_PROXY', { TRUST_PROXY: '0.0.0.0/0' }],
-    ['TRUST_PROXY', { TRUST_PROXY: '::/0' }],
-    ['TRUST_PROXY', { TRUST_PROXY: 'loopback,proxy.internal' }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });
     expect(result.success).toBe(false);
@@ -131,20 +94,41 @@ describe('envSchema', () => {
   });
 });
 
-describe('validateEnv', () => {
-  it('treats an empty variable as not set', () => {
-    expect(() =>
-      validateEnv({ ...required, PORT: '', NODE_ENV: '' }),
-    ).not.toThrow();
+describe('loadEnv', () => {
+  // The result is kept for the process, so each test loads a fresh copy.
+  const load = async () => {
+    vi.resetModules();
+    return (await import('./env.schema.js')).loadEnv;
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
-  it('rejects a required variable that is set but empty', () => {
-    expect(() => validateEnv({ DATABASE_URL: '' })).toThrow(/DATABASE_URL: /);
+  it('treats an empty variable as not set', async () => {
+    vi.stubEnv('PORT', '');
+    vi.stubEnv('NODE_ENV', '');
+
+    expect((await load())()).toMatchObject({
+      PORT: 3000,
+      NODE_ENV: 'development',
+    });
   });
 
-  it('names every invalid variable', () => {
-    expect(() => validateEnv({ PORT: 'abc', NODE_ENV: 'staging' })).toThrow(
-      /NODE_ENV: .*\nPORT: .*\nDATABASE_URL: .*\nSMTP_URL: .*\nMAIL_FROM: /,
+  it('names every invalid variable', async () => {
+    vi.stubEnv('PORT', 'abc');
+    vi.stubEnv('DATABASE_URL', '');
+
+    expect(await load()).toThrow(
+      /Config validation error:\nPORT: .*\nDATABASE_URL: /,
     );
+  });
+
+  it('parses the environment once per process', async () => {
+    const loadEnv = await load();
+    const env = loadEnv();
+    vi.stubEnv('PORT', '8080');
+
+    expect(loadEnv()).toBe(env);
   });
 });

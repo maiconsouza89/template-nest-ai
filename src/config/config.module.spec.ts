@@ -4,8 +4,8 @@ import type { appConfig as AppConfig } from './app.config.js';
 import type { databaseConfig as DatabaseConfig } from './database.config.js';
 import type { mailConfig as MailConfig } from './mail.config.js';
 
-// The module validates the environment when its file is evaluated, so each
-// test stubs the environment first and imports a fresh copy.
+// The environment is parsed once per process, so each test stubs it first
+// and imports a fresh copy of the modules.
 async function compile() {
   vi.resetModules();
   const { AppConfigModule } = await import('./config.module.js');
@@ -37,7 +37,7 @@ describe('AppConfigModule', () => {
     vi.stubEnv('MAIL_FROM', 'API <api@example.com>');
 
     await expect(compile()).resolves.toEqual({
-      app: { nodeEnv: 'production', port: 8080, shutdownDelayMs: 5_000 },
+      app: { nodeEnv: 'production', port: 8080 },
       database: { url: 'postgres://api:secret@db.internal:5432/api' },
       mail: {
         smtpUrl: 'smtps://api:secret@smtp.internal:465',

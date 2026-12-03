@@ -61,7 +61,7 @@ A aplicação não aplica migrations ao subir: rode o passo de release uma vez p
 
 O comando padrão está na forma exec e sem `npm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](saude.md#encerramento) e termina com código 0.
 
-O prazo que a plataforma dá ao container antes de matá-lo precisa ser maior que `SHUTDOWN_DELAY_MS` (5 segundos em produção). Um container morto antes disso termina com código 137.
+O prazo que a plataforma dá ao container antes de matá-lo precisa ser maior que a espera do encerramento, de 5 segundos. Um container morto antes disso termina com código 137.
 
 Os comandos de operação, e a aplicação antes de terminar de subir, não tratam sinais, e o PID 1 de um container ignora um sinal sem tratamento: Ctrl+C e `docker stop` só os param com `docker run --init`, que põe um processo init à frente do `node`.
 

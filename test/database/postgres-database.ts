@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { inject } from 'vitest';
-import { connectionOptions } from '../../src/database/connection.js';
 import type { Database } from '../../src/database/database.js';
 
 /** The migrated database every test database is cloned from. */
@@ -20,7 +19,7 @@ export async function withPool(
   url: string,
   use: (pool: Pool) => Promise<unknown>,
 ): Promise<void> {
-  const pool = new Pool(connectionOptions(url));
+  const pool = new Pool({ connectionString: url });
   try {
     await use(pool);
   } finally {
@@ -55,6 +54,6 @@ export function testDatabaseUrl(): Promise<string> {
  */
 export async function createTestDatabase(): Promise<Database> {
   return drizzle({
-    client: new Pool(connectionOptions(await testDatabaseUrl())),
+    client: new Pool({ connectionString: await testDatabaseUrl() }),
   });
 }

@@ -4,7 +4,7 @@ Referência do formato das respostas de erro e do catálogo de problemas. A API 
 
 ## Formato
 
-Toda resposta de erro tem `Content-Type: application/problem+json` e este corpo:
+As respostas de erro têm `Content-Type: application/problem+json` e este corpo. A exceção é o 404 de uma URL fora de `/api`, que sai do adaptador em `text/plain`; veja [Pipeline HTTP](pipeline-http.md#prefixo-e-versão).
 
 | Campo | Tipo | Conteúdo |
 |---|---|---|
@@ -46,7 +46,7 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
 - Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
-- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`. A exceção é o 503 das verificações de saúde, que só aparece na linha da requisição, como aviso; veja [Logs](logs.md#erros-5xx).
+- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`, inclusive o 503 das verificações de saúde; veja [Logs](logs.md#erros-5xx).
 - Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
 
 ## Erros de domínio
@@ -88,7 +88,7 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/invalid_refresh_token` | 401 | Refresh com token desconhecido, vencido, revogado ou já gasto. O cliente faz login de novo. |
 | `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
-| `/problems/not_found` | 404 | A rota não existe. |
+| `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
 | `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |

@@ -6,7 +6,6 @@ import { createTestApp } from './create-test-app.js';
 describe('Token storage in production (e2e)', () => {
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'production');
-    vi.stubEnv('SHUTDOWN_DELAY_MS', '0');
   });
 
   afterEach(() => {

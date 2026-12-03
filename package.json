@@ -27,7 +27,7 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism --project unit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:migrate:release": "node dist/database/migrate.cli.js",
+    "db:migrate:release": "node --env-file-if-exists=.env dist/database/migrate.cli.js",
     "users:promote": "node dist/users/users.cli.js",
     "arch:graph": "depcruise src --include-only \"^src\" --exclude \"[.-]spec[.]ts$\" --collapse \"^src/[^/]+\" --output-type mermaid --output-to docs/reference/arquitetura.mmd"
   },

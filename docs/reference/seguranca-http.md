@@ -1,6 +1,6 @@
 # Segurança HTTP
 
-Referência das proteções aplicadas a toda requisição: headers de segurança, CORS, limite de tamanho do corpo e proxies confiáveis. As três primeiras são ligadas por `configureApp` (`src/configure-app.ts`); a última, por `createHttpAdapter`, no mesmo arquivo. Valem igual em produção e nos testes e2e.
+Referência das proteções aplicadas a toda requisição: headers de segurança, CORS, limite de tamanho do corpo e proxies confiáveis. As duas primeiras são ligadas por `configureApp` (`src/configure-app.ts`); o limite do corpo é o padrão do adaptador HTTP; os proxies confiáveis são definidos por `createHttpAdapter`, no mesmo arquivo. Valem igual em produção e nos testes e2e.
 
 ## Headers de segurança
 
@@ -41,13 +41,13 @@ A variável `CORS_ORIGINS` lista as origens de onde um navegador pode chamar a A
 
 Com CORS ligado, `Access-Control-Expose-Headers` permite que o código do navegador leia o `X-Request-Id` ([request ID](pipeline-http.md#request-id)) de qualquer resposta, e o `Retry-After` e os `X-RateLimit-*` do [limite de requisições](limite-de-requisicoes.md#resposta).
 
-Formato de cada origem: esquema `http` ou `https`, host e, se houver, porta, sem barra final nem caminho (`https://app.example.com`, `http://localhost:5173`). A comparação é exata, por texto: não há curinga, e `*` ou `https://*.example.com` derrubam o boot. O CORS só restringe navegadores; clientes como `curl` não são afetados.
+Formato de cada origem: esquema `http` ou `https`, host e, se houver, porta, sem barra final nem caminho (`https://app.example.com`, `http://localhost:5173`). A comparação é exata, por texto, e o formato não é conferido no boot: um item com barra final, com caminho ou com curinga (`*`, `https://*.example.com`) é aceito e não casa com nenhuma origem. O CORS só restringe navegadores; clientes como `curl` não são afetados.
 
 Para liberar uma origem, veja [Liberar uma origem no CORS](../how-to/liberar-origem-no-cors.md).
 
 ## Limite do corpo
 
-O corpo de uma requisição, em JSON ou `application/x-www-form-urlencoded`, pode ter até 100 kB (102 400 bytes), medidos depois de descomprimido. Acima disso a resposta é 413, com o problema [`payload_too_large`](erros.md#catálogo). O limite é a constante `BODY_LIMIT` de `src/configure-app.ts`.
+O corpo de uma requisição, em JSON ou `application/x-www-form-urlencoded`, pode ter até 100 kB (102 400 bytes), medidos depois de descomprimido. Acima disso a resposta é 413, com o problema [`payload_too_large`](erros.md#catálogo). É o limite padrão do `NodeAdapter`; `configureApp` não o altera.
 
 ## Proxies confiáveis
 
@@ -63,9 +63,9 @@ Quando a requisição vem de um proxy confiável, `req.ip` e `req.ips` saem de `
 
 - Prefira o endereço ou a sub-rede do proxy a `true`. Com `true`, `req.ip` é o primeiro valor de `X-Forwarded-For`, que o cliente escolhe; só é seguro quando o proxy sobrescreve o header e nada mais alcança a aplicação.
 - O [limite de requisições](limite-de-requisicoes.md#atrás-de-um-proxy) conta os clientes anônimos por `req.ip`. Atrás de um proxy, com `TRUST_PROXY=false`, todos têm o endereço do proxy e dividem um limite só.
-- Não há contagem de saltos (`TRUST_PROXY=1` é inválido).
+- Não há contagem de saltos: `TRUST_PROXY=1` é lido como um item da lista, não como um salto.
 - Uma sub-rede `/0` é inválida: confiar em tudo se escreve `true`.
-- Um valor inválido derruba o boot, com o nome da variável na mensagem.
+- O schema do ambiente não confere os itens da lista. Quem recusa um item inválido é o `NodeAdapter`, ao ser criado: o boot cai com a mensagem dele (`invalid IP address: ...`), que não cita a variável.
 
 A opção pertence ao construtor do adaptador HTTP, por isso é aplicada em `createHttpAdapter` e não em `configureApp`. Veja [Inicialização da aplicação](inicializacao.md#adaptador-http).
 
@@ -84,6 +84,6 @@ app = await createTestApp(
 
 | Arquivo | Papel |
 |---|---|
-| `src/configure-app.ts` | `configureApp` liga `helmet`, CORS e o limite do corpo; `createHttpAdapter` cria o adaptador com os proxies confiáveis. |
+| `src/configure-app.ts` | `configureApp` liga `helmet` e o CORS; `createHttpAdapter` cria o adaptador com os proxies confiáveis. |
 | `src/config/http.config.ts` | Namespace `http` (`corsOrigins`, `trustProxy`). Veja [Configuração](configuracao.md). |
 | `test/http-security.e2e-spec.ts` | Testes e2e destas proteções. |

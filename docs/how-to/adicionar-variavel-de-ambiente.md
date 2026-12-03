@@ -17,7 +17,7 @@ Como fazer a aplicação ler uma variável nova, validada no boot e tipada no c�
 
    ```ts
    export const appConfig = registerAs('app', () => {
-     const env = readEnv();
+     const env = loadEnv();
      return {
        nodeEnv: env.NODE_ENV,
        port: env.PORT,

@@ -36,21 +36,16 @@ node dist/users/users.cli.js ana@example.com
 
 A imagem de produção não precisa de dependências de desenvolvimento para isso.
 
-## Se o comando avisar que o email não foi verificado
-
-```
-Warning: this account has not verified its email.
-```
-
-A conta foi promovida, mas ninguém provou ser dono desse endereço. Confirme que a conta é de quem você pretendia promover: qualquer pessoa pode ter se cadastrado com o email de outra.
-
 ## Se o comando falhar
 
-| Saída | Código | O que fazer |
-|---|---|---|
-| `No user has the email ...` | 1 | Confira o email. A conta precisa ser criada antes. |
-| `Usage: ...` | 2 | Passe exatamente um email. No `npm run`, ele vem depois de `--`. |
-| `users:promote failed.` | 3 | Leia o erro que vem em seguida: variável de ambiente faltando ou banco inacessível. |
-| `Cannot find module .../dist/users/users.cli.js` | 1 | Rode `npm run build`. |
+O comando termina com código 1 em qualquer falha.
 
-Num script, use o código de saída para distinguir os casos. Os detalhes do comando estão em [Usuários](../reference/usuarios.md#comando-userspromote).
+| Saída | O que fazer |
+|---|---|
+| `Usage: ...` | Passe exatamente um email. No `npm run`, ele vem depois de `--`. |
+| `UserNotFoundError: User not found.` | Confira o email. A conta precisa ser criada antes. |
+| `Config validation error: ...` | Corrija as variáveis de ambiente listadas. |
+| Outro erro, com stack trace | Leia a mensagem: em geral, o banco está inacessível. |
+| `Cannot find module .../dist/users/users.cli.js` | Rode `npm run build`. |
+
+O comando não confere se o email da conta foi verificado: confirme que a conta é de quem você pretende promover, porque qualquer pessoa pode ter se cadastrado com o email de outra. Os detalhes do comando estão em [Usuários](../reference/usuarios.md#comando-userspromote).

@@ -104,16 +104,15 @@ npm run users:promote -- <email>
 
 Dá o papel `admin` a uma conta que já existe. É a forma de criar o primeiro administrador: a aplicação não promove ninguém ao subir e não tem usuário inicial com senha fixa.
 
-O comando roda o código compilado (`node dist/users/users.cli.js <email>`), como o `start:prod`. Lê o mesmo ambiente da aplicação, do shell ou do `.env`, e valida todas as variáveis, não só `DATABASE_URL`.
+O comando roda o código compilado (`node dist/users/users.cli.js <email>`), como o `start:prod`. Sobe um contexto do Nest só com a configuração, o banco e o `UsersModule`, sem servidor HTTP. Lê o mesmo ambiente da aplicação, do shell ou do `.env`, e valida todas as variáveis, não só `DATABASE_URL`.
 
 | Código de saída | Situação | Saída |
 |---|---|---|
-| 0 | Conta promovida. Promover quem já é `admin` também sai com 0. | `<email> is now an admin.` e, se a conta não verificou o email, `Warning: this account has not verified its email.` |
-| 1 | Nenhuma conta tem o email. | `No user has the email <email>.` |
-| 2 | Argumentos errados: nenhum email, ou mais de um. Não lê o ambiente nem conecta ao banco. | `Usage: npm run users:promote -- <email>` |
-| 3 | O comando falhou: ambiente inválido, banco inacessível. | `users:promote failed.` e o erro. |
+| 0 | Conta promovida. Promover quem já é `admin` também sai com 0. | `<email> is now an admin.` |
+| 1 | Os argumentos não são exatamente um email. Não valida o ambiente nem conecta ao banco. | `Usage: npm run users:promote -- <email>` |
+| 1 | Nenhuma conta tem o email, ambiente inválido ou banco inacessível. | O erro não capturado, com a pilha: `UserNotFoundError`, `Config validation error:` ou o erro do banco. |
 
-O email é normalizado como no service. As mensagens de sucesso vão para a saída padrão e as demais para a saída de erro.
+O email é normalizado pelo service. Só o primeiro argumento é lido. A mensagem de sucesso vai para a saída padrão e as demais para a saída de erro.
 
 ## Arquivos
 

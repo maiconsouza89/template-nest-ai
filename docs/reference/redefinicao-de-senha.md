@@ -46,7 +46,7 @@ Ficam sob `/api/v1` e são públicas.
 | Invalida os outros links | Os links de redefinição pendentes da conta são apagados. |
 | Marca o email como verificado | O link chegou ao endereço, e isso prova que ele é da conta. Veja [Verificação de email](verificacao-de-email.md). |
 
-- Os access tokens já emitidos continuam valendo até vencer, no máximo 15 minutos com o padrão; veja [Autenticação](autenticacao.md#access-token).
+- Os access tokens já emitidos continuam valendo até vencer, no máximo 15 minutos; veja [Autenticação](autenticacao.md#access-token).
 - A redefinição não faz login: o cliente chama `POST /auth/login` com a senha nova.
 
 ## Token

@@ -4,28 +4,26 @@ Como dar a uma rota um limite mais apertado que o padrão de 100 requisições p
 
 ## Dar um limite próprio
 
-1. Declare o limite no controller, com o motivo, e marque a rota com `@RateLimited()`:
+1. Marque a rota com `@Throttle()`, do `@nestjs/throttler`, com o motivo num comentário:
 
    ```ts
-   import { type RateLimit, RateLimited } from '../http/rate-limit.js';
-
-   // Each call renders a PDF.
-   const EXPORT_RATE_LIMIT: RateLimit = { limit: 5, ttl: 60_000 };
+   import { Throttle } from '@nestjs/throttler';
 
    @Controller('reports')
    export class ReportsController {
+     // Each call renders a PDF.
      @Post('export')
      @Can.Anyone()
-     @RateLimited(EXPORT_RATE_LIMIT)
+     @Throttle({ default: { limit: 5, ttl: 60_000 } })
      export() {
        return this.reports.export();
      }
    }
    ```
 
-   `limit` é o número de requisições e `ttl` é a janela, em milissegundos. Quem passa do limite fica bloqueado pelo tempo de uma janela.
+   `limit` é o número de requisições e `ttl` é a janela, em milissegundos. Quem passa do limite fica bloqueado pelo tempo de uma janela. A chave é `default`, o nome do limite padrão: com outro nome, a resposta 429 sai com `Retry-After-<nome>` no lugar de `Retry-After`.
 
-2. Saiba por quem o limite conta: por usuário numa rota autenticada, por endereço IP numa rota pública. A rota conta à parte do limite padrão.
+2. Saiba por quem o limite conta: por usuário numa rota autenticada, por endereço IP numa rota pública. O limite da rota substitui o padrão nela.
 
 3. Teste a rota em `test/rate-limit.e2e-spec.ts`, que roda com o limite ligado. Os outros testes e2e rodam com o limite desligado.
 

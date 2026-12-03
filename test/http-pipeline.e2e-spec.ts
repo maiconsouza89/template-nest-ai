@@ -115,12 +115,11 @@ describe('HTTP pipeline (e2e)', () => {
   describe('prefix', () => {
     it('serves business routes under /api/v1 only', async () => {
       await http().get('/api/v1/widgets?limit=5').expect(200, { limit: 5 });
-      const res = await http().get('/widgets?limit=5').expect(404);
-      expect(res.body.type).toBe('/problems/not_found');
+      await http().get('/widgets?limit=5').expect(404);
     });
 
-    it('keeps version-neutral controllers out of the prefix', async () => {
-      await http().get('/status').expect(200, { ok: true });
+    it('serves a version-neutral controller under /api', async () => {
+      await http().get('/api/status').expect(200, { ok: true });
     });
   });
 

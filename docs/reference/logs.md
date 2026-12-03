@@ -60,15 +60,15 @@ O `requestLogMiddleware`, em `src/http/request-log.middleware.ts`, escreve uma l
 |---|---|
 | `method` | Método HTTP. |
 | `route` | Padrão da rota (`/api/v1/tasks/:id`), ou `unmatched` quando a requisição não chegou a um handler (URL desconhecida, método errado, body ilegível). |
-| `status` | Status da resposta. Ausente quando nenhuma resposta chegou a ser enviada. |
+| `status` | Status da resposta. |
 | `durationMs` | Milissegundos entre a chegada da requisição e o fim da resposta. |
 | `requestId` | O mesmo valor do header `X-Request-Id`. |
 | `userId` | ID do usuário autenticado (`req.user.id`). Ausente em requisição anônima. |
-| `incomplete` | `true` quando a resposta foi cortada: o cliente desconectou ou o servidor a destruiu depois de uma falha no meio do envio. Ausente nos outros casos. |
 
-A mensagem repete os principais: `GET /api/v1/tasks/:id 200 3ms`. Sem resposta enviada, `no response` ocupa o lugar do status.
+A mensagem repete os principais: `GET /api/v1/tasks/:id 200 3ms`.
 
-- O nível é `error` para status 500 ou maior, `warn` para uma falha respondida de propósito (veja abaixo) e para uma resposta cortada (`incomplete`), e `log` para os demais.
+- O nível é `error` para status 500 ou maior e `log` para os demais.
+- A linha é escrita no evento `finish` da resposta. Uma requisição que o cliente abandona antes da resposta, ou uma resposta cortada no meio do envio, não gera a linha.
 - O caminho da URL e a query string nunca são logados: só o padrão da rota.
 - Respostas recusadas por guards, pela validação ou por rota inexistente também geram a linha.
 - Uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware, não gera a linha.
@@ -82,9 +82,7 @@ Uma resposta 5xx gera duas linhas de nível `error` com o mesmo `requestId`:
 | `HTTP` | A linha da requisição. |
 | `ProblemDetailsFilter` | `Request failed with <status>`, com `requestId`, `status` e o erro em `error`. Um valor lançado que não é um `Error` vai no campo `thrown`. |
 
-Uma `ExpectedUnavailableException`, de `src/http/expected-unavailable.exception.ts`, gera só a linha `HTTP`, com nível `warn`: é um 503 respondido de propósito (uma verificação de saúde que falha, o encerramento em curso), e quem a lança já registrou a causa. Qualquer outro 503 é registrado como os demais 5xx.
-
-Uma falha depois de a resposta começar a ser enviada é outra exceção: o status já saiu, então a linha `HTTP` mantém esse status, com `incomplete` e nível `warn`.
+Isso vale para todo 503, inclusive o de uma verificação de saúde que falha e o das verificações durante o encerramento; veja [Saúde e encerramento](saude.md#resposta-de-falha).
 
 ## Escrever um log
 

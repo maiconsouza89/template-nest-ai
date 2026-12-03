@@ -90,7 +90,7 @@ user=$(docker exec "$APP" id -un) || fail 'could not read the user of the app'
 [ "$user" = node ] || fail "the app runs as $user"
 
 echo '5. SIGTERM ends the process with 0'
-# Longer than SHUTDOWN_DELAY_MS, 5 s in production.
+# Longer than the shutdown delay, 5 s in production.
 docker stop -t 30 "$APP" >/dev/null
 code=$(docker inspect --format '{{.State.ExitCode}}' "$APP")
 [ "$code" = 0 ] || fail "the app exited with $code after SIGTERM"

@@ -69,7 +69,7 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 - Configure as variáveis de ambiente na plataforma, com `DATABASE_URL` e `SMTP_URL` dos serviços de produção. `NODE_ENV=production` já vem na imagem.
 - Rode `node dist/database/migrate.cli.js` como comando de release, com a mesma imagem e as mesmas variáveis, antes de trocar as instâncias. Se ele falhar (código 1), não suba a versão nova. Dois releases ao mesmo tempo não se atrapalham: o segundo espera o primeiro.
 - Use `GET /health` como verificação de vida e `GET /ready` como verificação de prontidão.
-- Dê ao container um prazo de encerramento maior que `SHUTDOWN_DELAY_MS`.
+- Dê ao container um prazo de encerramento maior que os 5 segundos da espera do encerramento; veja [Saúde e encerramento](../reference/saude.md#encerramento).
 - Atrás de um balanceador, configure `TRUST_PROXY`; veja [Segurança HTTP](../reference/seguranca-http.md).
 
 ## Se algo falhar
@@ -77,7 +77,7 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 | Sintoma | O que fazer |
 |---|---|
 | `Config validation error` e o container termina com código 1 | Corrija a variável citada na mensagem. |
-| `db:migrate:release failed.` com erro de conexão | Confira `DATABASE_URL`: o host precisa ser alcançável de dentro do container. |
+| O passo de release termina com código 1 e um erro de conexão (`ECONNREFUSED`, `ENOTFOUND`) | Confira `DATABASE_URL`: o host precisa ser alcançável de dentro do container. |
 | `/ready` responde 503 | O banco não responde; a causa está no log do container. |
 | O container termina com código 137 ao parar | O prazo de encerramento é menor que a espera. Aumente o `-t` do `docker stop`. |
 

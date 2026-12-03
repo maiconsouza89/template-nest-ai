@@ -8,10 +8,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
-import { ExpectedUnavailableException } from './expected-unavailable.exception.js';
 import type { ProblemDetails } from './problem-details.schema.js';
 import { ensureRequestId } from './request-id.middleware.js';
-import { markExpectedFailure } from './request-log.middleware.js';
 import { ValidationException } from './validation.pipe.js';
 
 type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'errors'> & {
@@ -32,13 +30,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const requestId = ensureRequestId(req, res);
 
     const { code, status, detail, errors } = this.toProblem(exception);
-    if (exception instanceof ExpectedUnavailableException) {
-      // Its thrower logged the cause; the request line is a warning.
-      markExpectedFailure(res);
-    } else if (status >= 500) {
-      // The error goes in whole, so the logger keeps its `cause` chain; the
-      // request id is a field, to find this line from the request's own. A
-      // thrown value that is not an error is a field too, so it is masked.
+    if (status >= 500) {
+      // The error goes in whole, so the logger keeps its `cause` chain; a
+      // thrown value that is not an error is a field, so it is masked.
       const message = `Request failed with ${status}`;
       if (exception instanceof Error) {
         this.logger.error(message, exception, { requestId, status });
@@ -46,8 +40,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         this.logger.error(message, { requestId, status, thrown: exception });
       }
     }
-    // A handler that failed mid-stream: the status and headers are gone, so
-    // the only honest signal left is a broken connection.
+    // A handler that failed mid-stream: all that is left is to break the connection.
     if (res.headersSent) {
       res.destroy();
       return;
@@ -78,8 +71,6 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       return {
-        // A thrower that names its reason (a domain error, the authentication
-        // guard's `missing_credentials`) is more precise than the status.
         code:
           exception.errorCode ??
           HttpStatus[status]?.toLowerCase() ??

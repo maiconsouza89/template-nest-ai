@@ -2,6 +2,31 @@
 
 ## Não lançado
 
+### 2026-12-03 — HTTP, configuração e comandos na forma das docs do Nest
+
+Mudanças de contrato:
+
+- Saem quatro variáveis de ambiente, que viram constantes do código: `KEEP_ALIVE_TIMEOUT_MS` (65 s), `SHUTDOWN_DELAY_MS` (5 s em produção, 0 fora dela), `ACCESS_TOKEN_TTL` (15 min) e `REFRESH_TOKEN_TTL` (30 dias). Definidas no ambiente, elas passam a ser ignoradas. Ficam 11 variáveis.
+- `CORS_ORIGINS` e `TRUST_PROXY` são listas separadas por vírgula, sem validação de formato no schema. Um proxy que não é nome, endereço nem sub-rede ainda interrompe o boot, recusado pelo adaptador HTTP, mas `TRUST_PROXY=1` passa a ser lido como um endereço e não confia em proxy nenhum. Uma origem escrita errado só não libera nada. `OPENAPI_ENABLED` aceita o que o `z.stringbool()` aceita (`true`, `1`, `yes`, `on`...).
+- O limite padrão de 100 requisições por minuto passa a contar por rota e por cliente; antes era um total por cliente para a API inteira. Endereços IPv6 da mesma sub-rede `/64` deixam de contar juntos.
+- Uma URL desconhecida fora de `/api` responde o 404 do adaptador, em `text/plain`; antes respondia `application/problem+json`. Dentro de `/api` nada muda, e as URLs das rotas são as mesmas.
+- Um erro de validação lista todas as issues; antes parava em 100.
+- No log, a linha de requisição sai como `error` para 5xx e `log` para o resto: o nível `warn` e o campo `incomplete` saem. Um 503 de `/ready` ou do encerramento é registrado como qualquer 5xx. Uma requisição abandonada pelo cliente antes da resposta não gera linha.
+- `users:promote` sai com código 1 em qualquer falha (antes 1, 2 ou 3) e não avisa mais sobre email não verificado.
+
+Código:
+
+- O env é lido uma vez por processo: `loadEnv()`, em `src/config/env.schema.ts`, aplica o `envSchema` ao `process.env` e guarda o resultado. Saem `validateEnv`, `readEnv` e o hook `validate` do `ConfigModule`. As durações dos tokens ficam juntas em `src/config/auth.config.ts`.
+- O prefixo das rotas é `setGlobalPrefix('api', { exclude: ['health', 'ready'] })` com `enableVersioning({ type: URI, defaultVersion: '1' })`. O `operationIdFactory` mantém os `operationId` de antes (`..._api_v1`).
+- O `RateLimitModule` é o `ThrottlerModule.forRoot` com o `getTracker` por usuário ou IP. Saem `src/http/rate-limit.ts` (`@RateLimited`, `DEFAULT_RATE_LIMIT`, `rateLimitTracker`), o `generateKey` e o aviso de `TRUST_PROXY` no boot. As rotas de `auth` usam `@Throttle` direto.
+- Saem `src/http/expected-unavailable.exception.ts`, o `markExpectedFailure` e o wrapper `check()` do `HealthController`. O `requestLogMiddleware` escreve a linha no `finish` da resposta.
+- No OpenAPI, sai o `standardSchemaConverter`: um schema sem forma em JSON Schema (`z.date()`, `z.bigint()`) numa rota passa a quebrar a geração do documento. No pipe de validação, sai o `MAX_ISSUES`. Em `configure-app.ts`, sai o `useBodyParser`: 100 KiB já é o limite padrão do `NodeAdapter`.
+- `db:migrate:release` é um script curto, sem o Nest: lê o `DATABASE_URL` com `loadEnv()`, mantém o `pg_advisory_lock` e roda com `node --env-file-if-exists=.env`. `users:promote` sobe o contexto com config, banco e users. Saem os specs dos dois comandos.
+- Saem `src/database/connection.ts` (o timeout de conexão fica em `database.module.ts`), o tratamento do erro do driver em `DatabaseProbe.ping` e o `retry` por extenso do `mail.module.ts`.
+- Saem os testes do que saiu, e o e2e do 503 durante o encerramento, que dependia de `SHUTDOWN_DELAY_MS`.
+
+Documentos: [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md#prefixo-e-versão) · [Inicialização](reference/inicializacao.md) · [Limite de requisições](reference/limite-de-requisicoes.md) · [Logs](reference/logs.md#linha-por-requisição) · [OpenAPI](reference/openapi.md) · [Saúde e encerramento](reference/saude.md) · [Segurança HTTP](reference/seguranca-http.md) · [Email](reference/email.md) · [Banco de dados](reference/banco-de-dados.md) · [Imagem de produção](reference/imagem-docker.md) · [Autenticação](reference/autenticacao.md) · [Usuários](reference/usuarios.md) · [Erros](reference/erros.md) · [Redefinição de senha](reference/redefinicao-de-senha.md) · [Testes](reference/testes.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Liberar uma origem no CORS](how-to/liberar-origem-no-cors.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+
 ### 2026-12-03 — Autenticação enxuta
 
 Mudanças de contrato:
