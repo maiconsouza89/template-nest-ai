@@ -1,6 +1,23 @@
 import { Policy } from '@nestjs/authorization';
 import type { UserAccount } from '../users/users.service.js';
 import type { Member } from './organizations.repository.js';
+import type {
+  InvitationRole,
+  OrganizationRole,
+} from './organizations.table.js';
+
+/**
+ * The roles a member invites as: an owner, admins and members; an admin,
+ * members only. Also what the invitations they sent may keep when they lose
+ * the role.
+ */
+export function invitationRolesOf(
+  role: OrganizationRole,
+): readonly InvitationRole[] {
+  if (role === 'owner') return ['admin', 'member'];
+  if (role === 'admin') return ['member'];
+  return [];
+}
 
 /**
  * Who may do what in an organization. Every ability takes `membership`, the
@@ -17,6 +34,19 @@ export class OrganizationsPolicy {
   /** Any role, to any member, the caller included. */
   changeMemberRole(_user: UserAccount, membership: Member): boolean {
     return membership.role === 'owner';
+  }
+
+  invite(
+    _user: UserAccount,
+    membership: Member,
+    role: InvitationRole,
+  ): boolean {
+    return invitationRolesOf(membership.role).includes(role);
+  }
+
+  /** List and cancel the pending invitations. */
+  manageInvitations(_user: UserAccount, membership: Member): boolean {
+    return membership.role === 'owner' || membership.role === 'admin';
   }
 
   /** An owner removes anyone; an admin, members only. */

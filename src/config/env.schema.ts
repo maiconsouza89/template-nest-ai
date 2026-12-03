@@ -29,6 +29,7 @@ export const envSchema = z.object({
   }),
   EMAIL_VERIFICATION_URL: pageUrl,
   PASSWORD_RESET_URL: pageUrl,
+  ORGANIZATION_INVITATION_URL: pageUrl,
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z.string().default('').transform(csv),
   // Unset, the documentation is served everywhere but in production.

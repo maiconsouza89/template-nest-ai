@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { Member, MemberOrganization } from './organizations.repository.js';
-import { organizationRoleSchema } from './organizations.schemas.js';
+import {
+  invitationRoleSchema,
+  organizationRoleSchema,
+} from './organizations.schemas.js';
+import type { Invitation } from './organizations.table.js';
 
 // The bodies of the responses, as the OpenAPI document shows them (under
 // their `id`, in `components.schemas`): the controller declares them with
@@ -44,6 +48,27 @@ export const memberResponseSchema = z
   });
 export type MemberResponse = z.infer<typeof memberResponseSchema>;
 
+// The token is never in it: it only exists in the email.
+export const invitationResponseSchema = z
+  .object({
+    id: z.uuid(),
+    email: z.email(),
+    role: invitationRoleSchema,
+    invitedBy: z.uuid().describe('The id of the member who invited.'),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({
+    id: 'InvitationResponse',
+    example: {
+      id: '0198c0de-0000-7000-8000-000000000020',
+      email: 'bia@example.com',
+      role: 'member',
+      invitedBy: '0198c0de-0000-7000-8000-000000000001',
+      expiresAt: '2026-12-08T12:00:00.000Z',
+    },
+  });
+export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
+
 // Named fields, so a column added to the tables stays out of the responses
 // until it is listed here.
 export function toOrganizationResponse(
@@ -64,5 +89,17 @@ export function toMemberResponse(member: Member): MemberResponse {
     email: member.email,
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
+  };
+}
+
+export function toInvitationResponse(
+  invitation: Invitation,
+): InvitationResponse {
+  return {
+    id: invitation.id,
+    email: invitation.email,
+    role: invitation.role,
+    invitedBy: invitation.invitedBy,
+    expiresAt: invitation.expiresAt.toISOString(),
   };
 }

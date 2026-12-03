@@ -1,0 +1,148 @@
+import { Injectable } from '@nestjs/common';
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import type { DatabaseAdapter } from '../database/database.js';
+import { type Page, type PageParams, toPage } from '../database/page.js';
+import {
+  type Invitation,
+  type InvitationRole,
+  organizationInvitations,
+} from './organizations.table.js';
+
+export type NewInvitation = Omit<
+  typeof organizationInvitations.$inferInsert,
+  'id' | 'createdAt'
+>;
+
+// An invitation is pending until it expires, at the instant it expires.
+const pending = (now: Date) => gt(organizationInvitations.expiresAt, now);
+
+const excluded = (column: string) => sql.raw(`excluded."${column}"`);
+
+@Injectable()
+export class OrganizationInvitationsRepository {
+  constructor(private readonly txHost: TransactionHost<DatabaseAdapter>) {}
+
+  /**
+   * Saves the invitation in place of the one the organization has for the
+   * email, if any: a new id and token, so the old link and id stop working.
+   * One statement, so two concurrent invitations leave one row.
+   */
+  async save(invitation: NewInvitation): Promise<Invitation> {
+    const [saved] = await this.txHost.tx
+      .insert(organizationInvitations)
+      .values({
+        organizationId: invitation.organizationId,
+        email: invitation.email,
+        role: invitation.role,
+        invitedBy: invitation.invitedBy,
+        tokenHash: invitation.tokenHash,
+        expiresAt: invitation.expiresAt,
+      })
+      .onConflictDoUpdate({
+        target: [
+          organizationInvitations.organizationId,
+          organizationInvitations.email,
+        ],
+        set: {
+          id: excluded('id'),
+          role: excluded('role'),
+          invitedBy: excluded('invited_by'),
+          tokenHash: excluded('token_hash'),
+          createdAt: excluded('created_at'),
+          expiresAt: excluded('expires_at'),
+        },
+      })
+      .returning();
+    return saved;
+  }
+
+  async findPendingPage(
+    organizationId: string,
+    now: Date,
+    { limit, cursor }: PageParams,
+  ): Promise<Page<Invitation>> {
+    const rows = await this.txHost.tx
+      .select()
+      .from(organizationInvitations)
+      .where(
+        and(
+          eq(organizationInvitations.organizationId, organizationId),
+          pending(now),
+          cursor ? gt(organizationInvitations.id, cursor) : undefined,
+        ),
+      )
+      .orderBy(asc(organizationInvitations.id))
+      .limit(limit + 1);
+    return toPage(rows, limit);
+  }
+
+  async delete(organizationId: string, id: string): Promise<boolean> {
+    const deleted = await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(
+        and(
+          eq(organizationInvitations.organizationId, organizationId),
+          eq(organizationInvitations.id, id),
+        ),
+      )
+      .returning({ id: organizationInvitations.id });
+    return deleted.length === 1;
+  }
+
+  /**
+   * Deletes and returns the pending invitation of the token, when it is for
+   * `email`. One statement: of several concurrent calls, the database lets
+   * exactly one delete the row, and only that one gets it back.
+   */
+  async consume(
+    tokenHash: string,
+    email: string,
+    now: Date,
+  ): Promise<Invitation | undefined> {
+    const [consumed] = await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(
+        and(
+          eq(organizationInvitations.tokenHash, tokenHash),
+          eq(organizationInvitations.email, email),
+          pending(now),
+        ),
+      )
+      .returning();
+    return consumed;
+  }
+
+  async isPending(tokenHash: string, now: Date): Promise<boolean> {
+    const [found] = await this.txHost.tx
+      .select({ id: organizationInvitations.id })
+      .from(organizationInvitations)
+      .where(
+        and(eq(organizationInvitations.tokenHash, tokenHash), pending(now)),
+      );
+    return found !== undefined;
+  }
+
+  /** Deletes the invitations `invitedBy` sent to the organization with one of `roles`. */
+  async deleteSentBy(
+    organizationId: string,
+    invitedBy: string,
+    roles: readonly InvitationRole[],
+  ): Promise<void> {
+    await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(
+        and(
+          eq(organizationInvitations.organizationId, organizationId),
+          eq(organizationInvitations.invitedBy, invitedBy),
+          inArray(organizationInvitations.role, [...roles]),
+        ),
+      );
+  }
+
+  async deleteExpired(now: Date): Promise<void> {
+    await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(lte(organizationInvitations.expiresAt, now));
+  }
+}

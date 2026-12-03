@@ -255,13 +255,14 @@ Uma aplicação que passe a usar sessões em cookie troca esse store por um no b
 
 ### Job de limpeza
 
-O `ExpiredTokensJob`, de `src/auth/expired-tokens.job.ts`, apaga a cada hora cheia o que venceu, haja ou não gravações. É um `@Cron(CronExpression.EVERY_HOUR)` do `@nestjs/schedule`, registrado com `ScheduleModule.forRoot()` no `AppModule`. O job só chama o `deleteExpired(now)` de cada store, com o relógio do processo; as queries ficam nos stores.
+O `ExpiredTokensJob`, de `src/auth/expired-tokens.job.ts`, apaga a cada hora cheia o que venceu, haja ou não gravações. É um `@Cron(CronExpression.EVERY_HOUR)` do `@nestjs/schedule`, registrado com `ScheduleModule.forRoot()` no `AppModule`. O job só chama o `deleteExpired(now)` de cada store e o `deleteExpiredInvitations(now)` do `OrganizationsService`, com o relógio do processo; as queries ficam nos stores e no repositório.
 
 | Tabela | O que sai |
 |---|---|
 | `refresh_tokens` | Os tokens de famílias que passaram do vencimento absoluto (`family_expires_at`). |
 | `revoked_refresh_token_families` | As revogações de famílias vencidas. |
 | `email_tokens` | Os tokens vencidos, das duas finalidades. |
+| `organization_invitations` | Os convites vencidos. Veja [Convites](organizacoes.md#vencimento). |
 
 - Com várias instâncias, todas rodam o job na mesma hora. Não há lock: os `DELETE` são idempotentes, e a instância que chega depois apaga zero linhas.
 - Uma falha vai para o log pelo próprio `@nestjs/schedule` (contexto `Scheduler`), e a hora seguinte tenta de novo.
@@ -332,7 +333,7 @@ O cadastro, o login, o reenvio do email de verificação e o pedido de redefini�
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
 - Para autenticar um usuário de teste sem passar pelo login: `signIn(app, email)`, de `test/create-test-app.ts`, cria a conta e devolve `{ accessToken, expiresIn, refreshToken }`, emitidos por `TokenService.issue`. O email fica verificado, salvo com `{ verified: false }`.
 - Os dois stores rodam a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`, com as corridas (`concurrent: true`): em `src/auth/refresh-token.store.int-spec.ts` e `src/auth/email-token.store.int-spec.ts`. O vencimento dos tokens de email é provado por essa suíte, não por um e2e.
-- `src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas três tabelas, chama o método do job e confere que só as vencidas saíram.
+- `src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas quatro tabelas, chama o método do job e confere que só as vencidas saíram.
 - `test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
 - O e2e lê os links na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to }).link('/verify-email')`, ou `link('/reset-password')`, e o token em `searchParams.get('token')`.
 - O email de redefinição sai depois da resposta, então o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato.

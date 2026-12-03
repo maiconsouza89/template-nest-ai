@@ -1,15 +1,15 @@
 # Testar os emails no ambiente local
 
-Como seguir os links que a aplicação manda por email em desenvolvimento, sem um front end que os receba: confirmar o email de uma conta e redefinir uma senha. Você lê o token no Mailpit e o manda para a API.
+Como seguir os links que a aplicação manda por email em desenvolvimento, sem um front end que os receba: confirmar o email de uma conta, redefinir uma senha e aceitar um convite para uma organização. Você lê o token no Mailpit e o manda para a API.
 
 Pré-requisitos: `docker compose up -d`, as migrations aplicadas (`npm run db:migrate`) e a aplicação rodando (`npm run start:dev`).
 
 ## Ler o token de um email
 
-Os dois fluxos usam os mesmos passos para chegar ao token:
+Os três fluxos usam os mesmos passos para chegar ao token:
 
 1. Abra a caixa de entrada do Mailpit, em `http://localhost:8025`, e o email do fluxo.
-2. Copie o valor de `token` do link. O link tem a forma `<URL da página>?token=<token>`, com a URL de `EMAIL_VERIFICATION_URL` ou de `PASSWORD_RESET_URL`; a página para a qual ele aponta não precisa existir.
+2. Copie o valor de `token` do link. O link tem a forma `<URL da página>?token=<token>`, com a URL de `EMAIL_VERIFICATION_URL`, de `PASSWORD_RESET_URL` ou de `ORGANIZATION_INVITATION_URL`; a página para a qual ele aponta não precisa existir.
 
 ## Confirmar um email
 
@@ -72,6 +72,45 @@ Precisa de uma conta cadastrada.
 
 4. Confira: faça login com a senha nova. A senha antiga responde 401, e os refresh tokens emitidos antes deixam de funcionar.
 
+## Aceitar um convite
+
+Precisa de uma conta com o email verificado que seja `owner` de uma organização, como a de [Confirmar um email](#confirmar-um-email), e do access token dela.
+
+1. Pegue o id da organização:
+
+   ```bash
+   curl http://localhost:3000/api/v1/organizations \
+     -H 'Authorization: Bearer <access token do owner>'
+   ```
+
+2. Convide um email:
+
+   ```bash
+   curl -X POST http://localhost:3000/api/v1/organizations/<organizationId>/invitations \
+     -H 'Authorization: Bearer <access token do owner>' \
+     -H 'Content-Type: application/json' \
+     -d '{"email":"bia@example.com","role":"admin"}'
+   ```
+
+   A resposta é 201 com o convite, sem o token. Chega ao Mailpit o email `Convite para <organização>`.
+
+3. [Leia o token](#ler-o-token-de-um-email) do email.
+
+4. Cadastre a conta convidada, com o mesmo email, e faça login com ela. A conta não precisa confirmar o email.
+
+5. Mande o token com o access token da conta convidada:
+
+   ```bash
+   curl -X POST http://localhost:3000/api/v1/organizations/invitations/accept \
+     -H 'Authorization: Bearer <access token da conta convidada>' \
+     -H 'Content-Type: application/json' \
+     -d '{"token":"<token>"}'
+   ```
+
+   A resposta é 200 com a organização e `"role":"admin"`.
+
+6. Confira: `GET /api/v1/users/me` da conta convidada traz `emailVerified` `true`, e `GET /api/v1/organizations` lista a organização.
+
 ## Problemas comuns
 
 | Sintoma | Causa e solução |
@@ -81,7 +120,9 @@ Precisa de uma conta cadastrada.
 | 422 `invalid_email_verification_token` | O token já foi usado, venceu (24 horas) ou foi copiado pela metade. Peça outro link. |
 | 422 `invalid_password_reset_token` | O token já foi usado, venceu (1 hora), foi copiado pela metade, ou a senha da conta mudou depois do envio. Peça outro link. |
 | 400 `validation_error` em `password` na redefinição | A senha tem menos de 12 ou mais de 128 caracteres. O token continua valendo. |
+| 403 `invitation_email_mismatch` no aceite | A conta logada não tem o email convidado. Entre com a conta daquele email; o convite continua valendo. |
+| 422 `invalid_invitation_token` | O convite já foi aceito, cancelado, substituído por outro convite ao mesmo email, venceu (7 dias) ou o token foi copiado pela metade. Peça outro convite. |
 | 429 `too_many_requests` | Passou do [limite da rota](../reference/pipeline-http.md#limites). Espere o tempo do header `Retry-After` ou reinicie a aplicação, que zera os contadores. |
-| A aplicação não sobe: `EMAIL_VERIFICATION_URL` ou `PASSWORD_RESET_URL` | Acrescente a variável ao `.env`; o valor do `.env.example` serve. |
+| A aplicação não sobe: `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL` ou `ORGANIZATION_INVITATION_URL` | Acrescente a variável ao `.env`; o valor do `.env.example` serve. |
 
-As regras dos tokens e das rotas estão em [Autenticação](../reference/autenticacao.md#links-por-email). O Mailpit está em [Email](../reference/email.md#ambiente-local).
+As regras dos tokens e das rotas estão em [Autenticação](../reference/autenticacao.md#links-por-email), e as dos convites, em [Organizações](../reference/organizacoes.md#convites). O Mailpit está em [Email](../reference/email.md#ambiente-local).

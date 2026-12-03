@@ -204,12 +204,13 @@ O limite usa o pacote `@nestjs/throttler`.
 | `POST /auth/login` | 10 por minuto | endereço IP |
 | `POST /auth/email/verification` | 3 a cada 10 minutos | usuário |
 | `POST /auth/password/forgot` | 5 a cada 10 minutos | endereço IP |
+| `POST /organizations/:organizationId/invitations` | 10 a cada 10 minutos | usuário |
 | `GET /health` e `GET /ready` | sem limite | |
 
 - O contador é por rota e por cliente, o padrão do `@nestjs/throttler`: 100 chamadas a uma rota não gastam o limite de outra.
 - Uma rota com limite próprio troca o limite padrão pelo dela.
 - `/docs` e `/docs-json` não passam pelo limite.
-- Os valores são constantes do código: o padrão está em `src/http/rate-limit.module.ts`, e os das rotas de `auth` estão em `src/auth/auth.controller.ts`. Não há variável de ambiente.
+- Os valores são constantes do código: o padrão está em `src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `src/auth/auth.controller.ts`, e o do convite, em `src/organizations/organizations.controller.ts`. Não há variável de ambiente.
 
 O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela.
 
@@ -418,20 +419,25 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/invalid_credentials` | 401 | Login com email ou senha errados. |
 | `/problems/invalid_refresh_token` | 401 | Refresh com token desconhecido, vencido, revogado ou já gasto. O cliente faz login de novo. |
 | `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
+| `/problems/invitation_email_mismatch` | 403 | O convite é para outro email que o da conta logada; ele não é gasto. Veja [Aceitar](organizacoes.md#aceitar). |
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
 | `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
 | `/problems/organization_not_found` | 404 | A conta não é membro da organização, ou ela não existe: a resposta não diz qual. Veja [Organizações](organizacoes.md#quem-pode-chamar). |
 | `/problems/member_not_found` | 404 | O usuário da rota não é membro da organização. |
+| `/problems/invitation_not_found` | 404 | A organização não tem convite pendente com o ID. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/task_title_taken` | 409 | A conta já tem uma tarefa com o título. |
+| `/problems/already_member` | 409 | O email convidado já é de um membro da organização. |
 | `/problems/last_owner` | 409 | A mudança deixaria a organização sem `owner`. Veja [Organizações](organizacoes.md#o-último-owner). |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do [limite do corpo](#limite-do-corpo). |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Autenticação](autenticacao.md#confirmar). |
 | `/problems/invalid_password_reset_token` | 422 | O token de redefinição de senha é desconhecido, já foi usado, venceu ou é de uma conta que trocou de email ou de senha. Veja [Autenticação](autenticacao.md#trocar-a-senha). |
+| `/problems/invalid_invitation_token` | 422 | O token do convite é desconhecido, venceu, foi cancelado, substituído ou já usado. Veja [Aceitar](organizacoes.md#aceitar). |
 | `/problems/too_many_requests` | 429 | O cliente passou do limite de requisições. Traz o header `Retry-After`. Veja [Resposta ao limite](#resposta-ao-limite). |
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
+| `/problems/email_delivery_failed` | 503 | O email do convite não saiu; o convite foi apagado e quem convidou tenta de novo. Veja [Convidar](organizacoes.md#convidar). |
 | `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |
 
 Outras exceções HTTP do Nest respondem com o código derivado do nome do status, conforme [De onde vem cada resposta](#de-onde-vem-cada-resposta).

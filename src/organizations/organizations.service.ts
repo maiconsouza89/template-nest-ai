@@ -1,34 +1,65 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { AuthorizationService } from '@nestjs/authorization';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
 import { Transactional } from '@nestjs-cls/transactional';
+import { organizationsConfig } from '../config/organizations.config.js';
 import type { Page, PageParams } from '../database/page.js';
 import {
   type NewUser,
+  normalizeEmail,
   type UserAccount,
   UsersService,
 } from '../users/users.service.js';
+import { OrganizationInvitationMailer } from './organization-invitation.mailer.js';
+import { OrganizationInvitationsRepository } from './organization-invitations.repository.js';
 import {
+  AlreadyMemberError,
+  EmailDeliveryFailedError,
+  InvalidInvitationTokenError,
+  InvitationEmailMismatchError,
+  InvitationNotFoundError,
   LastOwnerError,
   MemberNotFoundError,
   OrganizationNotFoundError,
 } from './organizations.errors.js';
-import { OrganizationsPolicy } from './organizations.policy.js';
+import {
+  invitationRolesOf,
+  OrganizationsPolicy,
+} from './organizations.policy.js';
 import {
   type Member,
   type MemberOrganization,
   OrganizationsRepository,
 } from './organizations.repository.js';
-import type { OrganizationRole } from './organizations.table.js';
+import {
+  INVITATION_ROLES,
+  type Invitation,
+  type InvitationRole,
+  type OrganizationRole,
+} from './organizations.table.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Only the hash is stored: a leaked table lets no one accept an invitation.
+const hashToken = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
 
 // Every method takes the caller first, and finds the organization through
 // their membership: one they are not a member of is not found (404), before
 // any check of their role (403).
 @Injectable()
 export class OrganizationsService {
+  private readonly logger = new Logger(OrganizationsService.name);
+
   constructor(
     private readonly users: UsersService,
     private readonly organizations: OrganizationsRepository,
+    private readonly invitations: OrganizationInvitationsRepository,
     private readonly authorization: AuthorizationService,
+    private readonly invitationMailer: OrganizationInvitationMailer,
+    @Inject(organizationsConfig.KEY)
+    private readonly config: ConfigType<typeof organizationsConfig>,
   ) {}
 
   /**
@@ -110,6 +141,7 @@ export class OrganizationsService {
     if (!(await this.organizations.setRole(organizationId, userId, role))) {
       throw new MemberNotFoundError();
     }
+    await this.revokeInvitationsSentBy(organizationId, userId, role);
     return { ...member, role };
   }
 
@@ -133,6 +165,7 @@ export class OrganizationsService {
     if (!(await this.organizations.removeMember(organizationId, userId))) {
       throw new MemberNotFoundError();
     }
+    await this.revokeInvitationsSentBy(organizationId, userId);
   }
 
   /** Any member leaves, unless they are its last owner. */
@@ -141,6 +174,168 @@ export class OrganizationsService {
     const membership = await this.lockedMembership(user, organizationId);
     await this.keepAnotherOwner(organizationId, membership);
     await this.organizations.removeMember(organizationId, user.id);
+    await this.revokeInvitationsSentBy(organizationId, user.id);
+  }
+
+  /**
+   * Invites `email` with `role`, in place of the pending invitation the
+   * organization has for it, and mails the link once that is committed. When
+   * the email cannot be sent the invitation is deleted, and the call rejects
+   * with `EmailDeliveryFailedError`: the inviter tries again.
+   */
+  async invite(
+    user: UserAccount,
+    organizationId: string,
+    email: string,
+    role: InvitationRole,
+  ): Promise<Invitation> {
+    const token = randomBytes(32).toString('base64url');
+    const { invitation, organizationName } = await this.saveInvitation(
+      user,
+      organizationId,
+      normalizeEmail(email),
+      role,
+      hashToken(token),
+    );
+    // After the commit: a mail sent from inside the transaction would go out
+    // even if it were rolled back.
+    try {
+      await this.invitationMailer.send({
+        to: invitation.email,
+        token,
+        role,
+        organizationName,
+        invitedBy: user.email,
+      });
+    } catch (error) {
+      // By id: an invitation that has replaced this one meanwhile stays. If
+      // the delete fails too, the answer is still about the email: the row
+      // left holds a token no one received, and the cleanup job takes it.
+      await this.invitations
+        .delete(organizationId, invitation.id)
+        .catch((deleteError: unknown) =>
+          this.logger.error(
+            'Could not delete an invitation whose email failed',
+            deleteError,
+            { invitationId: invitation.id },
+          ),
+        );
+      throw new EmailDeliveryFailedError(error);
+    }
+    return invitation;
+  }
+
+  /** The pending invitations that have not expired. */
+  async listInvitations(
+    user: UserAccount,
+    organizationId: string,
+    page: PageParams,
+  ): Promise<Page<Invitation>> {
+    const membership = await this.membership(user, organizationId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'manageInvitations',
+      user,
+      membership,
+    );
+    return this.invitations.findPendingPage(organizationId, new Date(), page);
+  }
+
+  /** Deletes the invitation: its link stops working. */
+  @Transactional()
+  async cancelInvitation(
+    user: UserAccount,
+    organizationId: string,
+    invitationId: string,
+  ): Promise<void> {
+    const membership = await this.lockedMembership(user, organizationId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'manageInvitations',
+      user,
+      membership,
+    );
+    if (!(await this.invitations.delete(organizationId, invitationId))) {
+      throw new InvitationNotFoundError();
+    }
+  }
+
+  /**
+   * Spends the invitation of the token and makes `user` a member with its
+   * role; a member already keeps their role. The invitation proves the email,
+   * so the account's is marked verified. An invitation for another email
+   * rejects with `InvitationEmailMismatchError` and is not spent.
+   */
+  @Transactional()
+  async acceptInvitation(
+    user: UserAccount,
+    token: string,
+  ): Promise<MemberOrganization> {
+    const now = new Date();
+    const tokenHash = hashToken(token);
+    const invitation = await this.invitations.consume(
+      tokenHash,
+      user.email,
+      now,
+    );
+    if (!invitation) {
+      if (await this.invitations.isPending(tokenHash, now)) {
+        throw new InvitationEmailMismatchError();
+      }
+      throw new InvalidInvitationTokenError();
+    }
+    const { organizationId } = invitation;
+    await this.organizations.addMemberUnlessMember(
+      organizationId,
+      user.id,
+      invitation.role,
+    );
+    await this.users.markEmailVerified(user.id, user.email);
+    // The membership was just written, or was there: never `undefined`.
+    return (await this.organizations.findForMember(organizationId, user.id))!;
+  }
+
+  /** For the cleanup job. */
+  deleteExpiredInvitations(now: Date): Promise<void> {
+    return this.invitations.deleteExpired(now);
+  }
+
+  // The part of `invite` that writes, in a transaction that ends before the
+  // email is sent.
+  @Transactional()
+  private async saveInvitation(
+    user: UserAccount,
+    organizationId: string,
+    email: string,
+    role: InvitationRole,
+    tokenHash: string,
+  ): Promise<{ invitation: Invitation; organizationName: string }> {
+    // `lockedMembership`, keeping the name of the organization for the email.
+    const organizationName = await this.organizations.lock(
+      organizationId,
+      user.id,
+    );
+    const membership = await this.membership(user, organizationId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'invite',
+      user,
+      membership,
+      role,
+    );
+    if (await this.organizations.hasMemberWithEmail(organizationId, email)) {
+      throw new AlreadyMemberError();
+    }
+    const invitation = await this.invitations.save({
+      organizationId,
+      email,
+      role,
+      invitedBy: user.id,
+      tokenHash,
+      expiresAt: new Date(Date.now() + this.config.invitationTtlDays * DAY_MS),
+    });
+    // Locked: a membership means the organization was found.
+    return { invitation, organizationName: organizationName! };
   }
 
   private async membership(
@@ -172,6 +367,20 @@ export class OrganizationsService {
     const member = await this.organizations.findMember(organizationId, userId);
     if (!member) throw new MemberNotFoundError();
     return member;
+  }
+
+  // An invitation stands on the role of who sent it: when they leave, or their
+  // new `role` no longer invites as it, it goes. Called under the lock, so no
+  // invitation of theirs is being written meanwhile.
+  private async revokeInvitationsSentBy(
+    organizationId: string,
+    userId: string,
+    role?: OrganizationRole,
+  ): Promise<void> {
+    const kept = role ? invitationRolesOf(role) : [];
+    const revoked = INVITATION_ROLES.filter((r) => !kept.includes(r));
+    if (revoked.length === 0) return;
+    await this.invitations.deleteSentBy(organizationId, userId, revoked);
   }
 
   // Called under the lock, before `member` stops being a member or changes

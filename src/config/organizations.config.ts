@@ -1,0 +1,13 @@
+import { registerAs } from '@nestjs/config';
+import { loadEnv } from './env.schema.js';
+
+const INVITATION_TTL_DAYS = 7;
+
+/** Inject with `@Inject(organizationsConfig.KEY) config: ConfigType<typeof organizationsConfig>`. */
+export const organizationsConfig = registerAs('organizations', () => {
+  const env = loadEnv();
+  return {
+    invitationUrl: env.ORGANIZATION_INVITATION_URL,
+    invitationTtlDays: INVITATION_TTL_DAYS,
+  };
+});

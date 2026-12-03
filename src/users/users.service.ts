@@ -13,7 +13,7 @@ export type UserAccount = Omit<User, 'passwordHash'>;
 export type UserCredentials = Pick<User, 'id' | 'email' | 'passwordHash'>;
 
 /** Emails are stored and looked up in one form, so casing never makes two accounts. */
-function normalizeEmail(email: string): string {
+export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 

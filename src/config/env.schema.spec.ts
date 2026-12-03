@@ -8,6 +8,7 @@ const required = {
   JWT_SECRET: 'a'.repeat(32),
   EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
   PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
+  ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
 };
 
 describe('envSchema', () => {
@@ -85,6 +86,7 @@ describe('envSchema', () => {
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: undefined }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'ftp://example.com' }],
+    ['ORGANIZATION_INVITATION_URL', { ORGANIZATION_INVITATION_URL: undefined }],
     ['JWT_SECRET', { JWT_SECRET: 'a'.repeat(31) }],
     ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
   ])('rejects an invalid %s', (variable, overrides) => {

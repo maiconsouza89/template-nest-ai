@@ -21,6 +21,7 @@ ENVIRONMENT=(
   -e JWT_SECRET=smoke-test-secret-of-at-least-32-bytes
   -e EMAIL_VERIFICATION_URL=https://app.example.com/verify-email
   -e PASSWORD_RESET_URL=https://app.example.com/reset-password
+  -e ORGANIZATION_INVITATION_URL=https://app.example.com/accept-invitation
   # Also loads the OpenAPI packages, off by default in production.
   -e OPENAPI_ENABLED=true
 )
