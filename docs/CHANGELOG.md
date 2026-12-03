@@ -2,6 +2,13 @@
 
 ## Não lançado
 
+### 2026-12-03 — Linha de log dos arquivos do Swagger UI
+
+- Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saíam no log como `GET unmatched 200` ou `304`, como se nada tivesse atendido. Agora a linha traz o caminho da montagem: `GET /docs/* 304`. O `requestLogMiddleware` lê o `req.baseUrl` que o `NodeRouter` deixa quando um middleware montado responde, só para os caminhos de `STATIC_MOUNTS`: o `baseUrl` é o trecho da URL que casou, e uma montagem com parâmetro levaria o valor dele ao log.
+- Continua `unmatched` a requisição que não chegou a um handler nem a um arquivo, inclusive um arquivo inexistente sob `/docs`.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição)
+
 ### 2026-12-03 — Organizações: criadas no cadastro, com membros e papéis
 
 **Quebra o contrato:** `POST /auth/register` passa a exigir `organizationName` (de 1 a 100 caracteres, sem os espaços das pontas). Um cliente que não o manda recebe 400 `validation_error`.
