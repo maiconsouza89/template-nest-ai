@@ -2,6 +2,27 @@
 
 ## Não lançado
 
+### 2026-12-02 — Feature de referência e `users` na forma das docs do Nest
+
+Mudanças de contrato:
+
+- Um `:id` que não é um UUID passa a responder 400 `validation_error`, com `errors: [{ path: 'id', ... }]`; antes respondia 404 `task_not_found`. Um UUID que não é de nenhuma tarefa da conta continua respondendo 404.
+- `POST /auth/register` passa a responder no formato de `GET /users/me`: a resposta ganha `role` e `updatedAt`.
+- Um `title` ou `description` de tarefa com o caractere NUL deixa de ser recusado com 400: a query falha e a resposta é 500.
+
+Código:
+
+- Os erros de domínio (`tasks.errors.ts`, `users.errors.ts`, `auth.errors.ts`) estendem as exceções do Nest e passam o `errorCode`. Saem `src/http/domain-error.ts`, as quatro categorias e a tabela de status do `ProblemDetailsFilter`. Os códigos (`task_not_found`, `task_title_taken`, `email_already_registered`, `user_not_found`, `invalid_email_verification_token`, `invalid_password_reset_token`) não mudam.
+- `TasksRepository` e `UsersRepository` são classes concretas, injetadas pela própria classe. Saem as interfaces, os tokens `TASKS_REPOSITORY` e `USERS_REPOSITORY` e o prefixo `Drizzle`. Os testes unitários dos services trocam o repositório com `{ provide: TasksRepository, useValue }`.
+- O `:id` é validado com `@Param('id', { schema: taskIdSchema })`. Sai o `IdParamPipe`.
+- `TasksController` usa `@Can.Anyone()`. Sai a `TasksPolicy`; a `UsersPolicy` é a policy de exemplo.
+- Sai `src/auth/auth.mapper.ts`: o cadastro responde com `toUserResponse`.
+- Sai o `text()` de `src/http/text.ts`.
+- Regras de arquitetura: sai `errors-not-to-nest`, e `*.mapper.ts` passa a ser arquivo público de uma feature.
+- O ADR 0011 substitui o 0004, e o ADR 0012 substitui o 0006.
+
+Documentos: [Erros](reference/erros.md) · [Tarefas](reference/tarefas.md) · [Usuários](reference/usuarios.md) · [Autorização](reference/autorizacao.md) · [Autenticação](reference/autenticacao.md#rotas) · [Pipeline HTTP](reference/pipeline-http.md#id-na-rota) · [Regras de arquitetura](reference/regras-de-arquitetura.md) · [Antipatterns](reference/antipatterns.md) · [Banco de dados](reference/banco-de-dados.md#violação-de-unicidade) · [Criar um erro de domínio](how-to/criar-erro-de-dominio.md) · [Criar uma feature](how-to/criar-uma-feature.md) · [Restringir uma rota com uma policy](how-to/restringir-rota-com-policy.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [ADR 0011](adr/0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md) · [ADR 0012](adr/0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+
 ### 2026-12-02 — Testes de integração e e2e em PostgreSQL real
 
 - Os testes de integração e e2e rodam no PostgreSQL 19 de produção, num container do Testcontainers, e passam a precisar de Docker. Cada projeto sobe o container uma vez por execução e migra o banco `model`; cada arquivo de teste recebe o seu banco, clonado com `CREATE DATABASE ... TEMPLATE model`.

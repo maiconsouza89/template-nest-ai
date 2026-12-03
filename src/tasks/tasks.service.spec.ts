@@ -1,5 +1,6 @@
+import { Test } from '@nestjs/testing';
 import { TaskNotFoundError, TaskTitleTakenError } from './tasks.errors.js';
-import type { TasksRepository } from './tasks.repository.js';
+import { TasksRepository } from './tasks.repository.js';
 import { TasksService } from './tasks.service.js';
 import type { Task } from './tasks.table.js';
 
@@ -21,12 +22,19 @@ describe('TasksService', () => {
   const findPage = vi.fn<TasksRepository['findPage']>();
   const update = vi.fn<TasksRepository['update']>();
   const remove = vi.fn<TasksRepository['delete']>();
-  const service = new TasksService({
-    create,
-    findById,
-    findPage,
-    update,
-    delete: remove,
+  let service: TasksService;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        TasksService,
+        {
+          provide: TasksRepository,
+          useValue: { create, findById, findPage, update, delete: remove },
+        },
+      ],
+    }).compile();
+    service = moduleRef.get(TasksService);
   });
 
   beforeEach(() => {

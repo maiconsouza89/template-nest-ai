@@ -33,7 +33,7 @@ As fontes são a documentação oficial do NestJS (https://docs.nestjs.com) e as
 |---|---|---|
 | Controller com query ou regra de negócio | O controller lê os parâmetros, chama um método do service, passa o resultado pelo mapper e define o status. | lint (`controller-not-to-data`) + revisão |
 | Service que conhece HTTP (`Request`, `Response`, `@Res()`, tipos de `@nestjs/platform-node`) | O service recebe valores e devolve valores; assim um comando CLI ou um job também o chamam. | lint (`service-not-to-http-or-driver`) |
-| Service que usa o Drizzle direto | O service injeta o repositório pela interface e pelo token (`TASKS_REPOSITORY`). | lint (`service-not-to-http-or-driver`, `data-access-only-in-data-files`) |
+| Service que usa o Drizzle direto | O service injeta a classe do repositório (`TasksRepository`), que é quem tem as queries. | lint (`service-not-to-http-or-driver`, `data-access-only-in-data-files`) |
 | Regra de negócio em guard, interceptor, middleware ou decorator | Regra de negócio vai no service; quem pode chamar a rota, na [policy](autorizacao.md#policies). Um decorator carrega metadado ou extrai um parâmetro, e não consulta o banco. | revisão |
 | "God service" (um service com login, perfil, cobrança e email) | Dividir o service que injeta colaboradores sem relação entre si ou cujos métodos não compartilham nada. | revisão |
 | Herança entre services ou controllers | Compor: injetar o colaborador em vez de estender a classe. | revisão |
@@ -44,11 +44,11 @@ As fontes são a documentação oficial do NestJS (https://docs.nestjs.com) e as
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
 | `new AlgumService()` dentro de um provider | Injetar pelo construtor. Instanciar à mão pula a DI: as dependências, os hooks de ciclo de vida e os overrides dos testes deixam de valer. | revisão |
-| `import type` de uma classe injetada pelo tipo | Importar o valor: `import { TasksService } from './tasks.service.js'`. O `import type` apaga o metadado e o boot para com `Nest can't resolve dependencies`. Tokens e interfaces (`type TasksRepository`) podem ser `import type`. | teste (os e2e sobem a aplicação) |
+| `import type` de uma classe injetada pelo tipo | Importar o valor: `import { TasksService } from './tasks.service.js'`. O `import type` apaga o metadado e o boot para com `Nest can't resolve dependencies`. Vale também para o repositório, que é injetado pela classe. Só tipos que não são injetados (`type Task`) podem ser `import type`. | teste (os e2e sobem a aplicação) |
 | Rodar com `tsx` | Rodar com `nest start` ou o `tsc`. O `tsx` não emite metadado de decorator, e os providers injetados pelo tipo chegam `undefined`. | padrão |
 | Import relativo sem `.js` | O projeto é ESM: `./tasks.service.js`. | lint (`tsc`) |
 | `__dirname` ou `__filename` | `import.meta.dirname` e `import.meta.filename`. Os tipos do Node declaram `__dirname`, então o `tsc` aceita, e o erro só aparece ao carregar o módulo. | revisão |
-| Interface e token para toda classe | Abstração por token só onde há uma segunda implementação ou um ponto de troca nos testes, como o repositório. | revisão |
+| Interface e token para toda classe | Abstração por token só onde há uma segunda implementação. O repositório é uma classe concreta, injetada pelo tipo e trocada nos testes com `{ provide: TasksRepository, useValue }`. | revisão |
 | `any` | Usar `unknown` e estreitar o tipo, ou declarar o tipo certo. | lint (`typescript/no-explicit-any`) |
 | Promise sem `await` | Fazer `await` ou devolver a promise. Uma promise solta escapa do filtro de exceção e derruba o processo se rejeitar. | lint (`typescript/no-floating-promises`) |
 
@@ -62,8 +62,7 @@ O template valida com Zod; `class-validator` e `class-transformer` são proibido
 | Gravar o objeto recebido inteiro (`values(body)`, `values({ ...input })`) | O `z.object()` já descarta chaves desconhecidas, e o repositório grava campos nomeados: `values({ ownerId, title: task.title, ... })`. As duas barreiras juntas impedem que um `ownerId` do body chegue a uma coluna. | padrão + revisão |
 | `.nullable()` em campo que só pode ser omitido | `.optional()` aceita chave ausente e recusa `null`. Use `.nullable()` só quando `null` quer dizer "limpar o campo". No update, `.partial()` com um `refine` que exige ao menos um campo, como em `updateTaskSchema`. | revisão |
 | Tipar `limit: number` e esperar que a query string chegue como número | Query e path chegam como string: converta no schema com `z.coerce.number()`, como o `pageQuerySchema`. | revisão |
-| Validar o `:id` com schema e responder 400 | Usar o `IdParamPipe` com o erro de não encontrado da feature: um ID mal formado responde 404 e não chega à coluna `uuid`. Veja [ID na rota](pipeline-http.md#id-na-rota). | padrão |
-| Texto que chega ao banco, gravado ou consultado, sem recusar o caractere NUL | Envolver o schema com o `text()` de `src/http/text.ts`; sem ele, a query falha e responde 500. Veja [Texto que chega ao banco](pipeline-http.md#texto-que-chega-ao-banco). | revisão |
+| `:id` sem validação, ou validado à mão no handler | `@Param('id', { schema: taskIdSchema })`: um ID que não é UUID responde 400 `validation_error` e não chega à coluna `uuid`. Veja [ID na rota](pipeline-http.md#id-na-rota). | revisão |
 | Lista sem limite, ou paginada por `OFFSET` | Estender o `pageQuerySchema` (`limit` até 100 e cursor). Veja [Paginação](paginacao.md). | revisão |
 | Regra que depende do banco no schema ("email já cadastrado") | O schema valida forma, tamanho e formato; o que depende do banco fica no repositório ou no service. | revisão |
 
@@ -81,7 +80,7 @@ O template valida com Zod; `class-validator` e `class-transformer` são proibido
 
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
-| Service que lança `NotFoundException` ou outra exceção HTTP do Nest | O service lança um [erro de domínio](erros.md#categorias-de-erro-de-domínio) de `<feature>.errors.ts`, que estende uma categoria (`NotFoundError`, `ConflictError`, `ForbiddenError`, `BusinessRuleError`). O filtro converte a categoria em status. Veja [Criar um erro de domínio](../how-to/criar-erro-de-dominio.md). | lint (`errors-not-to-nest`) + revisão |
+| Service que lança `NotFoundException` ou outra exceção do Nest sem `errorCode`, ou que devolve `null` para o controller traduzir | O service lança um [erro de domínio](erros.md#erros-de-domínio) de `<feature>.errors.ts`: uma exceção do Nest com `errorCode`, que dá ao problema um `type` próprio. Veja [Criar um erro de domínio](../how-to/criar-erro-de-dominio.md). | revisão |
 | Service que devolve `null` ou um código de erro para o controller traduzir | Lançar o erro de domínio no service. | revisão |
 | Converter um erro e perder o original | Passar `{ cause: error }` ao erro novo, como `TaskTitleTakenError`. O log de 5xx mostra a cadeia de `cause`. | revisão |
 | Outro filtro com `@Catch()` sem argumento | O `ProblemDetailsFilter` já trata `HttpException`, erros de domínio e o resto. Um catch-all novo que responde 500 transforma todo 400, 401 e 404 em 500. | revisão |
@@ -95,7 +94,7 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
 | Ler o registro e depois gravá-lo inteiro | Um `update().set().where(and(eq(id), eq(ownerId))).returning()`; nenhuma linha devolvida vira o erro de não encontrado. O mesmo vale para o `delete`. Ler antes de gravar ressuscita um registro apagado entre as duas operações. | revisão + teste (concorrência) |
-| Consultar se o valor existe antes de inserir | Inserir e converter a violação com `isUniqueViolation(error, CONSTRAINT)` num `ConflictError`, comparando pelo nome da constraint. Veja [Violação de unicidade](banco-de-dados.md#violação-de-unicidade). | revisão + teste (concorrência) |
+| Consultar se o valor existe antes de inserir | Inserir e converter a violação com `isUniqueViolation(error, CONSTRAINT)` num erro de domínio que estende `ConflictException`, comparando pelo nome da constraint. Veja [Violação de unicidade](banco-de-dados.md#violação-de-unicidade). | revisão + teste (concorrência) |
 | Query de recurso com dono sem filtrar por `ownerId`, ou o service lendo o registro para conferir o dono depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono); o registro de outra conta responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
 | Mudar o banco com `drizzle-kit push` | Gerar a migration com `npm run db:generate` e aplicar com `npm run db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
 | Chamada HTTP, envio de email ou fila dentro de `db.transaction()` | Chamar antes ou depois da transação. Esperar um serviço externo dentro dela segura uma conexão do pool e os locks; um serviço lento esgota o pool. | revisão |

@@ -12,28 +12,23 @@ import {
   Query,
 } from '@nestjs/common';
 import { mapPage, type Page } from '../database/page.js';
-import { IdParamPipe } from '../http/id-param.pipe.js';
-import { TaskNotFoundError } from './tasks.errors.js';
 import { type TaskResponse, toTaskResponse } from './tasks.mapper.js';
-import { TasksPolicy } from './tasks.policy.js';
 import {
   type CreateTaskInput,
   createTaskSchema,
   type ListTasksQuery,
   listTasksQuerySchema,
+  taskIdSchema,
   type UpdateTaskInput,
   updateTaskSchema,
 } from './tasks.schemas.js';
 import { TasksService } from './tasks.service.js';
 
-// An `:id` that is not a UUID is a task that does not exist: 404, not 400.
-const taskId = new IdParamPipe(TaskNotFoundError);
-
-// Every route needs a verified email (403 `email_unverified` otherwise) and
-// works on the tasks of the caller only.
+// Any signed-in user with a verified email (403 `email_unverified` otherwise);
+// which tasks they reach is decided by the queries, all scoped by owner.
 @Controller('tasks')
 @Authenticate({ verifiedEmail: true })
-@Can(TasksPolicy, 'manage')
+@Can.Anyone()
 export class TasksController {
   constructor(private readonly tasks: TasksService) {}
 
@@ -56,7 +51,7 @@ export class TasksController {
   @Get(':id')
   async findOne(
     @CurrentUser('id') userId: string,
-    @Param('id', taskId) id: string,
+    @Param('id', { schema: taskIdSchema }) id: string,
   ): Promise<TaskResponse> {
     return toTaskResponse(await this.tasks.findOne(userId, id));
   }
@@ -64,7 +59,7 @@ export class TasksController {
   @Patch(':id')
   async update(
     @CurrentUser('id') userId: string,
-    @Param('id', taskId) id: string,
+    @Param('id', { schema: taskIdSchema }) id: string,
     @Body({ schema: updateTaskSchema }) body: UpdateTaskInput,
   ): Promise<TaskResponse> {
     return toTaskResponse(await this.tasks.update(userId, id, body));
@@ -74,7 +69,7 @@ export class TasksController {
   @HttpCode(204)
   delete(
     @CurrentUser('id') userId: string,
-    @Param('id', taskId) id: string,
+    @Param('id', { schema: taskIdSchema }) id: string,
   ): Promise<void> {
     return this.tasks.delete(userId, id);
   }

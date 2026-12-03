@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-02
 title: 'Usar PostgreSQL 19 com Drizzle atrás de repositório com token'
 description: 'Por que a persistência usa PostgreSQL 19 e Drizzle 1.0 rc, com as queries em repositórios injetados por token, em vez de TypeORM ou de Drizzle direto nos services.'
 supersedes:
-superseded-by:
+superseded-by: '0012'
 ---
 
 # 0006. Usar PostgreSQL 19 com Drizzle atrás de repositório com token

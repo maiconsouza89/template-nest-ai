@@ -72,7 +72,9 @@ describe('Authentication (e2e)', () => {
         id: expect.any(String),
         email: 'ana@example.com',
         emailVerified: false,
+        role: 'user',
         createdAt: expect.any(String),
+        updatedAt: expect.any(String),
       });
     });
 

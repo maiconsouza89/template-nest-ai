@@ -19,7 +19,7 @@ Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agen
 | Banco | PostgreSQL 19 com Drizzle, migrations versionadas em SQL |
 | Autenticação | Cadastro, login, JWT, refresh token rotativo, verificação de email e redefinição de senha |
 | Autorização | Policies por feature; toda rota é negada até declarar quem pode chamá-la |
-| Erros | RFC 9457 (`application/problem+json`) com erros de domínio por categoria |
+| Erros | RFC 9457 (`application/problem+json`) com exceções do Nest e `errorCode` |
 | Operação | Logs estruturados, `/health` e `/ready`, encerramento limpo, limite de requisições, `helmet`, CORS e OpenAPI |
 | Testes | Vitest em três camadas: unitária, integração e e2e, as duas últimas em PostgreSQL real |
 | Entrega | Imagem Docker, GitHub Actions e Dependabot |

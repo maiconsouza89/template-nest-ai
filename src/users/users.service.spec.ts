@@ -1,5 +1,6 @@
+import { Test } from '@nestjs/testing';
 import { UserNotFoundError } from './users.errors.js';
-import type { UsersRepository } from './users.repository.js';
+import { UsersRepository } from './users.repository.js';
 import { UsersService } from './users.service.js';
 import type { User } from './users.table.js';
 
@@ -23,15 +24,28 @@ describe('UsersService', () => {
   const setPasswordHash = vi.fn<UsersRepository['setPasswordHash']>();
   const replacePasswordHash = vi.fn<UsersRepository['replacePasswordHash']>();
   const setRoleByEmail = vi.fn<UsersRepository['setRoleByEmail']>();
-  const service = new UsersService({
-    create,
-    findById,
-    findByEmail,
-    findPage,
-    setEmailVerified,
-    setPasswordHash,
-    replacePasswordHash,
-    setRoleByEmail,
+  let service: UsersService;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        {
+          provide: UsersRepository,
+          useValue: {
+            create,
+            findById,
+            findByEmail,
+            findPage,
+            setEmailVerified,
+            setPasswordHash,
+            replacePasswordHash,
+            setRoleByEmail,
+          },
+        },
+      ],
+    }).compile();
+    service = moduleRef.get(UsersService);
   });
 
   beforeEach(() => {

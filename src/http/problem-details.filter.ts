@@ -8,13 +8,6 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
-import {
-  BusinessRuleError,
-  ConflictError,
-  DomainError,
-  ForbiddenError,
-  NotFoundError,
-} from './domain-error.js';
 import { ExpectedUnavailableException } from './expected-unavailable.exception.js';
 import type { ProblemDetails } from './problem-details.schema.js';
 import { ensureRequestId } from './request-id.middleware.js';
@@ -25,22 +18,8 @@ type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'errors'> & {
   code: string;
 };
 
-// A new domain error extends a category, so this list only changes when a
-// category is added.
-const DOMAIN_ERROR_STATUS = [
-  [NotFoundError, HttpStatus.NOT_FOUND],
-  [ConflictError, HttpStatus.CONFLICT],
-  [ForbiddenError, HttpStatus.FORBIDDEN],
-  [BusinessRuleError, HttpStatus.UNPROCESSABLE_ENTITY],
-] as const;
-
-/**
- * Answers every error as `application/problem+json`: domain errors by
- * category, Nest's `HttpException`s (validation, guards, throttler) by their
- * `errorCode` or else by status,
- * and anything else as a generic 500. Every 5xx is logged, except an
- * `ExpectedUnavailableException`. Headers already set by the thrower (`WWW-Authenticate`, `Retry-After`) are kept.
- */
+// Answers every error as `application/problem+json`: an `HttpException` by its
+// `errorCode` or else by its status, anything else as a generic 500.
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name);
@@ -88,25 +67,19 @@ export class ProblemDetailsFilter implements ExceptionFilter {
   }
 
   private toProblem(exception: unknown): Problem {
-    if (exception instanceof DomainError) {
-      const status = DOMAIN_ERROR_STATUS.find(
-        ([category]) => exception instanceof category,
-      )?.[1];
-      if (status) {
-        return { code: exception.code, status, detail: exception.message };
-      }
-    } else if (exception instanceof ValidationException) {
+    if (exception instanceof ValidationException) {
       return {
         code: 'validation_error',
         status: exception.getStatus(),
         detail: exception.message,
         errors: exception.errors,
       };
-    } else if (exception instanceof HttpException) {
+    }
+    if (exception instanceof HttpException) {
       const status = exception.getStatus();
       return {
-        // A thrower that names its reason (the authentication guard's
-        // `missing_credentials`) is more precise than the status.
+        // A thrower that names its reason (a domain error, the authentication
+        // guard's `missing_credentials`) is more precise than the status.
         code:
           exception.errorCode ??
           HttpStatus[status]?.toLowerCase() ??

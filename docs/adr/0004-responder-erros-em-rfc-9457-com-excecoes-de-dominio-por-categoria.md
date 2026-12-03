@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-02
 title: 'Responder erros em RFC 9457 com exceções de domínio por categoria'
 description: 'Por que os erros saem como Problem Details por um filtro global e os services lançam erros de domínio, em vez do corpo padrão do Nest e de HttpException nos services.'
 supersedes:
-superseded-by:
+superseded-by: '0011'
 ---
 
 # 0004. Responder erros em RFC 9457 com exceções de domínio por categoria

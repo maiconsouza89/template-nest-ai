@@ -26,7 +26,7 @@ error controller-not-to-data: src/tasks/tasks.controller.ts → drizzle-orm
 |---|---|
 | Módulo de infraestrutura | Uma destas pastas de `src/`: `config`, `database`, `http`, `mail`, `health`. A lista é a constante `INFRA` do `.dependency-cruiser.cjs`. |
 | Feature | Qualquer outra pasta de `src/`. |
-| Arquivo público de uma feature | `*.module.ts`, `*.service.ts`, `*.table.ts` e `*.errors.ts`. |
+| Arquivo público de uma feature | `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. O mapper é público porque o formato de resposta de um recurso é um só: o cadastro, em `auth`, responde com o `toUserResponse` de `users`. |
 | Código de teste | `*.spec.ts`, `*-spec.ts`, tudo em `test/` e os `vitest.config.*`. |
 
 As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.ts`, `*.service.ts`, `*.repository.ts`). O `import type` também conta.
@@ -35,7 +35,7 @@ As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.t
 
 | Regra | Proíbe |
 |---|---|
-| `feature-public-files-only` | Uma feature importar de outra um arquivo que não seja público (repositório, controller, policy, schemas, mapper). |
+| `feature-public-files-only` | Uma feature importar de outra um arquivo que não seja público (repositório, controller, policy, schemas). |
 | `infra-not-to-feature` | Um módulo de infraestrutura importar qualquer arquivo de uma feature. |
 
 ## Camadas
@@ -45,7 +45,6 @@ As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.t
 | `controller-not-to-data` | Controller importar `*.repository.ts`, `*.table.ts`, `drizzle-orm`, `pg` ou `@nestjs/drizzle`. |
 | `service-not-to-http-or-driver` | Service importar controller, `drizzle-orm`, `pg`, `@nestjs/drizzle` ou `@nestjs/platform-*`. |
 | `repository-not-to-upper-layers` | Repositório importar service ou controller. |
-| `errors-not-to-nest` | `*.errors.ts` importar qualquer pacote `@nestjs/*`. |
 | `data-access-only-in-data-files` | `drizzle-orm` e `pg` fora de `src/database/`, `*.repository.ts`, `*.table.ts` e `*.store.ts` (e dos testes desses arquivos) e de `test/database/`, que cria os bancos dos testes. |
 
 ## Higiene

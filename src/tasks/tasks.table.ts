@@ -40,7 +40,7 @@ export const tasks = pgTable(
       .$onUpdate(() => sql`now()`),
   },
   (table) => [
-    // An owner has one task per title.
+    // Example of a unique violation answered as 409: drop it in a project that does not need it.
     unique(TASKS_OWNER_TITLE_UNIQUE).on(table.ownerId, table.title),
     // Every query is scoped by owner, and the list walks the ids in order.
     index('tasks_owner_id_id_index').on(table.ownerId, table.id),

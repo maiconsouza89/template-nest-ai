@@ -1,18 +1,17 @@
-import { ConflictError, NotFoundError } from '../http/domain-error.js';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
 /** Also what the task of another user is: its existence is not revealed. */
-export class TaskNotFoundError extends NotFoundError {
+export class TaskNotFoundError extends NotFoundException {
   constructor() {
-    super('task_not_found', 'Task not found.');
+    super('Task not found.', { errorCode: 'task_not_found' });
   }
 }
 
-export class TaskTitleTakenError extends ConflictError {
-  constructor(options?: ErrorOptions) {
-    super(
-      'task_title_taken',
-      'A task with this title already exists.',
-      options,
-    );
+export class TaskTitleTakenError extends ConflictException {
+  constructor(cause?: unknown) {
+    super('A task with this title already exists.', {
+      errorCode: 'task_title_taken',
+      cause,
+    });
   }
 }

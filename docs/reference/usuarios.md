@@ -79,14 +79,14 @@ O email duplicado é decidido pela constraint única, não por uma consulta ante
 
 Declarados em `src/users/users.errors.ts`.
 
-| Classe | Categoria | `code` | Status |
+| Classe | Estende | `errorCode` | Status |
 |---|---|---|---|
-| `EmailAlreadyRegisteredError` | `ConflictError` | `email_already_registered` | 409 |
-| `UserNotFoundError` | `NotFoundError` | `user_not_found` | 404 |
+| `EmailAlreadyRegisteredError` | `ConflictException` | `email_already_registered` | 409 |
+| `UserNotFoundError` | `NotFoundException` | `user_not_found` | 404 |
 
 ## Repositório
 
-O service depende da interface `UsersRepository`, injetada pelo token `USERS_REPOSITORY`. A implementação é `DrizzleUsersRepository`. Os três estão em `src/users/users.repository.ts`.
+O `UsersRepository`, de `src/users/users.repository.ts`, é uma classe `@Injectable()` registrada nos `providers` do módulo. O service a injeta pela própria classe.
 
 | Método | Comportamento |
 |---|---|
@@ -124,9 +124,9 @@ O email é normalizado como no service. As mensagens de sucesso vão para a saí
 | `src/users/users.module.ts` | `UsersModule`: registra o controller, o service, a policy e o repositório, e exporta o service. |
 | `src/users/users.controller.ts` | As rotas `GET /users/me` e `GET /users`. |
 | `src/users/users.policy.ts` | `UsersPolicy`: quem pode listar as contas. |
-| `src/users/users.mapper.ts` | `toUserResponse`: a resposta das rotas. |
+| `src/users/users.mapper.ts` | `toUserResponse`: a resposta das rotas de `users` e do cadastro (`POST /auth/register`). |
 | `src/users/users.service.ts` | `UsersService` e os tipos `UserAccount` e `UserCredentials`. |
-| `src/users/users.repository.ts` | `UsersRepository`, `USERS_REPOSITORY` e `DrizzleUsersRepository`. |
+| `src/users/users.repository.ts` | `UsersRepository`. |
 | `src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |
 | `src/users/users.errors.ts` | Erros de domínio. |
 | `src/users/users.cli.ts` | Comando `users:promote`. |

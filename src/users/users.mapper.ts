@@ -10,10 +10,8 @@ export interface UserResponse {
   updatedAt: Date;
 }
 
-/**
- * A user as the API shows it. Named fields, so a field added to the account
- * stays out of the responses until it is listed here.
- */
+// Named fields, so a field added to the account stays out of the responses
+// until it is listed here.
 export function toUserResponse(user: UserAccount): UserResponse {
   return {
     id: user.id,

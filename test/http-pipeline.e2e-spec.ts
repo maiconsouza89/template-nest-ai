@@ -7,6 +7,7 @@ import {
   HttpException,
   Injectable,
   Logger,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -17,32 +18,14 @@ import {
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { z } from 'zod';
-import {
-  BusinessRuleError,
-  ConflictError,
-  DomainError,
-  ForbiddenError,
-  NotFoundError,
-} from '../src/http/domain-error.js';
 import { createTestApp, PROBLEM_JSON } from './create-test-app.js';
 
-// One row per category: the error a feature would declare in its
-// `<feature>.errors.ts`, and the response it must produce.
-const domainErrors = [
-  ['not-found', NotFoundError, 404, 'widget_not_found', 'Not Found'],
-  ['conflict', ConflictError, 409, 'widget_name_taken', 'Conflict'],
-  ['forbidden', ForbiddenError, 403, 'widget_locked', 'Forbidden'],
-  [
-    'business-rule',
-    BusinessRuleError,
-    422,
-    'widget_limit_reached',
-    'Unprocessable Entity',
-  ],
-] as const;
-
-// The categories are abstract; this gives the route a constructor to extend.
-declare class ConcreteDomainError extends DomainError {}
+// The error a feature declares in its `<feature>.errors.ts`.
+class WidgetNotFoundError extends NotFoundException {
+  constructor() {
+    super('Widget not found.', { errorCode: 'widget_not_found' });
+  }
+}
 
 const UUID = /^[0-9a-f-]{36}$/;
 
@@ -103,14 +86,9 @@ class WidgetsController {
     });
   }
 
-  @Get('domain/:category')
-  domain(@Param('category') category: string) {
-    const row = domainErrors.find(([name]) => name === category)!;
-    const [, Category, , code] = row;
-    throw new (class extends (Category as typeof ConcreteDomainError) {})(
-      code,
-      'Widget rule broken.',
-    );
+  @Get('missing')
+  missing() {
+    throw new WidgetNotFoundError();
   }
 
   @Get(':id')
@@ -156,7 +134,7 @@ describe('HTTP pipeline (e2e)', () => {
 
     it('generates one otherwise and repeats it in the error body', async () => {
       const res = await http()
-        .get('/api/v1/widgets/domain/not-found')
+        .get('/api/v1/widgets/missing')
         .set('X-Request-Id', 'not valid!');
       expect(res.headers['x-request-id']).toMatch(UUID);
       expect(res.body.requestId).toBe(res.headers['x-request-id']);
@@ -180,22 +158,21 @@ describe('HTTP pipeline (e2e)', () => {
       });
     });
 
-    it.each(domainErrors)(
-      'maps the %s category to its status',
-      async (category, _Category, status, code, title) => {
-        const res = await http()
-          .get(`/api/v1/widgets/domain/${category}`)
-          .expect(status);
-        expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
-        expect(res.body).toMatchObject({
-          type: `/problems/${code}`,
-          title,
-          status,
-          instance: `/api/v1/widgets/domain/${category}`,
-        });
-        expect(res.body.detail).toEqual(expect.any(String));
-      },
-    );
+    it('names a domain error by its errorCode', async () => {
+      const res = await http()
+        .get('/api/v1/widgets/missing')
+        .set('X-Request-Id', 'req-2')
+        .expect(404);
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body).toEqual({
+        type: '/problems/widget_not_found',
+        title: 'Not Found',
+        status: 404,
+        detail: 'Widget not found.',
+        instance: '/api/v1/widgets/missing',
+        requestId: 'req-2',
+      });
+    });
 
     it('lists body validation errors as { path, message }', async () => {
       const res = await http()

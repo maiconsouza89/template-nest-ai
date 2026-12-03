@@ -2,12 +2,6 @@ import { CurrentUser, Public, type TokenPair } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
-  type EmailVerifiedResponse,
-  type PasswordResetResponse,
-  type RegisteredUserResponse,
-  toRegisteredUserResponse,
-} from './auth.mapper.js';
-import {
   type ForgotPasswordInput,
   forgotPasswordSchema,
   type LoginInput,
@@ -22,6 +16,7 @@ import {
   verifyEmailSchema,
 } from './auth.schemas.js';
 import { type RateLimit, RateLimited } from '../http/rate-limit.js';
+import { toUserResponse, type UserResponse } from '../users/users.mapper.js';
 import type { UserAccount } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -47,9 +42,9 @@ export class AuthController {
   @Post('register')
   async register(
     @Body({ schema: registerSchema }) body: RegisterInput,
-  ): Promise<RegisteredUserResponse> {
+  ): Promise<UserResponse> {
     const user = await this.auth.register(body.email, body.password);
-    return toRegisteredUserResponse(user);
+    return toUserResponse(user);
   }
 
   @Public()
@@ -85,7 +80,7 @@ export class AuthController {
   @HttpCode(200)
   async verifyEmail(
     @Body({ schema: verifyEmailSchema }) body: VerifyEmailInput,
-  ): Promise<EmailVerifiedResponse> {
+  ): Promise<{ emailVerified: true }> {
     await this.auth.verifyEmail(body.token);
     return { emailVerified: true };
   }
@@ -114,7 +109,7 @@ export class AuthController {
   @HttpCode(200)
   async resetPassword(
     @Body({ schema: resetPasswordSchema }) body: ResetPasswordInput,
-  ): Promise<PasswordResetResponse> {
+  ): Promise<{ passwordReset: true }> {
     await this.auth.resetPassword(body.token, body.password);
     return { passwordReset: true };
   }

@@ -10,11 +10,8 @@ export interface TaskResponse {
   updatedAt: Date;
 }
 
-/**
- * A task as the API shows it. Named fields, so a column added to the table
- * stays out of the responses until it is listed here. The owner is left out:
- * it is always the caller.
- */
+// Named fields, so a column added to the table stays out of the responses
+// until it is listed here. The owner is left out: it is always the caller.
 export function toTaskResponse(task: Task): TaskResponse {
   return {
     id: task.id,

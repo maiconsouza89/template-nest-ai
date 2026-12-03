@@ -8,7 +8,7 @@ Toda resposta de erro tem `Content-Type: application/problem+json` e este corpo:
 
 | Campo | Tipo | Conteúdo |
 |---|---|---|
-| `type` | string | Identificador estável do problema: `/problems/<code>`. É o campo que o cliente deve usar para distinguir erros. |
+| `type` | string | Identificador estável do problema: `/problems/<código>`. É o campo que o cliente deve usar para distinguir erros. |
 | `title` | string | Nome do status HTTP (`Not Found`, `Conflict`). |
 | `status` | number | Status HTTP da resposta. |
 | `detail` | string | Explicação desta ocorrência, em inglês. Pode mudar; não serve para lógica do cliente. |
@@ -38,14 +38,10 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
 
 ## De onde vem cada resposta
 
-| Exceção lançada | Status | `code` |
+| Exceção lançada | Status | Código do `type` |
 |---|---|---|
-| Subclasse de `NotFoundError` | 404 | o `code` do erro |
-| Subclasse de `ConflictError` | 409 | o `code` do erro |
-| Subclasse de `ForbiddenError` | 403 | o `code` do erro |
-| Subclasse de `BusinessRuleError` | 422 | o `code` do erro |
 | `ValidationException` (do `ValidationPipe`) | 400 | `validation_error` |
-| Outra `HttpException` do Nest | o da exceção | o `errorCode` da exceção, quando ela tem um (`missing_credentials`); senão, o nome do status em minúsculas (`not_found`, `too_many_requests`) |
+| Outra `HttpException` do Nest, inclusive um [erro de domínio](#erros-de-domínio) | o da exceção | o `errorCode` da exceção, quando ela tem um (`task_not_found`, `missing_credentials`); senão, o nome do status em minúsculas (`not_found`, `too_many_requests`) |
 | Qualquer outra coisa | 500 | `internal_server_error` |
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
@@ -53,26 +49,38 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
 - Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa, incluindo a cadeia de `cause`. A exceção é o 503 das verificações de saúde, que só aparece na linha da requisição, como aviso; veja [Logs](logs.md#erros-5xx).
 - Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
 
-## Categorias de erro de domínio
+## Erros de domínio
 
-Definidas em `src/http/domain-error.ts`. Um service lança uma subclasse de uma categoria e não conhece o status HTTP.
+Um erro de domínio é uma exceção HTTP do Nest que a feature declara em `src/<feature>/<feature>.errors.ts`, com um `errorCode` estável:
 
-| Categoria | Status | Quando usar |
+```ts
+export class TaskNotFoundError extends NotFoundException {
+  constructor() {
+    super('Task not found.', { errorCode: 'task_not_found' });
+  }
+}
+```
+
+| Exceção do Nest | Status | Quando usar |
 |---|---|---|
-| `NotFoundError` | 404 | O recurso não existe, ou quem chama não pode saber que existe. |
-| `ConflictError` | 409 | A operação colide com o estado atual (um valor único já em uso). |
-| `ForbiddenError` | 403 | Quem chama está identificado, mas não pode fazer a operação. |
-| `BusinessRuleError` | 422 | A requisição é bem formada, mas quebra uma regra de negócio. |
+| `NotFoundException` | 404 | O recurso não existe, ou quem chama não pode saber que existe. |
+| `ConflictException` | 409 | A operação colide com o estado atual (um valor único já em uso). |
+| `ForbiddenException` | 403 | Quem chama está identificado, mas não pode fazer a operação. |
+| `UnprocessableEntityException` | 422 | A requisição é bem formada, mas quebra uma regra de negócio. |
 
-Todo erro de domínio tem `code` (em snake_case, único na aplicação) e `message` (vira o `detail`). Para criar um, veja [Criar um erro de domínio](../how-to/criar-erro-de-dominio.md).
+- O `errorCode` é em snake_case e único na aplicação. Vira o `type` da resposta (`/problems/<errorCode>`) e é contrato com o cliente: não muda depois de publicado.
+- A mensagem, em inglês, vira o `detail`.
+- Uma exceção do Nest lançada sem `errorCode` responde com o código genérico do status (`not_found`), que não diz qual recurso faltou.
+
+Para criar um, veja [Criar um erro de domínio](../how-to/criar-erro-de-dominio.md).
 
 ## Catálogo
 
-Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo entra nesta tabela.
+Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio novo entra nesta tabela.
 
 | `type` | Status | Quando acontece |
 |---|---|---|
-| `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema. Traz `errors`. |
+| `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema, inclusive um `:id` que não é um UUID. Traz `errors`. |
 | `/problems/bad_request` | 400 | Requisição mal formada, como um JSON que não fecha. |
 | `/problems/missing_credentials` | 401 | A rota exige autenticação e a requisição veio sem token. Veja [Autenticação](autenticacao.md#respostas-401). |
 | `/problems/unauthorized` | 401 | O token é inválido, venceu ou é de uma conta que não existe mais. |
@@ -81,8 +89,8 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A rota não existe. |
-| `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID, ou o ID não é um UUID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
-| `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Veja [Usuários](usuarios.md#erros). |
+| `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-conta). |
+| `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/task_title_taken` | 409 | A conta já tem uma tarefa com o título. |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do limite do servidor. |
@@ -92,8 +100,8 @@ Os problemas que a API pode responder hoje. Cada `code` de erro de domínio novo
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
 | `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |
 
-Outras exceções HTTP do Nest respondem com o `code` derivado do nome do status, conforme a tabela de mapeamento acima.
+Outras exceções HTTP do Nest respondem com o código derivado do nome do status, conforme a tabela de mapeamento acima.
 
 O formato é publicado no documento [OpenAPI](openapi.md) como o schema `ProblemDetails`, resposta `default` de toda operação.
 
-O motivo do formato e das categorias está no [ADR 0004](../adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md).
+O motivo do formato e das exceções com `errorCode` está no [ADR 0011](../adr/0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md).

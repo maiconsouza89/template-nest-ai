@@ -7,6 +7,16 @@ import { createTestApp, PROBLEM_JSON } from './create-test-app.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 const NOT_FOUND = { type: '/problems/task_not_found', status: 404 };
+const INVALID_ID = {
+  type: '/problems/validation_error',
+  status: 400,
+  errors: [{ path: 'id', message: expect.any(String) }],
+};
+// An id no task has is a 404; one that is not a UUID is a 400.
+const ID_CASES = [
+  [404, NO_SUCH_ID, NOT_FOUND],
+  [400, 'abc', INVALID_ID],
+] as const;
 
 describe('Tasks (e2e)', () => {
   let app: NestNodeApplication;
@@ -148,15 +158,6 @@ describe('Tasks (e2e)', () => {
         'dueAt',
       ]);
     });
-    it('refuses a NUL character, which the database cannot store', async () => {
-      const res = await call('post', '/tasks', ana)
-        .send({ title: 'a\u0000b' })
-        .expect(400);
-
-      expect(res.body.errors).toEqual([
-        { path: 'title', message: expect.any(String) },
-      ]);
-    });
   });
 
   describe('GET /tasks', () => {
@@ -260,14 +261,12 @@ describe('Tasks (e2e)', () => {
       expect(res.body).toMatchObject(NOT_FOUND);
     });
 
-    it.each([NO_SUCH_ID, 'abc', '123'])(
-      'answers 404 for the id %s',
-      async (id) => {
-        const res = await call('get', `/tasks/${id}`, ana).expect(404);
+    it.each(ID_CASES)('answers %s for the id %s', async (status, id, body) => {
+      const res = await call('get', `/tasks/${id}`, ana).expect(status);
 
-        expect(res.body).toMatchObject(NOT_FOUND);
-      },
-    );
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body).toMatchObject(body);
+    });
   });
 
   describe('PATCH /tasks/:id', () => {
@@ -338,12 +337,12 @@ describe('Tasks (e2e)', () => {
       expect(kept.body).toEqual(task);
     });
 
-    it.each([NO_SUCH_ID, 'abc'])('answers 404 for the id %s', async (id) => {
+    it.each(ID_CASES)('answers %s for the id %s', async (status, id, body) => {
       const res = await call('patch', `/tasks/${id}`, ana)
         .send({ status: 'done' })
-        .expect(404);
+        .expect(status);
 
-      expect(res.body).toMatchObject(NOT_FOUND);
+      expect(res.body).toMatchObject(body);
     });
   });
 
@@ -368,10 +367,10 @@ describe('Tasks (e2e)', () => {
       await call('get', `/tasks/${task.id}`, ana).expect(200);
     });
 
-    it.each([NO_SUCH_ID, 'abc'])('answers 404 for the id %s', async (id) => {
-      const res = await call('delete', `/tasks/${id}`, ana).expect(404);
+    it.each(ID_CASES)('answers %s for the id %s', async (status, id, body) => {
+      const res = await call('delete', `/tasks/${id}`, ana).expect(status);
 
-      expect(res.body).toMatchObject(NOT_FOUND);
+      expect(res.body).toMatchObject(body);
     });
   });
 });

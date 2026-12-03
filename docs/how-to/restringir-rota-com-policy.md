@@ -1,6 +1,6 @@
 # Restringir uma rota com uma policy
 
-Como deixar uma rota só para quem tem um papel. O exemplo é uma lista de relatórios que só administradores podem ler.
+Como deixar uma rota só para quem tem um papel. O exemplo é uma lista de relatórios que só administradores podem ler. A policy de referência do template é a `UsersPolicy`, de `src/users/users.policy.ts`, que deixa `GET /users` só para `admin`; o teste dela está em `src/users/users.policy.spec.ts` e o da rota, em `test/users.e2e-spec.ts`.
 
 Toda rota precisa dizer quem pode chamá-la; sem isso, ela responde 403 a todo usuário. Veja [Autorização](../reference/autorizacao.md#negada-por-padrão).
 
@@ -75,4 +75,4 @@ Toda rota precisa dizer quem pode chamá-la; sem isso, ela responde 403 a todo u
 
 ## Rota para qualquer usuário autenticado
 
-Quando a rota não depende de papel, marque-a com `@Can.Anyone()` em vez de criar uma policy; veja [Abrir uma rota e ler o usuário autenticado](abrir-rota-e-ler-o-usuario-autenticado.md).
+Quando a rota não depende de papel, marque-a com `@Can.Anyone()` em vez de criar uma policy, como faz o `TasksController`: uma policy só existe onde há regra; veja [Abrir uma rota e ler o usuário autenticado](abrir-rota-e-ler-o-usuario-autenticado.md).
