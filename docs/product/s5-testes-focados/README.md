@@ -65,7 +65,7 @@ Testar as regras que importam, cada uma na camada mais barata que a prova, e faz
 - [x] `tasks` tem exatamente três arquivos de teste: o spec do service, o int do repositório e o e2e.
 - [x] Toda regra listada nos critérios de aceite de S1 a S4 continua coberta por pelo menos um teste.
 - [x] As linhas de teste e a cobertura de antes e depois estão na descrição do PR.
-- [ ] Os três projetos passam localmente e no CI.
+- [x] Os três projetos passam localmente e no CI.
 
 ## Documentação
 

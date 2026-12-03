@@ -37,8 +37,7 @@ flowchart LR
   S5["S5 · Testes focados"]
   S6["S6 · Processo e documentação"]
 
-  class S1,S2,S3,S4 done
-  class S5 doing
+  class S1,S2,S3,S4,S5 done
 
   S1 --> S2 --> S3 --> S4 --> S5 --> S6
 ```
