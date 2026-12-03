@@ -23,16 +23,20 @@ import {
   MemberNotFoundError,
   OrganizationNotFoundError,
 } from './organizations.errors.js';
-import { OrganizationsPolicy } from './organizations.policy.js';
+import {
+  invitationRolesOf,
+  OrganizationsPolicy,
+} from './organizations.policy.js';
 import {
   type Member,
   type MemberOrganization,
   OrganizationsRepository,
 } from './organizations.repository.js';
-import type {
-  Invitation,
-  InvitationRole,
-  OrganizationRole,
+import {
+  INVITATION_ROLES,
+  type Invitation,
+  type InvitationRole,
+  type OrganizationRole,
 } from './organizations.table.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -137,6 +141,7 @@ export class OrganizationsService {
     if (!(await this.organizations.setRole(organizationId, userId, role))) {
       throw new MemberNotFoundError();
     }
+    await this.revokeInvitationsSentBy(organizationId, userId, role);
     return { ...member, role };
   }
 
@@ -160,6 +165,7 @@ export class OrganizationsService {
     if (!(await this.organizations.removeMember(organizationId, userId))) {
       throw new MemberNotFoundError();
     }
+    await this.revokeInvitationsSentBy(organizationId, userId);
   }
 
   /** Any member leaves, unless they are its last owner. */
@@ -168,6 +174,7 @@ export class OrganizationsService {
     const membership = await this.lockedMembership(user, organizationId);
     await this.keepAnotherOwner(organizationId, membership);
     await this.organizations.removeMember(organizationId, user.id);
+    await this.revokeInvitationsSentBy(organizationId, user.id);
   }
 
   /**
@@ -360,6 +367,20 @@ export class OrganizationsService {
     const member = await this.organizations.findMember(organizationId, userId);
     if (!member) throw new MemberNotFoundError();
     return member;
+  }
+
+  // An invitation stands on the role of who sent it: when they leave, or their
+  // new `role` no longer invites as it, it goes. Called under the lock, so no
+  // invitation of theirs is being written meanwhile.
+  private async revokeInvitationsSentBy(
+    organizationId: string,
+    userId: string,
+    role?: OrganizationRole,
+  ): Promise<void> {
+    const kept = role ? invitationRolesOf(role) : [];
+    const revoked = INVITATION_ROLES.filter((r) => !kept.includes(r));
+    if (revoked.length === 0) return;
+    await this.invitations.deleteSentBy(organizationId, userId, revoked);
   }
 
   // Called under the lock, before `member` stops being a member or changes

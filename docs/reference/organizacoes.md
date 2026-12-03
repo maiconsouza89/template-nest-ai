@@ -124,7 +124,7 @@ Um `owner` ou `admin` convida um email para a organização, com um papel. O con
 - Se o envio do convite novo falha, o antigo já foi substituído: não sobra nenhum.
 - O limite é de 10 convites a cada 10 minutos por usuário. Veja [Limites](pipeline-http.md#limites).
 - Se o envio do email falha e o apagar do convite também, a resposta continua sendo 503 `email_delivery_failed`; a falha do apagar vai para o log, e o convite que sobra tem um token que ninguém recebeu e sai no job de limpeza.
-- O convite continua valendo se quem convidou sai da organização ou perde o papel: só a conta apagada leva os convites que enviou. Para invalidar, um `owner` ou `admin` cancela o convite.
+- Um convite vale enquanto quem o enviou pode convidar com aquele papel. Quando essa pessoa é removida ou sai da organização, os convites pendentes que ela enviou são apagados. Quando ela é rebaixada, saem os que o papel novo não permite: um `owner` rebaixado a `admin` perde os convites como `admin` e mantém os como `member`; rebaixado a `member`, perde todos. A conta apagada leva os convites que enviou, pela cascata. Os links desses convites respondem 422 `invalid_invitation_token`.
 
 ### Listar e cancelar
 
@@ -228,7 +228,7 @@ De `src/organizations/organizations.policy.ts`. Cada habilidade recebe o usuári
 | `rename` | `user, membership` | `owner` e `admin`. |
 | `changeMemberRole` | `user, membership` | `owner`. |
 | `removeMember` | `user, membership, member` | `owner`, qualquer `member`; `admin`, só um `member` com o papel `member`. |
-| `invite` | `user, membership, role` | `owner`, com `role` `admin` ou `member`; `admin`, só com `member`. |
+| `invite` | `user, membership, role` | `owner`, com `role` `admin` ou `member`; `admin`, só com `member`. Os papéis vêm de `invitationRolesOf(role)`, exportada do mesmo arquivo, que o service também usa para saber que convites um membro rebaixado mantém. |
 | `manageInvitations` | `user, membership` | `owner` e `admin`: listar e cancelar convites. |
 
 Ver a organização, listar os membros e sair dela não têm habilidade: basta ser membro. Aceitar um convite também não: o convite decide.
@@ -244,9 +244,9 @@ O `OrganizationsModule` exporta o service e importa o `UsersModule`. Todo métod
 | `findOne(user, organizationId)` | A organização, com o papel do usuário. | `OrganizationNotFoundError`. |
 | `rename(user, organizationId, name)` | A organização renomeada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `listMembers(user, organizationId, page)` | Uma página dos membros. | `OrganizationNotFoundError`. |
-| `changeMemberRole(user, organizationId, userId, role)` | O membro com o papel novo. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `LastOwnerError`. |
-| `removeMember(user, organizationId, userId)` | Nada. `@Transactional()`, com a trava. | Os mesmos de `changeMemberRole`. |
-| `leave(user, organizationId)` | Nada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `LastOwnerError`. |
+| `changeMemberRole(user, organizationId, userId, role)` | O membro com o papel novo; apaga os convites que ele enviou e o papel novo não permite. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `LastOwnerError`. |
+| `removeMember(user, organizationId, userId)` | Nada; apaga os convites que o membro enviou. `@Transactional()`, com a trava. | Os mesmos de `changeMemberRole`. |
+| `leave(user, organizationId)` | Nada; apaga os convites que o usuário enviou. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `LastOwnerError`. |
 | `invite(user, organizationId, email, role)` | O convite. Grava num `@Transactional()`, com a trava, e envia o email depois do commit. | `OrganizationNotFoundError`, `AuthorizationError`, `AlreadyMemberError`, `EmailDeliveryFailedError`. |
 | `listInvitations(user, organizationId, page)` | Uma página dos convites pendentes. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `cancelInvitation(user, organizationId, invitationId)` | Nada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `InvitationNotFoundError`. |
@@ -282,6 +282,7 @@ O `OrganizationInvitationsRepository`, de `src/organizations/organization-invita
 | `delete(organizationId, id)` | `DELETE ... RETURNING`. Devolve `true` quando apagou uma linha. |
 | `consume(tokenHash, email, now)` | `DELETE ... RETURNING` do convite pendente do token, se for para `email`. |
 | `isPending(tokenHash, now)` | Se o token é de um convite pendente. |
+| `deleteSentBy(organizationId, invitedBy, roles)` | Apaga os convites que `invitedBy` enviou à organização com um dos `roles`. |
 | `deleteExpired(now)` | Apaga os convites vencidos. |
 
 ## Testes
@@ -291,7 +292,7 @@ O `OrganizationInvitationsRepository`, de `src/organizations/organization-invita
 | `src/organizations/organizations.policy.spec.ts` | Unitário | Cada habilidade, com os papéis que permite e os que nega, inclusive `invite` e `manageInvitations`. |
 | `src/organizations/organizations.repository.int-spec.ts` | Integração | As duas listas paginadas, com o papel e com o email. |
 | `src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. |
-| `test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento e cada linha da tabela do aceite. |
+| `test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. |
 | `test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização e recusa o `organizationName` ausente, vazio ou longo. |
 
 O teste de concorrência atrasa `countOwners` para que as duas mudanças contem os owners antes de qualquer uma gravar; sem a trava, ele falha.

@@ -15,6 +15,7 @@ Etapa 3 do roadmap de Organizações (#44). Há migration nova, `create_organiza
   - `POST /organizations/invitations/accept` aceita com o token do link, logado com a conta do email convidado; também marca o email como verificado.
 - Um convite vence em 7 dias. Convidar de novo o mesmo email substitui o convite pendente: o link antigo para de funcionar e vale o papel novo. O email sai depois do commit; se o envio falha, o convite é apagado e a resposta é 503 `email_delivery_failed`.
 - Dois aceites simultâneos do mesmo token criam um único vínculo: um `DELETE ... RETURNING` gasta o convite.
+- Um convite vale enquanto quem o enviou pode convidar com aquele papel: remover o membro, ele sair ou ser rebaixado apaga os convites pendentes que o papel dele não permite mais.
 - O job de limpeza (`ExpiredTokensJob`) também apaga os convites vencidos.
 - Erros novos: `already_member` (409), `invitation_not_found` (404), `invalid_invitation_token` (422), `invitation_email_mismatch` (403) e `email_delivery_failed` (503).
 - Template de email novo, `organization-invitation`. O partial `link-fallback` fica só com o endereço por extenso: cada template escreve o próprio prazo.

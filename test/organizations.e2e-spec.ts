@@ -529,6 +529,53 @@ describe('Organizations (e2e)', () => {
       });
     });
 
+    describe('the invitations a member sent', () => {
+      // An invitation from `inviter`, and its token.
+      const sentBy = async (inviter: Caller, role = 'member') => {
+        const invitee = await account();
+        await invite(inviter, invitee.email, role).expect(201);
+        return { invitee, token: mailedToken(invitee.email) };
+      };
+
+      it('stop working when the member is removed', async () => {
+        const { invitee, token } = await sentBy(admin);
+
+        await http(
+          'delete',
+          `/${organizationId}/members/${admin.id}`,
+          owner,
+        ).expect(204);
+
+        await accept(invitee, token).expect(422);
+      });
+
+      it('stop working when the member leaves', async () => {
+        const { invitee, token } = await sentBy(admin);
+
+        await http('delete', `/${organizationId}/membership`, admin).expect(
+          204,
+        );
+
+        await accept(invitee, token).expect(422);
+      });
+
+      it('keep only the roles the new role invites as, when the member is demoted', async () => {
+        const asAdmin = await sentBy(owner, 'admin');
+        const asMember = await sentBy(owner, 'member');
+        // Another owner, so the owner may step down.
+        await http('patch', `/${organizationId}/members/${admin.id}`, owner)
+          .send({ role: 'owner' })
+          .expect(200);
+
+        await http('patch', `/${organizationId}/members/${owner.id}`, admin)
+          .send({ role: 'admin' })
+          .expect(200);
+
+        await accept(asAdmin.invitee, asAdmin.token).expect(422);
+        await accept(asMember.invitee, asMember.token).expect(200);
+      });
+    });
+
     describe('POST /organizations/invitations/accept', () => {
       it('answers 200 with the organization and the role, spends the invitation and verifies the email', async () => {
         const { invitee, token } = await invited('admin', { verified: false });

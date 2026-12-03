@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { and, asc, eq, gt, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
 import type { DatabaseAdapter } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
 import {
   type Invitation,
+  type InvitationRole,
   organizationInvitations,
 } from './organizations.table.js';
 
@@ -120,6 +121,23 @@ export class OrganizationInvitationsRepository {
         and(eq(organizationInvitations.tokenHash, tokenHash), pending(now)),
       );
     return found !== undefined;
+  }
+
+  /** Deletes the invitations `invitedBy` sent to the organization with one of `roles`. */
+  async deleteSentBy(
+    organizationId: string,
+    invitedBy: string,
+    roles: readonly InvitationRole[],
+  ): Promise<void> {
+    await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(
+        and(
+          eq(organizationInvitations.organizationId, organizationId),
+          eq(organizationInvitations.invitedBy, invitedBy),
+          inArray(organizationInvitations.role, [...roles]),
+        ),
+      );
   }
 
   async deleteExpired(now: Date): Promise<void> {
