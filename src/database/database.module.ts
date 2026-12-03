@@ -30,6 +30,8 @@ import { DatabaseProbe } from './database.probe.js';
       global: true,
       plugins: [
         new ClsPluginTransactional({
+          // No `imports`: the module of `@nestjs/drizzle` that provides the
+          // client is global, so the plugin resolves the token as it is.
           adapter: new TransactionalAdapterDrizzleOrm({
             drizzleInstanceToken: getDrizzleToken(),
           }),
