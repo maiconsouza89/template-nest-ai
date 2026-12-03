@@ -28,7 +28,7 @@ Ficam sob `/api/v1` e são públicas.
 - A procura, a gravação do token e o envio do email acontecem depois da resposta. Uma falha nessa etapa (o servidor SMTP fora do ar) vai só para o log (`A password reset request failed`); quem pediu não fica sabendo e pede de novo.
 - O email vai para o endereço que a conta tem gravado, nunca para o texto digitado.
 - Cada endereço IP pode fazer 5 pedidos a cada 10 minutos; veja [Limite de requisições](limite-de-requisicoes.md).
-- Uma conta tem no máximo 3 links pendentes (`MAX_PENDING_PASSWORD_RESETS`, em `src/auth/password-reset.handler.ts`). Com 3 links ainda válidos, um pedido novo é descartado: a resposta é o mesmo 202, o link novo é apagado sem ser enviado e um aviso vai para o log (`Password reset link not sent: too many pending`). A conta é feita depois de o link ser gravado, então pedidos simultâneos também não passam do teto. Assim uma conta recebe no máximo 3 emails de redefinição por hora, peça quem pedir e de onde pedir, e os links que ela já recebeu continuam valendo.
+- Não há teto de links por conta. Quem pede muitos links para um endereço é barrado só pelo limite da rota, que conta por IP: pedidos vindos de vários IPs ainda mandam vários emails para a mesma conta, e os links já enviados continuam valendo.
 - Ao encerrar, a aplicação espera os pedidos em andamento.
 
 ### Trocar a senha
@@ -52,12 +52,11 @@ Ficam sob `/api/v1` e são públicas.
 ## Token
 
 - 256 bits aleatórios. O banco guarda só o SHA-256 dele, na tabela `email_tokens`, com a finalidade `password-reset`; veja [Verificação de email](verificacao-de-email.md#armazenamento).
-- Vale 1 hora a partir do envio. O prazo é a constante `PASSWORD_RESET_TTL_HOURS`, em `src/config/auth.config.ts`, que também define o texto do email.
+- Vale 1 hora a partir do envio. O prazo é a constante `PASSWORD_RESET_TTL_HOURS`, em `src/config/auth.config.ts`, que também vai para o texto do email (`O link vale por 1 h`).
 - De uso único: trocar a senha apaga o token na mesma instrução que o lê.
-- Preso ao endereço para o qual foi enviado e à senha que substitui: o token guarda uma impressão do hash da senha na hora do envio. Qualquer troca de senha, por qualquer caminho, invalida os links enviados antes. O login que refaz o hash de custo antigo ([Login](autenticacao.md#login)) também os invalida, mesmo com a senha igual, porque o hash muda; o caso está aceito no [`REVIEW.md`](../../REVIEW.md#casos-aceitos).
+- Preso ao endereço para o qual foi enviado e à senha que substitui: o token guarda uma impressão do hash da senha na hora do envio. Qualquer troca de senha, por qualquer caminho, invalida os links enviados antes.
 - Se a troca falha no meio (o banco fora do ar), o link volta a valer até vencer.
-- Uma conta pode ter até 3 links pendentes ao mesmo tempo; usar um invalida os outros.
-- Um link que deixou de valer porque a senha mudou continua contando para o teto de 3 até vencer.
+- Uma conta pode ter vários links pendentes ao mesmo tempo; usar um invalida os outros.
 
 ## Configuração
 
@@ -80,9 +79,9 @@ Uma aplicação que passe a usar sessões em cookie troca esse store por um no b
 | `src/app.module.ts` | Liga a redefinição no `AuthenticationModule`, com a URL e o prazo. |
 | `src/auth/auth.controller.ts` | As rotas `password/forgot` e `password/reset`. |
 | `src/auth/auth.service.ts` | `requestPasswordReset` e `resetPassword`. |
-| `src/auth/password-reset.handler.ts` | `MailPasswordResetHandler`: acha a conta do email, envia o link (ou o apaga, se a conta já tem links demais) e grava o hash novo. |
+| `src/auth/password-reset.handler.ts` | `MailPasswordResetHandler`: acha a conta do email, envia o link e grava o hash novo. |
 | `src/auth/session.store.ts` | `EmptySessionStore`. |
-| `src/auth/email-token.store.ts` | Guarda os tokens e conta os pendentes de uma conta (`countPendingEmailTokens`). |
+| `src/auth/email-token.store.ts` | `DrizzleEmailTokenStore`: guarda os tokens. Veja [Verificação de email](verificacao-de-email.md#armazenamento). |
 | `src/auth/auth.errors.ts` | `InvalidPasswordResetTokenError`. |
 | `src/mail/templates/password-reset.html` | O corpo do email, com o assunto `Redefina a sua senha`. |
 

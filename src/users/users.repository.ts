@@ -68,21 +68,6 @@ export class UsersRepository {
     await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
   }
 
-  async replacePasswordHash(
-    id: string,
-    current: string,
-    replacement: string,
-  ): Promise<boolean> {
-    // One conditional write: a password set between the read and this write
-    // stays, instead of being overwritten by a hash of the one it replaced.
-    const updated = await this.db
-      .update(users)
-      .set({ passwordHash: replacement })
-      .where(and(eq(users.id, id), eq(users.passwordHash, current)))
-      .returning({ id: users.id });
-    return updated.length === 1;
-  }
-
   async setEmailVerified(id: string, email: string): Promise<boolean> {
     // One conditional write: a link mailed to an address the user has since
     // changed verifies nothing.

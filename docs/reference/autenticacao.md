@@ -16,7 +16,8 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 ### Cadastro
 
 - `email`: um endereço válido, de até 254 caracteres. É gravado sem espaços nas pontas e em minúsculas; veja [Usuários](usuarios.md#email).
-- `password`: de 12 a 128 caracteres, contados como caracteres (um emoji conta um). Não há regra de mistura de letras, números e símbolos. Uma senha que passa de 4096 bytes depois da normalização NFKC é recusada com 400.
+- `password`: de 12 a 128 caracteres, contados como o JavaScript conta (`String.length`): um emoji conta dois. Não há regra de mistura de letras, números e símbolos.
+- O `PasswordHasher` recusa uma senha que passa de 4096 bytes depois da normalização NFKC, o que só acontece com caracteres que a normalização expande. O schema não confere isso: o cadastro responde 500, e a redefinição, 422 `invalid_password_reset_token`.
 - Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e `emailVerified: false`.
 - O banco guarda só o hash da senha, feito com scrypt pelo `PasswordHasher` do pacote.
 - Depois de criar a conta, o cadastro envia o email de verificação e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Verificação de email](verificacao-de-email.md#email-no-cadastro).
@@ -28,7 +29,7 @@ Ficam sob `/api/v1`. As três primeiras são públicas; o logout exige o access 
 - Email inexistente e senha errada recebem a mesma resposta, 401 `invalid_credentials`, no mesmo tempo: sem conta, a senha é conferida contra um hash fictício.
 - `expiresIn` é a validade do access token em segundos.
 - Cada login começa uma família de refresh tokens. Dois logins da mesma conta, em dois aparelhos, são duas famílias independentes.
-- Quando o hash guardado foi feito com um custo diferente do atual, o login o refaz e grava o novo, só por cima do hash que conferiu. Se o hash mudou entre a leitura e a gravação, nada é gravado, e a senha é conferida de novo contra o hash atual. Depois de outro login que refez o hash antes, ela ainda confere e o login segue. Depois de uma redefinição, não confere mais, e o login recebe 401 `invalid_credentials`: uma redefinição que termina durante um login não é desfeita nem deixa esse login entrar.
+- O login não refaz o hash. Uma mudança no custo do `PasswordHasher` vale só para senhas novas ou redefinidas; as contas antigas seguem com o hash que têm.
 
 ```http
 POST /api/v1/auth/login
@@ -102,10 +103,24 @@ O `DrizzleRefreshTokenStore`, de `src/auth/refresh-token.store.ts`, guarda os re
 | `revoked_refresh_token_families` | As famílias revogadas. Uma tabela à parte, para que um token gravado depois da revogação também esteja revogado. |
 
 - `user_id` não tem chave estrangeira para `users`. Os tokens de uma conta apagada ficam até a família vencer e não autenticam ninguém: o access token de uma conta que não existe é recusado.
-- A cada token gravado, o store apaga até 100 tokens de famílias vencidas e até 100 revogações vencidas. Não há tarefa agendada de limpeza. Uma falha nessa limpeza vira um aviso no log e não derruba o login.
+- O store não apaga nada ao gravar: os tokens de famílias vencidas e as revogações vencidas saem pelo [job de limpeza](#job-de-limpeza).
 - Com `NODE_ENV=production`, a aplicação não sobe se os refresh tokens fossem ficar em memória, isto é, sem o store registrado.
 
 As variáveis estão em [Configuração](configuracao.md).
+
+### Job de limpeza
+
+O `ExpiredTokensJob`, de `src/auth/expired-tokens.job.ts`, apaga a cada hora cheia o que venceu. É um `@Cron(CronExpression.EVERY_HOUR)` do `@nestjs/schedule`, registrado com `ScheduleModule.forRoot()` no `AppModule`. O job só chama o `deleteExpired(now)` de cada store, com o relógio do processo; as queries ficam nos stores.
+
+| Tabela | O que sai |
+|---|---|
+| `refresh_tokens` | Os tokens de famílias que passaram do vencimento absoluto (`family_expires_at`). |
+| `revoked_refresh_token_families` | As revogações de famílias vencidas. |
+| `email_tokens` | Os [tokens de email](verificacao-de-email.md#armazenamento) vencidos, das duas finalidades. |
+
+- Com várias instâncias, todas rodam o job na mesma hora. Não há lock: os `DELETE` são idempotentes, e a instância que chega depois apaga zero linhas.
+- Uma falha vai para o log pelo próprio `@nestjs/schedule` (contexto `Scheduler`), e a hora seguinte tenta de novo.
+- O horário segue o fuso do servidor. Uma rodada em andamento quando a aplicação encerra não é esperada.
 
 ## Rotas fechadas por padrão
 
@@ -152,6 +167,7 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
 - Para autenticar um usuário de teste sem passar pelo login: `app.get(TokenService).issue(user.id)` devolve `{ accessToken, expiresIn, refreshToken }`.
 - O store roda a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`: em `src/auth/refresh-token.store.int-spec.ts`, com as corridas (`concurrent: true`).
+- `src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas três tabelas, chama o método do job e confere que só as vencidas saíram.
 - `test/auth-storage.e2e-spec.ts` sobe a aplicação com `NODE_ENV=production`, com e sem o store.
 - `test/auth.e2e-spec.ts` mantém um teste que entra pelo login real e chama uma rota fechada.
 
@@ -159,12 +175,13 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 
 | Arquivo | Papel |
 |---|---|
-| `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e as validades do namespace `auth`. |
-| `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider e o store. |
+| `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo e as validades do namespace `auth`, e o `ScheduleModule`. |
+| `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider, os stores e o job de limpeza. |
 | `src/auth/auth.controller.ts` | As rotas `register`, `login`, `refresh` e `logout`, as de [verificação de email](verificacao-de-email.md#peças) e as de [redefinição de senha](redefinicao-de-senha.md#peças). |
 | `src/auth/auth.service.ts` | `AuthService`: faz o hash no cadastro; confere a senha e emite os tokens no login; troca e revoga refresh tokens. |
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
 | `src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`: os refresh tokens no PostgreSQL. |
 | `src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
+| `src/auth/expired-tokens.job.ts` | `ExpiredTokensJob`: o [job de limpeza](#job-de-limpeza). |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `src/config/auth.config.ts` | Namespace `auth`. |

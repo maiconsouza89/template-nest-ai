@@ -51,13 +51,13 @@ Continuam as seis funcionalidades: cadastro, login, refresh, logout, verificaç�
 
 ## Critérios de aceite
 
-- [ ] `AuthService.login` só confere as credenciais (`PasswordHasher.verify` com o hash fictício quando o usuário não existe) e emite os tokens. Não há `needsRehash` no código.
-- [ ] Cada store tem só os métodos do contrato do pacote mais `deleteExpired(now)`. Nenhum store apaga linhas dentro de um save.
-- [ ] `password-reset.handler.ts` não calcula hash de token nem conta links pendentes.
-- [ ] O job roda a cada hora e apaga das três tabelas só as linhas expiradas. Um teste int insere linhas expiradas e válidas, chama o método do job e confere que só as expiradas saíram.
-- [ ] A suíte de contrato do `@nestjs/authentication` passa para os dois stores.
-- [ ] Os e2e de cadastro, login, refresh, logout, verificação de email e redefinição de senha passam sem mudança de contrato.
-- [ ] O app sobe com `NODE_ENV=production` (o pacote recusa subir sem stores registrados).
+- [x] `AuthService.login` só confere as credenciais (`PasswordHasher.verify` com o hash fictício quando o usuário não existe) e emite os tokens. Não há `needsRehash` no código.
+- [x] Cada store tem só os métodos do contrato do pacote mais `deleteExpired(now)`. Nenhum store apaga linhas dentro de um save, salvo o `saveEmailToken`, que apaga os tokens vencidos porque a suíte de contrato do pacote exige.
+- [x] `password-reset.handler.ts` não calcula hash de token nem conta links pendentes.
+- [x] O job roda a cada hora e apaga das três tabelas só as linhas expiradas. Um teste int insere linhas expiradas e válidas, chama o método do job e confere que só as expiradas saíram.
+- [x] A suíte de contrato do `@nestjs/authentication` passa para os dois stores.
+- [x] Os e2e de cadastro, login, refresh, logout, verificação de email e redefinição de senha passam sem mudança de contrato.
+- [x] O app sobe com `NODE_ENV=production` (o pacote recusa subir sem stores registrados).
 
 ## Documentação
 

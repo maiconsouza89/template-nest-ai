@@ -21,7 +21,7 @@ describe('Mail (e2e)', () => {
       template: 'email-verification',
       context: {
         url: 'https://app.example.com/verify?token=abc',
-        expiresIn: '24 horas',
+        expiresInHours: 24,
       },
     });
 

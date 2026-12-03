@@ -9,11 +9,8 @@ export const EMAIL_TOKEN_PURPOSES = [
   'password-reset',
 ] as const;
 
-/**
- * The tokens sent by email that were not used yet: a used token is deleted.
- * The shape is the `EmailTokenRecord` of `@nestjs/authentication`, and every
- * time comes from its clock, never from the database's.
- */
+// The mailed tokens not used yet, in the shape of the package's
+// `EmailTokenRecord`. Every time comes from its clock, not the database's.
 export const emailTokens = pgTable(
   'email_tokens',
   {
@@ -36,10 +33,7 @@ export const emailTokens = pgTable(
       'email_tokens_purpose_check',
       sql`${table.purpose} in (${sql.raw(EMAIL_TOKEN_PURPOSES.map((purpose) => `'${purpose}'`).join(', '))})`,
     ),
-    // For the housekeeping of each save, which works on one purpose.
-    index('email_tokens_purpose_expires_at_index').on(
-      table.purpose,
-      table.expiresAt,
-    ),
+    // For the deletes of expired tokens.
+    index('email_tokens_expires_at_index').on(table.expiresAt),
   ],
 );

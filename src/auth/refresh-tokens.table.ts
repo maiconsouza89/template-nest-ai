@@ -2,12 +2,8 @@ import { index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
-/**
- * The refresh tokens `TokenService` issued, spent ones included: a spent
- * token that comes back is how a stolen one is noticed. The shape is the
- * `RefreshTokenRecord` of `@nestjs/authentication`, and every time comes from
- * its clock, never from the database's.
- */
+// The package's `RefreshTokenRecord`, spent tokens included: a spent token
+// that comes back is how a stolen one is noticed.
 export const refreshTokens = pgTable(
   'refresh_tokens',
   {
@@ -31,11 +27,8 @@ export const refreshTokens = pgTable(
   ],
 );
 
-/**
- * The revoked families. A table of its own, so a token saved after the
- * revocation (by a refresh that lost the race to a reuse) is revoked too,
- * with no lock.
- */
+// A table of its own, so a token saved after the revocation (by a refresh
+// that lost the race to a reuse) is revoked too, with no lock.
 export const revokedRefreshTokenFamilies = pgTable(
   'revoked_refresh_token_families',
   {

@@ -2,6 +2,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module.js';
 import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -18,6 +19,7 @@ import { UsersModule } from './users/users.module.js';
     DatabaseModule,
     AppMailModule,
     HealthModule,
+    ScheduleModule.forRoot(),
     // Registers the global guard: every route needs a signed-in user unless
     // it is marked `@Public()`. The credential provider is in `AuthModule`.
     AuthenticationModule.forRootAsync({

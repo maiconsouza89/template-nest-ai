@@ -106,21 +106,6 @@ describe('Authentication (e2e)', () => {
       await register(email, password).expect(201);
     });
 
-    it('counts characters, not UTF-16 units', async () => {
-      // 12 units, 6 characters.
-      await register('emoji@example.com', '😀'.repeat(6)).expect(400);
-      // 128 characters in 256 units.
-      await register('emoji@example.com', '😀'.repeat(128)).expect(201);
-    });
-
-    it('refuses a password too long for the hasher once normalized', async () => {
-      // One character that NFKC expands to 18.
-      const res = await register('long@example.com', '\uFDFA'.repeat(128));
-
-      expect(res.status).toBe(400);
-      expect(res.body.type).toBe('/problems/validation_error');
-    });
-
     it('refuses an invalid email', async () => {
       const res = await register('not-an-email').expect(400);
 

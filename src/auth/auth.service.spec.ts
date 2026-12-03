@@ -31,7 +31,6 @@ describe('AuthService', () => {
   const users = {
     create: vi.fn<UsersService['create']>(),
     findCredentialsByEmail: vi.fn<UsersService['findCredentialsByEmail']>(),
-    replacePasswordHash: vi.fn<UsersService['replacePasswordHash']>(),
   };
   const tokens = {
     issue: vi.fn<TokenService['issue']>(),
@@ -213,7 +212,6 @@ describe('AuthService', () => {
       expect(tokens.issue).toHaveBeenCalledWith(USER_ID, {
         method: 'password',
       });
-      expect(users.replacePasswordHash).not.toHaveBeenCalled();
     });
 
     it('rejects a wrong password and an unknown email the same way, after checking a password', async () => {
@@ -237,68 +235,6 @@ describe('AuthService', () => {
       // With no user the hasher still runs, against its dummy hash, so the
       // answer takes as long.
       expect(verify).toHaveBeenLastCalledWith(PASSWORD, undefined);
-      expect(tokens.issue).not.toHaveBeenCalled();
-    });
-
-    it('upgrades a hash made with another cost, only over the hash it checked', async () => {
-      const oldHash = await new PasswordHasher({ logN: 11 }).hash(PASSWORD);
-      users.findCredentialsByEmail.mockResolvedValue({
-        id: USER_ID,
-        email: 'ana@example.com',
-        passwordHash: oldHash,
-      });
-      users.replacePasswordHash.mockResolvedValue(true);
-
-      await service.login('ana@example.com', PASSWORD);
-
-      const [id, current, newHash] = users.replacePasswordHash.mock.calls[0];
-      expect(id).toBe(USER_ID);
-      expect(current).toBe(oldHash);
-      expect(passwordHasher.needsRehash(newHash)).toBe(false);
-      await expect(passwordHasher.verify(PASSWORD, newHash)).resolves.toBe(
-        true,
-      );
-    });
-
-    it('still signs in when a concurrent login upgraded the hash first', async () => {
-      const oldHash = await new PasswordHasher({ logN: 11 }).hash(PASSWORD);
-      users.findCredentialsByEmail
-        .mockResolvedValueOnce({
-          id: USER_ID,
-          email: 'ana@example.com',
-          passwordHash: oldHash,
-        })
-        .mockResolvedValueOnce({
-          id: USER_ID,
-          email: 'ana@example.com',
-          passwordHash,
-        });
-      users.replacePasswordHash.mockResolvedValue(false);
-
-      await expect(service.login('ana@example.com', PASSWORD)).resolves.toEqual(
-        PAIR,
-      );
-    });
-
-    it('refuses the login when a password reset finished before the upgrade was written', async () => {
-      const oldHash = await new PasswordHasher({ logN: 11 }).hash(PASSWORD);
-      const resetHash = await passwordHasher.hash('the new password');
-      users.findCredentialsByEmail
-        .mockResolvedValueOnce({
-          id: USER_ID,
-          email: 'ana@example.com',
-          passwordHash: oldHash,
-        })
-        .mockResolvedValueOnce({
-          id: USER_ID,
-          email: 'ana@example.com',
-          passwordHash: resetHash,
-        });
-      users.replacePasswordHash.mockResolvedValue(false);
-
-      await expect(
-        service.login('ana@example.com', PASSWORD),
-      ).rejects.toMatchObject({ code: 'invalid_credentials' });
       expect(tokens.issue).not.toHaveBeenCalled();
     });
   });

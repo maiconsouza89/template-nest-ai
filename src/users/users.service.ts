@@ -66,15 +66,6 @@ export class UsersService {
     return this.users.setPasswordHash(id, passwordHash);
   }
 
-  /** Writes only while the hash is still `current`; resolves `false` otherwise. */
-  replacePasswordHash(
-    id: string,
-    current: string,
-    replacement: string,
-  ): Promise<boolean> {
-    return this.users.replacePasswordHash(id, current, replacement);
-  }
-
   /** Resolves `false` when `email` is no longer the address of the user. */
   markEmailVerified(id: string, email: string): Promise<boolean> {
     return this.users.setEmailVerified(id, normalizeEmail(email));
