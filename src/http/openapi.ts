@@ -8,6 +8,9 @@ import {
 import { z } from 'zod';
 import { problemDetailsSchema } from './problem-details.schema.js';
 
+/** Where Swagger UI is served; its static files are mounted under it. */
+export const OPENAPI_PATH = '/docs';
+
 // Serves Swagger UI at `/docs` and the document at `/docs-json`. Request
 // schemas come from the Zod schemas of `@Body/@Query/@Param({ schema })`.
 export function setupOpenApi(app: NestNodeApplication): void {
@@ -26,7 +29,7 @@ export function setupOpenApi(app: NestNodeApplication): void {
     })
     .build();
   SwaggerModule.setup(
-    'docs',
+    OPENAPI_PATH.slice(1),
     app,
     () =>
       withProblemDetailsSchema(

@@ -481,7 +481,7 @@ O `requestLogMiddleware` escreve uma linha quando a resposta termina, com o cont
 | Campo | Conteúdo |
 |---|---|
 | `method` | Método HTTP. |
-| `route` | Padrão da rota (`/api/v1/tasks/:id`), ou `unmatched` quando a requisição não chegou a um handler (URL desconhecida, método errado, body ilegível). |
+| `route` | Padrão da rota (`/api/v1/tasks/:id`). Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saem como `/docs/*`, inclusive o 304 do navegador que revalida o cache; a página `/docs`, o `swagger-ui-init.js` e o `/docs-json` são rotas e saem com o próprio caminho. `unmatched` quando a requisição não chegou a um handler nem a um arquivo (URL desconhecida, inclusive um arquivo inexistente sob `/docs`, método errado, body ilegível). |
 | `status` | Status da resposta. |
 | `durationMs` | Milissegundos entre a chegada da requisição e o fim da resposta. |
 | `requestId` | O mesmo valor do header `X-Request-Id`. |
@@ -491,7 +491,7 @@ A mensagem repete os principais: `GET /api/v1/tasks/:id 200 3ms`.
 
 - O nível é `error` para status 500 ou maior e `log` para os demais.
 - A linha é escrita no evento `finish` da resposta. Uma requisição que o cliente abandona antes da resposta, ou uma resposta cortada no meio do envio, não gera a linha.
-- O caminho da URL e a query string nunca são logados: só o padrão da rota.
+- O caminho da URL e a query string nunca são logados: só o padrão da rota. Um middleware montado num caminho que responde sozinho só deixa o caminho da montagem no log se ele estiver em `STATIC_MOUNTS`, de `src/http/request-log.middleware.ts`: o `req.baseUrl` é o trecho da URL que casou, e uma montagem com parâmetro (`files/:token`) levaria o valor dele. Acrescente lá só caminhos literais, como o de um `useStaticAssets` novo.
 - Respostas recusadas por guards, pela validação ou por rota inexistente também geram a linha.
 - Uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware, não gera a linha.
 

@@ -219,6 +219,33 @@ describe('HTTP pipeline (e2e)', () => {
       expect(line.message).toMatch(/^GET unmatched 404 \d+ms$/);
     });
 
+    it('names a file served under a mount path by the mount path, cached or not', async () => {
+      const { headers } = await http()
+        .get('/docs/swagger-ui.css')
+        .set('X-Request-Id', 'req-log-static')
+        .expect(200);
+      await http()
+        .get('/docs/swagger-ui.css')
+        .set('If-None-Match', headers.etag)
+        .set('X-Request-Id', 'req-log-static-cached')
+        .expect(304);
+
+      const line = await requestLine('req-log-static');
+      const cached = await requestLine('req-log-static-cached');
+      expect(line.message).toMatch(/^GET \/docs\/\* 200 \d+ms$/);
+      expect(cached.message).toMatch(/^GET \/docs\/\* 304 \d+ms$/);
+    });
+
+    it('keeps a file missing under a static mount unmatched', async () => {
+      await http()
+        .get('/docs/missing.css')
+        .set('X-Request-Id', 'req-log-static-missing')
+        .expect(404);
+
+      const line = await requestLine('req-log-static-missing');
+      expect(line.message).toMatch(/^GET unmatched 404 \d+ms$/);
+    });
+
     it('adds the user id of an authenticated request', async () => {
       const { accessToken } = await signIn(app, 'logged@example.com');
       const { body: user } = await http()
