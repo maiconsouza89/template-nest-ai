@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { OrganizationsModule } from '../organizations/organizations.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -12,7 +13,7 @@ import { EmptySessionStore } from './session.store.js';
 
 // The global guard and its options come from `AuthenticationModule`, in `AppModule`.
 @Module({
-  imports: [UsersModule],
+  imports: [UsersModule, OrganizationsModule],
   controllers: [AuthController],
   providers: [
     AuthService,

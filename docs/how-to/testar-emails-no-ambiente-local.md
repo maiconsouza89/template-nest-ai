@@ -18,7 +18,7 @@ Os dois fluxos usam os mesmos passos para chegar ao token:
    ```bash
    curl -X POST http://localhost:3000/api/v1/auth/register \
      -H 'Content-Type: application/json' \
-     -d '{"email":"ana@example.com","password":"correct horse battery"}'
+     -d '{"email":"ana@example.com","password":"correct horse battery","organizationName":"Acme"}'
    ```
 
 2. [Leia o token](#ler-o-token-de-um-email) do email.

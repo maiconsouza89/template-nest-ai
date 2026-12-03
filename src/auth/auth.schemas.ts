@@ -6,6 +6,8 @@ const newPasswordSchema = z.string().min(12).max(128);
 export const registerSchema = z.object({
   email: z.email().max(254),
   password: newPasswordSchema,
+  // The organization created with the account; the rules of its rename.
+  organizationName: z.string().trim().min(1).max(100),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 

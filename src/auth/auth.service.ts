@@ -9,6 +9,7 @@ import {
   TokenService,
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
+import { OrganizationsService } from '../organizations/organizations.service.js';
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
@@ -21,6 +22,7 @@ export class AuthService {
 
   constructor(
     private readonly users: UsersService,
+    private readonly organizations: OrganizationsService,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
     private readonly emailVerification: EmailVerificationService,
@@ -28,12 +30,23 @@ export class AuthService {
     private readonly passwordReset: PasswordResetService,
   ) {}
 
-  /** Rejects with `EmailAlreadyRegisteredError` when the email is taken. */
-  async register(email: string, password: string): Promise<UserAccount> {
-    const user = await this.users.create({
-      email,
-      passwordHash: await this.passwordHasher.hash(password),
-    });
+  /**
+   * Creates the account and an organization it owns, in one transaction.
+   * Rejects with `EmailAlreadyRegisteredError` when the email is taken.
+   */
+  async register(
+    email: string,
+    password: string,
+    organizationName: string,
+  ): Promise<UserAccount> {
+    // Hashed before the transaction opens: it holds a connection while open.
+    const passwordHash = await this.passwordHasher.hash(password);
+    const { owner: user } = await this.organizations.createWithOwner(
+      { email, passwordHash },
+      organizationName,
+    );
+    // After the commit: a mail sent from inside the transaction would go out
+    // even if it were rolled back.
     try {
       await this.emailVerification.send(user);
     } catch (error) {

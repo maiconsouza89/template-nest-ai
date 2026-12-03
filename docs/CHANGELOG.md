@@ -2,6 +2,22 @@
 
 ## Não lançado
 
+### 2026-12-03 — Organizações: criadas no cadastro, com membros e papéis
+
+**Quebra o contrato:** `POST /auth/register` passa a exigir `organizationName` (de 1 a 100 caracteres, sem os espaços das pontas). Um cliente que não o manda recebe 400 `validation_error`.
+
+Etapa 2 do roadmap de Organizações (#43). Há migration nova: `create_organizations`, com as tabelas `organizations` e `organization_members`. As contas que já existem não ganham organização.
+
+- Feature nova `src/organizations/`. O cadastro cria a conta, a organização e o vínculo `owner` num único `@Transactional()` (`OrganizationsService.createWithOwner`); o email de verificação sai depois do commit.
+- Sete rotas: `GET /organizations`, `GET` e `PATCH /organizations/:organizationId`, `GET /organizations/:organizationId/members`, `PATCH` e `DELETE /organizations/:organizationId/members/:userId` e `DELETE /organizations/:organizationId/membership`. As que mudam a organização ou os membros exigem email verificado.
+- Papéis na organização: `owner`, `admin` e `member`. O papel do sistema não vale dentro de uma organização. As permissões são habilidades da `OrganizationsPolicy`, conferidas no service com `AuthorizationService.authorize()` depois de carregar o vínculo: quem não é membro recebe 404 `organization_not_found`, igual a uma organização que não existe, antes de qualquer 403.
+- Uma organização mantém sempre um `owner`: 409 `last_owner`. As mudanças de membros travam a linha da organização, e dois owners que se rebaixam ao mesmo tempo deixam um owner.
+- Erros novos: `organization_not_found`, `member_not_found` e `last_owner`.
+- O OpenAPI descreve as respostas de sucesso das rotas de organizações, com schema e exemplo: `organizationResponseSchema` e `memberResponseSchema`, do mapper, declarados com `@ApiOkResponse({ standardSchema })`, e `pageResponseSchema(item)` para as listas. As outras features ainda não declaram as delas.
+- `toPage` aceita `cursorOf`, para listas ordenadas por outra coluna que não `id`. `signIn`, dos testes e2e, devolve também o `userId`. `users.service.ts` reexporta o tipo `NewUser`.
+
+Documentos: [Organizações](reference/organizacoes.md) · [Autorização](reference/autorizacao.md#recursos-de-uma-organização) · [Autenticação](reference/autenticacao.md#cadastro) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Pipeline HTTP](reference/pipeline-http.md#catálogo) · [OpenAPI](reference/pipeline-http.md#o-que-entra-no-documento) · [Gravar por duas features numa transação](how-to/gravar-por-duas-features-numa-transacao.md) · [Testar os emails no ambiente local](how-to/testar-emails-no-ambiente-local.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — Transações entre providers com nestjs-cls
 
 Nenhuma mudança no contrato HTTP. Prepara a etapa 2 do roadmap de Organizações, em que o cadastro grava por duas features numa transação só.

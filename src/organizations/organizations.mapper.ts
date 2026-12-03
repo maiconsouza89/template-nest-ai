@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import type { Member, MemberOrganization } from './organizations.repository.js';
+import { organizationRoleSchema } from './organizations.schemas.js';
+
+// The bodies of the responses, as the OpenAPI document shows them (under
+// their `id`, in `components.schemas`): the controller declares them with
+// `@ApiOkResponse({ standardSchema })`, and the types the mappers return come
+// from them, so the two cannot drift.
+export const organizationResponseSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    role: organizationRoleSchema.describe("The caller's role in it."),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .meta({
+    id: 'OrganizationResponse',
+    example: {
+      id: '0198c0de-0000-7000-8000-000000000010',
+      name: 'Acme',
+      role: 'owner',
+      createdAt: '2026-12-01T12:00:00.000Z',
+      updatedAt: '2026-12-01T12:00:00.000Z',
+    },
+  });
+export type OrganizationResponse = z.infer<typeof organizationResponseSchema>;
+
+export const memberResponseSchema = z
+  .object({
+    userId: z.uuid(),
+    email: z.email(),
+    role: organizationRoleSchema,
+    joinedAt: z.iso.datetime().describe('When they joined the organization.'),
+  })
+  .meta({
+    id: 'MemberResponse',
+    example: {
+      userId: '0198c0de-0000-7000-8000-000000000001',
+      email: 'ana@example.com',
+      role: 'admin',
+      joinedAt: '2026-12-01T12:00:00.000Z',
+    },
+  });
+export type MemberResponse = z.infer<typeof memberResponseSchema>;
+
+// Named fields, so a column added to the tables stays out of the responses
+// until it is listed here.
+export function toOrganizationResponse(
+  organization: MemberOrganization,
+): OrganizationResponse {
+  return {
+    id: organization.id,
+    name: organization.name,
+    role: organization.role,
+    createdAt: organization.createdAt.toISOString(),
+    updatedAt: organization.updatedAt.toISOString(),
+  };
+}
+
+export function toMemberResponse(member: Member): MemberResponse {
+  return {
+    userId: member.userId,
+    email: member.email,
+    role: member.role,
+    joinedAt: member.joinedAt.toISOString(),
+  };
+}

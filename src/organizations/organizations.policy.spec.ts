@@ -1,0 +1,66 @@
+import type { UserAccount } from '../users/users.service.js';
+import { OrganizationsPolicy } from './organizations.policy.js';
+import type { Member } from './organizations.repository.js';
+import type { OrganizationRole } from './organizations.table.js';
+
+const user: UserAccount = {
+  id: '0198c0de-0000-7000-8000-000000000000',
+  email: 'ana@example.com',
+  emailVerified: true,
+  role: 'user',
+  createdAt: new Date('2026-01-01T00:00:00Z'),
+  updatedAt: new Date('2026-01-01T00:00:00Z'),
+};
+
+const as = (role: OrganizationRole): Member => ({
+  userId: user.id,
+  email: user.email,
+  role,
+  joinedAt: new Date('2026-01-01T00:00:00Z'),
+});
+
+describe('OrganizationsPolicy', () => {
+  const policy = new OrganizationsPolicy();
+
+  describe('rename', () => {
+    it('allows an owner and an admin', () => {
+      expect(policy.rename(user, as('owner'))).toBe(true);
+      expect(policy.rename(user, as('admin'))).toBe(true);
+    });
+
+    it('denies a member, even an admin of the system', () => {
+      expect(policy.rename({ ...user, role: 'admin' }, as('member'))).toBe(
+        false,
+      );
+    });
+  });
+
+  describe('changeMemberRole', () => {
+    it('allows an owner', () => {
+      expect(policy.changeMemberRole(user, as('owner'))).toBe(true);
+    });
+
+    it('denies an admin and a member', () => {
+      expect(policy.changeMemberRole(user, as('admin'))).toBe(false);
+      expect(policy.changeMemberRole(user, as('member'))).toBe(false);
+    });
+  });
+
+  describe('removeMember', () => {
+    it('lets an owner remove anyone', () => {
+      for (const role of ['owner', 'admin', 'member'] as const) {
+        expect(policy.removeMember(user, as('owner'), as(role))).toBe(true);
+      }
+    });
+
+    it('lets an admin remove a member, and no admin or owner', () => {
+      expect(policy.removeMember(user, as('admin'), as('member'))).toBe(true);
+      expect(policy.removeMember(user, as('admin'), as('admin'))).toBe(false);
+      expect(policy.removeMember(user, as('admin'), as('owner'))).toBe(false);
+    });
+
+    it('denies a member', () => {
+      expect(policy.removeMember(user, as('member'), as('member'))).toBe(false);
+    });
+  });
+});

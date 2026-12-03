@@ -10,3 +10,17 @@ export const pageQuerySchema = z.object({
   cursor: z.uuid().optional(),
 });
 export type PageQuery = z.infer<typeof pageQuerySchema>;
+
+/**
+ * The body of a list route, `{ items, nextCursor }`, for its OpenAPI
+ * response: `@ApiOkResponse({ standardSchema: pageResponseSchema(item) })`.
+ */
+export function pageResponseSchema<T extends z.ZodType>(item: T) {
+  return z.object({
+    items: z.array(item),
+    nextCursor: z
+      .uuid()
+      .nullable()
+      .describe('The `cursor` of the next page; `null` on the last one.'),
+  });
+}

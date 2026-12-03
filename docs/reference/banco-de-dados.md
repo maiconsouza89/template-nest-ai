@@ -91,7 +91,7 @@ O `DatabaseModule` registra o `ClsModule` do `nestjs-cls` com o plugin transacio
 | `@Transactional()` dentro de outro | Entra na transação que já está aberta. |
 | Fora de `@Transactional()` | Cada query é confirmada sozinha, numa conexão do pool: numa requisição, no comando `users:promote` e no job de limpeza. |
 
-Nenhuma feature usa `@Transactional()` ainda. O `ClsModule` não monta middleware: o contexto só existe dentro de um método transacional.
+Quem usa `@Transactional()` hoje: `OrganizationsService.createWithOwner` (o cadastro) e as mudanças de membros de uma organização; veja [Organizações](organizacoes.md#o-último-owner). O `ClsModule` não monta middleware: o contexto só existe dentro de um método transacional.
 
 Dentro de um método transacional:
 
@@ -112,6 +112,7 @@ Cada feature declara as suas tabelas em `src/<feature>/<feature>.table.ts`. O Dr
 | `refresh_tokens`, `revoked_refresh_token_families` | `src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#tabelas-dos-refresh-tokens) |
 | `email_tokens` | `src/auth/email-tokens.table.ts` | [Autenticação](autenticacao.md#tabela-email_tokens) |
 | `tasks` | `src/tasks/tasks.table.ts` | [Tarefas](tarefas.md#tabela-tasks) |
+| `organizations`, `organization_members` | `src/organizations/organizations.table.ts` | [Organizações](organizacoes.md#tabelas) |
 
 ## Violação de unicidade
 
@@ -186,9 +187,10 @@ GET /api/v1/users?limit=2&cursor=0198c0de-0000-7000-8000-000000000002
 | Nome | Arquivo | Papel |
 |---|---|---|
 | `pageQuerySchema`, `PageQuery` | `src/http/pagination.ts` | Schema Zod da query string. Usado só por controllers. |
+| `pageResponseSchema(item)` | `src/http/pagination.ts` | Schema Zod de `{ items, nextCursor }`, para declarar a resposta de uma lista no OpenAPI. Usado só por controllers. |
 | `PageParams` | `src/database/page.ts` | `{ limit, cursor? }`: o que services e repositórios recebem. A saída do `pageQuerySchema` tem esse formato. |
 | `Page<T>` | `src/database/page.ts` | `{ items, nextCursor }`. |
-| `toPage(rows, limit)` | `src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. As linhas precisam ter `id`. |
+| `toPage(rows, limit, cursorOf?)` | `src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. O cursor é o `id` da última linha; linhas ordenadas por outra coluna dizem qual em `cursorOf`, como os membros de uma organização: `toPage(rows, limit, (member) => member.userId)`. |
 | `mapPage(page, fn)` | `src/database/page.ts` | Converte os itens e mantém o cursor. |
 
 Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de linhas da tabela, o service devolve `Page` do tipo que a feature expõe, e o controller devolve `Page` da resposta, pelo mapper.
@@ -199,6 +201,8 @@ Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de 
 |---|---|
 | `GET /users` | Contas; veja [Usuários](usuarios.md#rotas). |
 | `GET /tasks` | Tarefas da conta, com filtro por `?status=`; veja [Tarefas](tarefas.md#get-tasks). |
+| `GET /organizations` | Organizações de que a conta é membro, com o papel dela; veja [Organizações](organizacoes.md#listas). |
+| `GET /organizations/:organizationId/members` | Membros da organização, em ordem de `userId`, que é também o cursor; veja [Organizações](organizacoes.md#listas). |
 
 Para paginar uma lista nova, veja [Paginar uma lista](../how-to/paginar-uma-lista.md).
 

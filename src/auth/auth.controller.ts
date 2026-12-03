@@ -33,7 +33,11 @@ export class AuthController {
   async register(
     @Body({ schema: registerSchema }) body: RegisterInput,
   ): Promise<UserResponse> {
-    const user = await this.auth.register(body.email, body.password);
+    const user = await this.auth.register(
+      body.email,
+      body.password,
+      body.organizationName,
+    );
     return toUserResponse(user);
   }
 

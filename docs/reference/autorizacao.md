@@ -28,6 +28,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
 | `POST /tasks`, `GET /tasks`, `GET /tasks/:id`, `PATCH /tasks/:id`, `DELETE /tasks/:id` | `@Can.Anyone()`, no controller: toda conta autenticada. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
+| `GET /organizations` e as seis rotas de `/organizations/:organizationId` | `@Can.Anyone()`, no controller. O service confere o vínculo e as habilidades da `OrganizationsPolicy`; veja [Recursos de uma organização](#recursos-de-uma-organização). |
 | `GET /health`, `GET /ready` | `@Public()` |
 
 ## Policies
@@ -52,6 +53,9 @@ export class UsersPolicy {
 | Policy | Habilidade | Permite |
 |---|---|---|
 | `UsersPolicy` | `list` | Usuário com o papel `admin`. |
+| `OrganizationsPolicy` | `rename` | Membro com o papel na organização `owner` ou `admin`. |
+| `OrganizationsPolicy` | `changeMemberRole` | Membro com o papel na organização `owner`. |
+| `OrganizationsPolicy` | `removeMember` | `owner`, para qualquer membro; `admin`, para um membro com o papel `member`. |
 
 ### Recursos com dono
 
@@ -59,6 +63,24 @@ A policy decide quem pode chamar a rota, não quais registros a conta alcança. 
 
 - Uma rota assim usa `@Can.Anyone()`, sem policy: não há regra de papel a declarar. O service não lê um registro para conferir o dono depois.
 - Nenhuma policy tem `before()` que libere o `admin`: um administrador não alcança os registros de outra conta.
+
+### Recursos de uma organização
+
+Nas rotas de `/organizations`, quem pode o quê depende do papel na organização, que só se conhece depois de ler o vínculo de quem chama. A conferência fica no service, não na rota:
+
+1. O controller declara `@Can.Anyone()`.
+2. O service carrega o vínculo de quem chama. Sem vínculo, 404 `organization_not_found`, igual a uma organização que não existe.
+3. O service chama `AuthorizationService.authorize(OrganizationsPolicy, 'habilidade', user, membership, ...)`. Negada, a chamada lança `AuthorizationError`, que sai do handler como 403 `forbidden`.
+
+```ts
+// src/organizations/organizations.service.ts
+const membership = await this.membership(user, organizationId); // 404 primeiro
+await this.authorization.authorize(OrganizationsPolicy, 'rename', user, membership); // depois 403
+```
+
+- O papel do sistema não conta: as habilidades olham só `membership.role`, e um `admin` do sistema que não é membro recebe 404.
+- Uma habilidade usada só pelo service recebe o usuário sem `null`, e os registros que o service carregou como argumentos seguintes.
+- Os papéis e a ordem das respostas estão em [Organizações](organizacoes.md#quem-pode-chamar).
 
 ## Respostas
 
@@ -78,8 +100,8 @@ Os dois guards rodam antes da validação de entrada: uma query inválida de que
 
 ## Nos testes
 
-- Uma policy é uma classe comum: o teste unitário chama a habilidade direto (`new UsersPolicy().list(user)`), como em `src/users/users.policy.spec.ts`.
-- Nos testes e2e, cada regra tem um caso permitido e um negado, como em `test/users.e2e-spec.ts`.
+- Uma policy é uma classe comum: o teste unitário chama a habilidade direto (`new UsersPolicy().list(user)`), como em `src/users/users.policy.spec.ts` e `src/organizations/organizations.policy.spec.ts`.
+- Nos testes e2e, cada regra tem um caso permitido e um negado, como em `test/users.e2e-spec.ts` e `test/organizations.e2e-spec.ts`.
 - Um controller declarado dentro de um teste e2e que importa o `AppModule` também precisa de uma declaração em cada rota.
 
 ## Arquivos
@@ -88,5 +110,6 @@ Os dois guards rodam antes da validação de entrada: uma query inválida de que
 |---|---|
 | `src/app.module.ts` | Registra o `AuthorizationModule`, depois do `AuthenticationModule`. |
 | `src/users/users.policy.ts` | `UsersPolicy`. |
+| `src/organizations/organizations.policy.ts` | `OrganizationsPolicy`, conferida em `src/organizations/organizations.service.ts`. |
 
 Para proteger uma rota passo a passo, veja [Restringir uma rota com uma policy](../how-to/restringir-rota-com-policy.md).

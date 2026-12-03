@@ -23,7 +23,7 @@ describe('Authentication (e2e)', () => {
     return req.send(body);
   };
   const register = (email: string, password = PASSWORD) =>
-    post('register', { email, password });
+    post('register', { email, password, organizationName: 'Acme' });
   const login = (email: string, password = PASSWORD) =>
     post('login', { email, password });
   const me = (accessToken: string) =>
@@ -87,6 +87,42 @@ describe('Authentication (e2e)', () => {
 
       expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
       expect(res.body.type).toBe('/problems/email_already_registered');
+    });
+
+    it('creates an organization the account owns, named as sent', async () => {
+      const { body: user } = await post('register', {
+        email: 'org@example.com',
+        password: PASSWORD,
+        organizationName: '  Acme  ',
+      }).expect(201);
+      const { accessToken } = await app.get(TokenService).issue(user.id);
+
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/organizations')
+        .auth(accessToken, { type: 'bearer' })
+        .expect(200);
+
+      expect(res.body.items).toEqual([
+        expect.objectContaining({ name: 'Acme', role: 'owner' }),
+      ]);
+    });
+
+    it.each([
+      ['without an organization name', {}],
+      ['with a blank organization name', { organizationName: '   ' }],
+      [
+        'with an organization name over 100 characters',
+        { organizationName: 'a'.repeat(101) },
+      ],
+    ])('answers 400 %s', async (_, organization) => {
+      const res = await post('register', {
+        email: 'no-org@example.com',
+        password: PASSWORD,
+        ...organization,
+      }).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors[0].path).toBe('organizationName');
     });
 
     it('answers 400 for a password under 12 characters', async () => {

@@ -71,9 +71,10 @@ export async function signIn(
   app: INestApplicationContext,
   email: string,
   { verified = true } = {},
-): Promise<TokenPair> {
+): Promise<TokenPair & { userId: string }> {
   const users = app.get(UsersService, { strict: false });
   const user = await users.create({ email, passwordHash: 'hash' });
   if (verified) await users.markEmailVerified(user.id, email);
-  return app.get(TokenService, { strict: false }).issue(user.id);
+  const tokens = await app.get(TokenService, { strict: false }).issue(user.id);
+  return { ...tokens, userId: user.id };
 }

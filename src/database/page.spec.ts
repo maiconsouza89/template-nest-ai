@@ -18,6 +18,15 @@ describe('toPage', () => {
     expect(toPage(rows, 3)).toEqual({ items: rows, nextCursor: null });
     expect(toPage([], 3)).toEqual({ items: [], nextCursor: null });
   });
+
+  it('takes the cursor from the column `cursorOf` names', () => {
+    const members = [{ userId: ID_1 }, { userId: ID_2 }];
+
+    expect(toPage(members, 1, (member) => member.userId)).toEqual({
+      items: [{ userId: ID_1 }],
+      nextCursor: ID_1,
+    });
+  });
 });
 
 describe('mapPage', () => {

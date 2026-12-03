@@ -8,7 +8,7 @@ Ficam sob `/api/v1`.
 
 | Rota | Acesso | Body | Resposta | Erros |
 |---|---|---|---|---|
-| `POST /auth/register` | Pública | `{ email, password }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests` |
+| `POST /auth/register` | Pública | `{ email, password, organizationName }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests` |
 | `POST /auth/login` | Pública | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials`, 429 `too_many_requests` |
 | `POST /auth/refresh` | Pública | `{ refreshToken }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_refresh_token` |
 | `POST /auth/logout` | Qualquer usuário autenticado | `{ refreshToken }` | 204, sem corpo | 400 `validation_error`, 401 `missing_credentials` ou `unauthorized` |
@@ -23,10 +23,12 @@ As rotas de email estão em [Verificação de email](#verificação-de-email) e 
 
 - `email`: um endereço válido, de até 254 caracteres. É gravado sem espaços nas pontas e em minúsculas; veja [Usuários](usuarios.md#email).
 - `password`: de 12 a 128 caracteres, contados como o JavaScript conta (`String.length`): um emoji conta dois. Não há regra de mistura de letras, números e símbolos.
+- `organizationName`: obrigatório, de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. Sem ele, 400 `validation_error`. É o nome da organização criada com a conta; veja [Organizações](organizacoes.md).
 - O `PasswordHasher` recusa uma senha que passa de 4096 bytes depois da normalização NFKC, o que só acontece com caracteres que a normalização expande. O schema não confere isso: o cadastro responde 500, e a redefinição, 422 `invalid_password_reset_token`, sem gastar o token.
 - Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e `emailVerified: false`.
 - O banco guarda só o hash da senha, feito com scrypt pelo `PasswordHasher` do pacote.
-- Depois de criar a conta, o cadastro envia o email de verificação e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Email no cadastro](#email-no-cadastro).
+- A conta, a organização e o vínculo da conta como `owner` dela são gravados num único `@Transactional()` (`OrganizationsService.createWithOwner`): quando qualquer escrita falha, nenhuma fica. O hash da senha é feito antes de a transação abrir.
+- Depois de criar a conta, o cadastro envia o email de verificação, fora da transação, e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Email no cadastro](#email-no-cadastro).
 
 ### Login
 
@@ -345,7 +347,7 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 | `src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo, as validades e as URLs do namespace `auth`, e o `ScheduleModule`. |
 | `src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider, os stores, os handlers de email e o job de limpeza. |
 | `src/auth/auth.controller.ts` | As rotas de `/auth`. |
-| `src/auth/auth.service.ts` | `AuthService`: faz o hash e envia o link no cadastro; confere a senha e emite os tokens no login; troca e revoga refresh tokens; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
+| `src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash, cria a conta e a organização dela por `OrganizationsService.createWithOwner` e envia o link; confere a senha e emite os tokens no login; troca e revoga refresh tokens; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
 | `src/auth/auth.errors.ts` | `InvalidEmailVerificationTokenError` e `InvalidPasswordResetTokenError`. |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |

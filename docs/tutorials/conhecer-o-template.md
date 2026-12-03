@@ -65,10 +65,10 @@ API=http://localhost:3000/api/v1
    ```bash
    curl -X POST $API/auth/register \
      -H 'Content-Type: application/json' \
-     -d '{"email":"voce@example.com","password":"correct horse battery"}'
+     -d '{"email":"voce@example.com","password":"correct horse battery","organizationName":"Minha empresa"}'
    ```
 
-   Você deve ver a conta criada, com `"emailVerified":false` e `"role":"user"`.
+   Você deve ver a conta criada, com `"emailVerified":false` e `"role":"user"`. O cadastro também criou a organização `Minha empresa`, da qual a conta é `owner`.
 
 2. Faça login:
 
