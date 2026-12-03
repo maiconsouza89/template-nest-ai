@@ -1,0 +1,396 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2efaef93-95d5-4108-929a-e806a851db54",
+  "prevIds": [
+    "0f1fadf0-a2af-40c0-8bb6-9206d3fb7b4c"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|fk|public.tasks.tasks_owner_id_users_id_fkey",
+        "n|fk|public.tasks.tasks_owner_id_users_id_fkey",
+        "e|fk|public.tasks.tasks_owner_id_users_id_fkey",
+        "n|con|public.tasks.tasks_owner_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.owner_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|uq|public.tasks.tasks_owner_id_title_unique",
+        "n|uq|public.tasks.tasks_owner_id_title_unique",
+        "e|uq|public.tasks.tasks_owner_id_title_unique",
+        "n|con|public.tasks.tasks_owner_id_title_unique",
+        "n|rel|public.tasks_owner_id_title_unique"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.owner_id",
+        "e|col|public.tasks.title"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.tasks.owner_id.title"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_owner_id_id_index"
+      ],
+      "writes": [
+        "s|idx|public.tasks_owner_id_id_index",
+        "n|idx|public.tasks_owner_id_id_index",
+        "e|idx|public.tasks_owner_id_id_index",
+        "n|rel|public.tasks_owner_id_id_index"
+      ],
+      "reads": [
+        "e|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.owner_id",
+        "e|col|public.tasks.id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tasks",
+        "organization_id"
+      ],
+      "writes": [
+        "s|col|public.tasks.organization_id",
+        "n|col|public.tasks.organization_id",
+        "e|col|public.tasks.organization_id"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tasks",
+        "created_by"
+      ],
+      "writes": [
+        "s|col|public.tasks.created_by",
+        "n|col|public.tasks.created_by",
+        "e|col|public.tasks.created_by"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tasks",
+        "owner_id"
+      ],
+      "writes": [
+        "s|col|public.tasks.owner_id",
+        "n|col|public.tasks.owner_id",
+        "e|col|public.tasks.owner_id"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|uq|public.tasks.tasks_organization_id_title_unique",
+        "n|uq|public.tasks.tasks_organization_id_title_unique",
+        "e|uq|public.tasks.tasks_organization_id_title_unique",
+        "n|con|public.tasks.tasks_organization_id_title_unique",
+        "n|rel|public.tasks_organization_id_title_unique"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.tasks.title"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_organization_id_id_index"
+      ],
+      "writes": [
+        "s|idx|public.tasks_organization_id_id_index",
+        "n|idx|public.tasks_organization_id_id_index",
+        "e|idx|public.tasks_organization_id_id_index",
+        "n|rel|public.tasks_organization_id_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.tasks.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_created_by_index"
+      ],
+      "writes": [
+        "s|idx|public.tasks_created_by_index",
+        "n|idx|public.tasks_created_by_index",
+        "e|idx|public.tasks_created_by_index",
+        "n|rel|public.tasks_created_by_index"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.created_by"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|fk|public.tasks.tasks_organization_id_organizations_id_fkey",
+        "n|fk|public.tasks.tasks_organization_id_organizations_id_fkey",
+        "e|fk|public.tasks.tasks_organization_id_organizations_id_fkey",
+        "n|con|public.tasks.tasks_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|fk|public.tasks.tasks_created_by_users_id_fkey",
+        "n|fk|public.tasks.tasks_created_by_users_id_fkey",
+        "e|fk|public.tasks.tasks_created_by_users_id_fkey",
+        "n|con|public.tasks.tasks_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.tasks.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_organization_id_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_created_by_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_organization_id_title_unique",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "title"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"tasks\",\"owner_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"tasks_owner_id_id_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"tasks\",\"tasks_owner_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"tasks\",\"tasks_owner_id_title_unique\"]"
+    }
+  ]
+}

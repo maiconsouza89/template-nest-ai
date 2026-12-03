@@ -16,17 +16,17 @@ Dentro da feature, a divisão é por assunto, não por gosto:
 
 - O **controller** cuida de HTTP: lê os parâmetros já validados pelos schemas, chama o service e passa o resultado pelo mapper. Não decide nada de negócio.
 - O **service** cuida da regra de negócio. Não sabe que existe HTTP nem SQL; quando uma expectativa de negócio é quebrada, lança um erro de domínio com `errorCode`, e o filtro global o traduz em resposta.
-- O **repositório** cuida do acesso a dados. É o único que fala com o Drizzle, e cada método faz uma operação que o banco resolve: uma query filtrada por dono, um update condicional, uma constraint que decide a unicidade.
+- O **repositório** cuida do acesso a dados. É o único que fala com o Drizzle, e cada método faz uma operação que o banco resolve: uma query filtrada por organização, um update condicional, uma constraint que decide a unicidade.
 
 A divisão paga onde se testa. A regra de negócio, isolada no service, tem teste unitário com o repositório trocado; a query, isolada no repositório, tem teste de integração com o banco de verdade; e o controller, que só repassa, fica coberto pelo e2e. Uma regra que só se consegue testar por HTTP é sinal de que está no lugar errado. Veja [Estratégia de testes](estrategia-de-testes.md).
 
 ## A fronteira entre features
 
-Features precisam umas das outras. `auth` cria contas e responde com o mesmo formato de `GET /users/me`; `tasks` referencia `users` na chave estrangeira. A questão é por onde passa essa dependência.
+Features precisam umas das outras. `auth` cria contas e responde com o mesmo formato de `GET /users/me`; `tasks` referencia `organizations` e `users` nas chaves estrangeiras e pergunta ao `OrganizationsService` se quem chama é membro. A questão é por onde passa essa dependência.
 
 O template responde em dois níveis. No do Nest, um módulo só injeta o que outro declarou em `exports`. No dos imports, uma feature só importa de outra os **arquivos públicos**: o módulo, o service, a tabela, os erros e o mapper. O repositório, o controller, os schemas e as policies são da feature.
 
-A diferença importa. Se `users` importasse o repositório de `tasks` para contar as tarefas de alguém, passaria a depender da forma das queries de `tasks`, e a regra de que toda leitura filtra por dono ficaria a cargo de quem chama. Pelo service, `tasks` continua decidindo o que mostra e para quem. A fronteira mantém cada regra num lugar só.
+A diferença importa. Se `users` importasse o repositório de `tasks` para contar as tarefas de alguém, passaria a depender da forma das queries de `tasks`, e a regra de que toda leitura filtra pela organização de quem chama ficaria a cargo de quem chama. Pelo service, `tasks` continua decidindo o que mostra e para quem. A fronteira mantém cada regra num lugar só.
 
 ## Por que verificar no lint
 

@@ -27,7 +27,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 | `POST /auth/logout`, `POST /auth/email/verification` | `@Can.Anyone()` |
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
-| `POST /tasks`, `GET /tasks`, `GET /tasks/:id`, `PATCH /tasks/:id`, `DELETE /tasks/:id` | `@Can.Anyone()`, no controller: toda conta autenticada. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
+| `POST`, `GET /organizations/:organizationId/tasks`, e `GET`, `PATCH`, `DELETE /organizations/:organizationId/tasks/:id` | `@Can.Anyone()`, no controller: toda conta autenticada; o service atende só membros da organização, de qualquer papel. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `GET /organizations`, as nove rotas de `/organizations/:organizationId` e `POST /organizations/invitations/accept` | `@Can.Anyone()`, no controller. O service confere o vínculo e as habilidades da `OrganizationsPolicy`; veja [Recursos de uma organização](#recursos-de-uma-organização). |
 | `GET /health`, `GET /ready` | `@Public()` |
 
@@ -61,7 +61,7 @@ export class UsersPolicy {
 
 ### Recursos com dono
 
-A policy decide quem pode chamar a rota, não quais registros a conta alcança. Num recurso com dono, como as tarefas, o limite está nas queries do repositório, todas filtradas pelo dono: o registro de outra conta responde 404, como se não existisse.
+A policy decide quem pode chamar a rota, não quais registros a conta alcança. Num recurso com dono (uma coluna `owner_id` para `users.id`), o limite está nas queries do repositório, todas filtradas pelo dono: o registro de outra conta responde 404, como se não existisse.
 
 - Uma rota assim usa `@Can.Anyone()`, sem policy: não há regra de papel a declarar. O service não lê um registro para conferir o dono depois.
 - Nenhuma policy tem `before()` que libere o `admin`: um administrador não alcança os registros de outra conta.
@@ -76,13 +76,15 @@ Nas rotas de `/organizations`, quem pode o quê depende do papel na organizaçã
 
 ```ts
 // src/organizations/organizations.service.ts
-const membership = await this.membership(user, organizationId); // 404 primeiro
+const membership = await this.membership(user.id, organizationId); // 404 primeiro
 await this.authorization.authorize(OrganizationsPolicy, 'rename', user, membership); // depois 403
 ```
 
 - O papel do sistema não conta: as habilidades olham só `membership.role`, e um `admin` do sistema que não é membro recebe 404.
 - Uma habilidade usada só pelo service recebe o usuário sem `null`, e os registros que o service carregou como argumentos seguintes.
 - Os papéis e a ordem das respostas estão em [Organizações](organizacoes.md#quem-pode-chamar).
+
+Num recurso que pertence a uma organização, como as tarefas, os dados ficam em outra feature. O service dela chama `OrganizationsService.membership(userId, organizationId)`, que rejeita com o mesmo 404 `organization_not_found`, e o repositório filtra toda query pela organização: o registro de outra organização responde 404. Quando todo membro pode tudo, como nas tarefas, não há policy; uma regra por papel passa o vínculo devolvido a uma policy da feature, como no passo 3.
 
 ## Respostas
 

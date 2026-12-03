@@ -24,7 +24,7 @@ O que olhar no diff de uma mudança. A lista traz só o que nenhuma ferramenta v
 ## Banco de dados
 
 - [ ] Update e delete numa só operação condicional com `returning()`; unicidade pela constraint, com `isUniqueViolation`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
-- [ ] Toda query de recurso com dono filtra por `ownerId`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
+- [ ] Toda query de recurso com dono filtra por `ownerId`, e a de recurso de uma organização, por `organizationId`, depois de o service conferir a participação. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
 - [ ] Mudança de tabela vem com a migration; nenhuma chamada externa, erro de banco capturado ou operação de token dentro de `@Transactional()`. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
 - [ ] Escrita que depende de estado tem teste com chamadas simultâneas. → [Banco de dados](docs/reference/arquitetura.md#banco-de-dados)
 - [ ] Nenhum dado da requisição em campo de provider, nenhum `Scope.REQUEST`, nenhuma API `*Sync` no caminho de uma requisição. → [Estado e desempenho](docs/reference/arquitetura.md#estado-e-desempenho)

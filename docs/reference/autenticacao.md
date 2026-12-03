@@ -86,7 +86,7 @@ Revoga a família do refresh token enviado: aquele login deixa de poder renovar 
 O cliente o envia em toda requisição a uma rota fechada:
 
 ```http
-GET /api/v1/tasks
+GET /api/v1/users/me
 Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 ```
 

@@ -3,6 +3,8 @@ import { pageQuerySchema } from '../http/pagination.js';
 import { TASK_STATUSES } from './tasks.table.js';
 
 export const taskIdSchema = z.uuid();
+// The organization in the path; the service decides whether the caller is in it.
+export const organizationIdSchema = z.uuid();
 
 const taskFields = {
   title: z.string().trim().min(1).max(200),
@@ -12,7 +14,8 @@ const taskFields = {
   dueAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
 };
 
-// `z.object()` drops unknown keys: an `ownerId` or `id` in the body is ignored.
+// `z.object()` drops unknown keys: an `organizationId`, `createdBy` or `id` in
+// the body is ignored.
 export const createTaskSchema = z.object({
   title: taskFields.title,
   description: taskFields.description.optional(),

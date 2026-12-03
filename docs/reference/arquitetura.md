@@ -154,7 +154,7 @@ O template valida com Zod; `class-validator` e `class-transformer` não estão i
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
 | `@Body()`, `@Query()` ou `@Param()` sem `schema` | Todo parâmetro de entrada declara um schema: `@Body({ schema: createTaskSchema })`. Um parâmetro sem schema não é validado. Veja [Pipeline HTTP](pipeline-http.md#validação-de-entrada). | revisão |
-| Gravar o objeto recebido inteiro (`values(body)`, `values({ ...input })`) | O `z.object()` já descarta chaves desconhecidas, e o repositório grava campos nomeados: `values({ ownerId, title: task.title, ... })`. As duas barreiras juntas impedem que um `ownerId` do body chegue a uma coluna. | padrão + revisão |
+| Gravar o objeto recebido inteiro (`values(body)`, `values({ ...input })`) | O `z.object()` já descarta chaves desconhecidas, e o repositório grava campos nomeados: `values({ organizationId, createdBy, title: task.title, ... })`. As duas barreiras juntas impedem que um `organizationId` do body chegue a uma coluna. | padrão + revisão |
 | `.nullable()` em campo que só pode ser omitido | `.optional()` aceita chave ausente e recusa `null`. Use `.nullable()` só quando `null` quer dizer "limpar o campo". No update, `.partial()` com um `refine` que exige ao menos um campo, como em `updateTaskSchema`. | revisão |
 | Tipar `limit: number` e esperar que a query string chegue como número | Query e path chegam como string: converta no schema com `z.coerce.number()`, como o `pageQuerySchema`. | revisão |
 | `:id` sem validação, ou validado à mão no handler | `@Param('id', { schema: taskIdSchema })`: um ID que não é UUID responde 400 `validation_error` e não chega à coluna `uuid`. Veja [ID na rota](pipeline-http.md#id-na-rota). | revisão |
@@ -187,9 +187,9 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 
 | Antipattern | O que fazer | Quem pega |
 |---|---|---|
-| Ler o registro e depois gravá-lo inteiro | Um `update().set().where(and(eq(id), eq(ownerId))).returning()`; nenhuma linha devolvida vira o erro de não encontrado. O mesmo vale para o `delete`. Ler antes de gravar ressuscita um registro apagado entre as duas operações. | revisão + teste (integração) |
+| Ler o registro e depois gravá-lo inteiro | Um `update().set().where(and(eq(organizationId), eq(id))).returning()`; nenhuma linha devolvida vira o erro de não encontrado. O mesmo vale para o `delete`. Ler antes de gravar ressuscita um registro apagado entre as duas operações. | revisão + teste (integração) |
 | Consultar se o valor existe antes de inserir | Inserir e converter a violação com `isUniqueViolation(error, CONSTRAINT)` num erro de domínio que estende `ConflictException`, comparando pelo nome da constraint. Veja [Violação de unicidade](banco-de-dados.md#violação-de-unicidade). | revisão + teste (integração) |
-| Query de recurso com dono sem filtrar por `ownerId`, ou o service lendo o registro para conferir o dono depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono); o registro de outra conta responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
+| Query de recurso com dono sem filtrar por `ownerId`, ou de recurso de uma organização sem filtrar por `organizationId`, ou o service lendo o registro para conferir depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono) ou pela [organização](autorizacao.md#recursos-de-uma-organização), cuja participação o service confere antes; o registro de outra conta ou organização responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
 | Mudar o banco com `drizzle-kit push`, ou uma tabela sem migration | Gerar a migration com `npm run db:generate` e aplicar com `npm run db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
 | Repositório ou store que injeta o client do Drizzle (`@InjectDrizzle()`) | Injetar `TransactionHost<DatabaseAdapter>` e consultar por `this.txHost.tx`. Com o client, a query sai por outra conexão do pool e fica fora da transação de quem chamou: a escrita persiste mesmo quando o resto é desfeito. Veja [Injeção](banco-de-dados.md#injeção). | lint (`database-client-only-in-database`) |
 | `db.transaction()`, ou o `tx` passado como parâmetro entre providers | Marcar o método do service com `@Transactional()`; os repositórios chamados dentro dele já rodam na transação. Veja [Transações](banco-de-dados.md#transações). | lint (`service-not-to-http-or-driver`) + revisão |
@@ -271,6 +271,13 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 - **Antipattern:** query de recurso com dono sem filtrar por `ownerId`.
 - **Por que é aceito:** o `TokenService.revoke()` do pacote recebe só o token. Quem tem o refresh token de outra conta já pode trocá-lo por um par de tokens; revogar a família dá menos do que isso.
 - **Volta a ser problema se:** o logout passar a fazer mais do que revogar a família do token.
+
+### Participação conferida sem trava nas tarefas
+
+- **Onde:** todo método de `TasksService`, em `src/tasks/tasks.service.ts`: confere a participação com `OrganizationsService.membership()` e depois lê ou grava, fora de uma transação.
+- **Antipattern:** testar uma escrita que depende de estado só com chamadas em sequência.
+- **Por que é aceito:** um membro removido no mesmo instante em que grava uma tarefa ainda conclui essa escrita, como uma requisição que tivesse começado um pouco antes da remoção. Todo membro já podia gravar qualquer tarefa da organização, e a escrita seguinte dele recebe 404. Travar a organização (o `lockedMembership` das rotas de `/organizations`) em toda escrita de tarefa enfileiraria as tarefas de cada organização atrás das mudanças de membros.
+- **Volta a ser problema se:** o acesso às tarefas passar a depender do papel na organização, ou se uma escrita de tarefa passar a valer mais do que o membro já podia fazer antes de sair.
 
 ### Métodos de `UsersService` que devolvem `undefined`
 

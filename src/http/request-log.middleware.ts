@@ -26,7 +26,7 @@ export function requestLogMiddleware(
   const requestId = ensureRequestId(req, res);
 
   res.on('finish', () => {
-    // The pattern (`/api/v1/tasks/:id`), never the raw path: it can carry secrets.
+    // The pattern (`/api/v1/organizations/:organizationId`), never the raw path: it can carry secrets.
     const route = req.route?.path ?? staticMount(req) ?? 'unmatched';
     const status = res.statusCode;
     const durationMs = Math.round(performance.now() - startedAt);

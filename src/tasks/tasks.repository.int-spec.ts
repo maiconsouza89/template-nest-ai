@@ -5,6 +5,7 @@ import {
   testDatabase,
 } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
+import { organizations } from '../organizations/organizations.table.js';
 import { users } from '../users/users.table.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
 import { type NewTask, TasksRepository } from './tasks.repository.js';
@@ -17,7 +18,8 @@ describe('TasksRepository', () => {
   let db: Database;
   let repository: TasksRepository;
   let ana: string;
-  let bia: string;
+  let acme: string;
+  let globex: string;
 
   beforeAll(async () => {
     module = await createTestDatabaseModule({ providers: [TasksRepository] });
@@ -31,23 +33,28 @@ describe('TasksRepository', () => {
 
   beforeEach(async () => {
     // Takes the tasks along: the foreign key cascades.
+    await db.delete(organizations);
     await db.delete(users);
-    [{ id: ana }, { id: bia }] = await db
+    [{ id: ana }] = await db
       .insert(users)
-      .values([
-        { email: 'ana@example.com', passwordHash: 'hash' },
-        { email: 'bia@example.com', passwordHash: 'hash' },
-      ])
+      .values({ email: 'ana@example.com', passwordHash: 'hash' })
       .returning({ id: users.id });
+    [{ id: acme }, { id: globex }] = await db
+      .insert(organizations)
+      .values([{ name: 'Acme' }, { name: 'Globex' }])
+      .returning({ id: organizations.id });
   });
 
   describe('create', () => {
-    it('creates the task of the owner, with the defaults of the database', async () => {
-      const task = await repository.create(ana, { title: 'Write the report' });
+    it('creates the task of the organization, with the defaults of the database', async () => {
+      const task = await repository.create(acme, ana, {
+        title: 'Write the report',
+      });
 
       expect(task).toEqual({
         id: expect.any(String),
-        ownerId: ana,
+        organizationId: acme,
+        createdBy: ana,
         title: 'Write the report',
         description: null,
         status: 'todo',
@@ -57,18 +64,18 @@ describe('TasksRepository', () => {
       });
     });
 
-    it('stores the named fields only, for the owner it is given', async () => {
-      const task = await repository.create(ana, {
+    it('stores the named fields only, in the organization it is given', async () => {
+      const task = await repository.create(acme, ana, {
         title: 'Write the report',
-        ownerId: bia,
+        organizationId: globex,
       } as NewTask);
 
-      expect(task.ownerId).toBe(ana);
+      expect(task.organizationId).toBe(acme);
     });
 
     it('creates one task when two requests send the same title at once', async () => {
       const create = () =>
-        repository.create(ana, { title: 'Write the report' });
+        repository.create(acme, ana, { title: 'Write the report' });
 
       const results = await Promise.allSettled([create(), create()]);
 
@@ -78,41 +85,71 @@ describe('TasksRepository', () => {
       await expect(db.select().from(tasks)).resolves.toHaveLength(1);
     });
 
-    it('lets two owners have tasks with the same title', async () => {
-      await repository.create(ana, { title: 'Write the report' });
+    it('lets two organizations have tasks with the same title', async () => {
+      await repository.create(acme, ana, { title: 'Write the report' });
 
       await expect(
-        repository.create(bia, { title: 'Write the report' }),
-      ).resolves.toMatchObject({ ownerId: bia });
+        repository.create(globex, ana, { title: 'Write the report' }),
+      ).resolves.toMatchObject({ organizationId: globex });
     });
 
     it('lets other database errors through', async () => {
       await expect(
-        repository.create(NO_SUCH_ID, { title: 'Write the report' }),
+        repository.create(NO_SUCH_ID, ana, { title: 'Write the report' }),
       ).rejects.toMatchObject({ cause: { code: '23503' } });
     });
   });
 
-  describe('findById', () => {
-    it('finds the task of the owner, and no task of another user', async () => {
-      const task = await repository.create(ana, { title: 'Write the report' });
+  describe('the foreign keys', () => {
+    it('keep the task, without its author, when the account is deleted', async () => {
+      const task = await repository.create(acme, ana, {
+        title: 'Write the report',
+      });
 
-      await expect(repository.findById(ana, task.id)).resolves.toEqual(task);
-      await expect(repository.findById(bia, task.id)).resolves.toBeUndefined();
+      await db.delete(users).where(eq(users.id, ana));
+
+      await expect(repository.findById(acme, task.id)).resolves.toEqual({
+        ...task,
+        createdBy: null,
+      });
+    });
+
+    it('delete the tasks with their organization', async () => {
+      await repository.create(acme, ana, { title: 'Write the report' });
+      const kept = await repository.create(globex, ana, {
+        title: 'Write the report',
+      });
+
+      await db.delete(organizations).where(eq(organizations.id, acme));
+
+      await expect(db.select().from(tasks)).resolves.toEqual([kept]);
+    });
+  });
+
+  describe('findById', () => {
+    it('finds the task of the organization, and no task of another one', async () => {
+      const task = await repository.create(acme, ana, {
+        title: 'Write the report',
+      });
+
+      await expect(repository.findById(acme, task.id)).resolves.toEqual(task);
+      await expect(
+        repository.findById(globex, task.id),
+      ).resolves.toBeUndefined();
     });
   });
 
   describe('findPage', () => {
-    it('walks the tasks of the owner in creation order, a page at a time', async () => {
+    it('walks the tasks of the organization in creation order, a page at a time', async () => {
       // One at a time: the ids must come out in this order.
       const created: string[] = [];
       for (const title of ['a', 'b', 'c']) {
-        created.push((await repository.create(ana, { title })).id);
+        created.push((await repository.create(acme, ana, { title })).id);
       }
-      await repository.create(bia, { title: 'a' });
+      await repository.create(globex, ana, { title: 'a' });
 
-      const first = await repository.findPage(ana, { limit: 2 });
-      const second = await repository.findPage(ana, {
+      const first = await repository.findPage(acme, { limit: 2 });
+      const second = await repository.findPage(acme, {
         limit: 2,
         cursor: first.nextCursor!,
       });
@@ -124,18 +161,21 @@ describe('TasksRepository', () => {
     });
 
     it('filters by status', async () => {
-      const done = await repository.create(ana, { title: 'a', status: 'done' });
-      await repository.create(ana, { title: 'b' });
+      const done = await repository.create(acme, ana, {
+        title: 'a',
+        status: 'done',
+      });
+      await repository.create(acme, ana, { title: 'b' });
 
       await expect(
-        repository.findPage(ana, { limit: 20, status: 'done' }),
+        repository.findPage(acme, { limit: 20, status: 'done' }),
       ).resolves.toEqual({ items: [done], nextCursor: null });
     });
   });
 
   describe('update', () => {
     it('changes the given fields only, and touches updatedAt', async () => {
-      const task = await repository.create(ana, {
+      const task = await repository.create(acme, ana, {
         title: 'Write the report',
         description: 'With the numbers.',
       });
@@ -146,7 +186,9 @@ describe('TasksRepository', () => {
         .set({ updatedAt: sql`${anHourAgo.toISOString()}::timestamptz` })
         .where(eq(tasks.id, task.id));
 
-      const updated = await repository.update(ana, task.id, { status: 'done' });
+      const updated = await repository.update(acme, task.id, {
+        status: 'done',
+      });
 
       expect(updated).toEqual({
         ...task,
@@ -156,35 +198,41 @@ describe('TasksRepository', () => {
       expect(updated!.updatedAt.getTime()).toBeGreaterThan(anHourAgo.getTime());
     });
 
-    it('resolves with undefined for a task the owner does not have', async () => {
-      const task = await repository.create(ana, { title: 'Write the report' });
+    it('resolves with undefined for a task the organization does not have', async () => {
+      const task = await repository.create(acme, ana, {
+        title: 'Write the report',
+      });
 
       await expect(
-        repository.update(bia, task.id, { status: 'done' }),
+        repository.update(globex, task.id, { status: 'done' }),
       ).resolves.toBeUndefined();
       await expect(
-        repository.update(ana, NO_SUCH_ID, { status: 'done' }),
+        repository.update(acme, NO_SUCH_ID, { status: 'done' }),
       ).resolves.toBeUndefined();
-      await expect(repository.findById(ana, task.id)).resolves.toEqual(task);
+      await expect(repository.findById(acme, task.id)).resolves.toEqual(task);
     });
 
-    it('rejects a title another task of the owner has', async () => {
-      await repository.create(ana, { title: 'Write the report' });
-      const other = await repository.create(ana, { title: 'Send the report' });
+    it('rejects a title another task of the organization has', async () => {
+      await repository.create(acme, ana, { title: 'Write the report' });
+      const other = await repository.create(acme, ana, {
+        title: 'Send the report',
+      });
 
       await expect(
-        repository.update(ana, other.id, { title: 'Write the report' }),
+        repository.update(acme, other.id, { title: 'Write the report' }),
       ).rejects.toThrow(TaskTitleTakenError);
     });
   });
 
   describe('delete', () => {
-    it('deletes the task of the owner, and no task of another user', async () => {
-      const task = await repository.create(ana, { title: 'Write the report' });
+    it('deletes the task of the organization, and no task of another one', async () => {
+      const task = await repository.create(acme, ana, {
+        title: 'Write the report',
+      });
 
-      await expect(repository.delete(bia, task.id)).resolves.toBe(false);
-      await expect(repository.delete(ana, task.id)).resolves.toBe(true);
-      await expect(repository.findById(ana, task.id)).resolves.toBeUndefined();
+      await expect(repository.delete(globex, task.id)).resolves.toBe(false);
+      await expect(repository.delete(acme, task.id)).resolves.toBe(true);
+      await expect(repository.findById(acme, task.id)).resolves.toBeUndefined();
     });
   });
 });
