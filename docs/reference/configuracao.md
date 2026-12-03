@@ -14,6 +14,7 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `JWT_SECRET` | texto de 32 bytes ou mais | obrigatória | Segredo que assina os access tokens. Veja [Autenticação](autenticacao.md#access-token). |
 | `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. Veja [Autenticação](autenticacao.md#configuração). |
 | `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. Veja [Autenticação](autenticacao.md#configuração). |
+| `ORGANIZATION_INVITATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de convite para uma organização abre, com `?token=`. Veja [Convites](organizacoes.md#convites). |
 | `CORS_ORIGINS` | lista separada por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Pipeline HTTP](pipeline-http.md#cors). |
 | `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](pipeline-http.md#openapi). |
 | `TRUST_PROXY` | `true`, `false` ou lista separada por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis). |
@@ -72,6 +73,8 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 | `http` | `src/config/http.config.ts` | `openapiEnabled` | `boolean` | `OPENAPI_ENABLED` e `NODE_ENV` |
 | `http` | `src/config/http.config.ts` | `trustProxy` | `boolean \| string[]` | `TRUST_PROXY` |
 | `mail` | `src/config/mail.config.ts` | `from` | `string` | `MAIL_FROM` |
+| `organizations` | `src/config/organizations.config.ts` | `invitationUrl` | `string` | `ORGANIZATION_INVITATION_URL` |
+| `organizations` | `src/config/organizations.config.ts` | `invitationTtlDays` | `number` (`7`) | nenhuma: é fixo |
 
 Injeção numa classe:
 
@@ -95,7 +98,7 @@ Fora de uma classe, como em `main.ts`:
 const { port } = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
 ```
 
-Os campos fixos do namespace `auth` são constantes de `src/config/auth.config.ts`. Outros ajustes finos também são constantes do código, e não variáveis: o keep-alive do servidor e a espera do encerramento estão em [Saúde e encerramento](saude.md).
+Os campos fixos dos namespaces `auth` e `organizations` são constantes dos arquivos deles. Outros ajustes finos também são constantes do código, e não variáveis: o keep-alive do servidor e a espera do encerramento estão em [Saúde e encerramento](saude.md).
 
 O `AppConfigModule` é global: nenhum módulo precisa importá-lo para injetar um namespace.
 
@@ -103,7 +106,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `JWT_SECRET`, `EMAIL_VERIFICATION_URL` e `PASSWORD_RESET_URL` com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
+O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `JWT_SECRET`, `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL` e `ORGANIZATION_INVITATION_URL` (`https://app.example.com/accept-invitation`) com valores fixos, no campo `env` de `vitest.config.ts`, que vencem os do shell e os do `.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

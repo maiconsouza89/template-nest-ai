@@ -2,6 +2,26 @@
 
 ## Não lançado
 
+### 2026-12-03 — Organizações: convidar usuários por email
+
+Etapa 3 do roadmap de Organizações (#44). Há migration nova, `create_organization_invitations`, com a tabela `organization_invitations`.
+
+**Quebra o ambiente:** variável nova e obrigatória, `ORGANIZATION_INVITATION_URL`, a página do front end que o link do convite abre, com `?token=`. Sem ela a aplicação não sobe. **Acrescente-a ao seu `.env`**; o valor do `.env.example` serve no ambiente local.
+
+- Quatro rotas:
+  - `POST /organizations/:organizationId/invitations` convida um email como `admin` (só `owner`) ou `member` (`owner` e `admin`). Exige email verificado e aceita 10 convites a cada 10 minutos por usuário. Responde 201 com `{ id, email, role, invitedBy, expiresAt }`; o token só sai no email.
+  - `GET /organizations/:organizationId/invitations` lista os convites pendentes, paginados por cursor, a `owner` e `admin`.
+  - `DELETE /organizations/:organizationId/invitations/:invitationId` cancela um convite.
+  - `POST /organizations/invitations/accept` aceita com o token do link, logado com a conta do email convidado; também marca o email como verificado.
+- Um convite vence em 7 dias. Convidar de novo o mesmo email substitui o convite pendente: o link antigo para de funcionar e vale o papel novo. O email sai depois do commit; se o envio falha, o convite é apagado e a resposta é 503 `email_delivery_failed`.
+- Dois aceites simultâneos do mesmo token criam um único vínculo: um `DELETE ... RETURNING` gasta o convite.
+- O job de limpeza (`ExpiredTokensJob`) também apaga os convites vencidos.
+- Erros novos: `already_member` (409), `invitation_not_found` (404), `invalid_invitation_token` (422), `invitation_email_mismatch` (403) e `email_delivery_failed` (503).
+- Template de email novo, `organization-invitation`. O partial `link-fallback` fica só com o endereço por extenso: cada template escreve o próprio prazo.
+- Habilidades novas na `OrganizationsPolicy`: `invite` e `manageInvitations`. Namespace de configuração novo: `organizations` (`invitationUrl`, `invitationTtlDays`). `UsersService` exporta `normalizeEmail`, e `OrganizationsRepository.lock` devolve o nome da organização.
+
+Documentos: [Organizações](reference/organizacoes.md#convites) · [Email](reference/email.md#templates) · [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md#catálogo) · [Limites](reference/pipeline-http.md#limites) · [Autenticação](reference/autenticacao.md#job-de-limpeza) · [Autorização](reference/autorizacao.md) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Testar os emails no ambiente local](how-to/testar-emails-no-ambiente-local.md#aceitar-um-convite) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — Botão Authorize no Swagger UI
 
 - O documento OpenAPI declara o esquema `bearer` (JWT), com `addBearerAuth()` em `src/http/openapi.ts`. O Swagger UI ganha o botão **Authorize**, que recebe o access token e o manda nas chamadas feitas pela página.

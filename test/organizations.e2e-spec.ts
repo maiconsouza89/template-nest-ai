@@ -1,14 +1,25 @@
+import { MailError } from '@nestjs/mail';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import {
+  invitationResponseSchema,
   memberResponseSchema,
   organizationResponseSchema,
 } from '../src/organizations/organizations.mapper.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
-import type { OrganizationRole } from '../src/organizations/organizations.table.js';
+import {
+  organizationInvitations,
+  type OrganizationRole,
+} from '../src/organizations/organizations.table.js';
 import { UsersService } from '../src/users/users.service.js';
-import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
+import {
+  createTestApp,
+  mailbox,
+  PROBLEM_JSON,
+  signIn,
+} from './create-test-app.js';
+import { testDatabase } from './database/postgres-database.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
@@ -28,7 +39,7 @@ describe('Organizations (e2e)', () => {
   let member: Caller;
 
   const http = (
-    method: 'get' | 'patch' | 'delete',
+    method: 'get' | 'post' | 'patch' | 'delete',
     path: string,
     { token }: Caller,
   ) =>
@@ -62,6 +73,7 @@ describe('Organizations (e2e)', () => {
   });
 
   beforeEach(async () => {
+    mailbox(app).clear();
     ({ id: organizationId } = await app
       .get(OrganizationsRepository)
       .create('Acme'));
@@ -323,6 +335,254 @@ describe('Organizations (e2e)', () => {
       const res = await leave(await account()).expect(404);
 
       expect(res.body.type).toBe('/problems/organization_not_found');
+    });
+  });
+
+  describe('invitations', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const ACCEPT_PAGE = '/accept-invitation';
+
+    const invite = (caller: Caller, email: string, role = 'member') =>
+      http('post', `/${organizationId}/invitations`, caller).send({
+        email,
+        role,
+      });
+    // The token of the link in the latest mail sent to the address.
+    const mailedToken = (email: string): string =>
+      mailbox(app)
+        .assertSent({ to: email })
+        .link(ACCEPT_PAGE)
+        .searchParams.get('token')!;
+    const accept = (caller: Caller, token: string) =>
+      http('post', '/invitations/accept', caller).send({ token });
+    // Every invitation saved so far: the ones of earlier tests do not matter.
+    const expireAll = () =>
+      testDatabase(app)
+        .update(organizationInvitations)
+        .set({ expiresAt: new Date(Date.now() - 1000) });
+    const invited = async (
+      role = 'member',
+      options?: { verified: boolean },
+    ): Promise<{ invitee: Caller; token: string; id: string }> => {
+      const invitee = await account(options);
+      const res = await invite(owner, invitee.email, role).expect(201);
+      return { invitee, token: mailedToken(invitee.email), id: res.body.id };
+    };
+
+    describe('POST /organizations/:organizationId/invitations', () => {
+      it('answers 201 to an owner, without the token, and mails the link', async () => {
+        const before = Date.now();
+
+        const res = await invite(owner, 'New@Example.com', 'admin').expect(201);
+
+        expect(res.body).toEqual({
+          id: expect.any(String),
+          email: 'new@example.com',
+          role: 'admin',
+          invitedBy: owner.id,
+          expiresAt: expect.any(String),
+        });
+        invitationResponseSchema.parse(res.body);
+        const ttl = Date.parse(res.body.expiresAt) - before;
+        expect(ttl).toBeGreaterThanOrEqual(7 * DAY_MS);
+        expect(ttl).toBeLessThan(7 * DAY_MS + 60_000);
+        const mail = mailbox(app).assertSent({ to: 'new@example.com' });
+        const link = mail.link(ACCEPT_PAGE);
+        expect(mail.subject).toBe('Convite para Acme');
+        expect(mail.text).toContain('como administrador');
+        expect(link.origin + link.pathname).toBe(
+          'https://app.example.com/accept-invitation',
+        );
+      });
+
+      it('answers 201 to an admin inviting a member', async () => {
+        await invite(admin, 'new@example.com', 'member').expect(201);
+      });
+
+      it.each([
+        ['an admin inviting an admin', () => admin, 'admin'],
+        ['a member', () => member, 'member'],
+      ])('answers 403 to %s', async (_, caller, role) => {
+        const res = await invite(caller(), 'new@example.com', role).expect(403);
+
+        expect(res.body.type).toBe('/problems/forbidden');
+        mailbox(app).assertNotSent({ to: 'new@example.com' });
+      });
+
+      it('answers 400 to an owner inviting an owner', async () => {
+        const res = await invite(owner, 'new@example.com', 'owner').expect(400);
+
+        expect(res.body.errors[0].path).toBe('role');
+      });
+
+      it('answers 403 to an owner whose email is not verified', async () => {
+        const unverified = await join('owner', { verified: false });
+
+        const res = await invite(unverified, 'new@example.com').expect(403);
+
+        expect(res.body.type).toBe('/problems/email_unverified');
+      });
+
+      it('answers 409 for the email of a member', async () => {
+        const res = await invite(owner, member.email.toUpperCase()).expect(409);
+
+        expect(res.body.type).toBe('/problems/already_member');
+      });
+
+      it('replaces the pending invitation: the old link stops working and the new role holds', async () => {
+        const { invitee, token: old } = await invited('admin');
+        await invite(owner, invitee.email, 'member').expect(201);
+        const token = mailedToken(invitee.email);
+
+        const stale = await accept(invitee, old).expect(422);
+        const res = await accept(invitee, token).expect(200);
+
+        expect(stale.body.type).toBe('/problems/invalid_invitation_token');
+        expect(res.body).toMatchObject({ id: organizationId, role: 'member' });
+      });
+
+      it('answers 503 and keeps no invitation when the email cannot be sent', async () => {
+        // Permanent, so the mailer does not try again.
+        mailbox(app).failNext(
+          new MailError('Mailbox unavailable', { permanent: true, code: 550 }),
+        );
+
+        const res = await invite(owner, 'new@example.com').expect(503);
+
+        expect(res.body.type).toBe('/problems/email_delivery_failed');
+        const list = await http('get', `/${organizationId}/invitations`, owner);
+        expect(list.body.items).toEqual([]);
+      });
+    });
+
+    describe('GET /organizations/:organizationId/invitations', () => {
+      it('answers 200 to an admin with the pending invitations, a page at a time, without the expired ones', async () => {
+        await invited();
+        await expireAll();
+        const first = await invited();
+        const second = await invited('admin');
+
+        const page = await http(
+          'get',
+          `/${organizationId}/invitations?limit=1`,
+          admin,
+        ).expect(200);
+        const rest = await http(
+          'get',
+          `/${organizationId}/invitations?limit=1&cursor=${page.body.nextCursor}`,
+          admin,
+        ).expect(200);
+
+        expect(page.body).toEqual({
+          items: [
+            {
+              id: first.id,
+              email: first.invitee.email,
+              role: 'member',
+              invitedBy: owner.id,
+              expiresAt: expect.any(String),
+            },
+          ],
+          nextCursor: first.id,
+        });
+        expect(rest.body).toEqual({
+          items: [expect.objectContaining({ id: second.id, role: 'admin' })],
+          nextCursor: null,
+        });
+      });
+
+      it('answers 403 to a member', async () => {
+        const res = await http(
+          'get',
+          `/${organizationId}/invitations`,
+          member,
+        ).expect(403);
+
+        expect(res.body.type).toBe('/problems/forbidden');
+      });
+    });
+
+    describe('DELETE /organizations/:organizationId/invitations/:invitationId', () => {
+      const cancel = (caller: Caller, id: string) =>
+        http('delete', `/${organizationId}/invitations/${id}`, caller);
+
+      it('answers 204 to an admin, and the link stops working', async () => {
+        const { invitee, token, id } = await invited();
+
+        await cancel(admin, id).expect(204, '');
+
+        await accept(invitee, token).expect(422);
+      });
+
+      it('answers 403 to a member', async () => {
+        const { id } = await invited();
+
+        const res = await cancel(member, id).expect(403);
+
+        expect(res.body.type).toBe('/problems/forbidden');
+      });
+
+      it('answers 404 for an id that is not an invitation of the organization', async () => {
+        const res = await cancel(owner, NO_SUCH_ID).expect(404);
+
+        expect(res.body.type).toBe('/problems/invitation_not_found');
+      });
+    });
+
+    describe('POST /organizations/invitations/accept', () => {
+      it('answers 200 with the organization and the role, spends the invitation and verifies the email', async () => {
+        const { invitee, token } = await invited('admin', { verified: false });
+
+        const res = await accept(invitee, token).expect(200);
+
+        expect(res.body).toEqual({
+          id: organizationId,
+          name: 'Acme',
+          role: 'admin',
+          createdAt: expect.any(String),
+          updatedAt: expect.any(String),
+        });
+        organizationResponseSchema.parse(res.body);
+        const me = await request(app.getHttpServer())
+          .get('/api/v1/users/me')
+          .auth(invitee.token, { type: 'bearer' });
+        expect(me.body.emailVerified).toBe(true);
+        const again = await accept(invitee, token).expect(422);
+        expect(again.body.type).toBe('/problems/invalid_invitation_token');
+      });
+
+      it('answers 403 to an account with another email, and the invitation stays', async () => {
+        const { invitee, token } = await invited();
+
+        const res = await accept(member, token).expect(403);
+
+        expect(res.body.type).toBe('/problems/invitation_email_mismatch');
+        await accept(invitee, token).expect(200);
+      });
+
+      it('answers 200 to a member already, whose role does not change, and spends the invitation', async () => {
+        const { invitee, token } = await invited('admin');
+        await app
+          .get(OrganizationsRepository)
+          .addMember(organizationId, invitee.id, 'member');
+
+        const res = await accept(invitee, token).expect(200);
+
+        expect(res.body.role).toBe('member');
+        await accept(invitee, token).expect(422);
+      });
+
+      it('answers the same 422 for an unknown token and an expired one', async () => {
+        const { invitee, token } = await invited();
+        await expireAll();
+
+        const expired = await accept(invitee, token).expect(422);
+        const unknown = await accept(invitee, 'not-a-token').expect(422);
+
+        for (const res of [expired, unknown]) {
+          expect(res.body.type).toBe('/problems/invalid_invitation_token');
+        }
+      });
     });
   });
 

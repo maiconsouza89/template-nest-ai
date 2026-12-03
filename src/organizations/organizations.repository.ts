@@ -68,6 +68,18 @@ export class OrganizationsRepository {
       .values({ organizationId, userId, role });
   }
 
+  /** Adds the membership unless there is one: then its role stays. */
+  async addMemberUnlessMember(
+    organizationId: string,
+    userId: string,
+    role: OrganizationRole,
+  ): Promise<void> {
+    await this.txHost.tx
+      .insert(organizationMembers)
+      .values({ organizationId, userId, role })
+      .onConflictDoNothing();
+  }
+
   async findForMember(
     organizationId: string,
     userId: string,
@@ -123,11 +135,15 @@ export class OrganizationsRepository {
    * member: someone else holds no lock on it. Does not block members being
    * added, nor reads. Call it inside `@Transactional()`, then read the members
    * in a query of their own: this one may return a membership read before the
-   * wait.
+   * wait. Resolves the name of the organization, `undefined` for someone
+   * who is not a member.
    */
-  async lock(organizationId: string, userId: string): Promise<void> {
-    await this.txHost.tx
-      .select({ id: organizations.id })
+  async lock(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | undefined> {
+    const [locked] = await this.txHost.tx
+      .select({ name: organizations.name })
       .from(organizations)
       .innerJoin(
         organizationMembers,
@@ -135,6 +151,7 @@ export class OrganizationsRepository {
       )
       .where(membershipOf(organizationId, userId))
       .for('no key update', { of: organizations });
+    return locked?.name;
   }
 
   async findMember(
@@ -147,6 +164,24 @@ export class OrganizationsRepository {
       .innerJoin(users, eq(users.id, organizationMembers.userId))
       .where(membershipOf(organizationId, userId));
     return member;
+  }
+
+  // `email` as stored: in lower case.
+  async hasMemberWithEmail(
+    organizationId: string,
+    email: string,
+  ): Promise<boolean> {
+    const [member] = await this.txHost.tx
+      .select({ userId: organizationMembers.userId })
+      .from(organizationMembers)
+      .innerJoin(users, eq(users.id, organizationMembers.userId))
+      .where(
+        and(
+          eq(organizationMembers.organizationId, organizationId),
+          eq(users.email, email),
+        ),
+      );
+    return member !== undefined;
   }
 
   async findMemberPage(

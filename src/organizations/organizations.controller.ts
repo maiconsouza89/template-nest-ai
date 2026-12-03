@@ -8,13 +8,16 @@ import {
   HttpCode,
   Param,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { mapPage, type Page } from '../database/page.js';
 import {
   type PageQuery,
@@ -23,16 +26,24 @@ import {
 } from '../http/pagination.js';
 import type { UserAccount } from '../users/users.service.js';
 import {
+  type InvitationResponse,
+  invitationResponseSchema,
   type MemberResponse,
   memberResponseSchema,
   type OrganizationResponse,
   organizationResponseSchema,
+  toInvitationResponse,
   toMemberResponse,
   toOrganizationResponse,
 } from './organizations.mapper.js';
 import {
+  type AcceptInvitationInput,
+  acceptInvitationSchema,
   type ChangeMemberRoleInput,
   changeMemberRoleSchema,
+  type CreateInvitationInput,
+  createInvitationSchema,
+  invitationIdSchema,
   memberIdSchema,
   organizationIdSchema,
   type RenameOrganizationInput,
@@ -159,5 +170,81 @@ export class OrganizationsController {
     organizationId: string,
   ): Promise<void> {
     return this.organizations.leave(user, organizationId);
+  }
+
+  @Post(':organizationId/invitations')
+  @Authenticate({ verifiedEmail: true })
+  // Each call sends an email, to whatever address the caller types.
+  @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
+  @ApiCreatedResponse({
+    description: 'The invitation; its link went to the email.',
+    standardSchema: invitationResponseSchema,
+  })
+  async invite(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @Body({ schema: createInvitationSchema }) body: CreateInvitationInput,
+  ): Promise<InvitationResponse> {
+    return toInvitationResponse(
+      await this.organizations.invite(
+        user,
+        organizationId,
+        body.email,
+        body.role,
+      ),
+    );
+  }
+
+  @Get(':organizationId/invitations')
+  @ApiOkResponse({
+    description: 'The pending invitations of the organization.',
+    standardSchema: pageResponseSchema(invitationResponseSchema),
+  })
+  async listInvitations(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @Query({ schema: pageQuerySchema }) query: PageQuery,
+  ): Promise<Page<InvitationResponse>> {
+    return mapPage(
+      await this.organizations.listInvitations(user, organizationId, query),
+      toInvitationResponse,
+    );
+  }
+
+  @Delete(':organizationId/invitations/:invitationId')
+  @Authenticate({ verifiedEmail: true })
+  @HttpCode(204)
+  @ApiNoContentResponse({ description: 'The invitation was cancelled.' })
+  cancelInvitation(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @Param('invitationId', { schema: invitationIdSchema })
+    invitationId: string,
+  ): Promise<void> {
+    return this.organizations.cancelInvitation(
+      user,
+      organizationId,
+      invitationId,
+    );
+  }
+
+  // A POST, never a GET: mail scanners and link previews follow the links of
+  // an email. No verified email needed: accepting proves it.
+  @Post('invitations/accept')
+  @HttpCode(200)
+  @ApiOkResponse({
+    description: 'The organization joined, with the role in it.',
+    standardSchema: organizationResponseSchema,
+  })
+  async acceptInvitation(
+    @CurrentUser() user: UserAccount,
+    @Body({ schema: acceptInvitationSchema }) body: AcceptInvitationInput,
+  ): Promise<OrganizationResponse> {
+    return toOrganizationResponse(
+      await this.organizations.acceptInvitation(user, body.token),
+    );
   }
 }

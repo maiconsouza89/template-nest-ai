@@ -46,6 +46,33 @@ describe('OrganizationsPolicy', () => {
     });
   });
 
+  describe('invite', () => {
+    it('lets an owner invite an admin or a member', () => {
+      expect(policy.invite(user, as('owner'), 'admin')).toBe(true);
+      expect(policy.invite(user, as('owner'), 'member')).toBe(true);
+    });
+
+    it('lets an admin invite a member, and no admin', () => {
+      expect(policy.invite(user, as('admin'), 'member')).toBe(true);
+      expect(policy.invite(user, as('admin'), 'admin')).toBe(false);
+    });
+
+    it('denies a member', () => {
+      expect(policy.invite(user, as('member'), 'member')).toBe(false);
+    });
+  });
+
+  describe('manageInvitations', () => {
+    it('allows an owner and an admin', () => {
+      expect(policy.manageInvitations(user, as('owner'))).toBe(true);
+      expect(policy.manageInvitations(user, as('admin'))).toBe(true);
+    });
+
+    it('denies a member', () => {
+      expect(policy.manageInvitations(user, as('member'))).toBe(false);
+    });
+  });
+
   describe('removeMember', () => {
     it('lets an owner remove anyone', () => {
       for (const role of ['owner', 'admin', 'member'] as const) {

@@ -12,7 +12,8 @@ Termos do template, em ordem alfabética.
 - **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o antipattern, por que é aceito e quando volta a ser problema. Veja [Arquitetura](reference/arquitetura.md#casos-aceitos).
 - **Checklist de revisão**: o [`REVIEW.md`](../REVIEW.md), na raiz: o que o revisor de uma mudança olha porque nenhuma verificação automática pega, cada item com o link para a seção de [Arquitetura](reference/arquitetura.md) que o explica.
 - **CI**: o workflow do GitHub Actions que roda lint, regras de arquitetura, build e as três camadas de teste em todo pull request que não seja só de documentação, e a imagem Docker no push de uma tag de versão. Sua verificação obrigatória é `CI passed`. Veja [Entrega](reference/entrega.md).
-- **Convite**: oferta enviada a um email para entrar numa organização com um papel na organização; quem o aceita vira membro.
+- **Convite**: oferta enviada a um email para entrar numa organização com um papel na organização (`admin` ou `member`); quem o aceita, logado com uma conta daquele email, vira membro. Vence em 7 dias, e há no máximo um pendente por organização e email. Veja [Convites](reference/organizacoes.md#convites).
+- **Convite pendente**: convite que ainda não foi aceito, cancelado nem substituído; deixa de valer ao vencer. Toda linha de `organization_invitations` é um.
 - **Cursor**: valor que uma rota de lista devolve em `nextCursor` e que o cliente manda de volta em `?cursor=` para ler a página seguinte. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
 - **`configureApp`**: função de `src/configure-app.ts` que aplica a configuração global da aplicação; chamada por `main.ts` e pelos testes e2e. Veja [Pipeline HTTP](reference/pipeline-http.md#configureappapp-config).
 - **Dependabot**: serviço do GitHub que abre, toda semana, pull requests com as versões novas dos pacotes npm, da imagem base do `Dockerfile` e das actions. Veja [Entrega](reference/entrega.md#dependabot).
@@ -24,7 +25,7 @@ Termos do template, em ordem alfabética.
 - **Feature de referência**: `src/tasks/`, a feature completa que todo recurso novo copia. Veja [Criar uma feature](how-to/criar-uma-feature.md) e [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md#uma-feature-de-referência-para-copiar).
 - **Habilidade**: método de uma policy que responde se um usuário pode fazer uma operação.
 - **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Entrega](reference/entrega.md#imagem-de-produção).
-- **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações e os tokens de email vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
+- **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações, os tokens de email e os convites vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
 - **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Pipeline HTTP](reference/pipeline-http.md#limite-de-requisições).
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, rota, status, duração e request ID. Veja [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.

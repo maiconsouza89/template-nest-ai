@@ -1,4 +1,10 @@
+import { join } from 'node:path';
 import { AuthorizationModule } from '@nestjs/authorization';
+import {
+  FileTemplateEngine,
+  InMemoryMailTransport,
+  MailModule,
+} from '@nestjs/mail';
 import type { TestingModule } from '@nestjs/testing';
 import {
   createTestDatabaseModule,
@@ -9,26 +15,42 @@ import { EmailAlreadyRegisteredError } from '../users/users.errors.js';
 import type { UserAccount } from '../users/users.service.js';
 import { users } from '../users/users.table.js';
 import {
+  InvalidInvitationTokenError,
   LastOwnerError,
   OrganizationNotFoundError,
 } from './organizations.errors.js';
 import { OrganizationsModule } from './organizations.module.js';
 import { OrganizationsRepository } from './organizations.repository.js';
 import { OrganizationsService } from './organizations.service.js';
-import { organizationMembers, organizations } from './organizations.table.js';
+import {
+  organizationInvitations,
+  organizationMembers,
+  organizations,
+} from './organizations.table.js';
 
 describe('OrganizationsService', () => {
   let module: TestingModule;
   let db: Database;
   let service: OrganizationsService;
   let repository: OrganizationsRepository;
+  const mail = new InMemoryMailTransport();
 
   const signUp = (email: string, name = 'Acme') =>
     service.createWithOwner({ email, passwordHash: 'hash' }, name);
 
   beforeAll(async () => {
     module = await createTestDatabaseModule({
-      imports: [OrganizationsModule, AuthorizationModule.forRoot()],
+      imports: [
+        OrganizationsModule,
+        AuthorizationModule.forRoot(),
+        MailModule.forRoot({
+          transport: mail,
+          from: 'no-reply@example.com',
+          templates: new FileTemplateEngine({
+            dir: join(import.meta.dirname, '../mail/templates'),
+          }),
+        }),
+      ],
     });
     db = testDatabase(module);
     service = module.get(OrganizationsService);
@@ -140,6 +162,53 @@ describe('OrganizationsService', () => {
       expect(rejected).toHaveLength(1);
       expect(rejected[0].reason).toBeInstanceOf(LastOwnerError);
       await expect(repository.countOwners(organizationId)).resolves.toBe(1);
+    });
+  });
+
+  describe('invitations', () => {
+    let ana: UserAccount;
+    let bia: UserAccount;
+    let organizationId: string;
+
+    beforeEach(async () => {
+      let organization;
+      ({ owner: ana, organization } = await signUp('ana@example.com'));
+      ({ owner: bia } = await signUp('bia@example.com', 'Bia'));
+      organizationId = organization.id;
+    });
+
+    it('keeps one invitation when the same email is invited twice at once', async () => {
+      await Promise.all([
+        service.invite(ana, organizationId, 'bia@example.com', 'member'),
+        service.invite(ana, organizationId, 'Bia@example.com', 'admin'),
+      ]);
+
+      await expect(
+        db.select().from(organizationInvitations),
+      ).resolves.toHaveLength(1);
+    });
+
+    it('makes one membership when the same token is accepted twice at once', async () => {
+      await service.invite(ana, organizationId, 'bia@example.com', 'admin');
+      const token = mail
+        .assertSent({ to: 'bia@example.com' })
+        .link('/accept-invitation')
+        .searchParams.get('token')!;
+
+      const results = await Promise.allSettled([
+        service.acceptInvitation(bia, token),
+        service.acceptInvitation(bia, token),
+      ]);
+
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(InvalidInvitationTokenError);
+      await expect(
+        repository.findMember(organizationId, bia.id),
+      ).resolves.toMatchObject({ role: 'admin' });
+      await expect(db.select().from(organizationInvitations)).resolves.toEqual(
+        [],
+      );
     });
   });
 });

@@ -5,6 +5,7 @@ import { authConfig } from './auth.config.js';
 import { databaseConfig } from './database.config.js';
 import { httpConfig } from './http.config.js';
 import { mailConfig } from './mail.config.js';
+import { organizationsConfig } from './organizations.config.js';
 
 // Copies `.env` to `process.env` and registers the typed namespaces, which
 // validate it at boot (`loadEnv`). Global: inject a namespace by its `KEY`.
@@ -12,7 +13,14 @@ import { mailConfig } from './mail.config.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, authConfig, databaseConfig, httpConfig, mailConfig],
+      load: [
+        appConfig,
+        authConfig,
+        databaseConfig,
+        httpConfig,
+        mailConfig,
+        organizationsConfig,
+      ],
     }),
   ],
 })
