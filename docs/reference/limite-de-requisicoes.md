@@ -103,8 +103,8 @@ Para um limite que valha entre instâncias, passe um armazenamento compartilhado
 
 ## Nos testes
 
-- `createTestApp` desliga o limite: uma suíte faz, de um endereço só, mais requisições do que um cliente pode. Por isso uma rota nova com limite próprio só é exercitada se ganhar um caso em `test/rate-limit.e2e-spec.ts`.
-- Para testar com o limite ligado, passe `withRateLimit` como terceiro argumento: `createTestApp({ imports: [AppModule] }, { trustProxy: true }, withRateLimit)`.
-- Com `trustProxy: true`, o endereço do cliente é o do header `X-Forwarded-For`: cada teste chama de um endereço próprio e começa com os contadores zerados.
+- `createTestApp` desliga o limite: uma suíte faz, de um endereço só, mais requisições do que um cliente pode.
+- Para testar com o limite ligado, passe `rateLimit: true`: `createTestApp({ imports: [AppModule] }, { rateLimit: true })`. É o que faz `test/http-pipeline.e2e-spec.ts`, que cobre o 429 com `Retry-After`, a contagem por usuário, o limite padrão e o de cada rota de `/auth` (pelos headers `X-RateLimit-Limit` e `X-RateLimit-Reset`) e as verificações de saúde sem limite.
+- Os contadores duram enquanto a aplicação de teste existir, e todas as requisições de um arquivo saem do mesmo endereço. Um teste que esgota um limite usa uma rota ou um usuário só dele.
 
 Para dar um limite próprio a uma rota, veja [Limitar as requisições de uma rota](../how-to/limitar-requisicoes-de-uma-rota.md).

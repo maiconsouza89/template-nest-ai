@@ -1,18 +1,17 @@
-import { eq, sql } from 'drizzle-orm';
 import { createTestDatabase } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
-import { UsersRepository, type NewUser } from './users.repository.js';
+import { type NewUser, UsersRepository } from './users.repository.js';
 import { users } from './users.table.js';
-
-const UUID_V7 =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 
 describe('UsersRepository', () => {
   let db: Database;
   let repository: UsersRepository;
+
+  const create = (email: string) =>
+    repository.create({ email, passwordHash: 'hash' });
 
   beforeAll(async () => {
     db = await createTestDatabase();
@@ -29,13 +28,10 @@ describe('UsersRepository', () => {
 
   describe('create', () => {
     it('creates a user with the defaults of the database', async () => {
-      const user = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'hash',
-      });
+      const user = await create('ana@example.com');
 
       expect(user).toEqual({
-        id: expect.stringMatching(UUID_V7),
+        id: expect.any(String),
         email: 'ana@example.com',
         passwordHash: 'hash',
         emailVerified: false,
@@ -43,31 +39,6 @@ describe('UsersRepository', () => {
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
       });
-      await expect(db.select().from(users)).resolves.toEqual([user]);
-    });
-
-    it('rejects a taken email with a domain error, not the driver error', async () => {
-      await repository.create({ email: 'ana@example.com', passwordHash: 'a' });
-
-      const duplicate = repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'b',
-      });
-
-      await expect(duplicate).rejects.toThrow(EmailAlreadyRegisteredError);
-      await expect(db.select().from(users)).resolves.toHaveLength(1);
-    });
-
-    it('creates one user when two sign-ups send the same email at once', async () => {
-      const signUp = () =>
-        repository.create({ email: 'ana@example.com', passwordHash: 'hash' });
-
-      const results = await Promise.allSettled([signUp(), signUp()]);
-
-      const rejected = results.filter((result) => result.status === 'rejected');
-      expect(rejected).toHaveLength(1);
-      expect(rejected[0].reason).toBeInstanceOf(EmailAlreadyRegisteredError);
-      await expect(db.select().from(users)).resolves.toHaveLength(1);
     });
 
     it('stores the email and the password hash only', async () => {
@@ -75,28 +46,34 @@ describe('UsersRepository', () => {
         email: 'ana@example.com',
         passwordHash: 'hash',
         role: 'admin',
-        emailVerified: true,
       } as NewUser);
 
-      expect(user).toMatchObject({ role: 'user', emailVerified: false });
+      expect(user.role).toBe('user');
+    });
+
+    it('creates one user when two sign-ups send the same email at once', async () => {
+      const results = await Promise.allSettled([
+        create('ana@example.com'),
+        create('ana@example.com'),
+      ]);
+
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(EmailAlreadyRegisteredError);
+      await expect(db.select().from(users)).resolves.toHaveLength(1);
     });
 
     it('lets other database errors through', async () => {
-      await expect(
-        repository.create({
-          email: 'ana@example.com',
-          passwordHash: null as unknown as string,
-        }),
-      ).rejects.toMatchObject({ cause: { code: '23502' } });
+      // The table refuses an email that is not in lower case.
+      await expect(create('Ana@example.com')).rejects.toMatchObject({
+        cause: { code: '23514' },
+      });
     });
   });
 
   describe('findById and findByEmail', () => {
     it('find the user, or resolve with undefined', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'hash',
-      });
+      const ana = await create('ana@example.com');
 
       await expect(repository.findById(ana.id)).resolves.toEqual(ana);
       await expect(repository.findByEmail(ana.email)).resolves.toEqual(ana);
@@ -108,94 +85,34 @@ describe('UsersRepository', () => {
   });
 
   describe('findPage', () => {
-    // One at a time: the ids must come out in this order.
-    const createUsers = async (count: number): Promise<string[]> => {
-      const created: string[] = [];
-      for (let index = 0; index < count; index += 1) {
-        const { id } = await repository.create({
-          email: `user${index}@example.com`,
-          passwordHash: 'hash',
-        });
-        created.push(id);
-      }
-      return created;
-    };
-    const ids = (items: { id: string }[]) => items.map((item) => item.id);
-
     it('walks the users in creation order, a page at a time', async () => {
-      const created = await createUsers(5);
+      // One at a time: the ids must come out in this order.
+      const created: string[] = [];
+      for (const name of ['ana', 'bia', 'caio']) {
+        created.push((await create(`${name}@example.com`)).id);
+      }
 
       const first = await repository.findPage({ limit: 2 });
       const second = await repository.findPage({
         limit: 2,
         cursor: first.nextCursor!,
       });
-      const third = await repository.findPage({
-        limit: 2,
-        cursor: second.nextCursor!,
-      });
 
-      expect(ids(first.items)).toEqual(created.slice(0, 2));
+      expect(first.items.map((user) => user.id)).toEqual(created.slice(0, 2));
       expect(first.nextCursor).toBe(created[1]);
-      expect(ids(second.items)).toEqual(created.slice(2, 4));
-      expect(ids(third.items)).toEqual(created.slice(4));
-      expect(third.nextCursor).toBeNull();
-    });
-
-    it('has no next cursor when the last page is full', async () => {
-      const created = await createUsers(2);
-
-      await expect(repository.findPage({ limit: 2 })).resolves.toMatchObject({
-        items: [{ id: created[0] }, { id: created[1] }],
-        nextCursor: null,
-      });
-    });
-
-    it('puts a user created after a page in the pages that follow', async () => {
-      const [first, second] = await createUsers(2);
-      const page = await repository.findPage({ limit: 1 });
-      const late = await repository.create({
-        email: 'late@example.com',
-        passwordHash: 'hash',
-      });
-
-      const rest = await repository.findPage({
-        limit: 10,
-        cursor: page.nextCursor!,
-      });
-
-      expect(ids(page.items)).toEqual([first]);
-      expect(ids(rest.items)).toEqual([second, late.id]);
-    });
-
-    it('resolves with an empty page when there are no users', async () => {
-      await expect(repository.findPage({ limit: 20 })).resolves.toEqual({
-        items: [],
-        nextCursor: null,
-      });
+      expect(second.items.map((user) => user.id)).toEqual(created.slice(2));
+      expect(second.nextCursor).toBeNull();
     });
   });
 
   describe('setEmailVerified', () => {
-    it('verifies that user only, while the email is still theirs', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'hash',
-      });
-      const bia = await repository.create({
-        email: 'bia@example.com',
-        passwordHash: 'hash',
-      });
+    it('verifies the user while the email is still theirs', async () => {
+      const ana = await create('ana@example.com');
 
       await expect(
         repository.setEmailVerified(ana.id, 'old@example.com'),
       ).resolves.toBe(false);
-      await expect(
-        repository.setEmailVerified(bia.id, ana.email),
-      ).resolves.toBe(false);
-      await expect(repository.findById(ana.id)).resolves.toMatchObject({
-        emailVerified: false,
-      });
+      await expect(repository.findById(ana.id)).resolves.toEqual(ana);
 
       await expect(
         repository.setEmailVerified(ana.id, ana.email),
@@ -203,26 +120,13 @@ describe('UsersRepository', () => {
       await expect(repository.findById(ana.id)).resolves.toMatchObject({
         emailVerified: true,
       });
-      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
-    });
-
-    it('resolves false for a user that does not exist', async () => {
-      await expect(
-        repository.setEmailVerified(NO_SUCH_ID, 'ana@example.com'),
-      ).resolves.toBe(false);
     });
   });
 
   describe('setPasswordHash', () => {
     it('replaces the hash of that user only', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'old',
-      });
-      const bia = await repository.create({
-        email: 'bia@example.com',
-        passwordHash: 'old',
-      });
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
 
       await repository.setPasswordHash(ana.id, 'new');
 
@@ -234,30 +138,14 @@ describe('UsersRepository', () => {
   });
 
   describe('setRoleByEmail', () => {
-    it('changes the role of that user only and touches updatedAt', async () => {
-      const ana = await repository.create({
-        email: 'ana@example.com',
-        passwordHash: 'hash',
-      });
-      const bia = await repository.create({
-        email: 'bia@example.com',
-        passwordHash: 'hash',
-      });
-      // As if created earlier: now() does not advance fast enough to compare.
-      await db
-        .update(users)
-        .set({ updatedAt: sql`now() - interval '1 hour'` })
-        .where(eq(users.id, ana.id));
+    it('changes the role of that user only', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
 
-      const updated = await repository.setRoleByEmail(ana.email, 'admin');
-
-      expect(updated).toMatchObject({ id: ana.id, role: 'admin' });
-      expect(updated!.updatedAt.getTime()).toBeGreaterThanOrEqual(
-        ana.updatedAt.getTime(),
-      );
       await expect(
-        db.select().from(users).where(eq(users.id, bia.id)),
-      ).resolves.toEqual([bia]);
+        repository.setRoleByEmail(ana.email, 'admin'),
+      ).resolves.toMatchObject({ id: ana.id, role: 'admin' });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
     });
 
     it('resolves with undefined when no user has the email', async () => {
@@ -265,19 +153,5 @@ describe('UsersRepository', () => {
         repository.setRoleByEmail('ghost@example.com', 'admin'),
       ).resolves.toBeUndefined();
     });
-  });
-
-  it('refuses an email that is not in lower case', async () => {
-    await expect(
-      repository.create({ email: 'Ana@example.com', passwordHash: 'hash' }),
-    ).rejects.toMatchObject({ cause: { code: '23514' } });
-  });
-
-  it('refuses a role the application does not know', async () => {
-    await expect(
-      db.execute(
-        sql`INSERT INTO users (email, password_hash, role) VALUES ('x@example.com', 'hash', 'root')`,
-      ),
-    ).rejects.toMatchObject({ cause: { code: '23514' } });
   });
 });

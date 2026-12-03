@@ -91,15 +91,13 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
     ],
     ```
 
-12. Ajuste os testes copiados aos campos novos. Cada arquivo mantém os casos que tem; os de um campo ou de uma constraint que não existe mais saem, e cada campo e cada filtro novo ganha os seus, inclusive o filtro com o valor `false`. Os registros de exemplo e os helpers que criam registros passam a mandar todos os campos obrigatórios, com um valor diferente a cada chamada no campo único:
+12. Ajuste os três testes copiados aos campos novos. Cada arquivo mantém os casos que tem; os de uma constraint ou de um filtro que não existe mais saem, e uma regra nova ganha um caso na camada mais barata que a prova (veja [Testes](../reference/testes.md#o-que-testar-em-cada-camada)). Os registros de exemplo e os helpers que criam registros passam a mandar todos os campos obrigatórios, com um valor diferente a cada chamada no campo único:
 
     | Arquivo | O que ajustar |
     |---|---|
-    | `notes.schemas.spec.ts` | Os limites de cada campo, o `null` recusado e os filtros da lista. |
-    | `notes.mapper.spec.ts` | Os campos da resposta. |
-    | `notes.service.spec.ts` | O registro de exemplo e os campos passados ao repositório, que o teste troca com `{ provide: NotesRepository, useValue }`. |
-    | `notes.repository.int-spec.ts` | Os campos gravados, os filtros, o dono, a constraint única (inclusive as duas criações simultâneas com o mesmo valor) e a cascata. |
-    | `test/notes.e2e-spec.ts` | As rotas, os corpos e os `type` dos problemas. |
+    | `notes.service.spec.ts` | O registro de exemplo. O teste troca o repositório com `{ provide: NotesRepository, useValue }`. |
+    | `notes.repository.int-spec.ts` | Os campos gravados, o filtro da lista, o dono e a constraint única, com as duas criações simultâneas do mesmo valor. |
+    | `test/notes.e2e-spec.ts` | As rotas, os corpos (o da resposta inteiro, o que prova os campos do mapper) e os `type` dos problemas. |
 
 13. Rode as verificações:
 

@@ -2,6 +2,27 @@
 
 ## Não lançado
 
+### 2026-12-03 — Imagem Docker no CI só na tag de versão
+
+- O workflow `CI` passa a rodar também no push de uma tag `v*`.
+- O job `Docker image` (build da imagem e teste de fumaça) roda só nessa tag. Num pull request e na `main` ele é pulado, e `CI passed` passa sem ele.
+- Um `Dockerfile` quebrado só aparece na tag: quem mexe nele roda `bash test/image/smoke.sh` na própria máquina antes do merge.
+
+Documentos: [Integração contínua](reference/integracao-continua.md#imagem-docker-só-na-tag) · [Imagem de produção](reference/imagem-docker.md#teste-de-fumaça) · [`CONTRIBUTING.md`](../CONTRIBUTING.md)
+
+### 2026-12-03 — Testes focados
+
+Nenhuma mudança de comportamento da aplicação. Os testes passam de 35 arquivos e 354 casos para 17 arquivos e 183 casos, e de 4.532 para 2.374 linhas.
+
+- Cada regra é testada uma vez, na camada mais barata que a prova: unitário para regra de service, policy e função com lógica; integração para repositório, store e job; e2e para o que o cliente vê.
+- `tasks` fica com três arquivos de teste (o spec do service, o int do repositório e o e2e), e os de `users` e `auth` seguem a mesma organização.
+- Os e2e são `auth`, `users`, `tasks`, `health` e `http-pipeline`. `email-verification` e `password-reset` entram em `auth`; `http-security`, `rate-limit`, `openapi` e `request-log` entram em `http-pipeline`; `auth-storage` vira um caso de `auth`, e `mail` sai.
+- Saem os specs que só testavam a ligação de um módulo (`config.module`, `database.module`, `mail.module`, `http.config`, `app-logger`) e os de mapper, schema e middleware cujas regras o e2e exercita (os campos da resposta, o body inválido, os limites de `limit` e `cursor`, o request ID) (`tasks.mapper`, `tasks.schemas`, `users.mapper`, `pagination`, `request-id.middleware`).
+- Deixam de ter teste: os vencimentos de token por e2e com relógio adiantado (a suíte de contrato dos stores os prova), o limite de 100 kB do body, o `X-Forwarded-For` com proxy confiável, os `check` das tabelas, a máscara de segredos do logger e o padrão de `OPENAPI_ENABLED` por `NODE_ENV`.
+- `createTestApp` recebe as opções num objeto, `{ http, rateLimit }`; saem `withRateLimit` e o terceiro argumento. `signIn(app, email)` cria a conta e emite os tokens sem passar pelo login.
+
+Documentos: [Testes](reference/testes.md#o-que-testar-em-cada-camada) · [Tarefas](reference/tarefas.md#testes) · [Inicialização](reference/inicializacao.md#aplicação-nos-testes-e2e) · [Autenticação](reference/autenticacao.md#nos-testes) · [Verificação de email](reference/verificacao-de-email.md#nos-testes) · [Redefinição de senha](reference/redefinicao-de-senha.md#nos-testes) · [Limite de requisições](reference/limite-de-requisicoes.md#nos-testes) · [Segurança HTTP](reference/seguranca-http.md#nos-testes) · [OpenAPI](reference/openapi.md#nos-testes) · [Criar uma feature](how-to/criar-uma-feature.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — HTTP, configuração e comandos na forma das docs do Nest
 
 Mudanças de contrato:

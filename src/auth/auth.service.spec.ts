@@ -1,15 +1,16 @@
 import {
   AuthenticationError,
-  type AuthenticationStorage,
-  type EmailVerificationService,
+  AuthenticationStorage,
+  EmailVerificationService,
   PasswordHasher,
-  type PasswordResetService,
+  PasswordResetService,
   RefreshTokenError,
   type TokenPair,
-  type TokenService,
+  TokenService,
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
-import type { UserAccount, UsersService } from '../users/users.service.js';
+import { Test } from '@nestjs/testing';
+import { type UserAccount, UsersService } from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
   InvalidPasswordResetTokenError,
@@ -17,9 +18,12 @@ import {
 import { AuthService } from './auth.service.js';
 
 const PASSWORD = 'correct horse battery';
-const USER_ID = '0198c0de-0000-7000-8000-000000000000';
-const account = { id: USER_ID, email: 'ana@example.com' } as UserAccount;
-const PAIR: TokenPair = {
+const account = {
+  id: '0198c0de-0000-7000-8000-000000000000',
+  email: 'ana@example.com',
+  emailVerified: false,
+} as UserAccount;
+const pair: TokenPair = {
   accessToken: 'jwt',
   expiresIn: 900,
   refreshToken: 'opaque',
@@ -35,70 +39,47 @@ describe('AuthService', () => {
   const tokens = {
     issue: vi.fn<TokenService['issue']>(),
     refresh: vi.fn<TokenService['refresh']>(),
-    revoke: vi.fn<TokenService['revoke']>(),
   };
   const emailVerification = {
     send: vi.fn<EmailVerificationService['send']>(),
     verify: vi.fn<EmailVerificationService['verify']>(),
   };
   const emailTokens = { deleteUserEmailTokens: vi.fn() };
-  const passwordReset = {
-    request: vi.fn<PasswordResetService['request']>(),
-    reset: vi.fn<PasswordResetService['reset']>(),
-  };
-  const service = new AuthService(
-    users as unknown as UsersService,
-    passwordHasher,
-    tokens as unknown as TokenService,
-    emailVerification as unknown as EmailVerificationService,
-    { emailTokens } as unknown as AuthenticationStorage,
-    passwordReset as unknown as PasswordResetService,
-  );
-  let passwordHash: string;
+  const passwordReset = { reset: vi.fn<PasswordResetService['reset']>() };
+  let service: AuthService;
 
   beforeAll(async () => {
-    passwordHash = await passwordHasher.hash(PASSWORD);
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: UsersService, useValue: users },
+        { provide: PasswordHasher, useValue: passwordHasher },
+        { provide: TokenService, useValue: tokens },
+        { provide: EmailVerificationService, useValue: emailVerification },
+        { provide: AuthenticationStorage, useValue: { emailTokens } },
+        { provide: PasswordResetService, useValue: passwordReset },
+      ],
+    }).compile();
+    service = moduleRef.get(AuthService);
   });
 
   beforeEach(() => {
     vi.resetAllMocks();
-    tokens.issue.mockResolvedValue(PAIR);
   });
 
   describe('register', () => {
-    it('stores a hash of the password, never the password', async () => {
-      const account = { id: USER_ID } as UserAccount;
+    it('stores a hash of the password and mails the verification link', async () => {
       users.create.mockResolvedValue(account);
 
-      await expect(service.register('ana@example.com', PASSWORD)).resolves.toBe(
+      await expect(service.register(account.email, PASSWORD)).resolves.toBe(
         account,
       );
 
       const [created] = users.create.mock.calls[0];
-      expect(created.email).toBe('ana@example.com');
-      expect(created.passwordHash).not.toContain(PASSWORD);
       await expect(
         passwordHasher.verify(PASSWORD, created.passwordHash),
       ).resolves.toBe(true);
-    });
-  });
-
-  describe('register and the verification email', () => {
-    it('mails the verification link to the new account', async () => {
-      users.create.mockResolvedValue(account);
-
-      await service.register('ana@example.com', PASSWORD);
-
       expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
-    });
-
-    it('sends nothing when the account was not created', async () => {
-      users.create.mockRejectedValue(new Error('taken'));
-
-      await expect(
-        service.register('ana@example.com', PASSWORD),
-      ).rejects.toThrow('taken');
-      expect(emailVerification.send).not.toHaveBeenCalled();
     });
 
     it('keeps the account, and logs, when the email cannot be sent', async () => {
@@ -106,25 +87,14 @@ describe('AuthService', () => {
       users.create.mockResolvedValue(account);
       emailVerification.send.mockRejectedValue(new Error('smtp down'));
 
-      await expect(service.register('ana@example.com', PASSWORD)).resolves.toBe(
+      await expect(service.register(account.email, PASSWORD)).resolves.toBe(
         account,
       );
       expect(error).toHaveBeenCalledTimes(1);
-      error.mockRestore();
     });
   });
 
   describe('verifyEmail', () => {
-    it('resolves when the token verifies an address', async () => {
-      emailVerification.verify.mockResolvedValue({
-        userId: USER_ID,
-        email: 'ana@example.com',
-      });
-
-      await expect(service.verifyEmail('token')).resolves.toBeUndefined();
-      expect(emailVerification.verify).toHaveBeenCalledWith('token');
-    });
-
     it('rejects a token that verifies nothing', async () => {
       emailVerification.verify.mockResolvedValue(null);
 
@@ -136,15 +106,13 @@ describe('AuthService', () => {
 
   describe('resendEmailVerification', () => {
     it('mails a new link to an unverified user, after dropping the old ones', async () => {
-      const user = { ...account, emailVerified: false };
-
-      await service.resendEmailVerification(user);
+      await service.resendEmailVerification(account);
 
       expect(emailTokens.deleteUserEmailTokens).toHaveBeenCalledWith(
-        USER_ID,
+        account.id,
         'email-verification',
       );
-      expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(user);
+      expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
       expect(
         emailTokens.deleteUserEmailTokens.mock.invocationCallOrder[0],
       ).toBeLessThan(emailVerification.send.mock.invocationCallOrder[0]);
@@ -159,57 +127,21 @@ describe('AuthService', () => {
       expect(emailTokens.deleteUserEmailTokens).not.toHaveBeenCalled();
       expect(emailVerification.send).not.toHaveBeenCalled();
     });
-
-    it('rejects when the email cannot be sent', async () => {
-      emailVerification.send.mockRejectedValue(new Error('smtp down'));
-
-      await expect(
-        service.resendEmailVerification({ ...account, emailVerified: false }),
-      ).rejects.toThrow('smtp down');
-    });
-  });
-
-  describe('requestPasswordReset', () => {
-    it('hands the address to the package, which answers before looking it up', () => {
-      expect(service.requestPasswordReset('ana@example.com')).toBeUndefined();
-
-      expect(passwordReset.request).toHaveBeenCalledExactlyOnceWith(
-        'ana@example.com',
-      );
-    });
-  });
-
-  describe('resetPassword', () => {
-    it('resolves when the token sets the password', async () => {
-      passwordReset.reset.mockResolvedValue({ userId: USER_ID });
-
-      await expect(
-        service.resetPassword('token', PASSWORD),
-      ).resolves.toBeUndefined();
-      expect(passwordReset.reset).toHaveBeenCalledWith('token', PASSWORD);
-    });
-
-    it('rejects a token that resets nothing', async () => {
-      passwordReset.reset.mockResolvedValue(null);
-
-      await expect(service.resetPassword('token', PASSWORD)).rejects.toThrow(
-        InvalidPasswordResetTokenError,
-      );
-    });
   });
 
   describe('login', () => {
-    it('issues an access token and a refresh token for the user', async () => {
+    it('issues the tokens of the user', async () => {
       users.findCredentialsByEmail.mockResolvedValue({
-        id: USER_ID,
-        email: 'ana@example.com',
-        passwordHash,
+        id: account.id,
+        email: account.email,
+        passwordHash: await passwordHasher.hash(PASSWORD),
       });
+      tokens.issue.mockResolvedValue(pair);
 
-      await expect(service.login('ana@example.com', PASSWORD)).resolves.toEqual(
-        PAIR,
+      await expect(service.login(account.email, PASSWORD)).resolves.toEqual(
+        pair,
       );
-      expect(tokens.issue).toHaveBeenCalledWith(USER_ID, {
+      expect(tokens.issue).toHaveBeenCalledWith(account.id, {
         method: 'password',
       });
     });
@@ -217,12 +149,12 @@ describe('AuthService', () => {
     it('rejects a wrong password and an unknown email the same way, after checking a password', async () => {
       const verify = vi.spyOn(passwordHasher, 'verify');
       users.findCredentialsByEmail.mockResolvedValueOnce({
-        id: USER_ID,
-        email: 'ana@example.com',
-        passwordHash,
+        id: account.id,
+        email: account.email,
+        passwordHash: await passwordHasher.hash(PASSWORD),
       });
       const wrongPassword = await service
-        .login('ana@example.com', 'not the password')
+        .login(account.email, 'not the password')
         .catch((error: unknown) => error);
       users.findCredentialsByEmail.mockResolvedValueOnce(undefined);
       const unknownEmail = await service
@@ -240,16 +172,10 @@ describe('AuthService', () => {
   });
 
   describe('refresh', () => {
-    it('exchanges the refresh token for a new pair', async () => {
-      tokens.refresh.mockResolvedValue(PAIR);
-
-      await expect(service.refresh('opaque')).resolves.toEqual(PAIR);
-      expect(tokens.refresh).toHaveBeenCalledWith('opaque');
-    });
-
     it.each(['invalid', 'expired', 'reused'] as const)(
       'rejects an %s token the same way, keeping the reason as the cause',
       async (reason) => {
+        vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
         const refused = new RefreshTokenError(reason);
         tokens.refresh.mockRejectedValue(refused);
 
@@ -258,7 +184,6 @@ describe('AuthService', () => {
           .catch((thrown: unknown) => thrown);
 
         expect(error).toBeInstanceOf(AuthenticationError);
-        expect(error).not.toBeInstanceOf(RefreshTokenError);
         expect(error).toMatchObject({
           message: 'Invalid refresh token.',
           code: 'invalid_refresh_token',
@@ -267,18 +192,14 @@ describe('AuthService', () => {
       },
     );
 
-    it('logs a reuse, the sign of a stolen token, and nothing else', async () => {
+    it('logs a reuse, the sign of a stolen token, without the token', async () => {
       const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
-      tokens.refresh.mockRejectedValueOnce(new RefreshTokenError('expired'));
-      await service.refresh('opaque').catch(() => undefined);
-      expect(warn).not.toHaveBeenCalled();
+      tokens.refresh.mockRejectedValue(new RefreshTokenError('reused'));
 
-      tokens.refresh.mockRejectedValueOnce(new RefreshTokenError('reused'));
       await service.refresh('opaque').catch(() => undefined);
 
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0].join(' ')).not.toContain('opaque');
-      warn.mockRestore();
     });
 
     it('lets other failures through', async () => {
@@ -289,15 +210,13 @@ describe('AuthService', () => {
     });
   });
 
-  describe('logout', () => {
-    it.each([true, false])(
-      'revokes the family of the token, known (%s) or not',
-      async (known) => {
-        tokens.revoke.mockResolvedValue(known);
+  describe('resetPassword', () => {
+    it('rejects a token that resets nothing', async () => {
+      passwordReset.reset.mockResolvedValue(null);
 
-        await expect(service.logout('opaque')).resolves.toBeUndefined();
-        expect(tokens.revoke).toHaveBeenCalledWith('opaque');
-      },
-    );
+      await expect(service.resetPassword('token', PASSWORD)).rejects.toThrow(
+        InvalidPasswordResetTokenError,
+      );
+    });
   });
 });

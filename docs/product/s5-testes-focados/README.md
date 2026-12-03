@@ -60,11 +60,11 @@ Testar as regras que importam, cada uma na camada mais barata que a prova, e faz
 
 ## Critérios de aceite
 
-- [ ] `test/` tem só `auth`, `users`, `tasks`, `health` e `http-pipeline` como e2e, mais os helpers (`create-test-app.ts` e `database/`).
-- [ ] Nenhum spec unit testa só a ligação de um módulo do Nest (que um provider existe, que um `forRoot` recebeu as opções).
-- [ ] `tasks` tem exatamente três arquivos de teste: o spec do service, o int do repositório e o e2e.
-- [ ] Toda regra listada nos critérios de aceite de S1 a S4 continua coberta por pelo menos um teste.
-- [ ] As linhas de teste e a cobertura de antes e depois estão na descrição do PR.
+- [x] `test/` tem só `auth`, `users`, `tasks`, `health` e `http-pipeline` como e2e, mais os helpers (`create-test-app.ts` e `database/`).
+- [x] Nenhum spec unit testa só a ligação de um módulo do Nest (que um provider existe, que um `forRoot` recebeu as opções).
+- [x] `tasks` tem exatamente três arquivos de teste: o spec do service, o int do repositório e o e2e.
+- [x] Toda regra listada nos critérios de aceite de S1 a S4 continua coberta por pelo menos um teste.
+- [x] As linhas de teste e a cobertura de antes e depois estão na descrição do PR.
 - [ ] Os três projetos passam localmente e no CI.
 
 ## Documentação

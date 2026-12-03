@@ -82,7 +82,7 @@ bash test/image/smoke.sh template-nest-ai
 | O processo roda como `node` | A imagem perde o `USER node`. |
 | `docker stop` | O processo termina com código diferente de 0. |
 
-O script precisa de Docker e de `curl`, usa a porta `3900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda depois do build da imagem; veja [Integração contínua](integracao-continua.md#jobs).
+O script precisa de Docker e de `curl`, usa a porta `3900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda depois do build da imagem, no push de uma tag de versão; veja [Integração contínua](integracao-continua.md#jobs).
 
 ## Arquivos
 

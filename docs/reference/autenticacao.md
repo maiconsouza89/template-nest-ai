@@ -166,11 +166,10 @@ O limite é por endereço: não há bloqueio de conta por tentativas de senha. V
 ## Nos testes
 
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
-- Para autenticar um usuário de teste sem passar pelo login: `app.get(TokenService).issue(user.id)` devolve `{ accessToken, expiresIn, refreshToken }`.
+- Para autenticar um usuário de teste sem passar pelo login: `signIn(app, email)`, de `test/create-test-app.ts`, cria a conta e devolve `{ accessToken, expiresIn, refreshToken }`, emitidos por `TokenService.issue`. O email fica verificado, salvo com `{ verified: false }`.
 - O store roda a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`: em `src/auth/refresh-token.store.int-spec.ts`, com as corridas (`concurrent: true`).
 - `src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas três tabelas, chama o método do job e confere que só as vencidas saíram.
-- `test/auth-storage.e2e-spec.ts` sobe a aplicação com `NODE_ENV=production`, com e sem o store.
-- `test/auth.e2e-spec.ts` mantém um teste que entra pelo login real e chama uma rota fechada.
+- `test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
 
 ## Arquivos
 

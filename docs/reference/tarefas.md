@@ -138,13 +138,11 @@ O `TasksRepository`, de `src/tasks/tasks.repository.ts`, é uma classe `@Injecta
 
 | Arquivo | Camada | O que cobre |
 |---|---|---|
-| `src/tasks/tasks.mapper.spec.ts` | Unitário | Os campos da resposta. |
-| `src/tasks/tasks.schemas.spec.ts` | Unitário | Os limites dos campos, o `null` recusado e o filtro da lista. |
-| `src/tasks/tasks.service.spec.ts` | Unitário | As regras do service, com o repositório trocado por `{ provide: TasksRepository, useValue }`. |
-| `src/tasks/tasks.repository.int-spec.ts` | Integração | As queries, o filtro por dono, a constraint única (inclusive duas criações simultâneas com o mesmo título) e a cascata. |
-| `test/tasks.e2e-spec.ts` | E2E | O contrato HTTP de cada rota. |
+| `src/tasks/tasks.service.spec.ts` | Unitário | A regra do service: a tarefa que o dono não tem vira `TaskNotFoundError`. O repositório é trocado por `{ provide: TasksRepository, useValue }`. |
+| `src/tasks/tasks.repository.int-spec.ts` | Integração | Um caso por comportamento de cada método: o filtro por dono, a paginação, o filtro por status, a constraint única (com duas criações simultâneas do mesmo título) e a alteração de uma tarefa que não existe. |
+| `test/tasks.e2e-spec.ts` | E2E | De cada rota, o caminho feliz e o erro principal, mais o 401 sem token e o 403 `email_unverified`. |
 
-As camadas estão em [Testes](testes.md).
+O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da resposta e manda um body inválido. O critério de cada camada está em [Testes](testes.md#o-que-testar-em-cada-camada).
 
 ## Arquivos
 

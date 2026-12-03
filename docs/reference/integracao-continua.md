@@ -1,10 +1,10 @@
 # Integração contínua
 
-Referência do workflow do GitHub Actions que verifica cada pull request e da configuração do Dependabot, que propõe as atualizações de dependências.
+Referência do workflow do GitHub Actions que verifica cada pull request e cada tag de versão, e da configuração do Dependabot, que propõe as atualizações de dependências.
 
 | Arquivo | Papel |
 |---|---|
-| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, formatação, build, as três camadas de teste e a imagem Docker. |
+| `.github/workflows/ci.yml` | O workflow `CI`: lint, regras de arquitetura, formatação, build e as três camadas de teste; numa tag de versão, também a imagem Docker. |
 | `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
 
 ## Quando o CI roda
@@ -13,16 +13,25 @@ Referência do workflow do GitHub Actions que verifica cada pull request e da co
 |---|---|
 | `pull_request`, para qualquer branch de destino | Verifica a mudança antes do merge. |
 | `push` na `main` | Mostra o estado da `main` e grava o cache do npm que os pull requests reaproveitam. |
+| `push` de uma tag `v*` (`v0.2.0`) | Verifica a versão que vai ser lançada, inclusive a imagem Docker. |
 
 Um push novo num pull request cancela a execução anterior do mesmo pull request. Na `main`, cada push termina a sua execução.
 
 ### Pull request só de documentação
 
-Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build, testes nem a imagem: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar.
+Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar.
 
 O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatória que nunca é reportada deixa o pull request esperando para sempre, que é o que aconteceria com um filtro de caminhos (`paths-ignore`) no workflow.
 
-A regra vale só para pull requests. Um push na `main` roda sempre todos os jobs.
+A regra vale só para pull requests. Um push na `main` ou de uma tag roda sempre lint, build e testes.
+
+### Imagem Docker só na tag
+
+O job `Docker image` roda só no push de uma tag `v*`. Num pull request e na `main` ele aparece como pulado, e `CI passed` passa sem ele. É o job mais lento, e a imagem só é usada num lançamento.
+
+A consequência: um `Dockerfile` quebrado, ou uma dependência que falta na imagem, só aparece na tag, depois do merge. Quem mexe no `Dockerfile`, no `.dockerignore` ou nos comandos de release roda o teste de fumaça na própria máquina antes do merge; veja [Imagem de produção](imagem-docker.md#teste-de-fumaça). Um pull request do Dependabot que troca a imagem base também não é testado pelo CI.
+
+Se o job falhar na tag, corrija na `main` e crie uma tag nova: a tag que falhou não deve virar lançamento.
 
 O workflow só lê o repositório (`permissions: contents: read`) e não guarda a credencial do Git depois do checkout.
 
@@ -37,12 +46,12 @@ Depois de `Detect changes`, os jobs rodam em paralelo, cada um num runner `ubunt
 | `Test (unit)` | `npm test` | 20 min |
 | `Test (int)` | `npm run test:int`, com o Docker do runner | 20 min |
 | `Test (e2e)` | `npm run test:e2e`, com o Docker do runner | 20 min |
-| `Docker image` | `docker build` da [imagem de produção](imagem-docker.md), sem publicá-la, e o [teste de fumaça](imagem-docker.md#teste-de-fumaça) nela | 15 min |
-| `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou pulado; num pull request só de documentação, os jobs pulados não reprovam | 5 min |
+| `Docker image` | Só [numa tag](#imagem-docker-só-na-tag): `docker build` da [imagem de produção](imagem-docker.md), sem publicá-la, e o [teste de fumaça](imagem-docker.md#teste-de-fumaça) nela | 15 min |
+| `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
 - No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules`, `Format` ou `Build`.
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
-- `CI passed` é a verificação a exigir nas regras da branch: continua valendo quando um job é acrescentado ao workflow. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Exigir o CI antes do merge](../how-to/exigir-o-ci-antes-do-merge.md).
+- `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Exigir o CI antes do merge](../how-to/exigir-o-ci-antes-do-merge.md).
 
 Os quatro passos de lint são os scripts que `npm run lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
 

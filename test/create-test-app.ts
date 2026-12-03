@@ -1,33 +1,35 @@
 import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
-import { PasswordHasher } from '@nestjs/authentication';
+import {
+  PasswordHasher,
+  type TokenPair,
+  TokenService,
+} from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
-import { Test, type TestingModuleBuilder } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 import { databaseConfig } from '../src/config/database.config.js';
+import { UsersService } from '../src/users/users.service.js';
 import { testDatabaseUrl } from './database/postgres-database.js';
+
+export interface TestAppOptions {
+  http?: Partial<HttpConfig>;
+  rateLimit?: boolean;
+}
 
 /** The `Content-Type` of every error response. */
 export const PROBLEM_JSON = /^application\/problem\+json/;
 
 /**
- * Builds an initialized app the way `main.ts` does: same adapter, same
- * `configureApp`. The database is the test file's own (`testDatabaseUrl`),
- * shared by the apps the file creates. Mail goes to memory instead of SMTP:
- * read it with `mailbox(app)`. The rate limit is off, unless `customize` is
- * `withRateLimit`. `http` replaces values of the `http` namespace (CORS
- * origins, trusted proxies) for one suite, and `customize` overrides more
- * providers before the module compiles. Close the app with `app.close()` when
- * the suite ends.
+ * Builds an initialized app the way `main.ts` does, on the database of the
+ * test file. Mail goes to memory (`mailbox(app)`), and the rate limit is off
+ * unless `rateLimit` is set. `http` replaces values of the `http` namespace.
  */
 export async function createTestApp(
   metadata: ModuleMetadata,
-  http: Partial<HttpConfig> = {},
-  customize: (builder: TestingModuleBuilder) => TestingModuleBuilder = (
-    builder,
-  ) => builder,
+  { http = {}, rateLimit = false }: TestAppOptions = {},
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
   const builder = Test.createTestingModule(metadata)
@@ -39,14 +41,16 @@ export async function createTestApp(
     // The real cost is ~0.3 s and 128 MiB per hash.
     .overrideProvider(PasswordHasher)
     .useValue(new PasswordHasher({ logN: 10 }))
-    // No rate limit: a suite makes more requests from one address than a
-    // client may. A suite that tests the limit puts the guard back.
-    .overrideProvider(ThrottlerGuard)
-    .useValue({ canActivate: () => true })
     // So a provider that injects the namespace sees what the pipeline sees.
     .overrideProvider(httpConfig.KEY)
     .useValue(config);
-  const moduleFixture = await customize(builder).compile();
+  // A suite makes more requests from one address than a client may.
+  if (!rateLimit) {
+    builder
+      .overrideProvider(ThrottlerGuard)
+      .useValue({ canActivate: () => true });
+  }
+  const moduleFixture = await builder.compile();
   const app = moduleFixture.createNestApplication<NestNodeApplication>(
     createHttpAdapter(config),
   );
@@ -66,7 +70,14 @@ export function mailbox(app: INestApplicationContext): InMemoryMailTransport {
   return app.get<InMemoryMailTransport>(MailTransport, { strict: false });
 }
 
-/** A `customize` of `createTestApp` that keeps the rate limit on. */
-export function withRateLimit(builder: TestingModuleBuilder) {
-  return builder.overrideProvider(ThrottlerGuard).useClass(ThrottlerGuard);
+// An account and its tokens, without the cost of the sign-up and login routes.
+export async function signIn(
+  app: INestApplicationContext,
+  email: string,
+  { verified = true } = {},
+): Promise<TokenPair> {
+  const users = app.get(UsersService, { strict: false });
+  const user = await users.create({ email, passwordHash: 'hash' });
+  if (verified) await users.markEmailVerified(user.id, email);
+  return app.get(TokenService, { strict: false }).issue(user.id);
 }

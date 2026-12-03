@@ -49,10 +49,13 @@ O Swagger UI carrega só arquivos do próprio servidor, o que a `Content-Securit
 
 ## Nos testes
 
-Como `NODE_ENV` é `test`, a documentação fica ligada nos testes e2e. Para testar com ela desligada, use o segundo argumento de `createTestApp`:
+Como `NODE_ENV` é `test`, a documentação fica ligada nos testes e2e. Para testar com ela desligada, use a opção `http` de `createTestApp`:
 
 ```ts
-app = await createTestApp({ imports: [AppModule] }, { openapiEnabled: false });
+app = await createTestApp(
+  { imports: [AppModule] },
+  { http: { openapiEnabled: false } },
+);
 ```
 
 ## Arquivos
@@ -62,4 +65,4 @@ app = await createTestApp({ imports: [AppModule] }, { openapiEnabled: false });
 | `src/http/openapi.ts` | `setupOpenApi(app)`: monta o documento e registra as rotas. Chamado por `configureApp` quando a documentação está ligada. |
 | `src/http/problem-details.schema.ts` | `problemDetailsSchema` e os tipos `ProblemDetails` e `ValidationIssue`. |
 | `src/config/http.config.ts` | Campo `openapiEnabled` do namespace `http`. Veja [Configuração](configuracao.md). |
-| `test/openapi.e2e-spec.ts` | Testes e2e da documentação. |
+| `test/http-pipeline.e2e-spec.ts` | Testes e2e da documentação, ligada e desligada. |

@@ -25,12 +25,15 @@ Como dar a uma rota um limite mais apertado que o padrão de 100 requisições p
 
 2. Saiba por quem o limite conta: por usuário numa rota autenticada, por endereço IP numa rota pública. O limite da rota substitui o padrão nela.
 
-3. Teste a rota em `test/rate-limit.e2e-spec.ts`, que roda com o limite ligado. Os outros testes e2e rodam com o limite desligado.
+3. Confira o limite em `test/http-pipeline.e2e-spec.ts`, que roda com o limite ligado; os outros testes e2e rodam com ele desligado. Uma requisição basta: o header `X-RateLimit-Limit` diz o limite da rota, e o `X-RateLimit-Reset`, quantos segundos faltam para a janela fechar.
 
    ```ts
-   const statuses = await times(6, () => post('/api/v1/reports/export', address, token));
+   const res = await http()
+     .post('/api/v1/reports/export')
+     .auth(accessToken, { type: 'bearer' })
+     .expect(201);
 
-   expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
+   expect(res.headers['x-ratelimit-limit']).toBe('5');
    ```
 
 ## Tirar o limite de uma rota

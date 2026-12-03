@@ -6,6 +6,8 @@ on:
   # saves is shared with the pull requests.
   push:
     branches: [main]
+    # A version tag also builds and runs the production image.
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -101,10 +103,11 @@ jobs:
 
   # Builds the production image, without publishing it, and runs it: release
   # migrations, boot, invalid environment and SIGTERM (test/image/smoke.sh).
+  # Only for a version tag: it is the slowest job, and a release is when the
+  # image is used.
   image:
     name: Docker image
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -116,9 +119,10 @@ jobs:
       - name: Smoke test
         run: bash test/image/smoke.sh template-nest-ai
 
-  # A single check to require in the branch rules: it fails when any job above
-  # fails, is cancelled or is skipped, whatever jobs are added later. Skipped
-  # jobs pass only in a documentation-only pull request.
+  # A single check to require in the branch rules: it fails when a job above
+  # fails or is cancelled, or is skipped when it should have run. Lint and
+  # tests may skip only in a documentation-only pull request, and the image
+  # only outside a tag. A job added later must be added to `needs`.
   ci-passed:
     name: CI passed
     if: always()
@@ -130,5 +134,7 @@ jobs:
         if: >-
           contains(needs.*.result, 'failure') ||
           contains(needs.*.result, 'cancelled') ||
-          (contains(needs.*.result, 'skipped') && needs.changes.outputs.code != 'false')
+          (needs.changes.outputs.code != 'false' &&
+            (needs.checks.result == 'skipped' || needs.test.result == 'skipped')) ||
+          (startsWith(github.ref, 'refs/tags/') && needs.image.result == 'skipped')
         run: exit 1

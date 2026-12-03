@@ -1,6 +1,6 @@
 # Testar código que usa o banco
 
-Como escrever um teste de integração para um repositório, inclusive para uma corrida entre duas operações. O exemplo usa um `NotesRepository` com a tabela `notes`, cujo título é único.
+Como escrever um teste de integração para um repositório, com um caso por comportamento de cada método, inclusive para uma corrida entre duas operações. O exemplo usa um `NotesRepository` com a tabela `notes`, cujo título é único.
 
 Antes de começar:
 
@@ -70,7 +70,5 @@ it('creates one note when two requests send the same title at once', async () =>
   await expect(db.select().from(notesTable)).resolves.toHaveLength(1);
 });
 ```
-
-Para um teste em que uma operação precisa esperar o lock de outra, veja `untilWaitingForALock` em `src/users/users.repository.int-spec.ts`.
 
 Os detalhes do banco dos testes estão em [Testes](../reference/testes.md).

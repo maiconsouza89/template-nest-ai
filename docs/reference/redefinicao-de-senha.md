@@ -87,10 +87,9 @@ Uma aplicação que passe a usar sessões em cookie troca esse store por um no b
 
 ## Nos testes
 
-- `test/password-reset.e2e-spec.ts` cobre o fluxo. Como o email sai depois da resposta, o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to, template: 'password-reset' })` acha o email, ou a caixa está vazia de fato.
+- `test/auth.e2e-spec.ts` cobre as duas rotas. Como o email sai depois da resposta, o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato.
 - O token está no link: `mail.link('/reset-password').searchParams.get('token')`.
-- Para testar o vencimento, o teste adianta só o relógio: `vi.useFakeTimers({ toFake: ['Date'], now })`.
+- O vencimento do token é provado pela suíte de contrato do store, não por um e2e.
 - O Vitest fixa `PASSWORD_RESET_URL` em `https://app.example.com/reset-password`.
-- `test/auth-storage.e2e-spec.ts` sobe a aplicação com `NODE_ENV=production`, o que confere os stores exigidos.
 
 Para redefinir uma senha no ambiente local, sem front end, veja [Redefinir uma senha no ambiente local](../how-to/redefinir-senha-no-ambiente-local.md).
