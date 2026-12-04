@@ -22,6 +22,8 @@ O [`arquitetura.mmd`](arquitetura.mmd) tem um nó por pasta de `src/` e uma seta
 
 O CI roda os mesmos scripts; veja [Entrega](entrega.md#jobs).
 
+O `npm run build` também verifica uma regra. Ele compila `src/` sem os `*spec.ts`, com o `tsconfig.build.json`, que só declara os tipos do Node (`"types": ["node"]`). Um global do Vitest (`vi`, `describe`, `expect`) esquecido em código de produção falha ali com `TS2304: Cannot find name 'vi'`. O `npm run lint:types` não pega esse caso: ele usa o `tsconfig.json`, que declara `vitest/globals` para os testes. O dependency-cruiser também não, porque o global não é um import.
+
 ## Conceitos que as regras usam
 
 | Conceito | Definição |
@@ -227,6 +229,7 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 |---|---|---|
 | Regra de negócio que só se testa por HTTP | A regra está no lugar errado: ela vai no service ou na policy, que têm teste unitário. | revisão |
 | Feature que não sobe isolada num teste com as dependências trocadas | As fronteiras dela vazam: reveja o que o módulo importa e exporta. | revisão |
+| Global de teste (`vi.fn()`, `describe()`, `expect()`) em código de produção | Ele só existe quando o Vitest roda: em produção, vira `ReferenceError`. Leve o código para o `*.spec.ts` ou para `test/`. | build (`tsconfig.build.json`, veja [Comandos](#comandos)) |
 | Mudança sem o teste da camada que ela toca | Cada regra é testada uma vez, na camada mais barata que a prova; veja [Testes](testes.md#o-que-testar-em-cada-camada). | revisão |
 | Mudança sem a evolução em `docs/` | A doc de referência do módulo, o glossário, o ADR e o [`CHANGELOG`](../CHANGELOG.md) mudam junto com o código, como pede o [`AGENTS.md`](../../AGENTS.md#documentação). | revisão |
 

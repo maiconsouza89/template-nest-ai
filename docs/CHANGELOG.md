@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-04 — O build reprova global do Vitest em código de produção
+
+Corrige a #38. O `tsconfig.build.json` passa a declarar só os tipos do Node (`"types": ["node"]`), em vez de herdar do `tsconfig.json` também os de `vitest/globals`.
+
+- Um `vi.fn()`, `describe()` ou `expect()` esquecido num arquivo de `src/` que não é `*spec.ts` falha no `npm run build` (`TS2304`). Antes ele passava no lint e no build e só falhava em runtime, com `ReferenceError`.
+- O `npm run lint:types` continua usando o `tsconfig.json`, com os globais dos testes: quem pega esse caso é o build.
+
+Documentos: [Arquitetura](reference/arquitetura.md#comandos)
+
 ### 2026-12-04 — Logs pelo Pino, com o request ID em toda linha
 
 Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) substitui a 0007.
