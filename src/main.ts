@@ -6,7 +6,6 @@ import { AppModule } from './app.module.js';
 import { appConfig } from './config/app.config.js';
 import { httpConfig } from './config/http.config.js';
 import { configureApp, createHttpAdapter } from './configure-app.js';
-import { createAppLogger } from './http/app-logger.js';
 
 async function bootstrap() {
   // The adapter is built before the app, so its options cannot be injected:
@@ -16,13 +15,10 @@ async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
     AppModule,
     createHttpAdapter(http),
-    // Holds the boot lines until the logger below is in place.
+    // Holds the boot lines until `configureApp` installs the logger.
     { bufferLogs: true },
   );
-  const { nodeEnv, port } = app.get<ConfigType<typeof appConfig>>(
-    appConfig.KEY,
-  );
-  app.useLogger(createAppLogger(nodeEnv));
+  const { port } = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
   configureApp(app, http);
   // Exits with 0 after the shutdown hooks: Nest's default re-sends the signal,
   // which an orchestrator reports as a failure and PID 1 of a container ignores.

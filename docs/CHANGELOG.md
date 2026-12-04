@@ -2,6 +2,23 @@
 
 ## Não lançado
 
+### 2026-12-04 — Logs pelo Pino, com o request ID em toda linha
+
+Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) substitui a 0007.
+
+**Quebra o formato de log:** painéis e alertas que consultam os campos antigos precisam mudar. **Quebra a convenção de log:** o objeto de campos vem antes da mensagem.
+
+- Toda linha escrita durante uma requisição, por qualquer `Logger`, leva o `requestId`, sem que ele seja passado.
+- Campos do Pino: `msg` no lugar de `message`, `time` no lugar de `timestamp`, `err` no lugar de `error`, e `hostname`. O `level` continua em texto, mas `log` vira `info` e `verbose` vira `trace`.
+- JSON em stdout em todos os ambientes, inclusive `error`. `npm run start:dev` e `npm run start:debug` mostram o log pelo `pino-pretty`.
+- A linha de requisição passa a ser a do `pino-http`: `request completed` (ou `request errored` no 5xx), com `method`, `route`, `res.statusCode`, `responseTime`, `requestId` e `userId`. Saem o contexto `HTTP`, `status` e `durationMs`.
+- `/health`, `/ready`, o Swagger UI e uma URL desconhecida fora de `/api` não geram mais linha de requisição. Sai o `STATIC_MOUNTS`.
+- Os campos vão antes da mensagem: `logger.log({ orderId }, 'Payment captured')` e `logger.error({ err: error }, 'Charge failed')`. O `ProblemDetailsFilter` não passa mais o `requestId`.
+- O mascaramento vale na raiz e um nível abaixo, com o nome exato, e escreve `[Redacted]`. Antes valia em qualquer profundidade e sem diferenciar maiúsculas.
+- Nos testes e2e, `logs(app)` lê as linhas JSON no lugar do `CapturingLogger`.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#logs) · [Saúde e encerramento](reference/saude.md#resposta-de-falha) · [Conhecer o template](tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — Tarefas pertencem a uma organização
 
 Etapa do roadmap de Organizações (#45). Há migration nova, `move_tasks_to_organizations`.

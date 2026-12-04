@@ -31,14 +31,12 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     const { code, status, detail, errors } = this.toProblem(exception);
     if (status >= 500) {
-      // The error goes in whole, so the logger keeps its `cause` chain; a
-      // thrown value that is not an error is a field, so it is masked.
-      const message = `Request failed with ${status}`;
-      if (exception instanceof Error) {
-        this.logger.error(message, exception, { requestId, status });
-      } else {
-        this.logger.error(message, { requestId, status, thrown: exception });
-      }
+      // Pino serializes `err` with its `cause` chain. The request id comes
+      // from the request's logger.
+      this.logger.error(
+        { err: exception, status },
+        `Request failed with ${status}`,
+      );
     }
     // A handler that failed mid-stream: all that is left is to break the connection.
     if (res.headersSent) {

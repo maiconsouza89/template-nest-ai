@@ -203,7 +203,15 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
 5. Volte ao terminal da API. Cada requisição que você fez deixou uma linha como esta:
 
    ```
-   LOG [HTTP] POST /api/v1/organizations/:organizationId/tasks 409 6ms { method: 'POST', route: '/api/v1/organizations/:organizationId/tasks', status: 409, durationMs: 6, requestId: 'c6f86ca9-...', userId: '01a23c10-...' }
+   [10:42:07.311] INFO (4012): request completed
+       requestId: "c6f86ca9-..."
+       res: {
+         "statusCode": 409
+       }
+       responseTime: 6
+       method: "POST"
+       route: "/api/v1/organizations/:organizationId/tasks"
+       userId: "01a23c10-..."
    ```
 
    O `requestId` é o mesmo do corpo do erro e do header `X-Request-Id`. É por ele que se acha no log a requisição de que um cliente reclama.

@@ -52,9 +52,10 @@ export class AuthService {
     } catch (error) {
       // The account exists: failing the sign-up now would answer a retry with
       // "email already registered". The user asks for another link instead.
-      this.logger.error('Could not send the verification email', error, {
-        userId: user.id,
-      });
+      this.logger.error(
+        { err: error, userId: user.id },
+        'Could not send the verification email',
+      );
     }
     return user;
   }

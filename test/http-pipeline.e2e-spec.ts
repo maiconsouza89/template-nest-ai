@@ -4,18 +4,23 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   NotFoundException,
   Param,
   Post,
   Query,
 } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { CapturingLogger } from '@nestjs/testing';
 import { Throttle } from '@nestjs/throttler';
 import request from 'supertest';
 import { z } from 'zod';
 import { AppModule } from '../src/app.module.js';
-import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
+import {
+  createTestApp,
+  logs,
+  PROBLEM_JSON,
+  signIn,
+} from './create-test-app.js';
 
 const ALLOWED_ORIGIN = 'https://app.example.com';
 
@@ -28,6 +33,24 @@ class WidgetNotFoundError extends NotFoundException {
 
 @Controller('widgets')
 class WidgetsController {
+  private readonly logger = new Logger(WidgetsController.name);
+
+  // Logs during the request, as a service would, with sensitive keys.
+  @Public()
+  @Get('audit')
+  audit() {
+    this.logger.log(
+      {
+        password: 'p1',
+        user: { token: 't1' },
+        Authorization: 'a1',
+        deep: { nested: { secret: 's1' } },
+      },
+      'Widget audited',
+    );
+    return { ok: true };
+  }
+
   @Public()
   @Post()
   create(
@@ -75,7 +98,6 @@ const metadata = { imports: [AppModule], controllers: [WidgetsController] };
 
 describe('HTTP pipeline (e2e)', () => {
   let app: NestNodeApplication;
-  const logger = new CapturingLogger();
 
   const http = () => request(app.getHttpServer());
 
@@ -84,7 +106,6 @@ describe('HTTP pipeline (e2e)', () => {
       http: { corsOrigins: [ALLOWED_ORIGIN], openapiEnabled: true },
       rateLimit: true,
     });
-    app.useLogger(logger);
   });
 
   afterAll(async () => {
@@ -174,25 +195,19 @@ describe('HTTP pipeline (e2e)', () => {
         instance: '/api/v1/widgets/crash',
         requestId: 'req-crash',
       });
-      expect(
-        logger.assertLogged({
-          context: 'ProblemDetailsFilter',
-          params: { requestId: 'req-crash' },
-        }),
-      ).toMatchObject({
+      const line = await logs(app).waitForLine(
+        'req-crash',
+        (l) => l.context === 'ProblemDetailsFilter',
+      );
+      expect(line).toMatchObject({
         level: 'error',
-        error: { message: expect.stringContaining('hunter2') },
+        status: 500,
+        err: { message: expect.stringContaining('hunter2') },
       });
     });
   });
 
-  describe('request log', () => {
-    // The line is written when the response finishes, just after the client has it.
-    const requestLine = (requestId: string) =>
-      vi.waitFor(() =>
-        logger.assertLogged({ context: 'HTTP', params: { requestId } }),
-      );
-
+  describe('logs', () => {
     it('writes one line per request, with the route pattern and not the path', async () => {
       await http()
         .get(
@@ -201,49 +216,70 @@ describe('HTTP pipeline (e2e)', () => {
         .set('X-Request-Id', 'req-log')
         .expect(200);
 
-      const line = await requestLine('req-log');
-      expect(line.level).toBe('log');
-      expect(line.message).toMatch(/^GET \/api\/v1\/widgets\/:id 200 \d+ms$/);
-      expect(logger.filter({ params: { requestId: 'req-log' } })).toHaveLength(
-        1,
-      );
+      const line = await logs(app).waitForLine('req-log');
+      expect(line).toMatchObject({
+        level: 'info',
+        msg: 'request completed',
+        requestId: 'req-log',
+        method: 'GET',
+        route: '/api/v1/widgets/:id',
+        responseTime: expect.any(Number),
+      });
+      expect(line.res).toEqual({ statusCode: 200 });
+      expect(line).not.toHaveProperty('req');
+      const written = JSON.stringify(logs(app).lines);
+      expect(written).not.toContain('0198c0de');
+      expect(written).not.toContain('secret');
     });
 
     it('keeps the path of a request no route matched out of the line', async () => {
       await http()
-        .get('/invites/secret-code?token=secret')
+        .get('/api/v1/nothing-here/secret-code?token=secret')
         .set('X-Request-Id', 'req-log-unmatched')
         .expect(404);
 
-      const line = await requestLine('req-log-unmatched');
-      expect(line.message).toMatch(/^GET unmatched 404 \d+ms$/);
+      const line = await logs(app).waitForLine('req-log-unmatched');
+      expect(line).toMatchObject({
+        level: 'info',
+        route: 'unmatched',
+        res: { statusCode: 404 },
+      });
+      expect(JSON.stringify(logs(app).lines)).not.toContain('secret-code');
     });
 
-    it('names a file served under a mount path by the mount path, cached or not', async () => {
-      const { headers } = await http()
+    // `nestjs-pino` mounts its middleware under the global prefix and on the
+    // paths excluded from it, as it does by default.
+    it('writes no request line for a path outside /api that matched nothing', async () => {
+      const res = await http()
+        .get('/wp-admin')
+        .set('X-Request-Id', 'req-log-outside')
+        .expect(404);
+      await http()
+        .get('/api/v1/widgets?limit=1')
+        .set('X-Request-Id', 'req-log-outside-after');
+      await logs(app).waitForLine('req-log-outside-after');
+
+      expect(res.headers['x-request-id']).toBe('req-log-outside');
+      expect(logs(app).forRequest('req-log-outside')).toEqual([]);
+    });
+
+    it('writes no request line for Swagger UI', async () => {
+      await http()
         .get('/docs/swagger-ui.css')
         .set('X-Request-Id', 'req-log-static')
         .expect(200);
       await http()
-        .get('/docs/swagger-ui.css')
-        .set('If-None-Match', headers.etag)
-        .set('X-Request-Id', 'req-log-static-cached')
-        .expect(304);
-
-      const line = await requestLine('req-log-static');
-      const cached = await requestLine('req-log-static-cached');
-      expect(line.message).toMatch(/^GET \/docs\/\* 200 \d+ms$/);
-      expect(cached.message).toMatch(/^GET \/docs\/\* 304 \d+ms$/);
-    });
-
-    it('keeps a file missing under a static mount unmatched', async () => {
-      await http()
         .get('/docs/missing.css')
         .set('X-Request-Id', 'req-log-static-missing')
         .expect(404);
+      // A later request's line, so the ones above had time to be written.
+      await http()
+        .get('/api/v1/widgets?limit=1')
+        .set('X-Request-Id', 'req-log-after');
+      await logs(app).waitForLine('req-log-after');
 
-      const line = await requestLine('req-log-static-missing');
-      expect(line.message).toMatch(/^GET unmatched 404 \d+ms$/);
+      expect(logs(app).forRequest('req-log-static')).toEqual([]);
+      expect(logs(app).forRequest('req-log-static-missing')).toEqual([]);
     });
 
     it('adds the user id of an authenticated request', async () => {
@@ -254,18 +290,61 @@ describe('HTTP pipeline (e2e)', () => {
         .set('X-Request-Id', 'req-log-user')
         .expect(200);
 
-      const line = await requestLine('req-log-user');
-      expect(line.params).toMatchObject({ userId: user.id });
+      const line = await logs(app).waitForLine('req-log-user');
+      expect(line).toMatchObject({ userId: user.id, res: { statusCode: 200 } });
     });
 
-    it('writes the line of a 5xx at the error level', async () => {
+    it('logs a request a guard refuses', async () => {
       await http()
+        .get('/api/v1/users/me')
+        .set('X-Request-Id', 'req-log-refused')
+        .expect(401);
+
+      const line = await logs(app).waitForLine('req-log-refused');
+      expect(line).toMatchObject({
+        route: '/api/v1/users/me',
+        res: { statusCode: 401 },
+      });
+    });
+
+    it('writes the line of a 5xx at the error level, with the same id as the filter', async () => {
+      const res = await http()
         .get('/api/v1/widgets/crash')
         .set('X-Request-Id', 'req-log-crash')
         .expect(500);
 
-      const line = await requestLine('req-log-crash');
-      expect(line).toMatchObject({ level: 'error', params: { status: 500 } });
+      const line = await logs(app).waitForLine('req-log-crash');
+      expect(line).toMatchObject({ level: 'error', res: { statusCode: 500 } });
+      const lines = logs(app).forRequest('req-log-crash');
+      expect(lines.map((l) => l.context ?? 'request')).toEqual([
+        'ProblemDetailsFilter',
+        'request',
+      ]);
+      expect(res.body.requestId).toBe('req-log-crash');
+    });
+
+    it('puts the request id on a line a Logger writes during the request, masking sensitive keys', async () => {
+      await http()
+        .get('/api/v1/widgets/audit')
+        .set('X-Request-Id', 'req-log-audit')
+        .expect(200);
+
+      const line = await logs(app).waitForLine(
+        'req-log-audit',
+        (l) => l.msg === 'Widget audited',
+      );
+      expect(line).toMatchObject({
+        level: 'info',
+        context: 'WidgetsController',
+        requestId: 'req-log-audit',
+        // At the root and one level down, by exact name.
+        password: '[Redacted]',
+        user: { token: '[Redacted]' },
+        // The documented limits: another letter case, or deeper.
+        Authorization: 'a1',
+        deep: { nested: { secret: 's1' } },
+      });
+      expect(line).not.toHaveProperty('req');
     });
   });
 

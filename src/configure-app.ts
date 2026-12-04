@@ -1,11 +1,11 @@
 import { VersioningType } from '@nestjs/common';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
 import type { HttpConfig } from './config/http.config.js';
 import { setupOpenApi } from './http/openapi.js';
 import { ProblemDetailsFilter } from './http/problem-details.filter.js';
 import { requestIdMiddleware } from './http/request-id.middleware.js';
-import { requestLogMiddleware } from './http/request-log.middleware.js';
 import { ValidationPipe } from './http/validation.pipe.js';
 
 // Longer than the idle timeout of a load balancer (60 s on an AWS ALB), or it
@@ -25,6 +25,8 @@ export function configureApp(
   app: NestNodeApplication,
   config: HttpConfig,
 ): void {
+  // Releases the boot lines `bufferLogs` held, through Pino.
+  app.useLogger(app.get(Logger));
   // Business routes live under /api/v1; the probes stay at the root.
   app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
@@ -34,8 +36,9 @@ export function configureApp(
   // Node requires it above the keep-alive timeout.
   server.headersTimeout = KEEP_ALIVE_TIMEOUT_MS + 1_000;
 
+  // Before the request logger, which is not mounted outside /api: every
+  // response carries the id, a 404 the adapter answers there too.
   app.use(requestIdMiddleware);
-  app.use(requestLogMiddleware);
   app.use(
     helmet({
       // The directive breaks Swagger UI on plain HTTP outside localhost.

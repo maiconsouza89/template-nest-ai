@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-04
 title: 'Usar ConsoleLogger em vez de Pino'
 description: 'Por que os logs estruturados usam o ConsoleLogger do Nest, com JSON e redact, em vez de uma biblioteca dedicada como o Pino.'
 supersedes:
-superseded-by:
+superseded-by: '0015'
 ---
 
 # 0007. Usar ConsoleLogger em vez de Pino
