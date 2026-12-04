@@ -15,6 +15,7 @@ Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [A
 - `/health`, `/ready`, o Swagger UI e uma URL desconhecida fora de `/api` não geram mais linha de requisição. Sai o `STATIC_MOUNTS`.
 - Os campos vão antes da mensagem: `logger.log({ orderId }, 'Payment captured')` e `logger.error({ err: error }, 'Charge failed')`. O `ProblemDetailsFilter` não passa mais o `requestId`.
 - O mascaramento passa a valer só para os headers `authorization`, `cookie` e `set-cookie` da linha de requisição. O que a aplicação loga não é mais mascarado: nunca passe um segredo ao logger.
+- O `ProblemDetailsFilter` fica mais curto: o `detail` vem do `message` da exceção, o `ValidationException` ganha o `errorCode` `validation_error`, e o filtro deixa de encerrar a conexão de uma resposta já iniciada (nenhuma rota faz streaming). O corpo das respostas não muda.
 - Nos testes e2e, `logs(app)` lê as linhas JSON no lugar do `CapturingLogger`.
 
 Documentos: [Pipeline HTTP](reference/pipeline-http.md#logs) · [Saúde e encerramento](reference/saude.md#resposta-de-falha) · [Conhecer o template](tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)

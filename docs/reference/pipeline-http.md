@@ -371,14 +371,13 @@ O formato é publicado no documento OpenAPI como o [schema `ProblemDetails`](#sc
 
 | Exceção lançada | Status | Código do `type` |
 |---|---|---|
-| `ValidationException` (do `ValidationPipe`) | 400 | `validation_error` |
+| `ValidationException` (do `ValidationPipe`) | 400 | `validation_error`, o `errorCode` dela |
 | Outra `HttpException` do Nest, inclusive um [erro de domínio](#erros-de-domínio) | o da exceção | o `errorCode` da exceção, quando ela tem um (`task_not_found`, `missing_credentials`); senão, o nome do status em minúsculas (`not_found`, `too_many_requests`) |
 | Qualquer outra coisa | 500 | `internal_server_error` |
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
 - Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
 - Toda resposta 5xx é registrada no log com o request ID e a exceção completa; veja [Erros 5xx](#erros-5xx).
-- Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
 
 ### Erros de domínio
 
