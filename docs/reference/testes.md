@@ -30,9 +30,9 @@ Os arquivos e2e são um por feature (`auth`, `users`, `tasks`), mais `health`, `
 
 | Arquivo | Camada | Casos |
 |---|---|---|
-| `src/tasks/tasks.service.spec.ts` | Unitária | Buscar, alterar e apagar uma tarefa que o dono não tem rejeitam com `TaskNotFoundError`. |
-| `src/tasks/tasks.repository.int-spec.ts` | Integração | Os padrões do banco, duas criações simultâneas do mesmo título, a tarefa de outra conta invisível, as páginas em ordem, o filtro por status. |
-| `test/tasks.e2e-spec.ts` | E2E | 201, 409 e 400 no `POST`; a lista paginada; 200, 404 e 400 no `GET /:id`; 200, 404 e 400 no `PATCH`; 204 e 404 no `DELETE`; 401 e 403. |
+| `src/tasks/tasks.service.spec.ts` | Unitária | Quem não é membro da organização é recusado antes de qualquer acesso às tarefas; buscar, alterar e apagar uma tarefa que a organização não tem rejeitam com `TaskNotFoundError`. |
+| `src/tasks/tasks.repository.int-spec.ts` | Integração | Os padrões do banco, duas criações simultâneas do mesmo título, a tarefa de outra organização invisível, as chaves estrangeiras de `organization_id` e `created_by`, as páginas em ordem, o filtro por status. |
+| `test/tasks.e2e-spec.ts` | E2E | 201, 409 e 400 no `POST`; a lista paginada; 200, 404 e 400 no `GET /:id`; 200, 404 e 400 no `PATCH`; 204 e 404 no `DELETE`; 401, 403 e o 404 `organization_not_found` a quem não é membro; as tarefas que ficam quando um membro sai. |
 
 Antes de apagar um teste, veja que regra ele prova. Se a regra fica e nenhum outro teste a prova, o teste fica, ou muda para a camada mais barata.
 

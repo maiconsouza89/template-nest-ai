@@ -6,7 +6,7 @@ import { type Page, type PageParams, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { TaskTitleTakenError } from './tasks.errors.js';
 import {
-  TASKS_OWNER_TITLE_UNIQUE,
+  TASKS_ORGANIZATION_TITLE_UNIQUE,
   tasks,
   type Task,
   type TaskStatus,
@@ -26,19 +26,24 @@ export interface TaskPageParams extends PageParams {
   status?: TaskStatus;
 }
 
-// Every method takes the owner and only sees their tasks.
+// Every method takes the organization and only sees its tasks.
 @Injectable()
 export class TasksRepository {
   constructor(private readonly txHost: TransactionHost<DatabaseAdapter>) {}
 
-  async create(ownerId: string, task: NewTask): Promise<Task> {
+  async create(
+    organizationId: string,
+    createdBy: string,
+    task: NewTask,
+  ): Promise<Task> {
     return this.mappingTitleTaken(async () => {
-      // The named fields only: an `ownerId` from a request body must not
-      // reach a column.
+      // The named fields only: an `organizationId` from a request body must
+      // not reach a column.
       const [created] = await this.txHost.tx
         .insert(tasks)
         .values({
-          ownerId,
+          organizationId,
+          createdBy,
           title: task.title,
           description: task.description,
           status: task.status,
@@ -49,16 +54,19 @@ export class TasksRepository {
     });
   }
 
-  async findById(ownerId: string, id: string): Promise<Task | undefined> {
+  async findById(
+    organizationId: string,
+    id: string,
+  ): Promise<Task | undefined> {
     const [task] = await this.txHost.tx
       .select()
       .from(tasks)
-      .where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, id)));
+      .where(and(eq(tasks.organizationId, organizationId), eq(tasks.id, id)));
     return task;
   }
 
   async findPage(
-    ownerId: string,
+    organizationId: string,
     { limit, cursor, status }: TaskPageParams,
   ): Promise<Page<Task>> {
     // Keyset paging: no OFFSET, and one row more than the page to learn
@@ -68,7 +76,7 @@ export class TasksRepository {
       .from(tasks)
       .where(
         and(
-          eq(tasks.ownerId, ownerId),
+          eq(tasks.organizationId, organizationId),
           status ? eq(tasks.status, status) : undefined,
           cursor ? gt(tasks.id, cursor) : undefined,
         ),
@@ -79,7 +87,7 @@ export class TasksRepository {
   }
 
   async update(
-    ownerId: string,
+    organizationId: string,
     id: string,
     changes: TaskChanges,
   ): Promise<Task | undefined> {
@@ -94,16 +102,16 @@ export class TasksRepository {
           status: changes.status,
           dueAt: changes.dueAt,
         })
-        .where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, id)))
+        .where(and(eq(tasks.organizationId, organizationId), eq(tasks.id, id)))
         .returning();
       return updated;
     });
   }
 
-  async delete(ownerId: string, id: string): Promise<boolean> {
+  async delete(organizationId: string, id: string): Promise<boolean> {
     const deleted = await this.txHost.tx
       .delete(tasks)
-      .where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, id)))
+      .where(and(eq(tasks.organizationId, organizationId), eq(tasks.id, id)))
       .returning({ id: tasks.id });
     return deleted.length === 1;
   }
@@ -114,7 +122,7 @@ export class TasksRepository {
     try {
       return await write();
     } catch (error) {
-      if (isUniqueViolation(error, TASKS_OWNER_TITLE_UNIQUE)) {
+      if (isUniqueViolation(error, TASKS_ORGANIZATION_TITLE_UNIQUE)) {
         throw new TaskTitleTakenError(error);
       }
       throw error;

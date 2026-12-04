@@ -27,7 +27,7 @@ Como fazer um service sinalizar uma falha de negócio que a API responde com o s
 3. Lance o erro no service:
 
    ```ts
-   const task = await this.tasks.findById(ownerId, id);
+   const task = await this.tasks.findById(organizationId, id);
    if (!task) throw new TaskNotFoundError();
    ```
 
@@ -39,7 +39,7 @@ Como fazer um service sinalizar uma falha de negócio que a API responde com o s
      "title": "Not Found",
      "status": 404,
      "detail": "Task not found.",
-     "instance": "/api/v1/tasks/0198c0de-0000-7000-8000-000000000000",
+     "instance": "/api/v1/organizations/0198c0de-0000-7000-8000-000000000001/tasks/0198c0de-0000-7000-8000-000000000000",
      "requestId": "..."
    }
    ```

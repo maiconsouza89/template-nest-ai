@@ -42,7 +42,7 @@ export class OrdersController {
 }
 ```
 
-Uma rota com `@Can.Anyone()` atende todo usuário: é o service que limita o que cada um vê, filtrando pelo dono na query. Para deixar a rota só para um papel, veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md).
+Uma rota com `@Can.Anyone()` atende todo usuário: é o service que limita o que cada um vê, filtrando na query pelo dono ou pela organização de que quem chama é membro. Para deixar a rota só para um papel, veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md).
 
 ## Ler o usuário num controller
 

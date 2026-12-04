@@ -1,8 +1,8 @@
 # Criar uma feature
 
-Como criar um recurso novo da API copiando `src/tasks/`, a feature de referência. O exemplo cria `notes`: anotações com `title` e `body`, cada uma de uma conta.
+Como criar um recurso novo da API copiando `src/tasks/`, a feature de referência. O exemplo cria `notes`: anotações com `title` e `body`, cada uma de uma organização.
 
-A cópia já traz as decisões do template: camadas, validação, erros, dono, paginação, unicidade e testes. O trabalho é trocar os nomes e os campos. O que cada peça de `tasks` faz está em [Tarefas](../reference/tarefas.md).
+A cópia já traz as decisões do template: camadas, validação, erros, dados de uma organização, paginação, unicidade e testes. O trabalho é trocar os nomes e os campos. O que cada peça de `tasks` faz está em [Tarefas](../reference/tarefas.md).
 
 Antes de começar, o banco local precisa estar no ar (`docker compose up -d --wait`) e o `.env` precisa ter `DATABASE_URL`.
 
@@ -18,7 +18,7 @@ A pasta, a rota e a tabela levam o nome do recurso no plural, em inglês e em mi
 | `taskIdSchema`, `createTaskSchema`, `updateTaskSchema`, `listTasksQuerySchema` | `noteIdSchema`, `createNoteSchema`, `updateNoteSchema`, `listNotesQuerySchema` |
 | `TaskResponse`, `toTaskResponse` | `NoteResponse`, `toNoteResponse` |
 | `TaskNotFoundError` (`task_not_found`), `TaskTitleTakenError` (`task_title_taken`) | `NoteNotFoundError` (`note_not_found`), `NoteTitleTakenError` (`note_title_taken`) |
-| `@Controller('tasks')` | `@Controller('notes')` |
+| `@Controller('organizations/:organizationId/tasks')` | `@Controller('organizations/:organizationId/notes')` |
 
 Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`src/blog-posts/`, `blog-posts.service.ts`, `/blog-posts`) e snake_case na tabela, nas colunas e nos `errorCode` (`blog_posts`, `blog_post_not_found`).
 
@@ -47,11 +47,11 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 3. Ajuste a tabela em `notes.table.ts`:
 
-   - Mantenha `id`, `ownerId`, `createdAt`, `updatedAt` e o índice por dono e `id` como estão.
+   - Mantenha `id`, `organizationId`, `createdBy`, `createdAt`, `updatedAt` e os índices por organização e `id` e por `createdBy` como estão.
    - Troque as colunas de negócio pelas do recurso, na ordem em que a especificação lista os campos; schemas, `NewNote` e mapper seguem a mesma ordem. Coluna em snake_case, propriedade em camelCase. O tipo de cada coluna está em [Tipos de campo](#tipos-de-campo).
    - Campo obrigatório leva `.notNull()`. Um valor padrão fica também na coluna (`.default(...)`), além do schema.
    - Sem um campo de valores fixos, apague `TASK_STATUSES`, `TaskStatus` e o `check`, e os imports deles na tabela, no repositório e no mapper.
-   - Renomeie as constraints e o índice: começam pelo nome da tabela (`notes_owner_id_title_unique`, `notes_owner_id_id_index`). Se o campo único não for `title`, veja [Quando o recurso difere de `tasks`](#quando-o-recurso-difere-de-tasks).
+   - Renomeie as constraints e o índice: começam pelo nome da tabela (`notes_organization_id_title_unique`, `notes_organization_id_id_index`, `notes_created_by_index`). Se o campo único não for `title`, veja [Quando o recurso difere de `tasks`](#quando-o-recurso-difere-de-tasks).
 
 4. Gere a migration, leia o SQL e aplique; veja [Criar uma migration](criar-migration.md):
 
@@ -73,13 +73,13 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
    - `NewNote` lista os campos de negócio; `create` e `update` passam cada um pelo nome para `.values()` e `.set()`.
    - `NotePageParams` declara um campo opcional por filtro da lista, e `findPage` leva um `eq` por filtro. Compare o filtro com `undefined`, e não pela verdade do valor, quando ele pode ser `false` ou `0`: `favorite === undefined ? undefined : eq(notes.favorite, favorite)`.
-   - Toda query continua filtrando por `ownerId`.
+   - Toda query continua filtrando por `organizationId`.
 
-8. O service não muda além dos nomes. Uma regra de negócio nova entra nele e lança um erro de `notes.errors.ts`.
+8. O service não muda além dos nomes. Todo método continua chamando `this.organizations.membership(userId, organizationId)` antes de tocar no repositório: é o que responde 404 `organization_not_found` a quem não é membro. Uma regra de negócio nova entra nele e lança um erro de `notes.errors.ts`.
 
-9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. O dono fica de fora.
+9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. A organização fica de fora: é a do caminho.
 
-10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, e as queries limitam cada uma aos próprios registros. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
+10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, o service atende só os membros da organização do caminho, e as queries limitam cada uma aos registros dela. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
 
 11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
 
@@ -95,8 +95,8 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
     | Arquivo | O que ajustar |
     |---|---|
-    | `notes.service.spec.ts` | O registro de exemplo. O teste troca o repositório com `{ provide: NotesRepository, useValue }`. |
-    | `notes.repository.int-spec.ts` | Os campos gravados, o filtro da lista, o dono e a constraint única, com as duas criações simultâneas do mesmo valor. |
+    | `notes.service.spec.ts` | O registro de exemplo. O teste troca o repositório e o `OrganizationsService` com `{ provide, useValue }`. |
+    | `notes.repository.int-spec.ts` | Os campos gravados, o filtro da lista, a organização e a constraint única, com as duas criações simultâneas do mesmo valor. |
     | `test/notes.e2e-spec.ts` | As rotas, os corpos (o da resposta inteiro, o que prova os campos do mapper) e os `type` dos problemas. |
 
 13. Rode as verificações:
@@ -134,17 +134,19 @@ Um texto é gravado e comparado como chega, depois do `.trim()`: não há normal
 
 | O recurso | O que muda |
 |---|---|
-| Não tem campo único por dono | Em `tasks`, o título único é o exemplo de violação de unicidade que vira 409. Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive o das duas criações simultâneas. |
-| Tem outro campo único | A constraint `unique` é sobre `ownerId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_owner_id_slug_unique`), a constante (`NOTES_OWNER_SLUG_UNIQUE`), o erro e o `errorCode` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
+| Não tem campo único na organização | Em `tasks`, o título único é o exemplo de violação de unicidade que vira 409. Apague a constraint `unique`, a constante com o nome dela, `NoteTitleTakenError`, `mappingTitleTaken` (as escritas ficam diretas) e os testes do 409, inclusive o das duas criações simultâneas. |
+| Tem outro campo único | A constraint `unique` é sobre `organizationId` e o campo. Renomeie pelo campo tudo o que leva `Title`: a constraint (`notes_organization_id_slug_unique`), a constante (`NOTES_ORGANIZATION_SLUG_UNIQUE`), o erro e o `errorCode` (`NoteSlugTakenError`, `note_slug_taken`), o método `mappingSlugTaken`, os comentários e os nomes dos testes. Uma sigla no nome de classe só tem a inicial maiúscula (`NoteUrlTakenError`). |
 | Dispensa email verificado | Tire `@Authenticate({ verifiedEmail: true })` do controller e os testes do 403 `email_unverified`. |
 | Não tem alteração, ou não tem exclusão | Apague a rota, o método do service e o do repositório, o schema de alteração e os testes. |
 | Um campo opcional precisa ser apagável pelo `PATCH` | Declare o campo como `.nullable()` nos campos compartilhados e trate `null` como "apagar" no tipo `NoteChanges`. Os demais campos continuam recusando `null`. |
 | É restrito a um papel | Crie uma policy e troque o `@Can.Anyone()` por `@Can(NotesPolicy, 'habilidade')`; veja [Restringir uma rota com uma policy](restringir-rota-com-policy.md). |
-| Referencia outro recurso do mesmo dono | A coluna referencia a tabela do outro recurso (`references(() => tasks.id, { onDelete: 'cascade' })`, importando o `*.table.ts`). O service confere que o registro referenciado é do dono, pelo service da outra feature, importando o módulo dela. |
+| Referencia outro recurso da mesma organização | A coluna referencia a tabela do outro recurso (`references(() => tasks.id, { onDelete: 'cascade' })`, importando o `*.table.ts`). O service confere que o registro referenciado é da organização, pelo service da outra feature, importando o módulo dela. |
+| Depende do papel na organização | Mantenha a conferência de participação; passe o membro que `membership()` devolve a uma policy da feature com `AuthorizationService.authorize()`. Veja [Recursos de uma organização](../reference/autorizacao.md#recursos-de-uma-organização). |
+| Pertence a uma conta, não a uma organização | Troque `organizationId` e `createdBy` por um `ownerId` que referencia `users.id` com `onDelete: 'cascade'`, tire o `:organizationId` da rota, a chamada a `membership()` e o import do `OrganizationsModule`, e filtre toda query por `ownerId`. Veja [Recursos com dono](../reference/autorizacao.md#recursos-com-dono). |
 
 O que não muda em nenhum caso:
 
-- O registro de outra conta responde 404, também para `admin`, e o `:id` que não é UUID responde 400 `validation_error`.
+- O registro de outra organização, e a organização de que quem chama não é membro, respondem 404, também para um `admin` do sistema; o `:id` que não é UUID responde 400 `validation_error`.
 - O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/arquitetura.md#regras-do-dependency-cruiser).
 - A unicidade é decidida pela constraint do banco, e não por uma consulta antes da escrita.
 - A lista pagina por cursor; veja [Paginar uma lista](paginar-uma-lista.md).

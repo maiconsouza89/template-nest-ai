@@ -7,6 +7,7 @@ Termos do template, em ordem alfabética.
 - **ADR**: registro de uma decisão de arquitetura ou tecnologia, em [`docs/adr/`](adr/index.md).
 - **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Arquitetura](reference/arquitetura.md#antipatterns).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. Veja [Arquitetura](reference/arquitetura.md#conceitos-que-as-regras-usam).
+- **Autor**: a conta que criou uma tarefa, em `createdBy`. Não dá nenhum direito sobre ela: a tarefa é da organização, fica quando o autor sai e perde o autor quando a conta dele é excluída. Veja [Tarefas](reference/tarefas.md#quando-um-membro-sai).
 - **Banco modelo**: o banco `model` do container de teste, que recebe as migrations uma vez por execução e é clonado (`CREATE DATABASE ... TEMPLATE model`) para cada arquivo de teste. Veja [Testes](reference/testes.md).
 - **Caixa de teste**: transporte de email em memória que os testes usam no lugar do SMTP, lido com `mailbox(app)`. Veja [Email](reference/email.md).
 - **Caso aceito**: código que parece violar um item do checklist de revisão, ou uma recomendação das fontes oficiais, mas foi avaliado e fica como está. Cada um diz onde está, o antipattern, por que é aceito e quando volta a ser problema. Veja [Arquitetura](reference/arquitetura.md#casos-aceitos).
@@ -56,7 +57,7 @@ Termos do template, em ordem alfabética.
 - **Squash**: forma de merge que junta todos os commits de um pull request num commit só na `main`, com o título do pull request. É a única aceita no repositório. Veja [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md#merge-por-squash).
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote e nada mais: os métodos da interface que o pacote define e o `deleteExpired(now)` que o job de limpeza chama. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
-- **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma conta. Veja [Tarefas](reference/tarefas.md).
+- **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma organização; todo membro dela a vê e altera. Veja [Tarefas](reference/tarefas.md).
 - **Template**: este repositório, como ponto de partida de um projeto novo. No GitHub, um repositório marcado como template oferece o botão **Use this template**. Veja [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md).
 - **Template de email**: arquivo HTML de `src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Autenticação](reference/autenticacao.md#token).

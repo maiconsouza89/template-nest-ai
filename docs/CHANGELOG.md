@@ -2,6 +2,22 @@
 
 ## Não lançado
 
+### 2026-12-03 — Tarefas pertencem a uma organização
+
+Etapa do roadmap de Organizações (#45). Há migration nova, `move_tasks_to_organizations`.
+
+**Quebra o contrato:** as rotas de tarefas mudaram de `/api/v1/tasks` para `/api/v1/organizations/:organizationId/tasks`; as antigas respondem 404. **Apaga dados:** a migration apaga todas as tarefas existentes, em vez de movê-las para uma organização do dono.
+
+- Uma tarefa pertence a uma organização (`organization_id`, com `ON DELETE CASCADE`), não mais a uma conta (`owner_id` saiu). Todo membro, de qualquer papel, cria, vê, altera e apaga todas as tarefas da organização.
+- Quem não é membro, e uma organização que não existe, recebem o mesmo 404 `organization_not_found`. Uma tarefa de outra organização responde 404 `task_not_found`.
+- A tarefa guarda quem a criou em `created_by` (`ON DELETE SET NULL`, com índice), e a resposta ganha `createdBy`. As tarefas ficam na organização quando o autor sai ou é removido, e perdem o autor quando a conta dele é excluída.
+- O título é único por organização (`tasks_organization_id_title_unique`), não mais por conta.
+- `OrganizationsService.membership(userId, organizationId)` é público: devolve o membro ou rejeita com `OrganizationNotFoundError`. É o que uma feature com dados de uma organização chama antes de tocar neles.
+- `tasks` continua sendo a feature de referência, agora com dados de uma organização; o como-fazer de criar uma feature diz o que trocar para um recurso que pertence a uma conta.
+- Caso aceito novo: a participação é conferida sem trava, e um membro removido no mesmo instante em que grava uma tarefa ainda conclui essa escrita.
+
+Documentos: [Tarefas](reference/tarefas.md) · [Organizações](reference/organizacoes.md#organizationsservice) · [Autorização](reference/autorizacao.md#recursos-de-uma-organização) · [Arquitetura](reference/arquitetura.md#participação-conferida-sem-trava-nas-tarefas) · [Criar uma feature](how-to/criar-uma-feature.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Testes](reference/testes.md) · [Banco de dados](reference/banco-de-dados.md#listas-paginadas) · [Pipeline HTTP](reference/pipeline-http.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — Organizações: convidar usuários por email
 
 Etapa 3 do roadmap de Organizações (#44). Há migration nova, `create_organization_invitations`, com a tabela `organization_invitations`.

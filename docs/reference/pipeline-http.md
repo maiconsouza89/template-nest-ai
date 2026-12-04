@@ -104,8 +104,8 @@ As rotas de negócio ficam sob `/api/v1`. A aplicação tem o prefixo global `ap
 
 | Declaração do controller | Caminho |
 |---|---|
-| `@Controller('tasks')` | `/api/v1/tasks` |
-| `@Controller({ path: 'tasks', version: '2' })` | `/api/v2/tasks` |
+| `@Controller('users')` | `/api/v1/users` |
+| `@Controller({ path: 'users', version: '2' })` | `/api/v2/users` |
 | `@Controller({ path: 'status', version: VERSION_NEUTRAL })` | `/api/status` |
 | O `HealthController`, neutro de versão e fora do prefixo | `/health` e `/ready` |
 
@@ -358,7 +358,7 @@ X-Request-Id: 0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11
   "title": "Bad Request",
   "status": 400,
   "detail": "The request is invalid.",
-  "instance": "/api/v1/tasks",
+  "instance": "/api/v1/organizations/0198c0de-0000-7000-8000-000000000001/tasks",
   "requestId": "0b0f6f0e-6a55-4a3b-9d4c-3a1f0e6f9c11",
   "errors": [
     { "path": "title", "message": "Too small: expected string to have >=1 characters" }
@@ -456,7 +456,7 @@ O nível `error` vai para stderr; os outros, para stdout. O processo não grava 
 Linha em JSON:
 
 ```json
-{"level":"log","pid":4012,"timestamp":1796140371928,"message":"GET /api/v1/tasks/:id 200 3ms","context":"HTTP","method":"GET","route":"/api/v1/tasks/:id","status":200,"durationMs":3,"requestId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b"}
+{"level":"log","pid":4012,"timestamp":1796140371928,"message":"GET /api/v1/organizations/:organizationId/tasks/:id 200 3ms","context":"HTTP","method":"GET","route":"/api/v1/organizations/:organizationId/tasks/:id","status":200,"durationMs":3,"requestId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b"}
 ```
 
 | Campo | Conteúdo |
@@ -487,13 +487,13 @@ O `requestLogMiddleware` escreve uma linha quando a resposta termina, com o cont
 | Campo | Conteúdo |
 |---|---|
 | `method` | Método HTTP. |
-| `route` | Padrão da rota (`/api/v1/tasks/:id`). Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saem como `/docs/*`, inclusive o 304 do navegador que revalida o cache; a página `/docs`, o `swagger-ui-init.js` e o `/docs-json` são rotas e saem com o próprio caminho. `unmatched` quando a requisição não chegou a um handler nem a um arquivo (URL desconhecida, inclusive um arquivo inexistente sob `/docs`, método errado, body ilegível). |
+| `route` | Padrão da rota (`/api/v1/organizations/:organizationId/tasks/:id`). Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saem como `/docs/*`, inclusive o 304 do navegador que revalida o cache; a página `/docs`, o `swagger-ui-init.js` e o `/docs-json` são rotas e saem com o próprio caminho. `unmatched` quando a requisição não chegou a um handler nem a um arquivo (URL desconhecida, inclusive um arquivo inexistente sob `/docs`, método errado, body ilegível). |
 | `status` | Status da resposta. |
 | `durationMs` | Milissegundos entre a chegada da requisição e o fim da resposta. |
 | `requestId` | O mesmo valor do header `X-Request-Id`. |
 | `userId` | ID do usuário autenticado (`req.user.id`). Ausente em requisição anônima. |
 
-A mensagem repete os principais: `GET /api/v1/tasks/:id 200 3ms`.
+A mensagem repete os principais: `GET /api/v1/organizations/:organizationId/tasks/:id 200 3ms`.
 
 - O nível é `error` para status 500 ou maior e `log` para os demais.
 - A linha é escrita no evento `finish` da resposta. Uma requisição que o cliente abandona antes da resposta, ou uma resposta cortada no meio do envio, não gera a linha.
@@ -562,7 +562,7 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 
 | Parte | Origem |
 |---|---|
-| Caminhos e métodos | Os controllers da aplicação. As rotas de negócio aparecem com o prefixo, como `/api/v1/tasks`. |
+| Caminhos e métodos | Os controllers da aplicação. As rotas de negócio aparecem com o prefixo, como `/api/v1/organizations/{organizationId}/tasks`. |
 | Corpo, query e parâmetros de rota | O schema Zod de `@Body/@Query/@Param({ schema })`, o mesmo que valida a requisição. |
 | Respostas de erro | Toda operação tem a resposta `default` em `application/problem+json`, com o schema `ProblemDetails`. |
 | `operationId` | `<Controller>_<método>_api_v<versão>`, como `TasksController_create_api_v1`. |

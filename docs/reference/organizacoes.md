@@ -235,13 +235,14 @@ Ver a organização, listar os membros e sair dela não têm habilidade: basta s
 
 ## `OrganizationsService`
 
-O `OrganizationsModule` exporta o service e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer` e o namespace `organizations`.
+O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limpeza e pelas tarefas, e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer` e o namespace `organizations`.
 
 | Método | Resultado | Erro |
 |---|---|---|
 | `createWithOwner(owner, name)` | `{ owner, organization }`: a conta, a organização e o vínculo `owner`, num `@Transactional()`. Usado pelo cadastro. | `EmailAlreadyRegisteredError`. |
 | `list(user, { limit, cursor? })` | Uma página das organizações do usuário. | |
 | `findOne(user, organizationId)` | A organização, com o papel do usuário. | `OrganizationNotFoundError`. |
+| `membership(userId, organizationId)` | O membro (`{ userId, email, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
 | `rename(user, organizationId, name)` | A organização renomeada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `listMembers(user, organizationId, page)` | Uma página dos membros. | `OrganizationNotFoundError`. |
 | `changeMemberRole(user, organizationId, userId, role)` | O membro com o papel novo; apaga os convites que ele enviou e o papel novo não permite. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `LastOwnerError`. |

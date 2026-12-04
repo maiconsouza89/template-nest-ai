@@ -369,7 +369,8 @@ describe('HTTP pipeline (e2e)', () => {
     it('serves the document at /docs-json, with stable operation ids and the problem schema', async () => {
       const { body } = await http().get('/docs-json').expect(200);
 
-      const operation = body.paths['/api/v1/tasks/{id}'].get;
+      const operation =
+        body.paths['/api/v1/organizations/{organizationId}/tasks/{id}'].get;
       expect(operation.operationId).toBe('TasksController_findOne_api_v1');
       expect(operation.responses.default.content).toEqual({
         'application/problem+json': {

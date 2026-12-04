@@ -200,7 +200,7 @@ Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de 
 | Rota | Itens |
 |---|---|
 | `GET /users` | Contas; veja [Usuários](usuarios.md#rotas). |
-| `GET /tasks` | Tarefas da conta, com filtro por `?status=`; veja [Tarefas](tarefas.md#get-tasks). |
+| `GET /organizations/:organizationId/tasks` | Tarefas da organização, com filtro por `?status=`; veja [Tarefas](tarefas.md#get-tasks). |
 | `GET /organizations` | Organizações de que a conta é membro, com o papel dela; veja [Organizações](organizacoes.md#listas). |
 | `GET /organizations/:organizationId/members` | Membros da organização, em ordem de `userId`, que é também o cursor; veja [Organizações](organizacoes.md#listas). |
 | `GET /organizations/:organizationId/invitations` | Convites pendentes da organização que não venceram; veja [Organizações](organizacoes.md#listas). |

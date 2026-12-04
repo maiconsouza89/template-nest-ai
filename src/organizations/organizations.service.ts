@@ -93,6 +93,21 @@ export class OrganizationsService {
     return organization;
   }
 
+  /**
+   * The membership of `userId` in the organization, for this service and for
+   * the features whose data belongs to an organization. Rejects with
+   * `OrganizationNotFoundError` when they are not a member: whether the
+   * organization exists is not revealed.
+   */
+  async membership(userId: string, organizationId: string): Promise<Member> {
+    const membership = await this.organizations.findMember(
+      organizationId,
+      userId,
+    );
+    if (!membership) throw new OrganizationNotFoundError();
+    return membership;
+  }
+
   @Transactional()
   async rename(
     user: UserAccount,
@@ -116,7 +131,7 @@ export class OrganizationsService {
     organizationId: string,
     page: PageParams,
   ): Promise<Page<Member>> {
-    await this.membership(user, organizationId);
+    await this.membership(user.id, organizationId);
     return this.organizations.findMemberPage(organizationId, page);
   }
 
@@ -231,7 +246,7 @@ export class OrganizationsService {
     organizationId: string,
     page: PageParams,
   ): Promise<Page<Invitation>> {
-    const membership = await this.membership(user, organizationId);
+    const membership = await this.membership(user.id, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
       'manageInvitations',
@@ -315,7 +330,7 @@ export class OrganizationsService {
       organizationId,
       user.id,
     );
-    const membership = await this.membership(user, organizationId);
+    const membership = await this.membership(user.id, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
       'invite',
@@ -338,18 +353,6 @@ export class OrganizationsService {
     return { invitation, organizationName: organizationName! };
   }
 
-  private async membership(
-    user: UserAccount,
-    organizationId: string,
-  ): Promise<Member> {
-    const membership = await this.organizations.findMember(
-      organizationId,
-      user.id,
-    );
-    if (!membership) throw new OrganizationNotFoundError();
-    return membership;
-  }
-
   // The lock comes first, so the memberships read after it are the ones the
   // change is written over: two owners demoting each other at once take turns.
   private async lockedMembership(
@@ -357,7 +360,7 @@ export class OrganizationsService {
     organizationId: string,
   ): Promise<Member> {
     await this.organizations.lock(organizationId, user.id);
-    return this.membership(user, organizationId);
+    return this.membership(user.id, organizationId);
   }
 
   private async member(

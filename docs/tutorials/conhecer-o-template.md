@@ -2,7 +2,7 @@
 
 Neste tutorial, você sobe a API na sua máquina, usa a feature de referência como um cliente usaria e faz uma mudança completa nela: um campo novo, com migration, testes e todas as verificações da entrega passando. No fim, desfaz tudo e volta ao template limpo.
 
-Ao terminar, você terá visto, funcionando, as peças que todo projeto feito a partir do template usa: a autenticação, o formato dos erros, o isolamento por dono, a linha de log de cada requisição, as três camadas de teste e as regras de arquitetura do lint.
+Ao terminar, você terá visto, funcionando, as peças que todo projeto feito a partir do template usa: a autenticação, o formato dos erros, o isolamento por organização, a linha de log de cada requisição, as três camadas de teste e as regras de arquitetura do lint.
 
 O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas funcionam aqui; o *porquê* está nos documentos de [explicação](../explanation/), linkados ao longo do caminho.
 
@@ -84,10 +84,22 @@ API=http://localhost:3000/api/v1
    TOKEN=<o valor de accessToken>
    ```
 
-3. Tente criar uma tarefa:
+3. As tarefas pertencem a uma organização, e as rotas delas ficam sob a organização. Liste as suas:
 
    ```bash
-   curl -i -X POST $API/tasks \
+   curl $API/organizations -H "Authorization: Bearer $TOKEN"
+   ```
+
+   Você deve ver a `Minha empresa`, com `"role":"owner"`. Guarde o endereço das tarefas dela:
+
+   ```bash
+   TASKS=$API/organizations/<o id da organização>/tasks
+   ```
+
+4. Tente criar uma tarefa:
+
+   ```bash
+   curl -i -X POST $TASKS \
      -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Ler o tutorial"}'
@@ -101,7 +113,7 @@ API=http://localhost:3000/api/v1
      "title": "Forbidden",
      "status": 403,
      "detail": "Email address not verified",
-     "instance": "/api/v1/tasks",
+     "instance": "/api/v1/organizations/01a23c0f-.../tasks",
      "requestId": "cf78249e-..."
    }
    ```
@@ -133,13 +145,13 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
 1. Crie uma tarefa:
 
    ```bash
-   curl -X POST $API/tasks \
+   curl -X POST $TASKS \
      -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Ler o tutorial"}'
    ```
 
-   Você deve ver `201` com a tarefa, já com os padrões preenchidos:
+   Você deve ver `201` com a tarefa, já com os padrões preenchidos e o `id` da sua conta em `createdBy`:
 
    ```json
    {
@@ -148,6 +160,7 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
      "description": null,
      "status": "todo",
      "dueAt": null,
+     "createdBy": "01a23c0f-5b2e-7c41-8d3a-9f1e2b3c4d5e",
      "createdAt": "2026-12-03T13:21:04.680Z",
      "updatedAt": "2026-12-03T13:21:04.680Z"
    }
@@ -159,12 +172,12 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
    ID=<o id da tarefa>
    ```
 
-2. Repita exatamente o mesmo comando. Você deve ver `409` com `"type":"/problems/task_title_taken"`: o título é único por conta.
+2. Repita exatamente o mesmo comando. Você deve ver `409` com `"type":"/problems/task_title_taken"`: o título é único na organização.
 
 3. Mande um body inválido:
 
    ```bash
-   curl -X POST $API/tasks \
+   curl -X POST $TASKS \
      -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' \
      -d '{"title":"","status":"archived"}'
@@ -179,18 +192,18 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
    ]
    ```
 
-4. Crie uma segunda conta, `outra@example.com`, repetindo os passos [2](#2-criar-uma-conta) e [3](#3-confirmar-o-email) com esse email, e guarde o access token dela em `OUTRA`. Com ele, peça a tarefa da primeira conta:
+4. Crie uma segunda conta, `outra@example.com`, repetindo os passos [2](#2-criar-uma-conta) e [3](#3-confirmar-o-email) com esse email, e guarde o access token dela em `OUTRA`. Não troque o `TASKS`: ele continua apontando para a sua organização. Com ele, peça a tarefa da primeira conta:
 
    ```bash
-   curl $API/tasks/$ID -H "Authorization: Bearer $OUTRA"
+   curl $TASKS/$ID -H "Authorization: Bearer $OUTRA"
    ```
 
-   Você deve ver `404` com `"type":"/problems/task_not_found"`. A resposta é a mesma de uma tarefa que não existe: a outra conta não descobre nem que o ID existe.
+   Você deve ver `404` com `"type":"/problems/organization_not_found"`. A outra conta ganhou uma organização própria no cadastro e não é membro da sua; a resposta é a mesma de uma organização que não existe, e ela não descobre nem que o ID existe. Quem é membro da sua organização, de qualquer papel, vê e altera todas as tarefas dela.
 
 5. Volte ao terminal da API. Cada requisição que você fez deixou uma linha como esta:
 
    ```
-   LOG [HTTP] POST /api/v1/tasks 409 6ms { method: 'POST', route: '/api/v1/tasks', status: 409, durationMs: 6, requestId: 'c6f86ca9-...', userId: '01a23c10-...' }
+   LOG [HTTP] POST /api/v1/organizations/:organizationId/tasks 409 6ms { method: 'POST', route: '/api/v1/organizations/:organizationId/tasks', status: 409, durationMs: 6, requestId: 'c6f86ca9-...', userId: '01a23c10-...' }
    ```
 
    O `requestId` é o mesmo do corpo do erro e do header `X-Request-Id`. É por ele que se acha no log a requisição de que um cliente reclama.
@@ -276,13 +289,13 @@ git switch -c tutorial/prioridade
 4. A API recarregou sozinha. Crie uma tarefa sem prioridade (`{"title":"Escrever a documentação"}`) e outra com `"priority":"high"`:
 
    ```bash
-   curl -X POST $API/tasks \
+   curl -X POST $TASKS \
      -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Revisar o PR","priority":"high"}'
    ```
 
-   Você deve ver `"priority":"medium"` na primeira e `"priority":"high"` na segunda. Peça também a tarefa que você criou antes da mudança (`curl $API/tasks/$ID -H "Authorization: Bearer $TOKEN"`): ela veio com `"priority":"medium"`, o padrão da coluna. E `"priority":"urgent"` responde `400`, com `path: "priority"` em `errors`.
+   Você deve ver `"priority":"medium"` na primeira e `"priority":"high"` na segunda. Peça também a tarefa que você criou antes da mudança (`curl $TASKS/$ID -H "Authorization: Bearer $TOKEN"`): ela veio com `"priority":"medium"`, o padrão da coluna. E `"priority":"urgent"` responde `400`, com `path: "priority"` em `errors`.
 
 ### Os testes
 
@@ -295,7 +308,7 @@ npm run lint
 Você deve ver o `tsc` reprovar o teste unitário do service:
 
 ```
-src/tasks/tasks.service.spec.ts(8,7): error TS2741: Property 'priority' is missing in type ...
+src/tasks/tasks.service.spec.ts(11,7): error TS2741: Property 'priority' is missing in type ...
 ```
 
 E os testes de integração:
@@ -304,14 +317,14 @@ E os testes de integração:
 npm run test:int
 ```
 
-Você deve ver uma falha em `creates the task of the owner, with the defaults of the database`, com `+ "priority": "medium"` na diferença. Os testes comparam a tarefa inteira, então um campo novo não passa despercebido.
+Você deve ver uma falha em `creates the task of the organization, with the defaults of the database`, com `+ "priority": "medium"` na diferença. Os testes comparam a tarefa inteira, então um campo novo não passa despercebido.
 
 Acerte as três camadas:
 
 1. Em `src/tasks/tasks.service.spec.ts`, acrescente `priority: 'medium',` à tarefa de exemplo, depois de `status`.
-2. Em `src/tasks/tasks.repository.int-spec.ts`, acrescente `priority: 'medium',` depois de `status: 'todo',` no teste `creates the task of the owner, with the defaults of the database`. É esse teste que prova o padrão da coluna.
+2. Em `src/tasks/tasks.repository.int-spec.ts`, acrescente `priority: 'medium',` depois de `status: 'todo',` no teste `creates the task of the organization, with the defaults of the database`. É esse teste que prova o padrão da coluna.
 3. Em `test/tasks.e2e-spec.ts`:
-   - no teste `answers 201 with the task, todo by default and the title trimmed`, acrescente `priority: 'medium',` ao corpo esperado;
+   - no teste `answers 201 with the task, todo by default, the title trimmed and the caller as its author`, acrescente `priority: 'medium',` ao corpo esperado;
    - no teste `answers 400 for an invalid body, naming each field`, mande também `priority: 'urgent'` no body e espere `'priority'` entre `'status'` e `'dueAt'` na lista de `path`.
 
 Formate os arquivos que você mexeu:

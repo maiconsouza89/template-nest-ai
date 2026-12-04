@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 
-/** Also what the task of another user is: its existence is not revealed. */
+/** Also what the task of another organization is: its existence is not revealed. */
 export class TaskNotFoundError extends NotFoundException {
   constructor() {
     super('Task not found.', { errorCode: 'task_not_found' });

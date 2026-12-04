@@ -10,8 +10,8 @@ A pergunta que o template faz para cada regra é: **qual é a camada mais barata
 
 | A regra | Onde pode falhar | A camada |
 |---|---|---|
-| A tarefa que o dono não tem vira `TaskNotFoundError` | No service, que decide o erro | Unitária, com o repositório trocado |
-| A tarefa de outra conta é invisível | Na query, que filtra por dono | Integração, com SQL real |
+| A tarefa que a organização não tem vira `TaskNotFoundError` | No service, que decide o erro | Unitária, com o repositório trocado |
+| A tarefa de outra organização é invisível | Na query, que filtra por organização | Integração, com SQL real |
 | Duas criações simultâneas do mesmo título dão uma tarefa só | Na constraint do banco | Integração, com chamadas simultâneas |
 | A API responde 404 em `application/problem+json` | No caminho inteiro da requisição | E2E |
 
@@ -21,7 +21,7 @@ A consequência aparece quando uma regra muda: um teste quebra, na camada em que
 
 ## O teste compara o objeto inteiro
 
-Os testes que provam a forma de um registro ou de uma resposta comparam o objeto inteiro com `toEqual`, e não só os campos que o caso cobre. O e2e do `POST /tasks` confere o corpo completo da resposta, e o teste de integração do `create` confere a linha completa, com os padrões do banco.
+Os testes que provam a forma de um registro ou de uma resposta comparam o objeto inteiro com `toEqual`, e não só os campos que o caso cobre. O e2e do `POST /organizations/:organizationId/tasks` confere o corpo completo da resposta, e o teste de integração do `create` confere a linha completa, com os padrões do banco.
 
 Parece excesso, mas é o que torna a cobertura do mapper e dos padrões gratuita. Um campo novo na tabela que não aparece na resposta, ou aparece sem querer, quebra o e2e. Um padrão de coluna que muda quebra a integração. O [tutorial](../tutorials/conhecer-o-template.md#os-testes) mostra isso acontecendo: acrescentar `priority` às tarefas faz os testes das três camadas cobrarem o campo, sem que nenhum teste novo tenha sido escrito para isso.
 
@@ -39,7 +39,7 @@ O preço é o Docker: sem ele, só a camada unitária roda, na máquina e no CI.
 
 ## Concorrência
 
-Algumas regras não podem falhar numa chamada só. "Um título por dono" passa em qualquer teste sequencial, e quebra quando duas requisições chegam juntas, se o código conferir o título antes de gravar. As duas conferências passam, as duas gravam.
+Algumas regras não podem falhar numa chamada só. "Um título por organização" passa em qualquer teste sequencial, e quebra quando duas requisições chegam juntas, se o código conferir o título antes de gravar. As duas conferências passam, as duas gravam.
 
 O template resolve isso de dois jeitos que andam juntos. No código, a regra fica com o banco: a unicidade é decidida pela constraint, e não por uma consulta antes da escrita; o update é uma operação condicional só, e não uma leitura seguida de uma gravação. No teste, a regra é provada do jeito que quebraria: duas chamadas ao mesmo tempo, com `Promise.allSettled`, conferindo que uma passou, a outra recebeu o erro de domínio e o banco ficou com um registro só.
 
