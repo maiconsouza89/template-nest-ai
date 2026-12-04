@@ -60,7 +60,7 @@ describe('Health (e2e)', () => {
       'req-ready-down',
       (l) => l.context === 'ProblemDetailsFilter',
     );
-    expect(line).toMatchObject({ level: 'error', status: 503 });
+    expect(line).toMatchObject({ level: 50, status: 503 });
     await http().get('/health').expect(200);
   });
 

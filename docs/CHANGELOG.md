@@ -8,13 +8,13 @@ Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [A
 
 **Quebra o formato de log:** painéis e alertas que consultam os campos antigos precisam mudar. **Quebra a convenção de log:** o objeto de campos vem antes da mensagem.
 
-- Toda linha escrita durante uma requisição, por qualquer `Logger`, leva o `requestId`, sem que ele seja passado.
-- Campos do Pino: `msg` no lugar de `message`, `time` no lugar de `timestamp`, `err` no lugar de `error`, e `hostname`. O `level` continua em texto, mas `log` vira `info` e `verbose` vira `trace`.
-- JSON em stdout em todos os ambientes, inclusive `error`. `npm run start:dev` e `npm run start:debug` mostram o log pelo `pino-pretty`.
-- A linha de requisição passa a ser a do `pino-http`: `request completed` (ou `request errored` no 5xx), com `method`, `route`, `res.statusCode`, `responseTime`, `requestId` e `userId`. Saem o contexto `HTTP`, `status` e `durationMs`.
+- Toda linha escrita durante uma requisição, por qualquer `Logger`, leva o `reqId`, sem que ele seja passado. É o mesmo valor do header `X-Request-Id` e do `requestId` do corpo de erro.
+- Configuração padrão do Pino e do `pino-http`. Campos do Pino: `msg` no lugar de `message`, `time` no lugar de `timestamp`, `err` no lugar de `error`, e `hostname`. O `level` vira número (30 `info`, 50 `error`).
+- JSON em stdout em todos os ambientes. `npm run start:dev` e `npm run start:debug` mostram o log pelo `pino-pretty`.
+- A linha de requisição passa a ser a do `pino-http`: `request completed` (ou `request errored` no 5xx, ainda em nível 30), com `req` (método, URL, headers), `res`, `responseTime` e `reqId`. Saem o contexto `HTTP`, `route`, `status`, `durationMs` e `userId`.
 - `/health`, `/ready`, o Swagger UI e uma URL desconhecida fora de `/api` não geram mais linha de requisição. Sai o `STATIC_MOUNTS`.
 - Os campos vão antes da mensagem: `logger.log({ orderId }, 'Payment captured')` e `logger.error({ err: error }, 'Charge failed')`. O `ProblemDetailsFilter` não passa mais o `requestId`.
-- O mascaramento vale na raiz e um nível abaixo, com o nome exato, e escreve `[Redacted]`. Antes valia em qualquer profundidade e sem diferenciar maiúsculas.
+- O mascaramento passa a valer só para os headers `authorization`, `cookie` e `set-cookie` da linha de requisição. O que a aplicação loga não é mais mascarado: nunca passe um segredo ao logger.
 - Nos testes e2e, `logs(app)` lê as linhas JSON no lugar do `CapturingLogger`.
 
 Documentos: [Pipeline HTTP](reference/pipeline-http.md#logs) · [Saúde e encerramento](reference/saude.md#resposta-de-falha) · [Conhecer o template](tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)

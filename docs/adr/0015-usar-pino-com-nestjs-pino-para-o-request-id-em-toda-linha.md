@@ -21,13 +21,13 @@ A ADR 0007 escolheu o `ConsoleLogger` do Nest, e o request ID só saía na linha
 
 ## Decisão
 
-Escolhido o **Pino pelo `nestjs-pino`**, na configuração mais próxima do padrão: campos do Pino e linha `request completed` do `pino-http`, mudando só o que tem motivo de segurança ou operação (serializers de `req` e `res` restritos, `redact`, `level` em texto, o id com o nome `requestId` do contrato público). JSON em stdout em todos os ambientes, e o código das features continua usando só o `Logger` de `@nestjs/common`.
+Escolhido o **Pino pelo `nestjs-pino`**, na configuração padrão do Pino e do `pino-http`, com três opções: `quietReqLogger`, `redact` dos headers de credencial e `autoLogging.ignore` das verificações de saúde. JSON em stdout em todos os ambientes, e o código das features continua usando só o `Logger` de `@nestjs/common`.
 
 ## Consequências
 
 - Bom: toda linha escrita durante uma requisição, por qualquer `Logger`, sai com `requestId`, o mesmo valor do header `X-Request-Id` e do corpo de erro.
-- Ruim: os campos do log mudam (`msg`, `time`, `req`, `res`, `responseTime`): consultas que usavam `message`, `route` ou `durationMs` quebram.
-- Ruim: o `redact` do Pino é por caminho, diferencia maiúsculas e o `*` cobre um nível; uma chave sensível com outra caixa ou mais funda sai como está.
+- Ruim: os campos do log mudam (`msg`, `time`, `reqId`, `req`, `res`, `responseTime`, `level` numérico): consultas que usavam `message`, `route`, `durationMs` ou `userId` quebram, e agrupar por rota exige normalizar a `url`.
+- Ruim: só os headers `authorization`, `cookie` e `set-cookie` são mascarados; um segredo passado ao logger pela aplicação sai como está.
 - Ruim: o `Logger` do `nestjs-pino` pede o estilo do Pino, `logger.log({ campos }, 'msg')`; um objeto depois da mensagem vira o `context`, e os campos se perdem sem erro.
 - Ruim: entram três dependências de produção (`nestjs-pino`, `pino`, `pino-http`), de uma integração da comunidade que só documenta Express e Fastify; o `NodeAdapter` fica coberto pelos testes e2e.
 
@@ -36,7 +36,7 @@ Escolhido o **Pino pelo `nestjs-pino`**, na configuração mais próxima do padr
 Consultado em 2026-12-04.
 
 - [nestjs-pino, README](https://github.com/iamolegga/nestjs-pino): contexto da requisição em toda linha pelo `Logger`, `bufferLogs` com `app.useLogger(app.get(Logger))`, e opções do `pino-http` repassadas em `pinoHttp`.
-- [pino-http, opções](https://github.com/pinojs/pino-http#pinohttpopts-stream): `quietReqLogger`, `customAttributeKeys.reqId`, `genReqId`, `autoLogging.ignore` e `customLogLevel`, usados na configuração.
-- [Pino, redaction](https://github.com/pinojs/pino/blob/main/docs/redaction.md): `redact` por caminho, com `*` de um nível.
+- [pino-http, opções](https://github.com/pinojs/pino-http#pinohttpopts-stream): `quietReqLogger` e `autoLogging.ignore`, usados na configuração, e o `req.id` reaproveitado como id da requisição.
+- [Pino, redaction](https://github.com/pinojs/pino/blob/main/docs/redaction.md): `redact` por caminho, como `req.headers.authorization`.
 - [Logger, documentação do NestJS](https://docs.nestjs.com/techniques/logger): recomendação do `ConsoleLogger` e de uma biblioteca dedicada só quando há necessidade além dele.
 - [nestjs-pino 5.3.2, npm](https://www.npmjs.com/package/nestjs-pino/v/5.3.2): as peer dependencies aceitam `@nestjs/core` `^12.0.2`, `pino` `^10` e `pino-http` `^11`.

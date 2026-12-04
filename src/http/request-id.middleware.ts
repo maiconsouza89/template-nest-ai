@@ -29,13 +29,13 @@ export function ensureRequestId(
 
 /**
  * Assigns the request id before guards and pipes run, so that responses they
- * refuse carry it too.
+ * refuse carry it too. `req.id` is the id the request logger uses.
  */
 export function requestIdMiddleware(
   req: IncomingMessage,
   res: ServerResponse,
   next: () => void,
 ): void {
-  ensureRequestId(req, res);
+  req.id = ensureRequestId(req, res);
   next();
 }

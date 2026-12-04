@@ -11,7 +11,7 @@ Referência de como a aplicação sobe e do que toda requisição atravessa: [in
 | `src/app.module.ts` | Módulo raiz. Importa o `LoggingModule` antes dos módulos que registram middleware e o `RateLimitModule` depois do `AuthenticationModule`. |
 | `src/config/http.config.ts` | Namespace `http` (`corsOrigins`, `openapiEnabled`, `trustProxy`). Veja [Configuração](configuracao.md). |
 | `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
-| `src/http/logging.module.ts` | `LoggingModule`: o Pino, pelo `nestjs-pino`, com o formato, a linha por requisição, o mascaramento e o destino `LOG_DESTINATION`. |
+| `src/http/logging.module.ts` | `LoggingModule`: o Pino, pelo `nestjs-pino`, com o mascaramento dos headers, as verificações de saúde fora da linha por requisição e o destino `LOG_DESTINATION`. |
 | `src/http/rate-limit.module.ts` | `RateLimitModule`: registra o `ThrottlerModule`, com o limite padrão e quem é o cliente (`getTracker`), e o guard global. |
 | `src/auth/auth.controller.ts` | Os limites de `register`, `login`, `email/verification` e `password/forgot`, com `@Throttle()`. |
 | `src/health/health.controller.ts` | `@SkipThrottle()` nas verificações de saúde. |
@@ -121,7 +121,7 @@ Toda resposta tem o header `X-Request-Id`.
 | Traz `X-Request-Id` com 1 a 128 caracteres entre letras, dígitos, `_`, `.` e `-` | o mesmo valor |
 | Não traz o header, ou o valor é inválido | um UUID novo |
 
-O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nos [problemas](#formato) ele se repete no campo `requestId` do corpo, e nos [logs](#logs), no campo `requestId` de toda linha escrita durante a requisição. `ensureRequestId(req, res)` devolve o ID da requisição; o logger o usa como `genReqId`.
+O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nos [problemas](#formato) ele se repete no campo `requestId` do corpo, e nos [logs](#logs), no campo `reqId` de toda linha escrita durante a requisição. `ensureRequestId(req, res)` devolve o ID da requisição; o middleware o grava em `req.id`, que o logger usa.
 
 ## Segurança
 
@@ -377,7 +377,7 @@ O formato é publicado no documento OpenAPI como o [schema `ProblemDetails`](#sc
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
 - Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
-- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa; veja [Erros 5xx](#erros-5xx).
+- Toda resposta 5xx é registrada no log com o request ID e a exceção completa; veja [Erros 5xx](#erros-5xx).
 - Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
 
 ### Erros de domínio
@@ -447,66 +447,61 @@ O log é escrito pelo [Pino](https://github.com/pinojs/pino), por meio do `nestj
 
 ### Formato do log
 
-Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `npm run start:dev` e `npm run start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
+Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `npm run start:dev` e `npm run start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
 
 ```json
-{"level":"info","time":1796140371928,"pid":4012,"hostname":"api-1","context":"OrganizationsService","requestId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b","invitationId":"0198c0de-...","msg":"Could not delete an invitation whose email failed"}
+{"level":50,"time":1796140371928,"pid":4012,"hostname":"api-1","reqId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b","context":"OrganizationsService","invitationId":"0198c0de-...","msg":"Could not delete an invitation whose email failed"}
 ```
 
 | Campo | Conteúdo |
 |---|---|
-| `level` | `trace`, `debug`, `info`, `warn`, `error` ou `fatal`, em texto. `logger.log` escreve `info` e `logger.verbose`, `trace`. |
+| `level` | Número: 10 `trace`, 20 `debug`, 30 `info`, 40 `warn`, 50 `error`, 60 `fatal`. `logger.log` escreve 30 e `logger.verbose`, 10. |
 | `time` | Milissegundos desde 1970 (UTC). |
 | `pid`, `hostname` | Processo e máquina. |
 | `msg` | A mensagem. |
 | `context` | Nome passado a `new Logger(...)`, em geral a classe. |
-| `requestId` | O [request ID](#request-id), em toda linha escrita durante uma requisição. |
-| `err` | O erro logado, com `type`, `message` e `stack`. A cadeia de `cause` entra na mensagem (`outer: inner`) e no stack (`caused by: ...`). Um valor que não é um `Error` sai como está. |
+| `reqId` | O [request ID](#request-id), em toda linha escrita durante uma requisição. É o mesmo valor do `requestId` do corpo de erro. |
+| `err` | O erro logado, com `type`, `message`, `stack` e as demais propriedades dele. A cadeia de `cause` entra na mensagem (`outer: inner`) e no stack (`caused by: ...`). |
 | demais campos | Os campos do objeto passado antes da mensagem. |
 
 As linhas do boot ficam retidas (`bufferLogs`) até `configureApp` instalar o logger. Uma falha anterior a isso, como uma variável de ambiente inválida, sai no texto do Nest.
 
 ### Mascaramento
 
-Estas chaves têm o valor trocado por `[Redacted]`, na raiz do objeto logado e um nível abaixo: `password`, `passwordHash`, `authorization`, `cookie`, `set-cookie`, `secret`, `accessToken`, `refreshToken` e `token`.
+O `redact` do Pino troca por `[Redacted]` o valor de três caminhos da linha de requisição: `req.headers.authorization`, `req.headers.cookie` e `res.headers["set-cookie"]`.
 
-- O nome tem que ser exato, com a mesma caixa: `Authorization` e `resetToken` não são mascarados.
-- Dois níveis abaixo da raiz (`{ deep: { nested: { password } } }`), a chave não é mascarada.
-- Não vale para a mensagem em string nem para o stack trace.
-- A linha de requisição não leva headers nem a URL, então o `Authorization` e os cookies da requisição nunca chegam ao log.
+Nada mais é mascarado. O que a aplicação loga não passa por filtro: nunca passe ao logger um segredo (senha, token, hash), nem num campo nem na mensagem. Logue o id do que falhou e o `err`.
 
 ### Linha por requisição
 
-O `pino-http` escreve uma linha quando a resposta termina, sem `context`.
+O `pino-http` escreve uma linha quando a resposta termina, sem `context`, com os serializers padrão do Pino.
 
 | Campo | Conteúdo |
 |---|---|
 | `msg` | `request completed`, ou `request errored` para status 500 ou maior. |
-| `requestId` | O mesmo valor do header `X-Request-Id`. |
-| `method` | Método HTTP. |
-| `route` | Padrão da rota (`/api/v1/organizations/:organizationId/tasks/:id`). `unmatched` quando nenhuma rota casou. |
-| `res` | `{ statusCode }`, sem os headers da resposta. |
+| `reqId` | O mesmo valor do header `X-Request-Id`. |
+| `req` | `id`, `method`, `url` (com a query string), `query`, `params`, `headers` e `remoteAddress`/`remotePort`. |
+| `res` | `statusCode` e `headers`. |
 | `responseTime` | Milissegundos entre a chegada da requisição e o fim da resposta. |
-| `userId` | ID do usuário autenticado (`req.user.id`). Ausente em requisição anônima. |
 | `err` | Só no 5xx: `failed with status code <status>`. A causa está na linha do filtro; veja [Erros 5xx](#erros-5xx). |
 
-- O nível é `error` para status 500 ou maior e `info` para os demais.
-- O caminho da URL, a query string e os headers nunca são logados: só o padrão da rota.
+- O nível é sempre 30 (`info`), também no 5xx: um alerta de erro olha `res.statusCode` ou a linha do filtro.
+- A `url` é a da requisição, com ids e query string. Nenhuma rota recebe segredo na URL: tokens vão no corpo.
 - Respostas recusadas por guards, pela validação ou por rota inexistente sob `/api` também geram a linha.
 - Não geram a linha:
-  - `/health` e `/ready`, chamadas pelo orquestrador a cada poucos segundos (`autoLogging.ignore` do `LoggingModule`). As linhas escritas enquanto elas respondem, como a do filtro num 503, levam o `requestId`;
+  - `/health` e `/ready`, chamadas pelo orquestrador a cada poucos segundos (`autoLogging.ignore` do `LoggingModule`). As linhas escritas enquanto elas respondem, como a do filtro num 503, levam o `reqId`;
   - o que fica fora de `/api` e não é uma verificação de saúde: o Swagger UI (`/docs`, `/docs-json`) e uma URL desconhecida, que responde 404 em texto. O `nestjs-pino` monta o middleware sob o prefixo global e nos caminhos excluídos dele.
   - uma requisição que o cliente abandona antes da resposta;
   - uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware.
 
 ### Erros 5xx
 
-Uma resposta 5xx gera duas linhas de nível `error` com o mesmo `requestId`:
+Uma resposta 5xx gera duas linhas com o mesmo `reqId`:
 
 | Linha | Conteúdo |
 |---|---|
-| Do `ProblemDetailsFilter` | `Request failed with <status>`, com `status` e o valor lançado em `err`. |
-| De requisição | `request errored`, escrita depois. |
+| Do `ProblemDetailsFilter` | Nível 50 (`error`): `Request failed with <status>`, com `status` e o valor lançado em `err`. |
+| De requisição | Nível 30: `request errored`, escrita depois. |
 
 Isso vale para todo 503, exceto o das verificações de saúde, que não têm linha de requisição; veja [Saúde e encerramento](saude.md#resposta-de-falha).
 
@@ -525,9 +520,10 @@ export class ExampleService {
 }
 ```
 
-- Os dados vão num objeto **antes** da mensagem, no estilo do Pino, nunca interpolados nela: viram campos consultáveis e passam pelo mascaramento. Um objeto depois da mensagem vira o `context` da linha, e os campos se perdem.
+- Os dados vão num objeto **antes** da mensagem, no estilo do Pino, nunca interpolados nela: viram campos consultáveis. Um objeto depois da mensagem vira o `context` da linha, e os campos se perdem.
+- Nada do que a aplicação loga é mascarado: nunca passe um segredo.
 - Um erro vai no campo `err`: `this.logger.error({ err: error, orderId }, 'Charge failed')`.
-- O `requestId` não precisa ser passado: ele vem da requisição em curso.
+- O `reqId` não precisa ser passado: ele vem da requisição em curso.
 
 ## OpenAPI
 
@@ -621,7 +617,7 @@ Os testes leem o JSON que o Pino escreveria em stdout, já como objetos. O `nest
 await http().get('/api/v1/widgets/x').set('X-Request-Id', 'req-1');
 
 const line = await logs(app).waitForLine('req-1');
-expect(line).toMatchObject({ route: '/api/v1/widgets/:id', res: { statusCode: 200 } });
+expect(line).toMatchObject({ req: { url: '/api/v1/widgets/x' }, res: { statusCode: 200 } });
 ```
 
 Para testar com o limite de requisições ligado, passe `rateLimit: true`: `createTestApp({ imports: [AppModule] }, { rateLimit: true })`. É o que faz `test/http-pipeline.e2e-spec.ts`, que cobre o 429 com `Retry-After`, a contagem por usuário, o limite padrão e o de cada rota de `/auth` (pelos headers `X-RateLimit-Limit` e `X-RateLimit-Reset`) e as verificações de saúde sem limite. Os contadores duram enquanto a aplicação de teste existir, e todas as requisições de um arquivo saem do mesmo endereço: um teste que esgota um limite usa uma rota ou um usuário só dele.

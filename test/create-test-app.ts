@@ -71,7 +71,7 @@ export function mailbox(app: INestApplicationContext): InMemoryMailTransport {
 }
 
 /** A log line as Pino writes it. */
-type LogLine = Record<string, unknown> & { level: string; msg?: string };
+type LogLine = Record<string, unknown> & { level: number; msg?: string };
 
 /** Keeps the JSON lines the app logs, parsed, oldest first. */
 export class LogCapture {
@@ -83,7 +83,7 @@ export class LogCapture {
 
   /** The lines written for a request, by its `X-Request-Id`. */
   forRequest(requestId: string): LogLine[] {
-    return this.lines.filter((line) => line.requestId === requestId);
+    return this.lines.filter((line) => line.reqId === requestId);
   }
 
   /**

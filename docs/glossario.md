@@ -28,9 +28,9 @@ Termos do template, em ordem alfabética.
 - **Imagem de produção**: imagem Docker construída pelo `Dockerfile`, com o código compilado e só as dependências de produção. Veja [Entrega](reference/entrega.md#imagem-de-produção).
 - **Job de limpeza**: tarefa agendada (`ExpiredTokensJob`) que apaga a cada hora os refresh tokens, as revogações, os tokens de email e os convites vencidos. Veja [Autenticação](reference/autenticacao.md#job-de-limpeza).
 - **Limite de requisições**: quantas requisições um cliente pode fazer numa janela de tempo; passado o limite, a API responde 429 com `Retry-After`. Veja [Pipeline HTTP](reference/pipeline-http.md#limite-de-requisições).
-- **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com método, padrão da rota (nunca o caminho cru), status, duração, request ID e, se houver, o usuário autenticado. As probes de health e a documentação da API não a escrevem. Veja [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição).
+- **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com a requisição (método, URL, headers), o status, a duração e o request ID. As probes de health e a documentação da API não a escrevem. Veja [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
-- **Mascaramento**: troca do valor de uma chave sensível (`password`, `token` e outras) por `[Redacted]` nos logs. Veja [Pipeline HTTP](reference/pipeline-http.md#mascaramento).
+- **Mascaramento**: troca por `[Redacted]` dos headers de credencial (`authorization`, `cookie`, `set-cookie`) na linha de requisição. Veja [Pipeline HTTP](reference/pipeline-http.md#mascaramento).
 - **Membro**: usuário que faz parte de uma organização. Um usuário pode ser membro de várias organizações. Veja [Organizações](reference/organizacoes.md).
 - **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
