@@ -311,7 +311,7 @@ O usuário autenticado é do tipo `UserAccount`, exportado por `src/users/users.
 | Controller | `@CurrentUser() user: UserAccount`, ou `@CurrentUser('id') userId: string` para um campo. |
 | Service | Injete `AuthenticationContext` e chame `requireUser()`. |
 
-Numa rota pública, `@CurrentUser()` entrega `null`. A [linha de requisição](pipeline-http.md#linha-por-requisição) do log registra o `userId`.
+Numa rota pública, `@CurrentUser()` entrega `null`.
 
 ## Respostas 401
 

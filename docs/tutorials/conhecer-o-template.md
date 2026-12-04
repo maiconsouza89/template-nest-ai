@@ -203,10 +203,26 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
 5. Volte ao terminal da API. Cada requisição que você fez deixou uma linha como esta:
 
    ```
-   LOG [HTTP] POST /api/v1/organizations/:organizationId/tasks 409 6ms { method: 'POST', route: '/api/v1/organizations/:organizationId/tasks', status: 409, durationMs: 6, requestId: 'c6f86ca9-...', userId: '01a23c10-...' }
+   [10:42:07.311] INFO (4012): request completed
+       reqId: "c6f86ca9-..."
+       req: {
+         "id": "c6f86ca9-...",
+         "method": "POST",
+         "url": "/api/v1/organizations/0198c0de-.../tasks",
+         "headers": {
+           "authorization": "[Redacted]",
+           ...
+         },
+         ...
+       }
+       res: {
+         "statusCode": 409,
+         ...
+       }
+       responseTime: 6
    ```
 
-   O `requestId` é o mesmo do corpo do erro e do header `X-Request-Id`. É por ele que se acha no log a requisição de que um cliente reclama.
+   O `reqId` é o mesmo `requestId` do corpo do erro e do header `X-Request-Id`. É por ele que se acha no log a requisição de que um cliente reclama.
 
 ## 5. Fazer uma mudança: a prioridade das tarefas
 

@@ -6,22 +6,21 @@ Referência de como a aplicação sobe e do que toda requisição atravessa: [in
 
 | Arquivo | Papel |
 |---|---|
-| `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter`, instala o logger, chama `configureApp`, liga os hooks de encerramento e escuta. |
+| `src/main.ts` | Cria a aplicação com o adaptador de `createHttpAdapter` e `bufferLogs`, chama `configureApp`, liga os hooks de encerramento e escuta. |
 | `src/configure-app.ts` | `createHttpAdapter(config)` cria o adaptador HTTP com os proxies confiáveis; `configureApp(app, config)` aplica a configuração global da aplicação. |
-| `src/app.module.ts` | Módulo raiz. Importa o `RateLimitModule` depois do `AuthenticationModule`. |
+| `src/app.module.ts` | Módulo raiz. Importa o `LoggingModule` antes dos módulos que registram middleware e o `RateLimitModule` depois do `AuthenticationModule`. |
 | `src/config/http.config.ts` | Namespace `http` (`corsOrigins`, `openapiEnabled`, `trustProxy`). Veja [Configuração](configuracao.md). |
 | `src/http/request-id.middleware.ts` | `requestIdMiddleware` e `ensureRequestId`. |
-| `src/http/request-log.middleware.ts` | `requestLogMiddleware`, a linha de log por requisição. |
+| `src/http/logging.module.ts` | `LoggingModule`: o Pino, pelo `nestjs-pino`, com o mascaramento dos headers, as verificações de saúde fora da linha por requisição e o destino `LOG_DESTINATION`. |
 | `src/http/rate-limit.module.ts` | `RateLimitModule`: registra o `ThrottlerModule`, com o limite padrão e quem é o cliente (`getTracker`), e o guard global. |
 | `src/auth/auth.controller.ts` | Os limites de `register`, `login`, `email/verification` e `password/forgot`, com `@Throttle()`. |
 | `src/health/health.controller.ts` | `@SkipThrottle()` nas verificações de saúde. |
 | `src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
 | `src/http/problem-details.schema.ts` | `problemDetailsSchema` e os tipos `ProblemDetails` e `ValidationIssue`. |
-| `src/http/app-logger.ts` | `createAppLogger`: formato do log e chaves mascaradas. |
 | `src/http/openapi.ts` | `setupOpenApi(app)`: monta o documento OpenAPI e registra as rotas da documentação. |
 | `src/http/pagination.ts` | `pageQuerySchema`, a query string das rotas de lista. Veja [Banco de dados](banco-de-dados.md#listas-paginadas). |
-| `test/create-test-app.ts` | `createTestApp`, a aplicação dos testes e2e. Veja [Nos testes](#nos-testes). |
+| `test/create-test-app.ts` | `createTestApp`, a aplicação dos testes e2e, e `logs(app)`, as linhas de log dela. Veja [Nos testes](#nos-testes). |
 | `test/http-pipeline.e2e-spec.ts` | Testes e2e do prefixo, do request ID, dos erros, da linha de log, dos headers de segurança, do CORS, do limite de requisições e da documentação. |
 
 ## Inicialização
@@ -76,10 +75,10 @@ O que a função aplica, nesta ordem:
 
 | Configuração | Efeito |
 |---|---|
+| `app.useLogger(app.get(Logger))`, do `nestjs-pino` | Instala o [logger](#logs) e solta as linhas do boot retidas por `bufferLogs`. |
 | Prefixo global `api`, sem `health` e `ready`, e versionamento por URI com a versão padrão `1` | [Prefixo e versão](#prefixo-e-versão). |
 | `keepAliveTimeout` e `headersTimeout` do servidor | Conexões ociosas abertas por 65 segundos. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
 | `requestIdMiddleware` | [Request ID](#request-id) em toda resposta. |
-| `requestLogMiddleware` | Uma [linha de log por requisição](#linha-por-requisição). |
 | `helmet` | [Headers de segurança](#headers-de-segurança) em toda resposta. |
 | CORS, quando `CORS_ORIGINS` lista alguma origem | Libera as origens listadas. Veja [CORS](#cors). |
 | `ValidationPipe` global | [Validação de entrada](#validação-de-entrada) dos parâmetros que declaram `schema`. |
@@ -93,7 +92,7 @@ Ficam fora de `configureApp` o [limite do corpo](#limite-do-corpo), padrão do a
 | Script | O que faz |
 |---|---|
 | `npm run build` | Compila para `dist/` e copia os templates de email. |
-| `npm run start:dev` | Sobe a aplicação recompilando a cada mudança. |
+| `npm run start:dev` | Sobe a aplicação recompilando a cada mudança, com o log legível pelo `pino-pretty`. |
 | `npm run start:prod` | Roda `dist/main`. A imagem de produção roda o mesmo arquivo; veja [Entrega](entrega.md#imagem-de-produção). |
 
 Os scripts de lint e formatação estão em [Arquitetura](arquitetura.md#comandos), os de banco em [Banco de dados](banco-de-dados.md#comandos) e os de teste em [Testes](testes.md).
@@ -111,7 +110,7 @@ As rotas de negócio ficam sob `/api/v1`. A aplicação tem o prefixo global `ap
 
 A documentação da API (`/docs` e `/docs-json`) também fica na raiz, fora do prefixo.
 
-Uma URL que não é de nenhuma rota responde 404. Dentro de `/api`, a resposta é o problema [`not_found`](#catálogo). Fora de `/api`, o Nest não entrega a requisição ao filtro de erros: a resposta é a do adaptador, em `text/plain` (`Cannot GET /x`), ainda com o `X-Request-Id`, os headers de segurança e a linha de log.
+Uma URL que não é de nenhuma rota responde 404. Dentro de `/api`, a resposta é o problema [`not_found`](#catálogo). Fora de `/api`, o Nest não entrega a requisição ao filtro de erros: a resposta é a do adaptador, em `text/plain` (`Cannot GET /x`), ainda com o `X-Request-Id` e os headers de segurança, mas sem a [linha de log](#linha-por-requisição).
 
 ## Request ID
 
@@ -122,7 +121,7 @@ Toda resposta tem o header `X-Request-Id`.
 | Traz `X-Request-Id` com 1 a 128 caracteres entre letras, dígitos, `_`, `.` e `-` | o mesmo valor |
 | Não traz o header, ou o valor é inválido | um UUID novo |
 
-O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nos [problemas](#formato) ele se repete no campo `requestId` do corpo, e na [linha de log](#linha-por-requisição), no campo `requestId`. `ensureRequestId(req, res)` devolve o ID da requisição.
+O ID é atribuído por um middleware, antes de guards e pipes, então respostas recusadas por um guard também o têm. Quando a requisição falha antes do middleware (uma URL malformada, por exemplo), o filtro de erros atribui o ID. Nos [problemas](#formato) ele se repete no campo `requestId` do corpo, e nos [logs](#logs), no campo `reqId` de toda linha escrita durante a requisição. `ensureRequestId(req, res)` devolve o ID da requisição; o middleware o grava em `req.id`, que o logger usa.
 
 ## Segurança
 
@@ -372,14 +371,13 @@ O formato é publicado no documento OpenAPI como o [schema `ProblemDetails`](#sc
 
 | Exceção lançada | Status | Código do `type` |
 |---|---|---|
-| `ValidationException` (do `ValidationPipe`) | 400 | `validation_error` |
+| `ValidationException` (do `ValidationPipe`) | 400 | `validation_error`, o `errorCode` dela |
 | Outra `HttpException` do Nest, inclusive um [erro de domínio](#erros-de-domínio) | o da exceção | o `errorCode` da exceção, quando ela tem um (`task_not_found`, `missing_credentials`); senão, o nome do status em minúsculas (`not_found`, `too_many_requests`) |
 | Qualquer outra coisa | 500 | `internal_server_error` |
 
 - Headers que quem lançou a exceção já pôs na resposta, como `WWW-Authenticate` e `Retry-After`, são mantidos.
 - Num erro inesperado, o `detail` é sempre `An unexpected error occurred.`. A mensagem e a pilha originais vão só para o log.
-- Toda resposta 5xx é registrada no log com o `requestId` e a exceção completa; veja [Erros 5xx](#erros-5xx).
-- Se o erro acontece depois de a resposta já ter começado a ser enviada, a conexão é encerrada, porque o status e os headers não podem mais mudar.
+- Toda resposta 5xx é registrada no log com o request ID e a exceção completa; veja [Erros 5xx](#erros-5xx).
 
 ### Erros de domínio
 
@@ -444,73 +442,67 @@ Outras exceções HTTP do Nest respondem com o código derivado do nome do statu
 
 ## Logs
 
+O log é escrito pelo [Pino](https://github.com/pinojs/pino), por meio do `nestjs-pino`, configurado em `LoggingModule` (`src/http/logging.module.ts`). O código das features só usa o `Logger` de `@nestjs/common`.
+
 ### Formato do log
 
-| `NODE_ENV` | Saída |
-|---|---|
-| `production` | Um objeto JSON por linha. |
-| `development` ou `test` | Texto legível do Nest, com cores. |
-
-O nível `error` vai para stderr; os outros, para stdout. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída.
-
-Linha em JSON:
+Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `npm run start:dev` e `npm run start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
 
 ```json
-{"level":"log","pid":4012,"timestamp":1796140371928,"message":"GET /api/v1/organizations/:organizationId/tasks/:id 200 3ms","context":"HTTP","method":"GET","route":"/api/v1/organizations/:organizationId/tasks/:id","status":200,"durationMs":3,"requestId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b"}
+{"level":50,"time":1796140371928,"pid":4012,"hostname":"api-1","reqId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b","context":"OrganizationsService","invitationId":"0198c0de-...","msg":"Could not delete an invitation whose email failed"}
 ```
 
 | Campo | Conteúdo |
 |---|---|
-| `level` | `log`, `warn`, `error`, `fatal`, `debug` ou `verbose`. |
-| `pid` | ID do processo. |
-| `timestamp` | Milissegundos desde 1970 (UTC). |
-| `message` | A mensagem. |
+| `level` | Número: 10 `trace`, 20 `debug`, 30 `info`, 40 `warn`, 50 `error`, 60 `fatal`. `logger.log` escreve 30 e `logger.verbose`, 10. |
+| `time` | Milissegundos desde 1970 (UTC). |
+| `pid`, `hostname` | Processo e máquina. |
+| `msg` | A mensagem. |
 | `context` | Nome passado a `new Logger(...)`, em geral a classe. |
-| `error` | O erro logado, com `name`, `message`, `stack` e a cadeia de `cause`. |
-| demais campos | Os campos do objeto passado depois da mensagem. |
+| `reqId` | O [request ID](#request-id), em toda linha escrita durante uma requisição. É o mesmo valor do `requestId` do corpo de erro. |
+| `err` | O erro logado, com `type`, `message`, `stack` e as demais propriedades dele. A cadeia de `cause` entra na mensagem (`outer: inner`) e no stack (`caused by: ...`). |
+| demais campos | Os campos do objeto passado antes da mensagem. |
 
-Um campo com o nome de um campo da própria linha (`message`, `level`, `context`) é descartado.
-
-O logger é criado por `createAppLogger`, em `src/http/app-logger.ts`, e instalado em `src/main.ts`. As linhas do boot ficam retidas até ele ser instalado. Uma falha anterior a isso, como uma variável de ambiente inválida, sai em texto mesmo em produção.
+As linhas do boot ficam retidas (`bufferLogs`) até `configureApp` instalar o logger. Uma falha anterior a isso, como uma variável de ambiente inválida, sai no texto do Nest.
 
 ### Mascaramento
 
-Estas chaves têm o valor trocado por `[REDACTED]`, em qualquer profundidade do objeto logado e sem diferenciar maiúsculas de minúsculas: `password`, `passwordHash`, `authorization`, `cookie`, `set-cookie`, `secret`, `accessToken`, `refreshToken` e `token`.
+O `redact` do Pino troca por `[Redacted]` o valor de três caminhos da linha de requisição: `req.headers.authorization`, `req.headers.cookie` e `res.headers["set-cookie"]`.
 
-- A chave inteira tem que coincidir: `token` não cobre `resetToken`.
-- O mascaramento vale para o objeto de campos e para objetos e erros logados. Não vale para a mensagem em string nem para o stack trace.
+Nada mais é mascarado. O que a aplicação loga não passa por filtro: nunca passe ao logger um segredo (senha, token, hash), nem num campo nem na mensagem. Logue o id do que falhou e o `err`.
 
 ### Linha por requisição
 
-O `requestLogMiddleware` escreve uma linha quando a resposta termina, com o contexto `HTTP`.
+O `pino-http` escreve uma linha quando a resposta termina, sem `context`, com os serializers padrão do Pino.
 
 | Campo | Conteúdo |
 |---|---|
-| `method` | Método HTTP. |
-| `route` | Padrão da rota (`/api/v1/organizations/:organizationId/tasks/:id`). Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saem como `/docs/*`, inclusive o 304 do navegador que revalida o cache; a página `/docs`, o `swagger-ui-init.js` e o `/docs-json` são rotas e saem com o próprio caminho. `unmatched` quando a requisição não chegou a um handler nem a um arquivo (URL desconhecida, inclusive um arquivo inexistente sob `/docs`, método errado, body ilegível). |
-| `status` | Status da resposta. |
-| `durationMs` | Milissegundos entre a chegada da requisição e o fim da resposta. |
-| `requestId` | O mesmo valor do header `X-Request-Id`. |
-| `userId` | ID do usuário autenticado (`req.user.id`). Ausente em requisição anônima. |
+| `msg` | `request completed`, ou `request errored` para status 500 ou maior. |
+| `reqId` | O mesmo valor do header `X-Request-Id`. |
+| `req` | `id`, `method`, `url` (com a query string), `query`, `params`, `headers` e `remoteAddress`/`remotePort`. |
+| `res` | `statusCode` e `headers`. |
+| `responseTime` | Milissegundos entre a chegada da requisição e o fim da resposta. |
+| `err` | Só no 5xx: `failed with status code <status>`. A causa está na linha do filtro; veja [Erros 5xx](#erros-5xx). |
 
-A mensagem repete os principais: `GET /api/v1/organizations/:organizationId/tasks/:id 200 3ms`.
-
-- O nível é `error` para status 500 ou maior e `log` para os demais.
-- A linha é escrita no evento `finish` da resposta. Uma requisição que o cliente abandona antes da resposta, ou uma resposta cortada no meio do envio, não gera a linha.
-- O caminho da URL e a query string nunca são logados: só o padrão da rota. Um middleware montado num caminho que responde sozinho só deixa o caminho da montagem no log se ele estiver em `STATIC_MOUNTS`, de `src/http/request-log.middleware.ts`: o `req.baseUrl` é o trecho da URL que casou, e uma montagem com parâmetro (`files/:token`) levaria o valor dele. Acrescente lá só caminhos literais, como o de um `useStaticAssets` novo.
-- Respostas recusadas por guards, pela validação ou por rota inexistente também geram a linha.
-- Uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware, não gera a linha.
+- O nível é sempre 30 (`info`), também no 5xx: um alerta de erro olha `res.statusCode` ou a linha do filtro.
+- A `url` é a da requisição, com ids e query string. Nenhuma rota recebe segredo na URL: tokens vão no corpo.
+- Respostas recusadas por guards, pela validação ou por rota inexistente sob `/api` também geram a linha.
+- Não geram a linha:
+  - `/health` e `/ready`, chamadas pelo orquestrador a cada poucos segundos (`autoLogging.ignore` do `LoggingModule`). As linhas escritas enquanto elas respondem, como a do filtro num 503, levam o `reqId`;
+  - o que fica fora de `/api` e não é uma verificação de saúde: o Swagger UI (`/docs`, `/docs-json`) e uma URL desconhecida, que responde 404 em texto. O `nestjs-pino` monta o middleware sob o prefixo global e nos caminhos excluídos dele.
+  - uma requisição que o cliente abandona antes da resposta;
+  - uma URL malformada, que o servidor recusa com 400 antes de qualquer middleware.
 
 ### Erros 5xx
 
-Uma resposta 5xx gera duas linhas de nível `error` com o mesmo `requestId`:
+Uma resposta 5xx gera duas linhas com o mesmo `reqId`:
 
-| Contexto | Conteúdo |
+| Linha | Conteúdo |
 |---|---|
-| `HTTP` | A linha da requisição. |
-| `ProblemDetailsFilter` | `Request failed with <status>`, com `requestId`, `status` e o erro em `error`, incluindo a cadeia de `cause`. Um valor lançado que não é um `Error` vai no campo `thrown`. |
+| Do `ProblemDetailsFilter` | Nível 50 (`error`): `Request failed with <status>`, com `status` e o valor lançado em `err`. |
+| De requisição | Nível 30: `request errored`, escrita depois. |
 
-Isso vale para todo 503, inclusive o de uma verificação de saúde que falha e o das verificações durante o encerramento; veja [Saúde e encerramento](saude.md#resposta-de-falha).
+Isso vale para todo 503, exceto o das verificações de saúde, que não têm linha de requisição; veja [Saúde e encerramento](saude.md#resposta-de-falha).
 
 ### Escrever um log
 
@@ -522,13 +514,15 @@ export class ExampleService {
   private readonly logger = new Logger(ExampleService.name);
 
   capture(orderId: string, amount: number) {
-    this.logger.log('Payment captured', { orderId, amount });
+    this.logger.log({ orderId, amount }, 'Payment captured');
   }
 }
 ```
 
-- Os dados vão no objeto depois da mensagem, nunca interpolados nela: viram campos consultáveis e passam pelo mascaramento.
-- Um erro vai inteiro: `this.logger.error('Charge failed', error, { orderId })`.
+- Os dados vão num objeto **antes** da mensagem, no estilo do Pino, nunca interpolados nela: viram campos consultáveis. Um objeto depois da mensagem vira o `context` da linha, e os campos se perdem.
+- Nada do que a aplicação loga é mascarado: nunca passe um segredo.
+- Um erro vai no campo `err`: `this.logger.error({ err: error, orderId }, 'Charge failed')`.
+- O `reqId` não precisa ser passado: ele vem da requisição em curso.
 
 ## OpenAPI
 
@@ -601,7 +595,7 @@ O que muda em relação a `main.ts`:
 
 | Peça | Nos testes |
 |---|---|
-| Logger | O padrão do Nest: os testes não passam por `main.ts`, onde o logger da aplicação é instalado. |
+| Destino do log | Um `LogCapture` em memória no lugar de stdout, lido com `logs(app)`; veja abaixo. |
 | Limite de requisições | Desligado, porque uma suíte faz, de um endereço só, mais requisições do que um cliente pode. |
 | Transporte de email | Um em memória, lido com `mailbox(app)`. Veja [Email](email.md). |
 | `PasswordHasher` | Um de custo baixo. Veja [Autenticação](autenticacao.md#nos-testes). |
@@ -616,10 +610,19 @@ app = await createTestApp(
 );
 ```
 
+Os testes leem o JSON que o Pino escreveria em stdout, já como objetos. O `nestjs-pino` cria o logger uma vez por processo, então as aplicações de um mesmo arquivo de teste escrevem no mesmo `LogCapture`: encontre as linhas pelo request ID. `logs(app).forRequest(id)` devolve as linhas de uma requisição, e `logs(app).waitForLine(id, match?)` espera a primeira que casa, por padrão a linha de requisição, escrita logo depois de o cliente receber a resposta:
+
+```ts
+await http().get('/api/v1/widgets/x').set('X-Request-Id', 'req-1');
+
+const line = await logs(app).waitForLine('req-1');
+expect(line).toMatchObject({ req: { url: '/api/v1/widgets/x' }, res: { statusCode: 200 } });
+```
+
 Para testar com o limite de requisições ligado, passe `rateLimit: true`: `createTestApp({ imports: [AppModule] }, { rateLimit: true })`. É o que faz `test/http-pipeline.e2e-spec.ts`, que cobre o 429 com `Retry-After`, a contagem por usuário, o limite padrão e o de cada rota de `/auth` (pelos headers `X-RateLimit-Limit` e `X-RateLimit-Reset`) e as verificações de saúde sem limite. Os contadores duram enquanto a aplicação de teste existir, e todas as requisições de um arquivo saem do mesmo endereço: um teste que esgota um limite usa uma rota ou um usuário só dele.
 
 ## Decisões
 
 - O uso do `NodeAdapter` no lugar do Express: [ADR 0002](../adr/0002-usar-nodeadapter-em-vez-de-express.md).
-- O uso do logger do Nest: [ADR 0007](../adr/0007-usar-consolelogger-em-vez-de-pino.md).
+- O uso do Pino pelo `nestjs-pino`: [ADR 0015](../adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md), que substitui a [0007](../adr/0007-usar-consolelogger-em-vez-de-pino.md).
 - O formato de erro e as exceções com `errorCode`: [ADR 0011](../adr/0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md).

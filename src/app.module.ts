@@ -8,6 +8,7 @@ import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { LoggingModule } from './http/logging.module.js';
 import { RateLimitModule } from './http/rate-limit.module.js';
 import { AppMailModule } from './mail/mail.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
@@ -17,6 +18,8 @@ import { UsersModule } from './users/users.module.js';
 @Module({
   imports: [
     AppConfigModule,
+    // Before the modules that register middleware, so the request logger runs first.
+    LoggingModule,
     DatabaseModule,
     AppMailModule,
     HealthModule,

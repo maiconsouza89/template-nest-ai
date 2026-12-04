@@ -10,6 +10,7 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
+import { LOG_DESTINATION } from '../src/http/logging.module.js';
 import { UsersService } from '../src/users/users.service.js';
 import { useTestDatabase } from './database/postgres-database.js';
 
@@ -23,7 +24,8 @@ export const PROBLEM_JSON = /^application\/problem\+json/;
 
 /**
  * Builds an initialized app the way `main.ts` does, on the database of the
- * test file. Mail goes to memory (`mailbox(app)`), and the rate limit is off
+ * test file. Mail goes to memory (`mailbox(app)`), log lines too
+ * (`logs(app)`, shared by the apps of the file), and the rate limit is off
  * unless `rateLimit` is set. `http` replaces values of the `http` namespace.
  */
 export async function createTestApp(
@@ -39,7 +41,9 @@ export async function createTestApp(
     .useValue(new PasswordHasher({ logN: 10 }))
     // So a provider that injects the namespace sees what the pipeline sees.
     .overrideProvider(httpConfig.KEY)
-    .useValue(config);
+    .useValue(config)
+    .overrideProvider(LOG_DESTINATION)
+    .useValue(logCapture);
   // A suite makes more requests from one address than a client may.
   if (!rateLimit) {
     builder
@@ -64,6 +68,50 @@ export async function createTestApp(
  */
 export function mailbox(app: INestApplicationContext): InMemoryMailTransport {
   return app.get<InMemoryMailTransport>(MailTransport, { strict: false });
+}
+
+/** A log line as Pino writes it. */
+type LogLine = Record<string, unknown> & { level: number; msg?: string };
+
+/** Keeps the JSON lines the app logs, parsed, oldest first. */
+export class LogCapture {
+  readonly lines: LogLine[] = [];
+
+  write(line: string): void {
+    this.lines.push(JSON.parse(line) as LogLine);
+  }
+
+  /** The lines written for a request, by its `X-Request-Id`. */
+  forRequest(requestId: string): LogLine[] {
+    return this.lines.filter((line) => line.reqId === requestId);
+  }
+
+  /**
+   * The first line of a request that matches. A line is written when the
+   * response finishes, just after the client has it, so this waits for it.
+   */
+  waitForLine(
+    requestId: string,
+    match: (line: LogLine) => boolean = isRequestLine,
+  ): Promise<LogLine> {
+    return vi.waitFor(() => {
+      const line = this.forRequest(requestId).find(match);
+      if (!line) throw new Error(`No matching line for ${requestId}`);
+      return line;
+    });
+  }
+}
+
+const isRequestLine = (line: LogLine) => 'responseTime' in line;
+
+// One per test file: `nestjs-pino` builds its logger once per process, so
+// every app of a file writes to the destination of the first. Find a line by
+// its request id.
+const logCapture = new LogCapture();
+
+/** The log lines of the apps of the test file, by request id. */
+export function logs(_app: INestApplicationContext): LogCapture {
+  return logCapture;
 }
 
 // An account and its tokens, without the cost of the sign-up and login routes.

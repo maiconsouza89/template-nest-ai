@@ -12,10 +12,6 @@ import type { ProblemDetails } from './problem-details.schema.js';
 import { ensureRequestId } from './request-id.middleware.js';
 import { ValidationException } from './validation.pipe.js';
 
-type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'errors'> & {
-  code: string;
-};
-
 // Answers every error as `application/problem+json`: an `HttpException` by its
 // `errorCode` or else by its status, anything else as a generic 500.
 @Catch()
@@ -26,73 +22,36 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const req = http.getRequest<NodeRequest>();
     const res = http.getResponse<NodeResponse>();
-    // The middleware has not run when the router rejects the URL itself.
-    const requestId = ensureRequestId(req, res);
+    const known = exception instanceof HttpException;
+    const status = known
+      ? exception.getStatus()
+      : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const { code, status, detail, errors } = this.toProblem(exception);
     if (status >= 500) {
-      // The error goes in whole, so the logger keeps its `cause` chain; a
-      // thrown value that is not an error is a field, so it is masked.
-      const message = `Request failed with ${status}`;
-      if (exception instanceof Error) {
-        this.logger.error(message, exception, { requestId, status });
-      } else {
-        this.logger.error(message, { requestId, status, thrown: exception });
-      }
-    }
-    // A handler that failed mid-stream: all that is left is to break the connection.
-    if (res.headersSent) {
-      res.destroy();
-      return;
+      // Pino serializes `err` with its `cause` chain. The request id comes
+      // from the request's logger.
+      this.logger.error(
+        { err: exception, status },
+        `Request failed with ${status}`,
+      );
     }
 
+    const code = known
+      ? (exception.errorCode ??
+        HttpStatus[status]?.toLowerCase() ??
+        'http_error')
+      : 'internal_server_error';
     const body: ProblemDetails = {
       type: `/problems/${code}`,
       title: STATUS_CODES[status] ?? 'Error',
       status,
-      detail,
+      detail: known ? exception.message : 'An unexpected error occurred.',
       instance: req.originalUrl.split('?', 1)[0],
-      requestId,
-      errors,
+      // The middleware has not run when the router rejects the URL itself.
+      requestId: ensureRequestId(req, res),
+      errors:
+        exception instanceof ValidationException ? exception.errors : undefined,
     };
-
     res.status(status).type('application/problem+json').json(body);
   }
-
-  private toProblem(exception: unknown): Problem {
-    if (exception instanceof ValidationException) {
-      return {
-        code: 'validation_error',
-        status: exception.getStatus(),
-        detail: exception.message,
-        errors: exception.errors,
-      };
-    }
-    if (exception instanceof HttpException) {
-      const status = exception.getStatus();
-      return {
-        code:
-          exception.errorCode ??
-          HttpStatus[status]?.toLowerCase() ??
-          'http_error',
-        status,
-        detail: httpExceptionDetail(exception),
-      };
-    }
-
-    return {
-      code: 'internal_server_error',
-      status: HttpStatus.INTERNAL_SERVER_ERROR,
-      detail: 'An unexpected error occurred.',
-    };
-  }
-}
-
-function httpExceptionDetail(exception: HttpException): string {
-  const response = exception.getResponse();
-  if (typeof response === 'string') return response;
-  const { message } = response as { message?: unknown };
-  if (typeof message === 'string') return message;
-  if (Array.isArray(message)) return message.join('; ');
-  return exception.message;
 }

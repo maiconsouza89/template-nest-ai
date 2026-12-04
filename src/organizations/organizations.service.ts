@@ -230,9 +230,8 @@ export class OrganizationsService {
         .delete(organizationId, invitation.id)
         .catch((deleteError: unknown) =>
           this.logger.error(
+            { err: deleteError, invitationId: invitation.id },
             'Could not delete an invitation whose email failed',
-            deleteError,
-            { invitationId: invitation.id },
           ),
         );
       throw new EmailDeliveryFailedError(error);

@@ -1,18 +1,14 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { CapturingLogger } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { createTestApp } from './create-test-app.js';
+import { createTestApp, logs } from './create-test-app.js';
 import { testDatabase } from './database/postgres-database.js';
 
 describe('Health (e2e)', () => {
   let app: NestNodeApplication;
-  const logger = new CapturingLogger();
 
   beforeEach(async () => {
     app = await createTestApp({ imports: [AppModule] });
-    logger.clear();
-    app.useLogger(logger);
   });
 
   afterEach(async () => {
@@ -47,7 +43,10 @@ describe('Health (e2e)', () => {
       new Error('connect ECONNREFUSED 127.0.0.1:5432'),
     );
 
-    const res = await http().get('/ready').expect(503);
+    const res = await http()
+      .get('/ready')
+      .set('X-Request-Id', 'req-ready-down')
+      .expect(503);
 
     expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
     expect(res.body).toMatchObject({
@@ -56,15 +55,23 @@ describe('Health (e2e)', () => {
     });
     // The cause is for the log, not for whoever calls the probe.
     expect(JSON.stringify(res.body)).not.toContain('ECONNREFUSED');
-    // The line is written when the response finishes, just after the client has it.
-    const line = await vi.waitFor(() =>
-      logger.assertLogged({ context: 'HTTP' }),
+    // The filter logs the failure, with the request id of the probe.
+    const line = await logs(app).waitForLine(
+      'req-ready-down',
+      (l) => l.context === 'ProblemDetailsFilter',
     );
-    expect(line).toMatchObject({
-      level: 'error',
-      params: { route: '/ready', status: 503 },
-    });
+    expect(line).toMatchObject({ level: 50, status: 503 });
     await http().get('/health').expect(200);
+  });
+
+  it('writes no request line for the probes, polled every few seconds', async () => {
+    await http().get('/health').set('X-Request-Id', 'req-probe').expect(200);
+    await http().get('/ready').set('X-Request-Id', 'req-probe').expect(200);
+    // A later request's line, so the ones above had time to be written.
+    await http().get('/api/v1/nope').set('X-Request-Id', 'req-probe-after');
+    await logs(app).waitForLine('req-probe-after');
+
+    expect(logs(app).forRequest('req-probe')).toEqual([]);
   });
 
   it('serves the probes outside /api/v1', async () => {

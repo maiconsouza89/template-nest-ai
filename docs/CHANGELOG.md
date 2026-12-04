@@ -2,6 +2,24 @@
 
 ## Não lançado
 
+### 2026-12-04 — Logs pelo Pino, com o request ID em toda linha
+
+Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) substitui a 0007.
+
+**Quebra o formato de log:** painéis e alertas que consultam os campos antigos precisam mudar. **Quebra a convenção de log:** o objeto de campos vem antes da mensagem.
+
+- Toda linha escrita durante uma requisição, por qualquer `Logger`, leva o `reqId`, sem que ele seja passado. É o mesmo valor do header `X-Request-Id` e do `requestId` do corpo de erro.
+- Configuração padrão do Pino e do `pino-http`. Campos do Pino: `msg` no lugar de `message`, `time` no lugar de `timestamp`, `err` no lugar de `error`, e `hostname`. O `level` vira número (30 `info`, 50 `error`).
+- JSON em stdout em todos os ambientes. `npm run start:dev` e `npm run start:debug` mostram o log pelo `pino-pretty`.
+- A linha de requisição passa a ser a do `pino-http`: `request completed` (ou `request errored` no 5xx, ainda em nível 30), com `req` (método, URL, headers), `res`, `responseTime` e `reqId`. Saem o contexto `HTTP`, `route`, `status`, `durationMs` e `userId`.
+- `/health`, `/ready`, o Swagger UI e uma URL desconhecida fora de `/api` não geram mais linha de requisição. Sai o `STATIC_MOUNTS`.
+- Os campos vão antes da mensagem: `logger.log({ orderId }, 'Payment captured')` e `logger.error({ err: error }, 'Charge failed')`. O `ProblemDetailsFilter` não passa mais o `requestId`.
+- O mascaramento passa a valer só para os headers `authorization`, `cookie` e `set-cookie` da linha de requisição. O que a aplicação loga não é mais mascarado: nunca passe um segredo ao logger.
+- O `ProblemDetailsFilter` fica mais curto: o `detail` vem do `message` da exceção, o `ValidationException` ganha o `errorCode` `validation_error`, e o filtro deixa de encerrar a conexão de uma resposta já iniciada (nenhuma rota faz streaming). O corpo das respostas não muda.
+- Nos testes e2e, `logs(app)` lê as linhas JSON no lugar do `CapturingLogger`.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#logs) · [Saúde e encerramento](reference/saude.md#resposta-de-falha) · [Conhecer o template](tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)
+
 ### 2026-12-03 — Tarefas pertencem a uma organização
 
 Etapa do roadmap de Organizações (#45). Há migration nova, `move_tasks_to_organizations`.

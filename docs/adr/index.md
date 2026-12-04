@@ -10,7 +10,7 @@
 | [0004](0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) | Responder erros em RFC 9457 com exceções de domínio por categoria | superseded | 2026-12-02 |
 | [0005](0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) | Verificar regras de arquitetura com dependency-cruiser | accepted | 2026-12-01 |
 | [0006](0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) | Usar PostgreSQL 19 com Drizzle atrás de repositório com token | superseded | 2026-12-02 |
-| [0007](0007-usar-consolelogger-em-vez-de-pino.md) | Usar ConsoleLogger em vez de Pino | accepted | 2026-12-01 |
+| [0007](0007-usar-consolelogger-em-vez-de-pino.md) | Usar ConsoleLogger em vez de Pino | superseded | 2026-12-04 |
 | [0008](0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md) | Testar com PGlite e reservar o PostgreSQL real para concorrência | superseded | 2026-12-02 |
 | [0009](0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md) | Autenticar com os pacotes do Nest, JWT bearer e refresh rotativo no banco | accepted | 2026-12-01 |
 | [0010](0010-testar-com-postgresql-real-em-container.md) | Testar com PostgreSQL real em container | accepted | 2026-12-02 |
@@ -18,3 +18,4 @@
 | [0012](0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md) | Usar PostgreSQL 19 com Drizzle em repositório de classe concreta | accepted | 2026-12-02 |
 | [0013](0013-validar-tudo-com-zod-imposto-pela-revisao.md) | Validar tudo com Zod, imposto pela revisão | accepted | 2026-12-03 |
 | [0014](0014-propagar-transacoes-com-nestjs-cls.md) | Propagar transações entre providers com nestjs-cls | accepted | 2026-12-03 |
+| [0015](0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) | Usar Pino com nestjs-pino para ter o request ID em toda linha | accepted | 2026-12-04 |

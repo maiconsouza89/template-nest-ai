@@ -9,7 +9,7 @@ import type { ValidationIssue } from './problem-details.schema.js';
 /** Thrown for invalid request input; the filter exposes `errors` in the body. */
 export class ValidationException extends BadRequestException {
   constructor(readonly errors: ValidationIssue[]) {
-    super('The request is invalid.');
+    super('The request is invalid.', { errorCode: 'validation_error' });
   }
 }
 

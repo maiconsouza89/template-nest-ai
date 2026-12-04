@@ -34,7 +34,7 @@ As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
 
 ## Resposta de falha
 
-Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](pipeline-http.md#erros). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível `error` do Terminus, `Health Check has failed!`. O 503 é registrado como qualquer 5xx, com a linha da requisição e a do filtro em nível `error`; veja [Logs](pipeline-http.md#erros-5xx). Isso inclui as verificações respondidas durante o encerramento: são esperadas, e aparecem como erro no log.
+Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](pipeline-http.md#erros). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível 50 (`error`) do Terminus, `Health Check has failed!`. O filtro de erros também escreve a linha `Request failed with 503` em nível 50; veja [Logs](pipeline-http.md#erros-5xx). As verificações de saúde não têm linha de requisição, nem quando falham. As respondidas durante o encerramento são esperadas, e a linha do filtro aparece como erro no log.
 
 ## Encerramento
 
