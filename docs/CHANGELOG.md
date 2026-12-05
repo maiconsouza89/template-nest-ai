@@ -2,6 +2,29 @@
 
 ## Não lançado
 
+### 2026-12-05 — A API em `apps/api` e a documentação dela em `docs/api`
+
+Segundo dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o repositório vira um monorepo pnpm, com a API em `apps/api`. O comportamento da API não muda.
+
+**Mudança incompatível para quem contribui:**
+
+- Mova o seu `.env` para `apps/api/.env`. Se você mudava `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_UI_PORT` nele, crie um `.env` na raiz só com essas variáveis: é o que o Docker Compose lê.
+- Apague `node_modules` e `dist` da raiz e rode `pnpm install`.
+- A imagem é construída a partir da raiz: `docker build -f apps/api/Dockerfile -t template-nest-ai .`. O teste de fumaça é `bash apps/api/test/image/smoke.sh template-nest-ai`.
+- Os caminhos mudam: `src/` é `apps/api/src/`, e os documentos da API estão em `docs/api/`.
+
+O que mudou:
+
+- `src/`, `test/`, `drizzle/`, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser), o `Dockerfile`, o `.env.example` e o `package.json` foram para `apps/api/`. O pacote se chama `api`.
+- `package.json` novo na raiz, com o Prettier e os scripts que delegam ao app: `build`, `lint`, `test`, `test:int`, `test:e2e`, `start:dev`, `db:generate`, `db:migrate`, `db:migrate:release` e `users:promote` continuam rodando da raiz com o mesmo nome. Os outros scripts rodam com `pnpm --filter api <script>` (`arch:graph`, `test:cov`, `lint:arch`...).
+- O `Dockerfile` instala pelo lockfile da raiz e separa o app e as dependências de produção com `pnpm deploy`. O conteúdo da imagem é o mesmo.
+- O `AGENTS.md` foi dividido: a raiz fica com o projeto, os comandos, o fluxo de entrega, a documentação e os commits; `apps/api/AGENTS.md` (com um `CLAUDE.md` ao lado) fica com a arquitetura da API. As seis skills do Nest foram para `apps/api/.claude/skills/`.
+- `docs/api/{tutorials,how-to,reference,explanation}/` recebe os documentos da API. Na raiz de `docs/` ficam os que valem para o repositório inteiro: [Entrega](reference/entrega.md), [Começar um projeto](how-to/comecar-um-projeto-a-partir-do-template.md), [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md) e [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md). Os links, inclusive os das entradas antigas deste changelog, apontam para os lugares novos.
+- O CI roda os passos de lint com `pnpm --filter api`, e o Dependabot procura a imagem base em `apps/api`.
+- Glossário: entram **App** e **Monorepo**.
+
+Documentos: [ADR 0017](adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Configuração](api/reference/configuracao.md) · [Arquitetura](api/reference/arquitetura.md#comandos) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)
+
 ### 2026-12-05 — pnpm no lugar do npm
 
 Primeiro dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o gerenciador de pacotes passa a ser o pnpm 12.26.0, ainda no layout de um pacote só. O comportamento da API não muda.
@@ -17,7 +40,7 @@ Primeiro dos três pull requests da [spec da migração para monorepo](product/s
 - Escopo de commit novo, `monorepo`, para o gerenciador de pacotes e a organização do repositório.
 - A documentação troca os comandos para o pnpm e explica como instalá-lo. As entradas antigas deste changelog e os ADRs anteriores continuam citando o npm.
 
-Documentos: [ADR 0016](adr/0016-usar-pnpm-em-vez-de-npm.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md#instalar-o-pnpm) · [Banco de dados](reference/banco-de-dados.md#comandos) · [Usuários](reference/usuarios.md#comando-userspromote) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)
+Documentos: [ADR 0016](adr/0016-usar-pnpm-em-vez-de-npm.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md#instalar-o-pnpm) · [Banco de dados](api/reference/banco-de-dados.md#comandos) · [Usuários](api/reference/usuarios.md#comando-userspromote) · [Promover um usuário a administrador](api/how-to/promover-usuario-a-admin.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)
 
 ### 2026-12-05 — Spec da migração para monorepo com Turborepo e pnpm
 
@@ -41,7 +64,7 @@ Fecha a #48. Toda rota de `tasks`, `users`, `auth` e `health` declara a resposta
 - `test/openapi.e2e-spec.ts` passa a reprovar uma operação sem resposta de sucesso declarada (ou um 200 ou 201 sem corpo) e um `example` que não passa no seu schema. O e2e de cada feature valida as respostas reais com os schemas e confere o `$ref` e o exemplo de uma rota.
 - O tutorial e o how-to de feature nova mostram o campo novo no schema de resposta e no exemplo.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md#o-que-entra-no-documento) · [Saúde e encerramento](reference/saude.md#resposta-de-sucesso) · [Tarefas](reference/tarefas.md#rotas) · [Usuários](reference/usuarios.md#rotas) · [Autenticação](reference/autenticacao.md#rotas) · [Criar uma feature](how-to/criar-uma-feature.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#o-que-entra-no-documento) · [Saúde e encerramento](api/reference/saude.md#resposta-de-sucesso) · [Tarefas](api/reference/tarefas.md#rotas) · [Usuários](api/reference/usuarios.md#rotas) · [Autenticação](api/reference/autenticacao.md#rotas) · [Criar uma feature](api/how-to/criar-uma-feature.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
 
 ### 2026-12-04 — O build reprova global do Vitest em código de produção
 
@@ -50,7 +73,7 @@ Corrige a #38. O `tsconfig.build.json` passa a declarar só os tipos do Node (`"
 - Um `vi.fn()`, `describe()` ou `expect()` esquecido num arquivo de `src/` que não é `*spec.ts` falha no `npm run build` (`TS2304`). Antes ele passava no lint e no build e só falhava em runtime, com `ReferenceError`.
 - O `npm run lint:types` continua usando o `tsconfig.json`, com os globais dos testes: quem pega esse caso é o build.
 
-Documentos: [Arquitetura](reference/arquitetura.md#comandos)
+Documentos: [Arquitetura](api/reference/arquitetura.md#comandos)
 
 ### 2026-12-04 — Logs pelo Pino, com o request ID em toda linha
 
@@ -68,7 +91,7 @@ Troca o `ConsoleLogger` do Nest pelo Pino, por meio do `nestjs-pino` (#53). A [A
 - O `ProblemDetailsFilter` fica mais curto: o `detail` vem do `message` da exceção, o `ValidationException` ganha o `errorCode` `validation_error`, e o filtro deixa de encerrar a conexão de uma resposta já iniciada (nenhuma rota faz streaming). O corpo das respostas não muda.
 - Nos testes e2e, `logs(app)` lê as linhas JSON no lugar do `CapturingLogger`.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md#logs) · [Saúde e encerramento](reference/saude.md#resposta-de-falha) · [Conhecer o template](tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#logs) · [Saúde e encerramento](api/reference/saude.md#resposta-de-falha) · [Conhecer o template](api/tutorials/conhecer-o-template.md) · [ADR 0015](adr/0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) · [Glossário](glossario.md)
 
 ### 2026-12-03 — Tarefas pertencem a uma organização
 
@@ -84,7 +107,7 @@ Etapa do roadmap de Organizações (#45). Há migration nova, `move_tasks_to_org
 - `tasks` continua sendo a feature de referência, agora com dados de uma organização; o como-fazer de criar uma feature diz o que trocar para um recurso que pertence a uma conta.
 - Caso aceito novo: a participação é conferida sem trava, e um membro removido no mesmo instante em que grava uma tarefa ainda conclui essa escrita.
 
-Documentos: [Tarefas](reference/tarefas.md) · [Organizações](reference/organizacoes.md#organizationsservice) · [Autorização](reference/autorizacao.md#recursos-de-uma-organização) · [Arquitetura](reference/arquitetura.md#participação-conferida-sem-trava-nas-tarefas) · [Criar uma feature](how-to/criar-uma-feature.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Testes](reference/testes.md) · [Banco de dados](reference/banco-de-dados.md#listas-paginadas) · [Pipeline HTTP](reference/pipeline-http.md) · [Glossário](glossario.md)
+Documentos: [Tarefas](api/reference/tarefas.md) · [Organizações](api/reference/organizacoes.md#organizationsservice) · [Autorização](api/reference/autorizacao.md#recursos-de-uma-organização) · [Arquitetura](api/reference/arquitetura.md#participação-conferida-sem-trava-nas-tarefas) · [Criar uma feature](api/how-to/criar-uma-feature.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md) · [Testes](api/reference/testes.md) · [Banco de dados](api/reference/banco-de-dados.md#listas-paginadas) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Glossário](glossario.md)
 
 ### 2026-12-03 — Organizações: convidar usuários por email
 
@@ -105,7 +128,7 @@ Etapa 3 do roadmap de Organizações (#44). Há migration nova, `create_organiza
 - Template de email novo, `organization-invitation`. O partial `link-fallback` fica só com o endereço por extenso: cada template escreve o próprio prazo.
 - Habilidades novas na `OrganizationsPolicy`: `invite` e `manageInvitations`. Namespace de configuração novo: `organizations` (`invitationUrl`, `invitationTtlDays`). `UsersService` exporta `normalizeEmail`, e `OrganizationsRepository.lock` devolve o nome da organização.
 
-Documentos: [Organizações](reference/organizacoes.md#convites) · [Email](reference/email.md#templates) · [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md#catálogo) · [Limites](reference/pipeline-http.md#limites) · [Autenticação](reference/autenticacao.md#job-de-limpeza) · [Autorização](reference/autorizacao.md) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Testar os emails no ambiente local](how-to/testar-emails-no-ambiente-local.md#aceitar-um-convite) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Glossário](glossario.md)
+Documentos: [Organizações](api/reference/organizacoes.md#convites) · [Email](api/reference/email.md#templates) · [Configuração](api/reference/configuracao.md) · [Pipeline HTTP](api/reference/pipeline-http.md#catálogo) · [Limites](api/reference/pipeline-http.md#limites) · [Autenticação](api/reference/autenticacao.md#job-de-limpeza) · [Autorização](api/reference/autorizacao.md) · [Banco de dados](api/reference/banco-de-dados.md#tabelas) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#aceitar-um-convite) · [Rodar a imagem de produção](api/how-to/rodar-a-imagem-de-producao.md) · [Glossário](glossario.md)
 
 ### 2026-12-03 — Botão Authorize no Swagger UI
 
@@ -113,14 +136,14 @@ Documentos: [Organizações](reference/organizacoes.md#convites) · [Email](refe
 - As rotas fechadas pedem o token no documento com `@ApiBearerAuth()`: os controllers `tasks`, `users` e `organizations`, e `POST /auth/logout` e `POST /auth/email/verification`. Elas aparecem com cadeado.
 - Teste novo, `test/openapi.e2e-spec.ts`: chama cada operação sem token e confere que as que pedem o token são exatamente as que o guard recusa, com o 401 `missing_credentials`.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md#autenticação-no-documento), [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão), [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota), [Criar uma feature](how-to/criar-uma-feature.md), [Testes](reference/testes.md)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#autenticação-no-documento), [Autenticação](api/reference/autenticacao.md#rotas-fechadas-por-padrão), [Abrir uma rota e ler o usuário autenticado](api/how-to/abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota), [Criar uma feature](api/how-to/criar-uma-feature.md), [Testes](api/reference/testes.md)
 
 ### 2026-12-03 — Linha de log dos arquivos do Swagger UI
 
 - Os arquivos estáticos do Swagger UI (CSS, `swagger-ui-bundle.js`, favicons), servidos sob `/docs` sem rota, saíam no log como `GET unmatched 200` ou `304`, como se nada tivesse atendido. Agora a linha traz o caminho da montagem: `GET /docs/* 304`. O `requestLogMiddleware` lê o `req.baseUrl` que o `NodeRouter` deixa quando um middleware montado responde, só para os caminhos de `STATIC_MOUNTS`: o `baseUrl` é o trecho da URL que casou, e uma montagem com parâmetro levaria o valor dele ao log.
 - Continua `unmatched` a requisição que não chegou a um handler nem a um arquivo, inclusive um arquivo inexistente sob `/docs`.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md#linha-por-requisição)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#linha-por-requisição)
 
 ### 2026-12-03 — Organizações: criadas no cadastro, com membros e papéis
 
@@ -136,7 +159,7 @@ Etapa 2 do roadmap de Organizações (#43). Há migration nova: `create_organiza
 - O OpenAPI descreve as respostas de sucesso das rotas de organizações, com schema e exemplo: `organizationResponseSchema` e `memberResponseSchema`, do mapper, declarados com `@ApiOkResponse({ standardSchema })`, e `pageResponseSchema(item)` para as listas. As outras features ainda não declaram as delas.
 - `toPage` aceita `cursorOf`, para listas ordenadas por outra coluna que não `id`. `signIn`, dos testes e2e, devolve também o `userId`. `users.service.ts` reexporta o tipo `NewUser`.
 
-Documentos: [Organizações](reference/organizacoes.md) · [Autorização](reference/autorizacao.md#recursos-de-uma-organização) · [Autenticação](reference/autenticacao.md#cadastro) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Pipeline HTTP](reference/pipeline-http.md#catálogo) · [OpenAPI](reference/pipeline-http.md#o-que-entra-no-documento) · [Gravar por duas features numa transação](how-to/gravar-por-duas-features-numa-transacao.md) · [Testar os emails no ambiente local](how-to/testar-emails-no-ambiente-local.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
+Documentos: [Organizações](api/reference/organizacoes.md) · [Autorização](api/reference/autorizacao.md#recursos-de-uma-organização) · [Autenticação](api/reference/autenticacao.md#cadastro) · [Banco de dados](api/reference/banco-de-dados.md#tabelas) · [Pipeline HTTP](api/reference/pipeline-http.md#catálogo) · [OpenAPI](api/reference/pipeline-http.md#o-que-entra-no-documento) · [Gravar por duas features numa transação](api/how-to/gravar-por-duas-features-numa-transacao.md) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
 
 ### 2026-12-03 — Transações entre providers com nestjs-cls
 
@@ -149,19 +172,19 @@ Nenhuma mudança no contrato HTTP. Prepara a etapa 2 do roadmap de Organizaçõe
 - Lint: a regra nova `database-client-only-in-database` reprova `@nestjs/drizzle` fora de `src/database/`; controllers e services não importam os tipos do client (`src/database/database.ts`); o oxlint reprova `TransactionHost` em `*.service.ts`, e o dependency-cruiser, `@nestjs-cls/transactional` em controllers.
 - Testes: `createTestDatabase` sai. `createTestDatabaseModule({ providers, imports })` monta o `DatabaseModule` da aplicação sobre o banco do arquivo, `testDatabase(app)` devolve o client e `useTestDatabase(builder)` é o override que `createTestApp` também usa. `test/authentication-storage.ts` tem o `authenticationStorageProvider()` dos testes dos stores.
 
-Documentos: [ADR 0014](adr/0014-propagar-transacoes-com-nestjs-cls.md) · [Banco de dados](reference/banco-de-dados.md#transações) · [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Testes](reference/testes.md#banco-dos-testes-de-integração-e-e2e) · [Gravar por duas features numa transação](how-to/gravar-por-duas-features-numa-transacao.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+Documentos: [ADR 0014](adr/0014-propagar-transacoes-com-nestjs-cls.md) · [Banco de dados](api/reference/banco-de-dados.md#transações) · [Arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Testes](api/reference/testes.md#banco-dos-testes-de-integração-e-e2e) · [Gravar por duas features numa transação](api/how-to/gravar-por-duas-features-numa-transacao.md) · [Testar código que usa o banco](api/how-to/testar-codigo-que-usa-o-banco.md) · [Paginar uma lista](api/how-to/paginar-uma-lista.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
 
 ### 2026-12-03 — Tutoriais e explicações: os quatro pilares do Diátaxis
 
 A documentação passa a ter os quatro tipos do Diátaxis: `docs/tutorials/` e `docs/explanation/`, que o `AGENTS.md` já citava, ganham os primeiros documentos.
 
-- Tutorial [Conhecer o template](tutorials/conhecer-o-template.md): sobe a API, cria e confirma uma conta, usa `tasks` como um cliente (201, 409, 400, o 404 da tarefa de outra conta, a linha de log), acrescenta um campo `priority` com migration e testes nas três camadas, passa pelas verificações da entrega, vê o lint reprovar um import entre features e desfaz tudo.
+- Tutorial [Conhecer o template](api/tutorials/conhecer-o-template.md): sobe a API, cria e confirma uma conta, usa `tasks` como um cliente (201, 409, 400, o 404 da tarefa de outra conta, a linha de log), acrescenta um campo `priority` com migration e testes nas três camadas, passa pelas verificações da entrega, vê o lint reprovar um import entre features e desfaz tudo.
 - Explicação [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md): por que as decisões vêm tomadas, a feature de referência, o lint como cerca, `docs/` como contexto, a ordem das fontes, YAGNI e a ordem do fluxo de entrega.
-- Explicação [Arquitetura modular](explanation/arquitetura-modular.md): por feature e não por camada, o assunto de cada camada, a fronteira por arquivos públicos, as regras no lint, o repositório de classe concreta e os casos aceitos.
-- Explicação [Estratégia de testes](explanation/estrategia-de-testes.md): uma regra numa camada só, a comparação do objeto inteiro, o caminho do PGlite ao PostgreSQL em container e os testes de concorrência.
-- O README aponta para o tutorial no início rápido e lista as quatro pastas; [Arquitetura](reference/arquitetura.md) e [Testes](reference/testes.md) apontam para as explicações; o glossário ganha **Feature de referência**.
+- Explicação [Arquitetura modular](api/explanation/arquitetura-modular.md): por feature e não por camada, o assunto de cada camada, a fronteira por arquivos públicos, as regras no lint, o repositório de classe concreta e os casos aceitos.
+- Explicação [Estratégia de testes](api/explanation/estrategia-de-testes.md): uma regra numa camada só, a comparação do objeto inteiro, o caminho do PGlite ao PostgreSQL em container e os testes de concorrência.
+- O README aponta para o tutorial no início rápido e lista as quatro pastas; [Arquitetura](api/reference/arquitetura.md) e [Testes](api/reference/testes.md) apontam para as explicações; o glossário ganha **Feature de referência**.
 
-Documentos: [Conhecer o template](tutorials/conhecer-o-template.md) · [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md) · [Arquitetura modular](explanation/arquitetura-modular.md) · [Estratégia de testes](explanation/estrategia-de-testes.md) · [Arquitetura](reference/arquitetura.md) · [Testes](reference/testes.md) · [Glossário](glossario.md) · [`README.md`](../README.md)
+Documentos: [Conhecer o template](api/tutorials/conhecer-o-template.md) · [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md) · [Arquitetura modular](api/explanation/arquitetura-modular.md) · [Estratégia de testes](api/explanation/estrategia-de-testes.md) · [Arquitetura](api/reference/arquitetura.md) · [Testes](api/reference/testes.md) · [Glossário](glossario.md) · [`README.md`](../README.md)
 
 ### 2026-12-03 — YAGNI e alinhamento às fontes oficiais no `AGENTS.md`
 
@@ -187,7 +210,7 @@ Nesta entrega, o processo e a documentação:
 - `docs/how-to/` passa de 19 para 17: `testar-emails-no-ambiente-local.md` junta a verificação de email e a redefinição de senha no ambiente local, e `configurar-o-repositorio-no-github.md` junta o merge por squash e o CI obrigatório.
 - O `REVIEW.md` fica com os itens que nenhuma ferramenta verifica, um por linha, cada um apontando para a seção de `arquitetura.md` que o explica. Os casos aceitos ficam no `REVIEW.md` com uma linha cada, e o motivo de cada um passa para `arquitetura.md`.
 
-Documentos: [Arquitetura](reference/arquitetura.md) · [Pipeline HTTP](reference/pipeline-http.md) · [Autenticação](reference/autenticacao.md) · [Banco de dados](reference/banco-de-dados.md#paginação) · [Entrega](reference/entrega.md) · [Testar os emails no ambiente local](how-to/testar-emails-no-ambiente-local.md) · [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md) · [`AGENTS.md`](../AGENTS.md)
+Documentos: [Arquitetura](api/reference/arquitetura.md) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Autenticação](api/reference/autenticacao.md) · [Banco de dados](api/reference/banco-de-dados.md#paginação) · [Entrega](reference/entrega.md) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md) · [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md) · [`AGENTS.md`](../AGENTS.md)
 
 ### 2026-12-03 — Imagem Docker no CI só na tag de versão
 
@@ -208,7 +231,7 @@ Nenhuma mudança de comportamento da aplicação. Os testes passam de 35 arquivo
 - Deixam de ter teste: os vencimentos de token por e2e com relógio adiantado (a suíte de contrato dos stores os prova), o limite de 100 kB do body, o `X-Forwarded-For` com proxy confiável, os `check` das tabelas, a máscara de segredos do logger e o padrão de `OPENAPI_ENABLED` por `NODE_ENV`.
 - `createTestApp` recebe as opções num objeto, `{ http, rateLimit }`; saem `withRateLimit` e o terceiro argumento. `signIn(app, email)` cria a conta e emite os tokens sem passar pelo login.
 
-Documentos: [Testes](reference/testes.md#o-que-testar-em-cada-camada) · [Tarefas](reference/tarefas.md#testes) · [Pipeline HTTP](reference/pipeline-http.md#nos-testes) · [Autenticação](reference/autenticacao.md#nos-testes) · [Criar uma feature](how-to/criar-uma-feature.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Glossário](glossario.md)
+Documentos: [Testes](api/reference/testes.md#o-que-testar-em-cada-camada) · [Tarefas](api/reference/tarefas.md#testes) · [Pipeline HTTP](api/reference/pipeline-http.md#nos-testes) · [Autenticação](api/reference/autenticacao.md#nos-testes) · [Criar uma feature](api/how-to/criar-uma-feature.md) · [Testar código que usa o banco](api/how-to/testar-codigo-que-usa-o-banco.md) · [Limitar as requisições de uma rota](api/how-to/limitar-requisicoes-de-uma-rota.md) · [Paginar uma lista](api/how-to/paginar-uma-lista.md) · [Glossário](glossario.md)
 
 ### 2026-12-03 — HTTP, configuração e comandos na forma das docs do Nest
 
@@ -233,7 +256,7 @@ Código:
 - Saem `src/database/connection.ts` (o timeout de conexão fica em `database.module.ts`), o tratamento do erro do driver em `DatabaseProbe.ping` e o `retry` por extenso do `mail.module.ts`.
 - Saem os testes do que saiu, e o e2e do 503 durante o encerramento, que dependia de `SHUTDOWN_DELAY_MS`.
 
-Documentos: [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md#prefixo-e-versão) · [Inicialização](reference/pipeline-http.md#inicialização) · [Limite de requisições](reference/pipeline-http.md#limite-de-requisições) · [Logs](reference/pipeline-http.md#linha-por-requisição) · [OpenAPI](reference/pipeline-http.md#openapi) · [Saúde e encerramento](reference/saude.md) · [Segurança HTTP](reference/pipeline-http.md#segurança) · [Email](reference/email.md) · [Banco de dados](reference/banco-de-dados.md) · [Imagem de produção](reference/entrega.md#imagem-de-produção) · [Autenticação](reference/autenticacao.md) · [Usuários](reference/usuarios.md) · [Erros](reference/pipeline-http.md#erros) · [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha) · [Testes](reference/testes.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Liberar uma origem no CORS](how-to/liberar-origem-no-cors.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+Documentos: [Configuração](api/reference/configuracao.md) · [Pipeline HTTP](api/reference/pipeline-http.md#prefixo-e-versão) · [Inicialização](api/reference/pipeline-http.md#inicialização) · [Limite de requisições](api/reference/pipeline-http.md#limite-de-requisições) · [Logs](api/reference/pipeline-http.md#linha-por-requisição) · [OpenAPI](api/reference/pipeline-http.md#openapi) · [Saúde e encerramento](api/reference/saude.md) · [Segurança HTTP](api/reference/pipeline-http.md#segurança) · [Email](api/reference/email.md) · [Banco de dados](api/reference/banco-de-dados.md) · [Imagem de produção](reference/entrega.md#imagem-de-produção) · [Autenticação](api/reference/autenticacao.md) · [Usuários](api/reference/usuarios.md) · [Erros](api/reference/pipeline-http.md#erros) · [Redefinição de senha](api/reference/autenticacao.md#redefinição-de-senha) · [Testes](api/reference/testes.md) · [Adicionar uma variável de ambiente](api/how-to/adicionar-variavel-de-ambiente.md) · [Limitar as requisições de uma rota](api/how-to/limitar-requisicoes-de-uma-rota.md) · [Promover um usuário a administrador](api/how-to/promover-usuario-a-admin.md) · [Rodar a imagem de produção](api/how-to/rodar-a-imagem-de-producao.md) · [Liberar uma origem no CORS](api/how-to/liberar-origem-no-cors.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
 
 ### 2026-12-03 — Autenticação enxuta
 
@@ -254,7 +277,7 @@ Código:
 - Migration `index_email_tokens_by_expiry`: o índice `email_tokens_purpose_expires_at_index` dá lugar a `email_tokens_expires_at_index`.
 - Dois casos aceitos saem do `REVIEW.md`: o teto de links de redefinição e o login que refaz o hash.
 
-Documentos: [Autenticação](reference/autenticacao.md#job-de-limpeza) · [Verificação de email](reference/autenticacao.md#tabela-email_tokens) · [Redefinição de senha](reference/autenticacao.md#pedir-o-link) · [Email](reference/email.md#templates) · [Usuários](reference/usuarios.md) · [Antipatterns](reference/arquitetura.md#estado-e-desempenho) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+Documentos: [Autenticação](api/reference/autenticacao.md#job-de-limpeza) · [Verificação de email](api/reference/autenticacao.md#tabela-email_tokens) · [Redefinição de senha](api/reference/autenticacao.md#pedir-o-link) · [Email](api/reference/email.md#templates) · [Usuários](api/reference/usuarios.md) · [Antipatterns](api/reference/arquitetura.md#estado-e-desempenho) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
 
 ### 2026-12-02 — Feature de referência e `users` na forma das docs do Nest
 
@@ -275,7 +298,7 @@ Código:
 - Regras de arquitetura: sai `errors-not-to-nest`, e `*.mapper.ts` passa a ser arquivo público de uma feature.
 - O ADR 0011 substitui o 0004, e o ADR 0012 substitui o 0006.
 
-Documentos: [Erros](reference/pipeline-http.md#erros) · [Tarefas](reference/tarefas.md) · [Usuários](reference/usuarios.md) · [Autorização](reference/autorizacao.md) · [Autenticação](reference/autenticacao.md#rotas) · [Pipeline HTTP](reference/pipeline-http.md#id-na-rota) · [Regras de arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Antipatterns](reference/arquitetura.md#antipatterns) · [Banco de dados](reference/banco-de-dados.md#violação-de-unicidade) · [Criar um erro de domínio](how-to/criar-erro-de-dominio.md) · [Criar uma feature](how-to/criar-uma-feature.md) · [Restringir uma rota com uma policy](how-to/restringir-rota-com-policy.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [ADR 0011](adr/0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md) · [ADR 0012](adr/0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
+Documentos: [Erros](api/reference/pipeline-http.md#erros) · [Tarefas](api/reference/tarefas.md) · [Usuários](api/reference/usuarios.md) · [Autorização](api/reference/autorizacao.md) · [Autenticação](api/reference/autenticacao.md#rotas) · [Pipeline HTTP](api/reference/pipeline-http.md#id-na-rota) · [Regras de arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Antipatterns](api/reference/arquitetura.md#antipatterns) · [Banco de dados](api/reference/banco-de-dados.md#violação-de-unicidade) · [Criar um erro de domínio](api/how-to/criar-erro-de-dominio.md) · [Criar uma feature](api/how-to/criar-uma-feature.md) · [Restringir uma rota com uma policy](api/how-to/restringir-rota-com-policy.md) · [Paginar uma lista](api/how-to/paginar-uma-lista.md) · [ADR 0011](adr/0011-responder-erros-em-rfc-9457-com-excecoes-do-nest-e-errorcode.md) · [ADR 0012](adr/0012-usar-postgresql-19-com-drizzle-em-repositorio-de-classe-concreta.md) · [Glossário](glossario.md) · [`REVIEW.md`](../REVIEW.md)
 
 ### 2026-12-02 — Testes de integração e e2e em PostgreSQL real
 
@@ -287,7 +310,7 @@ Documentos: [Erros](reference/pipeline-http.md#erros) · [Tarefas](reference/tar
 - Tempo medido com a imagem em cache: `npm run test:int` de 24,9 s para 8,3 s; `npm run test:e2e` de 14,1 s para 11,8 s.
 - O ADR 0010 substitui o 0008.
 
-Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Integração contínua](reference/entrega.md) · [Banco de dados](reference/banco-de-dados.md#arquivos) · [Inicialização](reference/pipeline-http.md#scripts) · [ADR 0010](adr/0010-testar-com-postgresql-real-em-container.md) · [Glossário](glossario.md)
+Documentos: [Testes](api/reference/testes.md) · [Testar código que usa o banco](api/how-to/testar-codigo-que-usa-o-banco.md) · [Integração contínua](reference/entrega.md) · [Banco de dados](api/reference/banco-de-dados.md#arquivos) · [Inicialização](api/reference/pipeline-http.md#scripts) · [ADR 0010](adr/0010-testar-com-postgresql-real-em-container.md) · [Glossário](glossario.md)
 
 ### 2026-12-02 — Login não desfaz mais uma redefinição de senha
 
@@ -295,7 +318,7 @@ Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](ho
 - Método novo, `replacePasswordHash(id, current, replacement)`, no `UsersService` e no `UsersRepository`: um `UPDATE ... WHERE password_hash = current RETURNING`. Coberto por testes de integração e por um teste de concorrência no PostgreSQL real, em que a gravação espera o lock de uma redefinição e confere o hash de novo depois dela.
 - `REVIEW.md`: o caso aceito do hash gravado sem condição passa a cobrir só o `updatePassword` da redefinição, que segue o contrato do pacote. Caso aceito novo: o login que refaz o hash invalida os links de redefinição pendentes da conta.
 
-Documentos: [Autenticação](reference/autenticacao.md#login) · [Usuários](reference/usuarios.md#usersservice) · [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha) · [Casos aceitos](reference/arquitetura.md#casos-aceitos)
+Documentos: [Autenticação](api/reference/autenticacao.md#login) · [Usuários](api/reference/usuarios.md#usersservice) · [Redefinição de senha](api/reference/autenticacao.md#redefinição-de-senha) · [Casos aceitos](api/reference/arquitetura.md#casos-aceitos)
 
 ### 2026-12-02 — Login recusa o caractere NUL e casos aceitos na revisão
 
@@ -305,22 +328,22 @@ Documentos: [Autenticação](reference/autenticacao.md#login) · [Usuários](ref
 - Antipatterns: o verbete do NUL cobre também a consulta e aponta para o `text()` de `src/http/text.ts`.
 - Verificação de email: a doc do reenvio deixa de prometer um só link pendente. Pedidos simultâneos podem deixar mais de um, até o limite da rota.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md#texto-que-chega-ao-banco) · [Autenticação](reference/autenticacao.md#login) · [Antipatterns](reference/arquitetura.md#validação-de-entrada) · [Casos aceitos](reference/arquitetura.md#casos-aceitos) · [Criar uma feature](how-to/criar-uma-feature.md#tipos-de-campo) · [Verificação de email](reference/autenticacao.md#reenviar) · [Tarefas](reference/tarefas.md#campos) · [Glossário](glossario.md)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#texto-que-chega-ao-banco) · [Autenticação](api/reference/autenticacao.md#login) · [Antipatterns](api/reference/arquitetura.md#validação-de-entrada) · [Casos aceitos](api/reference/arquitetura.md#casos-aceitos) · [Criar uma feature](api/how-to/criar-uma-feature.md#tipos-de-campo) · [Verificação de email](api/reference/autenticacao.md#reenviar) · [Tarefas](api/reference/tarefas.md#campos) · [Glossário](glossario.md)
 
 ### 2026-12-02 — Antipatterns, checklist de revisão e regras de lint novas
 
-- Referência nova, [Antipatterns](reference/arquitetura.md#antipatterns): os antipatterns e code smells de uma API NestJS, escritos para o stack do template (Zod, Drizzle, `NodeAdapter`, `@nestjs/authentication` e `@nestjs/authorization`), cada um com o que fazer e o que o barra hoje (lint, padrão do template, teste ou revisão).
+- Referência nova, [Antipatterns](api/reference/arquitetura.md#antipatterns): os antipatterns e code smells de uma API NestJS, escritos para o stack do template (Zod, Drizzle, `NodeAdapter`, `@nestjs/authentication` e `@nestjs/authorization`), cada um com o que fazer e o que o barra hoje (lint, padrão do template, teste ou revisão).
 - `REVIEW.md` novo, na raiz: o checklist de revisão com o que o lint não pega, apontando para os verbetes de Antipatterns e para o documento de cada assunto.
 - oxlint: `typescript/no-explicit-any` passa de desligada a erro. As regras novas `no-restricted-properties` e `no-restricted-imports` reprovam ler `process.env` (inclusive por desestruturação ou por `globalThis.process`) e importar `env`, o default ou o namespace de `node:process` fora de `src/config/env.schema.ts`, que passa a ser o único arquivo que lê o ambiente, e não mais qualquer arquivo de `src/config/`.
 - O `transform` do `ValidationPipe` deixa de declarar `any` no parâmetro de tipo.
 
-Documentos: [Antipatterns](reference/arquitetura.md#antipatterns) · [`REVIEW.md`](../REVIEW.md) · [Regras de arquitetura](reference/arquitetura.md#regras-do-oxlint) · [Configuração](reference/configuracao.md#restrições) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](reference/pipeline-http.md#scripts) · [Glossário](glossario.md) · [README](../README.md#documentação)
+Documentos: [Antipatterns](api/reference/arquitetura.md#antipatterns) · [`REVIEW.md`](../REVIEW.md) · [Regras de arquitetura](api/reference/arquitetura.md#regras-do-oxlint) · [Configuração](api/reference/configuracao.md#restrições) · [Adicionar uma variável de ambiente](api/how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#scripts) · [Glossário](glossario.md) · [README](../README.md#documentação)
 
 ### 2026-12-02 — Começar um projeto a partir do template
 
 - How-to novo, [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md): criar o repositório pelo **Use this template** ou pelo Git, trocar a identidade do template (nome do pacote, `MAIL_FROM`, título da OpenAPI, README, licença, changelog e tag da imagem Docker), configurar o GitHub e marcar o repositório como template.
 
-Documentos: [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Inicialização da aplicação](reference/pipeline-http.md#ambiente) · [Glossário](glossario.md) · [README](../README.md#início-rápido)
+Documentos: [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#ambiente) · [Glossário](glossario.md) · [README](../README.md#início-rápido)
 
 ### 2026-12-02 — Formatação verificada no lint e no CI
 
@@ -329,7 +352,7 @@ Documentos: [Começar um projeto a partir do template](how-to/comecar-um-projeto
 - `.prettierignore` novo: o Markdown, `drizzle/`, `.claude/` e os templates de email ficam fora da formatação.
 - `.dependency-cruiser.cjs` foi formatado.
 
-Documentos: [Formatação](reference/arquitetura.md#formatação) · [Integração contínua](reference/entrega.md#jobs) · [Regras de arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Criar uma feature](how-to/criar-uma-feature.md) · [README](../README.md)
+Documentos: [Formatação](api/reference/arquitetura.md#formatação) · [Integração contínua](reference/entrega.md#jobs) · [Regras de arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Criar uma feature](api/how-to/criar-uma-feature.md) · [README](../README.md)
 
 ## 0.1.0 — 2026-12-01
 
@@ -337,11 +360,11 @@ Documentos: [Formatação](reference/arquitetura.md#formatação) · [Integraç�
 
 - Primeira versão do template: `0.1.0` no `package.json`.
 - A rota de exemplo `GET /api/v1` e o `AppController` e o `AppService` que a serviam foram removidos. O `AppModule` só compõe os módulos.
-- How-to novo, [Criar uma feature](how-to/criar-uma-feature.md): o passo a passo de copiar `src/tasks/`, com o que muda quando o recurso difere dela.
+- How-to novo, [Criar uma feature](api/how-to/criar-uma-feature.md): o passo a passo de copiar `src/tasks/`, com o que muda quando o recurso difere dela.
 - `README.md` reescrito: o que o template traz, o início rápido e o mapa da documentação.
 - O `AGENTS.md` passa a apontar `src/tasks/` como a feature de referência.
 
-Documentos: [Criar uma feature](how-to/criar-uma-feature.md) · [Tarefas](reference/tarefas.md) · [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Paginação](reference/banco-de-dados.md#listas-paginadas) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [README](../README.md)
+Documentos: [Criar uma feature](api/how-to/criar-uma-feature.md) · [Tarefas](api/reference/tarefas.md) · [Autenticação](api/reference/autenticacao.md#rotas-fechadas-por-padrão) · [Autorização](api/reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Paginação](api/reference/banco-de-dados.md#listas-paginadas) · [Diagrama de arquitetura](api/reference/arquitetura.mmd) · [README](../README.md)
 
 ### 2026-12-01 — Imagem Docker
 
@@ -353,7 +376,7 @@ Documentos: [Criar uma feature](how-to/criar-uma-feature.md) · [Tarefas](refere
 - O Dependabot passa a atualizar a imagem base do `Dockerfile`.
 - `applyMigrations` passa de `test/database/` para `src/database/migrations.ts`: os bancos de teste e o passo de release aplicam as migrations com o mesmo código.
 
-Documentos: [Imagem de produção](reference/entrega.md#imagem-de-produção) · [Rodar a imagem de produção](how-to/rodar-a-imagem-de-producao.md) · [Banco de dados](reference/banco-de-dados.md#comandos) · [Criar uma migration](how-to/criar-migration.md#em-produção) · [Saúde e encerramento](reference/saude.md#encerramento) · [Integração contínua](reference/entrega.md) · [Inicialização da aplicação](reference/pipeline-http.md#scripts) · [Testes](reference/testes.md) · [Glossário](glossario.md) · [Contribuindo](../CONTRIBUTING.md)
+Documentos: [Imagem de produção](reference/entrega.md#imagem-de-produção) · [Rodar a imagem de produção](api/how-to/rodar-a-imagem-de-producao.md) · [Banco de dados](api/reference/banco-de-dados.md#comandos) · [Criar uma migration](api/how-to/criar-migration.md#em-produção) · [Saúde e encerramento](api/reference/saude.md#encerramento) · [Integração contínua](reference/entrega.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#scripts) · [Testes](api/reference/testes.md) · [Glossário](glossario.md) · [Contribuindo](../CONTRIBUTING.md)
 
 ### 2026-12-01 — Tarefas
 
@@ -366,7 +389,7 @@ Documentos: [Imagem de produção](reference/entrega.md#imagem-de-produção) ·
 - Um `:id` que não é um UUID responde 404, e não 400. O `IdParamPipe` aplica a regra a qualquer rota.
 - Migration nova: tabela `tasks`. **Rode `npm run db:migrate`.**
 
-Documentos: [Tarefas](reference/tarefas.md) · [Exigir email verificado em uma rota](how-to/exigir-email-verificado-em-uma-rota.md) · [Pipeline HTTP](reference/pipeline-http.md#id-na-rota) · [Autorização](reference/autorizacao.md#recursos-com-dono) · [Erros](reference/pipeline-http.md#catálogo) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Verificação de email](reference/autenticacao.md#verificação-de-email) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Tarefas](api/reference/tarefas.md) · [Exigir email verificado em uma rota](api/how-to/exigir-email-verificado-em-uma-rota.md) · [Pipeline HTTP](api/reference/pipeline-http.md#id-na-rota) · [Autorização](api/reference/autorizacao.md#recursos-com-dono) · [Erros](api/reference/pipeline-http.md#catálogo) · [Banco de dados](api/reference/banco-de-dados.md#tabelas) · [Verificação de email](api/reference/autenticacao.md#verificação-de-email) · [Paginar uma lista](api/how-to/paginar-uma-lista.md) · [Diagrama de arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Redefinição de senha
 
@@ -379,7 +402,7 @@ Documentos: [Tarefas](reference/tarefas.md) · [Exigir email verificado em uma r
 - `EmptySessionStore` registra um store de sessões vazio, que o pacote exige em produção com a redefinição ligada.
 - `UserCredentials` passa a trazer o `email` da conta.
 
-Documentos: [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha) · [Redefinir uma senha no ambiente local](how-to/testar-emails-no-ambiente-local.md#redefinir-uma-senha) · [Autenticação](reference/autenticacao.md) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Limite de requisições](reference/pipeline-http.md#limites) · [Configuração](reference/configuracao.md) · [Erros](reference/pipeline-http.md#catálogo) · [Email](reference/email.md#templates) · [Verificação de email](reference/autenticacao.md#token) · [Usuários](reference/usuarios.md#usersservice) · [Glossário](glossario.md)
+Documentos: [Redefinição de senha](api/reference/autenticacao.md#redefinição-de-senha) · [Redefinir uma senha no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#redefinir-uma-senha) · [Autenticação](api/reference/autenticacao.md) · [Autorização](api/reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Limite de requisições](api/reference/pipeline-http.md#limites) · [Configuração](api/reference/configuracao.md) · [Erros](api/reference/pipeline-http.md#catálogo) · [Email](api/reference/email.md#templates) · [Verificação de email](api/reference/autenticacao.md#token) · [Usuários](api/reference/usuarios.md#usersservice) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Limite de requisições
 
@@ -393,7 +416,7 @@ Documentos: [Redefinição de senha](reference/autenticacao.md#redefinição-de-
 - O CORS passa a expor `Retry-After` e os headers `X-RateLimit-*` ao código do navegador.
 - Nos testes e2e, `createTestApp` desliga o limite; `withRateLimit` o religa.
 
-Documentos: [Limite de requisições](reference/pipeline-http.md#limite-de-requisições) · [Limitar as requisições de uma rota](how-to/limitar-requisicoes-de-uma-rota.md) · [Autenticação](reference/autenticacao.md#limite-de-requisições) · [Verificação de email](reference/autenticacao.md#reenviar) · [Segurança HTTP](reference/pipeline-http.md#proxies-confiáveis) · [Erros](reference/pipeline-http.md#catálogo) · [Inicialização da aplicação](reference/pipeline-http.md#nos-testes) · [Autorização](reference/autorizacao.md#respostas) · [Pipeline HTTP](reference/pipeline-http.md) · [Saúde e encerramento](reference/saude.md#rotas) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Limite de requisições](api/reference/pipeline-http.md#limite-de-requisições) · [Limitar as requisições de uma rota](api/how-to/limitar-requisicoes-de-uma-rota.md) · [Autenticação](api/reference/autenticacao.md#limite-de-requisições) · [Verificação de email](api/reference/autenticacao.md#reenviar) · [Segurança HTTP](api/reference/pipeline-http.md#proxies-confiáveis) · [Erros](api/reference/pipeline-http.md#catálogo) · [Inicialização da aplicação](api/reference/pipeline-http.md#nos-testes) · [Autorização](api/reference/autorizacao.md#respostas) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Saúde e encerramento](api/reference/saude.md#rotas) · [Diagrama de arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Verificação de email
 
@@ -406,7 +429,7 @@ Documentos: [Limite de requisições](reference/pipeline-http.md#limite-de-requi
 - Com `NODE_ENV=production`, a aplicação não sobe com os tokens de email em memória.
 - `UsersService` ganha `markEmailVerified`.
 
-Documentos: [Verificação de email](reference/autenticacao.md#verificação-de-email) · [Verificar um email no ambiente local](how-to/testar-emails-no-ambiente-local.md#confirmar-um-email) · [Autenticação](reference/autenticacao.md) · [Autorização](reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Configuração](reference/configuracao.md) · [Erros](reference/pipeline-http.md#catálogo) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Email](reference/email.md#templates) · [Usuários](reference/usuarios.md#usersservice) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Verificação de email](api/reference/autenticacao.md#verificação-de-email) · [Verificar um email no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#confirmar-um-email) · [Autenticação](api/reference/autenticacao.md) · [Autorização](api/reference/autorizacao.md#rotas-e-quem-pode-chamá-las) · [Configuração](api/reference/configuracao.md) · [Erros](api/reference/pipeline-http.md#catálogo) · [Banco de dados](api/reference/banco-de-dados.md#tabelas) · [Email](api/reference/email.md#templates) · [Usuários](api/reference/usuarios.md#usersservice) · [Diagrama de arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Rotas de usuários, autorização por policy e paginação por cursor
 
@@ -418,7 +441,7 @@ Documentos: [Verificação de email](reference/autenticacao.md#verificação-de-
 - Peças novas para listas: `pageQuerySchema` (`src/http/pagination.ts`) e `Page`, `PageParams`, `toPage` e `mapPage` (`src/database/page.ts`).
 - `UsersService` ganha `list`, e o repositório, `findPage`.
 
-Documentos: [Usuários](reference/usuarios.md#rotas) · [Autorização](reference/autorizacao.md) · [Paginação](reference/banco-de-dados.md#paginação) · [Restringir uma rota com uma policy](how-to/restringir-rota-com-policy.md) · [Paginar uma lista](how-to/paginar-uma-lista.md) · [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Autenticação](reference/autenticacao.md#rotas-fechadas-por-padrão) · [Erros](reference/pipeline-http.md#catálogo) · [Pipeline HTTP](reference/pipeline-http.md) · [Glossário](glossario.md)
+Documentos: [Usuários](api/reference/usuarios.md#rotas) · [Autorização](api/reference/autorizacao.md) · [Paginação](api/reference/banco-de-dados.md#paginação) · [Restringir uma rota com uma policy](api/how-to/restringir-rota-com-policy.md) · [Paginar uma lista](api/how-to/paginar-uma-lista.md) · [Abrir uma rota e ler o usuário autenticado](api/how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Autenticação](api/reference/autenticacao.md#rotas-fechadas-por-padrão) · [Erros](api/reference/pipeline-http.md#catálogo) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Refresh token rotativo e logout
 
@@ -431,7 +454,7 @@ Documentos: [Usuários](reference/usuarios.md#rotas) · [Autorização](referenc
 - Variável nova: `REFRESH_TOKEN_TTL` (padrão `30d`, no máximo `90d`), no namespace `auth`. Uma família dura no máximo 90 dias a partir do login.
 - `createTestApp` aceita um terceiro argumento, que troca providers antes de o módulo compilar.
 
-Documentos: [Autenticação](reference/autenticacao.md) · [Configuração](reference/configuracao.md) · [Erros](reference/pipeline-http.md#erros) · [Banco de dados](reference/banco-de-dados.md#tabelas) · [Inicialização da aplicação](reference/pipeline-http.md#nos-testes) · [Diagrama de arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Autenticação](api/reference/autenticacao.md) · [Configuração](api/reference/configuracao.md) · [Erros](api/reference/pipeline-http.md#erros) · [Banco de dados](api/reference/banco-de-dados.md#tabelas) · [Inicialização da aplicação](api/reference/pipeline-http.md#nos-testes) · [Diagrama de arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Cadastro, login e rotas fechadas por padrão
 
@@ -444,7 +467,7 @@ Documentos: [Autenticação](reference/autenticacao.md) · [Configuração](refe
 - `UsersService` deixa de devolver o hash da senha: seus métodos entregam `UserAccount`, e só `findCredentialsByEmail` entrega o hash. Métodos novos: `findById`, `findCredentialsByEmail` e `setPasswordHash`.
 - Nos testes e2e, `createTestApp` troca o `PasswordHasher` por um de custo baixo.
 
-Documentos: [Autenticação](reference/autenticacao.md) · [Abrir uma rota e ler o usuário autenticado](how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Usuários](reference/usuarios.md) · [Configuração](reference/configuracao.md) · [Erros](reference/pipeline-http.md#erros) · [Saúde e encerramento](reference/saude.md) · [Testes](reference/testes.md) · [ADR 0009](adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md) · [Glossário](glossario.md)
+Documentos: [Autenticação](api/reference/autenticacao.md) · [Abrir uma rota e ler o usuário autenticado](api/how-to/abrir-rota-e-ler-o-usuario-autenticado.md) · [Usuários](api/reference/usuarios.md) · [Configuração](api/reference/configuracao.md) · [Erros](api/reference/pipeline-http.md#erros) · [Saúde e encerramento](api/reference/saude.md) · [Testes](api/reference/testes.md) · [ADR 0009](adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — CI pula pull request só de documentação
 
@@ -469,7 +492,7 @@ Documentos: [Configurar o merge por squash](how-to/configurar-o-repositorio-no-g
 - `npm run lint` passa a encadear três scripts que também rodam sozinhos: `lint:code` (oxlint), `lint:types` (`tsc --noEmit`) e `lint:arch`.
 - O escopo de commit `deps-dev` entra no `CONTRIBUTING.md`, para as `devDependencies`.
 
-Documentos: [Integração contínua](reference/entrega.md) · [Exigir o CI antes do merge](how-to/configurar-o-repositorio-no-github.md#ci-antes-do-merge) · [Inicialização da aplicação](reference/pipeline-http.md#scripts) · [Regras de arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Glossário](glossario.md)
+Documentos: [Integração contínua](reference/entrega.md) · [Exigir o CI antes do merge](how-to/configurar-o-repositorio-no-github.md#ci-antes-do-merge) · [Inicialização da aplicação](api/reference/pipeline-http.md#scripts) · [Regras de arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Domínio de usuários
 
@@ -481,7 +504,7 @@ Documentos: [Integração contínua](reference/entrega.md) · [Exigir o CI antes
 - `passwordHash` entra nas chaves mascaradas nos logs.
 - Testes de integração e e2e: os query builders do Drizzle (`select`, `insert`, `update`) passam a funcionar sobre o PGlite, e uma query feita logo depois de outra que falhou não falha mais.
 
-Documentos: [Usuários](reference/usuarios.md) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [Banco de dados](reference/banco-de-dados.md) · [Erros](reference/pipeline-http.md#erros) · [Logs](reference/pipeline-http.md#logs) · [Testes](reference/testes.md) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Usuários](api/reference/usuarios.md) · [Promover um usuário a administrador](api/how-to/promover-usuario-a-admin.md) · [Banco de dados](api/reference/banco-de-dados.md) · [Erros](api/reference/pipeline-http.md#erros) · [Logs](api/reference/pipeline-http.md#logs) · [Testes](api/reference/testes.md) · [Diagrama da arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Ajustes nos testes e nos logs de 503
 
@@ -490,7 +513,7 @@ Documentos: [Usuários](reference/usuarios.md) · [Promover um usuário a admini
 - O 503 de `/health` e de `/ready` gera só a linha da requisição, como aviso: o encerramento e uma sonda que falha deixam de gerar linhas de erro repetidas. A causa de uma verificação que falha continua registrada como erro, uma vez, agora também quando o host do banco tem endereços IPv6 e IPv4.
 - `npm run lint` passa a verificar os tipos de `src/` e `test/` com `tsc --noEmit`; o build só verificava `src/`.
 
-Documentos: [Testes](reference/testes.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Logs](reference/pipeline-http.md#logs) · [Erros](reference/pipeline-http.md#erros) · [Saúde e encerramento](reference/saude.md) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md)
+Documentos: [Testes](api/reference/testes.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Testar código que usa o banco](api/how-to/testar-codigo-que-usa-o-banco.md) · [Logs](api/reference/pipeline-http.md#logs) · [Erros](api/reference/pipeline-http.md#erros) · [Saúde e encerramento](api/reference/saude.md) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md)
 
 ### 2026-12-01 — Saúde, prontidão e encerramento
 
@@ -500,7 +523,7 @@ Documentos: [Testes](reference/testes.md) · [Inicialização da aplicação](re
 - `KEEP_ALIVE_TIMEOUT_MS` (65 s por padrão) define por quanto tempo uma conexão ociosa fica aberta, acima do tempo de ociosidade dos balanceadores comuns.
 - `DatabaseProbe`, exportado pelo `DatabaseModule`, e o tipo `Database` do banco injetado.
 
-Documentos: [Saúde e encerramento](reference/saude.md) · [Configuração](reference/configuracao.md) · [Banco de dados](reference/banco-de-dados.md) · [Erros](reference/pipeline-http.md#erros) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Saúde e encerramento](api/reference/saude.md) · [Configuração](api/reference/configuracao.md) · [Banco de dados](api/reference/banco-de-dados.md) · [Erros](api/reference/pipeline-http.md#erros) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Pirâmide de testes
 
@@ -511,7 +534,7 @@ Documentos: [Saúde e encerramento](reference/saude.md) · [Configuração](refe
 - `npm run test:cov` roda as camadas unitária, de integração e e2e e gera o relatório de cobertura.
 - A regra de arquitetura `data-access-only-in-data-files` passa a liberar `test/database/`.
 
-Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](how-to/testar-codigo-que-usa-o-banco.md) · [Configuração](reference/configuracao.md) · [Regras de arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md) · [Glossário](glossario.md)
+Documentos: [Testes](api/reference/testes.md) · [Testar código que usa o banco](api/how-to/testar-codigo-que-usa-o-banco.md) · [Configuração](api/reference/configuracao.md) · [Regras de arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [ADR 0008](adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-concorrencia.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — OpenAPI
 
@@ -522,7 +545,7 @@ Documentos: [Testes](reference/testes.md) · [Testar código que usa o banco](ho
 - A `Content-Security-Policy` deixa de trazer `upgrade-insecure-requests`, para o Swagger UI abrir em HTTP fora de `localhost`.
 - A telemetria de instalação do `swagger-ui-dist` (Scarf) fica desligada no `package.json`.
 
-Documentos: [OpenAPI](reference/pipeline-http.md#openapi) · [Configuração](reference/configuracao.md) · [Segurança HTTP](reference/pipeline-http.md#segurança) · [Pipeline HTTP](reference/pipeline-http.md) · [Erros](reference/pipeline-http.md#erros) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Glossário](glossario.md)
+Documentos: [OpenAPI](api/reference/pipeline-http.md#openapi) · [Configuração](api/reference/configuracao.md) · [Segurança HTTP](api/reference/pipeline-http.md#segurança) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Erros](api/reference/pipeline-http.md#erros) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Segurança HTTP
 
@@ -533,7 +556,7 @@ Documentos: [OpenAPI](reference/pipeline-http.md#openapi) · [Configuração](re
 - Namespace `http` (`corsOrigins`, `trustProxy`). `configureApp` passa a receber esse namespace, e `createHttpAdapter` cria o adaptador HTTP de `main.ts` e dos testes e2e.
 - `createTestApp` aceita valores do namespace `http` para uma suíte.
 
-Documentos: [Segurança HTTP](reference/pipeline-http.md#segurança) · [Liberar uma origem no CORS](how-to/liberar-origem-no-cors.md) · [Configuração](reference/configuracao.md) · [Pipeline HTTP](reference/pipeline-http.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Glossário](glossario.md)
+Documentos: [Segurança HTTP](api/reference/pipeline-http.md#segurança) · [Liberar uma origem no CORS](api/how-to/liberar-origem-no-cors.md) · [Configuração](api/reference/configuracao.md) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Logs estruturados
 
@@ -542,7 +565,7 @@ Documentos: [Segurança HTTP](reference/pipeline-http.md#segurança) · [Liberar
 - Uma linha de log por requisição, com método, rota, status, duração, `requestId` e, quando autenticada, `userId`.
 - O log de um erro 5xx passa a levar `requestId` e `status` como campos e o erro inteiro, com a cadeia de `cause`.
 
-Documentos: [Logs](reference/pipeline-http.md#logs) · [Pipeline HTTP](reference/pipeline-http.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [ADR 0007](adr/0007-usar-consolelogger-em-vez-de-pino.md) · [Glossário](glossario.md)
+Documentos: [Logs](api/reference/pipeline-http.md#logs) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [ADR 0007](adr/0007-usar-consolelogger-em-vez-de-pino.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Email
 
@@ -553,7 +576,7 @@ Documentos: [Logs](reference/pipeline-http.md#logs) · [Pipeline HTTP](reference
 - Mailpit no `docker-compose.yml`: recebe os emails de desenvolvimento e os mostra em `http://localhost:8025`.
 - `createTestApp` troca o SMTP por um transporte em memória, e `mailbox(app)` dá acesso aos emails enviados.
 
-Documentos: [Email](reference/email.md) · [Enviar um email](how-to/enviar-email.md) · [Configuração](reference/configuracao.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [Glossário](glossario.md)
+Documentos: [Email](api/reference/email.md) · [Enviar um email](api/how-to/enviar-email.md) · [Configuração](api/reference/configuracao.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](api/reference/arquitetura.mmd) · [Glossário](glossario.md)
 
 ### 2026-12-01 — PostgreSQL e Drizzle
 
@@ -563,7 +586,7 @@ Documentos: [Email](reference/email.md) · [Enviar um email](how-to/enviar-email
 - `npm run db:generate` grava as migrations em `drizzle/` e `npm run db:migrate` as aplica; a aplicação não migra ao subir.
 - Os testes recebem uma `DATABASE_URL` fixa do Vitest, e `vitest.config.e2e.ts` passa a herdar de `vitest.config.ts`.
 
-Documentos: [Banco de dados](reference/banco-de-dados.md) · [Criar uma migration](how-to/criar-migration.md) · [Configuração](reference/configuracao.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [ADR 0006](adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) · [Glossário](glossario.md)
+Documentos: [Banco de dados](api/reference/banco-de-dados.md) · [Criar uma migration](api/how-to/criar-migration.md) · [Configuração](api/reference/configuracao.md) · [Adicionar uma variável de ambiente](api/how-to/adicionar-variavel-de-ambiente.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [Diagrama da arquitetura](api/reference/arquitetura.mmd) · [ADR 0006](adr/0006-usar-postgresql-19-com-drizzle-atras-de-repositorio-com-token.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Pipeline HTTP e erros em RFC 9457
 
@@ -574,7 +597,7 @@ Documentos: [Banco de dados](reference/banco-de-dados.md) · [Criar uma migratio
 - `DomainError` e as categorias `NotFoundError` (404), `ConflictError` (409), `ForbiddenError` (403) e `BusinessRuleError` (422).
 - `test/create-test-app.ts` cria a aplicação dos testes e2e.
 
-Documentos: [Pipeline HTTP](reference/pipeline-http.md) · [Erros](reference/pipeline-http.md#erros) · [Criar um erro de domínio](how-to/criar-erro-de-dominio.md) · [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [ADR 0004](adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) · [Glossário](glossario.md)
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md) · [Erros](api/reference/pipeline-http.md#erros) · [Criar um erro de domínio](api/how-to/criar-erro-de-dominio.md) · [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [ADR 0004](adr/0004-responder-erros-em-rfc-9457-com-excecoes-de-dominio-por-categoria.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Configuração validada no boot
 
@@ -582,7 +605,7 @@ Documentos: [Pipeline HTTP](reference/pipeline-http.md) · [Erros](reference/pip
 - Namespace tipado `app` (`nodeEnv`, `port`); `main.ts` lê a porta dele, e `process.env` só é lido em `src/config/`.
 - `.env.example` com todas as variáveis.
 
-Documentos: [Configuração](reference/configuracao.md) · [Adicionar uma variável de ambiente](how-to/adicionar-variavel-de-ambiente.md) · [ADR 0003](adr/0003-validar-tudo-com-zod.md) · [Glossário](glossario.md)
+Documentos: [Configuração](api/reference/configuracao.md) · [Adicionar uma variável de ambiente](api/how-to/adicionar-variavel-de-ambiente.md) · [ADR 0003](adr/0003-validar-tudo-com-zod.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Regras de arquitetura
 
@@ -590,7 +613,7 @@ Documentos: [Configuração](reference/configuracao.md) · [Adicionar uma variá
 - `npm run lint:arch` roda a verificação e passa a ser chamado por `npm run lint`.
 - `npm run arch:graph` gera o diagrama Mermaid da arquitetura em `docs/reference/arquitetura.mmd`.
 
-Documentos: [Regras de arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser) · [Diagrama da arquitetura](reference/arquitetura.mmd) · [ADR 0005](adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) · [Glossário](glossario.md)
+Documentos: [Regras de arquitetura](api/reference/arquitetura.md#regras-do-dependency-cruiser) · [Diagrama da arquitetura](api/reference/arquitetura.mmd) · [ADR 0005](adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) · [Glossário](glossario.md)
 
 ### 2026-12-01 — Base do projeto
 
@@ -603,4 +626,4 @@ Documentos: [Regras de arquitetura](reference/arquitetura.md#regras-do-dependenc
 - Acervo de ADRs criado em `docs/adr/`.
 - `CONTRIBUTING.md` define os tipos e escopos de commit, quando marcar uma mudança incompatível e como as versões sobem.
 
-Documentos: [Inicialização da aplicação](reference/pipeline-http.md#inicialização) · [ADR 0001](adr/0001-usar-adrs-para-decisoes-de-arquitetura.md) · [ADR 0002](adr/0002-usar-nodeadapter-em-vez-de-express.md) · [Glossário](glossario.md) · [CONTRIBUTING](../CONTRIBUTING.md)
+Documentos: [Inicialização da aplicação](api/reference/pipeline-http.md#inicialização) · [ADR 0001](adr/0001-usar-adrs-para-decisoes-de-arquitetura.md) · [ADR 0002](adr/0002-usar-nodeadapter-em-vez-de-express.md) · [Glossário](glossario.md) · [CONTRIBUTING](../CONTRIBUTING.md)
