@@ -211,21 +211,22 @@ Para paginar uma lista nova, veja [Paginar uma lista](../how-to/paginar-uma-list
 
 | Comando | O que faz |
 |---|---|
-| `npm run db:generate` | Compara as tabelas com as migrations existentes e grava a diferença como uma migration nova em `drizzle/`. Falha com `No schema files found` enquanto não existir nenhum `*.table.ts`. |
-| `npm run db:migrate` | Aplica ao banco de `DATABASE_URL` as migrations ainda não aplicadas, em ordem. Sem migration pendente, não faz nada. |
-| `npm run db:migrate:release` | O mesmo que `db:migrate`, com o código compilado e sem o Drizzle Kit: é o passo de release, que roda na imagem de produção. |
+| `pnpm db:generate` | Compara as tabelas com as migrations existentes e grava a diferença como uma migration nova em `drizzle/`. Falha com `No schema files found` enquanto não existir nenhum `*.table.ts`. |
+| `pnpm db:migrate` | Aplica ao banco de `DATABASE_URL` as migrations ainda não aplicadas, em ordem. Sem migration pendente, não faz nada. |
+| `pnpm db:migrate:release` | O mesmo que `db:migrate`, com o código compilado e sem o Drizzle Kit: é o passo de release. Na imagem de produção, que não tem o pnpm, o comando é `node dist/database/migrate.cli.js`. |
 
 Os dois primeiros rodam o Drizzle Kit, fora do Nest. Ele lê `drizzle.config.ts` e carrega o `.env` por conta própria; uma variável já definida no ambiente vence a do `.env`.
 
 ### `db:migrate:release`
 
 ```bash
-node --env-file-if-exists=.env dist/database/migrate.cli.js
+node dist/database/migrate.cli.js   # na imagem de produção
+pnpm db:migrate:release             # na máquina local, depois de `pnpm build`
 ```
 
 O Drizzle Kit é dependência de desenvolvimento e não existe na [imagem de produção](entrega.md#imagem-de-produção). Este comando aplica as mesmas migrations com o `drizzle-orm`, e grava no mesmo registro (`drizzle.__drizzle_migrations`): um banco migrado por um dos comandos não tem nada pendente para o outro.
 
-Como o `start:prod`, roda o código de `dist/`, mas sem subir o Nest. O script carrega o `.env`, quando o arquivo existe; na imagem de produção o comando é `node dist/database/migrate.cli.js`, com as variáveis da plataforma. Valida todas as variáveis da aplicação, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância.
+Como o `start:prod`, roda o código de `dist/`, mas sem subir o Nest. Na imagem de produção, o comando lê as variáveis da plataforma. O script `db:migrate:release` roda o mesmo arquivo com `--env-file-if-exists=.env`: carrega o `.env`, quando o arquivo existe. Valida todas as variáveis da aplicação, não só `DATABASE_URL`: um release com ambiente inválido para aqui, antes de subir instância.
 
 | Código de saída | Quando | Saída |
 |---|---|---|

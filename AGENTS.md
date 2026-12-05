@@ -7,14 +7,14 @@ API em NestJS, template para workflow de desenvolvimento com IA. ESM, Vitest, Po
 
 ```bash
 docker compose up -d        # PostgreSQL e Mailpit locais
-npm run start:dev           # app em watch
+pnpm start:dev              # app em watch
 
 # checks da entrega
-npm run lint                # oxlint, tsc, regras de arquitetura e formatação
-npm run build
-npm test                    # unitários
-npm run test:int            # integração (PostgreSQL em container; precisa de Docker)
-npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
+pnpm lint                   # oxlint, tsc, regras de arquitetura e formatação
+pnpm build
+pnpm test                   # unitários
+pnpm test:int               # integração (PostgreSQL em container; precisa de Docker)
+pnpm test:e2e               # e2e (PostgreSQL em container; precisa de Docker)
 ```
 
 Os demais scripts estão no `package.json`; cada um é explicado no documento de `docs/` do assunto.
@@ -25,13 +25,13 @@ Modular por feature: cada feature é um módulo Nest em `src/<feature>/` com con
 O detalhe de cada módulo e de cada convenção (configuração, erros, logs, banco, testes...) está em `docs/`:
 - `docs/reference/`: um documento por módulo ou assunto. Leia o do que a tarefa toca antes de mexer nele.
 - `docs/how-to/`: receitas de tarefas recorrentes (variável de ambiente, erro de domínio, migration, teste com banco...).
-- `docs/reference/arquitetura.md`: as fronteiras que o `npm run lint` verifica.
+- `docs/reference/arquitetura.md`: as fronteiras que o `pnpm lint` verifica.
 - `docs/adr/`: o porquê das decisões.
 - `docs/glossario.md`: os termos do projeto.
 
 ## Fontes de consulta
 Em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobrem a tarefa (`nestjs`, `nestjs-feature`, `nestjs-data`, `nestjs-auth`, `nestjs-testing`, `nestjs-production`). Antes de adicionar uma biblioteca, veja se há pacote first-party do Nest (skill `nestjs`, `references/docs-map.md`). Quando as fontes divergirem, vale a primeira:
-1. Skills oficiais do Nest (instale ou atualize com `npx @nestjs/skills add --agent claude`).
+1. Skills oficiais do Nest (instale ou atualize com `pnpm dlx @nestjs/skills add --agent claude`). Para o Drizzle, a skill oficial `drizzle`, que vem do `drizzle-kit` instalado e que o `pnpm install` liga em `.claude/skills/`.
 2. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 3. Documentação oficial na web (índice: https://docs.nestjs.com/llms.txt).
 
@@ -55,6 +55,7 @@ Toda evolução fica em `docs/`, segundo o Diátaxis:
 - `docs/adr/`: decisão de arquitetura ou tecnologia difícil de reverter (skill `adr-writer`).
 - `docs/CHANGELOG.md`: uma entrada por entrega (`### <data> — <título>`), com o que mudou e links para os documentos tocados, sob `## Não lançado` (crie o título se não existir).
 - `docs/glossario.md`: use os termos dele e acrescente os novos.
+- `docs/product/`: pesquisas (`research/`) e specs (`specs/`) feitas antes de implementar uma mudança grande. Registram a decisão do momento e não são atualizadas depois da entrega; o estado atual fica nas pastas acima. Ao implementar uma spec, siga-a e leve ao usuário o que precisar mudar nela.
 
 Este `AGENTS.md` só muda quando o fluxo de trabalho muda; o resto da evolução do projeto vai para `docs/`.
 

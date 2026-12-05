@@ -2,7 +2,7 @@
 
 ## Antes de abrir um PR
 
-- `npm run build`, `npm run lint`, `npm test`, `npm run test:int` e `npm run test:e2e` (os dois precisam de Docker) passam.
+- `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` (os dois precisam de Docker) passam.
 - Comportamento novo ou alterado tem teste.
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
@@ -62,6 +62,7 @@ O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversai
 | `deps-dev` | Só troca de versão de `devDependencies`. |
 | `arch` | Regras de arquitetura e lint. |
 | `docker` | `Dockerfile` e `docker-compose.yml`. |
+| `monorepo` | `package.json` da raiz, `pnpm-workspace.yaml`, `turbo.json` e lockfile: o gerenciador de pacotes e a organização do repositório. |
 | `adr` | Registros em `docs/adr/`. |
 
 Uma feature nova cria o próprio escopo, com o nome da pasta. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` vale para os registros de decisão.
@@ -82,7 +83,7 @@ Generate a new one with `openssl rand -base64 32`.
 - **Contrato HTTP:** rota removida ou renomeada, campo removido ou com outro tipo, campo que passa a ser obrigatório, status ou formato de erro diferente.
 - **Ambiente:** variável nova obrigatória, variável removida ou renomeada, valor antes aceito que passa a ser recusado.
 - **Banco:** migration que não roda sem intervenção manual ou que apaga dados.
-- **Plataforma:** versão mínima do Node.js ou do PostgreSQL mais alta.
+- **Plataforma:** versão mínima do Node.js ou do PostgreSQL mais alta, ou outro gerenciador de pacotes.
 
 Não é incompatível: rota ou campo opcional novo, variável nova com valor padrão, mudança interna sem efeito no contrato.
 

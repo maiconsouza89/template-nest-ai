@@ -9,7 +9,7 @@ O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura
 | Evento | Por quê |
 |---|---|
 | `pull_request`, para qualquer branch de destino | Verifica a mudança antes do merge. |
-| `push` na `main` | Mostra o estado da `main` e grava o cache do npm que os pull requests reaproveitam. |
+| `push` na `main` | Mostra o estado da `main` e grava o cache do pnpm que os pull requests reaproveitam. |
 | `push` de uma tag `v*` (`v0.2.0`) | Verifica a versão que vai ser lançada, inclusive a imagem Docker. |
 
 Um push novo num pull request cancela a execução anterior do mesmo pull request. Na `main`, cada push termina a sua execução.
@@ -32,15 +32,15 @@ A consequência: um `Dockerfile` quebrado, ou uma dependência que falta na imag
 
 ## Jobs
 
-Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo, com o Node.js da versão de `.nvmrc` e as dependências instaladas por `npm ci`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
+Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo, com o pnpm da versão de `devEngines.packageManager` do `package.json` (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
-| `Lint and build` | `npm run lint:code`, `npm run lint:types`, `npm run lint:arch`, `npm run format:check` e `npm run build`, um passo cada, nessa ordem | 15 min |
-| `Test (unit)` | `npm test` | 20 min |
-| `Test (int)` | `npm run test:int`, com o Docker do runner | 20 min |
-| `Test (e2e)` | `npm run test:e2e`, com o Docker do runner | 20 min |
+| `Lint and build` | `pnpm lint:code`, `pnpm lint:types`, `pnpm lint:arch`, `pnpm format:check` e `pnpm build`, um passo cada, nessa ordem | 15 min |
+| `Test (unit)` | `pnpm test` | 20 min |
+| `Test (int)` | `pnpm test:int`, com o Docker do runner | 20 min |
+| `Test (e2e)` | `pnpm test:e2e`, com o Docker do runner | 20 min |
 | `Docker image` | Só [numa tag](#imagem-docker-só-na-tag): `docker build` da [imagem de produção](#imagem-de-produção), sem publicá-la, e o [teste de fumaça](#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
@@ -48,7 +48,7 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
-Os quatro passos de lint são os scripts que `npm run lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
+Os quatro passos de lint são os scripts que `pnpm lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
 
 Os comandos de cada camada de teste estão em [Testes](testes.md); os scripts de lint, em [Arquitetura](arquitetura.md).
 
@@ -70,16 +70,20 @@ A imagem Docker da aplicação: como o `Dockerfile` a constrói, o que ela cont�
 docker build -t template-nest-ai .
 ```
 
-O `Dockerfile` tem quatro estágios. Só o último vira a imagem.
+O `Dockerfile` tem cinco estágios. Só o último vira a imagem.
 
 | Estágio | O que faz |
 |---|---|
-| `base` | `node:26.14.0-slim` com o diretório de trabalho `/app`. Os outros estágios partem dele. |
-| `build` | Instala todas as dependências (`npm ci`) e compila com `npm run build`. |
-| `prod-deps` | Instala só as dependências de produção: `npm ci --omit=dev`. |
-| final | Copia `node_modules` de `prod-deps` e `dist/` de `build`, mais `package.json` e `drizzle/`. |
+| `node` | `node:26.14.0-slim`. Os outros estágios partem dele. |
+| `base` | Instala o pnpm, na versão de `devEngines.packageManager` do `package.json`. `build` e `prod-deps` partem dele. |
+| `build` | Instala todas as dependências (`pnpm install --frozen-lockfile`) e compila com `pnpm build`. |
+| `prod-deps` | Instala só as dependências de produção: `pnpm install --frozen-lockfile --prod`. |
+| final | Parte de `node`, sem o pnpm. Copia `node_modules` de `prod-deps` e `dist/` de `build`, mais `package.json` e `drizzle/`. |
 
 - A versão exata do Node.js na linha `FROM` é a que o [Dependabot](#dependabot) atualiza. A versão maior acompanha a do `.nvmrc`.
+- A versão do pnpm tem uma fonte só, o `package.json`: o `Dockerfile` e o CI a leem de lá. O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
+- O `pnpm-lock.yaml` tem dois documentos YAML: o primeiro guarda a versão do pnpm (`packageManagerDependencies`) e o segundo, as dependências do projeto. É o formato do pnpm 12 quando o projeto fixa a versão dele. Uma ferramenta que leia só o primeiro documento não vê dependência nenhuma; o Dependabot lê os dois.
+- Os scripts de instalação das dependências não rodam: o `allowBuilds` do `pnpm-workspace.yaml` nega os quatro que existem, e nenhum é necessário.
 - Os pacotes opcionais das dependências são instalados: é por eles que uma dependência nativa entrega o binário de cada plataforma.
 - O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos que o `Dockerfile` copia. O `.env` nunca entra.
 
@@ -92,7 +96,7 @@ O `Dockerfile` tem quatro estágios. Só o último vira a imagem.
 | `/app/package.json` | Marca o código como ESM (`"type": "module"`). |
 | `/app/drizzle/` | As migrations, que o passo de release aplica. |
 
-A imagem não tem o código-fonte, os testes, a documentação, o Drizzle Kit nem o Nest CLI. As [regras de arquitetura](arquitetura.md) reprovam o código de `src/` que importa uma dependência de desenvolvimento, que faltaria aqui.
+A imagem não tem o código-fonte, os testes, a documentação, o pnpm, o Drizzle Kit nem o Nest CLI. As [regras de arquitetura](arquitetura.md) reprovam o código de `src/` que importa uma dependência de desenvolvimento, que faltaria aqui.
 
 ### Execução
 
@@ -109,7 +113,7 @@ Com `NODE_ENV=production`, os logs saem em [JSON](pipeline-http.md#formato-do-lo
 
 ### Comandos
 
-A mesma imagem roda a aplicação e os comandos de operação. O comando vai depois do nome da imagem, com as mesmas variáveis de ambiente da aplicação:
+A mesma imagem roda a aplicação e os comandos de operação. Como ela não tem o pnpm, cada comando chama o `node` direto, e não um script do `package.json`. O comando vai depois do nome da imagem, com as mesmas variáveis de ambiente da aplicação:
 
 | Comando | O que faz |
 |---|---|
@@ -119,7 +123,7 @@ A mesma imagem roda a aplicação e os comandos de operação. O comando vai dep
 
 ### Encerramento
 
-O comando padrão está na forma exec e sem `npm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](saude.md#encerramento) e termina com código 0.
+O comando padrão está na forma exec e sem `pnpm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](saude.md#encerramento) e termina com código 0.
 
 Os comandos de operação, e a aplicação antes de terminar de subir, não tratam sinais, e o PID 1 de um container ignora um sinal sem tratamento: Ctrl+C e `docker stop` só os param com `docker run --init`, que põe um processo init à frente do `node`.
 
@@ -148,7 +152,7 @@ Toda semana, o Dependabot procura versões novas, segundo `.github/dependabot.ym
 
 | Ecossistema | O que atualiza | Mensagem do commit e título do pull request |
 |---|---|---|
-| `npm` | `dependencies` | `build(deps): bump <pacote> from <versão> to <versão>` |
+| `npm`, que cobre o pnpm | `dependencies`, no `package.json` e no `pnpm-lock.yaml` | `build(deps): bump <pacote> from <versão> to <versão>` |
 | `npm` | `devDependencies` | `build(deps-dev): bump ...` |
 | `docker` | A imagem base (`FROM`) do `Dockerfile` | `build(deps): bump node from <versão> to <versão>` |
 | `github-actions` | As actions usadas em `.github/workflows/` | `ci(deps): bump ...` |
@@ -178,6 +182,8 @@ O Dependabot só propõe uma versão 3 dias depois de ela ser publicada, o padr�
 |---|---|
 | `.github/workflows/ci.yml` | O workflow `CI`. |
 | `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
+| `package.json` | A versão do pnpm (`devEngines.packageManager`), lida pelo CI e pelo `Dockerfile`. |
+| `pnpm-workspace.yaml` | A configuração do pnpm: os scripts de instalação negados (`allowBuilds`) e a skill do Drizzle (`permissions`). |
 | `Dockerfile` | Os estágios do build e a configuração da imagem. |
 | `.dockerignore` | O contexto do build. |
 | `src/database/migrate.cli.ts` | O passo de release das migrations. |

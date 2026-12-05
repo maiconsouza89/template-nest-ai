@@ -4,8 +4,19 @@ Como criar um projeto novo a partir deste repositório e trocar o que ainda tem 
 
 Antes de começar:
 
-- Node.js 26 e Docker instalados, como no [início rápido](../../README.md#início-rápido).
+- Node.js 26, pnpm 12.26.0 e Docker instalados, como no [início rápido](../../README.md#início-rápido). Veja [Instalar o pnpm](#instalar-o-pnpm).
 - Para os comandos com `gh`, o [GitHub CLI](https://cli.github.com/) autenticado.
+
+### Instalar o pnpm
+
+O Node.js 26 não traz mais o Corepack. Instale o pnpm com o npm, que vem com o Node.js, na versão de `devEngines.packageManager` do `package.json`:
+
+```bash
+npm install --global pnpm@12.26.0
+pnpm --version
+```
+
+O [guia de instalação do pnpm](https://pnpm.io/installation) mostra as outras formas (script próprio, Homebrew, mise). O CI e a imagem Docker leem a versão do `package.json`; na sua máquina, uma versão diferente do pnpm 12 funciona, mas pode regravar o `pnpm-lock.yaml` de outro jeito.
 
 ## 1. Criar o repositório
 
@@ -45,7 +56,7 @@ Depois crie o repositório no GitHub e envie a `main` (`gh repo create minha-org
 
 | Arquivo | O que trocar | Por |
 |---|---|---|
-| `package.json` | `name`, `description`, `author` e `version` | `minha-api`, uma frase sobre o projeto, você e `0.0.0`. Rode `npm install` em seguida: ele grava o nome novo no `package-lock.json`. |
+| `package.json` | `name`, `description`, `author` e `version` | `minha-api`, uma frase sobre o projeto, você e `0.0.0`. O `pnpm-lock.yaml` não guarda o nome do pacote e não muda. |
 | `.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `.env`, troque nele também. Veja [Email](../reference/email.md). |
 | `src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../reference/pipeline-http.md#openapi). |
 | `README.md` | Título, parágrafo de abertura, URL do badge de CI e URL e pasta do `git clone` | O nome do projeto, o que ele faz e `minha-org/minha-api`. A seção "O que vem pronto" descreve o template: reescreva-a ou apague-a. |
@@ -89,7 +100,7 @@ git grep -n -i -e 'template-nest-ai' -e 'Template Nest AI' -e 'maiconsouza89' -e
 Só a entrada inicial do `docs/CHANGELOG.md` e este documento devem aparecer. Depois rode os checks e suba a aplicação, como no [início rápido](../../README.md#início-rápido):
 
 ```bash
-npm run lint && npm run build && npm test && npm run test:int && npm run test:e2e
+pnpm lint && pnpm build && pnpm test && pnpm test:int && pnpm test:e2e
 ```
 
 Faça o commit das trocas (`chore: rename the project to minha-api`) e abra o primeiro pull request; o CI do repositório novo roda nele.

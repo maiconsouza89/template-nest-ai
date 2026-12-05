@@ -1,4 +1,4 @@
-// Architecture rules, checked by `npm run lint:arch`. Every rule is an error
+// Architecture rules, checked by `pnpm lint:arch`. Every rule is an error
 // and there is no baseline of known violations: fix the code, not the rule.
 // Explained in docs/reference/arquitetura.md.
 
@@ -165,7 +165,7 @@ module.exports = {
       conditionNames: ['import', 'require', 'node', 'default', 'types'],
       mainFields: ['module', 'main', 'types', 'typings'],
     },
-    // `npm run arch:graph` renders readable node names.
+    // `pnpm arch:graph` renders readable node names.
     reporterOptions: { mermaid: { minify: false } },
   },
 };

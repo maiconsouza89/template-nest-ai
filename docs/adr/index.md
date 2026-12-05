@@ -19,3 +19,4 @@
 | [0013](0013-validar-tudo-com-zod-imposto-pela-revisao.md) | Validar tudo com Zod, imposto pela revisão | accepted | 2026-12-03 |
 | [0014](0014-propagar-transacoes-com-nestjs-cls.md) | Propagar transações entre providers com nestjs-cls | accepted | 2026-12-03 |
 | [0015](0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) | Usar Pino com nestjs-pino para ter o request ID em toda linha | accepted | 2026-12-04 |
+| [0016](0016-usar-pnpm-em-vez-de-npm.md) | Usar pnpm em vez de npm | accepted | 2026-12-05 |

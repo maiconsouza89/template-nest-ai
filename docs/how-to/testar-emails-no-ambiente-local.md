@@ -2,7 +2,7 @@
 
 Como seguir os links que a aplicação manda por email em desenvolvimento, sem um front end que os receba: confirmar o email de uma conta, redefinir uma senha e aceitar um convite para uma organização. Você lê o token no Mailpit e o manda para a API.
 
-Pré-requisitos: `docker compose up -d`, as migrations aplicadas (`npm run db:migrate`) e a aplicação rodando (`npm run start:dev`).
+Pré-requisitos: `docker compose up -d`, as migrations aplicadas (`pnpm db:migrate`) e a aplicação rodando (`pnpm start:dev`).
 
 ## Ler o token de um email
 

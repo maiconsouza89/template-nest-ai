@@ -1,0 +1,14 @@
+# Build scripts of dependencies, all denied: none is needed. ssh2 and
+# cpu-features build optional native bindings (Testcontainers falls back to
+# JavaScript), protobufjs only prints a version warning and @scarf/scarf
+# sends install analytics.
+allowBuilds:
+  '@scarf/scarf': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+
+# The official Drizzle skill, linked into .claude/skills/drizzle.
+permissions:
+  drizzle-kit:
+    skills: true

@@ -100,17 +100,18 @@ O `UsersRepository`, de `src/users/users.repository.ts`, é uma classe `@Injecta
 ## Comando `users:promote`
 
 ```bash
-npm run users:promote -- <email>
+pnpm users:promote <email>               # na máquina local, depois de `pnpm build`
+node dist/users/users.cli.js <email>     # na imagem de produção
 ```
 
 Dá o papel `admin` a uma conta que já existe. É a forma de criar o primeiro administrador: a aplicação não promove ninguém ao subir e não tem usuário inicial com senha fixa.
 
-O comando roda o código compilado (`node dist/users/users.cli.js <email>`), como o `start:prod`. Sobe um contexto do Nest só com a configuração, o banco e o `UsersModule`, sem servidor HTTP. Lê o mesmo ambiente da aplicação, do shell ou do `.env`, e valida todas as variáveis, não só `DATABASE_URL`.
+O script roda o código compilado, como o `start:prod`. A imagem de produção não tem o pnpm: nela, chame o arquivo direto. Sobe um contexto do Nest só com a configuração, o banco e o `UsersModule`, sem servidor HTTP. Lê o mesmo ambiente da aplicação, do shell ou do `.env`, e valida todas as variáveis, não só `DATABASE_URL`.
 
 | Código de saída | Situação | Saída |
 |---|---|---|
 | 0 | Conta promovida. Promover quem já é `admin` também sai com 0. | `<email> is now an admin.` |
-| 1 | Os argumentos não são exatamente um email. Não valida o ambiente nem conecta ao banco. | `Usage: npm run users:promote -- <email>` |
+| 1 | Os argumentos não são exatamente um email. Não valida o ambiente nem conecta ao banco. | `Usage: users:promote <email> (in the image: node dist/users/users.cli.js <email>)` |
 | 1 | Nenhuma conta tem o email, ambiente inválido ou banco inacessível. | O erro não capturado, com a pilha: `UserNotFoundError`, `Config validation error:` ou o erro do banco. |
 
 O email é normalizado pelo service. Só o primeiro argumento é lido. A mensagem de sucesso vai para a saída padrão e as demais para a saída de erro.

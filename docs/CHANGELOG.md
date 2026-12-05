@@ -2,6 +2,33 @@
 
 ## Não lançado
 
+### 2026-12-05 — pnpm no lugar do npm
+
+Primeiro dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o gerenciador de pacotes passa a ser o pnpm 12.26.0, ainda no layout de um pacote só. O comportamento da API não muda.
+
+**Mudança incompatível para quem contribui:** instale o pnpm 12.26.0 (`npm install --global pnpm@12.26.0`), apague o `node_modules` e rode `pnpm install`. Os scripts continuam com os mesmos nomes: `npm run <script>` vira `pnpm <script>`, e o argumento de um script vai sem `--` (`pnpm users:promote ana@example.com`). A exceção é o script `deploy`: `pnpm deploy` é um comando do próprio pnpm, então rode `pnpm run deploy`.
+
+- Sai o `package-lock.json` e entra o `pnpm-lock.yaml`, gerado por `pnpm import`: as versões resolvidas são as mesmas.
+- O `package.json` declara a versão do pnpm em `devEngines.packageManager`, com `onFail: "warn"`: quem roda outra versão recebe um aviso. Por isso o `pnpm-lock.yaml` tem dois documentos YAML, o primeiro com a versão do pnpm. O CI (`pnpm/action-setup`) e o `Dockerfile` leem a versão de lá.
+- `pnpm-workspace.yaml` novo: nega os quatro scripts de instalação de dependências (`allowBuilds`), nenhum deles necessário, e aprova a skill oficial `drizzle`, que o `pnpm install` liga em `.claude/skills/drizzle` a partir do `drizzle-kit` instalado.
+- O `Dockerfile` instala as dependências com o pnpm nos estágios de build. A imagem final parte do Node.js puro e continua sem gerenciador de pacotes: os comandos de operação nela são `node dist/database/migrate.cli.js` e `node dist/users/users.cli.js <email>`.
+- A mensagem de uso do `users:promote` passa a ser `Usage: users:promote <email> (in the image: node dist/users/users.cli.js <email>)`.
+- O CI instala com `pnpm install --frozen-lockfile` e guarda o cache do pnpm. O Dependabot continua no ecossistema `npm`, que cobre o pnpm.
+- Escopo de commit novo, `monorepo`, para o gerenciador de pacotes e a organização do repositório.
+- A documentação troca os comandos para o pnpm e explica como instalá-lo. As entradas antigas deste changelog e os ADRs anteriores continuam citando o npm.
+
+Documentos: [ADR 0016](adr/0016-usar-pnpm-em-vez-de-npm.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md#instalar-o-pnpm) · [Banco de dados](reference/banco-de-dados.md#comandos) · [Usuários](reference/usuarios.md#comando-userspromote) · [Promover um usuário a administrador](how-to/promover-usuario-a-admin.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)
+
+### 2026-12-05 — Spec da migração para monorepo com Turborepo e pnpm
+
+Abre `docs/product/` para pesquisas e specs feitas antes de implementar uma mudança grande, e registra nela a primeira: converter o template num monorepo com pnpm e Turborepo, com a API em `apps/api`, em três pull requests (pnpm, `apps/api` com `docs/api`, Turborepo). Nada de código muda nesta entrega.
+
+- `docs/product/research/monorepo-template/` guarda o relatório que comparou Turborepo, Nx, dois templates com subtree, fork e esperar um front real, com as notas por assunto.
+- `docs/product/specs/migracao-monorepo.md` traz as decisões, o layout final, as mudanças e os critérios de pronto de cada pull request, os riscos e o que fica para depois.
+- O `AGENTS.md` explica para que serve `docs/product/`.
+
+Documentos: [Spec da migração](product/specs/migracao-monorepo.md) · [Relatório de pesquisa](product/research/monorepo-template/relatorio.md)
+
 ### 2026-12-05 — O OpenAPI descreve as respostas de sucesso de tasks, users, auth e health
 
 Fecha a #48. Toda rota de `tasks`, `users`, `auth` e `health` declara a resposta de sucesso no `/docs-json`, com schema e, quando há corpo, exemplo, no padrão que `organizations` estabeleceu. A issue deixava `health` de fora; ela entrou para que toda rota da aplicação tenha o corpo descrito.

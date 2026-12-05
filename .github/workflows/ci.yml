@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-  # Runs on main too, so its result shows on the branch and the npm cache it
+  # Runs on main too, so its result shows on the branch and the pnpm cache it
   # saves is shared with the pull requests.
   push:
     branches: [main]
@@ -54,23 +54,26 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # No `version`: it installs the pnpm of devEngines.packageManager in
+      # package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      # The scripts `npm run lint` chains, one step each so the failing check
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The scripts `pnpm lint` chains, one step each so the failing check
       # shows by name. A script added to `lint` must be added here.
       - name: Lint
-        run: npm run lint:code
+        run: pnpm run lint:code
       - name: Type-check
-        run: npm run lint:types
+        run: pnpm run lint:types
       - name: Architecture rules
-        run: npm run lint:arch
+        run: pnpm run lint:arch
       - name: Format
-        run: npm run format:check
+        run: pnpm run format:check
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
   test:
     name: Test (${{ matrix.layer }})
@@ -94,12 +97,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run ${{ matrix.script }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run ${{ matrix.script }}
 
   # Builds the production image, without publishing it, and runs it: release
   # migrations, boot, invalid environment and SIGTERM (test/image/smoke.sh).
