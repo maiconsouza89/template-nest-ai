@@ -1,28 +1,28 @@
 # Arquitetura
 
-Referência da forma do código e de como ela é verificada: as regras que o `npm run lint` aplica, a formatação, os antipatterns que só a revisão pega e os casos avaliados e aceitos. O checklist que o revisor percorre, o [`REVIEW.md`](../../REVIEW.md), aponta para as seções daqui.
+Referência da forma do código e de como ela é verificada: as regras que o `pnpm lint` aplica, a formatação, os antipatterns que só a revisão pega e os casos avaliados e aceitos. O checklist que o revisor percorre, o [`REVIEW.md`](../../REVIEW.md), aponta para as seções daqui.
 
-O código é modular por feature: cada feature é um módulo Nest em `src/<feature>/`, com controller, service, repositório, schemas e testes juntos, e `src/tasks/` é a feature de referência ([Criar uma feature](../how-to/criar-uma-feature.md)). O porquê dessa forma e de verificá-la no lint está em [Arquitetura modular](../explanation/arquitetura-modular.md). As fontes dos antipatterns são a documentação oficial do NestJS (https://docs.nestjs.com) e as skills oficiais do Nest (`npx @nestjs/skills`).
+O código é modular por feature: cada feature é um módulo Nest em `src/<feature>/`, com controller, service, repositório, schemas e testes juntos, e `src/tasks/` é a feature de referência ([Criar uma feature](../how-to/criar-uma-feature.md)). O porquê dessa forma e de verificá-la no lint está em [Arquitetura modular](../explanation/arquitetura-modular.md). As fontes dos antipatterns são a documentação oficial do NestJS (https://docs.nestjs.com) e as skills oficiais do Nest (`pnpm dlx @nestjs/skills`).
 
 ## Diagrama
 
-O [`arquitetura.mmd`](arquitetura.mmd) tem um nó por pasta de `src/` e uma seta por dependência entre elas, sem os testes. Ele é gerado do grafo de imports por `npm run arch:graph`, sem o Graphviz: rode o comando quando uma dependência entre pastas mudar.
+O [`arquitetura.mmd`](arquitetura.mmd) tem um nó por pasta de `src/` e uma seta por dependência entre elas, sem os testes. Ele é gerado do grafo de imports por `pnpm arch:graph`, sem o Graphviz: rode o comando quando uma dependência entre pastas mudar.
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `npm run lint` | Roda `lint:code`, `lint:types`, `lint:arch` e `format:check`, nessa ordem, e para no primeiro que falha. |
-| `npm run lint:code` | Roda o oxlint em `src/` e `test/`, com as [regras ligadas além do padrão](#regras-do-oxlint). |
-| `npm run lint:types` | Verifica os tipos de `src/` e `test/` com `tsc --noEmit`. Um import que não resolve falha aqui. |
-| `npm run lint:arch` | Verifica `src/` e `test/` contra as [regras do dependency-cruiser](#regras-do-dependency-cruiser). |
-| `npm run format:check` | Verifica a [formatação](#formatação) com `prettier --check .`, sem alterar arquivos. |
-| `npm run format` | Formata os mesmos arquivos com `prettier --write .`. |
-| `npm run arch:graph` | Regenera o [diagrama](#diagrama). |
+| `pnpm lint` | Roda `lint:code`, `lint:types`, `lint:arch` e `format:check`, nessa ordem, e para no primeiro que falha. |
+| `pnpm lint:code` | Roda o oxlint em `src/` e `test/`, com as [regras ligadas além do padrão](#regras-do-oxlint). |
+| `pnpm lint:types` | Verifica os tipos de `src/` e `test/` com `tsc --noEmit`. Um import que não resolve falha aqui. |
+| `pnpm lint:arch` | Verifica `src/` e `test/` contra as [regras do dependency-cruiser](#regras-do-dependency-cruiser). |
+| `pnpm format:check` | Verifica a [formatação](#formatação) com `prettier --check .`, sem alterar arquivos. |
+| `pnpm format` | Formata os mesmos arquivos com `prettier --write .`. |
+| `pnpm arch:graph` | Regenera o [diagrama](#diagrama). |
 
 O CI roda os mesmos scripts; veja [Entrega](entrega.md#jobs).
 
-O `npm run build` também verifica uma regra. Ele compila `src/` sem os `*spec.ts`, com o `tsconfig.build.json`, que só declara os tipos do Node (`"types": ["node"]`). Um global do Vitest (`vi`, `describe`, `expect`) esquecido em código de produção falha ali com `TS2304: Cannot find name 'vi'`. O `npm run lint:types` não pega esse caso: ele usa o `tsconfig.json`, que declara `vitest/globals` para os testes. O dependency-cruiser também não, porque o global não é um import.
+O `pnpm build` também verifica uma regra. Ele compila `src/` sem os `*spec.ts`, com o `tsconfig.build.json`, que só declara os tipos do Node (`"types": ["node"]`). Um global do Vitest (`vi`, `describe`, `expect`) esquecido em código de produção falha ali com `TS2304: Cannot find name 'vi'`. O `pnpm lint:types` não pega esse caso: ele usa o `tsconfig.json`, que declara `vitest/globals` para os testes. O dependency-cruiser também não, porque o global não é um import.
 
 ## Conceitos que as regras usam
 
@@ -95,14 +95,15 @@ src/http/exemplo.ts:3:18: error eslint(no-restricted-properties): 'process.env' 
 
 ## Formatação
 
-O Prettier formata o repositório inteiro, com o estilo de `.prettierrc` (aspas simples e vírgula final). Código fora do estilo reprova o pull request: rode `npm run format` antes do commit.
+O Prettier formata o repositório inteiro, com o estilo de `.prettierrc` (aspas simples e vírgula final). Código fora do estilo reprova o pull request: rode `pnpm format` antes do commit.
 
 O `.prettierignore` lista o que os dois scripts não tocam, além do que o `.gitignore` já exclui:
 
 | Caminho | Por quê |
 |---|---|
 | `*.md` | O Prettier alinha cada tabela pela célula mais larga e reformata os blocos de código; e um [pull request só de documentação](entrega.md#pull-request-só-de-documentação) não roda o job de lint. |
-| `drizzle/` | Gerado por `npm run db:generate`. |
+| `pnpm-lock.yaml` | Gravado pelo pnpm. |
+| `drizzle/` | Gerado por `pnpm db:generate`. |
 | `.claude/` | Skills instaladas, não são código deste repositório. |
 | `src/mail/templates/` | Os estilos inline dos templates de email ficam numa linha só. |
 
@@ -192,7 +193,7 @@ O template usa Drizzle; os antipatterns conhecidos do TypeORM viram estes:
 | Ler o registro e depois gravá-lo inteiro | Um `update().set().where(and(eq(organizationId), eq(id))).returning()`; nenhuma linha devolvida vira o erro de não encontrado. O mesmo vale para o `delete`. Ler antes de gravar ressuscita um registro apagado entre as duas operações. | revisão + teste (integração) |
 | Consultar se o valor existe antes de inserir | Inserir e converter a violação com `isUniqueViolation(error, CONSTRAINT)` num erro de domínio que estende `ConflictException`, comparando pelo nome da constraint. Veja [Violação de unicidade](banco-de-dados.md#violação-de-unicidade). | revisão + teste (integração) |
 | Query de recurso com dono sem filtrar por `ownerId`, ou de recurso de uma organização sem filtrar por `organizationId`, ou o service lendo o registro para conferir depois | Toda query filtra pelo [dono](autorizacao.md#recursos-com-dono) ou pela [organização](autorizacao.md#recursos-de-uma-organização), cuja participação o service confere antes; o registro de outra conta ou organização responde 404, inclusive para um `admin`. | revisão + teste (e2e) |
-| Mudar o banco com `drizzle-kit push`, ou uma tabela sem migration | Gerar a migration com `npm run db:generate` e aplicar com `npm run db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
+| Mudar o banco com `drizzle-kit push`, ou uma tabela sem migration | Gerar a migration com `pnpm db:generate` e aplicar com `pnpm db:migrate`, ou `db:migrate:release` em produção. Veja [Criar uma migration](../how-to/criar-migration.md). | revisão |
 | Repositório ou store que injeta o client do Drizzle (`@InjectDrizzle()`) | Injetar `TransactionHost<DatabaseAdapter>` e consultar por `this.txHost.tx`. Com o client, a query sai por outra conexão do pool e fica fora da transação de quem chamou: a escrita persiste mesmo quando o resto é desfeito. Veja [Injeção](banco-de-dados.md#injeção). | lint (`database-client-only-in-database`) |
 | `db.transaction()`, ou o `tx` passado como parâmetro entre providers | Marcar o método do service com `@Transactional()`; os repositórios chamados dentro dele já rodam na transação. Veja [Transações](banco-de-dados.md#transações). | lint (`service-not-to-http-or-driver`) + revisão |
 | Chamada HTTP, envio de email ou fila dentro de `@Transactional()` | Chamar antes ou depois da transação. Esperar um serviço externo dentro dela segura uma conexão do pool e os locks; um serviço lento esgota o pool. | revisão |

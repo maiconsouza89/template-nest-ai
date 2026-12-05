@@ -40,7 +40,7 @@ Deixar o template como um monorepo pnpm + Turborepo, com a API em `apps/api`, pr
 | 17 | `docs/api/{tutorials,how-to,reference,explanation}/` | O `apps/api/AGENTS.md` aponta para uma pasta só |
 | 18 | Critérios de pronto por PR | Veja cada PR |
 | 19 | Checagem de links feita uma vez no PR 2, com `remark-validate-links` | Vira check permanente se um link quebrado chegar à `main` |
-| 20 | `devEngines.packageManager` com versão exata e `onFail: "warn"` | Com `"download"`, o lockfile ganha um documento extra, e o GitHub deixa de detectar as dependências: sem alertas nem PRs de segurança do Dependabot |
+| 20 | `devEngines.packageManager` com versão exata e `onFail: "warn"` | Avisa quem roda outra versão, sem baixar outra nem falhar. O pnpm 12 grava a versão dele num documento extra no começo do lockfile com qualquer `onFail` menos `ignore`; o Dependabot lê os dois documentos desde 2026-11-03 (dependabot-core #15904), e com `ignore` o install do CI pode falhar, porque o `pnpm/action-setup` força o modo `download` |
 | 21 | CI com `pnpm/action-setup` + `actions/setup-node` (`cache: pnpm`, `.nvmrc`) e o install como passo próprio | Muda pouco o `ci.yml` e deixa o install visível no log |
 | 22 | `allowBuilds` com os quatro scripts negados e `scarfSettings` mantido | Nenhum dos quatro é necessário. O teste passou com todos negados |
 | 23 | Skill do Drizzle (do `drizzle-kit`) aprovada por `permissions` do pnpm, na raiz | É oficial e segue a versão instalada (1.0 RC). O pnpm só cria o link na raiz: é a exceção à decisão 8 |
@@ -92,7 +92,7 @@ Título: `build(monorepo)!: use pnpm instead of npm`, com `BREAKING CHANGE:` diz
   - acrescenta `"devEngines": { "packageManager": { "name": "pnpm", "version": "12.26.0", "onFail": "warn" } }`;
   - no `lint`, `npm run` vira `pnpm run`;
   - o `scarfSettings` continua.
-- **Lockfile:** sai o `package-lock.json`. O `pnpm-lock.yaml` é gerado por `pnpm import`, que mantém as versões resolvidas hoje, seguido de `pnpm install`. A primeira linha do arquivo tem de ser `lockfileVersion`; um documento antes dela indica que o lockfile foi gravado no modo `download`.
+- **Lockfile:** sai o `package-lock.json`. O `pnpm-lock.yaml` é gerado por `pnpm import`, que mantém as versões resolvidas hoje, seguido de `pnpm install`. O arquivo tem dois documentos YAML: o primeiro, com `packageManagerDependencies`, guarda a versão do pnpm, e o segundo, as dependências.
 - **`pnpm-workspace.yaml` (novo):**
   - `allowBuilds` com `@scarf/scarf`, `cpu-features`, `protobufjs` e `ssh2` em `false`, e um comentário dizendo o que cada script faz;
   - `permissions: { drizzle-kit: { skills: true } }`.
@@ -365,7 +365,7 @@ CMD ["node", "dist/main.js"]
 |---|---|---|
 | A imagem com pnpm nunca foi construída, porque o Docker caiu no teste | `docker build` e `smoke.sh` no PR 1 | Corrigir no PR 1. É critério de pronto |
 | O `npm install --global pnpm@12` pode não instalar o binário nativo do pnpm 12 | `pnpm --version` dentro do estágio base | Estágio `FROM ghcr.io/pnpm/pnpm:<versão>` com `COPY --from`, aceitando a versão em dois lugares |
-| O lockfile ganha o documento extra (modo `download`) e o Dependabot para de ver as dependências | A primeira linha do `pnpm-lock.yaml` é `lockfileVersion` | Regerar o lockfile com `onFail: "warn"` |
+| O lockfile tem dois documentos, e uma ferramenta que leia só o primeiro não vê as dependências | O grafo de dependências do GitHub lista os pacotes depois do merge do PR 1 | `pmOnFail: ignore` no `pnpm-workspace.yaml`, com o lockfile regerado, conferindo que o install do CI passa |
 | O Ctrl-C em `pnpm dev` pode deixar o `nest --watch` órfão (no teste, um SIGTERM deixou) | Ctrl-C num terminal real no PR 3 | Documentar `pnpm start:dev` como o comando da API sozinha |
 | O `remark-validate-links` pode gerar âncoras com acento diferentes das do GitHub | Conferir uma âncora com acento conhecida (`#limite-de-requisições`) antes de confiar no resultado | Conferir as âncoras com acento à mão |
 | O squash pode juntar mudanças demais e o git deixa de ver os arquivos como renomeados | `git diff -M --stat main` no PR 2 | Separar edições de conteúdo num PR seguinte |

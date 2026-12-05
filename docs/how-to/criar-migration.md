@@ -22,7 +22,7 @@ Antes de começar, o banco local precisa estar no ar (`docker compose up -d --wa
 2. Gere a migration, com um nome que diga o que mudou:
 
    ```bash
-   npm run db:generate -- --name=create_notes
+   pnpm db:generate --name=create_notes
    ```
 
    O comando grava `drizzle/<data e hora>_create_notes/migration.sql` e o `snapshot.json` ao lado.
@@ -40,14 +40,14 @@ Antes de começar, o banco local precisa estar no ar (`docker compose up -d --wa
 4. Aplique ao banco local:
 
    ```bash
-   npm run db:migrate
+   pnpm db:migrate
    ```
 
 5. Inclua a pasta inteira da migration no commit, junto com a mudança do `*.table.ts`.
 
 ## Corrigir uma migration
 
-Uma migration que nenhum banco compartilhado aplicou pode ser refeita: apague a pasta dela, ajuste a tabela e rode `npm run db:generate` de novo. No banco local, recrie os dados com `docker compose down -v` e suba o serviço outra vez.
+Uma migration que nenhum banco compartilhado aplicou pode ser refeita: apague a pasta dela, ajuste a tabela e rode `pnpm db:generate` de novo. No banco local, recrie os dados com `docker compose down -v` e suba o serviço outra vez.
 
 Uma migration já aplicada em outro ambiente não é apagada nem editada. Corrija com uma migration nova.
 
@@ -59,6 +59,6 @@ A aplicação não aplica migrations ao subir. Rode o passo de release, com as v
 node dist/database/migrate.cli.js
 ```
 
-Na imagem de produção, é o comando do container: veja [Rodar a imagem de produção](rodar-a-imagem-de-producao.md). O `npm run db:migrate` não serve ali, porque o Drizzle Kit é dependência de desenvolvimento.
+Na imagem de produção, é o comando do container: veja [Rodar a imagem de produção](rodar-a-imagem-de-producao.md). O `pnpm db:migrate` não serve ali, porque o Drizzle Kit é dependência de desenvolvimento.
 
 Os comandos, a estrutura da pasta `drizzle/` e a conexão estão em [Banco de dados](../reference/banco-de-dados.md).

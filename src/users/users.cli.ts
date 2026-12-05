@@ -5,7 +5,7 @@ import { DatabaseModule } from '../database/database.module.js';
 import { UsersModule } from './users.module.js';
 import { UsersService } from './users.service.js';
 
-// `npm run users:promote -- <email>`: makes an existing user an admin. A
+// The `users:promote <email>` script: makes an existing user an admin. A
 // failure (no such user, invalid environment) exits with 1.
 
 // Only what the command needs: no HTTP server, no mailer.
@@ -15,7 +15,9 @@ class UsersCliModule {}
 const args = process.argv.slice(2);
 const email = args[0]?.trim();
 if (args.length !== 1 || !email) {
-  console.error('Usage: npm run users:promote -- <email>');
+  console.error(
+    'Usage: users:promote <email> (in the image: node dist/users/users.cli.js <email>)',
+  );
   process.exit(1);
 }
 

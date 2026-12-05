@@ -30,7 +30,7 @@ A diferença importa. Se `users` importasse o repositório de `tasks` para conta
 
 ## Por que verificar no lint
 
-Tudo isso poderia ficar escrito e confiado à revisão. Por muito tempo, em muitos projetos, é o que se faz, e a fronteira se perde aos poucos: um import que fura uma camada compila, passa nos testes e só aparece se o revisor notar. Com agentes escrevendo a maior parte do código, a escala é outra. O [ADR 0005](../adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) registra a escolha: as fronteiras viram regras do dependency-cruiser, todas com severidade `error`, sem lista de violações toleradas, rodando no `npm run lint`.
+Tudo isso poderia ficar escrito e confiado à revisão. Por muito tempo, em muitos projetos, é o que se faz, e a fronteira se perde aos poucos: um import que fura uma camada compila, passa nos testes e só aparece se o revisor notar. Com agentes escrevendo a maior parte do código, a escala é outra. O [ADR 0005](../adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) registra a escolha: as fronteiras viram regras do dependency-cruiser, todas com severidade `error`, sem lista de violações toleradas, rodando no `pnpm lint`.
 
 Ligar as regras desde o começo é o que as torna baratas. Num projeto que já tem violações, ligar uma regra exige corrigi-las todas ou criar uma lista de exceções, que tende a só crescer. Num template sem violações, cada regra custa nada até alguém tentar furá-la, e aí ela falha com o nome da regra e o import culpado.
 

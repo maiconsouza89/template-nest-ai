@@ -32,14 +32,14 @@ Termos do template, em ordem alfabética.
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da aplicação e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca por `[Redacted]` dos headers de credencial (`authorization`, `cookie`, `set-cookie`) na linha de requisição. Veja [Pipeline HTTP](reference/pipeline-http.md#mascaramento).
 - **Membro**: usuário que faz parte de uma organização. Um usuário pode ser membro de várias organizações. Veja [Organizações](reference/organizacoes.md).
-- **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `npm run db:generate` e aplicada por `npm run db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
+- **Migration**: pasta de `drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `pnpm db:generate` e aplicada por `pnpm db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](reference/banco-de-dados.md).
 - **Módulo de infraestrutura**: pasta de `src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.
 - **Namespace de configuração**: grupo de valores de configuração já convertidos, criado com `registerAs` e injetado pela `KEY`. Veja [Configuração](reference/configuracao.md).
 - **`NodeAdapter`**: adaptador HTTP do pacote `@nestjs/platform-node`, que roda o Nest direto sobre o módulo `node:http`.
 - **OpenAPI**: descrição da API em formato legível por máquina, gerada dos controllers e dos schemas Zod e servida em `/docs-json`; o Swagger UI a mostra em `/docs`. Veja [Pipeline HTTP](reference/pipeline-http.md#openapi).
 - **Organização**: grupo de usuários que trabalham juntos na aplicação; todo usuário ganha uma ao se cadastrar. _Evitar_: conta (é o usuário), time, workspace. Veja [Organizações](reference/organizacoes.md).
 - **Origem**: esquema, host e porta de onde uma página chama a API (`https://app.example.com`). As origens liberadas ficam em `CORS_ORIGINS`. Veja [Pipeline HTTP](reference/pipeline-http.md#cors).
-- **Passo de release**: comando que roda uma vez por versão, antes de subir as instâncias novas; é onde as migrations são aplicadas em produção (`npm run db:migrate:release`). Veja [Banco de dados](reference/banco-de-dados.md#comandos).
+- **Passo de release**: comando que roda uma vez por versão, antes de subir as instâncias novas; é onde as migrations são aplicadas em produção (`node dist/database/migrate.cli.js`). Veja [Banco de dados](reference/banco-de-dados.md#comandos).
 - **Policy**: classe `*.policy.ts` de uma feature que decide quem pode fazer o quê; uma rota a consulta com `@Can()`. Veja [Autorização](reference/autorizacao.md).
 - **Pool**: conjunto de conexões com o PostgreSQL que a aplicação mantém e reutiliza entre as queries.
 - **Página**: parte de uma lista devolvida por uma chamada: `{ items, nextCursor }`. Veja [Banco de dados](reference/banco-de-dados.md#paginação).
@@ -49,7 +49,7 @@ Termos do template, em ordem alfabética.
 - **Proxy confiável**: proxy do qual a aplicação aceita os headers `X-Forwarded-*`, definido em `TRUST_PROXY`. Veja [Pipeline HTTP](reference/pipeline-http.md#proxies-confiáveis).
 - **Refresh token**: token opaco, de uso único, que o cliente troca em `POST /auth/refresh` por um access token novo e pelo refresh token seguinte.
 - **Redefinição de senha**: troca de uma senha esquecida, por um link enviado ao email da conta; derruba os logins dela. Veja [Redefinição de senha](reference/autenticacao.md#redefinição-de-senha).
-- **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `npm run lint:arch`. Veja [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser).
+- **Regra de arquitetura**: restrição sobre imports verificada pelo dependency-cruiser em `pnpm lint:arch`. Veja [Arquitetura](reference/arquitetura.md#regras-do-dependency-cruiser).
 - **Repositório**: classe `*.repository.ts` com as queries de uma feature, que o service injeta pela própria classe. Consulta por `txHost.tx`, e por isso entra na transação de quem o chama.
 - **Request ID**: identificador de uma requisição, devolvido no header `X-Request-Id` e no campo `requestId` das respostas de erro, e presente em toda linha de log escrita durante a requisição. Veja [Pipeline HTTP](reference/pipeline-http.md#request-id).
 - **Reuso**: apresentação de um refresh token já gasto. Indica que duas partes têm o token e revoga a família.

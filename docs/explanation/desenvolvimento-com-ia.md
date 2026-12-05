@@ -24,7 +24,7 @@ O custo é que a feature de referência precisa ser exemplar. Um atalho nela vir
 
 ## O lint como cerca
 
-Uma convenção que depende de alguém lembrar é uma sugestão. O [ADR 0005](../adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) diz isso com todas as letras: com agentes como desenvolvedores principais, as fronteiras da arquitetura precisam falhar o `npm run lint`, e não esperar a revisão.
+Uma convenção que depende de alguém lembrar é uma sugestão. O [ADR 0005](../adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) diz isso com todas as letras: com agentes como desenvolvedores principais, as fronteiras da arquitetura precisam falhar o `pnpm lint`, e não esperar a revisão.
 
 O template divide as regras em dois grupos. O que uma ferramenta consegue ver, ela verifica: imports entre features e camadas (dependency-cruiser), tipos (`tsc`), `any`, promise solta e leitura de `process.env` fora do lugar (oxlint), formatação (Prettier). O que exige julgamento fica no [`REVIEW.md`](../../REVIEW.md), um checklist curto em que cada item aponta para o antipattern e o motivo em [Arquitetura](../reference/arquitetura.md#antipatterns).
 

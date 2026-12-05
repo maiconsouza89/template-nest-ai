@@ -8,9 +8,9 @@ O Vitest roda um projeto por camada. O sufixo do arquivo define a camada.
 
 | Camada | Comando | Arquivos | Banco | Precisa de Docker |
 |---|---|---|---|---|
-| Unitária | `npm test` | `src/**/*.spec.ts` | nenhum | não |
-| Integração | `npm run test:int` | `src/**/*.int-spec.ts` | PostgreSQL 19 em container | sim |
-| E2E | `npm run test:e2e` | `test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | sim |
+| Unitária | `pnpm test` | `src/**/*.spec.ts` | nenhum | não |
+| Integração | `pnpm test:int` | `src/**/*.int-spec.ts` | PostgreSQL 19 em container | sim |
+| E2E | `pnpm test:e2e` | `test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | sim |
 
 Um teste unitário ou de integração fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
 
@@ -40,10 +40,10 @@ Antes de apagar um teste, veja que regra ele prova. Se a regra fica e nenhum out
 
 | Comando | O que faz |
 |---|---|
-| `npm run test:watch` | Roda os testes unitários e os repete a cada mudança. |
-| `npm run test:cov` | Roda as camadas unitária, de integração e e2e e grava o relatório de cobertura em `coverage/`. Não há meta mínima. |
-| `npm run test:debug` | Roda os testes unitários à espera de um depurador. |
-| `npx vitest run --project <camada> <arquivo>` | Roda um arquivo. As camadas são `unit`, `int` e `e2e`. |
+| `pnpm test:watch` | Roda os testes unitários e os repete a cada mudança. |
+| `pnpm test:cov` | Roda as camadas unitária, de integração e e2e e grava o relatório de cobertura em `coverage/`. Não há meta mínima. |
+| `pnpm test:debug` | Roda os testes unitários à espera de um depurador. |
+| `pnpm exec vitest run --project <camada> <arquivo>` | Roda um arquivo. As camadas são `unit`, `int` e `e2e`. |
 
 ## Ambiente
 

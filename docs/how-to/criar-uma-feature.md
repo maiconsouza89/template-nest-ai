@@ -39,10 +39,10 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
      src/notes/* test/notes.e2e-spec.ts
    ```
 
-   Um nome mais longo que `task` quebra a formatação, que o `npm run lint` verifica; ao terminar os passos seguintes, formate só os arquivos da feature:
+   Um nome mais longo que `task` quebra a formatação, que o `pnpm lint` verifica; ao terminar os passos seguintes, formate só os arquivos da feature:
 
    ```bash
-   npx prettier --write src/notes test/notes.e2e-spec.ts
+   pnpm exec prettier --write src/notes test/notes.e2e-spec.ts
    ```
 
 3. Ajuste a tabela em `notes.table.ts`:
@@ -56,8 +56,8 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 4. Gere a migration, leia o SQL e aplique; veja [Criar uma migration](criar-migration.md):
 
    ```bash
-   npm run db:generate -- --name=create_notes
-   npm run db:migrate
+   pnpm db:generate --name=create_notes
+   pnpm db:migrate
    ```
 
 5. Ajuste os schemas em `notes.schemas.ts`: um item de `noteFields` por campo que o cliente manda, com os limites do campo.
@@ -79,11 +79,11 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 9. Ajuste o mapper em `notes.mapper.ts`. A organização fica de fora da resposta: é a do caminho.
 
-   - `noteResponseSchema` lista, um a um, os campos que a API mostra, com o schema de resposta de cada um (veja [Tipos de campo](#tipos-de-campo)). O `.meta({ id: 'NoteResponse', example })` dá o nome do componente no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento) e o exemplo que o Swagger UI mostra. O exemplo traz todos os campos, com valores plausíveis: o `npm run test:e2e` confere que ele passa no schema.
+   - `noteResponseSchema` lista, um a um, os campos que a API mostra, com o schema de resposta de cada um (veja [Tipos de campo](#tipos-de-campo)). O `.meta({ id: 'NoteResponse', example })` dá o nome do componente no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento) e o exemplo que o Swagger UI mostra. O exemplo traz todos os campos, com valores plausíveis: o `pnpm test:e2e` confere que ele passa no schema.
    - O tipo `NoteResponse` é o `z.infer` do schema: não o escreva à mão.
    - `toNoteResponse` monta o objeto campo a campo, com as datas em `toISOString()`.
 
-10. O controller não muda além dos nomes e dos tipos dos schemas. Cada rota já declara a sua resposta para o OpenAPI (`@ApiCreatedResponse`, `@ApiOkResponse`, `@ApiNoContentResponse`, com `noteResponseSchema` ou `pageResponseSchema(noteResponseSchema)`); uma rota nova declara a dela também, ou o `npm run test:e2e` reprova. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, o service atende só os membros da organização do caminho, e as queries limitam cada uma aos registros dela. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
+10. O controller não muda além dos nomes e dos tipos dos schemas. Cada rota já declara a sua resposta para o OpenAPI (`@ApiCreatedResponse`, `@ApiOkResponse`, `@ApiNoContentResponse`, com `noteResponseSchema` ou `pageResponseSchema(noteResponseSchema)`); uma rota nova declara a dela também, ou o `pnpm test:e2e` reprova. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, o service atende só os membros da organização do caminho, e as queries limitam cada uma aos registros dela. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
 
 11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
 
@@ -106,18 +106,18 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 13. Rode as verificações:
 
     ```bash
-    npm run lint
-    npm run build
-    npm test
-    npm run test:int
-    npm run test:e2e
+    pnpm lint
+    pnpm build
+    pnpm test
+    pnpm test:int
+    pnpm test:e2e
     ```
 
 14. Documente a feature:
 
     - Crie `docs/reference/<recurso em português>.md` com as seções de [Tarefas](../reference/tarefas.md).
     - Acrescente os `errorCode` novos ao [catálogo de erros](../reference/pipeline-http.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/banco-de-dados.md#listas-paginadas).
-    - Regenere o diagrama com `npm run arch:graph`.
+    - Regenere o diagrama com `pnpm arch:graph`.
     - Acrescente a entrada do `docs/CHANGELOG.md`, dizendo que há migration nova, e os termos novos ao [Glossário](../glossario.md).
 
 ## Tipos de campo
@@ -162,6 +162,6 @@ No schema da resposta, em `noteResponseSchema`, cada campo leva o tipo que sai n
 O que não muda em nenhum caso:
 
 - O registro de outra organização, e a organização de que quem chama não é membro, respondem 404, também para um `admin` do sistema; o `:id` que não é UUID responde 400 `validation_error`.
-- O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `npm run lint` reprova o contrário. Veja [Regras de arquitetura](../reference/arquitetura.md#regras-do-dependency-cruiser).
+- O controller só trata de HTTP, o service lança erros de domínio, e só o repositório importa `drizzle-orm`; `pnpm lint` reprova o contrário. Veja [Regras de arquitetura](../reference/arquitetura.md#regras-do-dependency-cruiser).
 - A unicidade é decidida pela constraint do banco, e não por uma consulta antes da escrita.
 - A lista pagina por cursor; veja [Paginar uma lista](paginar-uma-lista.md).

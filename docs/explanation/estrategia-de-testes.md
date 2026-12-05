@@ -33,7 +33,7 @@ O [ADR 0008](../adr/0008-testar-com-pglite-e-reservar-postgresql-real-para-conco
 
 Na prática, a conta não fechou. O PGlite pediu um adaptador próprio para o driver `pg`, um banco modelo gravado em arquivo e testes da própria infraestrutura de teste. E a conexão única tinha dois efeitos ruins. Primeiro, escondia as corridas justo nas camadas que mais rodam: duas chamadas "simultâneas" numa conexão só viram duas chamadas em fila. Segundo, travava código que consulta fora de uma transação aberta, que em produção funcionava. Eram dois bancos com comportamentos diferentes, e o que só o real fazia só aparecia na camada que menos rodava.
 
-O [ADR 0010](../adr/0010-testar-com-postgresql-real-em-container.md) trocou tudo pelo PostgreSQL em container, com um banco por arquivo de teste clonado de um banco modelo. A infraestrutura encolheu para um global setup e um helper, a camada de concorrência deixou de existir, e as corridas passaram para o teste de integração do repositório, onde a regra mora. Na máquina em que a troca foi medida, `npm run test:int` caiu de 24,9 s para 8,3 s.
+O [ADR 0010](../adr/0010-testar-com-postgresql-real-em-container.md) trocou tudo pelo PostgreSQL em container, com um banco por arquivo de teste clonado de um banco modelo. A infraestrutura encolheu para um global setup e um helper, a camada de concorrência deixou de existir, e as corridas passaram para o teste de integração do repositório, onde a regra mora. Na máquina em que a troca foi medida, `pnpm test:int` caiu de 24,9 s para 8,3 s.
 
 O preço é o Docker: sem ele, só a camada unitária roda, na máquina e no CI. O template paga esse preço porque um banco só, com o comportamento de produção, vale mais que rodar sem Docker.
 
@@ -49,7 +49,7 @@ Esse teste só tem valor com várias conexões de verdade. É mais um motivo do 
 
 Um teste que parece redundante pode ser a única prova de uma regra. A pergunta antes de apagá-lo é a mesma de antes de escrevê-lo: que regra ele prova? Se a regra saiu, o teste sai junto. Se a regra fica e outro teste a prova, ele é duplicação e pode sair. Se a regra fica e nenhum outro teste a prova, ele fica, ou desce para a camada mais barata que a prova.
 
-Pela mesma lógica, a cobertura serve para achar código que nenhum teste exercita, não como meta. O template não tem meta mínima (`npm run test:cov` só gera o relatório): uma meta incentiva testes que executam linhas sem provar regra nenhuma, que é o tipo de teste que esta estratégia tenta evitar.
+Pela mesma lógica, a cobertura serve para achar código que nenhum teste exercita, não como meta. O template não tem meta mínima (`pnpm test:cov` só gera o relatório): uma meta incentiva testes que executam linhas sem provar regra nenhuma, que é o tipo de teste que esta estratégia tenta evitar.
 
 ## Veja também
 

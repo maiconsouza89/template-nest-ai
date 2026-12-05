@@ -57,8 +57,8 @@ Antes de começar:
 3. Rode a camada, ou só o arquivo:
 
    ```bash
-   npm run test:int
-   npx vitest run --project int src/notes/notes.repository.int-spec.ts
+   pnpm test:int
+   pnpm exec vitest run --project int src/notes/notes.repository.int-spec.ts
    ```
 
    Cada execução sobe um container `postgres:19` e o remove ao fim; a primeira numa máquina também baixa a imagem.

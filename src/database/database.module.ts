@@ -8,8 +8,8 @@ import { ClsModule } from 'nestjs-cls';
 import { databaseConfig } from '../config/database.config.js';
 import { DatabaseProbe } from './database.probe.js';
 
-// Migrations are never applied here: `npm run db:migrate`, or
-// `npm run db:migrate:release` in the production image.
+// Migrations are never applied here: the `db:migrate` script, or
+// `db:migrate:release` in the production image.
 @Module({
   imports: [
     DrizzleModule.forRootAsync({

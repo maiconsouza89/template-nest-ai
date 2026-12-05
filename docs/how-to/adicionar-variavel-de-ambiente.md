@@ -43,6 +43,6 @@ Como fazer a aplicação ler uma variável nova, validada no boot e tipada no c�
 
 6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `vitest.config.ts` e no objeto `required` de `src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação.
 
-Não leia `process.env` fora de `src/config/env.schema.ts`: o `npm run lint` reprova. Leia o valor pelo namespace.
+Não leia `process.env` fora de `src/config/env.schema.ts`: o `pnpm lint` reprova. Leia o valor pelo namespace.
 
 Uma variável obrigatória nova é uma mudança incompatível: o commit leva `!` e o rodapé `BREAKING CHANGE:`, como descreve o `CONTRIBUTING.md`.

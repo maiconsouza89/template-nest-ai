@@ -15,7 +15,7 @@
     "start:dev": "nest start --watch | pino-pretty",
     "start:debug": "nest start --debug --watch | pino-pretty",
     "start:prod": "node dist/main",
-    "lint": "npm run lint:code && npm run lint:types && npm run lint:arch && npm run format:check",
+    "lint": "pnpm run lint:code && pnpm run lint:types && pnpm run lint:arch && pnpm run format:check",
     "lint:code": "oxlint --type-aware src/ test/",
     "lint:types": "tsc --noEmit",
     "lint:arch": "depcruise src test",
@@ -81,6 +81,13 @@
   },
   "engines": {
     "node": ">=26"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "warn"
+    }
   },
   "scarfSettings": {
     "enabled": false

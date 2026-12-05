@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import { loadEnv } from '../config/env.schema.js';
 import { applyMigrations } from './migrations.js';
 
-// `npm run db:migrate:release`: applies the pending migrations in the
+// The `db:migrate:release` script: applies the pending migrations in the
 // production image, once per release. A failure exits with 1.
 
 // Any number, as long as every release step asks for the same one.

@@ -91,9 +91,9 @@ Ficam fora de `configureApp` o [limite do corpo](#limite-do-corpo), padrão do a
 
 | Script | O que faz |
 |---|---|
-| `npm run build` | Compila para `dist/` e copia os templates de email. |
-| `npm run start:dev` | Sobe a aplicação recompilando a cada mudança, com o log legível pelo `pino-pretty`. |
-| `npm run start:prod` | Roda `dist/main`. A imagem de produção roda o mesmo arquivo; veja [Entrega](entrega.md#imagem-de-produção). |
+| `pnpm build` | Compila para `dist/` e copia os templates de email. |
+| `pnpm start:dev` | Sobe a aplicação recompilando a cada mudança, com o log legível pelo `pino-pretty`. |
+| `pnpm start:prod` | Roda `dist/main`. A imagem de produção roda o mesmo arquivo; veja [Entrega](entrega.md#imagem-de-produção). |
 
 Os scripts de lint e formatação estão em [Arquitetura](arquitetura.md#comandos), os de banco em [Banco de dados](banco-de-dados.md#comandos) e os de teste em [Testes](testes.md).
 
@@ -446,7 +446,7 @@ O log é escrito pelo [Pino](https://github.com/pinojs/pino), por meio do `nestj
 
 ### Formato do log
 
-Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `npm run start:dev` e `npm run start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
+Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `pnpm start:dev` e `pnpm start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
 
 ```json
 {"level":50,"time":1796140371928,"pid":4012,"hostname":"api-1","reqId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b","context":"OrganizationsService","invitationId":"0198c0de-...","msg":"Could not delete an invitation whose email failed"}

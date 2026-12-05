@@ -1,5 +1,5 @@
 # Local services for development. The app itself runs on the host with
-# `npm run start:dev`.
+# `pnpm start:dev`.
 services:
   postgres:
     image: postgres:19

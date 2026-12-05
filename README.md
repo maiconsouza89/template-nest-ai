@@ -28,22 +28,22 @@ Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agen
 
 ## Início rápido
 
-Requisitos: Node.js 26 e Docker.
+Requisitos: Node.js 26, [pnpm](https://pnpm.io/installation) 12.26.0 (`npm install --global pnpm@12.26.0`) e Docker.
 
 Para começar um projeto seu a partir do template, e não só experimentá-lo, veja [Começar um projeto a partir do template](docs/how-to/comecar-um-projeto-a-partir-do-template.md).
 
 ```bash
 git clone https://github.com/maiconsouza89/template-nest-ai.git
 cd template-nest-ai
-npm install
+pnpm install
 
 cp .env.example .env
 # Preencha JWT_SECRET no .env com a saída de:
 openssl rand -base64 32
 
 docker compose up -d --wait   # PostgreSQL e Mailpit
-npm run db:migrate            # cria as tabelas
-npm run start:dev             # API em http://localhost:3000
+pnpm db:migrate               # cria as tabelas
+pnpm start:dev                # API em http://localhost:3000
 ```
 
 Com a aplicação no ar:
@@ -66,11 +66,11 @@ Copie `src/tasks/` e troque os nomes e os campos: [Criar uma feature](docs/how-t
 ## Comandos
 
 ```bash
-npm run lint                # oxlint, tipos, regras de arquitetura e formatação
-npm run build
-npm test                    # testes unitários
-npm run test:int            # integração (PostgreSQL em container; precisa de Docker)
-npm run test:e2e            # e2e (PostgreSQL em container; precisa de Docker)
+pnpm lint          # oxlint, tipos, regras de arquitetura e formatação
+pnpm build
+pnpm test          # testes unitários
+pnpm test:int      # integração (PostgreSQL em container; precisa de Docker)
+pnpm test:e2e      # e2e (PostgreSQL em container; precisa de Docker)
 ```
 
 ## Documentação

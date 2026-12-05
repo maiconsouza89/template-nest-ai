@@ -6,7 +6,7 @@ Ao terminar, você terá visto, funcionando, as peças que todo projeto feito a 
 
 O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas funcionam aqui; o *porquê* está nos documentos de [explicação](../explanation/), linkados ao longo do caminho.
 
-**Você vai precisar de:** Node.js 26, Docker, `git`, `curl` e `openssl`. Leva cerca de 40 minutos.
+**Você vai precisar de:** Node.js 26, pnpm 12.26.0 ([como instalar](../how-to/comecar-um-projeto-a-partir-do-template.md#instalar-o-pnpm)), Docker, `git`, `curl` e `openssl`. Leva cerca de 40 minutos.
 
 ## 1. Subir o ambiente
 
@@ -15,7 +15,7 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
    ```bash
    git clone https://github.com/maiconsouza89/template-nest-ai.git
    cd template-nest-ai
-   npm install
+   pnpm install
    ```
 
 2. Crie o `.env` a partir do exemplo e gere o segredo que assina os tokens:
@@ -31,13 +31,13 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
 
    ```bash
    docker compose up -d --wait
-   npm run db:migrate
+   pnpm db:migrate
    ```
 
 4. Suba a API em modo watch, e deixe esse terminal aberto:
 
    ```bash
-   npm run start:dev
+   pnpm start:dev
    ```
 
 5. Em outro terminal, confira que ela está no ar:
@@ -261,7 +261,7 @@ git switch -c tutorial/prioridade
 3. Gere a migration:
 
    ```bash
-   npm run db:generate -- --name=add_task_priority
+   pnpm db:generate --name=add_task_priority
    ```
 
    Abra o `migration.sql` que o comando criou em `drizzle/`. Você deve ver:
@@ -274,7 +274,7 @@ git switch -c tutorial/prioridade
 4. Aplique ao banco local:
 
    ```bash
-   npm run db:migrate
+   pnpm db:migrate
    ```
 
 ### O schema, o repositório e a resposta
@@ -312,7 +312,7 @@ git switch -c tutorial/prioridade
    priority: task.priority,       // em toTaskResponse
    ```
 
-   O tipo `TaskResponse` é inferido do schema e já tem o campo. O schema também descreve a resposta no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento), e o `example` é o que o Swagger UI mostra: um exemplo sem o campo reprova no `npm run test:e2e`.
+   O tipo `TaskResponse` é inferido do schema e já tem o campo. O schema também descreve a resposta no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento), e o `example` é o que o Swagger UI mostra: um exemplo sem o campo reprova no `pnpm test:e2e`.
 
 4. A API recarregou sozinha. Crie uma tarefa sem prioridade (`{"title":"Escrever a documentação"}`) e outra com `"priority":"high"`:
 
@@ -330,7 +330,7 @@ git switch -c tutorial/prioridade
 O código funciona, mas a mudança ainda não está pronta. Rode o lint:
 
 ```bash
-npm run lint
+pnpm lint
 ```
 
 Você deve ver o `tsc` reprovar o teste unitário do service:
@@ -342,7 +342,7 @@ src/tasks/tasks.service.spec.ts(11,7): error TS2741: Property 'priority' is miss
 E os testes de integração:
 
 ```bash
-npm run test:int
+pnpm test:int
 ```
 
 Você deve ver uma falha em `creates the task of the organization, with the defaults of the database`, com `+ "priority": "medium"` na diferença. Os testes comparam a tarefa inteira, então um campo novo não passa despercebido.
@@ -358,7 +358,7 @@ Acerte as três camadas:
 Formate os arquivos que você mexeu:
 
 ```bash
-npx prettier --write src/tasks test/tasks.e2e-spec.ts
+pnpm exec prettier --write src/tasks test/tasks.e2e-spec.ts
 ```
 
 ## 6. Passar pelas verificações da entrega
@@ -366,11 +366,11 @@ npx prettier --write src/tasks test/tasks.e2e-spec.ts
 Rode as verificações que toda entrega passa, as mesmas do CI:
 
 ```bash
-npm run lint
-npm run build
-npm test
-npm run test:int
-npm run test:e2e
+pnpm lint
+pnpm build
+pnpm test
+pnpm test:int
+pnpm test:e2e
 ```
 
 Você deve ver todas passarem. Os testes de integração e e2e sobem um PostgreSQL próprio, em container, separado do banco em que você mexeu até agora.
@@ -384,7 +384,7 @@ import { TasksRepository } from '../tasks/tasks.repository.js';
 E rode as regras de arquitetura:
 
 ```bash
-npm run lint:arch
+pnpm lint:arch
 ```
 
 Você deve ver:
@@ -423,7 +423,7 @@ A mudança foi só um exercício. Para voltar ao template limpo:
    ```bash
    docker compose down -v
    docker compose up -d --wait
-   npm run db:migrate
+   pnpm db:migrate
    ```
 
 `git status` deve mostrar a árvore limpa.
