@@ -184,6 +184,12 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      prettier:
+        specifier: ^3.4.2
+        version: 3.10.1
+
+  apps/api:
     dependencies:
       '@nestjs-cls/transactional':
         specifier: ^4.0.4
@@ -300,9 +306,6 @@ importers:
       pino-pretty:
         specifier: ^13.2.0
         version: 13.2.0
-      prettier:
-        specifier: ^3.4.2
-        version: 3.10.1
       source-map-support:
         specifier: ^0.5.21
         version: 0.5.21

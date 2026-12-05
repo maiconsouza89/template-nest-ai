@@ -7,7 +7,7 @@
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.
 
-O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; o build da imagem Docker e o teste de fumaça dela (`docker build -t template-nest-ai . && bash test/image/smoke.sh template-nest-ai`) rodam só no push de uma tag de versão (`v*`), então rode-os na sua máquina ao mexer no `Dockerfile`; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda nenhuma delas. Veja [Entrega](docs/reference/entrega.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/reference/`](docs/reference/).
+O CI roda as mesmas verificações em todo pull request e o reprova se uma falhar; o build da imagem Docker e o teste de fumaça dela (`docker build -f apps/api/Dockerfile -t template-nest-ai . && bash apps/api/test/image/smoke.sh template-nest-ai`) rodam só no push de uma tag de versão (`v*`), então rode-os na sua máquina ao mexer no `apps/api/Dockerfile`; um pull request que só mexe em `docs/` ou em arquivos `.md` não roda nenhuma delas. Veja [Entrega](docs/reference/entrega.md). O fluxo de entrega está no [`AGENTS.md`](AGENTS.md); as convenções de arquitetura, em [`docs/api/reference/`](docs/api/reference/).
 
 ## Pull requests
 
@@ -43,25 +43,25 @@ As mensagens seguem o [Conventional Commits 1.0.0](https://www.conventionalcommi
 | `refactor` | Mudança de código que não altera comportamento. |
 | `perf` | Mudança de código que só melhora desempenho. |
 | `test` | Só testes: novos, corrigidos ou reorganizados. |
-| `build` | Dependências, `package.json`, TypeScript, build, imagem Docker. |
+| `build` | Dependências, `apps/api/package.json`, TypeScript, build, imagem Docker. |
 | `ci` | Workflows e automações do repositório. |
-| `chore` | Manutenção que não cabe nos outros tipos e não toca `src/` nem `test/`. |
+| `chore` | Manutenção que não cabe nos outros tipos e não toca `apps/api/src/` nem `apps/api/test/`. |
 | `revert` | Reversão de um commit anterior. |
 
 Uma mudança que cabe em dois tipos leva o que descreve o efeito para quem usa: correção com teste novo é `fix`, feature com documentação é `feat`.
 
 ### Escopos
 
-O escopo é a pasta de `src/` que a mudança toca, ou uma das áreas transversais abaixo. É opcional só quando a mudança atravessa o projeto inteiro.
+O escopo é a pasta de `apps/api/src/` que a mudança toca, ou uma das áreas transversais abaixo. É opcional só quando a mudança atravessa o projeto inteiro.
 
 | Escopo | Cobre |
 |---|---|
-| nome da pasta em `src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
+| nome da pasta em `apps/api/src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
 | `app` | `main.ts`, `configure-app.ts` e `app.module.ts`. |
-| `deps` | Só troca de versão de dependência de produção ou da imagem base do `Dockerfile`, ou de uma action em `ci(deps)`. |
+| `deps` | Só troca de versão de dependência de produção ou da imagem base do `apps/api/Dockerfile`, ou de uma action em `ci(deps)`. |
 | `deps-dev` | Só troca de versão de `devDependencies`. |
 | `arch` | Regras de arquitetura e lint. |
-| `docker` | `Dockerfile` e `docker-compose.yml`. |
+| `docker` | `apps/api/Dockerfile` e `docker-compose.yml`. |
 | `monorepo` | `package.json` da raiz, `pnpm-workspace.yaml`, `turbo.json` e lockfile: o gerenciador de pacotes e a organização do repositório. |
 | `adr` | Registros em `docs/adr/`. |
 

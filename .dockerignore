@@ -1,11 +1,12 @@
-# The build context is only what the Dockerfile copies. Everything else stays
-# out, `.env` included: the environment comes from the platform.
+# The build context is only what apps/api/Dockerfile copies. Everything else
+# stays out, `.env` included: the environment comes from the platform.
 *
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!nest-cli.json
-!tsconfig.json
-!tsconfig.build.json
-!src
-!drizzle
+!apps/api/package.json
+!apps/api/nest-cli.json
+!apps/api/tsconfig.json
+!apps/api/tsconfig.build.json
+!apps/api/src
+!apps/api/drizzle
