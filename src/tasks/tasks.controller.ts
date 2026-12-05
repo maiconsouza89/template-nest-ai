@@ -11,9 +11,19 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
-import { type TaskResponse, toTaskResponse } from './tasks.mapper.js';
+import { pageResponseSchema } from '../http/pagination.js';
+import {
+  type TaskResponse,
+  taskResponseSchema,
+  toTaskResponse,
+} from './tasks.mapper.js';
 import {
   type CreateTaskInput,
   createTaskSchema,
@@ -37,6 +47,10 @@ export class TasksController {
   constructor(private readonly tasks: TasksService) {}
 
   @Post()
+  @ApiCreatedResponse({
+    description: 'The created task.',
+    standardSchema: taskResponseSchema,
+  })
   async create(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -49,6 +63,10 @@ export class TasksController {
   }
 
   @Get()
+  @ApiOkResponse({
+    description: 'The tasks of the organization.',
+    standardSchema: pageResponseSchema(taskResponseSchema),
+  })
   async list(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -62,6 +80,10 @@ export class TasksController {
   }
 
   @Get(':id')
+  @ApiOkResponse({
+    description: 'The task.',
+    standardSchema: taskResponseSchema,
+  })
   async findOne(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -72,6 +94,10 @@ export class TasksController {
   }
 
   @Patch(':id')
+  @ApiOkResponse({
+    description: 'The task, with the changes.',
+    standardSchema: taskResponseSchema,
+  })
   async update(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })
@@ -86,6 +112,7 @@ export class TasksController {
 
   @Delete(':id')
   @HttpCode(204)
+  @ApiNoContentResponse({ description: 'The task was deleted.' })
   delete(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })

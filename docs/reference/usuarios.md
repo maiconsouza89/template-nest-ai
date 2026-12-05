@@ -25,6 +25,7 @@ Um usuário, nas duas rotas:
 ```
 
 - A resposta é montada por `toUserResponse`, de `src/users/users.mapper.ts`, que lista os campos um a um: o hash da senha nunca sai, e um campo novo da conta só aparece depois de listado no mapper.
+- O formato vem de `userResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `UserResponse`. O tipo `UserResponse` é inferido dele, e as duas rotas e o cadastro o declaram no [OpenAPI](pipeline-http.md#o-que-entra-no-documento); a lista, com `pageResponseSchema(userResponseSchema)`. As datas saem como texto ISO 8601.
 - `GET /users/me` devolve a conta que a autenticação já carregou do banco na requisição.
 - `GET /users` lista as contas em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](banco-de-dados.md#paginação). Quem não é `admin` recebe 403 antes de a query ser validada.
 - Quem pode listar é decidido por `UsersPolicy.list`; veja [Autorização](autorizacao.md#policies).
@@ -121,7 +122,7 @@ O email é normalizado pelo service. Só o primeiro argumento é lido. A mensage
 | `src/users/users.module.ts` | `UsersModule`: registra o controller, o service, a policy e o repositório, e exporta o service. |
 | `src/users/users.controller.ts` | As rotas `GET /users/me` e `GET /users`. |
 | `src/users/users.policy.ts` | `UsersPolicy`: quem pode listar as contas. |
-| `src/users/users.mapper.ts` | `toUserResponse`: a resposta das rotas de `users` e do cadastro (`POST /auth/register`). |
+| `src/users/users.mapper.ts` | `userResponseSchema`, com exemplo, e `toUserResponse`: a resposta das rotas de `users` e do cadastro (`POST /auth/register`). |
 | `src/users/users.service.ts` | `UsersService` e os tipos `UserAccount` e `UserCredentials`. |
 | `src/users/users.repository.ts` | `UsersRepository`. |
 | `src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |

@@ -1,6 +1,10 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import {
+  livenessResponseSchema,
+  readinessResponseSchema,
+} from '../src/health/health-check.schema.js';
 import { createTestApp, logs } from './create-test-app.js';
 import { testDatabase } from './database/postgres-database.js';
 
@@ -24,7 +28,13 @@ describe('Health (e2e)', () => {
 
     const res = await http().get('/health').expect(200);
 
-    expect(res.body).toMatchObject({ status: 'ok' });
+    expect(res.body).toEqual({
+      status: 'ok',
+      info: {},
+      error: {},
+      details: {},
+    });
+    livenessResponseSchema.parse(res.body);
     expect(res.headers['cache-control']).toContain('no-store');
     expect(query).not.toHaveBeenCalled();
   });
@@ -36,6 +46,7 @@ describe('Health (e2e)', () => {
       status: 'ok',
       details: { database: { status: 'up' } },
     });
+    readinessResponseSchema.parse(res.body);
   });
 
   it('GET /ready answers a 503 problem when the database is down', async () => {
@@ -72,6 +83,24 @@ describe('Health (e2e)', () => {
     await logs(app).waitForLine('req-probe-after');
 
     expect(logs(app).forRequest('req-probe')).toEqual([]);
+  });
+
+  it('documents the success responses, with their schema and example', async () => {
+    const { body } = await http().get('/docs-json').expect(200);
+
+    const schema = (path: string) =>
+      body.paths[path].get.responses['200'].content['application/json'].schema;
+
+    expect(schema('/health')).toEqual({
+      $ref: '#/components/schemas/LivenessResponse',
+    });
+    expect(schema('/ready')).toEqual({
+      $ref: '#/components/schemas/ReadinessResponse',
+    });
+    expect(body.components.schemas.ReadinessResponse.example).toMatchObject({
+      status: 'ok',
+      details: { database: { status: 'up' } },
+    });
   });
 
   it('serves the probes outside /api/v1', async () => {

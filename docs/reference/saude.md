@@ -32,6 +32,10 @@ As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.
 
 `GET /health` responde o mesmo formato, com `info` e `details` vazios.
 
+- O corpo é o `HealthCheckResult` do Terminus. Os formatos estão em `src/health/health-check.schema.ts`, cada um com um `example`: `livenessResponseSchema` (componente `LivenessResponse` do OpenAPI), de `/health`, e `readinessResponseSchema` (componente `ReadinessResponse`), de `/ready`. As rotas os declaram com `@ApiOkResponse({ standardSchema })`; veja [O que entra no documento](pipeline-http.md#o-que-entra-no-documento).
+- `status` é sempre `ok`, e cada verificação, `up`: uma que falha responde 503. `error` vem sempre vazio.
+- A documentação do próprio Terminus fica desligada (`@HealthCheck({ swaggerDocumentation: false })`): ela descreveria o corpo 503 dele, e a falha responde um problema, como qualquer outro erro.
+
 ## Resposta de falha
 
 Uma verificação que falha responde 503 como qualquer outro erro, em `application/problem+json`, com `type` `/problems/service_unavailable`; veja [Erros](pipeline-http.md#erros). O corpo não diz o que falhou: a causa vai para o log, numa linha de nível 50 (`error`) do Terminus, `Health Check has failed!`. O filtro de erros também escreve a linha `Request failed with 503` em nível 50; veja [Logs](pipeline-http.md#erros-5xx). As verificações de saúde não têm linha de requisição, nem quando falham. As respondidas durante o encerramento são esperadas, e a linha do filtro aparece como erro no log.
@@ -71,6 +75,7 @@ O valor precisa ser maior que o tempo de ociosidade do balanceador à frente da 
 |---|---|
 | `src/health/health.module.ts` | `HealthModule`: registra o `@nestjs/terminus` com a espera do encerramento. |
 | `src/health/health.controller.ts` | As duas rotas. |
+| `src/health/health-check.schema.ts` | `livenessResponseSchema` e `readinessResponseSchema`: o corpo do 200 de cada rota, com exemplo. |
 | `src/database/database.probe.ts` | `DatabaseProbe`: o `SELECT 1` da verificação de prontidão. |
 | `src/main.ts` | Liga os hooks de encerramento. |
 | `src/configure-app.ts` | Define `keepAliveTimeout` e `headersTimeout`. |

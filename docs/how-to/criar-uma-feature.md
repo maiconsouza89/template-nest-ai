@@ -16,7 +16,7 @@ A pasta, a rota e a tabela levam o nome do recurso no plural, em inglês e em mi
 | `TasksModule`, `TasksController`, `TasksService`, `TasksRepository` | `NotesModule`, `NotesController`, `NotesService`, `NotesRepository` |
 | `tasks` (tabela), `Task`, `NewTask`, `TaskChanges`, `TaskPageParams` | `notes`, `Note`, `NewNote`, `NoteChanges`, `NotePageParams` |
 | `taskIdSchema`, `createTaskSchema`, `updateTaskSchema`, `listTasksQuerySchema` | `noteIdSchema`, `createNoteSchema`, `updateNoteSchema`, `listNotesQuerySchema` |
-| `TaskResponse`, `toTaskResponse` | `NoteResponse`, `toNoteResponse` |
+| `taskResponseSchema` (componente `TaskResponse` do OpenAPI), `TaskResponse`, `toTaskResponse` | `noteResponseSchema` (componente `NoteResponse`), `NoteResponse`, `toNoteResponse` |
 | `TaskNotFoundError` (`task_not_found`), `TaskTitleTakenError` (`task_title_taken`) | `NoteNotFoundError` (`note_not_found`), `NoteTitleTakenError` (`note_title_taken`) |
 | `@Controller('organizations/:organizationId/tasks')` | `@Controller('organizations/:organizationId/notes')` |
 
@@ -50,7 +50,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
    - Mantenha `id`, `organizationId`, `createdBy`, `createdAt`, `updatedAt` e os índices por organização e `id` e por `createdBy` como estão.
    - Troque as colunas de negócio pelas do recurso, na ordem em que a especificação lista os campos; schemas, `NewNote` e mapper seguem a mesma ordem. Coluna em snake_case, propriedade em camelCase. O tipo de cada coluna está em [Tipos de campo](#tipos-de-campo).
    - Campo obrigatório leva `.notNull()`. Um valor padrão fica também na coluna (`.default(...)`), além do schema.
-   - Sem um campo de valores fixos, apague `TASK_STATUSES`, `TaskStatus` e o `check`, e os imports deles na tabela, no repositório e no mapper.
+   - Sem um campo de valores fixos, apague `TASK_STATUSES`, `TaskStatus`, `taskStatusSchema` e o `check`, e os imports deles na tabela, no repositório, nos schemas e no mapper.
    - Renomeie as constraints e o índice: começam pelo nome da tabela (`notes_organization_id_title_unique`, `notes_organization_id_id_index`, `notes_created_by_index`). Se o campo único não for `title`, veja [Quando o recurso difere de `tasks`](#quando-o-recurso-difere-de-tasks).
 
 4. Gere a migration, leia o SQL e aplique; veja [Criar uma migration](criar-migration.md):
@@ -77,9 +77,13 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 
 8. O service não muda além dos nomes. Todo método continua chamando `this.organizations.membership(userId, organizationId)` antes de tocar no repositório: é o que responde 404 `organization_not_found` a quem não é membro. Uma regra de negócio nova entra nele e lança um erro de `notes.errors.ts`.
 
-9. Ajuste o mapper em `notes.mapper.ts`: `NoteResponse` e `toNoteResponse` listam, um a um, os campos que a API mostra. A organização fica de fora: é a do caminho.
+9. Ajuste o mapper em `notes.mapper.ts`. A organização fica de fora da resposta: é a do caminho.
 
-10. O controller não muda além dos nomes e dos tipos dos schemas. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, o service atende só os membros da organização do caminho, e as queries limitam cada uma aos registros dela. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
+   - `noteResponseSchema` lista, um a um, os campos que a API mostra, com o schema de resposta de cada um (veja [Tipos de campo](#tipos-de-campo)). O `.meta({ id: 'NoteResponse', example })` dá o nome do componente no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento) e o exemplo que o Swagger UI mostra. O exemplo traz todos os campos, com valores plausíveis: o `npm run test:e2e` confere que ele passa no schema.
+   - O tipo `NoteResponse` é o `z.infer` do schema: não o escreva à mão.
+   - `toNoteResponse` monta o objeto campo a campo, com as datas em `toISOString()`.
+
+10. O controller não muda além dos nomes e dos tipos dos schemas. Cada rota já declara a sua resposta para o OpenAPI (`@ApiCreatedResponse`, `@ApiOkResponse`, `@ApiNoContentResponse`, com `noteResponseSchema` ou `pageResponseSchema(noteResponseSchema)`); uma rota nova declara a dela também, ou o `npm run test:e2e` reprova. Ele usa `@Can.Anyone()`: toda conta autenticada chama as rotas, o service atende só os membros da organização do caminho, e as queries limitam cada uma aos registros dela. O `@ApiBearerAuth()` da classe faz o Swagger UI mandar o token em todas as rotas dele. Se o controller ganhar uma rota `@Public()`, troque-o por um `@ApiBearerAuth()` em cada método fechado (veja [Abrir uma rota](abrir-rota-e-ler-o-usuario-autenticado.md#abrir-uma-rota)).
 
 11. Registre o módulo no `AppModule`, em `src/app.module.ts`, depois de `TasksModule`:
 
@@ -97,7 +101,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
     |---|---|
     | `notes.service.spec.ts` | O registro de exemplo. O teste troca o repositório e o `OrganizationsService` com `{ provide, useValue }`. |
     | `notes.repository.int-spec.ts` | Os campos gravados, o filtro da lista, a organização e a constraint única, com as duas criações simultâneas do mesmo valor. |
-    | `test/notes.e2e-spec.ts` | As rotas, os corpos (o da resposta inteiro, o que prova os campos do mapper) e os `type` dos problemas. |
+    | `test/notes.e2e-spec.ts` | As rotas, os corpos (o da resposta inteiro, o que prova os campos do mapper) e os `type` dos problemas. No bloco `OpenAPI`, os campos do exemplo conferidos passam a ser os do `example` de `noteResponseSchema`. |
 
 13. Rode as verificações:
 
@@ -129,6 +133,17 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`s
 | URL | `text()` | `z.string().trim().max(2000).pipe(z.httpUrl())`: `http` ou `https` com nome de domínio | |
 
 Um texto é gravado e comparado como chega, depois do `.trim()`: não há normalização de maiúsculas, nem de URL.
+
+No schema da resposta, em `noteResponseSchema`, cada campo leva o tipo que sai no JSON, sem limites de tamanho nem `.trim()`, e `.nullable()` quando a coluna aceita `null`:
+
+| Campo | Schema da resposta | No mapper |
+|---|---|---|
+| Texto | `z.string()` | O valor da coluna |
+| Valores fixos | O schema do campo, exportado de `notes.schemas.ts`, como o `taskStatusSchema` de `tasks` | O valor da coluna |
+| Data e hora | `z.iso.datetime()` | `note.campo.toISOString()`, ou `note.campo?.toISOString() ?? null` se a coluna aceita `null` |
+| Booleano | `z.boolean()` | O valor da coluna |
+| Número inteiro | `z.int()` | O valor da coluna |
+| URL | `z.string()` | O valor da coluna |
 
 ## Quando o recurso difere de `tasks`
 

@@ -32,6 +32,7 @@ Uma tarefa, em todas as respostas:
 ```
 
 - A resposta é montada por `toTaskResponse`, de `src/tasks/tasks.mapper.ts`, que lista os campos um a um: uma coluna nova só aparece depois de listada no mapper.
+- O formato vem de `taskResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `TaskResponse`. O tipo `TaskResponse` é inferido dele, e o controller o declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) em cada rota: `@ApiCreatedResponse` na criação, `@ApiOkResponse` na leitura e na alteração, `pageResponseSchema(taskResponseSchema)` na lista e `@ApiNoContentResponse` na exclusão. As datas saem como texto ISO 8601.
 - `createdBy` é o `id` da conta que criou a tarefa. Vem `null` depois que essa conta é excluída.
 - A organização não aparece na resposta: é a do caminho.
 - `description` e `dueAt` vêm `null` quando a tarefa não os tem.
@@ -154,9 +155,9 @@ O `TasksRepository`, de `src/tasks/tasks.repository.ts`, é uma classe `@Injecta
 |---|---|---|
 | `src/tasks/tasks.service.spec.ts` | Unitário | As regras do service: quem não é membro é recusado antes de qualquer acesso às tarefas, e a tarefa que a organização não tem vira `TaskNotFoundError`. O repositório e o `OrganizationsService` são trocados por `{ provide, useValue }`. |
 | `src/tasks/tasks.repository.int-spec.ts` | Integração | Um caso por comportamento de cada método: o filtro por organização, a paginação, o filtro por status, a constraint única (com duas criações simultâneas do mesmo título), a alteração de uma tarefa que não existe e as chaves estrangeiras (a conta excluída deixa a tarefa sem autor; a organização excluída leva as tarefas). |
-| `test/tasks.e2e-spec.ts` | E2E | De cada rota, o caminho feliz e o erro principal, mais o 401 sem token, o 403 `email_unverified`, o 404 `organization_not_found` a quem não é membro, a tarefa criada por um membro e alterada por outro, e as tarefas que ficam quando um membro sai. |
+| `test/tasks.e2e-spec.ts` | E2E | De cada rota, o caminho feliz e o erro principal, mais o 401 sem token, o 403 `email_unverified`, o 404 `organization_not_found` a quem não é membro, a tarefa criada por um membro e alterada por outro, e as tarefas que ficam quando um membro sai. As respostas passam em `taskResponseSchema`, e o documento OpenAPI traz o schema e o exemplo da resposta. |
 
-O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da resposta e manda um body inválido. O critério de cada camada está em [Testes](testes.md#o-que-testar-em-cada-camada).
+O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da resposta, valida-o com o schema do mapper e manda um body inválido. O critério de cada camada está em [Testes](testes.md#o-que-testar-em-cada-camada).
 
 ## Arquivos
 
@@ -164,8 +165,8 @@ O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da 
 |---|---|
 | `src/tasks/tasks.module.ts` | `TasksModule`: importa o `OrganizationsModule` e registra o controller, o service e o repositório. |
 | `src/tasks/tasks.controller.ts` | As cinco rotas. |
-| `src/tasks/tasks.schemas.ts` | Schemas Zod do `:id`, do `:organizationId`, do body de criação, do body de alteração e da query da lista. |
-| `src/tasks/tasks.mapper.ts` | `toTaskResponse`: a resposta das rotas. |
+| `src/tasks/tasks.schemas.ts` | Schemas Zod do `:id`, do `:organizationId`, do status, do body de criação, do body de alteração e da query da lista. |
+| `src/tasks/tasks.mapper.ts` | `taskResponseSchema`, com exemplo, e `toTaskResponse`: a resposta das rotas. |
 | `src/tasks/tasks.service.ts` | `TasksService`. |
 | `src/tasks/tasks.repository.ts` | `TasksRepository`. |
 | `src/tasks/tasks.table.ts` | Tabela `tasks` e os tipos `Task` e `TaskStatus`. |

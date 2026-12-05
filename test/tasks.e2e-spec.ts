@@ -1,8 +1,10 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { pageResponseSchema } from '../src/http/pagination.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import type { OrganizationRole } from '../src/organizations/organizations.table.js';
+import { taskResponseSchema } from '../src/tasks/tasks.mapper.js';
 import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
@@ -158,6 +160,7 @@ describe('Tasks (e2e)', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
+      taskResponseSchema.parse(res.body);
     });
 
     it('answers 409 when the organization already has a task with the title', async () => {
@@ -207,6 +210,7 @@ describe('Tasks (e2e)', () => {
         items: [{ id: last.id }],
         nextCursor: null,
       });
+      pageResponseSchema(taskResponseSchema).parse(page.body);
     });
   });
 
@@ -251,6 +255,7 @@ describe('Tasks (e2e)', () => {
         dueAt: '2026-02-01T12:00:00.000Z',
         updatedAt: expect.any(String),
       });
+      taskResponseSchema.parse(res.body);
     });
 
     it('answers 404 for a task of another organization, and changes nothing', async () => {
@@ -315,6 +320,27 @@ describe('Tasks (e2e)', () => {
       await call('get', `/${task.id}`, owner).expect(200, task);
       const res = await call('get', `/${task.id}`, member).expect(404);
       expect(res.body).toMatchObject(ORGANIZATION_NOT_FOUND);
+    });
+  });
+
+  describe('OpenAPI', () => {
+    it('documents the success responses, with their schema and example', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/docs-json')
+        .expect(200);
+      const tasks = body.paths['/api/v1/organizations/{organizationId}/tasks'];
+
+      expect(
+        tasks.post.responses['201'].content['application/json'].schema,
+      ).toEqual({ $ref: '#/components/schemas/TaskResponse' });
+      expect(
+        tasks.get.responses['200'].content['application/json'].schema.properties
+          .items.items,
+      ).toEqual({ $ref: '#/components/schemas/TaskResponse' });
+      expect(body.components.schemas.TaskResponse.example).toMatchObject({
+        title: 'Write the release notes',
+        status: 'doing',
+      });
     });
   });
 });

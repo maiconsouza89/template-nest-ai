@@ -19,6 +19,17 @@ Ficam sob `/api/v1`.
 
 As rotas de email estão em [Verificação de email](#verificação-de-email) e [Redefinição de senha](#redefinição-de-senha).
 
+Toda rota declara a sua resposta de sucesso no [OpenAPI](pipeline-http.md#o-que-entra-no-documento). Os corpos vêm de schemas Zod de `src/auth/auth.mapper.ts`, cada um com um `example`, e os tipos que o controller devolve são inferidos deles:
+
+| Schema | Componente | Rotas |
+|---|---|---|
+| `userResponseSchema`, de `users` | `UserResponse` | `register` |
+| `tokenPairResponseSchema` | `TokenPairResponse` | `login`, `refresh` |
+| `emailVerifiedResponseSchema` | `EmailVerifiedResponse` | `email/verify` |
+| `passwordResetResponseSchema` | `PasswordResetResponse` | `password/reset` |
+
+O login e o refresh passam o `TokenPair` do pacote por `toTokenPairResponse`, que lista os três campos: um campo que o pacote acrescente só aparece na resposta depois de listado. As rotas sem corpo declaram o status: `logout` com `@ApiNoContentResponse`, `email/verification` e `password/forgot` com `@ApiAcceptedResponse`.
+
 ### Cadastro
 
 - `email`: um endereço válido, de até 254 caracteres. É gravado sem espaços nas pontas e em minúsculas; veja [Usuários](usuarios.md#email).
@@ -334,7 +345,7 @@ O cadastro, o login, o reenvio do email de verificação e o pedido de redefini�
 - Para autenticar um usuário de teste sem passar pelo login: `signIn(app, email)`, de `test/create-test-app.ts`, cria a conta e devolve `{ accessToken, expiresIn, refreshToken }`, emitidos por `TokenService.issue`. O email fica verificado, salvo com `{ verified: false }`.
 - Os dois stores rodam a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`, com as corridas (`concurrent: true`): em `src/auth/refresh-token.store.int-spec.ts` e `src/auth/email-token.store.int-spec.ts`. O vencimento dos tokens de email é provado por essa suíte, não por um e2e.
 - `src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas quatro tabelas, chama o método do job e confere que só as vencidas saíram.
-- `test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
+- `test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. As respostas do cadastro e do login passam nos schemas, e o documento OpenAPI traz o schema e o exemplo do par de tokens. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
 - O e2e lê os links na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to }).link('/verify-email')`, ou `link('/reset-password')`, e o token em `searchParams.get('token')`.
 - O email de redefinição sai depois da resposta, então o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email` e `PASSWORD_RESET_URL` em `https://app.example.com/reset-password`.
@@ -350,6 +361,7 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 | `src/auth/auth.controller.ts` | As rotas de `/auth`. |
 | `src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash, cria a conta e a organização dela por `OrganizationsService.createWithOwner` e envia o link; confere a senha e emite os tokens no login; troca e revoga refresh tokens; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
 | `src/auth/auth.schemas.ts` | Schemas Zod dos bodies. |
+| `src/auth/auth.mapper.ts` | Os schemas das respostas, com exemplo, e `toTokenPairResponse`. |
 | `src/auth/auth.errors.ts` | `InvalidEmailVerificationTokenError` e `InvalidPasswordResetTokenError`. |
 | `src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `src/auth/email-verification.handler.ts` | `MailEmailVerificationHandler`: envia o email de verificação e pede ao `UsersService` para marcar a conta. |
