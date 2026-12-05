@@ -1,6 +1,8 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { pageResponseSchema } from '../src/http/pagination.js';
+import { userResponseSchema } from '../src/users/users.mapper.js';
 import { UsersService } from '../src/users/users.service.js';
 import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
 
@@ -39,6 +41,7 @@ describe('Users (e2e)', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
+      userResponseSchema.parse(res.body);
     });
 
     it('answers 401 without a token', async () => {
@@ -72,6 +75,7 @@ describe('Users (e2e)', () => {
         items: [{ email: 'user@example.com' }],
         nextCursor: null,
       });
+      pageResponseSchema(userResponseSchema).parse(page.body);
     });
 
     it.each([
@@ -92,6 +96,29 @@ describe('Users (e2e)', () => {
       expect(res.body).toMatchObject({
         type: '/problems/forbidden',
         status: 403,
+      });
+    });
+  });
+
+  describe('OpenAPI', () => {
+    it('documents the success responses, with their schema and example', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/docs-json')
+        .expect(200);
+
+      expect(
+        body.paths['/api/v1/users/me'].get.responses['200'].content[
+          'application/json'
+        ].schema,
+      ).toEqual({ $ref: '#/components/schemas/UserResponse' });
+      expect(
+        body.paths['/api/v1/users'].get.responses['200'].content[
+          'application/json'
+        ].schema.properties.items.items,
+      ).toEqual({ $ref: '#/components/schemas/UserResponse' });
+      expect(body.components.schemas.UserResponse.example).toMatchObject({
+        email: 'ana@example.com',
+        role: 'user',
       });
     });
   });

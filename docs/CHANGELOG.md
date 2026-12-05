@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-05 — O OpenAPI descreve as respostas de sucesso de tasks, users, auth e health
+
+Fecha a #48. Toda rota de `tasks`, `users`, `auth` e `health` declara a resposta de sucesso no `/docs-json`, com schema e, quando há corpo, exemplo, no padrão que `organizations` estabeleceu. A issue deixava `health` de fora; ela entrou para que toda rota da aplicação tenha o corpo descrito.
+
+- `tasks.mapper.ts` e `users.mapper.ts` declaram `taskResponseSchema` e `userResponseSchema`, com `.meta({ id, example })`, e os tipos `TaskResponse` e `UserResponse` passam a ser inferidos deles. As datas saem dos mappers já como texto ISO 8601; o JSON das respostas não muda.
+- Volta o `src/auth/auth.mapper.ts`, agora com os schemas das respostas de `auth` (`TokenPairResponse`, `EmailVerifiedResponse`, `PasswordResetResponse`) e com `toTokenPairResponse`, que lista os campos do `TokenPair` do pacote.
+- Os controllers declaram `@ApiCreatedResponse`, `@ApiOkResponse` (com `pageResponseSchema(item)` nas listas), `@ApiNoContentResponse` nos 204 e `@ApiAcceptedResponse` nos 202.
+- `tasks.schemas.ts` exporta `taskStatusSchema`, usado no body e na resposta.
+- `/health` e `/ready` declaram o corpo do 200, com `livenessResponseSchema` e `readinessResponseSchema` (componentes `LivenessResponse` e `ReadinessResponse`), de `src/health/health-check.schema.ts`. O 503 continua sendo o problema da `default`.
+- `test/openapi.e2e-spec.ts` passa a reprovar uma operação sem resposta de sucesso declarada (ou um 200 ou 201 sem corpo) e um `example` que não passa no seu schema. O e2e de cada feature valida as respostas reais com os schemas e confere o `$ref` e o exemplo de uma rota.
+- O tutorial e o how-to de feature nova mostram o campo novo no schema de resposta e no exemplo.
+
+Documentos: [Pipeline HTTP](reference/pipeline-http.md#o-que-entra-no-documento) · [Saúde e encerramento](reference/saude.md#resposta-de-sucesso) · [Tarefas](reference/tarefas.md#rotas) · [Usuários](reference/usuarios.md#rotas) · [Autenticação](reference/autenticacao.md#rotas) · [Criar uma feature](how-to/criar-uma-feature.md) · [Conhecer o template](tutorials/conhecer-o-template.md) · [Glossário](glossario.md)
+
 ### 2026-12-04 — O build reprova global do Vitest em código de produção
 
 Corrige a #38. O `tsconfig.build.json` passa a declarar só os tipos do Node (`"types": ["node"]`), em vez de herdar do `tsconfig.json` também os de `vitest/globals`.

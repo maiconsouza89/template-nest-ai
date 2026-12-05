@@ -9,9 +9,14 @@ import {
 } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 import { DatabaseProbe } from '../database/database.probe.js';
+import {
+  livenessResponseSchema,
+  readinessResponseSchema,
+} from './health-check.schema.js';
 
 // The probes of the orchestrator, outside `/api/v1`. A failed check is a 503
-// problem like any other error, so Terminus's own 503 body is not documented.
+// problem like any other error, so Terminus's own documentation, which has
+// its 503 body, is off.
 @Public()
 @SkipThrottle()
 @Controller({ version: VERSION_NEUTRAL })
@@ -25,14 +30,20 @@ export class HealthController {
   // Liveness checks no dependency: a restart does not fix a database.
   @Get('health')
   @HealthCheck({ swaggerDocumentation: false })
-  @ApiOkResponse({ description: 'The process is up.' })
+  @ApiOkResponse({
+    description: 'The process is up; no check runs.',
+    standardSchema: livenessResponseSchema,
+  })
   live(): Promise<HealthCheckResult> {
     return this.health.check([]);
   }
 
   @Get('ready')
   @HealthCheck({ swaggerDocumentation: false })
-  @ApiOkResponse({ description: 'The app can serve requests.' })
+  @ApiOkResponse({
+    description: 'The app can serve requests: the database answers.',
+    standardSchema: readinessResponseSchema,
+  })
   ready(): Promise<HealthCheckResult> {
     return this.health.check([
       () =>

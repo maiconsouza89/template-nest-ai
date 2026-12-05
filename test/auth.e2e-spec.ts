@@ -2,6 +2,8 @@ import { PasswordResetService, TokenService } from '@nestjs/authentication';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { tokenPairResponseSchema } from '../src/auth/auth.mapper.js';
+import { userResponseSchema } from '../src/users/users.mapper.js';
 import {
   createTestApp,
   mailbox,
@@ -66,6 +68,7 @@ describe('Authentication (e2e)', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
+      userResponseSchema.parse(res.body);
     });
 
     it('mails a link to the page that verifies the address', async () => {
@@ -148,6 +151,7 @@ describe('Authentication (e2e)', () => {
         expiresIn: 900,
         refreshToken: expect.any(String),
       });
+      tokenPairResponseSchema.parse(res.body);
       const account = await me(res.body.accessToken).expect(200);
       expect(account.body.email).toBe('login@example.com');
     });
@@ -364,6 +368,26 @@ describe('Authentication (e2e)', () => {
       expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
       expect(res.body.type).toBe('/problems/invalid_password_reset_token');
       await login('twice@example.com', NEW_PASSWORD).expect(200);
+    });
+  });
+
+  describe('OpenAPI', () => {
+    it('documents the success responses, with their schema and example', async () => {
+      const { body } = await request(app.getHttpServer())
+        .get('/docs-json')
+        .expect(200);
+      const responses = (path: string) =>
+        body.paths[`/api/v1/auth/${path}`].post.responses;
+
+      expect(
+        responses('register')['201'].content['application/json'].schema,
+      ).toEqual({ $ref: '#/components/schemas/UserResponse' });
+      expect(
+        responses('login')['200'].content['application/json'].schema,
+      ).toEqual({ $ref: '#/components/schemas/TokenPairResponse' });
+      expect(body.components.schemas.TokenPairResponse.example).toMatchObject({
+        expiresIn: 900,
+      });
     });
   });
 

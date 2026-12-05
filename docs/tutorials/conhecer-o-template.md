@@ -279,10 +279,14 @@ git switch -c tutorial/prioridade
 
 ### O schema, o repositório e a resposta
 
-1. Em `src/tasks/tasks.schemas.ts`, importe `TASK_PRIORITIES` junto com `TASK_STATUSES` e acrescente o campo a `taskFields`, depois de `status`:
+1. Em `src/tasks/tasks.schemas.ts`, importe `TASK_PRIORITIES` junto com `TASK_STATUSES`, declare o schema do campo depois de `taskStatusSchema` e acrescente o campo a `taskFields`, depois de `status`:
 
    ```ts
-   priority: z.enum(TASK_PRIORITIES),
+   export const taskPrioritySchema = z.enum(TASK_PRIORITIES);
+   ```
+
+   ```ts
+   priority: taskPrioritySchema,
    ```
 
    No `createTaskSchema`, depois de `status`, o campo com o padrão:
@@ -300,7 +304,15 @@ git switch -c tutorial/prioridade
    priority: changes.priority,  // em .set(), no update
    ```
 
-3. Em `src/tasks/tasks.mapper.ts`, importe `TaskPriority`, acrescente `priority: TaskPriority;` a `TaskResponse` e `priority: task.priority,` ao `toTaskResponse`.
+3. Em `src/tasks/tasks.mapper.ts`, importe `taskPrioritySchema` junto com `taskStatusSchema` e acrescente o campo em três lugares, sempre depois de `status`:
+
+   ```ts
+   priority: taskPrioritySchema,  // em taskResponseSchema
+   priority: 'high',              // no example do .meta()
+   priority: task.priority,       // em toTaskResponse
+   ```
+
+   O tipo `TaskResponse` é inferido do schema e já tem o campo. O schema também descreve a resposta no [documento OpenAPI](../reference/pipeline-http.md#o-que-entra-no-documento), e o `example` é o que o Swagger UI mostra: um exemplo sem o campo reprova no `npm run test:e2e`.
 
 4. A API recarregou sozinha. Crie uma tarefa sem prioridade (`{"title":"Escrever a documentação"}`) e outra com `"priority":"high"`:
 

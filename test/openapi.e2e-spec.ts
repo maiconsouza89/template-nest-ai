@@ -1,15 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
+import { z } from 'zod';
 import { AppModule } from '../src/app.module.js';
 import { createTestApp } from './create-test-app.js';
 
-interface Document {
-  components: { securitySchemes: unknown };
-  paths: Record<string, Record<string, { security?: unknown }>>;
+interface Operation {
+  security?: unknown;
+  responses: Record<string, { description: string; content?: unknown }>;
 }
 
-describe('OpenAPI security (e2e)', () => {
+interface Document {
+  components: {
+    securitySchemes: unknown;
+    schemas: Record<string, { example?: unknown }>;
+  };
+  paths: Record<string, Record<string, Operation>>;
+}
+
+describe('OpenAPI (e2e)', () => {
   let app: NestNodeApplication;
   let document: Document;
 
@@ -52,5 +61,46 @@ describe('OpenAPI security (e2e)', () => {
 
     expect(documented).toEqual(answered);
     expect(documented).not.toHaveLength(0);
+  });
+
+  // A handler with no response decorator still gets a 200 or 201, with an
+  // empty description and no body. A declared one has a description, and a
+  // 200 or 201 also its body; a 202 or 204 has none.
+  it('declares the success response of every operation, with its body', () => {
+    const undeclared: string[] = [];
+    for (const [path, operations] of Object.entries(document.paths)) {
+      for (const [method, { responses }] of Object.entries(operations)) {
+        const declared = Object.entries(responses).some(
+          ([status, response]) =>
+            status.startsWith('2') &&
+            response.description !== '' &&
+            (response.content !== undefined || ['202', '204'].includes(status)),
+        );
+        if (!declared) undeclared.push(`${method.toUpperCase()} ${path}`);
+      }
+    }
+
+    expect(undeclared).toEqual([]);
+  });
+
+  // Swagger UI shows the `example` of a schema from `.meta({ id, example })`:
+  // it has to pass the schema. Zod keeps those schemas by id in `_idmap`,
+  // outside its documented API, so the test also checks that it found every
+  // component of the document that has an example.
+  it('gives every named schema an example that passes it', () => {
+    const named = new Map(z.globalRegistry._idmap);
+    const withExample = Object.entries(document.components.schemas)
+      .filter(([, component]) => component.example !== undefined)
+      .map(([id]) => id);
+    const failing = withExample.filter((id) => {
+      const schema = named.get(id);
+      return (
+        !schema ||
+        !z.safeParse(schema, z.globalRegistry.get(schema)?.example).success
+      );
+    });
+
+    expect(withExample).toContain('TaskResponse');
+    expect(failing).toEqual([]);
   });
 });

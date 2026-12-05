@@ -565,7 +565,16 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 - Um parâmetro sem `schema` não tem o formato descrito.
 - Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
 - As respostas de sucesso não são derivadas do código: declare-as no handler com os decorators do `@nestjs/swagger`, como `@ApiOkResponse()`. Uma resposta declarada no handler prevalece sobre a `default`.
-- Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `src/http/pagination.ts`. Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`. Hoje só `organizations` declara as respostas assim; veja [Organizações](organizacoes.md#rotas).
+- Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `src/http/pagination.ts`. Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`, ou `@ApiAcceptedResponse({ description })` num 202. Toda rota da aplicação declara a sua assim, inclusive `/health` e `/ready`; veja [Saúde](saude.md#resposta-de-sucesso).
+- O schema da resposta fica no mapper da feature (num módulo de infraestrutura, num `*.schema.ts`, como `src/health/health-check.schema.ts`), e o tipo que o mapper devolve é o `z.infer` dele: documento e código não divergem. As datas saem como texto ISO 8601, com `toISOString()` no mapper e `z.iso.datetime()` no schema.
+- Um handler sem decorator de resposta não some do documento: o `@nestjs/swagger` põe nele um `200` (ou `201`, num `POST`) com descrição vazia e sem corpo.
+
+O `test/openapi.e2e-spec.ts` confere o documento inteiro:
+
+- toda operação tem uma resposta 2xx com descrição, e um 200 ou 201 tem também o corpo. Um handler sem o decorator faz o teste falhar;
+- todo componente com `example` tem um schema Zod de mesmo `id`, e o exemplo passa nele. Um campo obrigatório novo que não entrou no exemplo faz o teste falhar; um campo `.optional()` esquecido no exemplo passa.
+
+O e2e de cada feature valida respostas reais com o schema do mapper (`taskResponseSchema.parse(res.body)`) e confere, numa rota, o `$ref` e o exemplo no `/docs-json`.
 
 ### Autenticação no documento
 

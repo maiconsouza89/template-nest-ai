@@ -1,8 +1,29 @@
-import { CurrentUser, Public, type TokenPair } from '@nestjs/authentication';
+import { CurrentUser, Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiAcceptedResponse,
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import {
+  toUserResponse,
+  type UserResponse,
+  userResponseSchema,
+} from '../users/users.mapper.js';
+import type { UserAccount } from '../users/users.service.js';
+import {
+  type EmailVerifiedResponse,
+  emailVerifiedResponseSchema,
+  type PasswordResetResponse,
+  passwordResetResponseSchema,
+  type TokenPairResponse,
+  tokenPairResponseSchema,
+  toTokenPairResponse,
+} from './auth.mapper.js';
 import {
   type ForgotPasswordInput,
   forgotPasswordSchema,
@@ -17,8 +38,6 @@ import {
   type VerifyEmailInput,
   verifyEmailSchema,
 } from './auth.schemas.js';
-import { toUserResponse, type UserResponse } from '../users/users.mapper.js';
-import type { UserAccount } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 
 // Each call costs a password hash (~0.3 s and 128 MiB).
@@ -31,6 +50,11 @@ export class AuthController {
   @Public()
   @Throttle(CREDENTIALS_RATE_LIMIT)
   @Post('register')
+  @ApiCreatedResponse({
+    description:
+      'The account, its email not yet verified; a verification link goes to it.',
+    standardSchema: userResponseSchema,
+  })
   async register(
     @Body({ schema: registerSchema }) body: RegisterInput,
   ): Promise<UserResponse> {
@@ -46,23 +70,36 @@ export class AuthController {
   @Throttle(CREDENTIALS_RATE_LIMIT)
   @Post('login')
   @HttpCode(200)
-  login(@Body({ schema: loginSchema }) body: LoginInput): Promise<TokenPair> {
-    return this.auth.login(body.email, body.password);
+  @ApiOkResponse({
+    description: 'The tokens of the new session.',
+    standardSchema: tokenPairResponseSchema,
+  })
+  async login(
+    @Body({ schema: loginSchema }) body: LoginInput,
+  ): Promise<TokenPairResponse> {
+    return toTokenPairResponse(
+      await this.auth.login(body.email, body.password),
+    );
   }
 
   @Public()
   @Post('refresh')
   @HttpCode(200)
-  refresh(
+  @ApiOkResponse({
+    description: 'A new pair; the refresh token sent is spent.',
+    standardSchema: tokenPairResponseSchema,
+  })
+  async refresh(
     @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
-  ): Promise<TokenPair> {
-    return this.auth.refresh(body.refreshToken);
+  ): Promise<TokenPairResponse> {
+    return toTokenPairResponse(await this.auth.refresh(body.refreshToken));
   }
 
   @Post('logout')
   @ApiBearerAuth()
   @Can.Anyone()
   @HttpCode(204)
+  @ApiNoContentResponse({ description: 'The refresh token was revoked.' })
   logout(
     @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
   ): Promise<void> {
@@ -74,9 +111,13 @@ export class AuthController {
   @Public()
   @Post('email/verify')
   @HttpCode(200)
+  @ApiOkResponse({
+    description: 'The email of the account is verified.',
+    standardSchema: emailVerifiedResponseSchema,
+  })
   async verifyEmail(
     @Body({ schema: verifyEmailSchema }) body: VerifyEmailInput,
-  ): Promise<{ emailVerified: true }> {
+  ): Promise<EmailVerifiedResponse> {
     await this.auth.verifyEmail(body.token);
     return { emailVerified: true };
   }
@@ -87,6 +128,10 @@ export class AuthController {
   // Each call sends an email.
   @Throttle({ default: { limit: 3, ttl: 10 * 60_000 } })
   @HttpCode(202)
+  @ApiAcceptedResponse({
+    description:
+      'Unless the email is verified, a new link goes to it; earlier ones stop working.',
+  })
   resendEmailVerification(@CurrentUser() user: UserAccount): Promise<void> {
     return this.auth.resendEmailVerification(user);
   }
@@ -97,6 +142,10 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 10 * 60_000 } })
   @Post('password/forgot')
   @HttpCode(202)
+  @ApiAcceptedResponse({
+    description:
+      'Whatever the address: if it has an account, a reset link goes to it.',
+  })
   forgotPassword(
     @Body({ schema: forgotPasswordSchema }) body: ForgotPasswordInput,
   ): void {
@@ -106,9 +155,14 @@ export class AuthController {
   @Public()
   @Post('password/reset')
   @HttpCode(200)
+  @ApiOkResponse({
+    description:
+      'The password was changed, and the refresh tokens of the account revoked.',
+    standardSchema: passwordResetResponseSchema,
+  })
   async resetPassword(
     @Body({ schema: resetPasswordSchema }) body: ResetPasswordInput,
-  ): Promise<{ passwordReset: true }> {
+  ): Promise<PasswordResetResponse> {
     await this.auth.resetPassword(body.token, body.password);
     return { passwordReset: true };
   }

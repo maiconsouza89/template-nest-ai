@@ -5,11 +5,12 @@ import { TASK_STATUSES } from './tasks.table.js';
 export const taskIdSchema = z.uuid();
 // The organization in the path; the service decides whether the caller is in it.
 export const organizationIdSchema = z.uuid();
+export const taskStatusSchema = z.enum(TASK_STATUSES);
 
 const taskFields = {
   title: z.string().trim().min(1).max(200),
   description: z.string().max(2000),
-  status: z.enum(TASK_STATUSES),
+  status: taskStatusSchema,
   // ISO 8601 with a time zone (`Z` or an offset), so the instant is unambiguous.
   dueAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
 };
