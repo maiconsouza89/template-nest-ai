@@ -55,6 +55,7 @@ Toda evolução fica em `docs/`, segundo o Diátaxis:
 - `docs/adr/`: decisão de arquitetura ou tecnologia difícil de reverter (skill `adr-writer`).
 - `docs/CHANGELOG.md`: uma entrada por entrega (`### <data> — <título>`), com o que mudou e links para os documentos tocados, sob `## Não lançado` (crie o título se não existir).
 - `docs/glossario.md`: use os termos dele e acrescente os novos.
+- `docs/product/`: pesquisas (`research/`) e specs (`specs/`) feitas antes de implementar uma mudança grande. Registram a decisão do momento e não são atualizadas depois da entrega; o estado atual fica nas pastas acima. Ao implementar uma spec, siga-a e leve ao usuário o que precisar mudar nela.
 
 Este `AGENTS.md` só muda quando o fluxo de trabalho muda; o resto da evolução do projeto vai para `docs/`.
 

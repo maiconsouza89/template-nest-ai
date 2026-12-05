@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-05 — Spec da migração para monorepo com Turborepo e pnpm
+
+Abre `docs/product/` para pesquisas e specs feitas antes de implementar uma mudança grande, e registra nela a primeira: converter o template num monorepo com pnpm e Turborepo, com a API em `apps/api`, em três pull requests (pnpm, `apps/api` com `docs/api`, Turborepo). Nada de código muda nesta entrega.
+
+- `docs/product/research/monorepo-template/` guarda o relatório que comparou Turborepo, Nx, dois templates com subtree, fork e esperar um front real, com as notas por assunto.
+- `docs/product/specs/migracao-monorepo.md` traz as decisões, o layout final, as mudanças e os critérios de pronto de cada pull request, os riscos e o que fica para depois.
+- O `AGENTS.md` explica para que serve `docs/product/`.
+
+Documentos: [Spec da migração](product/specs/migracao-monorepo.md) · [Relatório de pesquisa](product/research/monorepo-template/relatorio.md)
+
 ### 2026-12-05 — O OpenAPI descreve as respostas de sucesso de tasks, users, auth e health
 
 Fecha a #48. Toda rota de `tasks`, `users`, `auth` e `health` declara a resposta de sucesso no `/docs-json`, com schema e, quando há corpo, exemplo, no padrão que `organizations` estabeleceu. A issue deixava `health` de fora; ela entrou para que toda rota da aplicação tenha o corpo descrito.
