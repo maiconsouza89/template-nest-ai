@@ -23,7 +23,7 @@
     "generate": "turbo run generate"
   },
   "devDependencies": {
-    "prettier": "^3.4.2",
+    "prettier": "^3.10.2",
     "remark-cli": "^12.0.1",
     "remark-validate-links": "^13.1.0",
     "turbo": "2.11.13"
