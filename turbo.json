@@ -1,21 +1,13 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  // Tasks run in strict environment mode: a task only sees the variables
-  // listed in `env` or `passThroughEnv`, plus the defaults of turbo. That is
-  // why `db:*`, `db:migrate:release` and `users:promote` are not tasks: they
-  // need `DATABASE_URL` from the shell and run through `pnpm --filter api`.
+  "ui": "tui",
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
-    // Runs nothing: it only makes `check-types` depend on the sources of the
-    // packages the app imports, without building them.
     "topo": { "dependsOn": ["^topo"] },
     "check-types": { "dependsOn": ["topo"] },
     "lint": { "dependsOn": ["^build"] },
     "lint:arch": {},
     "test": { "dependsOn": ["^build"] },
-    // int and e2e start a PostgreSQL container: the result depends on more
-    // than the files, so it is never cached. TESTCONTAINERS_* configures
-    // Testcontainers (Docker host, Ryuk); DOCKER_* passes by default.
     "test:int": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -26,7 +18,6 @@
       "cache": false,
       "passThroughEnv": ["TESTCONTAINERS_*"]
     },
-    // `pnpm dev` runs it with --env-mode=loose: the app reads the shell too.
     "dev": { "cache": false, "persistent": true }
   }
 }

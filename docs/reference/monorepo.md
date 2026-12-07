@@ -26,13 +26,15 @@ O `Dockerfile` fica no app, mas é construído a partir da raiz; veja [Entrega](
 
 Nos comandos que rodam pelo turbo, o argumento do script vai depois de `--`: `pnpm test -- <arquivo>`. Sem o `--`, o turbo lê o argumento como o nome de outra task e falha. Pelo filtro o `--` não é necessário (`pnpm --filter api test <arquivo>`); veja [Testes](../api/reference/testes.md#outros-comandos).
 
+Num terminal interativo, o turbo mostra as tasks na interface `tui` (`"ui": "tui"` no `turbo.json`): a lista de tasks de um lado e o log da selecionada do outro; `m` lista os atalhos. Sem terminal, como no CI, a saída é o log corrido. Para o log corrido num comando só: `pnpm turbo run <task> --ui=stream`.
+
 O Ctrl-C em `pnpm dev` encerra o turbo, o watcher do Nest e a aplicação.
 
 Um script que só existe num app roda com o filtro, de qualquer pasta: `pnpm --filter api <script>`. Uma task roda sozinha do mesmo jeito (`pnpm --filter api lint:arch`), sem cache, ou pelo turbo (`pnpm turbo run lint:arch`), com cache.
 
 ## Tasks
 
-As tasks são declaradas no `turbo.json` da raiz. O turbo roda, em cada pacote, o script do `package.json` com o nome da task.
+As tasks são declaradas no `turbo.json` da raiz. O turbo roda, em cada pacote, o script do `package.json` com o nome da task. O arquivo não tem comentários, porque é JSON puro e o editor os marca como erro: o porquê de cada task está nesta página.
 
 | Task | Script no app `api` | Depende de | Cache |
 |---|---|---|---|
