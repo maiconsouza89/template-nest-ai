@@ -9,14 +9,39 @@ failIfNoMatch: true
 # Build scripts of dependencies, all denied: none is needed. ssh2 and
 # cpu-features build optional native bindings (Testcontainers falls back to
 # JavaScript), protobufjs only prints a version warning and @scarf/scarf
-# sends install analytics.
+# sends install analytics. sharp and unrs-resolver ship prebuilt binaries and
+# would only build from source without one; create-next-app denies them too.
 allowBuilds:
   '@scarf/scarf': false
   cpu-features: false
   protobufjs: false
+  sharp: false
   ssh2: false
+  unrs-resolver: false
+
+# openapi-typescript 7.13 declares typescript ^5.x and is in maintenance mode,
+# so no release will widen it. It works with TypeScript 6.0 (ADR 0019).
+peerDependencyRules:
+  allowedVersions:
+    'openapi-typescript>typescript': '6'
 
 # The official Drizzle skill, linked into .claude/skills/drizzle.
 permissions:
   drizzle-kit:
     skills: true
+
+# Written by pnpm: versions installed before the minimum release age it
+# requires. Remove an entry once the version is old enough.
+minimumReleaseAgeExclude:
+  - '@next/env@16.5.1'
+  - '@next/eslint-plugin-next@16.5.1'
+  - '@next/swc-darwin-arm64@16.5.1'
+  - '@next/swc-darwin-x64@16.5.1'
+  - '@next/swc-linux-arm64-gnu@16.5.1'
+  - '@next/swc-linux-arm64-musl@16.5.1'
+  - '@next/swc-linux-x64-gnu@16.5.1'
+  - '@next/swc-linux-x64-musl@16.5.1'
+  - '@next/swc-win32-arm64-msvc@16.5.1'
+  - '@next/swc-win32-x64-msvc@16.5.1'
+  - eslint-config-next@16.5.1
+  - next@16.5.1

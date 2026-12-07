@@ -43,19 +43,26 @@ openssl rand -base64 32
 
 docker compose up -d --wait   # PostgreSQL e Mailpit
 pnpm db:migrate               # cria as tabelas
-pnpm start:dev                # API em http://localhost:4000
+
+cp apps/web/.env.example apps/web/.env.local
+pnpm dev                      # API em http://localhost:4000 e web em http://localhost:3000
 ```
 
-Com a aplicação no ar:
+Para subir só um dos dois: `pnpm start:dev` (API) ou `pnpm web:dev` (web).
+
+Com os dois no ar:
 
 | Endereço | O que é |
 |---|---|
+| http://localhost:3000 | O web: página inicial e página de saúde da API |
 | http://localhost:4000/api/v1 | Rotas da API |
 | http://localhost:4000/docs | Swagger UI, com todas as rotas |
 | http://localhost:4000/health | Verificação de saúde |
-| http://localhost:8025 | Mailpit: os emails que a aplicação envia |
+| http://localhost:8025 | Mailpit: os emails que a API envia |
 
 Para criar a primeira conta, chame `POST /api/v1/auth/register` e confirme o email pelo link que chega ao Mailpit; veja [Testar os emails no ambiente local](docs/api/how-to/testar-emails-no-ambiente-local.md).
+
+Para ver o web chamando a API, e o que ele mostra quando ela para, siga [Conhecer o web](docs/web/tutorials/conhecer-o-web.md).
 
 Primeira vez no template? O tutorial [Conhecer o template](docs/api/tutorials/conhecer-o-template.md) parte daqui, usa a API como um cliente e faz uma mudança completa, até as verificações da entrega.
 
@@ -66,11 +73,11 @@ Copie `apps/api/src/tasks/` e troque os nomes e os campos: [Criar uma feature](d
 ## Comandos
 
 ```bash
-pnpm lint          # oxlint, tipos, regras de arquitetura e formatação
+pnpm lint          # oxlint (API), ESLint (web), tipos, regras de arquitetura e formatação
 pnpm build
 pnpm test          # testes unitários
 pnpm test:int      # integração (PostgreSQL em container; precisa de Docker)
-pnpm test:e2e      # e2e (PostgreSQL em container; precisa de Docker)
+pnpm test:e2e      # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
 ```
 
 ## Documentação
@@ -81,6 +88,7 @@ pnpm test:e2e      # e2e (PostgreSQL em container; precisa de Docker)
 | [`docs/api/how-to/`](docs/api/how-to/) | Receitas de tarefas recorrentes na API |
 | [`docs/api/reference/`](docs/api/reference/) | Um documento por módulo ou assunto da API: rotas, configuração, erros, banco, testes |
 | [`docs/api/explanation/`](docs/api/explanation/) | Por que a API tem essa forma: arquitetura modular, estratégia de testes |
+| [`docs/web/`](docs/web/) | O web, nas mesmas quatro pastas: [Conhecer o web](docs/web/tutorials/conhecer-o-web.md), guias, referência e [por que o web só chama a API do servidor](docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md) |
 | [`docs/how-to/`](docs/how-to/), [`docs/reference/`](docs/reference/) e [`docs/explanation/`](docs/explanation/) | O que vale para o repositório inteiro: começar um projeto, configurar o GitHub, o monorepo, a entrega e o desenvolvimento com IA |
 | [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
 | [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |

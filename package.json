@@ -9,8 +9,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "start:dev": "pnpm --filter api run start:dev",
+    "web:dev": "pnpm --filter web dev",
     "lint": "turbo run lint check-types lint:arch && prettier --check .",
-    "lint:docs": "remark --use remark-validate-links --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md",
+    "lint:docs": "remark --use remark-validate-links --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md apps/web/AGENTS.md",
     "test": "turbo run test",
     "test:int": "turbo run test:int",
     "test:e2e": "turbo run test:e2e",
@@ -18,7 +19,8 @@
     "db:migrate": "pnpm --filter api run db:migrate",
     "db:migrate:release": "pnpm --filter api run db:migrate:release",
     "users:promote": "pnpm --filter api run users:promote",
-    "openapi": "turbo run openapi"
+    "openapi": "turbo run openapi",
+    "generate": "turbo run generate"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

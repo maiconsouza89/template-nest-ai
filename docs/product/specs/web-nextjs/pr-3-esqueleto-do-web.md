@@ -215,34 +215,34 @@ O Vitest não renderiza Server Components assíncronos ([guia](https://nextjs.or
 
 **Funcionamento**
 
-- [ ] Num clone limpo, `pnpm install --frozen-lockfile` e depois `pnpm dev` sobem a API na 4000 e o web na 3000.
-- [ ] `http://localhost:3000` mostra a página inicial, e o link leva a `/health`.
-- [ ] Com API e banco no ar, `/health` mostra a API e o banco no ar.
-- [ ] Com o PostgreSQL parado, `/health` mostra o banco fora do ar.
-- [ ] Com a API parada, `/health` mostra a API indisponível, com status 200, e o log do web não tem erro não tratado.
-- [ ] Sem `API_URL`, ou com `API_URL=ftp://x`, o `next start` termina com código 1 e uma mensagem que nomeia `API_URL`.
-- [ ] `pnpm turbo run build --filter=web` passa sem `apps/web/.env.local` e sem `API_URL` no ambiente.
-- [ ] Nesse build sem `API_URL`, a saída do `next build` mostra `○ /` e `◐ /health`, e o HTML pré-renderizado de `/health` não contém o estado da API, só o fallback do `<Suspense>`.
-- [ ] O bundle do navegador (`.next/static`) não contém a `API_URL` nem o texto `localhost:4000`.
+- [x] Num clone limpo, `pnpm install --frozen-lockfile` e depois `pnpm dev` sobem a API na 4000 e o web na 3000.
+- [x] `http://localhost:3000` mostra a página inicial, e o link leva a `/health`.
+- [x] Com API e banco no ar, `/health` mostra a API e o banco no ar.
+- [x] Com o PostgreSQL parado, `/health` mostra o banco fora do ar.
+- [x] Com a API parada, `/health` mostra a API indisponível, com status 200, e o log do web não tem erro não tratado.
+- [x] Sem `API_URL`, ou com `API_URL=ftp://x`, o `next start` termina com código 1 e uma mensagem que nomeia `API_URL`.
+- [x] `pnpm turbo run build --filter=web` passa sem `apps/web/.env.local` e sem `API_URL` no ambiente.
+- [x] Nesse build sem `API_URL`, a saída do `next build` mostra `○ /` e `◐ /health`, e o HTML pré-renderizado de `/health` não contém o estado da API, só o fallback do `<Suspense>`.
+- [x] O bundle do navegador (`.next/static`) não contém a `API_URL` nem o texto `localhost:4000`.
 
 **Checks**
 
-- [ ] `pnpm lint` roda, nos dois apps, o lint de cada um (ESLint no web, oxlint na API), o `check-types` e o `lint:arch`, e passa.
-- [ ] Um `<Link href="/nao-existe">` faz o `check-types` falhar (conferido localmente e revertido).
-- [ ] Um import de `src/features/health/` dentro de outra feature, ou de `src/lib/api/` dentro de `src/app/`, faz o `lint:arch` falhar (conferido localmente e revertido).
-- [ ] Um import de `src/lib/api/client.ts` num arquivo `'use client'` faz o `next build` falhar (conferido localmente e revertido).
-- [ ] `pnpm test` roda os testes de unidade dos dois apps. Os do web cobrem `health-status-view`, `env.ts` e `get-health.ts`.
-- [ ] `pnpm test:e2e` roda os e2e dos dois apps. Os do web passam sem Docker e cobrem os estados `ok`, `database-down` e `offline`.
-- [ ] `pnpm generate` não altera arquivo nenhum, e o passo do CI confere `openapi.json` e `schema.d.ts`.
-- [ ] `pnpm turbo run openapi --dry=json` só lista tasks do pacote `api`: o `build` do web não entra.
-- [ ] Mudar uma rota da API sem rodar `pnpm generate` faz o passo do CI falhar (conferido localmente).
+- [x] `pnpm lint` roda, nos dois apps, o lint de cada um (ESLint no web, oxlint na API), o `check-types` e o `lint:arch`, e passa.
+- [x] Um `<Link href="/nao-existe">` faz o `check-types` falhar (conferido localmente e revertido).
+- [x] Um import de `src/features/health/` dentro de outra feature, ou de `src/lib/api/` dentro de `src/app/`, faz o `lint:arch` falhar (conferido localmente e revertido).
+- [x] Um import de `src/lib/api/client.ts` num arquivo `'use client'` faz o `next build` falhar (conferido localmente e revertido).
+- [x] `pnpm test` roda os testes de unidade dos dois apps. Os do web cobrem `health-status-view`, `env.ts` e `get-health.ts`.
+- [x] `pnpm test:e2e` roda os e2e dos dois apps. Os do web passam sem Docker e cobrem os estados `ok`, `database-down` e `offline`.
+- [x] `pnpm generate` não altera arquivo nenhum, e o passo do CI confere `openapi.json` e `schema.d.ts`.
+- [x] `pnpm turbo run openapi --dry=json` só lista tasks do pacote `api`: o `build` do web não entra.
+- [x] Mudar uma rota da API sem rodar `pnpm generate` faz o passo do CI falhar (conferido localmente).
 
 **Agentes e documentação**
 
-- [ ] O `apps/web/AGENTS.md` tem o bloco `nextjs-agent-rules`, e não tem os blocos de upgrade nem de feedback. Rodar `pnpm web:dev` depois do commit não deixa diff nele.
-- [ ] Uma sessão do Claude Code que toca `apps/web/` carrega o `apps/web/AGENTS.md` e as skills do Next, e não as do Nest.
-- [ ] Com `pnpm web:dev` rodando, o MCP `next-devtools` do `.mcp.json` lista as rotas `/` e `/health`.
-- [ ] `docs/web/` tem os documentos listados, e `pnpm lint:docs`, que agora inclui o `apps/web/AGENTS.md`, passa.
-- [ ] O glossário tem Web, Cliente da API e Navegador, e os verbetes App, Aplicação, Feature e Regra de arquitetura revistos. Fora de `docs/api/`, `docs/product/`, `docs/adr/` e do CHANGELOG, nenhum documento usa "aplicação" como sinônimo da API.
-- [ ] O ADR 0018 está `accepted`, e a auditoria dos ADRs sai sem erro.
-- [ ] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.
+- [x] O `apps/web/AGENTS.md` tem o bloco `nextjs-agent-rules`, e não tem os blocos de upgrade nem de feedback. Rodar `pnpm web:dev` depois do commit não deixa diff nele.
+- [x] Uma sessão do Claude Code que toca `apps/web/` carrega o `apps/web/AGENTS.md` e as skills do Next, e não as do Nest.
+- [x] Com `pnpm web:dev` rodando, o MCP `next-devtools` do `.mcp.json` lista as rotas `/` e `/health`.
+- [x] `docs/web/` tem os documentos listados, e `pnpm lint:docs`, que agora inclui o `apps/web/AGENTS.md`, passa.
+- [x] O glossário tem Web, Cliente da API e Navegador, e os verbetes App, Aplicação, Feature e Regra de arquitetura revistos. Fora de `docs/api/`, `docs/product/`, `docs/adr/` e do CHANGELOG, nenhum documento usa "aplicação" como sinônimo da API.
+- [x] O ADR 0018 está `accepted`, e a auditoria dos ADRs sai sem erro.
+- [x] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.
