@@ -43,7 +43,7 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
 5. Em outro terminal, confira que ela está no ar:
 
    ```bash
-   curl http://localhost:3000/health
+   curl http://localhost:4000/health
    ```
 
    Você deve ver:
@@ -55,7 +55,7 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
 Daqui em diante, os comandos rodam nesse segundo terminal. Para encurtá-los, guarde o endereço da API:
 
 ```bash
-API=http://localhost:3000/api/v1
+API=http://localhost:4000/api/v1
 ```
 
 ## 2. Criar uma conta

@@ -49,6 +49,6 @@ COPY apps/api/drizzle ./drizzle
 # The unprivileged user of the official image.
 USER node
 # The default of PORT.
-EXPOSE 3000
+EXPOSE 4000
 # Exec form and no pnpm in between: node is the process that receives SIGTERM.
 CMD ["node", "dist/main.js"]

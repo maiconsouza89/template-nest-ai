@@ -37,12 +37,12 @@ Este PR só mexe na API e na documentação. Ele vem antes do web para que a que
 
 ## Critérios de aceite
 
-- [ ] Com `apps/api/.env` sem `PORT`, `pnpm start:dev` escuta na 4000, e `curl -fsS http://localhost:4000/health` responde 200.
-- [ ] Com `PORT=3000` no `apps/api/.env`, a API volta a escutar na 3000.
-- [ ] `envSchema.parse(required)` devolve `PORT: 4000`, e `PORT=` vazio também, cobertos pelos testes unitários.
-- [ ] `docker build --file apps/api/Dockerfile --tag template-nest-ai .` passa, e `bash apps/api/test/image/smoke.sh template-nest-ai` passa com o container na 4000, publicado na 4900 do host.
-- [ ] `docker inspect` da imagem mostra `4000/tcp` em `ExposedPorts`.
-- [ ] `git grep -nw 3000 -- README.md apps/api docs ':!apps/api/.claude/skills' ':!docs/product' ':!docs/adr' ':!docs/CHANGELOG.md'` não encontra nada, e o CHANGELOG só cita 3000 em entradas antigas e na entrada deste PR. O `git grep` não entra em `node_modules/` nem em `dist/`, e o `-w` pega também `PORT=3000`, `.default(3000)` e as células `` `3000` `` das tabelas.
-- [ ] `docs/reference/monorepo.md` tem a seção "Portas" com a convenção.
-- [ ] O commit tem `!` e o rodapé `BREAKING CHANGE:`, e o CHANGELOG diz como manter a porta antiga.
-- [ ] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.
+- [x] Com `apps/api/.env` sem `PORT`, `pnpm start:dev` escuta na 4000, e `curl -fsS http://localhost:4000/health` responde 200.
+- [x] Com `PORT=3000` no `apps/api/.env`, a API volta a escutar na 3000.
+- [x] `envSchema.parse(required)` devolve `PORT: 4000`, e `PORT=` vazio também, cobertos pelos testes unitários.
+- [x] `docker build --file apps/api/Dockerfile --tag template-nest-ai .` passa, e `bash apps/api/test/image/smoke.sh template-nest-ai` passa com o container na 4000, publicado na 4900 do host.
+- [x] `docker inspect` da imagem mostra `4000/tcp` em `ExposedPorts`.
+- [x] `git grep -nw 3000 -- README.md apps/api docs ':!apps/api/.claude/skills' ':!docs/product' ':!docs/adr' ':!docs/CHANGELOG.md'` não encontra nada, e o CHANGELOG só cita 3000 em entradas antigas e na entrada deste PR. O `git grep` não entra em `node_modules/` nem em `dist/`, e o `-w` pega também `PORT=3000`, `.default(3000)` e as células `` `3000` `` das tabelas.
+- [x] `docs/reference/monorepo.md` tem a seção "Portas" com a convenção.
+- [x] O commit tem `!` e o rodapé `BREAKING CHANGE:`, e o CHANGELOG diz como manter a porta antiga.
+- [x] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.

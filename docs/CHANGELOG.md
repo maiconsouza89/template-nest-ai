@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-07 — A API escuta na porta 4000
+
+Primeiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a porta padrão da API passa de 3000 para 4000. A 3000 fica livre para o web, e começa a convenção de portas do monorepo: front na faixa 3xxx, back na faixa 4xxx.
+
+**Mudança incompatível:** sem `PORT` definida, a API escuta na 4000, e a imagem expõe a 4000. Para manter a porta antiga, defina `PORT=3000` no `apps/api/.env` ou no ambiente do container. Quem já define `PORT` não precisa fazer nada. Quem publica o container sem definir `PORT` troca o mapeamento para a 4000 (`-p 127.0.0.1:4000:4000`), e o mesmo vale para o proxy ou a verificação de saúde que apontam para a 3000.
+
+- O default de `PORT` no schema do ambiente, o `apps/api/.env.example` e o `EXPOSE` do `Dockerfile` passam a `4000`.
+- O teste de fumaça da imagem publica o container na porta 4900 do host, antes 3900; `SMOKE_PORT` continua valendo.
+- Seção nova em Monorepo, [Portas](reference/monorepo.md#portas), com a tabela de apps e portas e a regra para um app novo e para as portas de teste.
+- O `README.md`, o tutorial, os guias e as referências trocam `localhost:3000` por `localhost:4000`. As entradas antigas deste changelog, os ADRs e os documentos de `docs/product/` continuam citando a 3000.
+
+Documentos: [Monorepo](reference/monorepo.md#portas) · [Configuração](api/reference/configuracao.md) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Entrega](reference/entrega.md#execução) · [Rodar a imagem de produção](api/how-to/rodar-a-imagem-de-producao.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md)
+
 ### 2026-12-07 — Plano do web com Next.js
 
 Só documentação: nenhum código muda. O template vai ganhar um app web Next.js 16.5 em `apps/web`, só com o esqueleto: página inicial e página de health da API. A [spec](product/specs/web-nextjs/README.md) divide o trabalho em quatro pull requests, cada um com um arquivo próprio e critérios de aceite:

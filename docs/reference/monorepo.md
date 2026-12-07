@@ -1,6 +1,6 @@
 # Monorepo
 
-Referência de como o repositório é organizado e de como os comandos rodam: o que fica na raiz e o que fica em cada app, as tasks do Turborepo, as regras de ambiente, o cache, as skills dos agentes e as dependências. O porquê está no [ADR 0016](../adr/0016-usar-pnpm-em-vez-de-npm.md) (pnpm) e no [ADR 0017](../adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) (monorepo com Turborepo).
+Referência de como o repositório é organizado e de como os comandos rodam: o que fica na raiz e o que fica em cada app, as portas, as tasks do Turborepo, as regras de ambiente, o cache, as skills dos agentes e as dependências. O porquê está no [ADR 0016](../adr/0016-usar-pnpm-em-vez-de-npm.md) (pnpm) e no [ADR 0017](../adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) (monorepo com Turborepo).
 
 ## Layout
 
@@ -12,6 +12,18 @@ Os apps ficam em `apps/` e os pacotes compartilhados, quando existirem, em `pack
 | `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile`, o `.env`, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
 
 O `Dockerfile` fica no app, mas é construído a partir da raiz; veja [Entrega](entrega.md#imagem-de-produção). O `docker-compose.yml` lê um `.env` opcional na raiz, só para as portas; a API lê o `apps/api/.env`.
+
+## Portas
+
+Cada app escuta numa porta padrão própria, para que todos rodem juntos na mesma máquina.
+
+| App | Porta padrão | Como mudar |
+|---|---|---|
+| `api` | `4000` | `PORT`, no `apps/api/.env`; veja [Configuração](../api/reference/configuracao.md) |
+
+- Front na faixa 3xxx, back na faixa 4xxx.
+- Um app novo pega a próxima porta livre da faixa dele.
+- A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host.
 
 ## Comandos da raiz
 

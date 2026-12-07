@@ -52,7 +52,7 @@ function createHttpAdapter(config: HttpConfig): NodeAdapter
 | Parâmetro | Valor | Origem |
 |---|---|---|
 | Endereço | `0.0.0.0` | fixo em `apps/api/src/main.ts` |
-| Porta | `3000` por padrão | variável de ambiente `PORT`, lida do namespace `app` |
+| Porta | `4000` por padrão | variável de ambiente `PORT`, lida do namespace `app` |
 
 O ambiente é validado antes de a aplicação escutar: com uma variável inválida o processo termina com código 1. Veja [Configuração](configuracao.md).
 

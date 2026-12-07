@@ -110,7 +110,7 @@ A imagem não tem o código-fonte, os testes, a documentação, o pnpm, o Drizzl
 |---|---|
 | Usuário | `node`, sem privilégios |
 | `NODE_ENV` | `production`, definida na imagem |
-| Porta | `3000` (`EXPOSE`), ou o valor de `PORT` |
+| Porta | `4000` (`EXPOSE`), ou o valor de `PORT` |
 | Comando padrão | `node dist/main.js` |
 
 As outras variáveis vêm da plataforma que roda o container; a lista está em [Configuração](../api/reference/configuracao.md). Com uma variável inválida ou faltando, o processo termina com código 1 antes de escutar.
@@ -150,7 +150,7 @@ bash apps/api/test/image/smoke.sh template-nest-ai
 | O processo roda como `node` | A imagem perde o `USER node`. |
 | `docker stop` | O processo termina com código diferente de 0. |
 
-O script precisa de Docker e de `curl`, usa a porta `3900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda no job [`Docker image`](#jobs), depois do build da imagem.
+O script precisa de Docker e de `curl`, usa a porta `4900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda no job [`Docker image`](#jobs), depois do build da imagem.
 
 ## Dependabot
 

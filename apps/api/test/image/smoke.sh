@@ -12,7 +12,7 @@ ID=image-smoke-$$
 NETWORK=$ID
 POSTGRES=$ID-postgres
 APP=$ID-app
-PORT=${SMOKE_PORT:-3900}
+PORT=${SMOKE_PORT:-4900}
 
 ENVIRONMENT=(
   -e "DATABASE_URL=postgres://app:app@$POSTGRES:5432/app"
@@ -82,7 +82,7 @@ output=$(timeout 30 docker run --name "$APP" --network "$NETWORK" "$IMAGE" 2>&1)
 docker rm -f "$APP" >/dev/null
 
 echo '4. The app boots and reaches the database'
-docker run -d --name "$APP" --network "$NETWORK" -p "127.0.0.1:$PORT:3000" \
+docker run -d --name "$APP" --network "$NETWORK" -p "127.0.0.1:$PORT:4000" \
   "${ENVIRONMENT[@]}" "$IMAGE" >/dev/null
 wait_for curl -fsS "http://127.0.0.1:$PORT/ready" || fail '/ready did not answer 200'
 curl -fsS "http://127.0.0.1:$PORT/docs-json" >/dev/null ||
