@@ -215,7 +215,7 @@ O Vitest não renderiza Server Components assíncronos ([guia](https://nextjs.or
 
 **Funcionamento**
 
-- [ ] Num clone limpo, `pnpm install --frozen-lockfile` e depois `pnpm dev` sobem a API na 4000 e o web na 3000.
+- [x] Num clone limpo, `pnpm install --frozen-lockfile` e depois `pnpm dev` sobem a API na 4000 e o web na 3000.
 - [x] `http://localhost:3000` mostra a página inicial, e o link leva a `/health`.
 - [x] Com API e banco no ar, `/health` mostra a API e o banco no ar.
 - [x] Com o PostgreSQL parado, `/health` mostra o banco fora do ar.
@@ -240,7 +240,7 @@ O Vitest não renderiza Server Components assíncronos ([guia](https://nextjs.or
 **Agentes e documentação**
 
 - [x] O `apps/web/AGENTS.md` tem o bloco `nextjs-agent-rules`, e não tem os blocos de upgrade nem de feedback. Rodar `pnpm web:dev` depois do commit não deixa diff nele.
-- [ ] Uma sessão do Claude Code que toca `apps/web/` carrega o `apps/web/AGENTS.md` e as skills do Next, e não as do Nest.
+- [x] Uma sessão do Claude Code que toca `apps/web/` carrega o `apps/web/AGENTS.md` e as skills do Next, e não as do Nest.
 - [x] Com `pnpm web:dev` rodando, o MCP `next-devtools` do `.mcp.json` lista as rotas `/` e `/health`.
 - [x] `docs/web/` tem os documentos listados, e `pnpm lint:docs`, que agora inclui o `apps/web/AGENTS.md`, passa.
 - [x] O glossário tem Web, Cliente da API e Navegador, e os verbetes App, Aplicação, Feature e Regra de arquitetura revistos. Fora de `docs/api/`, `docs/product/`, `docs/adr/` e do CHANGELOG, nenhum documento usa "aplicação" como sinônimo da API.
