@@ -22,7 +22,7 @@ O que entrou:
 - **Lint e testes.** ESLint com o `eslint-config-next` no web; o oxlint continua na API. Vitest com Testing Library para as unidades, e Playwright para os e2e, contra o build de produção e uma API falsa, sem Docker.
 - **Turborepo.** `apps/web/turbo.json`, com a task `generate` e os ajustes de `build` e `test:e2e`. Scripts novos na raiz: `pnpm web:dev` e `pnpm generate`.
 - **CI.** O passo `OpenAPI document is up to date` passa a conferir também os tipos do web, e a camada `e2e` instala o Chromium do Playwright.
-- **Agentes.** `apps/web/AGENTS.md`, com as regras do app e o bloco que o `next dev` mantém, e `apps/web/CLAUDE.md`. O `AGENTS.md` da raiz ganha o web na tabela de apps, nos comandos, nas fontes de consulta e na documentação.
+- **Agentes.** `apps/web/AGENTS.md`, com as regras do app e o bloco que o `next dev` mantém, e `apps/web/CLAUDE.md`. As skills `next-dev-loop`, `next-cache-components-optimizer` e `next-partial-prefetching-optimizer`, do repositório `vercel/next.js`, entram em `apps/web/.claude/skills/`, com a origem em `apps/web/skills-lock.json`. O `AGENTS.md` da raiz ganha o web na tabela de apps, nos comandos, nas fontes de consulta e na documentação.
 - **`pnpm-workspace.yaml`.** Os scripts de instalação do `sharp` e do `unrs-resolver` ficam negados, o TypeScript 6 é aceito como peer do openapi-typescript, e o pnpm registrou os pacotes do Next 16.5.1 em `minimumReleaseAgeExclude`.
 - **Escopos de commit novos:** `web` e `web/<área>`.
 - O [ADR 0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) passa a `accepted`.
