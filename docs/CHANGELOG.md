@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+### 2026-12-07 — Dependabot deixa de propor o TypeScript 7
+
+Só configuração: nenhum código muda. O `.github/dependabot.yml` ganha uma regra `ignore` para a versão maior nova do `typescript`. O pull request do Dependabot para a 7.0.2 quebrava o lint do web: o `typescript-eslint`, que vem pelo `eslint-config-next`, não aceita o TypeScript 7.0. A atualização fica para quando ele aceitar, à mão.
+
+Documentos: [Entrega](reference/entrega.md#dependabot)
+
 ### 2026-12-07 — Pacotes de autenticação, autorização e email do Nest na 1.0.0
 
 Só dependências: nenhum código da API muda. `@nestjs/authentication` sai da 0.1.8, `@nestjs/authorization` da 0.1.4 e `@nestjs/mail` da 0.0.2, os três para a 1.0.0, ainda em versão exata.

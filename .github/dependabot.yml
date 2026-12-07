@@ -10,6 +10,14 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # TypeScript 7 is the native compiler, without the compiler API that
+      # typescript-eslint (via eslint-config-next) needs: it refuses TS 7.0
+      # and plans support for TS >= 7.1
+      # (https://github.com/typescript-eslint/typescript-eslint/issues/10940).
+      # Remove this rule when it is supported, and make the upgrade by hand.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     # A package goes to the first group it matches; the others get a pull
     # request each.
     groups:
