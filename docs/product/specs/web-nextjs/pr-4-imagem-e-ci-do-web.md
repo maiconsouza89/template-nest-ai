@@ -69,16 +69,16 @@ Título: `ci(web): build and smoke-test the web image`.
 
 **Imagem**
 
-- [ ] `docker build --file apps/web/Dockerfile --tag template-nest-ai-web .` passa a partir da raiz.
-- [ ] `bash apps/web/test/image/smoke.sh template-nest-ai-web` passa, com os quatro passos.
-- [ ] A imagem final não tem `pnpm`, não tem `.env*` e não tem `apps/api`. Conferido com `docker run --rm --entrypoint sh <imagem> -c '...'`.
-- [ ] `apps/web/.next` na imagem pertence ao usuário `node`.
-- [ ] Mudar um arquivo de `apps/api/src` e reconstruir a imagem do web reaproveita do cache a camada de install (`turbo prune`).
-- [ ] Com o `.dockerignore` da raiz removido, `docker build --file apps/api/Dockerfile .` envia o mesmo contexto de antes, e o smoke da API continua passando.
+- [x] `docker build --file apps/web/Dockerfile --tag template-nest-ai-web .` passa a partir da raiz.
+- [x] `bash apps/web/test/image/smoke.sh template-nest-ai-web` passa, com os quatro passos.
+- [x] A imagem final não tem `pnpm`, não tem `.env*` e não tem `apps/api`. Conferido com `docker run --rm --entrypoint sh <imagem> -c '...'`.
+- [x] `apps/web/.next` na imagem pertence ao usuário `node`.
+- [x] Mudar um arquivo de `apps/api/src` e reconstruir a imagem do web reaproveita do cache a camada de install (`turbo prune`).
+- [x] Com o `.dockerignore` da raiz removido, `docker build --file apps/api/Dockerfile .` envia o mesmo contexto de antes, e o smoke da API continua passando.
 
 **E2E**
 
-- [ ] `pnpm test:e2e` sobe o web pelo `server.js` standalone, e o log não tem o aviso do `next start`.
+- [x] `pnpm test:e2e` sobe o web pelo `server.js` standalone, e o log não tem o aviso do `next start`.
 
 **CI**
 
@@ -93,4 +93,4 @@ Título: `ci(web): build and smoke-test the web image`.
 
 **Geral**
 
-- [ ] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.
+- [x] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.

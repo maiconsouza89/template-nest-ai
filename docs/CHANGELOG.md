@@ -2,6 +2,23 @@
 
 ## Não lançado
 
+### 2026-12-07 — Imagem e CI do web
+
+Quarto e último pull request da [spec do web](product/specs/web-nextjs/README.md): o web ganha imagem Docker de produção com teste de fumaça, o CI passa a rodar só o que foi afetado nos pull requests, e o Dependabot passa a cobrir o web. O comportamento dos apps não muda.
+
+**Para quem contribui:** o `.dockerignore` da raiz saiu. O contexto do build de cada imagem fica em `apps/<app>/Dockerfile.dockerignore`, ao lado do Dockerfile, e o comando de build continua o mesmo. No CI, o job da imagem passa a se chamar `Docker image (api)` e `Docker image (web)`; a verificação a exigir continua sendo `CI passed`.
+
+- **Imagem do web.** `apps/web/Dockerfile`, construído da raiz com `turbo prune web`, no modelo do da API: imagem final sem pnpm, usuário `node`, porta 3000 e `node apps/web/server.js`. O `next.config.ts` ganha `output: 'standalone'` e `outputFileTracingRoot`. A `API_URL` é a única variável obrigatória, lida quando o servidor sobe.
+- **Teste de fumaça do web**, `apps/web/test/image/smoke.sh`, na porta 3900 do host: ambiente inválido, páginas e API, usuário e `SIGTERM`. O web sai com código 143 no `SIGTERM`; a API continua saindo com 0.
+- **Um contexto de build por imagem.** `apps/api/Dockerfile.dockerignore` tem o conteúdo do antigo `.dockerignore` da raiz, e `apps/web/Dockerfile.dockerignore` é novo. A imagem da API é a mesma.
+- **E2E contra o servidor da imagem.** Os e2e do web sobem o `server.js` standalone, com os arquivos estáticos copiados pelo script novo `prepare:standalone`, no lugar do `next start`.
+- **`--affected` no CI.** Num pull request que só muda `apps/`, `packages/` e a documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados. Com qualquer outro arquivo mudado, e em todo push, tudo roda. O `.nvmrc` vira dependência global do turbo.
+- **Job de imagem em matriz**, um por app, só na tag e sem publicar.
+- **Dependabot.** Grupos novos `nextjs` e `openapi`, antes de `dev-dependencies`, e as imagens base dos dois Dockerfiles num pull request só, pelo grupo `node`.
+- **Glossário:** mudam **Imagem de produção**, **CI**, **Dependabot** e **Encerramento**.
+
+Documentos: [Entrega](reference/entrega.md#só-o-que-foi-afetado) · [Imagem do web](reference/entrega.md#imagem-do-web) · [Rodar a imagem de produção do web](web/how-to/rodar-a-imagem-de-producao.md) · [Testes do web](web/reference/testes.md#e2e) · [Configuração do web](web/reference/configuracao.md#nextconfigts) · [Monorepo](reference/monorepo.md#só-os-pacotes-afetados) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Esqueleto do web com Next.js
 
 Terceiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): o template ganha o app `web`, em `apps/web`, com Next.js 16.5. É só o esqueleto: uma página inicial e uma página que mostra a saúde da API, lida pelo servidor. O comportamento da API não muda.

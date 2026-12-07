@@ -1,6 +1,6 @@
 # Monorepo
 
-Referência de como o repositório é organizado e de como os comandos rodam: o que fica na raiz e o que fica em cada app, as portas, as tasks do Turborepo, as regras de ambiente, o cache, as skills dos agentes e as dependências. O porquê está no [ADR 0016](../adr/0016-usar-pnpm-em-vez-de-npm.md) (pnpm) e no [ADR 0017](../adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) (monorepo com Turborepo).
+Referência de como o repositório é organizado e de como os comandos rodam: o que fica na raiz e o que fica em cada app, as portas, as tasks do Turborepo, as regras de ambiente, o cache, o `--affected`, as skills dos agentes e as dependências. O porquê está no [ADR 0016](../adr/0016-usar-pnpm-em-vez-de-npm.md) (pnpm) e no [ADR 0017](../adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) (monorepo com Turborepo).
 
 ## Layout
 
@@ -8,11 +8,11 @@ Os apps ficam em `apps/` e os pacotes compartilhados, quando existirem, em `pack
 
 | Onde | O que fica |
 |---|---|
-| Raiz | O que vale para o repositório inteiro: `package.json` (scripts, Prettier, turbo e a versão do pnpm), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.prettierrc`, `.gitignore`, `.dockerignore`, `docker-compose.yml`, `.mcp.json`, `.github/`, `docs/` e os arquivos dos agentes (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
-| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile`, o `.env`, o `turbo.json` do app, o `openapi.json` gerado, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
-| `apps/web/` | O que só o web usa: `src/`, `test/`, `public/`, o `package.json` com as dependências e os scripts dele, o `.env.local`, o `turbo.json` do app, as configurações (Next, TypeScript, ESLint, Vitest, Playwright, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). Veja [Arquitetura do web](../web/reference/arquitetura.md). |
+| Raiz | O que vale para o repositório inteiro: `package.json` (scripts, Prettier, turbo e a versão do pnpm), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.prettierrc`, `.gitignore`, `docker-compose.yml`, `.mcp.json`, `.github/`, `docs/` e os arquivos dos agentes (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
+| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env`, o `turbo.json` do app, o `openapi.json` gerado, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
+| `apps/web/` | O que só o web usa: `src/`, `test/`, `public/`, o `package.json` com as dependências e os scripts dele, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env.local`, o `turbo.json` do app, as configurações (Next, TypeScript, ESLint, Vitest, Playwright, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). Veja [Arquitetura do web](../web/reference/arquitetura.md). |
 
-O `Dockerfile` fica no app, mas é construído a partir da raiz; veja [Entrega](entrega.md#imagem-de-produção). O `docker-compose.yml` lê um `.env` opcional na raiz, só para as portas; a API lê o `apps/api/.env`, e o web, o `apps/web/.env.local`.
+O `Dockerfile` de cada app fica no app, mas é construído a partir da raiz; veja [Entrega](entrega.md#imagem-de-produção). O `docker-compose.yml` lê um `.env` opcional na raiz, só para as portas; a API lê o `apps/api/.env`, e o web, o `apps/web/.env.local`.
 
 ## Portas
 
@@ -25,7 +25,7 @@ Cada app escuta numa porta padrão própria, para que todos rodem juntos na mesm
 
 - Front na faixa 3xxx, back na faixa 4xxx.
 - Um app novo pega a próxima porta livre da faixa dele.
-- A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host, e os e2e do web sobem o web na `3901` e a API falsa na `4901`.
+- A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host, o do web na `3900`, e os e2e do web sobem o web na `3901` e a API falsa na `4901`.
 
 ## Comandos da raiz
 
@@ -115,11 +115,24 @@ Uma variável de ferramenta que uma task precisa ler do shell entra no `passThro
 
 O cache é local: fica em `.turbo/cache/`, na raiz, e os logs de cada task em `apps/<app>/.turbo/`. As pastas estão no `.gitignore`. Não há cache remoto.
 
+- O `.nvmrc` é dependência global (`globalDependencies` no `turbo.json`): mudar a versão do Node.js invalida o cache de todas as tasks e marca todos os pacotes como afetados.
 - O hash de uma task leva em conta os arquivos do pacote que o git rastreia, o `package.json` e as dependências do pacote no `pnpm-lock.yaml`, o `turbo.json` e a configuração da task. Um arquivo ignorado pelo git, como o `apps/api/.env`, não entra no hash.
 - Das variáveis de ambiente, só as declaradas em `env` entram no hash. As de `passThroughEnv` chegam ao script, mas mudar o valor delas não refaz a task. Hoje nenhuma task declara `env`.
 - Quando nada disso mudou, o turbo repete a saída gravada e restaura os arquivos da task (`dist/` no `build` da API, `.next/` no do web) sem rodar o script. Se todas as tasks do comando vieram do cache, a última linha mostra `FULL TURBO`.
 - Para rodar de novo ignorando o cache: `pnpm turbo run <task> --force`.
 - Apagar `.turbo/` é seguro: a próxima execução roda tudo.
+
+## Só os pacotes afetados
+
+`turbo run <task> --affected` roda a task só nos pacotes que mudaram em relação a uma base, que por padrão é a `main`:
+
+```bash
+pnpm turbo run lint test --affected
+```
+
+Um pacote é afetado quando um arquivo dele mudou, quando uma dependência dele mudou no lockfile, ou quando mudou o `turbo.json` da raiz ou uma dependência global. O turbo não vê como mudança de pacote os outros arquivos da raiz, como o `package.json` da raiz e o workflow do CI.
+
+O CI liga o `--affected` nos pull requests que só mudam `apps/`, `packages/` e a documentação, e roda tudo nos demais; veja [Entrega](entrega.md#só-o-que-foi-afetado). Os scripts da raiz (`pnpm lint`, `pnpm test`...) não o usam: na sua máquina, o cache já evita refazer o que não mudou.
 
 ## Skills dos agentes
 

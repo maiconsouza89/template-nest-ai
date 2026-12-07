@@ -45,7 +45,7 @@ As skills do Nest, de `apps/api/.claude/skills/`, não valem aqui.
 
 O detalhe de cada convenção está em `docs/web/`, na raiz do repositório:
 - `docs/web/reference/`: [arquitetura](../../docs/web/reference/arquitetura.md), [configuração](../../docs/web/reference/configuracao.md), [cliente da API](../../docs/web/reference/cliente-da-api.md) e [testes](../../docs/web/reference/testes.md). Leia o do que a tarefa toca antes de mexer nele.
-- `docs/web/how-to/`: [chamar uma rota da API](../../docs/web/how-to/chamar-uma-rota-da-api.md), [criar uma página](../../docs/web/how-to/criar-uma-pagina.md) e [adicionar uma variável de ambiente](../../docs/web/how-to/adicionar-variavel-de-ambiente.md).
+- `docs/web/how-to/`: [chamar uma rota da API](../../docs/web/how-to/chamar-uma-rota-da-api.md), [criar uma página](../../docs/web/how-to/criar-uma-pagina.md), [adicionar uma variável de ambiente](../../docs/web/how-to/adicionar-variavel-de-ambiente.md) e [rodar a imagem de produção](../../docs/web/how-to/rodar-a-imagem-de-producao.md).
 - `docs/web/explanation/`: [por que o web só chama a API do servidor](../../docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md).
 - `docs/adr/`: o porquê das decisões (0018 e 0019).
 - `docs/glossario.md`: os termos do projeto.

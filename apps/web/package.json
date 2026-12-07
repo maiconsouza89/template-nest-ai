@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "prepare:standalone": "node scripts/prepare-standalone.mjs",
     "generate": "openapi-typescript ../api/openapi.json --output src/lib/api/schema.d.ts"
   },
   "dependencies": {
