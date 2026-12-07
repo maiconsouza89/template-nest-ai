@@ -22,13 +22,13 @@ O [ADR 0017](0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) prepar
 
 ## Decisão
 
-Escolhido o **Next.js 16.5 self-hosted, que fala com a API só pelo servidor**: a camada de acesso a dados do guia de segurança do Next, numa imagem com o mesmo modelo da API. Rodar na Vercel continua possível, mas não é o caminho testado.
+Escolhido o **Next.js 16.5 self-hosted, que fala com a API só pelo servidor**: a abordagem "APIs HTTP externas" do guia de segurança do Next, com as práticas que o guia descreve para a camada de acesso a dados, numa imagem com o mesmo modelo da API. Rodar na Vercel continua possível, mas não é o caminho testado.
 
 ## Consequências
 
-- Bom: a `API_URL` não chega ao navegador; um import de `src/lib/api/` num arquivo `'use client'` quebra o `next build`.
+- Bom: a `API_URL` não chega ao navegador, e a API não precisa liberar a origem do web no CORS; um import de `src/lib/api/` num arquivo `'use client'` quebra o `next build`.
 - Bom: a mesma imagem serve qualquer ambiente, porque a URL da API é lida no boot e não no build.
-- Bom: a API não precisa liberar a origem do web no CORS.
+- Ruim: ler o ambiente em runtime pede disciplina com Cache Components: nada no topo de um módulo lê o ambiente, e o componente chama `connection()` antes. Sem isso, o build quebra ou grava como estático o que deveria ser lido a cada requisição.
 - Ruim: toda leitura da API passa por um salto a mais (navegador → servidor do Next → API), e atualização ao vivo no navegador exige um Route Handler como BFF.
 - Ruim: o template passa a ter duas imagens, dois smoke tests e um servidor Node a mais para operar.
 
@@ -37,6 +37,7 @@ Escolhido o **Next.js 16.5 self-hosted, que fala com a API só pelo servidor**: 
 Consultado em 2026-12-07.
 
 - [Next.js 16.5](https://nextjs.org/blog/next-16-5): versão estável na data da decisão.
-- [Data security](https://nextjs.org/docs/app/guides/data-security): a camada de acesso a dados `server-only` como padrão para APIs externas.
+- [Data security](https://nextjs.org/docs/app/guides/data-security): as abordagens "APIs HTTP externas" e camada de acesso a dados, e o `server-only`.
+- [Environment variables](https://nextjs.org/docs/app/guides/environment-variables): o ambiente lido em runtime, depois de `connection()`.
 - [Backend for Frontend](https://nextjs.org/docs/app/guides/backend-for-frontend): Route Handler com mapa fixo de rotas, o caminho para o navegador quando precisar.
 - [output: standalone](https://nextjs.org/docs/app/api-reference/config/next-config-js/output): a saída para imagem própria e o `outputFileTracingRoot` em monorepo.

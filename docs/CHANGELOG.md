@@ -13,6 +13,7 @@ Só documentação: nenhum código muda. O template vai ganhar um app web Next.j
 
 - Pesquisa nova: [Next.js 16.5 como web do template](product/research/web-nextjs/relatorio.md), com estrutura de pastas, dados com API externa, autenticação, contrato, monorepo, ferramentas e orientação para agentes.
 - ADRs novos, ainda `proposed`: [0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) (Next.js self-hosted, chamando a API só do servidor) e [0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) (cliente gerado com openapi-typescript e openapi-fetch).
+- A spec, a pesquisa e os ADRs foram revistos antes do merge, contra a documentação oficial das versões instaladas e com testes em projetos descartáveis. A [revisão](product/specs/web-nextjs/README.md#revisão-de-2026-12-07) registra o que mudou: o openapi-typescript e o openapi-fetch em modo de manutenção, o TypeScript fixado na 6.0, o cliente da API criado sob demanda com `connection()`, o `process.exit(1)` na validação do ambiente, o código 143 no `SIGTERM`, a task `openapi` só na API, um contexto de build por imagem e as lacunas do `--affected`.
 
 Documentos: [Spec do web](product/specs/web-nextjs/README.md) · [Pesquisa](product/research/web-nextjs/relatorio.md) · [ADRs](adr/index.md)
 

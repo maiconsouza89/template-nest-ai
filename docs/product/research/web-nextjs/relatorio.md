@@ -1,6 +1,6 @@
 # Next.js 16.5 como web do template: só servidor, cliente gerado do OpenAPI
 
-Pesquisa feita em 2026-12-07 para a [spec do web](../../specs/web-nextjs/README.md). Ela levanta o estado atual do Next.js e as referências de arquitetura, estrutura de pastas e boas práticas para pôr um app web em `apps/web`, ao lado da API NestJS.
+Pesquisa feita em 2026-12-07 para a [spec do web](../../specs/web-nextjs/README.md) e revista no mesmo dia, antes do merge, contra a documentação das versões instaladas e com testes em projetos descartáveis. O que a revisão mudou está em [Revisão de 2026-12-07](#revisão-de-2026-12-07). Ela levanta o estado atual do Next.js e as referências de arquitetura, estrutura de pastas e boas práticas para pôr um app web em `apps/web`, ao lado da API NestJS.
 
 **Como foi feita.**
 
@@ -14,13 +14,13 @@ A [pesquisa do monorepo](../monorepo-template/relatorio.md) já tinha comparado 
 
 ## Resumo
 
-O Next.js estável é o **16.5.1**, lançado em 2026-12-02. O [blog](https://nextjs.org/blog/next-16-5) anuncia uma versão de segurança para 2026-12-15 ([aviso](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)).
+O Next.js estável é o **16.5.1**, lançado em 2026-12-07; o 16.5.0 saiu em 2026-12-02. O [blog](https://nextjs.org/blog/next-16-5) anuncia uma versão de segurança para 2026-12-15, na linha 16.5.x ([aviso](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)).
 
 Recomendações para este template, que a spec transformou em decisões:
 
 - Um app `apps/web` self-hosted, com `output: 'standalone'`.
-- **A API é chamada só do servidor do Next**, por um módulo `server-only`. É o padrão de camada de acesso a dados do [guia de segurança](https://nextjs.org/docs/app/guides/data-security) para APIs externas.
-- O contrato vem do OpenAPI que a API já publica, com **openapi-typescript + openapi-fetch**.
+- **A API é chamada só do servidor do Next**, por um módulo `server-only`. Segue a abordagem "APIs HTTP externas" do [guia de segurança](https://nextjs.org/docs/app/guides/data-security), com as práticas que o guia descreve para a camada de acesso a dados.
+- O contrato vem do OpenAPI que a API já publica, com **openapi-typescript + openapi-fetch**, que estão em modo de manutenção desde 2026-09-19.
 - Pastas no estilo do bulletproof-react: `src/app` só com as rotas, `src/features`, `src/components` e `src/lib`.
 - Cache Components ligado desde o início.
 - Vitest + Testing Library e Playwright, como mostra a documentação.
@@ -56,7 +56,10 @@ O que a pesquisa achou de mais caro de ignorar:
 
 - **`cacheComponents` pede `partialPrefetching` explícito.** Sem ele, o Next registra um aviso, e os dois viram padrão na próxima major ([cacheComponents](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents), [partialPrefetching](https://nextjs.org/docs/app/api-reference/config/next-config-js/partialPrefetching)).
 - **`typedRoutes`** é estável desde a 15.5 ([blog](https://nextjs.org/blog/next-15-5)).
-- **Padrões do `create-next-app`** ([instalação](https://nextjs.org/docs/app/getting-started/installation)): TypeScript, ESLint, Tailwind, sem `src/`, sem React Compiler, com Cache Components, `AGENTS.md` e o feedback de agente ligados.
+- **Padrões do `create-next-app`** ([instalação](https://nextjs.org/docs/app/getting-started/installation)): TypeScript, ESLint, Tailwind, sem `src/`, sem React Compiler, com Cache Components, `partialPrefetching`, `AGENTS.md` e o feedback de agente ligados. Conferido gerando um projeto com o 16.5.1 dentro de um workspace pnpm:
+  - o Tailwind vem pelo `@tailwindcss/turbopack`, numa regra de `turbopack.rules`, sem `postcss.config.mjs` ([CSS](https://nextjs.org/docs/app/getting-started/css));
+  - o `package.json` traz `typescript: "^5"`, `@types/node: "^20"`, `eslint: "^10"`, o `eslint-config-next` em `devDependencies` e um campo `packageManager`;
+  - ele grava um `pnpm-workspace.yaml` dentro do app, que o pnpm ignora num workspace, e cria um `AGENTS.md`, mas não um `CLAUDE.md`.
 
 ## Estrutura de pastas
 
@@ -78,7 +81,8 @@ As duas referências de comunidade mais citadas:
 
 ## Dados e mutações com uma API externa
 
-- **Uma forma de acesso a dados por app.** O [guia de segurança](https://nextjs.org/docs/app/guides/data-security) lista "APIs HTTP externas" (zero trust) e a "camada de acesso a dados" (DAL). Para este caso as duas se juntam: um módulo `server-only` que chama o Nest.
+- **Uma forma de acesso a dados por app.** O [guia de segurança](https://nextjs.org/docs/app/guides/data-security) descreve três abordagens e manda escolher uma, sem misturar: "APIs HTTP externas" (zero trust, `fetch` em Server Components, "para aplicações grandes que já existem"), a "camada de acesso a dados" (DAL, "para projetos novos", com exemplo sobre banco) e o acesso no próprio componente. O web segue a primeira, num módulo `server-only` que chama o Nest, com as práticas da DAL: só ele lê o ambiente e devolve só o que a página usa.
+- **Ambiente lido em runtime.** O [guia de variáveis de ambiente](https://nextjs.org/docs/app/guides/environment-variables) manda ler o ambiente de runtime durante a renderização dinâmica, depois de `await connection()`. Com Cache Components, um `fetch` sem cache dentro de `<Suspense>` já fica fora da pré-renderização, mas o código que roda antes dele, como a leitura do ambiente, não: sem o `connection()`, um erro de ambiente engolido por um `try/catch` deixa o resultado gravado no HTML do build (verificado com o 16.5.1).
 - **Leitura em Server Components, com `<Suspense>` para streaming** ([fetching data](https://nextjs.org/docs/app/getting-started/fetching-data)).
 - **Mutação em Server Functions (Actions).** Depois da mutação, `updateTag`, `revalidateTag` ou `refresh`. As Actions rodam uma de cada vez e não servem para leitura ([mutating data](https://nextjs.org/docs/app/getting-started/mutating-data), [backend for frontend](https://nextjs.org/docs/app/guides/backend-for-frontend)).
 - **BFF.** Para repassar sem mudar nada, `rewrites`. Com autenticação, validação ou transformação, um Route Handler com **mapa fixo** de rotas encaminhadas, repassando só os headers necessários. Um Server Component não chama um Route Handler do próprio app ([backend for frontend](https://nextjs.org/docs/app/guides/backend-for-frontend)).
@@ -108,12 +112,15 @@ A API já publica o documento em `/docs-json` e fixa um `operationIdFactory` par
 
 | Opção | O que gera | Situação |
 |---|---|---|
-| **openapi-typescript 7.13 + openapi-fetch 0.17** | Só tipos (`paths`). O cliente é um `fetch` tipado pequeno, com middleware, onde entram mais tarde o `Authorization` e o refresh. | O openapi-fetch é 0.x e não tem release desde junho ([docs](https://openapi-ts.dev/openapi-fetch/)) |
+| **openapi-typescript 7.13 + openapi-fetch 0.17** | Só tipos (`paths`). O cliente é um `fetch` tipado pequeno, com middleware. Com um middleware registrado, ele chama `Math.random()`, o que quebra a pré-renderização com Cache Components ([#2486](https://github.com/openapi-ts/openapi-typescript/issues/2486)); um `fetch` próprio passado ao `createClient` evita o problema. | **Em modo de manutenção desde 2026-09-19**, sem atualizações nem de segurança ([anúncio](https://github.com/openapi-ts/openapi-typescript/issues/2874)). Última versão em junho. O openapi-typescript declara `typescript ^5.x`: funciona com o 6.0.3, com aviso de peer, e quebra no 7 |
 | **orval 8.52** | Funções, schemas Zod 4 e hooks do TanStack Query | Maduro, mas gera bem mais código e empurra para o React Query ([Zod](https://orval.dev/docs/guides/zod)) |
-| **@hey-api/openapi-ts 0.99** | O conjunto de plugins mais completo: SDK, Zod, TanStack Query | "Initial development"; pede a versão exata fixada ([get started](https://heyapi.dev/openapi-ts/get-started)) |
+| **@hey-api/openapi-ts 0.99** | O conjunto de plugins mais completo: SDK, Zod, TanStack Query. Para tipar as rotas precisa do SDK: cerca de 3.000 linhas geradas sobre o documento da API | "Initial development"; pede a versão exata fixada ([get started](https://heyapi.dev/openapi-ts/get-started)). Sem versão estável desde junho |
+| **openapi-typesafe 1.0.0-rc.16** | Fork do openapi-typescript, com a mesma saída e o `Math.random` corrigido | Criado em 2026-11-02, um mantenedor, ainda em rc, sem endosso do projeto original. A procedência no npm confere com o repositório |
 | **nestjs-zod 5.6** | Schemas Zod compartilhados com o Nest | As peer dependencies param no Nest 11 e no swagger 11, e o repositório está no Nest 12 |
 
-A pesquisa do monorepo já tinha descartado o pacote Zod compartilhado e o contrato em código (ts-rest, oRPC, tRPC). O pacote prende o web à major do Zod da API e expõe os schemas internos dela. O contrato em código obriga a reescrever os controllers. Recomendação: **openapi-typescript + openapi-fetch, com versões exatas**, com o documento OpenAPI versionado e os tipos gerados por uma task do Turborepo.
+A pesquisa do monorepo já tinha descartado o pacote Zod compartilhado e o contrato em código (ts-rest, oRPC, tRPC). O pacote prende o web à major do Zod da API e expõe os schemas internos dela. O contrato em código obriga a reescrever os controllers. Recomendação: **openapi-typescript + openapi-fetch, com versões exatas**, com o documento OpenAPI versionado e os tipos gerados por uma task do Turborepo. Mesmo em manutenção, é a opção que gera só tipos e o menor diff, e o que vai para produção são 17 KB sem dependências. As saídas, com os gatilhos, ficam no [ADR 0019](../../../adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md): o fork, que gera a mesma saída, ou o orval.
+
+Os quatro geradores foram rodados em 2026-12-07 sobre o documento real da API, com TypeScript 6.0.3, e todos compilaram nas configurações usuais. O orval 8.52 é o mais ativo, com versão semanal e sem dependência de runtime, mas gera mais código, não tem procedência no npm e pede um wrapper de `fetch` escrito à mão para ler a URL em runtime e autenticar.
 
 ## Monorepo, imagem e ambiente
 
@@ -132,14 +139,19 @@ A pesquisa do monorepo já tinha descartado o pacote Zod compartilhado e o contr
 
   O `turbo prune web --docker` gera `out/json` e `out/full` ([guia Docker](https://turborepo.dev/docs/guides/tools/docker)). **O Dockerfile desse guia usa `node:18-alpine`, abaixo do mínimo do Next 16**, então não serve para copiar como está.
 
+  O [exemplo oficial do Next](https://github.com/vercel/next.js/blob/canary/examples/with-docker/Dockerfile) usa `node:24.13.0-slim`, `USER node` e `COPY --chown=node:node`, e cria `.next` com dono `node`, para o servidor gravar o cache de pré-renderização. O standalone só copia o `.env` e o `.env.production` para a saída.
+
+  No `SIGTERM`, o `server.js` standalone termina as requisições em andamento e sai com 143; no `SIGINT`, com 130 (verificado com o 16.5.1). O [guia de self-hosting](https://nextjs.org/docs/app/guides/self-hosting) promete o encerramento gracioso, mas não diz o código.
+
 ## Ferramentas
 
 - **Testes** ([Vitest](https://nextjs.org/docs/app/guides/testing/vitest), [Playwright](https://nextjs.org/docs/app/guides/testing/playwright)):
-  - **unidade:** Vitest + Testing Library, mas o Vitest **não renderiza Server Components assíncronos**, que só se testam no e2e;
+  - **unidade:** Vitest + Testing Library, mas o Vitest **não renderiza Server Components assíncronos**, que só se testam no e2e. Um módulo com `import 'server-only'` lança erro ao ser importado no Vitest; um alias para um módulo vazio resolve. O guia usa o `vite-tsconfig-paths`, e o Vite 8 já tem o `resolve.tsconfigPaths`, que a API usa;
   - **e2e:** Playwright; o `instant()` do `@next/playwright` é experimental e exige Cache Components;
-  - **versões:** Vitest 5.1.2, o mesmo da API, e Playwright 1.65.2.
-- **Lint.** O `next lint` saiu. A [documentação](https://nextjs.org/docs/app/api-reference/config/eslint) só cobre o ESLint com flat config e `eslint-config-next/core-web-vitals`. O oxlint 1.97 tem um plugin `nextjs` com as mesmas 21 regras do `@next/next`, mais `react`, `react-perf` e `jsx-a11y` ([regras](https://oxc.rs/docs/guide/usage/linter/rules.html)). A spec ficou com o ESLint no web.
-- **Estilo.** O Tailwind 4.3.5 é o padrão do `create-next-app`. A CLI do shadcn 4.24 suporta Tailwind 4 e React 19, e `shadcn init --monorepo` cria `apps/web` + `packages/ui` ([monorepo](https://ui.shadcn.com/docs/monorepo)).
+  - **versões:** Vitest 5.1.2, o mesmo da API, e Playwright 1.65.2. O Playwright desaconselha o cache dos navegadores no CI ([CI](https://playwright.dev/docs/ci)), e com `output: 'standalone'` o guia do Next roda o e2e contra o `server.js`.
+- **TypeScript.** O `latest` do npm é o 7.0.2, mas o typescript-eslint e o `eslint-config-next` aceitam só `<6.1.0`, o dependency-cruiser exclui a 7.0 e o openapi-typescript quebra na 7. A [documentação de ESLint do Next](https://nextjs.org/docs/app/api-reference/config/eslint) avisa que instalar o 7 como `typescript` quebra a configuração. O web fica na 6.0, como a API.
+- **Lint.** O `next lint` saiu. A [documentação](https://nextjs.org/docs/app/api-reference/config/eslint) só cobre o ESLint com flat config e `eslint-config-next/core-web-vitals`. O oxlint 1.97 tem um plugin `nextjs` com as mesmas 21 regras do `@next/next`, mais `react`, `react-perf` e `jsx-a11y` ([regras](https://oxc.rs/docs/guide/usage/linter/rules.html)), e desde 2026-08 tem 22 regras do React Compiler, as do preset `recommended` do `eslint-plugin-react-hooks` ([blog](https://oxc.rs/blog/2026-08-18-react-compiler-support)). O Oxc diz ser de 50 a 100 vezes mais rápido que o ESLint, em números dele próprio. A spec ficou com o ESLint no web, por ser a configuração documentada. O Prettier entra por `eslint-config-prettier/flat`, e o ESLint 10 é suportado, com avisos de peer dos plugins react, import e jsx-a11y.
+- **Estilo.** O Tailwind 4.3.5 é o padrão do `create-next-app`, pelo `@tailwindcss/turbopack`; o `@tailwindcss/postcss` fica para webpack e Rspack ([CSS](https://nextjs.org/docs/app/getting-started/css)). A CLI do shadcn 4.24 suporta Tailwind 4 e React 19, e `shadcn init --monorepo` cria `apps/web` + `packages/ui` ([monorepo](https://ui.shadcn.com/docs/monorepo)).
 - **Formulários.** O padrão oficial é Server Action + `useActionState` + validação com Zod no servidor ([forms](https://nextjs.org/docs/app/guides/forms)). Para formulários complexos no navegador: React Hook Form 7.93 com `@hookform/resolvers`, que aceita Zod 4. A v8 ainda é beta.
 - **i18n.** A documentação cita next-intl, paraglide-next, lingui e next-intlayer ([internationalization](https://nextjs.org/docs/app/guides/internationalization)). O next-intl 4.16 aceita `next ^16` e já usa `proxy.ts`.
 
@@ -150,7 +162,7 @@ A pesquisa do monorepo já tinha descartado o pacote Zod compartilhado e o contr
 
   Há dois blocos à parte. O de upgrade, `experimental.agentUpgrade`, o `create-next-app` liga por padrão. O de feedback, `experimental.agentFeedback`, depende da telemetria do Next e também vem ligado nos projetos criados com as configurações recomendadas ([agentUpgrade](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentUpgrade), [agentFeedback](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentFeedback)).
 - **MCP do servidor de dev.** O `next dev` expõe um MCP em `/_next/mcp` (rotas, logs, erros de compilação), lido pelo `next-devtools-mcp` ([MCP](https://nextjs.org/docs/app/guides/mcp)).
-- **Skills first-party.** Ficam em `skills/` do repositório vercel/next.js (`next-dev-loop`, `next-cache-components-adoption` e outras). As skills que só repetiam a documentação foram aposentadas a favor da documentação empacotada ([blog](https://nextjs.org/blog/next-16-3-ai-improvements)).
+- **Skills first-party.** Ficam em `skills/` do repositório vercel/next.js: `next-dev-loop` (pede a CLI `agent-browser`), `next-cache-components-adoption` e `next-partial-prefetching-adoption` (para migrar um app existente), `next-cache-components-optimizer`, `next-partial-prefetching-optimizer`, `next-performance` e `next-bundle-optimizer`. Instalam com `npx skills add vercel/next.js --skill <nome>`. As skills que só repetiam a documentação foram aposentadas a favor da documentação empacotada ([blog](https://nextjs.org/blog/next-16-3-ai-improvements)).
 
 ## Riscos e lacunas
 
@@ -161,4 +173,17 @@ A pesquisa do monorepo já tinha descartado o pacote Zod compartilhado e o contr
 | Server Components assíncronos fora do Vitest | A página que lê a API só se testa no e2e | O e2e com Playwright contra uma API falsa |
 | O merge de cookie do `proxy` para o `cookies()` | Define onde o refresh pode morar | Não verificado; fica para a spec da autenticação |
 | O FSD e o `proxy.ts` | A página do FSD ainda cita `middleware.js` | Não verificado; o FSD não foi escolhido |
-| Se a `register()` do `instrumentation.ts` roda também no `next build` | Validar `API_URL` ali poderia quebrar o build, que não tem a variável | Não verificado; é um risco da spec |
+| Se a `register()` do `instrumentation.ts` roda também no `next build` | Validar `API_URL` ali poderia quebrar o build, que não tem a variável | Verificado com o 16.5.1: não roda |
+| Um erro lançado na `register()` | Uma variável inválida deveria derrubar o processo | Verificado com o 16.5.1: o erro vai para o log, e o servidor segue respondendo 500. É preciso chamar `process.exit(1)` |
+| O openapi-typescript e o openapi-fetch sem manutenção | O contrato depende deles | Decidido na spec: ficam, com os gatilhos de saída no ADR 0019 |
+
+## Revisão de 2026-12-07
+
+A revisão conferiu cada afirmação contra a documentação empacotada no `next@16.5.1` e no `turbo@2.11.13`, o código instalado do Nest, o Context7, `npm view` e as páginas oficiais do Playwright, do Docker e do GitHub. O que dependia de comportamento foi testado em projetos descartáveis. Mudou nesta pesquisa:
+
+- a data do 16.5.1 e a linha da versão de segurança;
+- a citação do guia de segurança, que não junta as APIs externas e a DAL;
+- o modo de manutenção do openapi-typescript e do openapi-fetch, o problema do `Math.random()` com middleware e as alternativas testadas;
+- o que o `create-next-app` gera de fato, o Tailwind pelo Turbopack e o TypeScript 7;
+- o Vitest com `server-only`, o cache dos navegadores do Playwright, a imagem oficial do Next e o código de saída no `SIGTERM`;
+- as skills que existem e os riscos que os testes resolveram.
