@@ -12,6 +12,7 @@ Rodam da raiz e delegam ao app `api`:
 
 ```bash
 docker compose up -d        # PostgreSQL e Mailpit locais
+pnpm db:migrate             # cria/atualiza as tabelas; rode após subir um banco novo
 pnpm start:dev              # API em watch, lendo apps/api/.env
 
 # checks da entrega
