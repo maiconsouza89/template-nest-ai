@@ -53,7 +53,7 @@ export class HealthController {}
 
 ```bash
 for i in $(seq 1 11); do
-  curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:3000/api/v1/auth/login \
+  curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:4000/api/v1/auth/login \
     -H 'Content-Type: application/json' -d '{"email":"a@example.com","password":"x"}'
 done
 ```

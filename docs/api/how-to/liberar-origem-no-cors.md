@@ -15,7 +15,7 @@ Como permitir que um frontend em outra origem chame a API pelo navegador. Por pa
 4. Confira com uma requisição que simula o navegador:
 
    ```
-   curl -i http://localhost:3000/api/v1 -H 'Origin: http://localhost:5173'
+   curl -i http://localhost:4000/api/v1 -H 'Origin: http://localhost:5173'
    ```
 
    A resposta deve trazer `Access-Control-Allow-Origin: http://localhost:5173`.

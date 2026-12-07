@@ -16,7 +16,7 @@ describe('envSchema', () => {
     expect(envSchema.parse(required)).toEqual({
       ...required,
       NODE_ENV: 'development',
-      PORT: 3000,
+      PORT: 4000,
       CORS_ORIGINS: [],
       TRUST_PROXY: false,
     });
@@ -112,7 +112,7 @@ describe('loadEnv', () => {
     vi.stubEnv('NODE_ENV', '');
 
     expect((await load())()).toMatchObject({
-      PORT: 3000,
+      PORT: 4000,
       NODE_ENV: 'development',
     });
   });

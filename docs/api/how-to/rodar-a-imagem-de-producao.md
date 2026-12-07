@@ -43,13 +43,13 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
    ```bash
    docker run -d --name api --env-file .env.production.local \
      --network template-nest-ai_default \
-     -p 127.0.0.1:3000:3000 template-nest-ai
+     -p 127.0.0.1:4000:4000 template-nest-ai
    ```
 
 5. Confira que ela atende e alcança o banco:
 
    ```bash
-   curl -i http://localhost:3000/ready
+   curl -i http://localhost:4000/ready
    ```
 
    A resposta é 200. Os logs saem em JSON: `docker logs api`.

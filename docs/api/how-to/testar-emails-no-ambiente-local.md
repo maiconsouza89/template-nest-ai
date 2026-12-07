@@ -16,7 +16,7 @@ Os três fluxos usam os mesmos passos para chegar ao token:
 1. Cadastre a conta. O cadastro envia o email `Confirme o seu email`.
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/auth/register \
+   curl -X POST http://localhost:4000/api/v1/auth/register \
      -H 'Content-Type: application/json' \
      -d '{"email":"ana@example.com","password":"correct horse battery","organizationName":"Acme"}'
    ```
@@ -26,7 +26,7 @@ Os três fluxos usam os mesmos passos para chegar ao token:
 3. Mande o token para a API:
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/auth/email/verify \
+   curl -X POST http://localhost:4000/api/v1/auth/email/verify \
      -H 'Content-Type: application/json' \
      -d '{"token":"<token>"}'
    ```
@@ -38,7 +38,7 @@ Os três fluxos usam os mesmos passos para chegar ao token:
 Para pedir outro link, use o access token da conta:
 
 ```bash
-curl -X POST http://localhost:3000/api/v1/auth/email/verification \
+curl -X POST http://localhost:4000/api/v1/auth/email/verification \
   -H 'Authorization: Bearer <access token>'
 ```
 
@@ -51,7 +51,7 @@ Precisa de uma conta cadastrada.
 1. Peça o link:
 
    ```bash
-   curl -i -X POST http://localhost:3000/api/v1/auth/password/forgot \
+   curl -i -X POST http://localhost:4000/api/v1/auth/password/forgot \
      -H 'Content-Type: application/json' \
      -d '{"email":"ana@example.com"}'
    ```
@@ -63,7 +63,7 @@ Precisa de uma conta cadastrada.
 3. Mande o token e a senha nova:
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/auth/password/reset \
+   curl -X POST http://localhost:4000/api/v1/auth/password/reset \
      -H 'Content-Type: application/json' \
      -d '{"token":"<token>","password":"a brand new passphrase"}'
    ```
@@ -79,14 +79,14 @@ Precisa de uma conta com o email verificado que seja `owner` de uma organizaçã
 1. Pegue o id da organização:
 
    ```bash
-   curl http://localhost:3000/api/v1/organizations \
+   curl http://localhost:4000/api/v1/organizations \
      -H 'Authorization: Bearer <access token do owner>'
    ```
 
 2. Convide um email:
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/organizations/<organizationId>/invitations \
+   curl -X POST http://localhost:4000/api/v1/organizations/<organizationId>/invitations \
      -H 'Authorization: Bearer <access token do owner>' \
      -H 'Content-Type: application/json' \
      -d '{"email":"bia@example.com","role":"admin"}'
@@ -101,7 +101,7 @@ Precisa de uma conta com o email verificado que seja `owner` de uma organizaçã
 5. Mande o token com o access token da conta convidada:
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/organizations/invitations/accept \
+   curl -X POST http://localhost:4000/api/v1/organizations/invitations/accept \
      -H 'Authorization: Bearer <access token da conta convidada>' \
      -H 'Content-Type: application/json' \
      -d '{"token":"<token>"}'

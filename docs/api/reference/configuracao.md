@@ -7,7 +7,7 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | Variável | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `NODE_ENV` | `development`, `production` ou `test` | `development` | Ambiente em que a aplicação roda. |
-| `PORT` | inteiro de 1 a 65535 | `3000` | Porta em que o servidor HTTP escuta. |
+| `PORT` | inteiro de 1 a 65535 | `4000` | Porta em que o servidor HTTP escuta. |
 | `DATABASE_URL` | URL `postgres://` ou `postgresql://`, com host | obrigatória | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
 | `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |

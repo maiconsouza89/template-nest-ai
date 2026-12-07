@@ -43,16 +43,16 @@ openssl rand -base64 32
 
 docker compose up -d --wait   # PostgreSQL e Mailpit
 pnpm db:migrate               # cria as tabelas
-pnpm start:dev                # API em http://localhost:3000
+pnpm start:dev                # API em http://localhost:4000
 ```
 
 Com a aplicação no ar:
 
 | Endereço | O que é |
 |---|---|
-| http://localhost:3000/api/v1 | Rotas da API |
-| http://localhost:3000/docs | Swagger UI, com todas as rotas |
-| http://localhost:3000/health | Verificação de saúde |
+| http://localhost:4000/api/v1 | Rotas da API |
+| http://localhost:4000/docs | Swagger UI, com todas as rotas |
+| http://localhost:4000/health | Verificação de saúde |
 | http://localhost:8025 | Mailpit: os emails que a aplicação envia |
 
 Para criar a primeira conta, chame `POST /api/v1/auth/register` e confirme o email pelo link que chega ao Mailpit; veja [Testar os emails no ambiente local](docs/api/how-to/testar-emails-no-ambiente-local.md).
