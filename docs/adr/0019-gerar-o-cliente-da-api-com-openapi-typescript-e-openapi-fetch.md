@@ -20,7 +20,7 @@ O openapi-typescript e o openapi-fetch, do mesmo repositório, estão em modo de
 - **openapi-typescript + openapi-fetch sobre um `openapi.json` versionado**: só tipos gerados, mais um `fetch` tipado pequeno.
 - **Outro gerador: orval, @hey-api/openapi-ts ou o fork openapi-typesafe**: perderam por enquanto. O orval é o mais ativo, mas gera mais código, não tem procedência no npm e pede um wrapper de `fetch` escrito à mão para ler a URL em runtime e autenticar. O hey-api gera cerca do dobro do código para tipar as rotas, ainda se declara em desenvolvimento inicial e está sem versão estável desde junho de 2026. O fork gera a mesma saída, mas tem um mantenedor, um mês de vida, ainda é release candidate e não tem endosso do projeto original.
 - **Pacote de schemas Zod compartilhado**: perdeu porque prende o web à major do Zod da API, expõe os schemas internos dela e exige um pacote compilado para o Node ESM e para o bundler.
-- **Contrato em código (ts-rest, oRPC, tRPC)**: perdeu porque exige reescrever os controllers, e a integração oRPC com Nest é experimental, como a [pesquisa do monorepo](../product/research/monorepo-template/relatorio.md) já tinha registrado.
+- **Contrato em código (ts-rest, oRPC, tRPC)**: perdeu porque exige reescrever os controllers, e a integração oRPC com Nest é experimental.
 
 ## Decisão
 
@@ -46,3 +46,4 @@ Consultado em 2026-12-07.
 - [@hey-api/openapi-ts, Get Started](https://heyapi.dev/openapi-ts/get-started): "initial development" e versão exata recomendada.
 - [orval, Zod](https://orval.dev/docs/guides/zod): o que o orval gera além dos tipos.
 - [openapi-typesafe](https://github.com/openapi-typesafe/openapi-typesafe): o fork, com a mesma saída.
+- [oRPC, Nest](https://orpc.unnoq.com/docs/openapi/nest/implement-contract): a integração com Nest é "currently experimental and may be subject to breaking changes".

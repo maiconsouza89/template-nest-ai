@@ -2,9 +2,19 @@
 
 ## Não lançado
 
+### 2026-12-07 — Specs e pesquisas entregues saem do repositório
+
+Só documentação: nenhum código muda. As specs da migração para monorepo e do web, e as pesquisas que as precederam, já foram entregues e saem do repositório. O estado atual continua em `docs/api/`, `docs/web/`, `docs/reference/` e nos ADRs.
+
+- Os ADRs 0016 a 0019 deixam de citar a spec e a pesquisa. As fontes externas que elas consultaram sobre cada decisão passam para as referências de cada ADR; o 0017 ganha a seção.
+- As entradas antigas deste changelog deixam de apontar para elas.
+- A convenção do `AGENTS.md` continua: uma mudança grande nova ainda começa com pesquisa e spec em `docs/product/`.
+
+Documentos: [ADR 0016](adr/0016-usar-pnpm-em-vez-de-npm.md) · [ADR 0017](adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) · [ADR 0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) · [ADR 0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md)
+
 ### 2026-12-07 — Imagem e CI do web
 
-Quarto e último pull request da [spec do web](product/specs/web-nextjs/README.md): o web ganha imagem Docker de produção com teste de fumaça, o CI passa a rodar só o que foi afetado nos pull requests, e o Dependabot passa a cobrir o web. O comportamento dos apps não muda.
+Quarto e último pull request do web: o web ganha imagem Docker de produção com teste de fumaça, o CI passa a rodar só o que foi afetado nos pull requests, e o Dependabot passa a cobrir o web. O comportamento dos apps não muda.
 
 **Para quem contribui:** o `.dockerignore` da raiz saiu. O contexto do build de cada imagem fica em `apps/<app>/Dockerfile.dockerignore`, ao lado do Dockerfile, e o comando de build continua o mesmo. No CI, o job da imagem passa a se chamar `Docker image (api)` e `Docker image (web)`; a verificação a exigir continua sendo `CI passed`.
 
@@ -21,7 +31,7 @@ Documentos: [Entrega](reference/entrega.md#só-o-que-foi-afetado) · [Imagem do 
 
 ### 2026-12-07 — Esqueleto do web com Next.js
 
-Terceiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): o template ganha o app `web`, em `apps/web`, com Next.js 16.5. É só o esqueleto: uma página inicial e uma página que mostra a saúde da API, lida pelo servidor. O comportamento da API não muda.
+Terceiro dos quatro pull requests do web: o template ganha o app `web`, em `apps/web`, com Next.js 16.5. É só o esqueleto: uma página inicial e uma página que mostra a saúde da API, lida pelo servidor. O comportamento da API não muda.
 
 **Para quem contribui:**
 
@@ -49,7 +59,7 @@ Documentos: [Conhecer o web](web/tutorials/conhecer-o-web.md) · [Chamar uma rot
 
 ### 2026-12-07 — Documento OpenAPI versionado
 
-Segundo dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a API passa a gravar o documento OpenAPI em `apps/api/openapi.json`, versionado. É o contrato de onde um cliente gera os tipos, sem subir a API. O comportamento da API não muda: `/docs` e `/docs-json` continuam iguais.
+Segundo dos quatro pull requests do web: a API passa a gravar o documento OpenAPI em `apps/api/openapi.json`, versionado. É o contrato de onde um cliente gera os tipos, sem subir a API. O comportamento da API não muda: `/docs` e `/docs-json` continuam iguais.
 
 **Para quem contribui:** depois de mudar uma rota, um schema de requisição ou de resposta, ou um decorator `@Api*`, rode `pnpm openapi` e commite o `apps/api/openapi.json`. Com o arquivo desatualizado, o CI e o `pnpm test:e2e` falham.
 
@@ -68,35 +78,34 @@ Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#documento-versionado)
 
 ### 2026-12-07 — A API escuta na porta 4000
 
-Primeiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a porta padrão da API passa de 3000 para 4000. A 3000 fica livre para o web, e começa a convenção de portas do monorepo: front na faixa 3xxx, back na faixa 4xxx.
+Primeiro dos quatro pull requests do web: a porta padrão da API passa de 3000 para 4000. A 3000 fica livre para o web, e começa a convenção de portas do monorepo: front na faixa 3xxx, back na faixa 4xxx.
 
 **Mudança incompatível:** sem `PORT` definida, a API escuta na 4000, e a imagem expõe a 4000. Para manter a porta antiga, defina `PORT=3000` no `apps/api/.env` ou no ambiente do container. Quem já define `PORT` não precisa fazer nada. Quem publica o container sem definir `PORT` troca o mapeamento para a 4000 (`-p 127.0.0.1:4000:4000`), e o mesmo vale para o proxy ou a verificação de saúde que apontam para a 3000.
 
 - O default de `PORT` no schema do ambiente, o `apps/api/.env.example` e o `EXPOSE` do `Dockerfile` passam a `4000`.
 - O teste de fumaça da imagem publica o container na porta 4900 do host, antes 3900; `SMOKE_PORT` continua valendo.
 - Seção nova em Monorepo, [Portas](reference/monorepo.md#portas), com a tabela de apps e portas e a regra para um app novo e para as portas de teste.
-- O `README.md`, o tutorial, os guias e as referências trocam `localhost:3000` por `localhost:4000`. As entradas antigas deste changelog, os ADRs e os documentos de `docs/product/` continuam citando a 3000.
+- O `README.md`, o tutorial, os guias e as referências trocam `localhost:3000` por `localhost:4000`. As entradas antigas deste changelog e os ADRs continuam citando a 3000.
 
 Documentos: [Monorepo](reference/monorepo.md#portas) · [Configuração](api/reference/configuracao.md) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Entrega](reference/entrega.md#execução) · [Rodar a imagem de produção](api/how-to/rodar-a-imagem-de-producao.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md)
 
 ### 2026-12-07 — Plano do web com Next.js
 
-Só documentação: nenhum código muda. O template vai ganhar um app web Next.js 16.5 em `apps/web`, só com o esqueleto: página inicial e página de health da API. A [spec](product/specs/web-nextjs/README.md) divide o trabalho em quatro pull requests, cada um com um arquivo próprio e critérios de aceite:
+Só documentação: nenhum código muda. O template vai ganhar um app web Next.js 16.5 em `apps/web`, só com o esqueleto: página inicial e página de health da API. O trabalho fica dividido em quatro pull requests, cada um com critérios de aceite:
 
 1. A API passa a escutar na porta 4000 por padrão, uma mudança incompatível.
 2. O documento OpenAPI passa a ser gravado em `apps/api/openapi.json`, versionado.
 3. Entra o esqueleto do web.
 4. Entram a imagem e o CI do web.
 
-- Pesquisa nova: [Next.js 16.5 como web do template](product/research/web-nextjs/relatorio.md), com estrutura de pastas, dados com API externa, autenticação, contrato, monorepo, ferramentas e orientação para agentes.
 - ADRs novos, ainda `proposed`: [0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) (Next.js self-hosted, chamando a API só do servidor) e [0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) (cliente gerado com openapi-typescript e openapi-fetch).
-- A spec, a pesquisa e os ADRs foram revistos antes do merge, contra a documentação oficial das versões instaladas e com testes em projetos descartáveis. A [revisão](product/specs/web-nextjs/README.md#revisão-de-2026-12-07) registra o que mudou: o openapi-typescript e o openapi-fetch em modo de manutenção, o TypeScript fixado na 6.0, o cliente da API criado sob demanda com `connection()`, o `process.exit(1)` na validação do ambiente, o código 143 no `SIGTERM`, a task `openapi` só na API, um contexto de build por imagem e as lacunas do `--affected`.
+- O plano e os ADRs foram revistos antes do merge, contra a documentação oficial das versões instaladas e com testes em projetos descartáveis. O que a revisão mudou: o openapi-typescript e o openapi-fetch em modo de manutenção, o TypeScript fixado na 6.0, o cliente da API criado sob demanda com `connection()`, o `process.exit(1)` na validação do ambiente, o código 143 no `SIGTERM`, a task `openapi` só na API, um contexto de build por imagem e as lacunas do `--affected`.
 
-Documentos: [Spec do web](product/specs/web-nextjs/README.md) · [Pesquisa](product/research/web-nextjs/relatorio.md) · [ADRs](adr/index.md)
+Documentos: [ADRs](adr/index.md)
 
 ### 2026-12-07 — As tasks rodam pelo Turborepo
 
-Terceiro e último pull request da [spec da migração para monorepo](product/specs/migracao-monorepo.md): os checks da raiz passam a rodar pelo Turborepo 2.11.13, com cache local. Os comandos da raiz continuam com os mesmos nomes, e o comportamento da API não muda.
+Terceiro e último pull request da migração para monorepo: os checks da raiz passam a rodar pelo Turborepo 2.11.13, com cache local. Os comandos da raiz continuam com os mesmos nomes, e o comportamento da API não muda.
 
 - `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` rodam `turbo run <task>`, e `pnpm lint` roda as tasks `lint`, `check-types` e `lint:arch` em paralelo, antes do Prettier. Uma task que não mudou desde a última execução vem do cache, em `.turbo/`; `test:int` e `test:e2e` rodam sempre.
 - No app `api`, os scripts `lint:code` e `lint:types` passam a se chamar `lint` e `check-types`; `lint:arch` continua. O `lint` do app agora é só o oxlint: quem rodava `pnpm --filter api lint` para os três usa `pnpm lint`, da raiz.
@@ -111,7 +120,7 @@ Documentos: [Monorepo](reference/monorepo.md) · [Entrega](reference/entrega.md#
 
 ### 2026-12-05 — A API em `apps/api` e a documentação dela em `docs/api`
 
-Segundo dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o repositório vira um monorepo pnpm, com a API em `apps/api`. O comportamento da API não muda.
+Segundo dos três pull requests da migração para monorepo: o repositório vira um monorepo pnpm, com a API em `apps/api`. O comportamento da API não muda.
 
 **Mudança incompatível para quem contribui:**
 
@@ -135,7 +144,7 @@ Documentos: [ADR 0017](adr/0017-organizar-o-repositorio-como-monorepo-com-turbor
 
 ### 2026-12-05 — pnpm no lugar do npm
 
-Primeiro dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o gerenciador de pacotes passa a ser o pnpm 12.26.0, ainda no layout de um pacote só. O comportamento da API não muda.
+Primeiro dos três pull requests da migração para monorepo: o gerenciador de pacotes passa a ser o pnpm 12.26.0, ainda no layout de um pacote só. O comportamento da API não muda.
 
 **Mudança incompatível para quem contribui:** instale o pnpm 12.26.0 (`npm install --global pnpm@12.26.0`), apague o `node_modules` e rode `pnpm install`. Os scripts continuam com os mesmos nomes: `npm run <script>` vira `pnpm <script>`, e o argumento de um script vai sem `--` (`pnpm users:promote ana@example.com`). A exceção é o script `deploy`: `pnpm deploy` é um comando do próprio pnpm, então rode `pnpm run deploy`.
 
@@ -150,15 +159,11 @@ Primeiro dos três pull requests da [spec da migração para monorepo](product/s
 
 Documentos: [ADR 0016](adr/0016-usar-pnpm-em-vez-de-npm.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md#instalar-o-pnpm) · [Banco de dados](api/reference/banco-de-dados.md#comandos) · [Usuários](api/reference/usuarios.md#comando-userspromote) · [Promover um usuário a administrador](api/how-to/promover-usuario-a-admin.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)
 
-### 2026-12-05 — Spec da migração para monorepo com Turborepo e pnpm
+### 2026-12-05 — Plano da migração para monorepo com Turborepo e pnpm
 
-Abre `docs/product/` para pesquisas e specs feitas antes de implementar uma mudança grande, e registra nela a primeira: converter o template num monorepo com pnpm e Turborepo, com a API em `apps/api`, em três pull requests (pnpm, `apps/api` com `docs/api`, Turborepo). Nada de código muda nesta entrega.
+Só documentação: nenhum código muda. O template vai virar um monorepo com pnpm e Turborepo, com a API em `apps/api`, em três pull requests (pnpm, `apps/api` com `docs/api`, Turborepo). A escolha comparou Turborepo, Nx, dois templates com subtree, fork e esperar um front real.
 
-- `docs/product/research/monorepo-template/` guarda o relatório que comparou Turborepo, Nx, dois templates com subtree, fork e esperar um front real, com as notas por assunto.
-- `docs/product/specs/migracao-monorepo.md` traz as decisões, o layout final, as mudanças e os critérios de pronto de cada pull request, os riscos e o que fica para depois.
-- O `AGENTS.md` explica para que serve `docs/product/`.
-
-Documentos: [Spec da migração](product/specs/migracao-monorepo.md) · [Relatório de pesquisa](product/research/monorepo-template/relatorio.md)
+- O `AGENTS.md` passa a pedir pesquisa e spec antes de implementar uma mudança grande.
 
 ### 2026-12-05 — O OpenAPI descreve as respostas de sucesso de tasks, users, auth e health
 
