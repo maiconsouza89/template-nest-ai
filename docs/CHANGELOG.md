@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-07 — Plano do web com Next.js
+
+Só documentação: nenhum código muda. O template vai ganhar um app web Next.js 16.5 em `apps/web`, só com o esqueleto: página inicial e página de health da API. A [spec](product/specs/web-nextjs/README.md) divide o trabalho em quatro pull requests, cada um com um arquivo próprio e critérios de aceite:
+
+1. A API passa a escutar na porta 4000 por padrão, uma mudança incompatível.
+2. O documento OpenAPI passa a ser gravado em `apps/api/openapi.json`, versionado.
+3. Entra o esqueleto do web.
+4. Entram a imagem e o CI do web.
+
+- Pesquisa nova: [Next.js 16.5 como web do template](product/research/web-nextjs/relatorio.md), com estrutura de pastas, dados com API externa, autenticação, contrato, monorepo, ferramentas e orientação para agentes.
+- ADRs novos, ainda `proposed`: [0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) (Next.js self-hosted, chamando a API só do servidor) e [0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) (cliente gerado com openapi-typescript e openapi-fetch).
+
+Documentos: [Spec do web](product/specs/web-nextjs/README.md) · [Pesquisa](product/research/web-nextjs/relatorio.md) · [ADRs](adr/index.md)
+
 ### 2026-12-07 — As tasks rodam pelo Turborepo
 
 Terceiro e último pull request da [spec da migração para monorepo](product/specs/migracao-monorepo.md): os checks da raiz passam a rodar pelo Turborepo 2.11.13, com cache local. Os comandos da raiz continuam com os mesmos nomes, e o comportamento da API não muda.
