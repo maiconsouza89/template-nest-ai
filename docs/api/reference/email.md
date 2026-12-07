@@ -17,7 +17,7 @@ A URL não aceita caminho nem query string: com eles a aplicação não sobe.
 
 ## Módulo
 
-`AppMailModule`, em `apps/api/src/mail/mail.module.ts`, registra o `MailModule` do `@nestjs/mail` (versão exata 0.0.2) e é importado pelo `AppModule`. O `Mailer` é global: qualquer provider o injeta sem importar o módulo.
+`AppMailModule`, em `apps/api/src/mail/mail.module.ts`, registra o `MailModule` do `@nestjs/mail` (versão exata 1.0.0) e é importado pelo `AppModule`. O `Mailer` é global: qualquer provider o injeta sem importar o módulo.
 
 ```ts
 import { Injectable } from '@nestjs/common';
