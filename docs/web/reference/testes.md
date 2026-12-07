@@ -37,7 +37,7 @@ O Vitest não renderiza Server Components assíncronos. Por isso a feature separ
 
 ## e2e
 
-Os e2e rodam o build de produção do web num navegador, contra a API falsa.
+Os e2e rodam num navegador o servidor standalone do web, o mesmo que a imagem de produção roda, contra a API falsa.
 
 Antes da primeira execução, instale o navegador, uma vez:
 
@@ -52,12 +52,13 @@ O `apps/web/playwright.config.ts`:
 | Opção | Valor | Por quê |
 |---|---|---|
 | `testDir`, `testMatch` | `test/e2e`, `**/*.e2e-spec.ts` | O padrão do Playwright só encontra `*.spec.*` e `*.test.*`. |
-| `webServer` | Dois processos: `node test/fake-api.ts` na porta 4901 e `next start` na 3901, com `API_URL` apontando para a API falsa | O teste não depende da API de verdade nem de Docker. |
+| `webServer` | Dois processos: `node test/fake-api.ts` na porta 4901 e, na 3901, `pnpm run prepare:standalone && node .next/standalone/apps/web/server.js`, com `API_URL` apontando para a API falsa | O teste não depende da API de verdade nem de Docker, e exercita o artefato da imagem. |
 | `reuseExistingServer` | Ligado fora do CI | Um servidor já de pé nessas portas é reaproveitado. |
 | `use.baseURL` | `http://localhost:3901` | São dois servidores: o endereço do web fica explícito. |
 | `projects` | Só Chromium | |
 | `workers` | 1 no CI | Como a documentação do Playwright recomenda. |
 
+- **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
 - Os testes de um arquivo dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
 - **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto pode casar com as duas: filtre por visibilidade, como o `visibleText()` de `health.e2e-spec.ts`.
@@ -73,8 +74,13 @@ O `apps/web/playwright.config.ts`:
 | `offline` | O socket fecha sem resposta, como com a API fora do ar. |
 
 - **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`.
+- **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.
 - **Num e2e:** o Playwright sobe o arquivo como processo. O teste troca o estado com `POST /__state` e o corpo `{ "state": "<estado>" }`, no endereço de `FAKE_API_URL`.
 - Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o corpo do schema da API. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
+
+## Imagem
+
+O teste de fumaça da imagem de produção, `apps/web/test/image/smoke.sh`, usa a mesma API falsa, num container. Veja [Entrega](../../reference/entrega.md#teste-de-fumaça-do-web).
 
 ## No CI
 

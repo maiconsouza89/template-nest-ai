@@ -16,8 +16,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: WEB_URL, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // The production build against the fake API: no Docker, no database.
-  // `next build` is not here: the `test:e2e` task depends on `build`.
+  // The server of the production image against the fake API: no Docker, no
+  // database. `next build` is not here: the `test:e2e` task depends on
+  // `build`.
   webServer: [
     {
       command: 'node test/fake-api.ts',
@@ -26,8 +27,11 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'next start --port 3901',
-      env: { API_URL: FAKE_API_URL },
+      // The standalone server, with its static files copied as the
+      // Dockerfile does: `next start` warns with `output: 'standalone'`.
+      command:
+        'pnpm run prepare:standalone && node .next/standalone/apps/web/server.js',
+      env: { API_URL: FAKE_API_URL, PORT: '3901', HOSTNAME: 'localhost' },
       url: WEB_URL,
       reuseExistingServer: !process.env.CI,
     },

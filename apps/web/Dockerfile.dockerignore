@@ -1,0 +1,16 @@
+# The build context of apps/web/Dockerfile: BuildKit reads this file, beside
+# the Dockerfile, and each image has its own. Only what the image needs:
+# `.next/`, `.env*`, the tests and node_modules stay out.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/web/package.json
+!apps/web/next.config.ts
+!apps/web/tsconfig.json
+!apps/web/src
+!apps/web/public
+# The unit specs live beside the code and import test/, which stays out:
+# `next build` would fail to type-check them.
+apps/web/src/**/*.spec.ts
+apps/web/src/**/*.spec.tsx

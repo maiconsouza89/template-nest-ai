@@ -26,6 +26,7 @@ Referência das variáveis de ambiente, da porta, das opções do `next.config.t
 |---|---|
 | `pnpm dev`, `pnpm web:dev` (`next dev`) | `3000` |
 | `pnpm --filter web start` (`next start`) | `3000` |
+| Imagem de produção | `3000` no container; o teste de fumaça a publica na `3900` do host |
 | Testes e2e | `3901` o web e `4901` a API falsa |
 
 Para mudar: `pnpm --filter web dev --port 3001`, ou a variável `PORT`. A convenção de portas do repositório está em [Monorepo](../../reference/monorepo.md#portas).
@@ -37,6 +38,8 @@ Para mudar: `pnpm --filter web dev --port 3001`, ou a variável `PORT`. A conven
 | `cacheComponents` | `true` | Pré-renderiza o que não depende da requisição; o resto é lido a cada requisição, dentro de `<Suspense>`. Veja [Arquitetura](arquitetura.md#cache-components). |
 | `partialPrefetching` | `true` | Um `<Link>` pré-carrega só a parte estática da rota de destino. |
 | `typedRoutes` | `true` | O `href` de um `<Link>` é conferido contra as rotas que existem. O `check-types` roda `next typegen` antes do `tsc`, para gerar os tipos das rotas. |
+| `output` | `'standalone'` | O build gera em `.next/standalone/` um servidor só com os arquivos de que precisa: o que a [imagem de produção](../../reference/entrega.md#imagem-do-web) roda. |
+| `outputFileTracingRoot` | a raiz do monorepo | As dependências são rastreadas a partir do `node_modules` da raiz, e o servidor fica em `.next/standalone/apps/web/server.js`. |
 | `turbopack.rules` | `*.css` com o loader `@tailwindcss/turbopack` | O Tailwind CSS 4 no Turbopack, sem `postcss.config.mjs`. |
 | `experimental.agentUpgrade` | `false` | Sem lembretes de upgrade no `next dev` e no `next build`. As versões novas chegam pelo Dependabot. |
 | `experimental.agentFeedback` | `false` | O `next dev` não escreve instruções para agentes prepararem relatos de problemas do Next. |

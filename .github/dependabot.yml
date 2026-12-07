@@ -22,13 +22,31 @@ updates:
         patterns:
           - drizzle-orm
           - drizzle-kit
+      # The framework, its ESLint config and React move together.
+      nextjs:
+        patterns:
+          - next
+          - eslint-config-next
+          - react
+          - react-dom
+          - '@types/react*'
+      # Pinned to exact versions: a new one changes the generated types. Both
+      # are in maintenance mode, so no pull request is expected (ADR 0019).
+      openapi:
+        patterns:
+          - openapi-typescript
+          - openapi-fetch
+      # After the groups above: @types/react and openapi-typescript are
+      # devDependencies, and a package goes to the first group it matches.
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
 
-  # The base image of apps/api/Dockerfile.
+  # The base image of apps/api/Dockerfile and of apps/web/Dockerfile.
   - package-ecosystem: docker
-    directory: /apps/api
+    directories:
+      - /apps/api
+      - /apps/web
     schedule:
       interval: weekly
     # build(deps): ...
@@ -40,6 +58,11 @@ updates:
       # @types/node as well: made by hand, not by this pull request.
       - dependency-name: node
         update-types: ['version-update:semver-major']
+    groups:
+      # One pull request for the two images: they run the same Node.js.
+      node:
+        patterns: [node]
+        group-by: dependency-name
 
   - package-ecosystem: github-actions
     directory: /

@@ -1,16 +1,16 @@
 # Entrega
 
-Referência de como o código chega à produção: o workflow do GitHub Actions que verifica cada pull request e cada tag de versão, o lançamento de uma versão, a imagem Docker da API e o Dependabot, que propõe as atualizações de dependências.
+Referência de como o código chega à produção: o workflow do GitHub Actions que verifica cada pull request e cada tag de versão, o lançamento de uma versão, as imagens Docker da API e do web e o Dependabot, que propõe as atualizações de dependências.
 
 ## Quando o CI roda
 
-O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação e as três camadas de teste; numa tag de versão, também a imagem Docker.
+O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação e as três camadas de teste; numa tag de versão, também as imagens Docker dos dois apps.
 
 | Evento | Por quê |
 |---|---|
 | `pull_request`, para qualquer branch de destino | Verifica a mudança antes do merge. |
 | `push` na `main` | Mostra o estado da `main` e grava o cache do pnpm que os pull requests reaproveitam. |
-| `push` de uma tag `v*` (`v0.2.0`) | Verifica a versão que vai ser lançada, inclusive a imagem Docker. |
+| `push` de uma tag `v*` (`v0.2.0`) | Verifica a versão que vai ser lançada, inclusive as imagens Docker. |
 
 Um push novo num pull request cancela a execução anterior do mesmo pull request. Na `main`, cada push termina a sua execução.
 
@@ -24,30 +24,48 @@ O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatór
 
 A regra vale só para pull requests. Um push na `main` ou de uma tag roda sempre lint, build e testes.
 
+### Só o que foi afetado
+
+Num pull request que só muda arquivos de `apps/`, de `packages/` e da documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados, com o `--affected` do turbo: um pull request que só muda `apps/api/` não roda as tasks do web, e o contrário.
+
+Quem decide é a saída `affected` do job `Detect changes`:
+
+| `affected` | Quando | O que roda |
+|---|---|---|
+| `true` | Pull request em que todo arquivo mudado está em `apps/`, em `packages/`, em `docs/` ou termina em `.md` | As tasks dos pacotes que o turbo marca como afetados |
+| `false` | Pull request que muda qualquer outro arquivo: o `package.json` da raiz, o `pnpm-workspace.yaml`, o workflow, outro arquivo da raiz | Tudo |
+| `false` | Todo push, na `main` ou de uma tag | Tudo |
+
+- O turbo marca um pacote como afetado quando um arquivo dele mudou, quando uma dependência dele mudou no `pnpm-lock.yaml`, ou quando mudou o `turbo.json` da raiz ou o `.nvmrc`, que é [dependência global](monorepo.md#cache). Uma dependência acrescentada só a um app afeta só esse app.
+- O turbo não vê como mudança de pacote o workflow, nem os outros arquivos da raiz. Por isso a regra é a mais simples: fora de `apps/`, `packages/` e da documentação, tudo roda.
+- Com `affected=true`, o checkout traz o histórico inteiro, sem o conteúdo dos arquivos (`fetch-depth: 0` e `filter: blob:none`), e a variável `TURBO_SCM_BASE` leva o commit da base do pull request. Sem ela, o turbo procura a ref `main`, que o checkout não cria, e trata todos os pacotes como afetados.
+- O `format:check` e o passo `OpenAPI document is up to date` valem sempre para o repositório inteiro.
+- Na dúvida, por exemplo num erro do Git ao comparar os arquivos, tudo roda.
+
 ### Imagem Docker só na tag
 
-O job `Docker image` roda só no push de uma tag `v*`. Num pull request e na `main` ele aparece como pulado, e `CI passed` passa sem ele. É o job mais lento, e a imagem só é usada num lançamento.
+O job `Docker image` roda só no push de uma tag `v*`, uma vez para cada app (`Docker image (api)` e `Docker image (web)`). Num pull request e na `main` ele aparece como pulado, e `CI passed` passa sem ele. É o job mais lento, e as imagens só são usadas num lançamento.
 
-A consequência: um `apps/api/Dockerfile` quebrado, ou uma dependência que falta na imagem, só aparece na tag, depois do merge. Quem mexe no `apps/api/Dockerfile`, no `.dockerignore` ou nos comandos de release roda o [teste de fumaça](#teste-de-fumaça) na própria máquina antes do merge. Um pull request do Dependabot que troca a imagem base também não é testado pelo CI.
+A consequência: um `Dockerfile` quebrado, ou uma dependência que falta na imagem, só aparece na tag, depois do merge. Quem mexe num `Dockerfile`, no `Dockerfile.dockerignore` ao lado dele ou nos comandos de release roda o teste de fumaça do app ([API](#teste-de-fumaça), [web](#teste-de-fumaça-do-web)) na própria máquina antes do merge. Um pull request do Dependabot que troca a imagem base também não é testado pelo CI.
 
 ## Jobs
 
-Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
+Cada job roda num runner `ubuntu-latest` próprio. Num pull request com [`affected=true`](#só-o-que-foi-afetado), cada `pnpm turbo run` da tabela leva `--affected`. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
-| `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
+| `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados. Decide também se eles rodam [só o que foi afetado](#só-o-que-foi-afetado) | 5 min |
 | `Lint and build` | `pnpm turbo run lint`, `check-types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm turbo run build`, um passo cada, nessa ordem, nos dois apps. Por último, o passo `OpenAPI document is up to date` | 15 min |
 | `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
 | `Test (unit)` | `pnpm turbo run test`, nos dois apps | 20 min |
 | `Test (int)` | `pnpm turbo run test:int`, com o Docker do runner | 20 min |
 | `Test (e2e)` | Instala o Chromium do Playwright e roda `pnpm turbo run test:e2e`: os e2e da API, com o Docker do runner, e os do web, no navegador | 20 min |
-| `Docker image` | Só [numa tag](#imagem-docker-só-na-tag): `docker build` da [imagem de produção](#imagem-de-produção), sem publicá-la, e o [teste de fumaça](#teste-de-fumaça) nela | 15 min |
+| `Docker image (api)`, `Docker image (web)` | Só [numa tag](#imagem-docker-só-na-tag), um por app e um sem interromper o outro: `docker build` da imagem de produção, sem publicá-la, e o teste de fumaça nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
 - No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules`, `Format`, `Build` ou `OpenAPI document is up to date`.
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
-- `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
+- `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e os jobs de matriz pulados aparecem com o nome literal, `Test (${{ matrix.layer }})` e `Docker image (${{ matrix.app }})`, sem a camada nem o app; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
 Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.md#tasks) de lint de cada app e a formatação, que vale para o repositório inteiro. Uma task acrescentada ao `lint` precisa ganhar o seu passo no workflow; sem isso, ela roda na máquina do desenvolvedor e não no CI.
 
@@ -65,13 +83,13 @@ Os comandos de cada camada de teste estão em [Testes da API](../api/reference/t
 
 Uma versão é uma tag `v*` na `main`, com o número dado pelo SemVer; veja [`CONTRIBUTING.md`](../../CONTRIBUTING.md#versões).
 
-1. O push da tag roda o CI inteiro, inclusive o job `Docker image`. Se um job falhar na tag, corrija na `main` e crie uma tag nova: a tag que falhou não deve virar lançamento.
-2. O CI constrói a imagem só para testá-la, e não a publica.
+1. O push da tag roda o CI inteiro, inclusive o job `Docker image` dos dois apps. Se um job falhar na tag, corrija na `main` e crie uma tag nova: a tag que falhou não deve virar lançamento.
+2. O CI constrói as imagens só para testá-las, e não as publica.
 3. Na plataforma, o [passo de release](#comandos) aplica as migrations uma vez por versão, antes de subir as instâncias novas. A API não aplica migrations ao subir.
 
 ## Imagem de produção
 
-A imagem Docker da API: como o `apps/api/Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../api/how-to/rodar-a-imagem-de-producao.md).
+Cada app tem a sua imagem Docker, construída pelo `apps/<app>/Dockerfile`. Esta seção descreve primeiro a da API: como o `apps/api/Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. A do web está em [Imagem do web](#imagem-do-web). Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../api/how-to/rodar-a-imagem-de-producao.md).
 
 ### Build
 
@@ -93,9 +111,9 @@ O `apps/api/Dockerfile` tem cinco estágios e é construído a partir da raiz do
 - A camada da instalação só é refeita quando um `package.json` ou o lockfile muda: uma mudança só de código reaproveita as dependências já instaladas.
 - As versões do pnpm e do turbo têm uma fonte só, o `package.json` da raiz: o `apps/api/Dockerfile` e o CI as leem de lá. A do turbo é exata; veja [Monorepo](monorepo.md#dependências). O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
 - O `pnpm-lock.yaml` tem dois documentos YAML: o primeiro guarda a versão do pnpm (`packageManagerDependencies`) e o segundo, as dependências do projeto. É o formato do pnpm 12 quando o projeto fixa a versão dele. Uma ferramenta que leia só o primeiro documento não vê dependência nenhuma; o Dependabot lê os dois.
-- Os scripts de instalação das dependências não rodam: o `allowBuilds` do `pnpm-workspace.yaml` nega os quatro que existem, e nenhum é necessário.
+- Os scripts de instalação das dependências não rodam: o `allowBuilds` do `pnpm-workspace.yaml` nega os seis que existem, e nenhum é necessário.
 - Os pacotes opcionais das dependências são instalados: é por eles que uma dependência nativa entrega o binário de cada plataforma.
-- O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos de que o `apps/api/Dockerfile` precisa. Um pacote novo em `packages/` de que a API dependa precisa entrar na lista; sem isso, o `turbo prune` não o encontra. Nenhum `.env` entra.
+- O contexto do build é definido pelo `apps/api/Dockerfile.dockerignore`, que o BuildKit lê por estar ao lado do Dockerfile; não há `.dockerignore` na raiz, e cada imagem tem o seu. Ele é uma lista de permissão: só entram no contexto os arquivos de que o `apps/api/Dockerfile` precisa. Um pacote novo em `packages/` de que a API dependa precisa entrar na lista; sem isso, o `turbo prune` não o encontra. Nenhum `.env` entra.
 
 ### Conteúdo
 
@@ -156,6 +174,52 @@ bash apps/api/test/image/smoke.sh template-nest-ai
 
 O script precisa de Docker e de `curl`, usa a porta `4900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda no job [`Docker image`](#jobs), depois do build da imagem.
 
+### Imagem do web
+
+O web tem a própria imagem, no mesmo modelo: construída da raiz, com `turbo prune`, sem gerenciador de pacotes na imagem final e com o usuário `node`. Para construir e rodar passo a passo, veja [Rodar a imagem de produção do web](../web/how-to/rodar-a-imagem-de-producao.md).
+
+```bash
+docker build -f apps/web/Dockerfile -t template-nest-ai-web .
+```
+
+| Estágio | O que faz |
+|---|---|
+| `node`, `base` | Os mesmos da API: a mesma imagem `node:<versão>-slim` e o pnpm. |
+| `prune` | `turbo prune web --docker`. A API não entra. |
+| `build` | Instala as dependências e roda `pnpm --filter web run build`, que gera o servidor standalone em `apps/web/.next/standalone/`. A task `generate` não roda: os tipos da API são versionados. |
+| final | Copia a saída standalone e, ao lado dela, `apps/web/.next/static` e `apps/web/public`, que o build não põe lá. Tudo com dono `node`: o servidor grava o cache de pré-renderização em `apps/web/.next`. |
+
+| Item | Valor |
+|---|---|
+| Usuário | `node`, sem privilégios |
+| Ambiente da imagem | `NODE_ENV=production`, `PORT=3000` e `HOSTNAME=0.0.0.0`, para o servidor ser alcançável de fora do container |
+| Porta | `3000` (`EXPOSE`), ou o valor de `PORT` |
+| Comando padrão | `node apps/web/server.js` |
+| Variável obrigatória | `API_URL`, lida quando o servidor sobe. A mesma imagem serve qualquer ambiente; veja [Configuração do web](../web/reference/configuracao.md#variáveis-de-ambiente) |
+
+- A imagem não tem o pnpm, o código-fonte, os testes nem a API. O `node_modules` dela é só o que o servidor importa, separado pelo `output: 'standalone'` do `next.config.ts`.
+- Sem `API_URL`, ou com um valor inválido, o processo escreve o erro e termina com código 1.
+- No `SIGTERM`, o servidor termina as requisições em andamento e sai com código **143** (128 + 15), o padrão do servidor standalone do Next. Orquestradores tratam esse código como parada normal. A API sai com 0; veja [Encerramento](#encerramento).
+- O `apps/web/Dockerfile.dockerignore` é a lista de permissão do contexto: os `package.json`, o lockfile, o `pnpm-workspace.yaml` e, de `apps/web/`, o `next.config.ts`, o `tsconfig.json`, `src/` e `public/`. Os `*.spec.ts(x)` ficam de fora: eles importam `test/`, que não entra, e o `next build` falharia ao conferir os tipos deles. Nenhum `.env` entra, e o Dockerfile ainda apaga da saída standalone os dois que o `next build` copiaria (`.env` e `.env.production`).
+- A linha `FROM` tem a mesma versão do Node.js da API. O [Dependabot](#dependabot) atualiza as duas no mesmo pull request.
+
+### Teste de fumaça do web
+
+```bash
+bash apps/web/test/image/smoke.sh template-nest-ai-web
+```
+
+`apps/web/test/image/smoke.sh` roda a imagem contra a [API falsa](../web/reference/testes.md#api-falsa) dos testes, num segundo container da mesma imagem, e verifica:
+
+| Verificação | Falha quando |
+|---|---|
+| O container sem `API_URL` | O web sobe com ambiente inválido, ou termina sem citar `API_URL`. |
+| `GET /` e `GET /health` respondem 200, e `/health` mostra a API e o banco no ar | O servidor standalone não sobe, faltam arquivos na imagem ou o web não alcança a API. |
+| O processo roda como `node` | A imagem perde o `USER node`. |
+| `docker stop` | O processo não termina em 30 s, ou termina com código diferente de 143. |
+
+O script precisa de Docker e de `curl`, usa a porta `3900` do host (ou a de `SMOKE_PORT`) e remove os containers e a rede que cria. O CI o roda no job [`Docker image (web)`](#jobs).
+
 ## Dependabot
 
 Toda semana, o Dependabot procura versões novas, segundo `.github/dependabot.yml`, e abre um pull request por atualização ou por grupo. O CI roda nesses pull requests como em qualquer outro.
@@ -164,20 +228,23 @@ Toda semana, o Dependabot procura versões novas, segundo `.github/dependabot.ym
 |---|---|---|
 | `npm`, que cobre o pnpm | `dependencies`, no `package.json` e no `pnpm-lock.yaml` | `build(deps): bump <pacote> from <versão> to <versão>` |
 | `npm` | `devDependencies` | `build(deps-dev): bump ...` |
-| `docker` | A imagem base (`FROM`) do `apps/api/Dockerfile` | `build(deps): bump node from <versão> to <versão>` |
+| `docker` | A imagem base (`FROM`) do `apps/api/Dockerfile` e do `apps/web/Dockerfile`, num pull request só | `build(deps): bump node from <versão> to <versão>` |
 | `github-actions` | As actions usadas em `.github/workflows/` | `ci(deps): bump ...` |
 
 O Dependabot não propõe uma versão maior nova do Node.js para a imagem: ela muda junto com o `.nvmrc`, o `engines` e o `@types/node`, à mão.
 
 ### Grupos
 
-Um pacote entra no primeiro grupo cujo padrão ele casa. Os pacotes fora de um grupo ganham um pull request cada.
+Um pacote entra no primeiro grupo cujo padrão ele casa. Por isso `nextjs` e `openapi` vêm antes de `dev-dependencies`: `@types/react` e `openapi-typescript` são `devDependencies`. Os pacotes fora de um grupo ganham um pull request cada.
 
 | Grupo | Pacotes | Atualizações | Por quê |
 |---|---|---|---|
 | `nestjs` | `@nestjs/*` | Todas | Os pacotes do Nest dependem da mesma versão maior de `@nestjs/common` e `@nestjs/core`; numa versão maior nova, um pull request com só parte deles não instala. |
 | `drizzle` | `drizzle-orm` e `drizzle-kit` | Todas | O gerador de migrations precisa da mesma versão do ORM. |
+| `nextjs` | `next`, `eslint-config-next`, `react`, `react-dom` e `@types/react*` | Todas | O framework, a configuração de lint dele e o React sobem juntos. |
+| `openapi` | `openapi-typescript` e `openapi-fetch` | Todas | Têm versão exata, e uma versão nova muda os tipos gerados. Os dois estão em modo de manutenção: um pull request desse grupo só aparece se voltarem a ter versões. |
 | `dev-dependencies` | As demais `devDependencies` | Menores e de correção | Juntam num pull request as atualizações que não mudam a versão maior. |
+| `node` | A imagem `node` dos dois Dockerfiles | Menores e de correção | As duas imagens rodam o mesmo Node.js. O `group-by: dependency-name` junta num pull request a mesma atualização nas duas pastas. |
 | `github-actions` | Todas as actions | Todas | Um pull request por semana para as actions. |
 
 As versões travadas (sem `^`) também recebem pull requests: o Dependabot troca a versão exata.
@@ -191,10 +258,11 @@ O Dependabot só propõe uma versão 3 dias depois de ela ser publicada, o padr�
 | Arquivo | Papel |
 |---|---|
 | `.github/workflows/ci.yml` | O workflow `CI`. |
-| `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `apps/api/Dockerfile` e de actions. |
-| `package.json` (raiz) | A versão do pnpm (`devEngines.packageManager`), lida pelo CI e pelo `apps/api/Dockerfile`. |
+| `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base dos dois Dockerfiles e de actions. |
+| `package.json` (raiz) | A versão do pnpm (`devEngines.packageManager`), lida pelo CI e pelos Dockerfiles. |
 | `pnpm-workspace.yaml` | A configuração do pnpm: os scripts de instalação negados (`allowBuilds`) e a skill do Drizzle (`permissions`). |
-| `apps/api/Dockerfile` | Os estágios do build e a configuração da imagem. |
-| `.dockerignore` | O contexto do build. |
+| `apps/api/Dockerfile`, `apps/web/Dockerfile` | Os estágios do build e a configuração de cada imagem. |
+| `apps/api/Dockerfile.dockerignore`, `apps/web/Dockerfile.dockerignore` | O contexto do build de cada imagem. |
 | `apps/api/src/database/migrate.cli.ts` | O passo de release das migrations. |
-| `apps/api/test/image/smoke.sh` | O teste de fumaça. |
+| `apps/api/test/image/smoke.sh`, `apps/web/test/image/smoke.sh` | O teste de fumaça de cada imagem. |
+| `apps/web/scripts/prepare-standalone.mjs` | Copia os arquivos estáticos para a saída standalone, fora da imagem, para os e2e. |

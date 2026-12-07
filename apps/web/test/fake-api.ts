@@ -29,7 +29,10 @@ export interface FakeApi {
 }
 
 /** Starts the fake API; port 0 picks a free one. */
-export async function startFakeApi(port = 0): Promise<FakeApi> {
+export async function startFakeApi(
+  port = 0,
+  host = '127.0.0.1',
+): Promise<FakeApi> {
   let state: FakeApiState = 'ok';
   const server: Server = createServer((req, res) => {
     const json = (status: number, body: unknown, type = 'application/json') => {
@@ -58,12 +61,10 @@ export async function startFakeApi(port = 0): Promise<FakeApi> {
     }
     json(404, { error: 'Not found' });
   });
-  await new Promise<void>((resolve) =>
-    server.listen(port, '127.0.0.1', resolve),
-  );
+  await new Promise<void>((resolve) => server.listen(port, host, resolve));
   const { port: listening } = server.address() as AddressInfo;
   return {
-    url: `http://127.0.0.1:${listening}`,
+    url: `http://${host}:${listening}`,
     setState: (next) => {
       state = next;
     },
@@ -75,8 +76,12 @@ export async function startFakeApi(port = 0): Promise<FakeApi> {
   };
 }
 
-// Run as a script, by the `webServer` of playwright.config.ts.
+// Run as a script, by the `webServer` of playwright.config.ts and, in a
+// container, by test/image/smoke.sh, which sets HOST to be reachable.
 if (import.meta.main) {
-  const { url } = await startFakeApi(Number(process.env.PORT));
+  const { url } = await startFakeApi(
+    Number(process.env.PORT),
+    process.env.HOST,
+  );
   console.log(`Fake API listening on ${url}.`);
 }
