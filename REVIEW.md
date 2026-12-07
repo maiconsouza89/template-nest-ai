@@ -48,5 +48,5 @@ Não reporte estes casos enquanto o código for o descrito; o motivo de cada um 
 - `findById` e `findCredentialsByEmail` de `apps/api/src/users/users.service.ts` devolvem `undefined`, enquanto nenhum controller os chamar.
 - `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `JwtAuthProvider`, `EmptySessionStore` e `ValidationPipe` estendem classes dos pacotes; herança entre classes do projeto continua sendo reportada.
 - `new ValidationPipe()` e `new ProblemDetailsFilter()` em `apps/api/src/configure-app.ts` e `new Pool()` em `apps/api/src/database/migrate.cli.ts`, enquanto não injetarem providers.
-- `console` em `apps/api/src/users/users.cli.ts`, `apps/api/src/database/migrate.cli.ts` e `apps/api/src/openapi.cli.ts`, enquanto rodarem fora da aplicação.
+- `console` em `apps/api/src/users/users.cli.ts`, `apps/api/src/database/migrate.cli.ts` e `apps/api/src/openapi.cli.ts`, enquanto rodarem fora da API.
 - `CREDENTIALS_RATE_LIMIT` (`apps/api/src/auth/auth.controller.ts`) limita o login só por endereço, enquanto houver um proxy que limite o volume.

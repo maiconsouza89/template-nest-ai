@@ -1,6 +1,6 @@
 # Entrega
 
-Referência de como o código chega à produção: o workflow do GitHub Actions que verifica cada pull request e cada tag de versão, o lançamento de uma versão, a imagem Docker da aplicação e o Dependabot, que propõe as atualizações de dependências.
+Referência de como o código chega à produção: o workflow do GitHub Actions que verifica cada pull request e cada tag de versão, o lançamento de uma versão, a imagem Docker da API e o Dependabot, que propõe as atualizações de dependências.
 
 ## Quando o CI roda
 
@@ -37,11 +37,11 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
-| `Lint and build` | `pnpm turbo run lint`, `check-types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm turbo run build`, um passo cada, nessa ordem. Por último, o passo `OpenAPI document is up to date` | 15 min |
+| `Lint and build` | `pnpm turbo run lint`, `check-types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm turbo run build`, um passo cada, nessa ordem, nos dois apps. Por último, o passo `OpenAPI document is up to date` | 15 min |
 | `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
-| `Test (unit)` | `pnpm turbo run test` | 20 min |
+| `Test (unit)` | `pnpm turbo run test`, nos dois apps | 20 min |
 | `Test (int)` | `pnpm turbo run test:int`, com o Docker do runner | 20 min |
-| `Test (e2e)` | `pnpm turbo run test:e2e`, com o Docker do runner | 20 min |
+| `Test (e2e)` | Instala o Chromium do Playwright e roda `pnpm turbo run test:e2e`: os e2e da API, com o Docker do runner, e os do web, no navegador | 20 min |
 | `Docker image` | Só [numa tag](#imagem-docker-só-na-tag): `docker build` da [imagem de produção](#imagem-de-produção), sem publicá-la, e o [teste de fumaça](#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
@@ -49,15 +49,17 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
-Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.md#tasks) de lint do app `api` e a formatação, que vale para o repositório inteiro. Uma task acrescentada ao `lint` precisa ganhar o seu passo no workflow; sem isso, ela roda na máquina do desenvolvedor e não no CI.
+Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.md#tasks) de lint de cada app e a formatação, que vale para o repositório inteiro. Uma task acrescentada ao `lint` precisa ganhar o seu passo no workflow; sem isso, ela roda na máquina do desenvolvedor e não no CI.
 
-O passo `OpenAPI document is up to date` roda `pnpm turbo run openapi`, que regrava o `apps/api/openapi.json`, e depois `git diff --exit-code` no arquivo. Se o arquivo commitado diferir do gerado, o passo falha e mostra o diff: rode `pnpm openapi` e commite o arquivo. Veja [Documento versionado](../api/reference/pipeline-http.md#documento-versionado).
+O passo `OpenAPI document is up to date` roda `pnpm turbo run generate`, que regrava o `apps/api/openapi.json` e os tipos do web em `apps/web/src/lib/api/schema.d.ts`, e depois `git diff --exit-code` nos dois arquivos. Se um deles diferir do commitado, o passo falha e mostra o diff: rode `pnpm generate` e commite os arquivos. Veja [Documento versionado](../api/reference/pipeline-http.md#documento-versionado) e [Cliente da API](../web/reference/cliente-da-api.md#gerar-os-tipos).
+
+Na camada `e2e`, o passo `Install the browser of Playwright` roda `pnpm --filter web exec playwright install --with-deps --only-shell chromium`: só o shell headless do Chromium, com as bibliotecas do sistema. Os navegadores não ficam em cache: restaurá-los leva quase o mesmo tempo que baixá-los, e as bibliotecas do sistema não entram em cache.
 
 O turbo roda sem telemetria (`TURBO_TELEMETRY_DISABLED`) e sem cache entre execuções do workflow: cada runner começa sem a pasta `.turbo/`, e toda task roda.
 
 O `pnpm lint:docs` verifica, com o `remark-validate-links`, se todo link relativo e toda âncora de título resolvem em `docs/`, no `README.md`, no `REVIEW.md`, no `CONTRIBUTING.md` e nos dois `AGENTS.md`; links para a web não são verificados. Ele fica fora do `pnpm lint`, num job próprio, para rodar também no pull request só de documentação.
 
-Os comandos de cada camada de teste estão em [Testes](../api/reference/testes.md); as tasks de lint, em [Arquitetura](../api/reference/arquitetura.md).
+Os comandos de cada camada de teste estão em [Testes da API](../api/reference/testes.md) e em [Testes do web](../web/reference/testes.md); as tasks de lint, em [Arquitetura da API](../api/reference/arquitetura.md) e em [Arquitetura do web](../web/reference/arquitetura.md).
 
 ## Lançamento
 
@@ -65,11 +67,11 @@ Uma versão é uma tag `v*` na `main`, com o número dado pelo SemVer; veja [`CO
 
 1. O push da tag roda o CI inteiro, inclusive o job `Docker image`. Se um job falhar na tag, corrija na `main` e crie uma tag nova: a tag que falhou não deve virar lançamento.
 2. O CI constrói a imagem só para testá-la, e não a publica.
-3. Na plataforma, o [passo de release](#comandos) aplica as migrations uma vez por versão, antes de subir as instâncias novas. A aplicação não aplica migrations ao subir.
+3. Na plataforma, o [passo de release](#comandos) aplica as migrations uma vez por versão, antes de subir as instâncias novas. A API não aplica migrations ao subir.
 
 ## Imagem de produção
 
-A imagem Docker da aplicação: como o `apps/api/Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../api/how-to/rodar-a-imagem-de-producao.md).
+A imagem Docker da API: como o `apps/api/Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../api/how-to/rodar-a-imagem-de-producao.md).
 
 ### Build
 
@@ -121,11 +123,11 @@ Com `NODE_ENV=production`, os logs saem em [JSON](../api/reference/pipeline-http
 
 ### Comandos
 
-A mesma imagem roda a aplicação e os comandos de operação. Como ela não tem o pnpm, cada comando chama o `node` direto, e não um script do `package.json`. O comando vai depois do nome da imagem, com as mesmas variáveis de ambiente da aplicação:
+A mesma imagem roda a API e os comandos de operação. Como ela não tem o pnpm, cada comando chama o `node` direto, e não um script do `package.json`. O comando vai depois do nome da imagem, com as mesmas variáveis de ambiente da API:
 
 | Comando | O que faz |
 |---|---|
-| `node dist/main.js` | Sobe a aplicação. É o comando padrão. |
+| `node dist/main.js` | Sobe a API. É o comando padrão. |
 | `node dist/database/migrate.cli.js` | Passo de release: aplica as migrations pendentes. Veja [Banco de dados](../api/reference/banco-de-dados.md#comandos). |
 | `node dist/users/users.cli.js <email>` | Promove uma conta a `admin`. Veja [Usuários](../api/reference/usuarios.md#comando-userspromote). |
 
@@ -133,7 +135,7 @@ A mesma imagem roda a aplicação e os comandos de operação. Como ela não tem
 
 O comando padrão está na forma exec e sem `pnpm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](../api/reference/saude.md#encerramento) e termina com código 0.
 
-Os comandos de operação, e a aplicação antes de terminar de subir, não tratam sinais, e o PID 1 de um container ignora um sinal sem tratamento: Ctrl+C e `docker stop` só os param com `docker run --init`, que põe um processo init à frente do `node`.
+Os comandos de operação, e a API antes de terminar de subir, não tratam sinais, e o PID 1 de um container ignora um sinal sem tratamento: Ctrl+C e `docker stop` só os param com `docker run --init`, que põe um processo init à frente do `node`.
 
 ### Teste de fumaça
 
@@ -147,8 +149,8 @@ bash apps/api/test/image/smoke.sh template-nest-ai
 |---|---|
 | Dois passos de release ao mesmo tempo | As migrations não aplicam só com as dependências de produção, ou as duas execuções aplicam a mesma migration. |
 | O passo de release de novo, no banco já migrado | A execução sem migration pendente não é inócua. |
-| O container sem variáveis de ambiente | A aplicação sobe com ambiente inválido, ou termina sem citar as variáveis. |
-| `GET /ready` e `GET /docs-json` respondem 200 | A aplicação não sobe, não alcança o banco ou falta um pacote na imagem. O script liga `OPENAPI_ENABLED` para carregar também os pacotes do OpenAPI. |
+| O container sem variáveis de ambiente | A API sobe com ambiente inválido, ou termina sem citar as variáveis. |
+| `GET /ready` e `GET /docs-json` respondem 200 | A API não sobe, não alcança o banco ou falta um pacote na imagem. O script liga `OPENAPI_ENABLED` para carregar também os pacotes do OpenAPI. |
 | O processo roda como `node` | A imagem perde o `USER node`. |
 | `docker stop` | O processo termina com código diferente de 0. |
 

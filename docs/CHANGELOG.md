@@ -2,6 +2,34 @@
 
 ## Não lançado
 
+### 2026-12-07 — Esqueleto do web com Next.js
+
+Terceiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): o template ganha o app `web`, em `apps/web`, com Next.js 16.5. É só o esqueleto: uma página inicial e uma página que mostra a saúde da API, lida pelo servidor. O comportamento da API não muda.
+
+**Para quem contribui:**
+
+- Crie o `apps/web/.env.local` a partir do `apps/web/.env.example` e rode `pnpm install`. O `pnpm dev` passa a subir os dois apps: a API na porta 4000 e o web na 3000.
+- Depois de mudar uma rota ou um schema da API, o comando é `pnpm generate`, que regrava o documento OpenAPI e os tipos do web. O `pnpm openapi` continua existindo e faz só a primeira metade.
+- Antes do primeiro `pnpm test:e2e`, instale o navegador do Playwright: `pnpm --filter web exec playwright install --only-shell chromium`.
+
+O que entrou:
+
+- **O app.** Next.js 16.5.1 com App Router, React 19.3, Turbopack, Tailwind CSS 4 e TypeScript 6.0, com `cacheComponents`, `partialPrefetching` e `typedRoutes` ligados. As páginas `/` e `/health`, o `error.tsx` e o `not-found.tsx`, em pt-BR.
+- **A API só do servidor.** O cliente da API, em `apps/web/src/lib/api/`, é `server-only` e usa os tipos gerados do `apps/api/openapi.json` pelo openapi-typescript, com o openapi-fetch. A `API_URL` é lida em runtime: o `next build` não precisa dela, e o navegador nunca a recebe.
+- **Ambiente validado no boot.** `apps/web/src/lib/env.ts` valida a `API_URL` com Zod, e o `instrumentation.ts` encerra o processo com código 1 se ela for inválida.
+- **A feature `health`.** Lê `/health` e `/ready` da API. Com a API fora do ar, a página responde 200 e mostra "API indisponível".
+- **Regras de arquitetura do web**, no dependency-cruiser: nada importa de `src/app/`, uma feature não importa outra, e só uma feature importa o cliente da API.
+- **Lint e testes.** ESLint com o `eslint-config-next` no web; o oxlint continua na API. Vitest com Testing Library para as unidades, e Playwright para os e2e, contra o build de produção e uma API falsa, sem Docker.
+- **Turborepo.** `apps/web/turbo.json`, com a task `generate` e os ajustes de `build` e `test:e2e`. Scripts novos na raiz: `pnpm web:dev` e `pnpm generate`.
+- **CI.** O passo `OpenAPI document is up to date` passa a conferir também os tipos do web, e a camada `e2e` instala o Chromium do Playwright.
+- **Agentes.** `apps/web/AGENTS.md`, com as regras do app e o bloco que o `next dev` mantém, e `apps/web/CLAUDE.md`. O `AGENTS.md` da raiz ganha o web na tabela de apps, nos comandos, nas fontes de consulta e na documentação.
+- **`pnpm-workspace.yaml`.** Os scripts de instalação do `sharp` e do `unrs-resolver` ficam negados, o TypeScript 6 é aceito como peer do openapi-typescript, e o pnpm registrou os pacotes do Next 16.5.1 em `minimumReleaseAgeExclude`.
+- **Escopos de commit novos:** `web` e `web/<área>`.
+- O [ADR 0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) passa a `accepted`.
+- **Glossário:** entram **Web**, **Cliente da API**, **Navegador** e **Aplicação**; mudam **App**, **Feature**, **Regra de arquitetura** e **Teste e2e**. Fora de `docs/api/`, os documentos passam a dizer "a API" no lugar de "a aplicação".
+
+Documentos: [Conhecer o web](web/tutorials/conhecer-o-web.md) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Criar uma página](web/how-to/criar-uma-pagina.md) · [Adicionar uma variável de ambiente ao web](web/how-to/adicionar-variavel-de-ambiente.md) · [Arquitetura do web](web/reference/arquitetura.md) · [Configuração do web](web/reference/configuracao.md) · [Cliente da API](web/reference/cliente-da-api.md) · [Testes do web](web/reference/testes.md) · [Por que o web só chama a API do servidor](web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md) · [Monorepo](reference/monorepo.md) · [Entrega](reference/entrega.md#jobs) · [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md#a-ordem-das-fontes) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [ADR 0018](adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Documento OpenAPI versionado
 
 Segundo dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a API passa a gravar o documento OpenAPI em `apps/api/openapi.json`, versionado. É o contrato de onde um cliente gera os tipos, sem subir a API. O comportamento da API não muda: `/docs` e `/docs-json` continuam iguais.

@@ -78,13 +78,14 @@ jobs:
         run: pnpm run format:check
       - name: Build
         run: pnpm turbo run build
-      # apps/api/openapi.json is committed: a route, schema or `@Api*` change
-      # that was not followed by `pnpm openapi` fails here.
+      # apps/api/openapi.json and the types the web generates from it are
+      # committed: a route, schema or `@Api*` change that was not followed by
+      # `pnpm generate` fails here.
       - name: OpenAPI document is up to date
         run: |
-          pnpm turbo run openapi
-          git diff --exit-code -- apps/api/openapi.json ||
-            { echo '::error::apps/api/openapi.json is out of date: run `pnpm openapi` and commit the file.'; exit 1; }
+          pnpm turbo run generate
+          git diff --exit-code -- apps/api/openapi.json apps/web/src/lib/api/schema.d.ts ||
+            { echo '::error::The OpenAPI document or the types of the web are out of date: run `pnpm generate` and commit the files.'; exit 1; }
 
   # Checks that every relative link and heading anchor in the documentation
   # resolves. It does not wait for `changes`: a documentation-only pull
@@ -133,6 +134,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The e2e of the web runs in a browser. Not cached: restoring the
+      # browsers takes about as long as downloading them, and the system
+      # dependencies cannot be cached.
+      - name: Install the browser of Playwright
+        if: matrix.layer == 'e2e'
+        run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
       - run: pnpm turbo run ${{ matrix.task }}
 
   # Builds the production image, without publishing it, and runs it: release
