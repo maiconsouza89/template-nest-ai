@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-07 — Spec da autenticação no web
+
+Só documentação: nenhum código muda. A autenticação no web ganha pesquisa, spec e dois ADRs propostos, antes da implementação. A spec leva ao web os fluxos de conta que a API já oferece (entrar, sair, continuar logado, criar conta, confirmar o email, recuperar a senha e aceitar um convite) em seis fatias verticais, cada uma com os critérios de aceite em cenários BDD.
+
+- **Pesquisa:** as fontes consultadas para cada decisão (RFCs 9700 e 10017, OWASP, o artigo de contas pré-sequestradas, Auth0, Okta e Auth.js, AWS e Vercel, GOV.UK, WCAG, NN/g e MDN, a documentação empacotada do Next e o shadcn/ui).
+- **Spec:** um `README.md` com as decisões, as páginas, a estrutura, como uma fatia é validada e as pendências, e um arquivo por fatia.
+- **ADRs propostos:** [0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md), shadcn/ui com Base UI, aceito na fatia 1, e [0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md), a sessão do web num cookie criptografado renovado fora do proxy, aceito na fatia 2.
+- **Glossário:** entra **Fatia**; a entrada **Feature** troca "uma fatia do negócio" por "uma parte do negócio", para não confundir os dois termos.
+
+Documentos: [Pesquisa](product/research/web-autenticacao/relatorio.md) · [Spec](product/specs/web-autenticacao/README.md) · [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Dependabot deixa de propor o TypeScript 7
 
 Só configuração: nenhum código muda. O `.github/dependabot.yml` ganha uma regra `ignore` para a versão maior nova do `typescript`. O pull request do Dependabot para a 7.0.2 quebrava o lint do web: o `typescript-eslint`, que vem pelo `eslint-config-next`, não aceita o TypeScript 7.0. A atualização fica para quando ele aceitar, à mão.
