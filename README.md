@@ -81,7 +81,7 @@ pnpm test:e2e      # e2e (PostgreSQL em container; precisa de Docker)
 | [`docs/api/how-to/`](docs/api/how-to/) | Receitas de tarefas recorrentes na API |
 | [`docs/api/reference/`](docs/api/reference/) | Um documento por módulo ou assunto da API: rotas, configuração, erros, banco, testes |
 | [`docs/api/explanation/`](docs/api/explanation/) | Por que a API tem essa forma: arquitetura modular, estratégia de testes |
-| [`docs/how-to/`](docs/how-to/), [`docs/reference/`](docs/reference/) e [`docs/explanation/`](docs/explanation/) | O que vale para o repositório inteiro: começar um projeto, configurar o GitHub, a entrega e o desenvolvimento com IA |
+| [`docs/how-to/`](docs/how-to/), [`docs/reference/`](docs/reference/) e [`docs/explanation/`](docs/explanation/) | O que vale para o repositório inteiro: começar um projeto, configurar o GitHub, o monorepo, a entrega e o desenvolvimento com IA |
 | [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
 | [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | O que mudou em cada versão |

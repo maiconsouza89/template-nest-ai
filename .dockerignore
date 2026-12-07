@@ -1,4 +1,4 @@
-# The build context is only what apps/api/Dockerfile copies. Everything else
+# The build context is only what apps/api/Dockerfile needs. Everything else
 # stays out, `.env` included: the environment comes from the platform.
 *
 !package.json

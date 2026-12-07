@@ -4,15 +4,16 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "pnpm --filter api run build",
+    "build": "turbo run build",
+    "dev": "turbo run dev --env-mode=loose",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "start:dev": "pnpm --filter api run start:dev",
-    "lint": "pnpm --filter api run lint && prettier --check .",
+    "lint": "turbo run lint check-types lint:arch && prettier --check .",
     "lint:docs": "remark --use remark-validate-links --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md",
-    "test": "pnpm --filter api run test",
-    "test:int": "pnpm --filter api run test:int",
-    "test:e2e": "pnpm --filter api run test:e2e",
+    "test": "turbo run test",
+    "test:int": "turbo run test:int",
+    "test:e2e": "turbo run test:e2e",
     "db:generate": "pnpm --filter api run db:generate",
     "db:migrate": "pnpm --filter api run db:migrate",
     "db:migrate:release": "pnpm --filter api run db:migrate:release",
@@ -21,7 +22,8 @@
   "devDependencies": {
     "prettier": "^3.4.2",
     "remark-cli": "^12.0.1",
-    "remark-validate-links": "^13.1.0"
+    "remark-validate-links": "^13.1.0",
+    "turbo": "2.11.13"
   },
   "devEngines": {
     "packageManager": {

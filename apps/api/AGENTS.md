@@ -6,7 +6,7 @@ Complementa o `AGENTS.md` da raiz, que traz o fluxo de entrega, as fontes de con
 API em NestJS. ESM, Vitest, PostgreSQL com Drizzle, validação com Zod.
 
 ## Comandos
-Os checks da entrega rodam da raiz (`pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e`). Os scripts que só existem neste app rodam com o filtro, de qualquer pasta:
+Os checks da entrega rodam da raiz, pelo Turborepo (`pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e`). Os scripts que só existem neste app rodam com o filtro, de qualquer pasta:
 
 ```bash
 pnpm --filter api lint:arch                 # só as regras de arquitetura

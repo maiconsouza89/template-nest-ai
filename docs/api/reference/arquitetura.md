@@ -12,17 +12,17 @@ O [`arquitetura.mmd`](arquitetura.mmd) tem um nó por pasta de `apps/api/src/` e
 
 | Comando | O que faz |
 |---|---|
-| `pnpm lint` | Roda `lint:code`, `lint:types` e `lint:arch` do app e depois o `format:check` da raiz, nessa ordem, e para no primeiro que falha. |
-| `pnpm --filter api lint:code` | Roda o oxlint em `apps/api/src/` e `apps/api/test/`, com as [regras ligadas além do padrão](#regras-do-oxlint). |
-| `pnpm --filter api lint:types` | Verifica os tipos de `apps/api/src/` e `apps/api/test/` com `tsc --noEmit`. Um import que não resolve falha aqui. |
+| `pnpm lint` | Roda pelo Turborepo as tasks `lint`, `check-types` e `lint:arch` do app, em paralelo, e depois o `prettier --check .` da raiz. Uma task que não mudou desde a última execução vem do [cache](../../reference/monorepo.md#cache). |
+| `pnpm --filter api lint` | Roda o oxlint em `apps/api/src/` e `apps/api/test/`, com as [regras ligadas além do padrão](#regras-do-oxlint). |
+| `pnpm --filter api check-types` | Verifica os tipos de `apps/api/src/` e `apps/api/test/` com `tsc --noEmit`. Um import que não resolve falha aqui. |
 | `pnpm --filter api lint:arch` | Verifica `apps/api/src/` e `apps/api/test/` contra as [regras do dependency-cruiser](#regras-do-dependency-cruiser). |
 | `pnpm format:check` | Verifica a [formatação](#formatação) com `prettier --check .`, sem alterar arquivos. |
 | `pnpm format` | Formata os mesmos arquivos com `prettier --write .`. |
 | `pnpm --filter api arch:graph` | Regenera o [diagrama](#diagrama). |
 
-O CI roda os mesmos scripts; veja [Entrega](../../reference/entrega.md#jobs).
+O CI roda as mesmas tasks; veja [Entrega](../../reference/entrega.md#jobs).
 
-O `pnpm build` também verifica uma regra. Ele compila `apps/api/src/` sem os `*spec.ts`, com o `apps/api/tsconfig.build.json`, que só declara os tipos do Node (`"types": ["node"]`). Um global do Vitest (`vi`, `describe`, `expect`) esquecido em código de produção falha ali com `TS2304: Cannot find name 'vi'`. O `pnpm --filter api lint:types` não pega esse caso: ele usa o `apps/api/tsconfig.json`, que declara `vitest/globals` para os testes. O dependency-cruiser também não, porque o global não é um import.
+O `pnpm build` também verifica uma regra. Ele compila `apps/api/src/` sem os `*spec.ts`, com o `apps/api/tsconfig.build.json`, que só declara os tipos do Node (`"types": ["node"]`). Um global do Vitest (`vi`, `describe`, `expect`) esquecido em código de produção falha ali com `TS2304: Cannot find name 'vi'`. O `pnpm --filter api check-types` não pega esse caso: ele usa o `apps/api/tsconfig.json`, que declara `vitest/globals` para os testes. O dependency-cruiser também não, porque o global não é um import.
 
 ## Conceitos que as regras usam
 

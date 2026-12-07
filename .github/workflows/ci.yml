@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # turbo sends no usage telemetry from the runner.
+  TURBO_TELEMETRY_DISABLED: 1
+
 # A new push to a pull request cancels the run of the previous one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -62,18 +66,18 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The scripts `pnpm lint` chains, one step each so the failing check
-      # shows by name. A script added to `lint` must be added here.
+      # The tasks `pnpm lint` runs and the format check, one step each so the
+      # failing check shows by name. A task added to `lint` must be added here.
       - name: Lint
-        run: pnpm --filter api run lint:code
+        run: pnpm turbo run lint
       - name: Type-check
-        run: pnpm --filter api run lint:types
+        run: pnpm turbo run check-types
       - name: Architecture rules
-        run: pnpm --filter api run lint:arch
+        run: pnpm turbo run lint:arch
       - name: Format
         run: pnpm run format:check
       - name: Build
-        run: pnpm run build
+        run: pnpm turbo run build
 
   # Checks that every relative link and heading anchor in the documentation
   # resolves. It does not wait for `changes`: a documentation-only pull
@@ -106,12 +110,12 @@ jobs:
       matrix:
         include:
           - layer: unit
-            script: test
+            task: test
           # int and e2e start their PostgreSQL container with the runner's Docker.
           - layer: int
-            script: test:int
+            task: test:int
           - layer: e2e
-            script: test:e2e
+            task: test:e2e
     steps:
       - uses: actions/checkout@v7
         with:
@@ -122,7 +126,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run ${{ matrix.script }}
+      - run: pnpm turbo run ${{ matrix.task }}
 
   # Builds the production image, without publishing it, and runs it: release
   # migrations, boot, invalid environment and SIGTERM (apps/api/test/image/smoke.sh).

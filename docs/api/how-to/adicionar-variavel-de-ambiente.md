@@ -41,8 +41,24 @@ Como fazer a aplicação ler uma variável nova, validada no boot e tipada no c�
 
 5. Acrescente a variável à tabela de [Configuração](../reference/configuracao.md) e cubra a regra nova em `apps/api/src/config/env.schema.spec.ts`.
 
-6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `apps/api/vitest.config.ts` e no objeto `required` de `apps/api/src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação.
+6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `apps/api/vitest.config.ts` e no objeto `required` de `apps/api/src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação. Os testes leem a variável dali, e não do shell: o Turborepo roda as tasks de teste sem o ambiente do shell.
 
 Não leia `process.env` fora de `apps/api/src/config/env.schema.ts`: o `pnpm lint` reprova. Leia o valor pelo namespace.
 
 Uma variável obrigatória nova é uma mudança incompatível: o commit leva `!` e o rodapé `BREAKING CHANGE:`, como descreve o `CONTRIBUTING.md`.
+
+## Variável que uma task lê do shell
+
+O caso acima é o de uma variável da aplicação. Uma variável de ferramenta, que um script lê do ambiente do shell durante uma [task](../../glossario.md) do Turborepo (por exemplo, uma opção do Testcontainers), é outro caso: o turbo roda as tasks no modo estrito e não repassa o ambiente do shell.
+
+Acrescente o nome ao `passThroughEnv` da task, no `turbo.json` da raiz. O `*` vale como curinga:
+
+```json
+"test:int": {
+  "dependsOn": ["^build"],
+  "cache": false,
+  "passThroughEnv": ["TESTCONTAINERS_*", "MINHA_FERRAMENTA_*"]
+}
+```
+
+Numa task com cache, o valor de uma variável do `passThroughEnv` não entra no hash: mudar o valor não refaz a task. Se o resultado da task depende do valor, declare a variável em `env`, e não em `passThroughEnv`. As regras estão em [Monorepo](../../reference/monorepo.md#ambiente) e, as do hash, em [Cache](../../reference/monorepo.md#cache).

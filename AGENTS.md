@@ -8,7 +8,7 @@ Template para workflow de desenvolvimento com IA, organizado como monorepo pnpm:
 | `apps/api` | API em NestJS: ESM, Vitest, PostgreSQL com Drizzle, validação com Zod | `apps/api/AGENTS.md`, lido ao tocar um arquivo do app |
 
 ## Comandos
-Rodam da raiz e delegam ao app `api`:
+Rodam da raiz. Os checks rodam pelo Turborepo, que guarda em cache o que não mudou; os demais delegam ao app `api`:
 
 ```bash
 docker compose up -d        # PostgreSQL e Mailpit locais
@@ -30,6 +30,8 @@ Em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobre
 1. Skills oficiais do Nest (instale ou atualize com `pnpm dlx @nestjs/skills add --dir apps/api/.claude/skills`). Para o Drizzle, a skill oficial `drizzle`, que vem do `drizzle-kit` instalado e que o `pnpm install` liga em `.claude/skills/`, na raiz.
 2. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 3. Documentação oficial na web (índice: https://docs.nestjs.com/llms.txt).
+
+Para a configuração do monorepo (`turbo.json`, tasks, cache, `turbo prune`), carregue a skill `turborepo`, de `.claude/skills/`, e leia `docs/reference/monorepo.md`.
 
 O código fica alinhado às recomendações dessas fontes. Quando um motivo concreto justificar divergir delas, leve a decisão ao usuário antes de implementar: o que a fonte recomenda, o que você propõe, por que compensa e o custo de cada caminho.
 

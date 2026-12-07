@@ -10,13 +10,24 @@ WORKDIR /app
 RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
     npm install --global "pnpm@$(node -p "require('/tmp/package.json').devEngines.packageManager.version")"
 
-# Compiles to dist/ with the devDependencies (Nest CLI, TypeScript).
+# The part of the monorepo the app needs: out/json has the package.json files
+# and the pruned lockfile, out/full has the sources. turbo is installed at the
+# version of devDependencies in the root package.json, the one the lockfile
+# has, and before the sources are copied: a change in the code does not
+# download it again.
+FROM base AS prune
+RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
+    npm install --global "turbo@$(node -p "require('/tmp/package.json').devDependencies.turbo")"
+COPY . .
+RUN TURBO_TELEMETRY_DISABLED=1 turbo prune api --docker
+
+# Compiles to dist/ with the devDependencies (Nest CLI, TypeScript). The
+# install layer is rebuilt only when a package.json or the lockfile changes.
 FROM base AS build
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/api/package.json apps/api/
+COPY --from=prune /app/out/json/ .
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm install --store-dir /var/cache/pnpm --frozen-lockfile
-COPY apps/api apps/api
+COPY --from=prune /app/out/full/ .
 RUN pnpm --filter api run build
 # Only what the app imports at run time, copied out of the monorepo. Optional
 # packages stay: that is how a native dependency ships the binary of each
