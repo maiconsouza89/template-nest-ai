@@ -11,7 +11,7 @@ superseded-by:
 
 ## Contexto e problema
 
-O [ADR 0017](0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) preparou `apps/web` e deixou para depois o framework, o deploy e como o front fala com a API. A [pesquisa do monorepo](../product/research/monorepo-template/relatorio.md) recomendava esperar dois projetos com o mesmo stack. O mantenedor decidiu pôr um esqueleto no template agora, pela [spec do web](../product/specs/web-nextjs/README.md). A escolha fixa como todo projeto derivado vai rodar, testar e implantar o web, e onde a sessão do usuário vai morar quando a autenticação entrar.
+O [ADR 0017](0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) preparou `apps/web` e deixou para depois o framework, o deploy e como o front fala com a API. A comparação feita antes do monorepo recomendava esperar dois projetos com o mesmo stack de front. O mantenedor decidiu pôr um esqueleto no template agora. A escolha fixa como todo projeto derivado vai rodar, testar e implantar o web, e onde a sessão do usuário vai morar quando a autenticação entrar.
 
 ## Opções consideradas
 
