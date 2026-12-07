@@ -129,7 +129,7 @@ O cache é local: fica em `.turbo/cache/`, na raiz, e os logs de cada task em `a
 | `.claude/skills/` | `turborepo` | No git, instalada com `DO_NOT_TRACK=1 pnpm dlx skills add vercel/turborepo --agent claude-code --skill turborepo -y`; o `skills-lock.json` da raiz registra a origem. O mesmo comando a atualiza. |
 | `.claude/skills/` | `drizzle` | Fora do git: link que o `pnpm install` cria para a skill que vem no `drizzle-kit` instalado, aprovada em `permissions` no `pnpm-workspace.yaml`. |
 | `apps/api/.claude/skills/` | `nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing` | No git. O comando que as instala e atualiza está no [`AGENTS.md`](../../AGENTS.md#fontes-de-consulta). |
-| `apps/web/.claude/skills/` | `next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` | No git, instaladas de `vercel/next.js` com `pnpm dlx skills add vercel/next.js --agent claude-code --skill <nome> -y`, rodado em `apps/web/`; o `skills-lock.json` registra a origem. |
+| `apps/web/.claude/skills/` | `next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` | No git, instaladas de `vercel/next.js` com `pnpm dlx skills add vercel/next.js --agent claude-code --skill <nome> -y`, rodado em `apps/web/`; o `apps/web/skills-lock.json` registra a origem. O mesmo comando as atualiza. |
 
 A skill `turborepo` não traz a documentação: ela manda ler a que vem no pacote instalado, em `node_modules/turbo/docs/`, que é a da versão em uso.
 
