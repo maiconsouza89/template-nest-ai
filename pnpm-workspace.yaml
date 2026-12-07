@@ -3,7 +3,7 @@ packages:
   - packages/*
 
 # A `--filter` that matches no package fails instead of exiting with 0: the
-# root scripts and the CI filter by the name `api`.
+# root scripts that do not run through turbo filter by the name `api`.
 failIfNoMatch: true
 
 # Build scripts of dependencies, all denied: none is needed. ssh2 and

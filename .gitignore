@@ -3,6 +3,9 @@ dist
 node_modules
 build
 
+# Turborepo local cache and logs
+.turbo/
+
 # TypeScript build cache
 *.tsbuildinfo
 

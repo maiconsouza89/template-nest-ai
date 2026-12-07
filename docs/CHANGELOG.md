@@ -2,6 +2,21 @@
 
 ## Não lançado
 
+### 2026-12-07 — As tasks rodam pelo Turborepo
+
+Terceiro e último pull request da [spec da migração para monorepo](product/specs/migracao-monorepo.md): os checks da raiz passam a rodar pelo Turborepo 2.11.13, com cache local. Os comandos da raiz continuam com os mesmos nomes, e o comportamento da API não muda.
+
+- `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` rodam `turbo run <task>`, e `pnpm lint` roda as tasks `lint`, `check-types` e `lint:arch` em paralelo, antes do Prettier. Uma task que não mudou desde a última execução vem do cache, em `.turbo/`; `test:int` e `test:e2e` rodam sempre.
+- No app `api`, os scripts `lint:code` e `lint:types` passam a se chamar `lint` e `check-types`; `lint:arch` continua. O `lint` do app agora é só o oxlint: quem rodava `pnpm --filter api lint` para os três usa `pnpm lint`, da raiz.
+- Comando novo, `pnpm dev`: sobe a task `dev` de todos os apps pelo turbo, hoje só a API. `pnpm start:dev` continua.
+- `turbo.json` novo. As tasks rodam no modo estrito de ambiente, sem as variáveis do shell; `test:int` e `test:e2e` recebem `TESTCONTAINERS_*`. Os comandos `db:*`, `db:migrate:release` e `users:promote` continuam fora do turbo, por `pnpm --filter api`, para que um `DATABASE_URL` do shell chegue a eles.
+- O `Dockerfile` ganha o estágio `prune` (`turbo prune api --docker`): a instalação das dependências só é refeita quando um `package.json` ou o lockfile muda. O conteúdo da imagem é o mesmo.
+- O CI roda cada task com `pnpm turbo run <task>`, com a telemetria do turbo desligada.
+- A skill `turborepo` entra em `.claude/skills/`, com o `skills-lock.json` na raiz, e o `AGENTS.md` a indica para a configuração do monorepo.
+- Glossário: entra **Task**.
+
+Documentos: [Monorepo](reference/monorepo.md) · [Entrega](reference/entrega.md#jobs) · [Arquitetura](api/reference/arquitetura.md#comandos) · [Adicionar uma variável de ambiente](api/how-to/adicionar-variavel-de-ambiente.md#variável-que-uma-task-lê-do-shell) · [Glossário](glossario.md)
+
 ### 2026-12-05 — A API em `apps/api` e a documentação dela em `docs/api`
 
 Segundo dos três pull requests da [spec da migração para monorepo](product/specs/migracao-monorepo.md): o repositório vira um monorepo pnpm, com a API em `apps/api`. O comportamento da API não muda.

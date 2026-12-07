@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "topo": { "dependsOn": ["^topo"] },
+    "check-types": { "dependsOn": ["topo"] },
+    "lint": { "dependsOn": ["^build"] },
+    "lint:arch": {},
+    "test": { "dependsOn": ["^build"] },
+    "test:int": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["TESTCONTAINERS_*"]
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["TESTCONTAINERS_*"]
+    },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

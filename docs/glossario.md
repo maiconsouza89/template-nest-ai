@@ -61,6 +61,7 @@ Termos do template, em ordem alfabética.
 - **Store**: classe `*.store.ts` que guarda no banco o estado de um pacote e nada mais: os métodos da interface que o pacote define e o `deleteExpired(now)` que o job de limpeza chama. O de refresh tokens é o `DrizzleRefreshTokenStore`, e o de tokens de email, o `DrizzleEmailTokenStore`. O de sessões, `EmptySessionStore`, fica vazio: a aplicação não tem sessões.
 - **Tabela**: declaração Drizzle de uma tabela do banco, num arquivo `*.table.ts` da feature.
 - **Tarefa**: registro da feature `tasks`, com título, descrição, status e prazo, que pertence a uma organização; todo membro dela a vê e altera. Veja [Tarefas](api/reference/tarefas.md).
+- **Task**: script de um pacote que o Turborepo roda na ordem das dependências e guarda em cache, declarado em `turbo.json` (`build`, `lint`, `test`...). _Evitar_: tarefa, que é o registro da feature `tasks`. Veja [Monorepo](reference/monorepo.md#tasks).
 - **Template**: este repositório, como ponto de partida de um projeto novo. No GitHub, um repositório marcado como template oferece o botão **Use this template**. Veja [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md).
 - **Template de email**: arquivo HTML de `apps/api/src/mail/templates/` que, com um contexto, vira o corpo de um email.
 - **Token de email**: token de uso único enviado por email para provar que o endereço é da conta, na verificação de email e na redefinição de senha; guardado na tabela `email_tokens`. Veja [Autenticação](api/reference/autenticacao.md#token).

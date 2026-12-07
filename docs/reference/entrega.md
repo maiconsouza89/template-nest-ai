@@ -37,11 +37,11 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
-| `Lint and build` | `pnpm --filter api run lint:code`, `lint:types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm run build`, um passo cada, nessa ordem | 15 min |
+| `Lint and build` | `pnpm turbo run lint`, `check-types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm turbo run build`, um passo cada, nessa ordem | 15 min |
 | `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
-| `Test (unit)` | `pnpm test` | 20 min |
-| `Test (int)` | `pnpm test:int`, com o Docker do runner | 20 min |
-| `Test (e2e)` | `pnpm test:e2e`, com o Docker do runner | 20 min |
+| `Test (unit)` | `pnpm turbo run test` | 20 min |
+| `Test (int)` | `pnpm turbo run test:int`, com o Docker do runner | 20 min |
+| `Test (e2e)` | `pnpm turbo run test:e2e`, com o Docker do runner | 20 min |
 | `Docker image` | Só [numa tag](#imagem-docker-só-na-tag): `docker build` da [imagem de produção](#imagem-de-produção), sem publicá-la, e o [teste de fumaça](#teste-de-fumaça) nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
@@ -49,11 +49,13 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
-Os quatro passos de lint são o que `pnpm lint` encadeia: os três scripts de lint do app `api` e a formatação, que vale para o repositório inteiro. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
+Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.md#tasks) de lint do app `api` e a formatação, que vale para o repositório inteiro. Uma task acrescentada ao `lint` precisa ganhar o seu passo no workflow; sem isso, ela roda na máquina do desenvolvedor e não no CI.
+
+O turbo roda sem telemetria (`TURBO_TELEMETRY_DISABLED`) e sem cache entre execuções do workflow: cada runner começa sem a pasta `.turbo/`, e toda task roda.
 
 O `pnpm lint:docs` verifica, com o `remark-validate-links`, se todo link relativo e toda âncora de título resolvem em `docs/`, no `README.md`, no `REVIEW.md`, no `CONTRIBUTING.md` e nos dois `AGENTS.md`; links para a web não são verificados. Ele fica fora do `pnpm lint`, num job próprio, para rodar também no pull request só de documentação.
 
-Os comandos de cada camada de teste estão em [Testes](../api/reference/testes.md); os scripts de lint, em [Arquitetura](../api/reference/arquitetura.md).
+Os comandos de cada camada de teste estão em [Testes](../api/reference/testes.md); as tasks de lint, em [Arquitetura](../api/reference/arquitetura.md).
 
 ## Lançamento
 
@@ -73,21 +75,23 @@ A imagem Docker da aplicação: como o `apps/api/Dockerfile` a constrói, o que 
 docker build -f apps/api/Dockerfile -t template-nest-ai .
 ```
 
-O `apps/api/Dockerfile` tem quatro estágios e é construído a partir da raiz do repositório, que é o contexto do build. Só o último estágio vira a imagem.
+O `apps/api/Dockerfile` tem cinco estágios e é construído a partir da raiz do repositório, que é o contexto do build. Só o último estágio vira a imagem.
 
 | Estágio | O que faz |
 |---|---|
 | `node` | `node:26.14.0-slim`. Os outros estágios partem dele. |
-| `base` | Instala o pnpm, na versão de `devEngines.packageManager` do `package.json` da raiz. `build` parte dele. |
-| `build` | Instala todas as dependências (`pnpm install --frozen-lockfile`), compila com `pnpm --filter api run build` e separa o app com as dependências de produção em `/prod/api`, com `pnpm deploy --filter api --prod`. |
+| `base` | Instala o pnpm, na versão de `devEngines.packageManager` do `package.json` da raiz. `prune` e `build` partem dele. |
+| `prune` | Instala o turbo, na versão de `devDependencies` do `package.json` da raiz, antes de copiar os fontes, e roda `turbo prune api --docker`: separa o que o app `api` precisa do monorepo em `out/json/` (os `package.json` e o lockfile reduzido) e `out/full/` (os fontes). |
+| `build` | Copia `out/json/`, instala todas as dependências (`pnpm install --frozen-lockfile`), copia `out/full/`, compila com `pnpm --filter api run build` e separa o app com as dependências de produção em `/prod/api`, com `pnpm deploy --filter api --prod`. |
 | final | Parte de `node`, sem o pnpm. Copia de `build` o `node_modules` de `/prod/api` e o `dist/`, mais `apps/api/package.json` e `apps/api/drizzle/`. |
 
 - A versão exata do Node.js na linha `FROM` é a que o [Dependabot](#dependabot) atualiza. A versão maior acompanha a do `.nvmrc`.
-- A versão do pnpm tem uma fonte só, o `package.json` da raiz: o `apps/api/Dockerfile` e o CI a leem de lá. O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
+- A camada da instalação só é refeita quando um `package.json` ou o lockfile muda: uma mudança só de código reaproveita as dependências já instaladas.
+- As versões do pnpm e do turbo têm uma fonte só, o `package.json` da raiz: o `apps/api/Dockerfile` e o CI as leem de lá. A do turbo é exata; veja [Monorepo](monorepo.md#dependências). O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
 - O `pnpm-lock.yaml` tem dois documentos YAML: o primeiro guarda a versão do pnpm (`packageManagerDependencies`) e o segundo, as dependências do projeto. É o formato do pnpm 12 quando o projeto fixa a versão dele. Uma ferramenta que leia só o primeiro documento não vê dependência nenhuma; o Dependabot lê os dois.
 - Os scripts de instalação das dependências não rodam: o `allowBuilds` do `pnpm-workspace.yaml` nega os quatro que existem, e nenhum é necessário.
 - Os pacotes opcionais das dependências são instalados: é por eles que uma dependência nativa entrega o binário de cada plataforma.
-- O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos que o `apps/api/Dockerfile` copia. Nenhum `.env` entra.
+- O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos de que o `apps/api/Dockerfile` precisa. Um pacote novo em `packages/` de que a API dependa precisa entrar na lista; sem isso, o `turbo prune` não o encontra. Nenhum `.env` entra.
 
 ### Conteúdo
 
