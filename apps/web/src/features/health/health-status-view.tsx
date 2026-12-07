@@ -1,3 +1,4 @@
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import type { Health } from './get-health';
 
 const API = {
@@ -11,23 +12,27 @@ const DATABASE = {
   unknown: 'Banco de dados: estado desconhecido',
 } satisfies Record<Health['database'], string>;
 
+/** One probe: plain text when up, an alert when down or unknown. */
+function Status({
+  state,
+  children,
+}: {
+  state: 'up' | 'down' | 'unknown';
+  children: string;
+}) {
+  if (state === 'up') return <p className="text-green-700">{children}</p>;
+  return (
+    <Alert variant={state === 'down' ? 'destructive' : 'default'}>
+      <AlertTitle>{children}</AlertTitle>
+    </Alert>
+  );
+}
+
 export function HealthStatusView({ health }: { health: Health }) {
   return (
-    <ul className="mt-6 space-y-2">
-      <li className={health.api === 'up' ? 'text-green-700' : 'text-red-700'}>
-        {API[health.api]}
-      </li>
-      <li
-        className={
-          health.database === 'up'
-            ? 'text-green-700'
-            : health.database === 'down'
-              ? 'text-red-700'
-              : 'text-neutral-600'
-        }
-      >
-        {DATABASE[health.database]}
-      </li>
-    </ul>
+    <div className="space-y-2">
+      <Status state={health.api}>{API[health.api]}</Status>
+      <Status state={health.database}>{DATABASE[health.database]}</Status>
+    </div>
   );
 }

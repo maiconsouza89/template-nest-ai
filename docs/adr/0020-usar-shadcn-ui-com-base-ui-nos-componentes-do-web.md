@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 title: 'Usar shadcn/ui com Base UI nos componentes do web'
 description: 'Por que os componentes do web vêm do shadcn/ui sobre Base UI, copiados para o app, em vez de componentes próprios com Tailwind ou do shadcn/ui sobre Radix.'

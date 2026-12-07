@@ -1,16 +1,29 @@
 import Link from 'next/link';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 export default function HomePage() {
   return (
-    <>
-      <h1 className="text-3xl font-semibold">Template Nest AI</h1>
-      <p className="mt-4 text-neutral-600">
-        Esqueleto do web: um app Next.js que chama a API pelo servidor, com
-        tipos gerados do documento OpenAPI.
-      </p>
-      <Link href="/health" className="mt-8 inline-block underline">
-        Ver a saúde da API
-      </Link>
-    </>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h1>Template Nest AI</h1>
+        </CardTitle>
+        <CardDescription>
+          Esqueleto do web: um app Next.js que chama a API pelo servidor, com
+          tipos gerados do documento OpenAPI.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href="/health" className="underline underline-offset-4">
+          Ver a saúde da API
+        </Link>
+      </CardContent>
+    </Card>
   );
 }

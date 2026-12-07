@@ -8,7 +8,9 @@ Referência do `fetch` tipado com que o web chama a API: de onde vêm os tipos, 
 |---|---|
 | `apps/api/openapi.json` | O [documento OpenAPI versionado](../../api/reference/pipeline-http.md#documento-versionado), gerado da API. |
 | `apps/web/src/lib/api/schema.d.ts` | Os tipos gerados do documento pelo openapi-typescript. Versionado, e fora do ESLint e do Prettier. Não edite à mão. |
-| `apps/web/src/lib/api/client.ts` | `getApiClient()`, com o openapi-fetch. O único lugar que conhece a URL da API. |
+| `apps/web/src/lib/api/client.ts` | `createApiClient()`, com o openapi-fetch. O único lugar que conhece a URL da API. |
+| `apps/web/src/lib/api/request-api.ts` | `getRequestApi()`, o cliente da requisição que o web está atendendo. |
+| `apps/web/src/lib/api/problems.ts` | As mensagens em pt-BR dos erros da API; veja [Componentes](componentes.md#erros-de-formulário). |
 
 ## Gerar os tipos
 
@@ -20,21 +22,29 @@ O comando roda, pelo turbo, a task `openapi` da API e depois a `generate` do web
 
 O passo `OpenAPI document is up to date` do [CI](../../reference/entrega.md#jobs) roda o mesmo comando e falha se um dos dois arquivos diferir do commitado.
 
-## `getApiClient()`
+## `getRequestApi()`
 
 ```ts
-import { getApiClient } from '@/lib/api/client';
+import { getRequestApi } from '@/lib/api/request-api';
 
-const { data, error, response } = await getApiClient().GET('/health', {
+const api = await getRequestApi();
+const { data, error, response } = await api.GET('/health', {
   signal: AbortSignal.timeout(2_000),
 });
 ```
 
-- O cliente é criado na primeira chamada, com `baseUrl: loadEnv().API_URL`, e reaproveitado. Nada no módulo lê o ambiente ao ser carregado.
+- É o cliente para atender uma requisição do web: toda chamada dele repete o `X-Forwarded-For` que o web recebeu; veja [Sessão](sessao.md#x-forwarded-for).
+- `getRequestApi(accessToken)` manda também `Authorization: Bearer`. Uma feature não passa o token à mão: usa [`getAuthenticatedApi()`](sessao.md#srclibsession), que o tira da sessão.
+- O cliente é criado a cada chamada e nunca guardado: os headers são de quem está pedindo.
+- Ele lê os headers da requisição, então só roda dentro de uma: num Server Component dinâmico, numa Server Action ou num Route Handler.
 - O módulo é `server-only`: só roda no servidor do Next.
-- Só `src/features/` o importa; o `pnpm lint` reprova o resto.
+- Só `src/features/` e `src/lib/session/` importam `src/lib/api/`; o `pnpm lint` reprova o resto.
 - O caminho, os parâmetros de rota e de query e o corpo são conferidos pelo TypeScript contra o documento. Uma rota que não está no `schema.d.ts` não compila.
 - O cliente não tem timeout próprio: passe `signal: AbortSignal.timeout(ms)` em cada chamada.
+
+## `createApiClient()`
+
+`createApiClient(headers?)`, de `client.ts`, cria um cliente com `baseUrl: loadEnv().API_URL` e os headers dados. É o que `getRequestApi()` usa por baixo, e o que serve fora de uma requisição, como num teste de unidade. Nada no módulo lê o ambiente ao ser carregado.
 
 ## Erros
 
@@ -50,11 +60,13 @@ Por isso toda chamada fica num `try/catch` **e** confere o `error`. O `type` do 
 
 A função da feature devolve um estado que a página mostra, e nenhuma exceção chega à página. O exemplo é `apps/web/src/features/health/get-health.ts`: a API fora do ar vira `{ api: 'down' }`, e o `/ready` com 503 vira `{ database: 'down' }`.
 
+Um proxy na frente da API pode responder um erro que não é um problema, como um 502 em HTML. O `error` então não tem `type`: `problemCode()`, de `problems.ts`, devolve `undefined` nesse caso, e `problemMessage()`, a mensagem genérica.
+
 ## Sem `client.use()`
 
 O openapi-fetch aceita middlewares com `client.use()`. O web não os usa: com um middleware registrado, o openapi-fetch gera um id por requisição com `Math.random()`, e isso quebra a pré-renderização com Cache Components ([issue #2486](https://github.com/openapi-ts/openapi-typescript/issues/2486)).
 
-O que um middleware faria, como mandar o `Authorization` em toda requisição, entra por um `fetch` próprio passado em `createClient({ fetch })`, em `client.ts`.
+O que um middleware faria, como mandar o `Authorization` em toda requisição, entra pelos `headers` de `createApiClient(headers)`: é o que `getRequestApi()` faz.
 
 ## Modo de manutenção
 

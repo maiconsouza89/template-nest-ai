@@ -143,6 +143,7 @@ O CI liga o `--affected` nos pull requests que só mudam `apps/`, `packages/` e 
 | `.claude/skills/` | `drizzle` | Fora do git: link que o `pnpm install` cria para a skill que vem no `drizzle-kit` instalado, aprovada em `permissions` no `pnpm-workspace.yaml`. |
 | `apps/api/.claude/skills/` | `nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing` | No git. O comando que as instala e atualiza está no [`AGENTS.md`](../../AGENTS.md#fontes-de-consulta). |
 | `apps/web/.claude/skills/` | `next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` | No git, instaladas de `vercel/next.js` com `pnpm dlx skills add vercel/next.js --agent claude-code --skill <nome> -y`, rodado em `apps/web/`; o `apps/web/skills-lock.json` registra a origem. O mesmo comando as atualiza. |
+| `apps/web/.claude/skills/` | `shadcn` | No git, instalada de `shadcn-ui/ui` com `DO_NOT_TRACK=1 pnpm dlx skills add shadcn/ui --agent claude-code --skill shadcn -y`, rodado em `apps/web/`; o `apps/web/skills-lock.json` registra a origem. O mesmo comando a atualiza. |
 
 A skill `turborepo` não traz a documentação: ela manda ler a que vem no pacote instalado, em `node_modules/turbo/docs/`, que é a da versão em uso.
 

@@ -1,4 +1,4 @@
-import { getApiClient } from '@/lib/api/client';
+import type { ApiClient } from '@/lib/api/client';
 
 export interface Health {
   api: 'up' | 'down';
@@ -10,19 +10,15 @@ export interface Health {
 const TIMEOUT_MS = 2_000;
 
 /**
- * Reads the liveness and the readiness of the API. Never throws: a page
- * shows the API down, it does not fail with it.
+ * Reads the liveness and the readiness of the API, with `client`. Never
+ * throws: a page shows the API down, it does not fail with it.
  */
-export async function getHealth(): Promise<Health> {
-  const client = getApiClient();
-  const [live, ready] = await Promise.all([
+export async function getHealth(client: ApiClient): Promise<Health> {
+  const probe = (path: '/health' | '/ready') =>
     answered(() =>
-      client.GET('/health', { signal: AbortSignal.timeout(TIMEOUT_MS) }),
-    ),
-    answered(() =>
-      client.GET('/ready', { signal: AbortSignal.timeout(TIMEOUT_MS) }),
-    ),
-  ]);
+      client.GET(path, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+    );
+  const [live, ready] = await Promise.all([probe('/health'), probe('/ready')]);
   if (live !== 'ok') return { api: 'down', database: 'unknown' };
   if (ready === 'none') return { api: 'up', database: 'unknown' };
   // `/ready` answers 503 when the database does not.

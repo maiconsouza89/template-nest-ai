@@ -1,6 +1,6 @@
 # Testes do web
 
-Referência das duas camadas de teste do web, da API falsa que as duas usam e do que cada ferramenta não cobre. Os nomes dos arquivos seguem os da API.
+Referência das duas camadas de teste do web, da API falsa que as duas usam, do teste de acessibilidade e do que cada ferramenta não cobre. Os nomes dos arquivos seguem os da API.
 
 | Camada | Arquivos | Ferramenta | Comando da raiz | Precisa de |
 |---|---|---|---|---|
@@ -15,13 +15,14 @@ O `apps/web/vitest.config.ts` tem dois projetos, separados pela extensão do arq
 
 | Projeto | Arquivos | Ambiente | Para quê |
 |---|---|---|---|
-| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts` e as que chamam a API, como `get-health.ts`. |
+| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts`, o cookie e as decisões da sessão, as mensagens dos erros da API e as que chamam a API, como `get-health.ts`. |
 | `jsdom` | `src/**/*.spec.tsx` | jsdom | Componentes síncronos, com o Testing Library. |
 
 - `globals: true`, como na API: `describe`, `it`, `expect` e `vi` não são importados. É também o que faz o Testing Library desmontar os componentes entre os testes.
 - O alias `@/` vem do `tsconfig.json`, por `resolve.tsconfigPaths`.
 - **`server-only`:** o pacote lança erro quando importado fora do servidor do Next. O `vitest.config.ts` troca o import por `apps/web/test/server-only.ts`, um módulo vazio, para os testes de `env.ts` e das features poderem importar o código de servidor.
-- Uma função que chama a API é testada contra a API falsa, e não com um mock do cliente: o teste sobe a API falsa numa porta livre e aponta a `API_URL` para ela, antes da primeira chamada.
+- Uma função que chama a API é testada contra a API falsa, e não com um mock do cliente: o teste sobe a API falsa numa porta livre, aponta a `API_URL` para ela e passa à função um `createApiClient()`.
+- O que lê cookie ou headers (`getSession()`, `getRequestApi()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções puras, testadas aqui: `unsealSession()`, `safeNext()` e `decideRouteAccess()`.
 
 Outros comandos:
 
@@ -52,31 +53,57 @@ O `apps/web/playwright.config.ts`:
 | Opção | Valor | Por quê |
 |---|---|---|
 | `testDir`, `testMatch` | `test/e2e`, `**/*.e2e-spec.ts` | O padrão do Playwright só encontra `*.spec.*` e `*.test.*`. |
-| `webServer` | Dois processos: `node test/fake-api.ts` na porta 4901 e, na 3901, `pnpm run prepare:standalone && node .next/standalone/apps/web/server.js`, com `API_URL` apontando para a API falsa | O teste não depende da API de verdade nem de Docker, e exercita o artefato da imagem. |
+| `webServer` | Dois processos: `node test/fake-api.ts` na porta 4901 e, na 3901, `pnpm run prepare:standalone && node .next/standalone/apps/web/server.js`, com `API_URL` apontando para a API falsa e uma `SESSION_SECRET` só dos testes | O teste não depende da API de verdade nem de Docker, e exercita o artefato da imagem. |
 | `reuseExistingServer` | Ligado fora do CI | Um servidor já de pé nessas portas é reaproveitado. |
 | `use.baseURL` | `http://localhost:3901` | São dois servidores: o endereço do web fica explícito. |
 | `projects` | Só Chromium | |
-| `workers` | 1 no CI | Como a documentação do Playwright recomenda. |
+| `workers` | 1 | Os arquivos de teste dividem a API falsa e o estado dela. |
 
 - **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
-- Os testes de um arquivo dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
-- **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto pode casar com as duas: filtre por visibilidade, como o `visibleText()` de `health.e2e-spec.ts`.
+- Os testes dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
+- `test/e2e/support.ts` tem o que os arquivos dividem: `setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `readAuth()` e `visibleText()`.
+- **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto pode casar com as duas: filtre por visibilidade, como o `visibleText()`.
+- **Cookie `Secure`:** o Chromium aceita o cookie da sessão em `http://localhost`. Por isso o `baseURL` usa `localhost`, e não `127.0.0.1`.
+- **Sem JavaScript:** `test.use({ javaScriptEnabled: false })` cobre os formulários como o servidor os entrega.
+- **Vencimento:** um teste que espera o access token vencer encurta a vida dele na API falsa, com `setAccessTokenLifetime(2)`.
+
+### Acessibilidade
+
+O `@axe-core/playwright` roda em cada página de formulário, sem erro, com erros de campo e com erro do formulário, e o teste falha com qualquer violação:
+
+```ts
+const { violations } = await new AxeBuilder({ page }).analyze();
+expect(violations).toEqual([]);
+```
 
 ## API falsa
 
-`apps/web/test/fake-api.ts` é um servidor `node:http` que responde `/health` e `/ready` com os corpos dos schemas da API.
+`apps/web/test/fake-api.ts` é um servidor `node:http` que responde as rotas que o web chama, com os corpos da API, tipados pelo `schema.d.ts`.
 
-| Estado | Comportamento |
+| Rota | O que responde |
 |---|---|
-| `ok` | As duas rotas respondem 200. |
-| `database-down` | `/ready` responde o problema 503 da API; `/health` responde 200. |
-| `offline` | O socket fecha sem resposta, como com a API fora do ar. |
+| `GET /health`, `GET /ready` | As verificações de vida e de prontidão. |
+| `POST /api/v1/auth/login` | Um par de tokens novo, de uma família nova, ou o 401 `invalid_credentials`. |
+| `POST /api/v1/auth/logout` | 204, e a família do refresh token fica revogada. 401 sem um access token válido. |
+| `GET /api/v1/users/me` | A conta do access token, ou 401 quando ele é desconhecido ou venceu. |
+
+A autenticação tem estado: os tokens são emitidos, vencem e são revogados. As contas são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`.
+
+Os testes a dirigem pelas rotas sob `/__`:
+
+| Rota | Efeito |
+|---|---|
+| `POST /__state` com `{ "state" }` | O que a API inteira responde: `ok`; `database-down`, em que `/ready` responde o problema 503; `offline`, em que o socket fecha sem resposta, como com a API fora do ar. |
+| `POST /__auth` com `{ "expiresIn" }` | Os segundos que um access token dura, dali em diante. O padrão é 900. |
+| `GET /__auth` | As famílias (`email`, `revoked`) e as requisições recebidas (`method`, `path`, `headers`). |
+| `DELETE /__auth` | Esquece tokens, famílias e requisições, e volta o `expiresIn` ao padrão. |
 
 - **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`.
 - **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.
-- **Num e2e:** o Playwright sobe o arquivo como processo. O teste troca o estado com `POST /__state` e o corpo `{ "state": "<estado>" }`, no endereço de `FAKE_API_URL`.
-- Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o corpo do schema da API. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
+- **Num e2e:** o Playwright sobe o arquivo como processo, e o teste usa as funções de `test/e2e/support.ts`, no endereço de `FAKE_API_URL`.
+- Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o tipo do schema. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
+- O arquivo só importa tipos do `schema.d.ts`: o teste de fumaça o roda sozinho num container, sem o resto do repositório.
 
 ## Imagem
 

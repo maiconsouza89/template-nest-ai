@@ -45,6 +45,9 @@ docker compose up -d --wait   # PostgreSQL e Mailpit
 pnpm db:migrate               # cria as tabelas
 
 cp apps/web/.env.example apps/web/.env.local
+# Preencha SESSION_SECRET no apps/web/.env.local com outra saída de:
+openssl rand -base64 32
+
 pnpm dev                      # API em http://localhost:4000 e web em http://localhost:3000
 ```
 

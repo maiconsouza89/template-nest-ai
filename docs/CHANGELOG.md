@@ -2,6 +2,25 @@
 
 ## Não lançado
 
+### 2026-12-07 — Entrar e sair no web
+
+A fatia 1 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-1-entrar-e-sair.md): uma conta que já existe entra no web, vê `/account` e o próprio email no cabeçalho, e sai. A API não muda. Ainda não há renovação: a sessão dura o mesmo que o access token, 15 minutos, e depois o usuário volta ao login.
+
+- **Componentes.** O shadcn/ui com Base UI entra em `apps/web/src/components/ui/`, com `Alert`, `Button`, `Card`, `Field`, `Input` e `Spinner`; `/` e `/health` passam a usá-los. O [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) passa a `accepted`. A skill `shadcn` entra em `apps/web/.claude/skills/`, com a origem no `apps/web/skills-lock.json`, e o MCP `shadcn` no `.mcp.json` da raiz; os dois entram nas fontes de consulta do `apps/web/AGENTS.md`.
+- **Ambiente.** Variável nova e obrigatória no web, `SESSION_SECRET`: o base64 de exatamente 32 bytes, validado quando o servidor sobe.
+- **Sessão.** `apps/web/src/lib/session/`: o cookie `__Host-Http-session`, um JWE com os tokens (`HttpOnly`, `Secure`, `SameSite=Lax`), `getSession()`, `getCurrentUser()`, `getAuthenticatedApi()` e `revokeSession()`. A regra `api-client-only-in-features` passa a aceitar essa pasta.
+- **Proxy.** `apps/web/src/proxy.ts` roda antes de toda rota e fecha tudo por padrão: públicas são `/` e `/health`, e `/login` é só para quem não tem sessão. Um cookie adulterado ou vencido é apagado.
+- **Login e logout.** `/login`, com erros sem os balões do navegador, checagem ao sair do campo e funcionando sem JavaScript; `/account`; e o menu do cabeçalho, com **Entrar** ou o email, **Conta** e **Sair**. O logout apaga o cookie mesmo com a API fora do ar.
+- **Cliente da API.** `getApiClient()` sai. Entram `getRequestApi()`, que repete em toda chamada o `X-Forwarded-For` que o web recebeu, e `createApiClient()`. `getHealth()` passa a receber o cliente.
+- **Além da spec.** Três pontos que a implementação acrescentou:
+  - `safeNext()` também recusa caracteres de controle e o caminho que vira `//...` depois de normalizado;
+  - `getCurrentUser()` manda ao login com `reauth=1`, que o proxy deixa passar: sem isso, um cookie que a API recusa (conta apagada, segredo trocado) ficaria num redirecionamento sem fim entre `/account` e `/login`;
+  - o login só revoga a sessão anterior depois que a API aceita a nova, para uma senha errada não derrubar quem estava logado.
+- **Testes.** A API falsa ganha a autenticação com estado e as rotas `/__auth`; os e2e cobrem os cenários da fatia, o formulário sem JavaScript e a acessibilidade de `/login`, com o `@axe-core/playwright`; o teste de fumaça confere que uma `SESSION_SECRET` inválida encerra o processo. Os e2e passam a rodar com um worker só.
+- **Glossário:** entra **Sessão**.
+
+Documentos: [Sessão](web/reference/sessao.md) · [Componentes](web/reference/componentes.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Arquitetura](web/reference/arquitetura.md) · [Configuração](web/reference/configuracao.md#variáveis-de-ambiente) · [Cliente da API](web/reference/cliente-da-api.md) · [Testes](web/reference/testes.md) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Criar uma página](web/how-to/criar-uma-pagina.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md#em-produção) · [Conhecer o web](web/tutorials/conhecer-o-web.md) · [Entrega](reference/entrega.md#teste-de-fumaça-do-web) · [Monorepo](reference/monorepo.md) · [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Spec da autenticação no web
 
 Só documentação: nenhum código muda. A autenticação no web ganha pesquisa, spec e dois ADRs propostos, antes da implementação. A spec leva ao web os fluxos de conta que a API já oferece (entrar, sair, continuar logado, criar conta, confirmar o email, recuperar a senha e aceitar um convite) em seis fatias verticais, cada uma com os critérios de aceite em cenários BDD.

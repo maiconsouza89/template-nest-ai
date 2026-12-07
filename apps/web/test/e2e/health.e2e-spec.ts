@@ -1,21 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
-import type { FakeApiState } from '../fake-api';
+import { expect, test } from '@playwright/test';
+import { setApiState, visibleText } from './support';
 
 // The tests share the fake API, so they run one after the other.
 test.describe.configure({ mode: 'serial' });
-
-async function setApiState(state: FakeApiState): Promise<void> {
-  const response = await fetch(`${process.env.FAKE_API_URL}/__state`, {
-    method: 'POST',
-    body: JSON.stringify({ state }),
-  });
-  expect(response.ok).toBe(true);
-}
-
-// With Cache Components, the previous page stays hidden in the DOM after a
-// navigation in the browser: only match what is visible.
-const visibleText = (page: Page, text: string) =>
-  page.getByText(text, { exact: true }).filter({ visible: true });
 
 test.afterAll(() => setApiState('ok'));
 
