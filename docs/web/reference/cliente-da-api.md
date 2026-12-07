@@ -34,7 +34,7 @@ const { data, error, response } = await api.GET('/health', {
 ```
 
 - É o cliente para atender uma requisição do web: toda chamada dele repete o `X-Forwarded-For` que o web recebeu; veja [Sessão](sessao.md#x-forwarded-for).
-- `getRequestApi(accessToken)` manda também `Authorization: Bearer`. Uma feature não passa o token à mão: usa [`getAuthenticatedApi()`](sessao.md#srclibsession), que o tira da sessão.
+- `getRequestApi(accessToken)` manda também `Authorization: Bearer`. Uma feature não passa o token à mão: usa [`getAuthenticatedApi(next)`](sessao.md#srclibsession), que o tira da sessão.
 - O cliente é criado a cada chamada e nunca guardado: os headers são de quem está pedindo.
 - Ele lê os headers da requisição, então só roda dentro de uma: num Server Component dinâmico, numa Server Action ou num Route Handler.
 - O módulo é `server-only`: só roda no servidor do Next.

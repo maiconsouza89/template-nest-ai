@@ -31,8 +31,10 @@ export const EXPIRED_SESSION_COOKIE = [
 export interface Session {
   accessToken: string;
   refreshToken: string;
+  /** When the tokens were issued: at the login or at the last renewal. */
+  issuedAt: number;
   accessExpiresAt: number;
-  /** When the session ends. Until the web renews it, with the access token. */
+  /** When the session ends, unless renewed: with its refresh token. */
   expiresAt: number;
 }
 
@@ -43,9 +45,10 @@ const toKey = (secret: string) => Buffer.from(secret, 'base64');
 
 /** Encrypts `session` into the value of the cookie, a JWE. */
 export function sealSession(session: Session, secret: string): Promise<string> {
-  const { expiresAt, ...claims } = session;
+  const { issuedAt, expiresAt, ...claims } = session;
   return new EncryptJWT(claims)
     .setProtectedHeader(ENCRYPTION)
+    .setIssuedAt(issuedAt)
     .setExpirationTime(expiresAt)
     .encrypt(toKey(secret));
 }
@@ -63,18 +66,25 @@ export async function unsealSession(
     const { payload } = await jwtDecrypt(value, toKey(secret), {
       keyManagementAlgorithms: [ENCRYPTION.alg],
       contentEncryptionAlgorithms: [ENCRYPTION.enc],
-      requiredClaims: ['exp'],
+      requiredClaims: ['iat', 'exp'],
     });
-    const { accessToken, refreshToken, accessExpiresAt, exp } = payload;
+    const { accessToken, refreshToken, accessExpiresAt, iat, exp } = payload;
     if (
       typeof accessToken !== 'string' ||
       typeof refreshToken !== 'string' ||
       typeof accessExpiresAt !== 'number' ||
+      typeof iat !== 'number' ||
       typeof exp !== 'number'
     ) {
       return null;
     }
-    return { accessToken, refreshToken, accessExpiresAt, expiresAt: exp };
+    return {
+      accessToken,
+      refreshToken,
+      issuedAt: iat,
+      accessExpiresAt,
+      expiresAt: exp,
+    };
   } catch {
     return null;
   }

@@ -6,7 +6,7 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
 ## Passos
 
-1. No Server Component que mostra os dados, chame `getCurrentUser()` com o caminho da página. Ele devolve a conta, ou redireciona para o login, que volta para esse caminho depois:
+1. No Server Component que mostra os dados, chame `getCurrentUser()` com o caminho da página, e a query se ela importa. Ele devolve a conta, ou redireciona: para o login, sem sessão, ou para `/session/refresh`, que renova o access token. Os dois voltam para esse caminho depois:
 
    ```tsx
    // apps/web/src/features/tasks/task-list.tsx
@@ -22,39 +22,47 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
    O componente lê o cookie, então é dinâmico: fica dentro de `<Suspense>` na página, como em [Criar uma página](criar-uma-pagina.md).
 
-2. Para chamar uma rota fechada da API, use `getAuthenticatedApi()`, que manda o access token da sessão:
+2. Para chamar uma rota fechada da API, use `getAuthenticatedApi()`, com o mesmo caminho. Ele manda o access token da sessão e, como `getCurrentUser()`, redireciona para `/session/refresh` quando o token está na hora de renovar. Se a API responder 401 mesmo assim, chame `redirectRefusedSession()`:
 
    ```ts
    // apps/web/src/features/organizations/get-organizations.ts
-   import { getAuthenticatedApi } from '@/lib/session/current-user';
+   import {
+     getAuthenticatedApi,
+     redirectRefusedSession,
+   } from '@/lib/session/current-user';
 
    export async function getOrganizations() {
-     const api = await getAuthenticatedApi();
+     const api = await getAuthenticatedApi('/organizations');
      if (!api) return { status: 'signed-out' } as const;
-     const { data } = await api.GET('/api/v1/organizations', {
+     const { data, response } = await api.GET('/api/v1/organizations', {
        signal: AbortSignal.timeout(5_000),
      });
+     if (response.status === 401) await redirectRefusedSession('/organizations');
      return data
        ? ({ status: 'ok', organizations: data.items } as const)
        : ({ status: 'unavailable' } as const);
    }
    ```
 
-   Trate os erros como em [Chamar uma rota da API](chamar-uma-rota-da-api.md).
+   Trate os outros erros como em [Chamar uma rota da API](chamar-uma-rota-da-api.md).
 
-3. Numa Server Action fechada, chame `getCurrentUser()` no começo. O proxy não basta: uma ação é um `POST` para a rota onde é usada, e pode ser chamada sem a página.
+3. Numa Server Action fechada, chame `renewSession()` e depois `getCurrentUser()`, no começo. O proxy não basta: uma ação é um `POST` para a rota onde é usada, e pode ser chamada sem a página.
 
    ```ts
    // apps/web/src/features/tasks/actions.ts
    'use server';
 
    import { getCurrentUser } from '@/lib/session/current-user';
+   import { renewSession } from '@/lib/session/renew-session';
 
    export async function createTask(formData: FormData) {
+     await renewSession();
      await getCurrentUser('/tasks');
      // ...
    }
    ```
+
+   O `renewSession()` renova o access token na própria ação, que pode gravar o cookie. Sem ele, `getCurrentUser()` redirecionaria para `/session/refresh` quando o token estivesse na hora de renovar, e o formulário enviado se perderia. Veja [Sessão](../reference/sessao.md#onde-a-renovação-roda).
 
 4. Cubra no e2e o caminho sem sessão: abrir a página leva a `/login?next=...`. Veja `apps/web/test/e2e/auth.e2e-spec.ts`.
 
@@ -66,6 +74,8 @@ Acrescente o caminho exato a `PUBLIC_ROUTES`, em `apps/web/src/lib/session/route
 
 Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, sem redirecionar. O menu do cabeçalho, `apps/web/src/features/auth/user-menu.tsx`, é o exemplo.
 
+`findCurrentUser()` não renova: com o access token na hora de renovar, devolve `null`. O cabeçalho pede a renovação pelo navegador, e a página é rendida de novo, com a conta, logo depois.
+
 ## Se algo der errado
 
 | Sintoma | Causa |
@@ -73,4 +83,5 @@ Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, s
 | A página pública redireciona para o login | O caminho não está em `PUBLIC_ROUTES`, ou está com outra grafia: a lista compara o caminho exato. |
 | Uma imagem de `public/` não carrega para quem não tem sessão | Arquivos de `public/` passam pelo proxy. Liste o caminho em `PUBLIC_ROUTES` ou exclua-o no `matcher` de `apps/web/src/proxy.ts`. |
 | O login funciona e a página volta ao login, sem erro | O navegador descartou o cookie: o web está em HTTP fora do `localhost`. Veja [Sessão](../reference/sessao.md#cookie). |
+| Um formulário enviado some de vez em quando, e a página volta sem a mudança | A Server Action não chama `renewSession()` antes de `getCurrentUser()`: com o access token na hora de renovar, ela redireciona em vez de continuar. |
 | O `next build` falha com `Uncached data was accessed outside of <Suspense>` | O componente que chama `getCurrentUser()` está fora de `<Suspense>`. |

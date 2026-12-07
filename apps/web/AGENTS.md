@@ -35,7 +35,7 @@ As skills do Nest, de `apps/api/.claude/skills/`, não valem aqui.
 
 ## Regras do app
 - A API só se chama do servidor, por uma função de `src/features/<feature>/` ou de `src/lib/session/`, com `getRequestApi()`, de `src/lib/api/request-api.ts`, ou, numa rota que exige login, `getAuthenticatedApi()`. Uma página ou um componente não chama a API direto.
-- Toda página nasce fechada: o proxy (`src/proxy.ts`) só olha o cookie. A página e cada Server Action fechada chamam `getCurrentUser()`, de `src/lib/session/current-user.ts`. Uma rota pública entra na lista de `src/lib/session/route-access.ts`.
+- Toda página nasce fechada: o proxy (`src/proxy.ts`) só olha o cookie. A página e cada Server Action fechada chamam `getCurrentUser()`, de `src/lib/session/current-user.ts`. A Server Action chama antes `renewSession()`, de `src/lib/session/renew-session.ts`: uma página renova a sessão por redirecionamento, e numa ação ele jogaria fora o formulário. Uma rota pública entra na lista de `src/lib/session/route-access.ts`.
 - Um formulário fica fora de `<Suspense>`, para funcionar sem JavaScript, e mostra os erros como em `docs/web/reference/componentes.md`.
 - Um componente que lê o ambiente ou a API chama `await connection()`, de `next/server`, antes. Sem isso, o build grava o resultado como HTML estático.
 - Nada que dependa de cookie ou da API entra em `'use cache'`.
@@ -49,8 +49,8 @@ As skills do Nest, de `apps/api/.claude/skills/`, não valem aqui.
 O detalhe de cada convenção está em `docs/web/`, na raiz do repositório:
 - `docs/web/reference/`: [arquitetura](../../docs/web/reference/arquitetura.md), [configuração](../../docs/web/reference/configuracao.md), [cliente da API](../../docs/web/reference/cliente-da-api.md), [sessão](../../docs/web/reference/sessao.md), [componentes](../../docs/web/reference/componentes.md) e [testes](../../docs/web/reference/testes.md). Leia o do que a tarefa toca antes de mexer nele.
 - `docs/web/how-to/`: [chamar uma rota da API](../../docs/web/how-to/chamar-uma-rota-da-api.md), [criar uma página](../../docs/web/how-to/criar-uma-pagina.md), [proteger uma página](../../docs/web/how-to/proteger-uma-pagina.md), [adicionar uma variável de ambiente](../../docs/web/how-to/adicionar-variavel-de-ambiente.md) e [rodar a imagem de produção](../../docs/web/how-to/rodar-a-imagem-de-producao.md).
-- `docs/web/explanation/`: [por que o web só chama a API do servidor](../../docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md).
-- `docs/adr/`: o porquê das decisões (0018, 0019 e 0020).
+- `docs/web/explanation/`: [por que o web só chama a API do servidor](../../docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md) e [por que a sessão renova uma troca por vez](../../docs/web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md).
+- `docs/adr/`: o porquê das decisões (0018, 0019, 0020 e 0021).
 - `docs/glossario.md`: os termos do projeto.
 
 O bloco abaixo é escrito pelo `next dev` e acompanha a versão instalada do Next: não o edite, e commite a mudança quando um upgrade o alterar.

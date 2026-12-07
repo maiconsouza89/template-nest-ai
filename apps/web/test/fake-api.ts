@@ -12,6 +12,8 @@ import type { components } from '../src/lib/api/schema';
 // web calls with the bodies of the API, typed by the generated schema:
 //   GET  /health, /ready        the probes;
 //   POST /api/v1/auth/login     a new token pair, of a new family;
+//   POST /api/v1/auth/refresh   exchanges a refresh token, once: one that
+//                               comes back revokes its family;
 //   POST /api/v1/auth/logout    revokes the family of the refresh token;
 //   GET  /api/v1/users/me       the account of the access token.
 // The authentication has state: tokens are issued, expire and are revoked.
@@ -23,6 +25,7 @@ import type { components } from '../src/lib/api/schema';
 //            offline        the socket closes with no response, as when the
 //                           API is down.
 //   POST   /__auth   { "expiresIn" }  seconds an access token lasts, from now on;
+//   POST   /__auth/revoke             revokes every family, as a password reset;
 //   GET    /__auth                    the families and the requests received;
 //   DELETE /__auth                    forgets tokens, families and requests.
 
@@ -107,8 +110,30 @@ export async function startFakeApi(
   let requests: FakeRequest[] = [];
   // By access token: whose it is and when it expires, in ms since 1970.
   const accessTokens = new Map<string, { email: string; expiresAt: number }>();
-  // By refresh token: its family.
-  const refreshTokens = new Map<string, FakeFamily>();
+  // By refresh token: its family, and whether it was already exchanged.
+  const refreshTokens = new Map<
+    string,
+    { family: FakeFamily; spent: boolean }
+  >();
+  /** What the API knows of the `refreshToken` of a body, if anything. */
+  const findRefreshToken = ({ refreshToken }: Record<string, unknown>) =>
+    typeof refreshToken === 'string'
+      ? refreshTokens.get(refreshToken)
+      : undefined;
+  /** A new token pair of `family`, with the lifetime of the moment. */
+  const issue = (family: FakeFamily): TokenPair => {
+    const pair: TokenPair = {
+      accessToken: randomUUID(),
+      expiresIn,
+      refreshToken: randomUUID(),
+    };
+    accessTokens.set(pair.accessToken, {
+      email: family.email,
+      expiresAt: Date.now() + expiresIn * 1000,
+    });
+    refreshTokens.set(pair.refreshToken, { family, spent: false });
+    return pair;
+  };
 
   const server: Server = createServer(async (req, res) => {
     const method = req.method ?? 'GET';
@@ -145,6 +170,10 @@ export async function startFakeApi(
       }
       state = next as FakeApiState;
       return json(200, { state });
+    }
+    if (path === '/__auth/revoke' && method === 'POST') {
+      for (const family of families) family.revoked = true;
+      return json(200, { families });
     }
     if (path === '/__auth') {
       if (method === 'POST') {
@@ -189,27 +218,24 @@ export async function startFakeApi(
       }
       const family: FakeFamily = { email, revoked: false };
       families.push(family);
-      const pair: TokenPair = {
-        accessToken: randomUUID(),
-        expiresIn,
-        refreshToken: randomUUID(),
-      };
-      accessTokens.set(pair.accessToken, {
-        email,
-        expiresAt: Date.now() + expiresIn * 1000,
-      });
-      refreshTokens.set(pair.refreshToken, family);
-      return json(200, pair);
+      return json(200, issue(family));
+    }
+
+    if (path === '/api/v1/auth/refresh' && method === 'POST') {
+      const token = findRefreshToken(await readJson(req));
+      // A spent token that comes back: two parties hold it.
+      if (token?.spent) token.family.revoked = true;
+      if (!token || token.spent || token.family.revoked) {
+        return problem(401, 'invalid_refresh_token', 'Invalid refresh token.');
+      }
+      token.spent = true;
+      return json(200, issue(token.family));
     }
 
     if (path === '/api/v1/auth/logout' && method === 'POST') {
       if (!authenticate()) return unauthorized();
-      const { refreshToken } = await readJson(req);
-      const family =
-        typeof refreshToken === 'string'
-          ? refreshTokens.get(refreshToken)
-          : undefined;
-      if (family) family.revoked = true;
+      const token = findRefreshToken(await readJson(req));
+      if (token) token.family.revoked = true;
       res.writeHead(204);
       return void res.end();
     }

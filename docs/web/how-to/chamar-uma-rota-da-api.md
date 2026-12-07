@@ -26,7 +26,7 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
      | { status: 'unavailable' };
 
    export async function getOrganizations(): Promise<OrganizationsResult> {
-     const api = await getAuthenticatedApi();
+     const api = await getAuthenticatedApi('/organizations');
      if (!api) return { status: 'signed-out' };
      try {
        const { data, error } = await api.GET('/api/v1/organizations', {
@@ -47,6 +47,7 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
 
    - O caminho, os parâmetros e o corpo são conferidos pelo TypeScript contra o documento OpenAPI.
    - Peça o cliente dentro da função, nunca no topo do módulo: ele lê os headers e o cookie da requisição.
+   - `getAuthenticatedApi()` recebe o caminho da página: com o access token na hora de renovar, ele redireciona para `/session/refresh`, que volta para esse caminho. Para o 401 e para as Server Actions, veja [Proteger uma página](proteger-uma-pagina.md).
    - Os dois clientes repetem o `X-Forwarded-For` da requisição; veja [Sessão](../reference/sessao.md#x-forwarded-for).
    - Devolva só o que a página usa, e não a resposta inteira da API.
 

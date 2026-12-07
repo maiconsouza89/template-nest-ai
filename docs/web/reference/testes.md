@@ -15,14 +15,14 @@ O `apps/web/vitest.config.ts` tem dois projetos, separados pela extensão do arq
 
 | Projeto | Arquivos | Ambiente | Para quê |
 |---|---|---|---|
-| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts`, o cookie e as decisões da sessão, as mensagens dos erros da API e as que chamam a API, como `get-health.ts`. |
+| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts`, o cookie, o single-flight e as decisões da sessão, as mensagens dos erros da API e as que chamam a API, como `get-health.ts`. |
 | `jsdom` | `src/**/*.spec.tsx` | jsdom | Componentes síncronos, com o Testing Library. |
 
 - `globals: true`, como na API: `describe`, `it`, `expect` e `vi` não são importados. É também o que faz o Testing Library desmontar os componentes entre os testes.
 - O alias `@/` vem do `tsconfig.json`, por `resolve.tsconfigPaths`.
 - **`server-only`:** o pacote lança erro quando importado fora do servidor do Next. O `vitest.config.ts` troca o import por `apps/web/test/server-only.ts`, um módulo vazio, para os testes de `env.ts` e das features poderem importar o código de servidor.
 - Uma função que chama a API é testada contra a API falsa, e não com um mock do cliente: o teste sobe a API falsa numa porta livre, aponta a `API_URL` para ela e passa à função um `createApiClient()`.
-- O que lê cookie ou headers (`getSession()`, `getRequestApi()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções puras, testadas aqui: `unsealSession()`, `safeNext()` e `decideRouteAccess()`.
+- O que lê cookie ou headers (`getSession()`, `getRequestApi()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções puras, testadas aqui: `unsealSession()`, `safeNext()`, `decideRouteAccess()`, `isAccessTokenDue()` e `createSingleFlight()`.
 
 Outros comandos:
 
@@ -62,11 +62,13 @@ O `apps/web/playwright.config.ts`:
 - **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
 - Os testes dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
-- `test/e2e/support.ts` tem o que os arquivos dividem: `setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `readAuth()` e `visibleText()`.
+- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `revokeFamilies()`, `readAuth()` e `requestsTo()`), o login (`signIn()`, `fillLogin()` e os campos do formulário), `sessionCookie()`, `header()` e `visibleText()`.
 - **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto pode casar com as duas: filtre por visibilidade, como o `visibleText()`.
 - **Cookie `Secure`:** o Chromium aceita o cookie da sessão em `http://localhost`. Por isso o `baseURL` usa `localhost`, e não `127.0.0.1`.
 - **Sem JavaScript:** `test.use({ javaScriptEnabled: false })` cobre os formulários como o servidor os entrega.
-- **Vencimento:** um teste que espera o access token vencer encurta a vida dele na API falsa, com `setAccessTokenLifetime(2)`.
+- **Vencimento:** um teste que espera o access token vencer encurta a vida dele na API falsa, com `setAccessTokenLifetime(2)`, e volta aos 900 s antes da renovação, para o token novo não vencer no meio do teste. É o `signInAndExpire()` de `test/e2e/session.e2e-spec.ts`.
+- **Trocas contadas:** `requestsTo('/api/v1/auth/refresh')` devolve as trocas de refresh token que a API falsa recebeu.
+- **Sem JavaScript, o que chega por streaming fica escondido:** o cabeçalho com o email não aparece. Um teste sem JavaScript confere a URL e o que a API recebeu.
 
 ### Acessibilidade
 
@@ -85,10 +87,11 @@ expect(violations).toEqual([]);
 |---|---|
 | `GET /health`, `GET /ready` | As verificações de vida e de prontidão. |
 | `POST /api/v1/auth/login` | Um par de tokens novo, de uma família nova, ou o 401 `invalid_credentials`. |
+| `POST /api/v1/auth/refresh` | Um par novo da mesma família, e o refresh token enviado fica gasto. 401 `invalid_refresh_token` para um token desconhecido, gasto ou de uma família revogada. Um token gasto que volta revoga a família. |
 | `POST /api/v1/auth/logout` | 204, e a família do refresh token fica revogada. 401 sem um access token válido. |
 | `GET /api/v1/users/me` | A conta do access token, ou 401 quando ele é desconhecido ou venceu. |
 
-A autenticação tem estado: os tokens são emitidos, vencem e são revogados. As contas são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`.
+A autenticação tem estado: os tokens são emitidos, trocados, vencem e são revogados. As contas são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`.
 
 Os testes a dirigem pelas rotas sob `/__`:
 
@@ -96,6 +99,7 @@ Os testes a dirigem pelas rotas sob `/__`:
 |---|---|
 | `POST /__state` com `{ "state" }` | O que a API inteira responde: `ok`; `database-down`, em que `/ready` responde o problema 503; `offline`, em que o socket fecha sem resposta, como com a API fora do ar. |
 | `POST /__auth` com `{ "expiresIn" }` | Os segundos que um access token dura, dali em diante. O padrão é 900. |
+| `POST /__auth/revoke` | Revoga todas as famílias, como uma redefinição de senha. Os access tokens já emitidos continuam valendo até vencer. |
 | `GET /__auth` | As famílias (`email`, `revoked`) e as requisições recebidas (`method`, `path`, `headers`). |
 | `DELETE /__auth` | Esquece tokens, famílias e requisições, e volta o `expiresIn` ao padrão. |
 

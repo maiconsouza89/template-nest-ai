@@ -1,6 +1,6 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import type { components } from '../api/schema';
+import { cache } from 'react';
 import { loadEnv } from '../env';
 import {
   EXPIRED_SESSION_COOKIE,
@@ -10,9 +10,14 @@ import {
   sealSession,
   unsealSession,
 } from './cookie';
+import { nowInSeconds, sessionOf, type TokenPair } from './renewal';
 
-/** The tokens of a login, as the API answers them. */
-type TokenPair = components['schemas']['TokenPairResponse'];
+// A page asks for the session more than once: the header, the check of the
+// page. By the value of the cookie, so one rewritten by a Server Action is
+// read again.
+const unseal = cache((value: string) =>
+  unsealSession(value, loadEnv().SESSION_SECRET),
+);
 
 /**
  * The session of the request, read from the cookie with no call to the API.
@@ -24,30 +29,26 @@ export async function getSession(): Promise<Session | null> {
   // prerender, where the environment is not set.
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!value) return null;
-  return unsealSession(value, loadEnv().SESSION_SECRET);
+  return unseal(value);
 }
 
 /**
- * Writes the cookie of a new session. Only where a cookie can be written: a
- * Server Action or a Route Handler.
+ * Writes the cookie of `session`, which lasts as long as it: the 30 days of
+ * its refresh token. Only where a cookie can be written: a Server Action or
+ * a Route Handler.
  */
-export async function createSession(tokens: TokenPair): Promise<void> {
+export async function writeSession(session: Session): Promise<void> {
   const cookieStore = await cookies();
-  // There is no renewal yet: the session ends with its access token.
-  const expiresAt = Math.floor(Date.now() / 1000) + tokens.expiresIn;
-  const value = await sealSession(
-    {
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
-      accessExpiresAt: expiresAt,
-      expiresAt,
-    },
-    loadEnv().SESSION_SECRET,
-  );
+  const value = await sealSession(session, loadEnv().SESSION_SECRET);
   cookieStore.set(SESSION_COOKIE, value, {
     ...SESSION_COOKIE_OPTIONS,
-    maxAge: tokens.expiresIn,
+    maxAge: session.expiresAt - nowInSeconds(),
   });
+}
+
+/** Writes the cookie of a new session, the one of the `tokens` of a login. */
+export async function createSession(tokens: TokenPair): Promise<void> {
+  await writeSession(sessionOf(tokens, nowInSeconds()));
 }
 
 /** Drops the cookie. Only in a Server Action or a Route Handler. */

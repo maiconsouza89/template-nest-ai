@@ -1,4 +1,12 @@
-import { loginPath, safeNext } from './safe-next';
+import { loginPath, refreshPath, safeNext } from './safe-next';
+
+describe('refreshPath', () => {
+  it('carries the path and the query string to come back to', () => {
+    expect(refreshPath('/tasks?page=2')).toBe(
+      '/session/refresh?next=%2Ftasks%3Fpage%3D2',
+    );
+  });
+});
 
 describe('loginPath', () => {
   it('encodes where the login comes back to', () => {

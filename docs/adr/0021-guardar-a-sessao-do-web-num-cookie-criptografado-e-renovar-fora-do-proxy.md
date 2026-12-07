@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 title: 'Guardar a sessão do web num cookie criptografado e renovar fora do proxy'
 description: 'Por que os tokens da API ficam num cookie JWE renovado uma troca por vez fora do proxy, em vez de cookies com os tokens sem criptografia, de uma sessão guardada no servidor do web ou da renovação no proxy.'

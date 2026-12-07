@@ -6,7 +6,7 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 
 | Pasta | O que fica | Importa de |
 |---|---|---|
-| `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. | `features`, `components`, `lib` (menos `lib/api`) |
+| `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
 | `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há três: `health`, `auth` (login, logout e o menu do cabeçalho) e `account` (o conteúdo de `/account`). | `components`, `lib` |
 | `src/components/` | Interface compartilhada por mais de uma feature. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md). | `lib` (menos `lib/api`) |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`) e a [sessão](sessao.md) (`session/`). | nada acima |
