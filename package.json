@@ -9,6 +9,7 @@
     "format:check": "prettier --check .",
     "start:dev": "pnpm --filter api run start:dev",
     "lint": "pnpm --filter api run lint && prettier --check .",
+    "lint:docs": "remark --use remark-validate-links --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md",
     "test": "pnpm --filter api run test",
     "test:int": "pnpm --filter api run test:int",
     "test:e2e": "pnpm --filter api run test:e2e",
@@ -18,7 +19,9 @@
     "users:promote": "pnpm --filter api run users:promote"
   },
   "devDependencies": {
-    "prettier": "^3.4.2"
+    "prettier": "^3.4.2",
+    "remark-cli": "^12.0.1",
+    "remark-validate-links": "^13.1.0"
   },
   "devEngines": {
     "packageManager": {

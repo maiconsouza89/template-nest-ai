@@ -75,6 +75,25 @@ jobs:
       - name: Build
         run: pnpm run build
 
+  # Checks that every relative link and heading anchor in the documentation
+  # resolves. It does not wait for `changes`: a documentation-only pull
+  # request is where a link is most likely to break.
+  docs:
+    name: Docs links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint:docs
+
   test:
     name: Test (${{ matrix.layer }})
     needs: changes
@@ -130,7 +149,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [changes, checks, test, image]
+    needs: [changes, checks, docs, test, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

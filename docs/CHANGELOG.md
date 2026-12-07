@@ -21,6 +21,7 @@ O que mudou:
 - O `AGENTS.md` foi dividido: a raiz fica com o projeto, os comandos, o fluxo de entrega, a documentação e os commits; `apps/api/AGENTS.md` (com um `CLAUDE.md` ao lado) fica com a arquitetura da API. As seis skills do Nest foram para `apps/api/.claude/skills/`.
 - `docs/api/{tutorials,how-to,reference,explanation}/` recebe os documentos da API. Na raiz de `docs/` ficam os que valem para o repositório inteiro: [Entrega](reference/entrega.md), [Começar um projeto](how-to/comecar-um-projeto-a-partir-do-template.md), [Configurar o repositório no GitHub](how-to/configurar-o-repositorio-no-github.md) e [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md). Os links, inclusive os das entradas antigas deste changelog, apontam para os lugares novos.
 - O CI roda os passos de lint com `pnpm --filter api`, e o Dependabot procura a imagem base em `apps/api`.
+- Script novo na raiz, `pnpm lint:docs`: verifica com o `remark-validate-links` se os links relativos e as âncoras da documentação resolvem. O CI ganha o job `Docs links`, que roda também no pull request só de documentação.
 - Glossário: entram **App** e **Monorepo**.
 
 Documentos: [ADR 0017](adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) · [Entrega](reference/entrega.md#imagem-de-produção) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Configuração](api/reference/configuracao.md) · [Arquitetura](api/reference/arquitetura.md#comandos) · [`CONTRIBUTING.md`](../CONTRIBUTING.md#escopos) · [Glossário](glossario.md)

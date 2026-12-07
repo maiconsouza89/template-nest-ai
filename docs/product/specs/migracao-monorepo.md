@@ -39,7 +39,7 @@ Deixar o template como um monorepo pnpm + Turborepo, com a API em `apps/api`, pr
 | 16 | `docs/` único, com a parte da API em `docs/api/`, no PR 2 | Espelha `apps/api`. O front ganha `docs/web/` do mesmo jeito |
 | 17 | `docs/api/{tutorials,how-to,reference,explanation}/` | O `apps/api/AGENTS.md` aponta para uma pasta só |
 | 18 | Critérios de pronto por PR | Veja cada PR |
-| 19 | Checagem de links feita uma vez no PR 2, com `remark-validate-links` | Vira check permanente se um link quebrado chegar à `main` |
+| 19 | Checagem de links permanente desde o PR 2: `remark-validate-links` como devDependency da raiz, script `lint:docs` e o job `Docs links` | Decidido durante o PR 2: o comando avulso com `pnpm dlx remark-cli` não acha o plugin, e o job roda também em pull request só de documentação, onde um link mais quebra |
 | 20 | `devEngines.packageManager` com versão exata e `onFail: "warn"` | Avisa quem roda outra versão, sem baixar outra nem falhar. O pnpm 12 grava a versão dele num documento extra no começo do lockfile com qualquer `onFail` menos `ignore`; o Dependabot lê os dois documentos desde 2026-11-03 (dependabot-core #15904), e com `ignore` o install do CI pode falhar, porque o `pnpm/action-setup` força o modo `download` |
 | 21 | CI com `pnpm/action-setup` + `actions/setup-node` (`cache: pnpm`, `.nvmrc`) e o install como passo próprio | Muda pouco o `ci.yml` e deixa o install visível no log |
 | 22 | `allowBuilds` com os quatro scripts negados e `scarfSettings` mantido | Nenhum dos quatro é necessário. O teste passou com todos negados |
@@ -209,7 +209,7 @@ Os arquivos que mudam de lugar são movidos com `git mv` e editados o mínimo po
 - Lint, build, unit, int e e2e passam, rodados da raiz.
 - `docker build -f apps/api/Dockerfile .` e o `smoke.sh` passam.
 - `docker compose up -d` e `pnpm start:dev` sobem a API lendo `apps/api/.env`.
-- `remark --use <caminho do remark-validate-links> --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md` não acha link quebrado, com `remark-cli` e `remark-validate-links` instalados numa pasta fora do repositório. `pnpm dlx remark-cli` não serve: instala só o `remark-cli`, e o remark procura o plugin a partir da pasta do repositório.
+- `pnpm lint:docs` não acha link quebrado.
 - Uma sessão do Claude Code aberta na raiz carrega `apps/api/AGENTS.md` e as skills do Nest ao tocar um arquivo de `apps/api`.
 - `git diff -B -M --stat main` mostra `package.json` e `Dockerfile` como renomeados.
 
@@ -380,7 +380,6 @@ CMD ["node", "dist/main.js"]
 | Catálogos do pnpm e protocolo `workspace:` | Um segundo pacote que compartilhe dependências com a API ou dependa dela | `catalog:` no `pnpm-workspace.yaml` e `workspace:*` nas dependências internas |
 | Skill `add` do Turborepo | A spec do front | `pnpm dlx skills add vercel/turborepo --skill add` |
 | `docs/web/` e escopos de commit do front | A spec do front | Mesma forma de `docs/api/`. A spec decide como diferenciar escopos iguais nos dois apps |
-| Checagem de links permanente | Um link quebrado chegar à `main` | `remark-validate-links` como devDependency, script `lint:docs` e um job que rode também em PRs só de docs |
 
 ## Termos do glossário
 

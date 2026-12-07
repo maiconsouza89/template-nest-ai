@@ -4,7 +4,7 @@ Referência de como o código chega à produção: o workflow do GitHub Actions 
 
 ## Quando o CI roda
 
-O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build e as três camadas de teste; numa tag de versão, também a imagem Docker.
+O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação e as três camadas de teste; numa tag de versão, também a imagem Docker.
 
 | Evento | Por quê |
 |---|---|
@@ -18,7 +18,7 @@ O workflow só lê o repositório (`permissions: contents: read`) e não guarda 
 
 ### Pull request só de documentação
 
-Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar. Na dúvida, por exemplo num erro do Git ao comparar os arquivos, tudo roda.
+Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. O job `Docs links` roda mesmo assim. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar. Na dúvida, por exemplo num erro do Git ao comparar os arquivos, tudo roda.
 
 O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatória que nunca é reportada deixa o pull request esperando para sempre, que é o que aconteceria com um filtro de caminhos (`paths-ignore`) no workflow.
 
@@ -32,12 +32,13 @@ A consequência: um `apps/api/Dockerfile` quebrado, ou uma dependência que falt
 
 ## Jobs
 
-Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo, com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
+Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
 | `Lint and build` | `pnpm --filter api run lint:code`, `lint:types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm run build`, um passo cada, nessa ordem | 15 min |
+| `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
 | `Test (unit)` | `pnpm test` | 20 min |
 | `Test (int)` | `pnpm test:int`, com o Docker do runner | 20 min |
 | `Test (e2e)` | `pnpm test:e2e`, com o Docker do runner | 20 min |
@@ -49,6 +50,8 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
 Os quatro passos de lint são o que `pnpm lint` encadeia: os três scripts de lint do app `api` e a formatação, que vale para o repositório inteiro. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
+
+O `pnpm lint:docs` verifica, com o `remark-validate-links`, se todo link relativo e toda âncora de título resolvem em `docs/`, no `README.md`, no `REVIEW.md`, no `CONTRIBUTING.md` e nos dois `AGENTS.md`; links para a web não são verificados. Ele fica fora do `pnpm lint`, num job próprio, para rodar também no pull request só de documentação.
 
 Os comandos de cada camada de teste estão em [Testes](../api/reference/testes.md); os scripts de lint, em [Arquitetura](../api/reference/arquitetura.md).
 
