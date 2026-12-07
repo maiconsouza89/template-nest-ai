@@ -4,7 +4,7 @@ Referência de como o código chega à produção: o workflow do GitHub Actions 
 
 ## Quando o CI roda
 
-O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build e as três camadas de teste; numa tag de versão, também a imagem Docker.
+O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação e as três camadas de teste; numa tag de versão, também a imagem Docker.
 
 | Evento | Por quê |
 |---|---|
@@ -18,7 +18,7 @@ O workflow só lê o repositório (`permissions: contents: read`) e não guarda 
 
 ### Pull request só de documentação
 
-Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar. Na dúvida, por exemplo num erro do Git ao comparar os arquivos, tudo roda.
+Um pull request cujos arquivos estão todos em `docs/` ou terminam em `.md` (em qualquer pasta) não roda lint, build nem testes: esses jobs aparecem como pulados e `CI passed` passa. O job `Docs links` roda mesmo assim. Basta um arquivo fora dessa regra (código, `package.json`, o próprio workflow) para tudo rodar. Na dúvida, por exemplo num erro do Git ao comparar os arquivos, tudo roda.
 
 O workflow roda mesmo assim, só para decidir isso: uma verificação obrigatória que nunca é reportada deixa o pull request esperando para sempre, que é o que aconteceria com um filtro de caminhos (`paths-ignore`) no workflow.
 
@@ -28,16 +28,17 @@ A regra vale só para pull requests. Um push na `main` ou de uma tag roda sempre
 
 O job `Docker image` roda só no push de uma tag `v*`. Num pull request e na `main` ele aparece como pulado, e `CI passed` passa sem ele. É o job mais lento, e a imagem só é usada num lançamento.
 
-A consequência: um `Dockerfile` quebrado, ou uma dependência que falta na imagem, só aparece na tag, depois do merge. Quem mexe no `Dockerfile`, no `.dockerignore` ou nos comandos de release roda o [teste de fumaça](#teste-de-fumaça) na própria máquina antes do merge. Um pull request do Dependabot que troca a imagem base também não é testado pelo CI.
+A consequência: um `apps/api/Dockerfile` quebrado, ou uma dependência que falta na imagem, só aparece na tag, depois do merge. Quem mexe no `apps/api/Dockerfile`, no `.dockerignore` ou nos comandos de release roda o [teste de fumaça](#teste-de-fumaça) na própria máquina antes do merge. Um pull request do Dependabot que troca a imagem base também não é testado pelo CI.
 
 ## Jobs
 
-Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo, com o pnpm da versão de `devEngines.packageManager` do `package.json` (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
+Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
 | `Detect changes` | Decide se o pull request é [só de documentação](#pull-request-só-de-documentação); se for, os jobs de lint, build e teste são pulados | 5 min |
-| `Lint and build` | `pnpm lint:code`, `pnpm lint:types`, `pnpm lint:arch`, `pnpm format:check` e `pnpm build`, um passo cada, nessa ordem | 15 min |
+| `Lint and build` | `pnpm --filter api run lint:code`, `lint:types` e `lint:arch` do mesmo jeito, `pnpm run format:check` e `pnpm run build`, um passo cada, nessa ordem | 15 min |
+| `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
 | `Test (unit)` | `pnpm test` | 20 min |
 | `Test (int)` | `pnpm test:int`, com o Docker do runner | 20 min |
 | `Test (e2e)` | `pnpm test:e2e`, com o Docker do runner | 20 min |
@@ -48,9 +49,11 @@ Cada job roda num runner `ubuntu-latest` próprio. `Lint and build` e as camadas
 - As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e o job de teste pulado aparece com o nome literal `Test (${{ matrix.layer }})`, sem a camada; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
-Os quatro passos de lint são os scripts que `pnpm lint` encadeia. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
+Os quatro passos de lint são o que `pnpm lint` encadeia: os três scripts de lint do app `api` e a formatação, que vale para o repositório inteiro. Um script acrescentado ao `lint` precisa ganhar o seu passo no workflow; sem isso, ele roda na máquina do desenvolvedor e não no CI.
 
-Os comandos de cada camada de teste estão em [Testes](testes.md); os scripts de lint, em [Arquitetura](arquitetura.md).
+O `pnpm lint:docs` verifica, com o `remark-validate-links`, se todo link relativo e toda âncora de título resolvem em `docs/`, no `README.md`, no `REVIEW.md`, no `CONTRIBUTING.md` e nos dois `AGENTS.md`; links para a web não são verificados. Ele fica fora do `pnpm lint`, num job próprio, para rodar também no pull request só de documentação.
+
+Os comandos de cada camada de teste estão em [Testes](../api/reference/testes.md); os scripts de lint, em [Arquitetura](../api/reference/arquitetura.md).
 
 ## Lançamento
 
@@ -62,41 +65,40 @@ Uma versão é uma tag `v*` na `main`, com o número dado pelo SemVer; veja [`CO
 
 ## Imagem de produção
 
-A imagem Docker da aplicação: como o `Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../how-to/rodar-a-imagem-de-producao.md).
+A imagem Docker da aplicação: como o `apps/api/Dockerfile` a constrói, o que ela contém, os comandos que roda e o teste que o CI faz nela. Para construir e rodar a imagem passo a passo, veja [Rodar a imagem de produção](../api/how-to/rodar-a-imagem-de-producao.md).
 
 ### Build
 
 ```bash
-docker build -t template-nest-ai .
+docker build -f apps/api/Dockerfile -t template-nest-ai .
 ```
 
-O `Dockerfile` tem cinco estágios. Só o último vira a imagem.
+O `apps/api/Dockerfile` tem quatro estágios e é construído a partir da raiz do repositório, que é o contexto do build. Só o último estágio vira a imagem.
 
 | Estágio | O que faz |
 |---|---|
 | `node` | `node:26.14.0-slim`. Os outros estágios partem dele. |
-| `base` | Instala o pnpm, na versão de `devEngines.packageManager` do `package.json`. `build` e `prod-deps` partem dele. |
-| `build` | Instala todas as dependências (`pnpm install --frozen-lockfile`) e compila com `pnpm build`. |
-| `prod-deps` | Instala só as dependências de produção: `pnpm install --frozen-lockfile --prod`. |
-| final | Parte de `node`, sem o pnpm. Copia `node_modules` de `prod-deps` e `dist/` de `build`, mais `package.json` e `drizzle/`. |
+| `base` | Instala o pnpm, na versão de `devEngines.packageManager` do `package.json` da raiz. `build` parte dele. |
+| `build` | Instala todas as dependências (`pnpm install --frozen-lockfile`), compila com `pnpm --filter api run build` e separa o app com as dependências de produção em `/prod/api`, com `pnpm deploy --filter api --prod`. |
+| final | Parte de `node`, sem o pnpm. Copia de `build` o `node_modules` de `/prod/api` e o `dist/`, mais `apps/api/package.json` e `apps/api/drizzle/`. |
 
 - A versão exata do Node.js na linha `FROM` é a que o [Dependabot](#dependabot) atualiza. A versão maior acompanha a do `.nvmrc`.
-- A versão do pnpm tem uma fonte só, o `package.json`: o `Dockerfile` e o CI a leem de lá. O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
+- A versão do pnpm tem uma fonte só, o `package.json` da raiz: o `apps/api/Dockerfile` e o CI a leem de lá. O `onFail` do campo é `warn`: o pnpm avisa quem roda outra versão, sem trocá-la nem falhar.
 - O `pnpm-lock.yaml` tem dois documentos YAML: o primeiro guarda a versão do pnpm (`packageManagerDependencies`) e o segundo, as dependências do projeto. É o formato do pnpm 12 quando o projeto fixa a versão dele. Uma ferramenta que leia só o primeiro documento não vê dependência nenhuma; o Dependabot lê os dois.
 - Os scripts de instalação das dependências não rodam: o `allowBuilds` do `pnpm-workspace.yaml` nega os quatro que existem, e nenhum é necessário.
 - Os pacotes opcionais das dependências são instalados: é por eles que uma dependência nativa entrega o binário de cada plataforma.
-- O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos que o `Dockerfile` copia. O `.env` nunca entra.
+- O `.dockerignore` é uma lista de permissão: só entram no contexto do build os arquivos que o `apps/api/Dockerfile` copia. Nenhum `.env` entra.
 
 ### Conteúdo
 
 | Caminho na imagem | Conteúdo |
 |---|---|
 | `/app/dist/` | O código compilado e os templates de email. |
-| `/app/node_modules/` | As `dependencies` do `package.json`, sem `devDependencies`. |
-| `/app/package.json` | Marca o código como ESM (`"type": "module"`). |
+| `/app/node_modules/` | As `dependencies` do `apps/api/package.json`, sem `devDependencies`. |
+| `/app/package.json` | O `apps/api/package.json`. Marca o código como ESM (`"type": "module"`). |
 | `/app/drizzle/` | As migrations, que o passo de release aplica. |
 
-A imagem não tem o código-fonte, os testes, a documentação, o pnpm, o Drizzle Kit nem o Nest CLI. As [regras de arquitetura](arquitetura.md) reprovam o código de `src/` que importa uma dependência de desenvolvimento, que faltaria aqui.
+A imagem não tem o código-fonte, os testes, a documentação, o pnpm, o Drizzle Kit nem o Nest CLI. As [regras de arquitetura](../api/reference/arquitetura.md) reprovam o código de `apps/api/src/` que importa uma dependência de desenvolvimento, que faltaria aqui.
 
 ### Execução
 
@@ -107,9 +109,9 @@ A imagem não tem o código-fonte, os testes, a documentação, o pnpm, o Drizzl
 | Porta | `3000` (`EXPOSE`), ou o valor de `PORT` |
 | Comando padrão | `node dist/main.js` |
 
-As outras variáveis vêm da plataforma que roda o container; a lista está em [Configuração](configuracao.md). Com uma variável inválida ou faltando, o processo termina com código 1 antes de escutar.
+As outras variáveis vêm da plataforma que roda o container; a lista está em [Configuração](../api/reference/configuracao.md). Com uma variável inválida ou faltando, o processo termina com código 1 antes de escutar.
 
-Com `NODE_ENV=production`, os logs saem em [JSON](pipeline-http.md#formato-do-log), a [documentação OpenAPI](pipeline-http.md#ligar-e-desligar) fica desligada e o [encerramento](saude.md#encerramento) espera 5 segundos.
+Com `NODE_ENV=production`, os logs saem em [JSON](../api/reference/pipeline-http.md#formato-do-log), a [documentação OpenAPI](../api/reference/pipeline-http.md#ligar-e-desligar) fica desligada e o [encerramento](../api/reference/saude.md#encerramento) espera 5 segundos.
 
 ### Comandos
 
@@ -118,22 +120,22 @@ A mesma imagem roda a aplicação e os comandos de operação. Como ela não tem
 | Comando | O que faz |
 |---|---|
 | `node dist/main.js` | Sobe a aplicação. É o comando padrão. |
-| `node dist/database/migrate.cli.js` | Passo de release: aplica as migrations pendentes. Veja [Banco de dados](banco-de-dados.md#comandos). |
-| `node dist/users/users.cli.js <email>` | Promove uma conta a `admin`. Veja [Usuários](usuarios.md#comando-userspromote). |
+| `node dist/database/migrate.cli.js` | Passo de release: aplica as migrations pendentes. Veja [Banco de dados](../api/reference/banco-de-dados.md#comandos). |
+| `node dist/users/users.cli.js <email>` | Promove uma conta a `admin`. Veja [Usuários](../api/reference/usuarios.md#comando-userspromote). |
 
 ### Encerramento
 
-O comando padrão está na forma exec e sem `pnpm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](saude.md#encerramento) e termina com código 0.
+O comando padrão está na forma exec e sem `pnpm` no meio: o processo `node` é o que recebe o `SIGTERM` da plataforma. Ele segue a sequência de [Saúde e encerramento](../api/reference/saude.md#encerramento) e termina com código 0.
 
 Os comandos de operação, e a aplicação antes de terminar de subir, não tratam sinais, e o PID 1 de um container ignora um sinal sem tratamento: Ctrl+C e `docker stop` só os param com `docker run --init`, que põe um processo init à frente do `node`.
 
 ### Teste de fumaça
 
 ```bash
-bash test/image/smoke.sh template-nest-ai
+bash apps/api/test/image/smoke.sh template-nest-ai
 ```
 
-`test/image/smoke.sh` roda a imagem contra um `postgres:19` num container e verifica o que só a imagem construída mostra:
+`apps/api/test/image/smoke.sh` roda a imagem contra um `postgres:19` num container e verifica o que só a imagem construída mostra:
 
 | Verificação | Falha quando |
 |---|---|
@@ -154,7 +156,7 @@ Toda semana, o Dependabot procura versões novas, segundo `.github/dependabot.ym
 |---|---|---|
 | `npm`, que cobre o pnpm | `dependencies`, no `package.json` e no `pnpm-lock.yaml` | `build(deps): bump <pacote> from <versão> to <versão>` |
 | `npm` | `devDependencies` | `build(deps-dev): bump ...` |
-| `docker` | A imagem base (`FROM`) do `Dockerfile` | `build(deps): bump node from <versão> to <versão>` |
+| `docker` | A imagem base (`FROM`) do `apps/api/Dockerfile` | `build(deps): bump node from <versão> to <versão>` |
 | `github-actions` | As actions usadas em `.github/workflows/` | `ci(deps): bump ...` |
 
 O Dependabot não propõe uma versão maior nova do Node.js para a imagem: ela muda junto com o `.nvmrc`, o `engines` e o `@types/node`, à mão.
@@ -181,10 +183,10 @@ O Dependabot só propõe uma versão 3 dias depois de ela ser publicada, o padr�
 | Arquivo | Papel |
 |---|---|
 | `.github/workflows/ci.yml` | O workflow `CI`. |
-| `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `Dockerfile` e de actions. |
-| `package.json` | A versão do pnpm (`devEngines.packageManager`), lida pelo CI e pelo `Dockerfile`. |
+| `.github/dependabot.yml` | As atualizações semanais de pacotes npm, da imagem base do `apps/api/Dockerfile` e de actions. |
+| `package.json` (raiz) | A versão do pnpm (`devEngines.packageManager`), lida pelo CI e pelo `apps/api/Dockerfile`. |
 | `pnpm-workspace.yaml` | A configuração do pnpm: os scripts de instalação negados (`allowBuilds`) e a skill do Drizzle (`permissions`). |
-| `Dockerfile` | Os estágios do build e a configuração da imagem. |
+| `apps/api/Dockerfile` | Os estágios do build e a configuração da imagem. |
 | `.dockerignore` | O contexto do build. |
-| `src/database/migrate.cli.ts` | O passo de release das migrations. |
-| `test/image/smoke.sh` | O teste de fumaça. |
+| `apps/api/src/database/migrate.cli.ts` | O passo de release das migrations. |
+| `apps/api/test/image/smoke.sh` | O teste de fumaça. |

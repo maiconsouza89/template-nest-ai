@@ -20,3 +20,4 @@
 | [0014](0014-propagar-transacoes-com-nestjs-cls.md) | Propagar transações entre providers com nestjs-cls | accepted | 2026-12-03 |
 | [0015](0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) | Usar Pino com nestjs-pino para ter o request ID em toda linha | accepted | 2026-12-04 |
 | [0016](0016-usar-pnpm-em-vez-de-npm.md) | Usar pnpm em vez de npm | accepted | 2026-12-05 |
+| [0017](0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) | Organizar o repositório como monorepo com Turborepo | accepted | 2026-12-05 |

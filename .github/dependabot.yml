@@ -26,9 +26,9 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
 
-  # The base image of the Dockerfile.
+  # The base image of apps/api/Dockerfile.
   - package-ecosystem: docker
-    directory: /
+    directory: /apps/api
     schedule:
       interval: weekly
     # build(deps): ...

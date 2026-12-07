@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       # No `version`: it installs the pnpm of devEngines.packageManager in
-      # package.json.
+      # the root package.json.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -65,15 +65,34 @@ jobs:
       # The scripts `pnpm lint` chains, one step each so the failing check
       # shows by name. A script added to `lint` must be added here.
       - name: Lint
-        run: pnpm run lint:code
+        run: pnpm --filter api run lint:code
       - name: Type-check
-        run: pnpm run lint:types
+        run: pnpm --filter api run lint:types
       - name: Architecture rules
-        run: pnpm run lint:arch
+        run: pnpm --filter api run lint:arch
       - name: Format
         run: pnpm run format:check
       - name: Build
         run: pnpm run build
+
+  # Checks that every relative link and heading anchor in the documentation
+  # resolves. It does not wait for `changes`: a documentation-only pull
+  # request is where a link is most likely to break.
+  docs:
+    name: Docs links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint:docs
 
   test:
     name: Test (${{ matrix.layer }})
@@ -106,7 +125,7 @@ jobs:
       - run: pnpm run ${{ matrix.script }}
 
   # Builds the production image, without publishing it, and runs it: release
-  # migrations, boot, invalid environment and SIGTERM (test/image/smoke.sh).
+  # migrations, boot, invalid environment and SIGTERM (apps/api/test/image/smoke.sh).
   # Only for a version tag: it is the slowest job, and a release is when the
   # image is used.
   image:
@@ -119,9 +138,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Build
-        run: docker build --tag template-nest-ai .
+        run: docker build --file apps/api/Dockerfile --tag template-nest-ai .
       - name: Smoke test
-        run: bash test/image/smoke.sh template-nest-ai
+        run: bash apps/api/test/image/smoke.sh template-nest-ai
 
   # A single check to require in the branch rules: it fails when a job above
   # fails or is cancelled, or is skipped when it should have run. Lint and
@@ -130,7 +149,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [changes, checks, test, image]
+    needs: [changes, checks, docs, test, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

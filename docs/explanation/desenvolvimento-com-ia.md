@@ -16,17 +16,17 @@ Cada escolha cara de reverter tem um [ADR](../adr/index.md), com as alternativas
 
 ## Uma feature de referência, para copiar
 
-Uma regra escrita ("o repositório grava campos nomeados") pede interpretação. Um exemplo funcionando pede só que se repita. Por isso o template não tem um guia de estilo longo: tem `src/tasks/`, uma feature completa com controller, service, repositório, schemas, erros, mapper e os testes das três camadas, e o caminho para criar uma feature nova é copiá-la e trocar os nomes ([Criar uma feature](../how-to/criar-uma-feature.md)).
+Uma regra escrita ("o repositório grava campos nomeados") pede interpretação. Um exemplo funcionando pede só que se repita. Por isso o template não tem um guia de estilo longo: tem `apps/api/src/tasks/`, uma feature completa com controller, service, repositório, schemas, erros, mapper e os testes das três camadas, e o caminho para criar uma feature nova é copiá-la e trocar os nomes ([Criar uma feature](../api/how-to/criar-uma-feature.md)).
 
 A feature de referência carrega decisões que seriam fáceis de esquecer numa descrição: a unicidade decidida pela constraint e não por uma consulta antes, o update numa operação condicional só, a tarefa de outra conta respondendo 404, o teste de duas criações simultâneas. Quem copia leva tudo junto, inclusive o que não sabia que precisava.
 
-O custo é que a feature de referência precisa ser exemplar. Um atalho nela vira atalho em todas as cópias. Por isso ela muda com cuidado, e cada caso em que ela parece fugir de uma regra está registrado e justificado em [Casos aceitos](../reference/arquitetura.md#casos-aceitos).
+O custo é que a feature de referência precisa ser exemplar. Um atalho nela vira atalho em todas as cópias. Por isso ela muda com cuidado, e cada caso em que ela parece fugir de uma regra está registrado e justificado em [Casos aceitos](../api/reference/arquitetura.md#casos-aceitos).
 
 ## O lint como cerca
 
 Uma convenção que depende de alguém lembrar é uma sugestão. O [ADR 0005](../adr/0005-verificar-regras-de-arquitetura-com-dependency-cruiser.md) diz isso com todas as letras: com agentes como desenvolvedores principais, as fronteiras da arquitetura precisam falhar o `pnpm lint`, e não esperar a revisão.
 
-O template divide as regras em dois grupos. O que uma ferramenta consegue ver, ela verifica: imports entre features e camadas (dependency-cruiser), tipos (`tsc`), `any`, promise solta e leitura de `process.env` fora do lugar (oxlint), formatação (Prettier). O que exige julgamento fica no [`REVIEW.md`](../../REVIEW.md), um checklist curto em que cada item aponta para o antipattern e o motivo em [Arquitetura](../reference/arquitetura.md#antipatterns).
+O template divide as regras em dois grupos. O que uma ferramenta consegue ver, ela verifica: imports entre features e camadas (dependency-cruiser), tipos (`tsc`), `any`, promise solta e leitura de `process.env` fora do lugar (oxlint), formatação (Prettier). O que exige julgamento fica no [`REVIEW.md`](../../REVIEW.md), um checklist curto em que cada item aponta para o antipattern e o motivo em [Arquitetura](../api/reference/arquitetura.md#antipatterns).
 
 A fronteira entre os dois grupos não é fixa. Uma regra sai do lint quando deixa de pagar o que custa: foi o caso de `no-class-validator`, que saiu porque instalar uma biblioteca de validação é uma mudança visível no `package.json`, que a revisão já olha ([ADR 0013](../adr/0013-validar-tudo-com-zod-imposto-pela-revisao.md)). E um item do checklist que aparece de novo e de novo na revisão é candidato a virar regra.
 
@@ -41,7 +41,7 @@ O agente lê antes de escrever, e o que ele lê molda o que escreve. Por isso a 
 | `reference/` | precisa de um fato exato: uma rota, uma variável, uma regra. |
 | `explanation/` | quer entender por que algo é como é. |
 
-A separação ajuda o agente tanto quanto ajuda uma pessoa. Uma tarefa que toca a autenticação começa pela [referência](../reference/autenticacao.md) dela, que diz o que existe sem misturar a discussão. Uma tarefa recorrente tem receita. E o porquê fica num lugar só, em vez de espalhado em parágrafos que o agente precisaria separar do que é regra.
+A separação ajuda o agente tanto quanto ajuda uma pessoa. Uma tarefa que toca a autenticação começa pela [referência](../api/reference/autenticacao.md) dela, que diz o que existe sem misturar a discussão. Uma tarefa recorrente tem receita. E o porquê fica num lugar só, em vez de espalhado em parágrafos que o agente precisaria separar do que é regra.
 
 A documentação também precisa estar certa, porque um agente confia nela. É por isso que o fluxo de entrega exige atualizar `docs/` em toda mudança: um documento desatualizado ensina o próximo agente a errar.
 
@@ -71,11 +71,11 @@ Os checks não se pulam. Uma etapa pode não se aplicar, e o agente diz qual e p
 
 - **O julgamento.** O lint verifica a forma, não a intenção. Um service pode respeitar todas as fronteiras e ainda pôr a regra de negócio no lugar errado; o checklist de revisão existe porque essa parte continua humana, ou de um agente revisor.
 - **O domínio.** O template traz decisões de arquitetura e tecnologia. O que a API do seu projeto faz, para quem e sob que regras, é com você. Os ADRs nem registram regra de negócio.
-- **O que está fora do stack.** Fila, cache distribuído, eventos, multi-tenancy: nada disso vem pronto, e alguns antipatterns da referência estão marcados como [fora do escopo](../reference/arquitetura.md#fora-do-escopo-do-template) até a peça entrar. Quando entrar, a decisão merece um ADR e a feature de referência pode precisar de um exemplo novo.
+- **O que está fora do stack.** Fila, cache distribuído, eventos, multi-tenancy: nada disso vem pronto, e alguns antipatterns da referência estão marcados como [fora do escopo](../api/reference/arquitetura.md#fora-do-escopo-do-template) até a peça entrar. Quando entrar, a decisão merece um ADR e a feature de referência pode precisar de um exemplo novo.
 
 ## Veja também
 
 - [`AGENTS.md`](../../AGENTS.md): as instruções que os agentes seguem.
-- [Arquitetura modular](arquitetura-modular.md): por que o código se organiza por feature.
-- [Estratégia de testes](estrategia-de-testes.md): por que cada regra é testada uma vez.
-- [Conhecer o template](../tutorials/conhecer-o-template.md): o template funcionando, passo a passo.
+- [Arquitetura modular](../api/explanation/arquitetura-modular.md): por que o código se organiza por feature.
+- [Estratégia de testes](../api/explanation/estrategia-de-testes.md): por que cada regra é testada uma vez.
+- [Conhecer o template](../api/tutorials/conhecer-o-template.md): o template funcionando, passo a passo.

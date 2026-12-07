@@ -39,7 +39,7 @@ Deixar o template como um monorepo pnpm + Turborepo, com a API em `apps/api`, pr
 | 16 | `docs/` único, com a parte da API em `docs/api/`, no PR 2 | Espelha `apps/api`. O front ganha `docs/web/` do mesmo jeito |
 | 17 | `docs/api/{tutorials,how-to,reference,explanation}/` | O `apps/api/AGENTS.md` aponta para uma pasta só |
 | 18 | Critérios de pronto por PR | Veja cada PR |
-| 19 | Checagem de links feita uma vez no PR 2, com `remark-validate-links` | Vira check permanente se um link quebrado chegar à `main` |
+| 19 | Checagem de links permanente desde o PR 2: `remark-validate-links` como devDependency da raiz, script `lint:docs` e o job `Docs links` | Decidido durante o PR 2: o comando avulso com `pnpm dlx remark-cli` não acha o plugin, e o job roda também em pull request só de documentação, onde um link mais quebra |
 | 20 | `devEngines.packageManager` com versão exata e `onFail: "warn"` | Avisa quem roda outra versão, sem baixar outra nem falhar. O pnpm 12 grava a versão dele num documento extra no começo do lockfile com qualquer `onFail` menos `ignore`; o Dependabot lê os dois documentos desde 2026-11-03 (dependabot-core #15904), e com `ignore` o install do CI pode falhar, porque o `pnpm/action-setup` força o modo `download` |
 | 21 | CI com `pnpm/action-setup` + `actions/setup-node` (`cache: pnpm`, `.nvmrc`) e o install como passo próprio | Muda pouco o `ci.yml` e deixa o install visível no log |
 | 22 | `allowBuilds` com os quatro scripts negados e `scarfSettings` mantido | Nenhum dos quatro é necessário. O teste passou com todos negados |
@@ -142,7 +142,7 @@ Título: `build(monorepo)!: use pnpm instead of npm`, com `BREAKING CHANGE:` diz
 
 Título: `build(monorepo)!: move the API to apps/api`, com `BREAKING CHANGE:` sobre os caminhos novos, o comando de build da imagem e o `.env` em `apps/api/`.
 
-Os arquivos que mudam de lugar são movidos com `git mv` e editados o mínimo possível. O merge é por squash, então o git só reconhece o `package.json` e o `Dockerfile` como movidos, e não como apagados e recriados, se o conteúdo deles mudar pouco. Antes do merge, `git diff -M --stat main` tem de mostrar os dois como renomeados.
+Os arquivos que mudam de lugar são movidos com `git mv` e editados o mínimo possível. O merge é por squash, então o git só reconhece o `package.json` e o `Dockerfile` como movidos, e não como apagados e recriados, se o conteúdo deles mudar pouco. Antes do merge, `git diff -B -M --stat main` tem de mostrar os dois como renomeados. O `-B` é necessário porque a raiz continua com um `package.json`: sem ele, o git compara o da raiz com o antigo e mostra o de `apps/api` como arquivo novo. O `git log --follow` e o `git blame -C` seguem o histórico do mesmo jeito.
 
 ### Mudanças
 
@@ -209,9 +209,9 @@ Os arquivos que mudam de lugar são movidos com `git mv` e editados o mínimo po
 - Lint, build, unit, int e e2e passam, rodados da raiz.
 - `docker build -f apps/api/Dockerfile .` e o `smoke.sh` passam.
 - `docker compose up -d` e `pnpm start:dev` sobem a API lendo `apps/api/.env`.
-- `pnpm dlx remark-cli --use remark-validate-links --quiet --frail docs README.md REVIEW.md AGENTS.md CONTRIBUTING.md apps/api/AGENTS.md` não acha link quebrado.
+- `pnpm lint:docs` não acha link quebrado.
 - Uma sessão do Claude Code aberta na raiz carrega `apps/api/AGENTS.md` e as skills do Nest ao tocar um arquivo de `apps/api`.
-- `git diff -M --stat main` mostra `package.json` e `Dockerfile` como renomeados.
+- `git diff -B -M --stat main` mostra `package.json` e `Dockerfile` como renomeados.
 
 ## PR 3: Turborepo
 
@@ -368,7 +368,7 @@ CMD ["node", "dist/main.js"]
 | O lockfile tem dois documentos, e uma ferramenta que leia só o primeiro não vê as dependências | O grafo de dependências do GitHub lista os pacotes depois do merge do PR 1 | `pmOnFail: ignore` no `pnpm-workspace.yaml`, com o lockfile regerado, conferindo que o install do CI passa |
 | O Ctrl-C em `pnpm dev` pode deixar o `nest --watch` órfão (no teste, um SIGTERM deixou) | Ctrl-C num terminal real no PR 3 | Documentar `pnpm start:dev` como o comando da API sozinha |
 | O `remark-validate-links` pode gerar âncoras com acento diferentes das do GitHub | Conferir uma âncora com acento conhecida (`#limite-de-requisições`) antes de confiar no resultado | Conferir as âncoras com acento à mão |
-| O squash pode juntar mudanças demais e o git deixa de ver os arquivos como renomeados | `git diff -M --stat main` no PR 2 | Separar edições de conteúdo num PR seguinte |
+| O squash pode juntar mudanças demais e o git deixa de ver os arquivos como renomeados | `git diff -B -M --stat main` no PR 2 | Separar edições de conteúdo num PR seguinte |
 | O Docker Desktop no WSL caiu com o swap quase cheio ao rodar testes e build juntos | — | Rodar a imagem e as suítes com containers em momentos separados |
 
 ## Evolução prevista
@@ -380,7 +380,6 @@ CMD ["node", "dist/main.js"]
 | Catálogos do pnpm e protocolo `workspace:` | Um segundo pacote que compartilhe dependências com a API ou dependa dela | `catalog:` no `pnpm-workspace.yaml` e `workspace:*` nas dependências internas |
 | Skill `add` do Turborepo | A spec do front | `pnpm dlx skills add vercel/turborepo --skill add` |
 | `docs/web/` e escopos de commit do front | A spec do front | Mesma forma de `docs/api/`. A spec decide como diferenciar escopos iguais nos dois apps |
-| Checagem de links permanente | Um link quebrado chegar à `main` | `remark-validate-links` como devDependency, script `lint:docs` e um job que rode também em PRs só de docs |
 
 ## Termos do glossário
 

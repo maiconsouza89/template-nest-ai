@@ -56,13 +56,14 @@ Depois crie o repositório no GitHub e envie a `main` (`gh repo create minha-org
 
 | Arquivo | O que trocar | Por |
 |---|---|---|
-| `package.json` | `name`, `description`, `author` e `version` | `minha-api`, uma frase sobre o projeto, você e `0.0.0`. O `pnpm-lock.yaml` não guarda o nome do pacote e não muda. |
-| `.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `.env`, troque nele também. Veja [Email](../reference/email.md). |
-| `src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../reference/pipeline-http.md#openapi). |
+| `package.json` (raiz) | `name` e `version` | `minha-api` e `0.0.0`. O `pnpm-lock.yaml` não guarda o nome do pacote e não muda. |
+| `apps/api/package.json` | `description`, `author` e `version` | Uma frase sobre o projeto, você e `0.0.0`. O `name` continua `api`: é o nome do app em todo projeto, usado em `pnpm --filter api`. |
+| `apps/api/.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `apps/api/.env`, troque nele também. Veja [Email](../api/reference/email.md). |
+| `apps/api/src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../api/reference/pipeline-http.md#openapi). |
 | `README.md` | Título, parágrafo de abertura, URL do badge de CI e URL e pasta do `git clone` | O nome do projeto, o que ele faz e `minha-org/minha-api`. A seção "O que vem pronto" descreve o template: reescreva-a ou apague-a. |
-| `LICENSE` | Ano e titular do copyright | Você ou a sua organização. Com outra licença, troque também `license` no `package.json` e o badge de licença do `README.md`. |
+| `LICENSE` | Ano e titular do copyright | Você ou a sua organização. Com outra licença, troque também `license` nos dois `package.json` e o badge de licença do `README.md`. |
 | `docs/CHANGELOG.md` | As entradas do template | Só o título e uma entrada inicial; veja abaixo. |
-| `Dockerfile`, `.github/workflows/ci.yml`, `CONTRIBUTING.md`, `docs/reference/entrega.md` e `docs/how-to/rodar-a-imagem-de-producao.md` | A tag da imagem, `template-nest-ai` | `minha-api`. Só muda nomes: a imagem funciona com qualquer tag. |
+| `apps/api/Dockerfile`, `.github/workflows/ci.yml`, `CONTRIBUTING.md`, `docs/reference/entrega.md` e `docs/api/how-to/rodar-a-imagem-de-producao.md` | A tag da imagem, `template-nest-ai` | `minha-api`. Só muda nomes: a imagem funciona com qualquer tag. |
 
 O `docs/CHANGELOG.md` do projeto novo começa assim:
 
@@ -81,9 +82,9 @@ Com `version` em `0.0.0`, a primeira versão que você lançar, seguindo [Versõ
 ### O que fica como está
 
 - `docs/adr/`: as decisões do template continuam valendo para o projeto. Uma decisão que você mudar ganha um ADR novo, que substitui o antigo.
-- `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, `AGENTS.md` e `.claude/skills/`: descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
-- `src/tasks/`: a feature de referência, que o `AGENTS.md` e [Criar uma feature](criar-uma-feature.md) mandam copiar. Para removê-la depois, tire também essas referências.
-- `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template.
+- `docs/api/`, `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, os dois `AGENTS.md` (raiz e `apps/api/`) e as skills (`.claude/skills/` e `apps/api/.claude/skills/`): descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
+- `apps/api/src/tasks/`: a feature de referência, que o `AGENTS.md` e [Criar uma feature](../api/how-to/criar-uma-feature.md) mandam copiar. Para removê-la depois, tire também essas referências.
+- `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template. Se uma porta padrão estiver ocupada na sua máquina, crie um `.env` na raiz só com `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_UI_PORT`, e use a mesma porta no `apps/api/.env`.
 
 ## 3. Configurar o repositório no GitHub
 
