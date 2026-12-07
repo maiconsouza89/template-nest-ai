@@ -6,6 +6,14 @@ build
 # Turborepo local cache and logs
 .turbo/
 
+# Next.js: build output and generated types
+.next/
+next-env.d.ts
+
+# Playwright
+playwright-report/
+test-results/
+
 # TypeScript build cache
 *.tsbuildinfo
 
@@ -47,6 +55,7 @@ coverage
 .env.test.local
 .env.production.local
 .env.local
+.env*.local
 
 # temp directory
 .temp

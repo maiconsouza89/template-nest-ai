@@ -51,6 +51,12 @@ O agente conhece NestJS do treinamento, e esse conhecimento envelhece. O framewo
 
 A ordem vai da fonte mais específica e curada para a mais ampla. As skills são escritas pelo time do Nest para agentes, e dizem não só a API mas os erros que agentes cometem com ela. O Context7 traz a documentação atual das bibliotecas. A web cobre o resto. Quando divergem, vale a primeira, porque é a mais próxima de quem mantém o framework.
 
+No web, a ordem é outra, e está no [`apps/web/AGENTS.md`](../../apps/web/AGENTS.md): primeiro a documentação empacotada na versão instalada do Next, em `node_modules/next/dist/docs/`, depois as skills do Next em `apps/web/.claude/skills/`, o Context7 e a web. A documentação vem antes das skills porque é assim que o Next divide as duas: o conhecimento do framework vem da documentação da versão em uso, e as skills ensinam um modo de trabalhar. As três instaladas são a `next-dev-loop`, que verifica cada mudança contra o `next dev` e um navegador, e duas de otimização, para Cache Components e Partial Prefetching. A `next-dev-loop` precisa da CLI [`agent-browser`](https://github.com/vercel-labs/agent-browser), um pré-requisito opcional que o template não instala.
+
+Cada app tem o seu `AGENTS.md` e as suas skills, na pasta do app, para que uma sessão no web não carregue as instruções do Nest, nem o contrário.
+
+Duas peças do web são mantidas pelo próprio Next. O fim do `apps/web/AGENTS.md` tem um bloco que o `next dev` escreve e que acompanha cada upgrade; ele é versionado como vem, e o que é do repositório fica acima dele ([Configuração do web](../web/reference/configuracao.md#bloco-gerenciado-do-agentsmd)). E o `.mcp.json` da raiz declara o servidor MCP `next-devtools`, que dá ao agente os erros, as rotas e os logs do `next dev` em execução. O MCP envia telemetria ao Next, que se desliga com `NEXT_TELEMETRY_DISABLED=1` no ambiente.
+
 Seguir as fontes não é dogma. Quando há um motivo concreto para divergir, a decisão vai ao usuário com o que a fonte recomenda, o que se propõe e o custo de cada caminho. O que se evita é a divergência silenciosa, que o próximo agente vai "corrigir" de volta.
 
 ## YAGNI
@@ -79,3 +85,4 @@ Os checks não se pulam. Uma etapa pode não se aplicar, e o agente diz qual e p
 - [Arquitetura modular](../api/explanation/arquitetura-modular.md): por que o código se organiza por feature.
 - [Estratégia de testes](../api/explanation/estrategia-de-testes.md): por que cada regra é testada uma vez.
 - [Conhecer o template](../api/tutorials/conhecer-o-template.md): o template funcionando, passo a passo.
+- [Arquitetura do web](../web/reference/arquitetura.md): as regras que o lint e o build do web verificam.

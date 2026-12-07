@@ -19,3 +19,11 @@ apps/api/src/mail/templates/
 
 # Written by `pnpm openapi`: the format is the one of JSON.stringify.
 apps/api/openapi.json
+
+# The web: build output, and files written by `pnpm generate`, by Next.js and
+# by Playwright.
+apps/web/.next
+apps/web/src/lib/api/schema.d.ts
+apps/web/next-env.d.ts
+apps/web/playwright-report
+apps/web/test-results

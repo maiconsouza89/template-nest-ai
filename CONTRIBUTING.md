@@ -52,12 +52,14 @@ Uma mudança que cabe em dois tipos leva o que descreve o efeito para quem usa: 
 
 ### Escopos
 
-O escopo é a pasta de `apps/api/src/` que a mudança toca, ou uma das áreas transversais abaixo. É opcional só quando a mudança atravessa o projeto inteiro.
+O escopo é a pasta de `apps/api/src/` que a mudança toca, um escopo do web, ou uma das áreas transversais abaixo. É opcional só quando a mudança atravessa o projeto inteiro.
 
 | Escopo | Cobre |
 |---|---|
 | nome da pasta em `apps/api/src/` (`auth`, `users`, `config`, ...) | Aquele módulo, seja feature ou infraestrutura. |
 | `app` | `main.ts`, `configure-app.ts` e `app.module.ts`. |
+| `web` | O app `web` inteiro, a configuração e as dependências dele. |
+| `web/<área>` (`web/health`, `web/api`, ...) | Uma pasta de `apps/web/src/features/` ou de `apps/web/src/lib/`. |
 | `deps` | Só troca de versão de dependência de produção ou da imagem base do `apps/api/Dockerfile`, ou de uma action em `ci(deps)`. |
 | `deps-dev` | Só troca de versão de `devDependencies`. |
 | `arch` | Regras de arquitetura e lint. |
@@ -65,7 +67,7 @@ O escopo é a pasta de `apps/api/src/` que a mudança toca, ou uma das áreas tr
 | `monorepo` | `package.json` da raiz, `pnpm-workspace.yaml`, `turbo.json` e lockfile: o gerenciador de pacotes e a organização do repositório. |
 | `adr` | Registros em `docs/adr/`. |
 
-Uma feature nova cria o próprio escopo, com o nome da pasta. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` vale para os registros de decisão.
+Uma feature nova cria o próprio escopo, com o nome da pasta. Os escopos do web levam o prefixo `web/` porque os dois apps têm pastas de mesmo nome, como `auth`: `feat(auth): ...` é da API, e `feat(web/auth): ...`, do web. Para `docs`, use o escopo do que está sendo documentado (`docs(auth): ...`); `adr` vale para os registros de decisão.
 
 ### Mudanças incompatíveis
 

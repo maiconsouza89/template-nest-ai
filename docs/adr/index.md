@@ -21,5 +21,5 @@
 | [0015](0015-usar-pino-com-nestjs-pino-para-o-request-id-em-toda-linha.md) | Usar Pino com nestjs-pino para ter o request ID em toda linha | accepted | 2026-12-04 |
 | [0016](0016-usar-pnpm-em-vez-de-npm.md) | Usar pnpm em vez de npm | accepted | 2026-12-05 |
 | [0017](0017-organizar-o-repositorio-como-monorepo-com-turborepo.md) | Organizar o repositório como monorepo com Turborepo | accepted | 2026-12-05 |
-| [0018](0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) | Usar Next.js self-hosted como web, chamando a API só do servidor | proposed | 2026-12-07 |
+| [0018](0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) | Usar Next.js self-hosted como web, chamando a API só do servidor | accepted | 2026-12-07 |
 | [0019](0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) | Gerar o cliente da API com openapi-typescript e openapi-fetch | accepted | 2026-12-07 |

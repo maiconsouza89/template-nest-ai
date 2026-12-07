@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 title: 'Usar Next.js self-hosted como web, chamando a API só do servidor'
 description: 'Por que um app Next.js em imagem própria, que fala com a API só pelo servidor, em vez de deploy na Vercel, SPA estática ou chamadas do navegador com CORS.'

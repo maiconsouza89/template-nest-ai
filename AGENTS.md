@@ -6,22 +6,25 @@ Template para workflow de desenvolvimento com IA, organizado como monorepo pnpm:
 | App | O que é | Instruções |
 |---|---|---|
 | `apps/api` | API em NestJS: ESM, Vitest, PostgreSQL com Drizzle, validação com Zod | `apps/api/AGENTS.md`, lido ao tocar um arquivo do app |
+| `apps/web` | Web em Next.js: App Router, chama a API só pelo servidor, Tailwind, Vitest e Playwright | `apps/web/AGENTS.md`, lido ao tocar um arquivo do app |
 
 ## Comandos
-Rodam da raiz. Os checks rodam pelo Turborepo, que guarda em cache o que não mudou; os demais delegam ao app `api`:
+Rodam da raiz. Os checks rodam pelo Turborepo, que guarda em cache o que não mudou, nos dois apps; os demais delegam a um app:
 
 ```bash
 docker compose up -d        # PostgreSQL e Mailpit locais
 pnpm db:migrate             # cria/atualiza as tabelas; rode após subir um banco novo
-pnpm start:dev              # API em watch, lendo apps/api/.env
-pnpm openapi                # regrava apps/api/openapi.json; rode após mudar uma rota
+pnpm dev                    # API (porta 4000) e web (porta 3000) em watch
+pnpm start:dev              # só a API, lendo apps/api/.env
+pnpm web:dev                # só o web, lendo apps/web/.env.local
+pnpm generate               # regrava apps/api/openapi.json e os tipos do web; rode após mudar uma rota
 
 # checks da entrega
 pnpm lint                   # oxlint, tsc, regras de arquitetura e formatação
 pnpm build
 pnpm test                   # unitários
 pnpm test:int               # integração (PostgreSQL em container; precisa de Docker)
-pnpm test:e2e               # e2e (PostgreSQL em container; precisa de Docker)
+pnpm test:e2e               # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
 ```
 
 Os demais scripts de um app rodam com `pnpm --filter <app> <script>` e estão no `package.json` dele; cada um é explicado no documento de `docs/` do assunto.
@@ -31,6 +34,8 @@ Em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobre
 1. Skills oficiais do Nest (instale ou atualize com `pnpm dlx @nestjs/skills add --dir apps/api/.claude/skills`). Para o Drizzle, a skill oficial `drizzle`, que vem do `drizzle-kit` instalado e que o `pnpm install` liga em `.claude/skills/`, na raiz.
 2. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 3. Documentação oficial na web (índice: https://docs.nestjs.com/llms.txt).
+
+Numa tarefa no web, as fontes são as de `apps/web/AGENTS.md`: a documentação empacotada do Next, as skills do Next em `apps/web/.claude/skills/`, o Context7 e a web. As skills do Nest não valem lá.
 
 Para a configuração do monorepo (`turbo.json`, tasks, cache, `turbo prune`), carregue a skill `turborepo`, de `.claude/skills/`, e leia `docs/reference/monorepo.md`.
 
@@ -51,6 +56,7 @@ Se uma etapa não se aplicar, diga na mensagem final qual foi pulada e por quê.
 ## Documentação
 Toda evolução fica em `docs/`, segundo o Diátaxis:
 - `docs/api/{tutorials,how-to,reference,explanation}/`: o que é da API. Atualize os documentos afetados e crie os que faltarem. Módulo, comando ou convenção nova ganha seu lugar aqui.
+- `docs/web/{tutorials,how-to,reference,explanation}/`: o que é do web, do mesmo jeito.
 - `docs/{how-to,reference,explanation}/`: o que vale para o repositório inteiro (começar um projeto, GitHub, entrega, desenvolvimento com IA).
 - `docs/adr/`: decisão de arquitetura ou tecnologia difícil de reverter (skill `adr-writer`).
 - `docs/CHANGELOG.md`: uma entrada por entrega (`### <data> — <título>`), com o que mudou e links para os documentos tocados, sob `## Não lançado` (crie o título se não existir).
