@@ -233,6 +233,8 @@ Toda semana, o Dependabot procura versões novas, segundo `.github/dependabot.ym
 
 O Dependabot não propõe uma versão maior nova do Node.js para a imagem: ela muda junto com o `.nvmrc`, o `engines` e o `@types/node`, à mão.
 
+Ele também não propõe uma versão maior nova do `typescript`. O TypeScript 7 é o compilador nativo e não traz a API do compilador de que o `typescript-eslint` precisa: o `eslint .` do web, que o usa pelo `eslint-config-next`, termina com `typescript-eslint does not support TS 7.0`. O suporte está previsto para o TypeScript 7.1 ou mais novo ([issue 10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). Quando ele chegar, a regra `ignore` sai do `.github/dependabot.yml` e a atualização é feita à mão, conferindo também o `nest build`, o `next build` e o `depcruise`, que usam o pacote `typescript`. As versões menores e de correção do TypeScript 6 continuam chegando.
+
 ### Grupos
 
 Um pacote entra no primeiro grupo cujo padrão ele casa. Por isso `nextjs` e `openapi` vêm antes de `dev-dependencies`: `@types/react` e `openapi-typescript` são `devDependencies`. Os pacotes fora de um grupo ganham um pull request cada.
