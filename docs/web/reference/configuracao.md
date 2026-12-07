@@ -7,6 +7,7 @@ Referência das variáveis de ambiente, da porta, das opções do `next.config.t
 | Variável | Formato | Padrão | Para quê |
 |---|---|---|---|
 | `API_URL` | URL `http` ou `https`, como `http://localhost:4000` ou `http://api:4000` | obrigatória | Onde o servidor do web alcança a API. |
+| `SESSION_SECRET` | O base64 de exatamente 32 bytes: a saída de `openssl rand -base64 32` | obrigatória | A chave que criptografa o [cookie da sessão](sessao.md#cookie). Uma por ambiente, fora do repositório. Trocá-la desloga todo mundo. |
 
 - O schema está em `apps/web/src/lib/env.ts`, com Zod, e só roda no servidor.
 - O ambiente é validado quando o servidor sobe, pela `register()` de `apps/web/src/instrumentation.ts`, no `next dev` e no `next start`. Com uma variável inválida ou faltando, o processo escreve o erro e termina com código 1:
@@ -16,8 +17,8 @@ Referência das variáveis de ambiente, da porta, das opções do `next.config.t
   API_URL: Invalid input: expected string, received undefined
   ```
 
-- O `next build` não valida o ambiente e não precisa de `API_URL`: a variável é lida em runtime, e o mesmo build serve qualquer ambiente.
-- Na sua máquina, as variáveis ficam em `apps/web/.env.local`, que o git ignora. Copie do `apps/web/.env.example`.
+- O `next build` não valida o ambiente e não precisa de nenhuma das duas: elas são lidas em runtime, e o mesmo build serve qualquer ambiente.
+- Na sua máquina, as variáveis ficam em `apps/web/.env.local`, que o git ignora. Copie do `apps/web/.env.example` e preencha a `SESSION_SECRET`, que vem vazia.
 - Não há variável `NEXT_PUBLIC_*`: o navegador não recebe nenhuma variável. Para acrescentar uma, veja [Adicionar uma variável de ambiente](../how-to/adicionar-variavel-de-ambiente.md).
 
 ## Porta

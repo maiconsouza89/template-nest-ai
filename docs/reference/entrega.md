@@ -195,10 +195,10 @@ docker build -f apps/web/Dockerfile -t template-nest-ai-web .
 | Ambiente da imagem | `NODE_ENV=production`, `PORT=3000` e `HOSTNAME=0.0.0.0`, para o servidor ser alcançável de fora do container |
 | Porta | `3000` (`EXPOSE`), ou o valor de `PORT` |
 | Comando padrão | `node apps/web/server.js` |
-| Variável obrigatória | `API_URL`, lida quando o servidor sobe. A mesma imagem serve qualquer ambiente; veja [Configuração do web](../web/reference/configuracao.md#variáveis-de-ambiente) |
+| Variáveis obrigatórias | `API_URL` e `SESSION_SECRET`, lidas quando o servidor sobe. A mesma imagem serve qualquer ambiente; veja [Configuração do web](../web/reference/configuracao.md#variáveis-de-ambiente) |
 
 - A imagem não tem o pnpm, o código-fonte, os testes nem a API. O `node_modules` dela é só o que o servidor importa, separado pelo `output: 'standalone'` do `next.config.ts`.
-- Sem `API_URL`, ou com um valor inválido, o processo escreve o erro e termina com código 1.
+- Sem uma das duas, ou com um valor inválido, o processo escreve o erro e termina com código 1.
 - No `SIGTERM`, o servidor termina as requisições em andamento e sai com código **143** (128 + 15), o padrão do servidor standalone do Next. Orquestradores tratam esse código como parada normal. A API sai com 0; veja [Encerramento](#encerramento).
 - O `apps/web/Dockerfile.dockerignore` é a lista de permissão do contexto: os `package.json`, o lockfile, o `pnpm-workspace.yaml` e, de `apps/web/`, o `next.config.ts`, o `tsconfig.json`, `src/` e `public/`. Os `*.spec.ts(x)` ficam de fora: eles importam `test/`, que não entra, e o `next build` falharia ao conferir os tipos deles. Nenhum `.env` entra, e o Dockerfile ainda apaga da saída standalone os dois que o `next build` copiaria (`.env` e `.env.production`).
 - A linha `FROM` tem a mesma versão do Node.js da API. O [Dependabot](#dependabot) atualiza as duas no mesmo pull request.
@@ -214,6 +214,7 @@ bash apps/web/test/image/smoke.sh template-nest-ai-web
 | Verificação | Falha quando |
 |---|---|
 | O container sem `API_URL` | O web sobe com ambiente inválido, ou termina sem citar `API_URL`. |
+| O container com uma `SESSION_SECRET` de 16 bytes | O web sobe com a chave inválida, ou termina sem citar `SESSION_SECRET`. |
 | `GET /` e `GET /health` respondem 200, e `/health` mostra a API e o banco no ar | O servidor standalone não sobe, faltam arquivos na imagem ou o web não alcança a API. |
 | O processo roda como `node` | A imagem perde o `USER node`. |
 | `docker stop` | O processo não termina em 30 s, ou termina com código diferente de 143. |

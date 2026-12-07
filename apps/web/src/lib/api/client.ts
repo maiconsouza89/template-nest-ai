@@ -3,18 +3,19 @@ import createClient, { type Client } from 'openapi-fetch';
 import { loadEnv } from '../env';
 import type { paths } from './schema';
 
-let client: Client<paths> | undefined;
+export type ApiClient = Client<paths>;
 
 /**
- * The typed client of the API, created on the first call: nothing here reads
- * the environment when the module loads. The only place that knows the URL
- * of the API.
+ * A typed client of the API that sends `headers` in every call. The only
+ * place that knows the URL of the API, read when the client is made: nothing
+ * here reads the environment when the module loads.
+ *
+ * To answer a request of the web, use `getRequestApi()`, which adds the
+ * headers of who is asking. This one is for what runs outside a request.
  *
  * No `client.use()`: with a middleware, openapi-fetch calls `Math.random()`,
- * which breaks prerendering with Cache Components. A header for every
- * request goes in a `fetch` passed to `createClient({ fetch })`.
+ * which breaks prerendering with Cache Components.
  */
-export function getApiClient(): Client<paths> {
-  client ??= createClient<paths>({ baseUrl: loadEnv().API_URL });
-  return client;
+export function createApiClient(headers?: Record<string, string>): ApiClient {
+  return createClient<paths>({ baseUrl: loadEnv().API_URL, headers });
 }

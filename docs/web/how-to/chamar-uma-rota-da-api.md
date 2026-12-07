@@ -14,19 +14,22 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
 
    O comando regrava `apps/api/openapi.json` e `apps/web/src/lib/api/schema.d.ts`. Sem isso, a rota não existe para o TypeScript.
 
-2. Crie a função que chama a rota na pasta da feature, em `apps/web/src/features/<feature>/`. Só uma feature importa o cliente da API:
+2. Crie a função que chama a rota na pasta da feature, em `apps/web/src/features/<feature>/`. Só uma feature importa o cliente da API. Esta rota exige login, então o cliente vem de `getAuthenticatedApi()`, com o token da sessão; para uma rota pública, use `getRequestApi()`, de `@/lib/api/request-api`:
 
    ```ts
    // apps/web/src/features/organizations/get-organizations.ts
-   import { getApiClient } from '@/lib/api/client';
+   import { getAuthenticatedApi } from '@/lib/session/current-user';
 
    export type OrganizationsResult =
      | { status: 'ok'; organizations: { id: string; name: string }[] }
+     | { status: 'signed-out' }
      | { status: 'unavailable' };
 
    export async function getOrganizations(): Promise<OrganizationsResult> {
+     const api = await getAuthenticatedApi();
+     if (!api) return { status: 'signed-out' };
      try {
-       const { data, error } = await getApiClient().GET('/api/v1/organizations', {
+       const { data, error } = await api.GET('/api/v1/organizations', {
          signal: AbortSignal.timeout(5_000),
        });
        // Uma resposta 4xx ou 5xx vem em `error`, como um problema RFC 9457.
@@ -43,7 +46,8 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
    ```
 
    - O caminho, os parâmetros e o corpo são conferidos pelo TypeScript contra o documento OpenAPI.
-   - Chame `getApiClient()` dentro da função, nunca no topo do módulo.
+   - Peça o cliente dentro da função, nunca no topo do módulo: ele lê os headers e o cookie da requisição.
+   - Os dois clientes repetem o `X-Forwarded-For` da requisição; veja [Sessão](../reference/sessao.md#x-forwarded-for).
    - Devolva só o que a página usa, e não a resposta inteira da API.
 
 3. Trate os erros que a página precisa distinguir pelo `type` do problema, que é estável. O `error` é tipado como `ProblemDetails`:
@@ -66,7 +70,7 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
    export async function OrganizationList() {
      await connection();
      const result = await getOrganizations();
-     if (result.status === 'unavailable') return <p>Tente de novo em instantes.</p>;
+     if (result.status !== 'ok') return <p>Tente de novo em instantes.</p>;
      return (
        <ul>
          {result.organizations.map(({ id, name }) => (
@@ -79,7 +83,9 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
 
 5. Use o componente numa página, dentro de `<Suspense>`; veja [Criar uma página](criar-uma-pagina.md).
 
-6. Teste a função contra a API falsa: acrescente a rota em `apps/web/test/fake-api.ts`, com o corpo do schema da API, e escreva o `*.spec.ts` ao lado, como `apps/web/src/features/health/get-health.spec.ts`. Veja [Testes](../reference/testes.md).
+6. Acrescente a rota à API falsa, em `apps/web/test/fake-api.ts`, com o corpo do schema da API, e cubra a página num e2e. Uma função que recebe o cliente como parâmetro, como `getHealth(client)` em `apps/web/src/features/health/`, também tem teste de unidade contra a API falsa; a que lê a sessão só roda dentro do Next. Veja [Testes](../reference/testes.md).
+
+Para exigir login na página, veja [Proteger uma página](proteger-uma-pagina.md).
 
 ## O que não fazer
 

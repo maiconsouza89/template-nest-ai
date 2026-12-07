@@ -12,7 +12,8 @@ export default defineConfig({
   testMatch: '**/*.e2e-spec.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // One at a time: the test files share the fake API and its state.
+  workers: 1,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: WEB_URL, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
@@ -31,7 +32,13 @@ export default defineConfig({
       // Dockerfile does: `next start` warns with `output: 'standalone'`.
       command:
         'pnpm run prepare:standalone && node .next/standalone/apps/web/server.js',
-      env: { API_URL: FAKE_API_URL, PORT: '3901', HOSTNAME: 'localhost' },
+      env: {
+        API_URL: FAKE_API_URL,
+        // Only for the tests: the base64 of 32 bytes.
+        SESSION_SECRET: Buffer.alloc(32, 'e2e').toString('base64'),
+        PORT: '3901',
+        HOSTNAME: 'localhost',
+      },
       url: WEB_URL,
       reuseExistingServer: !process.env.CI,
     },

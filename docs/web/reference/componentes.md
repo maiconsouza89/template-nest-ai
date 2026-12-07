@@ -1,0 +1,77 @@
+# Componentes do web
+
+Referência dos componentes de interface do web: de onde vêm, onde ficam, como entra um novo e o padrão de erros dos formulários. O porquê da escolha está no [ADR 0020](../../adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md).
+
+## shadcn/ui
+
+Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](https://base-ui.com). A CLI copia o código para o app: ele é do repositório, e o lint, o Prettier e as regras de arquitetura valem para ele.
+
+| Item | Onde |
+|---|---|
+| Componentes | `apps/web/src/components/ui/` |
+| Configuração da CLI | `apps/web/components.json`: estilo `base-nova`, cor base `neutral`, ícones do `lucide-react` |
+| Tokens de cor e raio | `apps/web/src/app/globals.css`, em variáveis CSS (`--primary`, `--destructive`, `--radius`) |
+| Junção de classes | `cn()`, do pacote `cn`, importado direto pelos componentes |
+
+Para o agente, a skill `shadcn`, em `apps/web/.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
+
+Os que existem hoje: `Alert`, `Button`, `Card`, `Field`, `Input`, `Label`, `Separator` e `Spinner`. O `Label` e o `Separator` entraram como dependências do `Field`.
+
+O que o template mudou no que a CLI gerou:
+
+- **Sem fonte do Google.** A CLI acrescenta a Geist por `next/font/google`, que baixa a fonte no build. O template a tirou: o build não depende de rede, e a fonte é a `font-sans` padrão do Tailwind.
+- **`--destructive` mais escuro** que o do preset. O texto vermelho sobre branco do preset fica em 4,49:1, abaixo dos 4,5:1 do WCAG AA.
+- **`Spinner`** com `aria-label="Carregando"`.
+
+## Adicionar um componente
+
+A partir de `apps/web/`:
+
+```bash
+pnpm dlx shadcn@latest add badge
+```
+
+- O arquivo entra em `src/components/ui/`. Rode `pnpm format` depois: a CLI não segue o Prettier do repositório.
+- Revise o diff como código seu. Texto visível e `aria-label` ficam em pt-BR.
+- Um componente entra quando uma tela pede, e não antes.
+- Atualizar um componente é rodar o mesmo comando com `--overwrite` e revisar o diff: nada chega sozinho.
+
+Um componente próprio, usado por mais de uma feature, fica em `src/components/`, fora de `ui/`.
+
+## Erros de formulário
+
+O formulário de login, `apps/web/src/features/auth/login-form.tsx`, é o exemplo.
+
+| Situação | Como aparece |
+|---|---|
+| Erro de um campo | Mensagem abaixo do campo (`FieldError`), com `data-invalid` no `Field` e `aria-invalid` e `aria-describedby` no input. Depois de uma tentativa de envio, também uma linha no `Alert` do topo, com link para o campo. |
+| Erro do formulário inteiro, como senha errada | Só o `Alert` do topo. |
+| Sucesso que muda de página | `Alert` de sucesso na página de destino. |
+
+- **Sem os balões do navegador:** o `<form>` tem `noValidate`. A validação do HTML continua sendo a fonte da checagem no navegador: o formulário lê o `validity` do input e mostra a própria mensagem, em pt-BR.
+- **Quando a checagem roda:** ao sair do campo e ao enviar, nunca enquanto o usuário digita. Um campo vazio só vira erro no envio.
+- **Foco:** depois de um envio com erro, o foco vai para o `Alert`.
+- **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`.
+- **Toast nunca mostra erro.**
+
+De onde vêm as regras:
+
+| Camada | O que confere |
+|---|---|
+| Navegador | Só os limites que os atributos HTML repetem (`required`, `type="email"`, `maxLength`). |
+| Server Action, com Zod | Só a forma e o que impede uma chamada que não pode dar certo. |
+| API | As regras dos campos. Um 400 `validation_error` vira erro no campo de cada `errors[].path`. |
+
+As mensagens dos erros da API saem de `apps/web/src/lib/api/problems.ts`:
+
+| Função | O que devolve |
+|---|---|
+| `problemMessage(problem, messages)` | O texto em pt-BR do código do problema: o de `messages`, que é o que o código quer dizer naquele formulário, ou o que todo formulário divide (`too_many_requests`). Para o resto, e para a API fora do ar, "Algo deu errado. Tente de novo." |
+| `problemFieldErrors(problem, messages, fields)` | Os erros por campo de um `validation_error`, ou `null` para outro problema. |
+| `problemCode(problem)` | O `<código>` de `/problems/<código>`. |
+
+O `detail` do problema, em inglês, nunca vai para a tela.
+
+## Acessibilidade
+
+O e2e roda o `@axe-core/playwright` em cada página de formulário, com e sem erro, e falha com qualquer violação; veja [Testes](testes.md#acessibilidade).

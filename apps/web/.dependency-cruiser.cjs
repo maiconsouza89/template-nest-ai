@@ -44,11 +44,16 @@ module.exports = {
     {
       name: 'api-client-only-in-features',
       comment:
-        'Only a feature calls the API: a page or a component gets the data from a function of src/features/.',
+        'Only a feature and the session call the API: a page or a component gets the data from a function of src/features/ or of src/lib/session/.',
       severity: 'error',
       from: {
         path: '^src/',
-        pathNot: ['^src/features/', '^src/lib/api/', ...TEST_CODE],
+        pathNot: [
+          '^src/features/',
+          '^src/lib/api/',
+          '^src/lib/session/',
+          ...TEST_CODE,
+        ],
       },
       to: { path: '^src/lib/api/' },
     },
@@ -65,13 +70,14 @@ module.exports = {
     {
       name: 'no-orphans',
       comment:
-        'A file nothing imports is dead code: use it or delete it. The files of src/app/ and instrumentation.ts are loaded by Next.js.',
+        'A file nothing imports is dead code: use it or delete it. The files of src/app/, instrumentation.ts and proxy.ts are loaded by Next.js.',
       severity: 'error',
       from: {
         orphan: true,
         pathNot: [
           '^src/app/',
           '^src/instrumentation\\.ts$',
+          '^src/proxy\\.ts$',
           '\\.d\\.ts$',
           ...TEST_CODE,
         ],
