@@ -2,6 +2,25 @@
 
 ## Não lançado
 
+### 2026-12-07 — Documento OpenAPI versionado
+
+Segundo dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a API passa a gravar o documento OpenAPI em `apps/api/openapi.json`, versionado. É o contrato de onde um cliente gera os tipos, sem subir a API. O comportamento da API não muda: `/docs` e `/docs-json` continuam iguais.
+
+**Para quem contribui:** depois de mudar uma rota, um schema de requisição ou de resposta, ou um decorator `@Api*`, rode `pnpm openapi` e commite o `apps/api/openapi.json`. Com o arquivo desatualizado, o CI e o `pnpm test:e2e` falham.
+
+- Comando novo, `pnpm openapi`: constrói a API e grava o documento, sem servidor HTTP, `.env`, banco nem SMTP. O script `apps/api/src/openapi.cli.ts` cria a aplicação no modo preview do Nest.
+- O documento servido e o gravado saem da mesma função, `createOpenApiDocument()`, e os caminhos, de `configureRouting()`, extraída do `configureApp`.
+- Primeiro `turbo.json` de pacote, `apps/api/turbo.json`, com a task `openapi`: depende do `build` do app e tem cache.
+- O job `Lint and build` do CI ganha o passo `OpenAPI document is up to date`, que regenera o arquivo e falha se ele diferir do commitado.
+- Teste e2e novo: o arquivo commitado é igual ao corpo de `GET /docs-json`.
+- O Prettier não formata o `apps/api/openapi.json`.
+- O [ADR 0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) passa a `accepted`.
+- O `AGENTS.md` da raiz lista o `pnpm openapi`.
+- O `REVIEW.md` e os [casos aceitos](api/reference/arquitetura.md#console-nos-comandos-de-linha-de-comando) da arquitetura passam a listar o `console` do `openapi.cli.ts`.
+- Glossário: entra **Documento OpenAPI versionado**.
+
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#documento-versionado) · [Criar uma feature](api/how-to/criar-uma-feature.md#passos) · [Monorepo](reference/monorepo.md#configuração-de-pacote) · [Entrega](reference/entrega.md#jobs) · [ADR 0019](adr/0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) · [Glossário](glossario.md)
+
 ### 2026-12-07 — A API escuta na porta 4000
 
 Primeiro dos quatro pull requests da [spec do web](product/specs/web-nextjs/README.md): a porta padrão da API passa de 3000 para 4000. A 3000 fica livre para o web, e começa a convenção de portas do monorepo: front na faixa 3xxx, back na faixa 4xxx.

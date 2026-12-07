@@ -49,12 +49,12 @@ Título: `feat(http): write the OpenAPI document to apps/api/openapi.json`. O [A
 
 ## Critérios de aceite
 
-- [ ] Com o `docker compose` parado e sem `apps/api/.env`, `pnpm openapi` grava `apps/api/openapi.json` e termina com 0, sem abrir porta. Durante a execução, nenhum processo escuta na 4000.
-- [ ] O e2e "the committed openapi.json is the document served at /docs-json" passa.
-- [ ] Os `operationId` do arquivo são os de hoje (por exemplo `TasksController_create_api_v1`), e os caminhos têm o prefixo `/api/v1`, com `/health` e `/ready` na raiz.
-- [ ] Com o arquivo commitado já atualizado, rodar `pnpm openapi` duas vezes seguidas sem mudança no código não altera o arquivo, e a segunda execução vem do cache do turbo. Com um arquivo desatualizado, a primeira execução o regrava e muda o hash do `api#build`, de que ele também é entrada; o cache só volta na execução seguinte.
-- [ ] Mudar a descrição de uma rota sem regenerar o arquivo faz o passo do CI falhar (conferido localmente com o mesmo comando do passo).
-- [ ] `pnpm format:check` não acusa o `openapi.json`.
-- [ ] Swagger UI em `/docs` e `/docs-json` continuam como antes. Os e2e de OpenAPI que já existem passam sem mudança.
-- [ ] O ADR 0019 está `accepted`, e `node .claude/skills/adr-writer/scripts/audit.mjs docs/adr` sai sem erro.
-- [ ] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.
+- [x] Com o `docker compose` parado e sem `apps/api/.env`, `pnpm openapi` grava `apps/api/openapi.json` e termina com 0, sem abrir porta. Durante a execução, nenhum processo escuta na 4000.
+- [x] O e2e "the committed openapi.json is the document served at /docs-json" passa.
+- [x] Os `operationId` do arquivo são os de hoje (por exemplo `TasksController_create_api_v1`), e os caminhos têm o prefixo `/api/v1`, com `/health` e `/ready` na raiz.
+- [x] Com o arquivo commitado já atualizado, rodar `pnpm openapi` duas vezes seguidas sem mudança no código não altera o arquivo, e a segunda execução vem do cache do turbo. Com um arquivo desatualizado, a primeira execução o regrava e muda o hash do `api#build`, de que ele também é entrada; o cache só volta na execução seguinte.
+- [x] Mudar a descrição de uma rota sem regenerar o arquivo faz o passo do CI falhar (conferido localmente com o mesmo comando do passo).
+- [x] `pnpm format:check` não acusa o `openapi.json`.
+- [x] Swagger UI em `/docs` e `/docs-json` continuam como antes. Os e2e de OpenAPI que já existem passam sem mudança.
+- [x] O ADR 0019 está `accepted`, e `node .claude/skills/adr-writer/scripts/audit.mjs docs/adr` sai sem erro.
+- [x] `pnpm lint`, `pnpm lint:docs`, `pnpm build`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` passam.

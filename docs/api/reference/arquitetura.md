@@ -306,7 +306,7 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 
 ### `console` nos comandos de linha de comando
 
-- **Onde:** `apps/api/src/users/users.cli.ts` e `apps/api/src/database/migrate.cli.ts`.
+- **Onde:** `apps/api/src/users/users.cli.ts`, `apps/api/src/database/migrate.cli.ts` e `apps/api/src/openapi.cli.ts`.
 - **Antipattern:** `console.log` no lugar do `Logger`.
 - **Por que é aceito:** o texto é a saída do comando para quem o roda, junto com o código de saída, e não um log da aplicação.
 - **Volta a ser problema se:** o código passar a rodar dentro da aplicação, numa requisição ou num job.

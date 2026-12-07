@@ -18,6 +18,16 @@ export function createHttpAdapter(config: HttpConfig): NodeAdapter {
 }
 
 /**
+ * Where the routes live: business routes under /api/v1, the probes at the
+ * root. `openapi.cli.ts` calls it too, so the paths of the written document
+ * are the served ones.
+ */
+export function configureRouting(app: NestNodeApplication): void {
+  app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+}
+
+/**
  * The application-wide HTTP setup. `main.ts` and the e2e tests both call it,
  * so tests exercise the same pipeline as production: add global setup here.
  */
@@ -27,9 +37,7 @@ export function configureApp(
 ): void {
   // Releases the boot lines `bufferLogs` held, through Pino.
   app.useLogger(app.get(Logger));
-  // Business routes live under /api/v1; the probes stay at the root.
-  app.setGlobalPrefix('api', { exclude: ['health', 'ready'] });
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+  configureRouting(app);
 
   const server = app.getHttpServer();
   server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT_MS;

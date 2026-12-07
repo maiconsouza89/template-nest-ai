@@ -14,6 +14,7 @@ Rodam da raiz. Os checks rodam pelo Turborepo, que guarda em cache o que não mu
 docker compose up -d        # PostgreSQL e Mailpit locais
 pnpm db:migrate             # cria/atualiza as tabelas; rode após subir um banco novo
 pnpm start:dev              # API em watch, lendo apps/api/.env
+pnpm openapi                # regrava apps/api/openapi.json; rode após mudar uma rota
 
 # checks da entrega
 pnpm lint                   # oxlint, tsc, regras de arquitetura e formatação

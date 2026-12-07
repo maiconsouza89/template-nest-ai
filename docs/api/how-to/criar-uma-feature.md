@@ -103,7 +103,13 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`a
     | `notes.repository.int-spec.ts` | Os campos gravados, o filtro da lista, a organização e a constraint única, com as duas criações simultâneas do mesmo valor. |
     | `apps/api/test/notes.e2e-spec.ts` | As rotas, os corpos (o da resposta inteiro, o que prova os campos do mapper) e os `type` dos problemas. No bloco `OpenAPI`, os campos do exemplo conferidos passam a ser os do `example` de `noteResponseSchema`. |
 
-13. Rode as verificações:
+13. Regenere o documento OpenAPI e commite o `apps/api/openapi.json` junto com a feature. As rotas novas mudam o contrato, e o CI e o `pnpm test:e2e` reprovam o arquivo desatualizado; veja [Documento versionado](../reference/pipeline-http.md#documento-versionado):
+
+    ```bash
+    pnpm openapi
+    ```
+
+14. Rode as verificações:
 
     ```bash
     pnpm lint
@@ -113,7 +119,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`a
     pnpm test:e2e
     ```
 
-14. Documente a feature:
+15. Documente a feature:
 
     - Crie `docs/api/reference/<recurso em português>.md` com as seções de [Tarefas](../reference/tarefas.md).
     - Acrescente os `errorCode` novos ao [catálogo de erros](../reference/pipeline-http.md#catálogo), a tabela a [Banco de dados](../reference/banco-de-dados.md#tabelas), as rotas a [Autorização](../reference/autorizacao.md#rotas-e-quem-pode-chamá-las) e a lista a [Paginação](../reference/banco-de-dados.md#listas-paginadas).

@@ -576,6 +576,22 @@ O `apps/api/test/openapi.e2e-spec.ts` confere o documento inteiro:
 
 O e2e de cada feature valida respostas reais com o schema do mapper (`taskResponseSchema.parse(res.body)`) e confere, numa rota, o `$ref` e o exemplo no `/docs-json`.
 
+### Documento versionado
+
+O mesmo documento fica gravado em `apps/api/openapi.json`, versionado no git. É o contrato da API para quem a consome: um cliente gera os tipos dele a partir do arquivo, sem subir a API, e o diff do arquivo mostra na revisão o que a mudança altera no contrato.
+
+| Item | Valor |
+|---|---|
+| Arquivo | `apps/api/openapi.json`, com dois espaços de indentação. O Prettier não o formata (`.prettierignore`). |
+| Comando | `pnpm openapi`, da raiz: a [task](../../reference/monorepo.md#tasks) `openapi`, que constrói a API e roda `node dist/openapi.cli.js`. |
+| Quando regenerar | Em toda mudança de rota, de schema de `@Body/@Query/@Param`, de schema de resposta ou de decorator `@Api*`. Commite o arquivo junto com a mudança. |
+| Verificação | O passo `OpenAPI document is up to date` do [CI](../../reference/entrega.md#jobs) regenera o arquivo e falha se ele diferir do commitado. |
+
+- O comando não sobe o servidor HTTP e não precisa de `apps/api/.env`, de banco nem de SMTP. `apps/api/src/openapi.cli.ts` cria a aplicação no modo preview do Nest, que monta o grafo de módulos sem instanciar providers nem rodar os hooks de ciclo de vida.
+- O documento gravado e o servido saem da mesma função, `createOpenApiDocument()`, em `apps/api/src/http/openapi.ts`, e os caminhos saem de `configureRouting()`, em `apps/api/src/configure-app.ts`. Mude o documento ou o prefixo nessas funções, e não no comando.
+- O arquivo não depende de `OPENAPI_ENABLED`: a variável só liga e desliga as rotas `/docs` e `/docs-json`.
+- O `apps/api/test/openapi.e2e-spec.ts` compara o arquivo commitado com o corpo de `GET /docs-json`: é o que garante que o documento gravado sem servidor é o servido. Com o arquivo desatualizado, esse teste também falha.
+
 ### Autenticação no documento
 
 O documento declara o esquema `bearer` (HTTP, `bearerFormat: JWT`), com `addBearerAuth()` em `apps/api/src/http/openapi.ts`. Por isso o Swagger UI mostra o botão **Authorize**. Cole nele o `accessToken` de `POST /api/v1/auth/login`, sem o prefixo `Bearer`, e as chamadas feitas pela página passam a levar `Authorization: Bearer <token>`. O token vale 15 minutos.
