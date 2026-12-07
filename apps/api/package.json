@@ -27,6 +27,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:release": "node --env-file-if-exists=.env dist/database/migrate.cli.js",
     "users:promote": "node dist/users/users.cli.js",
+    "openapi": "node dist/openapi.cli.js",
     "arch:graph": "depcruise src --include-only \"^src\" --exclude \"[.-]spec[.]ts$\" --collapse \"^src/[^/]+\" --output-type mermaid --output-to ../../docs/api/reference/arquitetura.mmd"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { z } from 'zod';
@@ -34,6 +35,16 @@ describe('OpenAPI (e2e)', () => {
   });
 
   const http = () => request(app.getHttpServer());
+
+  // `pnpm openapi` writes the file without the server, in the preview mode of
+  // Nest: this is what tells that it writes what the server serves.
+  it('the committed openapi.json is the document served at /docs-json', async () => {
+    const committed: unknown = JSON.parse(
+      await readFile(new URL('../openapi.json', import.meta.url), 'utf8'),
+    );
+
+    expect(committed).toEqual(document);
+  });
 
   it('declares the bearer scheme, so Swagger UI offers Authorize', () => {
     expect(document.components.securitySchemes).toEqual({

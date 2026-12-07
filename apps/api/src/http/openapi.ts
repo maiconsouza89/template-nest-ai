@@ -11,9 +11,13 @@ import { problemDetailsSchema } from './problem-details.schema.js';
 /** Where Swagger UI is served; its static files are mounted under it. */
 export const OPENAPI_PATH = '/docs';
 
-// Serves Swagger UI at `/docs` and the document at `/docs-json`. Request
-// schemas come from the Zod schemas of `@Body/@Query/@Param({ schema })`.
-export function setupOpenApi(app: NestNodeApplication): void {
+/**
+ * The OpenAPI document of the app. `/docs-json` serves it and
+ * `openapi.cli.ts` writes it to `openapi.json`: change the document here.
+ * Request schemas come from the Zod schemas of
+ * `@Body/@Query/@Param({ schema })`.
+ */
+export function createOpenApiDocument(app: NestNodeApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Template Nest AI')
     .setVersion('1')
@@ -31,19 +35,23 @@ export function setupOpenApi(app: NestNodeApplication): void {
       },
     })
     .build();
+  return withProblemDetailsSchema(
+    SwaggerModule.createDocument(app, config, {
+      // Keeps the ids generated clients depend on (`..._api_v1`).
+      operationIdFactory: (controller, method, version) =>
+        [controller, method, version && `api_${version}`]
+          .filter(Boolean)
+          .join('_'),
+    }),
+  );
+}
+
+// Serves Swagger UI at `/docs` and the document at `/docs-json`.
+export function setupOpenApi(app: NestNodeApplication): void {
   SwaggerModule.setup(
     OPENAPI_PATH.slice(1),
     app,
-    () =>
-      withProblemDetailsSchema(
-        SwaggerModule.createDocument(app, config, {
-          // Keeps the ids generated clients depend on (`..._api_v1`).
-          operationIdFactory: (controller, method, version) =>
-            [controller, method, version && `api_${version}`]
-              .filter(Boolean)
-              .join('_'),
-        }),
-      ),
+    () => createOpenApiDocument(app),
     // Only the JSON form of the document; no `/docs-yaml`.
     { raw: ['json'] },
   );

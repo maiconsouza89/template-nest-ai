@@ -9,7 +9,7 @@ Os apps ficam em `apps/` e os pacotes compartilhados, quando existirem, em `pack
 | Onde | O que fica |
 |---|---|
 | Raiz | O que vale para o repositório inteiro: `package.json` (scripts, Prettier, turbo e a versão do pnpm), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.prettierrc`, `.gitignore`, `.dockerignore`, `docker-compose.yml`, `.github/`, `docs/` e os arquivos dos agentes (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
-| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile`, o `.env`, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
+| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile`, o `.env`, o `turbo.json` do app, o `openapi.json` gerado, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
 
 O `Dockerfile` fica no app, mas é construído a partir da raiz; veja [Entrega](entrega.md#imagem-de-produção). O `docker-compose.yml` lê um `.env` opcional na raiz, só para as portas; a API lê o `apps/api/.env`.
 
@@ -34,6 +34,7 @@ Cada app escuta numa porta padrão própria, para que todos rodem juntos na mesm
 | `pnpm dev` | `turbo run dev --env-mode=loose`: a task `dev` de todos os apps. Hoje é a API em watch. |
 | `pnpm start:dev` | `pnpm --filter api run start:dev`: só a API em watch, sem o turbo. |
 | `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:migrate:release`, `pnpm users:promote` | `pnpm --filter api run <script>`, sem o turbo; veja [Ambiente](#ambiente). |
+| `pnpm openapi` | `turbo run openapi`: constrói a API e regrava o `apps/api/openapi.json`; veja [Documento versionado](../api/reference/pipeline-http.md#documento-versionado). |
 | `pnpm format`, `pnpm format:check`, `pnpm lint:docs` | Direto na raiz: Prettier e a checagem de links da documentação. |
 
 Nos comandos que rodam pelo turbo, o argumento do script vai depois de `--`: `pnpm test -- <arquivo>`. Sem o `--`, o turbo lê o argumento como o nome de outra task e falha. Pelo filtro o `--` não é necessário (`pnpm --filter api test <arquivo>`); veja [Testes](../api/reference/testes.md#outros-comandos).
@@ -46,7 +47,7 @@ Um script que só existe num app roda com o filtro, de qualquer pasta: `pnpm --f
 
 ## Tasks
 
-As tasks são declaradas no `turbo.json` da raiz. O turbo roda, em cada pacote, o script do `package.json` com o nome da task. O arquivo não tem comentários, porque é JSON puro e o editor os marca como erro: o porquê de cada task está nesta página.
+As tasks são declaradas no `turbo.json` da raiz, e a que só um app tem, no [`turbo.json` do app](#configuração-de-pacote). O turbo roda, em cada pacote, o script do `package.json` com o nome da task. O arquivo não tem comentários, porque é JSON puro e o editor os marca como erro: o porquê de cada task está nesta página.
 
 | Task | Script no app `api` | Depende de | Cache |
 |---|---|---|---|
@@ -58,12 +59,30 @@ As tasks são declaradas no `turbo.json` da raiz. O turbo roda, em cada pacote, 
 | `test:int` | `vitest run --project int` | `build` dos pacotes de que o app depende | não |
 | `test:e2e` | `vitest run --project e2e` | `build` dos pacotes de que o app depende | não |
 | `dev` | `nest start --watch \| pino-pretty` | nada | não; é persistente |
+| `openapi` | `node dist/openapi.cli.js` | `build` do próprio app | sim; guarda `openapi.json` |
 
 - `topo` não tem script: existe para que `check-types` refaça o trabalho quando o fonte de um pacote de que o app depende muda, sem construir esse pacote.
 - Com um app só e nenhum pacote em `packages/`, as dependências entre pacotes ainda não têm efeito. Elas já estão declaradas para o segundo pacote.
 - `test:int` e `test:e2e` sobem um PostgreSQL em container: o resultado depende de mais do que os arquivos, e por isso nunca vem do cache.
 - O turbo não falha quando nenhum pacote tem o script de uma task: ele termina com sucesso sem rodar nada. Ao renomear um script que é uma task, confira que o nome no `package.json` do app, no `turbo.json`, no script da raiz e no CI é o mesmo.
+- A `openapi` depende do `build` do próprio app, sem `^`, porque o script roda o `dist/`. O `apps/api/openapi.json` é rastreado pelo git e, por isso, também é entrada do `build` e da própria `openapi`: quando o comando regrava um arquivo desatualizado, o hash das duas muda, e o cache só volta na execução seguinte.
 - Uma task nova entra no `turbo.json` e, se fizer parte do lint, no script `lint` da raiz e num passo do [CI](entrega.md#jobs).
+
+### Configuração de pacote
+
+Um app pode ter um `turbo.json` próprio, que estende o da raiz com `"extends": ["//"]`. O primeiro é o `apps/api/turbo.json`, que declara a task `openapi`.
+
+- Vai para o `turbo.json` do app a task que só ele tem, e a configuração de uma task da raiz que só nele é diferente. Uma task declarada na raiz entra no grafo de todo pacote: com a `openapi` lá e `dependsOn: ["build"]`, `turbo run openapi` rodaria o `build` de todos os apps.
+- Os campos de lista (`dependsOn`, `outputs`, `inputs`, `env`, `passThroughEnv`) substituem os da raiz, e não se somam a eles. Para somar, o primeiro item da lista é `"$TURBO_EXTENDS$"`.
+
+### Arquivo gerado e versionado
+
+O `apps/api/openapi.json` é gerado por uma task e, mesmo assim, fica no git. O exemplo de geração de código da documentação do Turborepo faz o contrário: gera sem versionar, numa task da qual o `build` depende. Aqui o arquivo é versionado por dois motivos:
+
+- o diff dele mostra na revisão o que a mudança altera no contrato da API;
+- quem consome o contrato não precisa construir a API para tê-lo, nem outro app do monorepo, nem um front em outro repositório.
+
+O custo é o arquivo poder ficar para trás do código. O [CI](entrega.md#jobs) cobre isso: regenera o arquivo e falha se ele diferir do commitado.
 
 ## Ambiente
 
@@ -71,7 +90,7 @@ O turbo roda as tasks no modo estrito: a task só recebe as variáveis de ambien
 
 | Comando | Modo | Consequência |
 |---|---|---|
-| `build`, `lint`, `check-types`, `lint:arch`, `test` | Estrito, com cache | Nenhum lê variável do shell. Os testes recebem os valores do campo `env` de `apps/api/vitest.config.ts`. |
+| `build`, `lint`, `check-types`, `lint:arch`, `test`, `openapi` | Estrito, com cache | Nenhum lê variável do shell. Os testes recebem os valores do campo `env` de `apps/api/vitest.config.ts`. |
 | `test:int`, `test:e2e` | Estrito, sem cache | Recebem `TESTCONTAINERS_*` do shell, pelo `passThroughEnv`: é como se configura o Testcontainers (host do Docker, Ryuk). |
 | `pnpm dev` | Frouxo (`--env-mode=loose`) | A API recebe todo o ambiente do shell, além do `apps/api/.env`. |
 | `db:*`, `db:migrate:release`, `users:promote`, `start:dev` | Sem turbo | Rodam por `pnpm --filter api` e recebem todo o ambiente do shell. |

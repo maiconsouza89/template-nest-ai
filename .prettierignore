@@ -16,3 +16,6 @@ apps/api/drizzle/
 
 # Email templates: the inline styles stay on one line.
 apps/api/src/mail/templates/
+
+# Written by `pnpm openapi`: the format is the one of JSON.stringify.
+apps/api/openapi.json

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 title: 'Gerar o cliente da API com openapi-typescript e openapi-fetch'
 description: 'Por que tipos gerados de um documento OpenAPI versionado, com openapi-fetch em versão exata mesmo em modo de manutenção, em vez de um pacote Zod compartilhado, de contrato em código, de orval, de hey-api ou do fork openapi-typesafe.'
