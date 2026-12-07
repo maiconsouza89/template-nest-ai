@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-07 — Pacotes de autenticação, autorização e email do Nest na 1.0.0
+
+Só dependências: nenhum código da API muda. `@nestjs/authentication` sai da 0.1.8, `@nestjs/authorization` da 0.1.4 e `@nestjs/mail` da 0.0.2, os três para a 1.0.0, ainda em versão exata.
+
+- **Tipos.** Os membros `@internal` saem das declarações de tipo dos três pacotes. A API não usava nenhum.
+- **Email.** Um header padrão reservado ou repetido no `MailModule` passa a impedir a subida; o `AppMailModule` não configura headers padrão. O texto que o pacote deriva do HTML mostra uma vez só o link cujo rótulo tem entidades e mantém a quebra de linha de um `<br>` com atributos.
+- **Sessões.** A redefinição de senha continua exigindo um store de sessões: o `EmptySessionStore` fica.
+- **Não adotado.** Passkeys, código de login por email com o magic link e a entrega do login a um cliente de token chegam no `@nestjs/authentication` e não são usados pelo template.
+
+Documentos: [Email](api/reference/email.md#módulo)
+
 ### 2026-12-07 — Specs e pesquisas entregues saem do repositório
 
 Só documentação: nenhum código muda. As specs da migração para monorepo e do web, e as pesquisas que as precederam, já foram entregues e saem do repositório. O estado atual continua em `docs/api/`, `docs/web/`, `docs/reference/` e nos ADRs.
