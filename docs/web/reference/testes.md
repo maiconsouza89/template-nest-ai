@@ -62,7 +62,7 @@ O `apps/web/playwright.config.ts`:
 - **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
 - Os testes dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
-- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `revokeFamilies()`, `refuseNextLogin()`, `readAuth()`, `requestsTo()` e `emailsTo()`, que filtra pelo destinatário e pelo tipo do email), o login (`signIn()`, `fillLogin()` e os campos do formulário), o cadastro (`signUp()`, `fillSignUp()` e `verificationLink()`, o link do último email de verificação), a redefinição de senha (`requestResetLink()`, que pede o link direto à API falsa, e `resetLink()`, o link do último email de redefinição), os erros de um formulário (`formAlert()`, `fieldError()` e `fieldHref()`), `sessionCookie()`, `header()`, `main()`, `visibleText()` e `violationsOf()`, o que o axe encontra na página.
+- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `revokeFamilies()`, `refuseNextLogin()`, `readAuth()`, `requestsTo()` e `emailsTo()`, que filtra pelo destinatário e pelo tipo do email), o login (`signIn()`, `fillLogin()` e os campos do formulário), o cadastro (`signUp()`, `fillSignUp()` e `verificationLink()`, o link do último email de verificação), a redefinição de senha (`requestResetLink()`, que pede o link direto à API falsa, e `resetLink()`, o link do último email de redefinição), o convite (`invite()`, que devolve a página do link, `cancelInvitations()`, `limitInvitationPreviews()`, `unverifyEmail()` e `membersOfAcme()`), os erros de um formulário (`formAlert()`, `fieldError()` e `fieldHref()`), `sessionCookie()`, `header()`, `main()`, `visibleText()` e `violationsOf()`, o que o axe encontra na página.
 - **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto ou de rótulo pode casar com as duas: filtre por visibilidade, como o `visibleText()` e os campos de `support.ts`.
 - **Campos sem `id` fixo:** os `id` dos campos vêm do `useId()`. Um teste acha o erro de um campo com `fieldError(page, 'Email')` e o destino de um link do alerta com `fieldHref()`.
 - **Espere o fim de uma ação antes de navegar:** um `page.goto()` logo depois do clique em **Sair** cancela a resposta da ação, e o cookie fica como estava.
@@ -97,8 +97,11 @@ expect(violations).toEqual([]);
 | `POST /api/v1/auth/password/forgot` | 202, e um email de redefinição registrado quando o email tem conta. 400 `validation_error` sem email, 429 `too_many_requests` depois de 5 pedidos. |
 | `POST /api/v1/auth/password/reset` | 200: troca a senha, marca o email como verificado, invalida os outros links da conta, revoga as famílias dela e registra o aviso de senha alterada. 400 `validation_error` sem token ou com a senha fora das regras, sem gastar o token; 422 `invalid_password_reset_token` para um token desconhecido ou usado. |
 | `GET /api/v1/users/me` | A conta do access token, ou 401 quando ele é desconhecido ou venceu. |
+| `POST /api/v1/organizations/invitations/preview` | 200 com a organização, o email, o papel e o vencimento do convite do token, sem gastá-lo, ou 422 `invalid_invitation_token`. 429 `too_many_requests` depois de `POST /__invitations/limit`. |
+| `POST /api/v1/organizations/invitations/accept` | 200 com a organização: o convite é gasto, a conta vira membro, se ainda não era, e o email dela fica verificado. 403 `invitation_email_mismatch` para outra conta, sem gastar o convite; 422 `invalid_invitation_token`; 401 sem um access token válido. |
+| `GET /api/v1/organizations/:organizationId` | A organização, com o papel da conta, ou 404 `organization_not_found` quando ela não é membro. 401 sem um access token válido. |
 
-A autenticação tem estado: contas são criadas, os tokens são emitidos, trocados, vencem e são revogados, e emails são enviados. As contas que existem desde o começo são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`, com o email verificado.
+A autenticação tem estado: contas são criadas, os tokens são emitidos, trocados, vencem e são revogados, e emails são enviados. As contas que existem desde o começo são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`, com o email verificado. A organização também: `FAKE_ORGANIZATION`, a Acme, de que `ana@example.com` é dona; os convites são dela.
 
 Os testes a dirigem pelas rotas sob `/__`:
 
@@ -108,8 +111,12 @@ Os testes a dirigem pelas rotas sob `/__`:
 | `POST /__auth` com `{ "expiresIn" }` | Os segundos que um access token dura, dali em diante. O padrão é 900. |
 | `POST /__auth` com `{ "refuseNextLogin": true }` | O próximo login responde 429 `too_many_requests`. |
 | `POST /__auth/revoke` | Revoga todas as famílias, como uma redefinição de senha. Os access tokens já emitidos continuam valendo até vencer. |
-| `GET /__auth` | As famílias (`email`, `revoked`), os emails enviados (`kind`, que é `email-verification`, `password-reset` ou `password-changed`; `to`; e `token`, salvo no aviso de senha alterada) e as requisições recebidas (`method`, `path`, `headers`). |
-| `DELETE /__auth` | Esquece tokens, famílias, emails, requisições e as contas criadas, e volta o `expiresIn` ao padrão. |
+| `POST /__auth/unverify` com `{ "email" }` | O email da conta deixa de estar verificado. |
+| `POST /__invitations` com `{ "email" }` | A Acme convida o email como `member`, no lugar do convite que ele já tinha. Registra o email do convite e responde `{ token }`. |
+| `POST /__invitations/cancel` | Cancela todos os convites. |
+| `POST /__invitations/limit` | O preview responde 429 `too_many_requests`, até o próximo `DELETE /__auth`. |
+| `GET /__auth` | As famílias (`email`, `revoked`), os emails enviados (`kind`, que é `email-verification`, `password-reset`, `password-changed` ou `invitation`; `to`; e `token`, salvo no aviso de senha alterada), os membros da Acme (`email`, `role`) e as requisições recebidas (`method`, `path`, `headers`). |
+| `DELETE /__auth` | Esquece tokens, famílias, emails, convites, requisições, as contas criadas e os membros que entraram, e volta o `expiresIn` ao padrão. |
 
 - **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`.
 - **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.

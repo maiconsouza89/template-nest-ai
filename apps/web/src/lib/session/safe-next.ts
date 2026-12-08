@@ -13,9 +13,13 @@ export const REAUTH_PARAM = 'reauth';
  * The login page that comes back to `next`, a path of the web, afterwards.
  * With `reauth`, when the API refused the session: the proxy cannot tell,
  * and would send the login of a browser with a cookie back to the account.
+ * With `email`, the field comes filled with it, as for an invitation.
  */
-export const loginPath = (next: string, { reauth = false } = {}) =>
-  `/login?next=${encodeURIComponent(next)}${reauth ? `&${REAUTH_PARAM}=1` : ''}` as const;
+export const loginPath = (
+  next: string,
+  { reauth = false, email }: { reauth?: boolean; email?: string } = {},
+) =>
+  `/login?next=${encodeURIComponent(next)}${reauth ? `&${REAUTH_PARAM}=1` : ''}${email ? `&email=${encodeURIComponent(email)}` : ''}` as const;
 
 /**
  * The Route Handler that renews the session and comes back to `next`. Where

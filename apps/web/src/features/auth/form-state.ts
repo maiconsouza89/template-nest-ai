@@ -40,12 +40,6 @@ export interface FormState<Field extends string, Values> {
   fieldErrors?: FieldErrors<Field>;
 }
 
-/** The text of a field of a form, or empty when it is not text. */
-export function textOf(formData: FormData, field: string): string {
-  const value = formData.get(field);
-  return typeof value === 'string' ? value : '';
-}
-
 /**
  * The errors by field of the issues of a schema: the first issue of a field
  * is the one it shows.

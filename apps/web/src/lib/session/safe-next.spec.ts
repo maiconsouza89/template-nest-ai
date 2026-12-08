@@ -18,6 +18,14 @@ describe('loginPath', () => {
       '/login?next=%2Faccount&reauth=1',
     );
   });
+
+  it('fills the email of the login', () => {
+    expect(
+      loginPath('/accept-invitation?token=a', { email: 'bia@example.com' }),
+    ).toBe(
+      '/login?next=%2Faccept-invitation%3Ftoken%3Da&email=bia%40example.com',
+    );
+  });
 });
 
 describe('safeNext', () => {

@@ -7,12 +7,19 @@ import {
   type Invitation,
   type InvitationRole,
   organizationInvitations,
+  organizations,
 } from './organizations.table.js';
 
 export type NewInvitation = Omit<
   typeof organizationInvitations.$inferInsert,
   'id' | 'createdAt'
 >;
+
+/** What the link of an invitation shows before it is accepted. */
+export type InvitationPreview = Pick<
+  Invitation,
+  'email' | 'role' | 'expiresAt'
+> & { organizationName: string };
 
 // An invitation is pending until it expires, at the instant it expires.
 const pending = (now: Date) => gt(organizationInvitations.expiresAt, now);
@@ -111,6 +118,29 @@ export class OrganizationInvitationsRepository {
       )
       .returning();
     return consumed;
+  }
+
+  /** The pending invitation of the token, with the name of its organization. */
+  async findPendingPreview(
+    tokenHash: string,
+    now: Date,
+  ): Promise<InvitationPreview | undefined> {
+    const [found] = await this.txHost.tx
+      .select({
+        organizationName: organizations.name,
+        email: organizationInvitations.email,
+        role: organizationInvitations.role,
+        expiresAt: organizationInvitations.expiresAt,
+      })
+      .from(organizationInvitations)
+      .innerJoin(
+        organizations,
+        eq(organizations.id, organizationInvitations.organizationId),
+      )
+      .where(
+        and(eq(organizationInvitations.tokenHash, tokenHash), pending(now)),
+      );
+    return found;
   }
 
   async isPending(tokenHash: string, now: Date): Promise<boolean> {

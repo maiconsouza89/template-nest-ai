@@ -183,3 +183,32 @@ export async function resetLink(to: string = ANA): Promise<string> {
   if (!last) throw new Error(`No reset email was sent to ${to}.`);
   return `/reset-password?token=${last.token}`;
 }
+
+/**
+ * Has ana, owner of Acme, invite bia as a member, as the API does: an
+ * invitation email with the token of the link. Returns the page of it.
+ */
+export async function invite(): Promise<string> {
+  const response = await fakeApi('/__invitations', 'POST', { email: BIA });
+  const { token } = (await response.json()) as { token: string };
+  return `/accept-invitation?token=${token}`;
+}
+
+/** Cancels every invitation, as the owner of the organization would. */
+export async function cancelInvitations(): Promise<void> {
+  await fakeApi('/__invitations/cancel', 'POST');
+}
+
+/** Makes the email of the account of `to` not verified. */
+export async function unverifyEmail(to: string): Promise<void> {
+  await fakeApi('/__auth/unverify', 'POST', { email: to });
+}
+
+/** The emails of the accounts that are members of Acme, owner included. */
+export const membersOfAcme = async () =>
+  (await readAuth()).memberships.map((member) => member.email);
+
+/** Makes the preview of an invitation answer the 429 of its limit. */
+export async function limitInvitationPreviews(): Promise<void> {
+  await fakeApi('/__invitations/limit', 'POST');
+}

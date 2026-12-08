@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from './actions';
+import { EmailFromQuery } from './email-from-query';
 import { FormAlert } from './form-alert';
 import { FormField } from './form-field';
 import {
@@ -48,6 +49,7 @@ export function LoginForm() {
 
         <Suspense fallback={null}>
           <NextInput />
+          <EmailFromQuery inputId={fieldProps('email').id} />
         </Suspense>
 
         <FormField

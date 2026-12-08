@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/invitations/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InvitationPreviewController_preview_api_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organizationId}/tasks": {
         parameters: {
             query?: never;
@@ -544,6 +560,26 @@ export interface components {
              * @description The id of the member who invited.
              */
             invitedBy: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /**
+         * @example {
+         *       "organizationName": "Acme",
+         *       "email": "bia@example.com",
+         *       "role": "member",
+         *       "expiresAt": "2026-12-08T12:00:00.000Z"
+         *     }
+         */
+        InvitationPreviewResponse: {
+            organizationName: string;
+            /**
+             * Format: email
+             * @description The address invited.
+             */
+            email: string;
+            /** @enum {string} */
+            role: "admin" | "member";
             /** Format: date-time */
             expiresAt: string;
         };
@@ -1385,6 +1421,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    InvitationPreviewController_preview_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The organization, the email and the role of the invitation, still pending. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationPreviewResponse"];
                 };
             };
             /** @description Any error, as RFC 9457 problem details. */

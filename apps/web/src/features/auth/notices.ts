@@ -17,18 +17,3 @@ export const PASSWORD_RESET_LOGIN_PATH =
 /** The account, telling its email was confirmed. */
 export const EMAIL_VERIFIED_ACCOUNT_PATH =
   `/account?notice=${EMAIL_VERIFIED_NOTICE}` as Route;
-
-/** The `searchParams` of a page, as Next gives them to it. */
-export type SearchParams = Promise<
-  Record<string, string | string[] | undefined>
->;
-
-/** The `token` of the link of an email that opened the page, or empty. */
-export const tokenOf = async (searchParams: SearchParams) => {
-  const { token } = await searchParams;
-  return typeof token === 'string' ? token : '';
-};
-
-/** Whether the page was reached with `notice`, one of the names above. */
-export const hasNotice = async (searchParams: SearchParams, notice: string) =>
-  (await searchParams).notice === notice;

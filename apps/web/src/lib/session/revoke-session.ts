@@ -1,6 +1,7 @@
 import 'server-only';
 import { getRequestApi } from '../api/request-api';
 import { renewSession } from './renew-session';
+import { deleteSession } from './session';
 
 // Signing out does not wait long for an API that hangs: this, after the
 // time of a renewal when the access token is due.
@@ -27,4 +28,14 @@ export async function revokeSession(): Promise<void> {
   } catch {
     // The API did not answer: nothing else to do here.
   }
+}
+
+/**
+ * Ends the session of the request: revokes it in the API, as
+ * `revokeSession()`, and drops the cookie. Only in a Server Action or a
+ * Route Handler.
+ */
+export async function signOut(): Promise<void> {
+  await revokeSession();
+  await deleteSession();
 }

@@ -26,9 +26,15 @@ import type { components } from '../src/lib/api/schema';
 //   POST /api/v1/auth/password/reset   sets the password of the account of a
 //                               token of an email, once, revokes its families
 //                               and sends the email that tells it;
-//   GET  /api/v1/users/me       the account of the access token.
+//   GET  /api/v1/users/me       the account of the access token;
+//   POST /api/v1/organizations/invitations/preview  the invitation of a
+//                               token, without spending it;
+//   POST /api/v1/organizations/invitations/accept   spends the invitation of
+//                               a token, for the account of its email, which
+//                               becomes a member, its email verified;
+//   GET  /api/v1/organizations/:id  an organization the account is a member of.
 // The authentication has state: accounts are created, tokens are issued,
-// expire and are revoked, and emails are sent.
+// expire and are revoked, and emails are sent. So do the invitations.
 //
 // The tests drive it through the routes under `/__`:
 //   POST   /__state  { "state" }      what the whole API answers:
@@ -39,10 +45,18 @@ import type { components } from '../src/lib/api/schema';
 //   POST   /__auth   { "expiresIn" }  seconds an access token lasts, from now on;
 //   POST   /__auth   { "refuseNextLogin": true }  the next login answers 429;
 //   POST   /__auth/revoke             revokes every family, as a password reset;
-//   GET    /__auth                    the families, the emails sent and the
-//                                     requests received;
+//   POST   /__auth/unverify { "email" }  the email of the account is no
+//                                     longer verified;
+//   POST   /__invitations { "email" }  ana, owner of Acme, invites `email`
+//                                     as a member: the invitation email of it;
+//   POST   /__invitations/cancel      cancels every invitation;
+//   POST   /__invitations/limit       the preview answers 429, until the
+//                                     next DELETE /__auth;
+//   GET    /__auth                    the families, the emails sent, the
+//                                     memberships and the requests received;
 //   DELETE /__auth                    forgets tokens, families, emails,
-//                                     requests and the accounts created.
+//                                     invitations, memberships, requests and
+//                                     the accounts created.
 
 type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
@@ -68,17 +82,40 @@ export interface FakeRequest {
 
 /** An email the API sent: what Mailpit would show. */
 export interface FakeEmail {
-  kind: 'email-verification' | 'password-reset' | 'password-changed';
+  kind:
+    'email-verification' | 'password-reset' | 'password-changed' | 'invitation';
   to: string;
   /** The `token` of the link of the email; none in `password-changed`. */
   token?: string;
+}
+
+/** A member of the organization, by the email of the account. */
+export interface FakeMembership {
+  email: string;
+  role: Schemas['OrganizationResponse']['role'];
 }
 
 /** What `GET /__auth` answers. */
 export interface FakeAuthReport {
   families: FakeFamily[];
   emails: FakeEmail[];
+  memberships: FakeMembership[];
   requests: FakeRequest[];
+}
+
+/** The organization of the scenarios of the specs, of which ana is the owner. */
+export const FAKE_ORGANIZATION = {
+  id: '0198c0de-0000-7000-8000-000000000010',
+  name: 'Acme',
+} as const;
+
+const initialMemberships = (): FakeMembership[] => [
+  { email: 'ana@example.com', role: 'owner' },
+];
+
+interface Invitation {
+  email: string;
+  role: Schemas['InvitationPreviewResponse']['role'];
 }
 
 /** The accounts that exist from the start: the ones of the scenarios of the specs. */
@@ -188,7 +225,29 @@ export async function startFakeApi(
   let families: FakeFamily[] = [];
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
+  let memberships = initialMemberships();
+  // The preview answers the 429 of its limit, until the next reset.
+  let limitPreviews = false;
   let resetRequests = 0;
+  // By the token of an invitation still pending: who it is for.
+  const invitations = new Map<string, Invitation>();
+  /** Acme, with the role of `email` in it, when a member. */
+  const organizationOf = (
+    email: string,
+  ): Schemas['OrganizationResponse'] | undefined => {
+    const membership = memberships.find((member) => member.email === email);
+    return (
+      membership && {
+        ...FAKE_ORGANIZATION,
+        role: membership.role,
+        createdAt: '2026-12-01T12:00:00.000Z',
+        updatedAt: '2026-12-01T12:00:00.000Z',
+      }
+    );
+  };
+  /** The pending invitation of `token`, if any. */
+  const findInvitation = (token: unknown) =>
+    typeof token === 'string' ? invitations.get(token) : undefined;
   // By the token of a verification email that still works: whose it is.
   const verificationTokens = new Map<string, string>();
   /** Sends a verification email to `to`: the ones before stop working. */
@@ -265,6 +324,13 @@ export async function startFakeApi(
       problem(401, 'unauthorized', 'The access token is invalid.');
     const tooManyRequests = () =>
       problem(429, 'too_many_requests', 'Too many requests.');
+    /** The 422 of a token of an invitation that is not pending. */
+    const invalidInvitationToken = () =>
+      problem(
+        422,
+        'invalid_invitation_token',
+        'The invitation token is invalid or has expired.',
+      );
     /** The account of the access token of the request, if still valid. */
     const authenticate = (): Account | undefined => {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
@@ -287,6 +353,36 @@ export async function startFakeApi(
       for (const family of families) family.revoked = true;
       return json(200, { families });
     }
+    if (path === '/__auth/unverify' && method === 'POST') {
+      const { email } = await readJson(req);
+      const unverified =
+        typeof email === 'string' ? accounts.get(email) : undefined;
+      if (!unverified) return json(400, { error: `No account: ${email}` });
+      unverified.user = { ...unverified.user, emailVerified: false };
+      return json(200, unverified.user);
+    }
+    if (path === '/__invitations' && method === 'POST') {
+      const { email } = await readJson(req);
+      if (typeof email !== 'string') {
+        return json(400, { error: 'Invite with an email.' });
+      }
+      // As the API: inviting again replaces the invitation.
+      for (const [token, invitation] of invitations) {
+        if (invitation.email === email) invitations.delete(token);
+      }
+      const token = randomUUID();
+      invitations.set(token, { email, role: 'member' });
+      emails.push({ kind: 'invitation', to: email, token });
+      return json(201, { token });
+    }
+    if (path === '/__invitations/limit' && method === 'POST') {
+      limitPreviews = true;
+      return json(200, {});
+    }
+    if (path === '/__invitations/cancel' && method === 'POST') {
+      invitations.clear();
+      return json(200, {});
+    }
     if (path === '/__auth') {
       if (method === 'POST') {
         const body = await readJson(req);
@@ -302,13 +398,21 @@ export async function startFakeApi(
         families = [];
         emails = [];
         requests = [];
+        memberships = initialMemberships();
+        limitPreviews = false;
+        invitations.clear();
         resetRequests = 0;
         accessTokens.clear();
         refreshTokens.clear();
         verificationTokens.clear();
         resetTokens.clear();
       }
-      const report: FakeAuthReport = { families, emails, requests };
+      const report: FakeAuthReport = {
+        families,
+        emails,
+        memberships,
+        requests,
+      };
       return json(200, report);
     }
 
@@ -464,6 +568,64 @@ export async function startFakeApi(
     if (path === '/api/v1/users/me' && method === 'GET') {
       const current = authenticate();
       return current ? json(200, current.user) : unauthorized();
+    }
+
+    if (
+      path === '/api/v1/organizations/invitations/preview' &&
+      method === 'POST'
+    ) {
+      if (limitPreviews) return tooManyRequests();
+      const invitation = findInvitation((await readJson(req)).token);
+      if (!invitation) return invalidInvitationToken();
+      const body: Schemas['InvitationPreviewResponse'] = {
+        organizationName: FAKE_ORGANIZATION.name,
+        email: invitation.email,
+        role: invitation.role,
+        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      };
+      return json(200, body);
+    }
+
+    if (
+      path === '/api/v1/organizations/invitations/accept' &&
+      method === 'POST'
+    ) {
+      const accepting = authenticate();
+      if (!accepting) return unauthorized();
+      const { token } = await readJson(req);
+      const invitation = findInvitation(token);
+      if (typeof token !== 'string' || !invitation) {
+        return invalidInvitationToken();
+      }
+      const { email } = accepting.user;
+      if (invitation.email !== email) {
+        return problem(
+          403,
+          'invitation_email_mismatch',
+          'The invitation is for another email address.',
+        );
+      }
+      invitations.delete(token);
+      // As the API: a member keeps their role.
+      if (!organizationOf(email)) {
+        memberships.push({ email, role: invitation.role });
+      }
+      // The invitation proves the email.
+      accepting.user = { ...accepting.user, emailVerified: true };
+      return json(200, organizationOf(email));
+    }
+
+    const organization = /^\/api\/v1\/organizations\/([^/]+)$/.exec(path);
+    if (organization && method === 'GET') {
+      const reading = authenticate();
+      if (!reading) return unauthorized();
+      const found =
+        organization[1] === FAKE_ORGANIZATION.id
+          ? organizationOf(reading.user.email)
+          : undefined;
+      return found
+        ? json(200, found)
+        : problem(404, 'organization_not_found', 'Organization not found.');
     }
 
     json(404, { error: 'Not found' });

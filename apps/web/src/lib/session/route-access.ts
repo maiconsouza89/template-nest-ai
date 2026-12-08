@@ -29,6 +29,8 @@ export interface RouteAccess {
 // login. `/verify-email` and `/reset-password` are the pages of the links of
 // emails, opened with or without a session; `/forgot-password` asks for the
 // second, which forgetting the password does not need a sign-out for.
+// `/accept-invitation` decides by itself, from the invitation and the
+// session.
 const PUBLIC_ROUTES: readonly string[] = [
   '/',
   '/health',
@@ -36,6 +38,7 @@ const PUBLIC_ROUTES: readonly string[] = [
   '/verify-email',
   '/forgot-password',
   '/reset-password',
+  '/accept-invitation',
 ];
 // Only for who has no session: with one, the request goes to the account.
 const GUEST_ROUTES: readonly string[] = ['/login', '/register'];

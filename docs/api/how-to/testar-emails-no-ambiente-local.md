@@ -96,7 +96,15 @@ Precisa de uma conta com o email verificado que seja `owner` de uma organizaçã
 
    A resposta é 201 com o convite, sem o token. Chega ao Mailpit o email `Convite para <organização>`.
 
-3. [Leia o token](#ler-o-token-de-um-email) do email.
+3. [Leia o token](#ler-o-token-de-um-email) do email. Para ver o convite sem gastá-lo, mande o token sem login:
+
+   ```bash
+   curl -X POST http://localhost:4000/api/v1/organizations/invitations/preview \
+     -H 'Content-Type: application/json' \
+     -d '{"token":"<token>"}'
+   ```
+
+   A resposta é 200 com `organizationName`, `email`, `role` e `expiresAt`.
 
 4. Cadastre a conta convidada, com o mesmo email, e faça login com ela. A conta não precisa confirmar o email.
 
@@ -112,6 +120,8 @@ Precisa de uma conta com o email verificado que seja `owner` de uma organizaçã
    A resposta é 200 com a organização e `"role":"admin"`.
 
 6. Confira: `GET /api/v1/users/me` da conta convidada traz `emailVerified` `true`, e `GET /api/v1/organizations` lista a organização.
+
+Com o web rodando, o link do email abre `http://localhost:3000/accept-invitation`, que mostra o convite, leva ao login com o email preenchido e aceita no clique em **Aceitar convite**. O cadastro a partir do convite ainda não passa pelo web.
 
 ## Problemas comuns
 

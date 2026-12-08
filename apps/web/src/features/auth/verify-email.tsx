@@ -1,4 +1,4 @@
-import { type SearchParams, tokenOf } from './notices';
+import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { VerifyEmailForm } from './verify-email-form';
 
 /**

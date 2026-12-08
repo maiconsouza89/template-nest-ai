@@ -14,6 +14,7 @@ Referência de como a aplicação sobe e do que toda requisição atravessa: [in
 | `apps/api/src/http/logging.module.ts` | `LoggingModule`: o Pino, pelo `nestjs-pino`, com o mascaramento dos headers, as verificações de saúde fora da linha por requisição e o destino `LOG_DESTINATION`. |
 | `apps/api/src/http/rate-limit.module.ts` | `RateLimitModule`: registra o `ThrottlerModule`, com o limite padrão e quem é o cliente (`getTracker`), e o guard global. |
 | `apps/api/src/auth/auth.controller.ts` | Os limites de `register`, `login`, `email/verification` e `password/forgot`, com `@Throttle()`. |
+| `apps/api/src/organizations/organizations.controller.ts` e `invitation-preview.controller.ts` | Os limites do convite e do preview dele, com `@Throttle()`. |
 | `apps/api/src/health/health.controller.ts` | `@SkipThrottle()` nas verificações de saúde. |
 | `apps/api/src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `apps/api/src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
@@ -204,14 +205,15 @@ O limite usa o pacote `@nestjs/throttler`.
 | `POST /auth/email/verification` | 3 a cada 10 minutos | usuário |
 | `POST /auth/password/forgot` | 5 a cada 10 minutos | endereço IP |
 | `POST /organizations/:organizationId/invitations` | 10 a cada 10 minutos | usuário |
+| `POST /organizations/invitations/preview` | 10 por minuto | endereço IP |
 | `GET /health` e `GET /ready` | sem limite | |
 
 - O contador é por rota e por cliente, o padrão do `@nestjs/throttler`: 100 chamadas a uma rota não gastam o limite de outra.
 - Uma rota com limite próprio troca o limite padrão pelo dela.
 - `/docs` e `/docs-json` não passam pelo limite.
-- Os valores são constantes do código: o padrão está em `apps/api/src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `apps/api/src/auth/auth.controller.ts`, e o do convite, em `apps/api/src/organizations/organizations.controller.ts`. Não há variável de ambiente.
+- Os valores são constantes do código: o padrão está em `apps/api/src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `apps/api/src/auth/auth.controller.ts`, o do convite, em `apps/api/src/organizations/organizations.controller.ts`, e o do preview, em `apps/api/src/organizations/invitation-preview.controller.ts`. Não há variável de ambiente.
 
-O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela.
+O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela. O preview do convite é público e não gasta nada: o limite impede alguém de testar tokens em massa.
 
 Para dar um limite próprio a uma rota, veja [Limitar as requisições de uma rota](../how-to/limitar-requisicoes-de-uma-rota.md).
 

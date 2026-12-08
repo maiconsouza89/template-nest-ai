@@ -17,7 +17,7 @@ Um usuário pode ser membro de várias organizações, com um papel na organiza�
 
 ## Rotas
 
-Ficam sob `/api/v1`. Todas exigem o access token; as marcadas com "sim" exigem também o email verificado.
+Ficam sob `/api/v1`. Todas exigem o access token, salvo o preview do convite, que é público; as marcadas com "sim" exigem também o email verificado.
 
 | Rota | Body | Quem pode | Verificado | Resposta | Erros |
 |---|---|---|---|---|---|
@@ -31,6 +31,7 @@ Ficam sob `/api/v1`. Todas exigem o access token; as marcadas com "sim" exigem t
 | `POST /organizations/:organizationId/invitations` | `{ email, role }` | `owner` convida como `admin` ou `member`; `admin`, só como `member` | sim | 201 com o convite | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found`, 409 `already_member`, 429 `too_many_requests`, 503 `email_delivery_failed` |
 | `GET /organizations/:organizationId/invitations` | `?limit=&cursor=` | `owner`, `admin` | não | 200 com `{ items, nextCursor }` dos convites pendentes | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` |
 | `DELETE /organizations/:organizationId/invitations/:invitationId` | | `owner`, `admin` | sim | 204, sem corpo | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` ou `invitation_not_found` |
+| `POST /organizations/invitations/preview` | `{ token }` | Qualquer um, sem login | não | 200 com `{ organizationName, email, role, expiresAt }`; o convite continua pendente | 400 `validation_error`, 422 `invalid_invitation_token`, 429 `too_many_requests` |
 | `POST /organizations/invitations/accept` | `{ token }` | Qualquer usuário, com a conta do email convidado | não | 200 com a organização, com o papel do convidado | 400 `validation_error`, 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` |
 
 Todas respondem também 401 sem token. As rotas com email verificado respondem 403 `email_unverified` enquanto a conta não verifica o email.
@@ -84,7 +85,7 @@ Um convite, na criação e na lista:
 | `name` | Texto de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. Não é único. |
 | `role` | Na mudança de papel, `owner`, `admin` ou `member`. No convite, `admin` ou `member`: `owner` responde 400 `validation_error` para qualquer um. |
 | `email` | No convite, um endereço de até 254 caracteres. É guardado em minúsculas. |
-| `token` | No aceite, o token do link, de 1 a 512 caracteres. |
+| `token` | No preview e no aceite, o token do link, de 1 a 512 caracteres. |
 
 - Qualquer outro campo do body é ignorado.
 - `:organizationId`, `:userId` e `:invitationId` que não são UUID respondem 400 `validation_error`.
@@ -107,7 +108,7 @@ A organização é encontrada pelo vínculo de quem chama. A ordem das respostas
 
 - O controller declara `@Can.Anyone()`: a policy é conferida no service, com `AuthorizationService.authorize()`, depois de carregar o vínculo. Veja [Autorização](autorizacao.md#recursos-de-uma-organização).
 - O email verificado é exigido por `@Authenticate({ verifiedEmail: true })` nas rotas que mudam a organização, os membros ou os convites. Sair dela não exige: uma conta não verificada sai de uma organização. Aceitar um convite também não: o aceite prova o email.
-- O aceite não passa por esses passos: a organização vem do convite, e não do vínculo de quem chama. Veja [Aceitar](#aceitar).
+- O preview e o aceite não passam por esses passos: a organização vem do convite, e não do vínculo de quem chama. Veja [Ver o convite](#ver-o-convite) e [Aceitar](#aceitar).
 
 ## Convites
 
@@ -131,9 +132,24 @@ Um `owner` ou `admin` convida um email para a organização, com um papel. O con
 - A lista mostra os convites pendentes que não venceram, a `owner` e `admin` (habilidade `manageInvitations`).
 - O cancelamento apaga o convite, e o link para de funcionar. Um `admin` cancela qualquer convite, inclusive um convite como `admin` feito por um `owner`. Um id que não é de um convite da organização responde 404 `invitation_not_found`. Um convite vencido que o job de limpeza ainda não apagou também é cancelado, com 204.
 
+### Ver o convite
+
+`POST /organizations/invitations/preview` recebe o token do link e responde o que o convite é, sem gastá-lo: o nome da organização, o email convidado, o papel e o vencimento. A página de `ORGANIZATION_INVITATION_URL` chama a rota antes de qualquer login, para mostrar de qual organização é o convite e preencher o email no login. Veja [Páginas de conta](../../web/reference/paginas-de-conta.md#aceitar-convite).
+
+| Situação | Resposta |
+|---|---|
+| Convite pendente | 200 com `{ organizationName, email, role, expiresAt }`. O convite continua pendente. |
+| Token desconhecido, vencido, cancelado, substituído ou já usado | 422 `invalid_invitation_token`, a mesma do aceite, sem distinguir os casos. |
+
+- É pública (`@Public()`): quem abre o link ainda pode não ter entrado.
+- É um `POST`, como o aceite: um leitor de links não a dispara.
+- Tem limite próprio, de 10 por minuto por endereço IP: ela não gasta nada, e sem o limite alguém testaria tokens em massa. Veja [Limites](pipeline-http.md#limites).
+- Responde o email convidado a quem tem o token: é o mesmo endereço para onde o link foi enviado.
+- Uma consulta só lê o convite pendente do hash do token, com o nome da organização (`findPendingPreview`, do `OrganizationInvitationsRepository`).
+
 ### Aceitar
 
-`POST /organizations/invitations/accept` recebe o token do link. Qualquer usuário logado chama, sem exigir email verificado. A página de `ORGANIZATION_INVITATION_URL` lê o `token` da URL, faz o usuário entrar (ou se cadastrar) e chama a rota. Como na verificação de email, a rota é um `POST`: um leitor de links não gasta o convite.
+`POST /organizations/invitations/accept` recebe o token do link. Qualquer usuário logado chama, sem exigir email verificado. A página de `ORGANIZATION_INVITATION_URL` mostra o [preview](#ver-o-convite), faz o usuário entrar e chama a rota no clique em **Aceitar convite**. Como na verificação de email, a rota é um `POST`: um leitor de links não gasta o convite.
 
 | Situação | Resposta |
 |---|---|
@@ -292,8 +308,9 @@ O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organizati
 |---|---|---|
 | `apps/api/src/organizations/organizations.policy.spec.ts` | Unitário | Cada habilidade, com os papéis que permite e os que nega, inclusive `invite` e `manageInvitations`. |
 | `apps/api/src/organizations/organizations.repository.int-spec.ts` | Integração | As duas listas paginadas, com o papel e com o email. |
+| `apps/api/src/organizations/organization-invitations.repository.int-spec.ts` | Integração | O que o preview lê: o email, o papel e o vencimento do convite, com o nome da organização; nada para outro token nem depois do vencimento. |
 | `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. |
-| `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. |
+| `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, o preview (a resposta, o 422 do token desconhecido, vencido, cancelado, substituído e usado, e o convite que continua pendente), cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. |
 | `apps/api/test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização e recusa o `organizationName` ausente, vazio ou longo. |
 
 O teste de concorrência atrasa `countOwners` para que as duas mudanças contem os owners antes de qualquer uma gravar; sem a trava, ele falha.
@@ -303,7 +320,8 @@ O teste de concorrência atrasa `countOwners` para que as duas mudanças contem 
 | Arquivo | Papel |
 |---|---|
 | `apps/api/src/organizations/organizations.module.ts` | `OrganizationsModule`: registra o controller, o service, a policy e o repositório; exporta o service. |
-| `apps/api/src/organizations/organizations.controller.ts` | As onze rotas. |
+| `apps/api/src/organizations/organizations.controller.ts` | As onze rotas que exigem o access token. |
+| `apps/api/src/organizations/invitation-preview.controller.ts` | O preview do convite, a única rota pública, à parte: o `@ApiBearerAuth()` do outro controller vale para todas as rotas dele. |
 | `apps/api/src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome, do papel, do convite e do aceite. |
 | `apps/api/src/organizations/organizations.mapper.ts` | Os schemas das respostas, com exemplo, e `toOrganizationResponse`, `toMemberResponse` e `toInvitationResponse`. |
 | `apps/api/src/organizations/organizations.service.ts` | `OrganizationsService`. |

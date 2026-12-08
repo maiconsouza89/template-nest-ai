@@ -376,17 +376,18 @@ describe('HTTP pipeline (e2e)', () => {
 
     // Sent without a body: the limit counts before the validation refuses it.
     it.each([
-      ['register', 10, 60],
-      ['login', 10, 60],
-      ['password/forgot', 5, 600],
-      ['email/verification', 3, 600],
+      ['auth/register', 10, 60],
+      ['auth/login', 10, 60],
+      ['auth/password/forgot', 5, 600],
+      ['auth/email/verification', 3, 600],
+      ['organizations/invitations/preview', 10, 60],
     ])(
-      'gives POST /auth/%s a limit of %s requests in %s seconds',
+      'gives POST /%s a limit of %s requests in %s seconds',
       async (route, limit, seconds) => {
         const { accessToken } = await signIn(app, `${limit}-${route}@x.test`);
 
         const res = await http()
-          .post(`/api/v1/auth/${route}`)
+          .post(`/api/v1/${route}`)
           .auth(accessToken, { type: 'bearer' });
 
         expect(res.headers['x-ratelimit-limit']).toBe(String(limit));
@@ -395,6 +396,21 @@ describe('HTTP pipeline (e2e)', () => {
         expect(reset).toBeLessThanOrEqual(seconds);
       },
     );
+
+    it('answers 429 to an anonymous preview of an invitation past its limit, by IP', async () => {
+      const preview = () =>
+        http()
+          .post('/api/v1/organizations/invitations/preview')
+          .send({ token: 'not-a-token' });
+      // The calls of this address the other tests made count too.
+      const first = await preview().expect(422);
+      const remaining = Number(first.headers['x-ratelimit-remaining']);
+      for (let i = 0; i < remaining; i++) await preview().expect(422);
+
+      const res = await preview().expect(429);
+
+      expect(res.body.type).toBe('/problems/too_many_requests');
+    });
 
     it('does not limit the health checks', async () => {
       const res = await http().get('/health').expect(200);

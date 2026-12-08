@@ -3,6 +3,7 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import {
+  invitationPreviewResponseSchema,
   invitationResponseSchema,
   memberResponseSchema,
   organizationResponseSchema,
@@ -573,6 +574,56 @@ describe('Organizations (e2e)', () => {
 
         await accept(asAdmin.invitee, asAdmin.token).expect(422);
         await accept(asMember.invitee, asMember.token).expect(200);
+      });
+    });
+
+    describe('POST /organizations/invitations/preview', () => {
+      // Anonymous: the page of the link calls it before anyone signs in.
+      const preview = (token: string) =>
+        request(app.getHttpServer())
+          .post('/api/v1/organizations/invitations/preview')
+          .send({ token });
+
+      it('answers 200 with the organization, the email, the role and the expiry, and the invitation stays pending', async () => {
+        const { invitee, token } = await invited('admin');
+
+        const res = await preview(token).expect(200);
+
+        expect(res.body).toEqual({
+          organizationName: 'Acme',
+          email: invitee.email,
+          role: 'admin',
+          expiresAt: expect.any(String),
+        });
+        invitationPreviewResponseSchema.parse(res.body);
+        await preview(token).expect(200);
+        await accept(invitee, token).expect(200);
+      });
+
+      it('answers the same 422 for an unknown, expired, cancelled, replaced or used token', async () => {
+        const used = await invited();
+        await accept(used.invitee, used.token).expect(200);
+        const cancelled = await invited();
+        await http(
+          'delete',
+          `/${organizationId}/invitations/${cancelled.id}`,
+          owner,
+        ).expect(204);
+        const replaced = await invited();
+        await invite(owner, replaced.invitee.email).expect(201);
+        const expired = await invited();
+        await expireAll();
+
+        for (const token of [
+          'not-a-token',
+          used.token,
+          cancelled.token,
+          replaced.token,
+          expired.token,
+        ]) {
+          const res = await preview(token).expect(422);
+          expect(res.body.type).toBe('/problems/invalid_invitation_token');
+        }
       });
     });
 
