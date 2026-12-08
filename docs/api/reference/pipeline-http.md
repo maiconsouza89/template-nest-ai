@@ -446,7 +446,14 @@ O log é escrito pelo [Pino](https://github.com/pinojs/pino), por meio do `nestj
 
 ### Formato do log
 
-Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `pnpm start:dev` e `pnpm --filter api start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível.
+Um objeto JSON por linha, em stdout, em qualquer `NODE_ENV`, com os campos padrão do Pino. O processo não grava arquivos nem envia logs a outro destino: a plataforma coleta a saída. Em desenvolvimento, `pnpm dev`, `pnpm start:dev` e `pnpm --filter api start:debug` passam a saída pelo `pino-pretty`, que a mostra como texto legível, uma linha por entrada, conforme `apps/api/.pino-prettyrc`:
+
+```text
+[14:02:11.318] INFO: [NestApplication] Nest application successfully started
+[14:02:15.902] INFO: request completed POST /api/auth/login 200 12ms {"reqId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b"}
+```
+
+O `pino-pretty` só muda o que aparece no terminal: esconde `pid`, `hostname`, `req` e `res` (com os headers) e resume a [linha por requisição](#linha-por-requisição) em método, URL, status e duração. O JSON que o processo escreve continua completo. Para ver uma linha inteira, rode sem o `pino-pretty`: `pnpm --filter api exec nest start --watch`.
 
 ```json
 {"level":50,"time":1796140371928,"pid":4012,"hostname":"api-1","reqId":"09e498fa-4c07-4ca0-8b42-ae9a63042a5b","context":"OrganizationsService","invitationId":"0198c0de-...","msg":"Could not delete an invitation whose email failed"}

@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+### 2026-12-07 — Log da API legível em desenvolvimento
+
+Em desenvolvimento, o terminal da API mostrava cada linha de requisição com todos os headers da requisição e da resposta. O `apps/api/.pino-prettyrc` passa a configurar o `pino-pretty`: uma linha por entrada, com o contexto antes da mensagem e a linha por requisição resumida em método, URL, status e duração. O JSON que a API escreve, e que vai para produção, não muda.
+
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#formato-do-log)
+
 ### 2026-12-07 — Criar conta e confirmar o email no web
 
 A fatia 3 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-3-criar-conta-e-confirmar-o-email.md): uma pessoa se cadastra no web, entra direto, vê o aviso de email não verificado, confirma o email pelo link e pode pedir outro. Na API, só o `.env.example` muda.
