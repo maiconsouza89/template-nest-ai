@@ -12,7 +12,10 @@ import {
   UsersService,
 } from '../users/users.service.js';
 import { OrganizationInvitationMailer } from './organization-invitation.mailer.js';
-import { OrganizationInvitationsRepository } from './organization-invitations.repository.js';
+import {
+  type InvitationPreview,
+  OrganizationInvitationsRepository,
+} from './organization-invitations.repository.js';
 import {
   AlreadyMemberError,
   EmailDeliveryFailedError,
@@ -272,6 +275,20 @@ export class OrganizationsService {
     if (!(await this.invitations.delete(organizationId, invitationId))) {
       throw new InvitationNotFoundError();
     }
+  }
+
+  /**
+   * What the invitation of the token is, without spending it: for the page
+   * its link opens, before anyone signs in. An unknown, expired or spent
+   * token rejects with `InvalidInvitationTokenError`, as the acceptance does.
+   */
+  async previewInvitation(token: string): Promise<InvitationPreview> {
+    const preview = await this.invitations.findPendingPreview(
+      hashToken(token),
+      new Date(),
+    );
+    if (!preview) throw new InvalidInvitationTokenError();
+    return preview;
   }
 
   /**

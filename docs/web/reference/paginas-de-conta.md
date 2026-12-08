@@ -1,6 +1,6 @@
 # Páginas de conta
 
-Referência das páginas da autenticação no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a renovação estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
+Referência das páginas da autenticação e do convite no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a renovação estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
 
 | Página | Caminho | Acesso | Server Action |
 |---|---|---|---|
@@ -9,9 +9,10 @@ Referência das páginas da autenticação no web: o que cada uma mostra em cada
 | Verificar o email | `/verify-email?token=` | pública | `verifyEmail` e `resendEmailVerification` |
 | Esqueci a senha | `/forgot-password` | pública | `requestPasswordReset` |
 | Redefinir a senha | `/reset-password?token=` | pública | `resetPassword` |
+| Aceitar convite | `/accept-invitation?token=` | pública | `acceptInvitation` e `signOutAndContinue` |
 | Conta | `/account` | exige sessão | `resendEmailVerification` |
 
-As ações ficam em `apps/web/src/features/auth/actions.ts`. O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
+As ações ficam em `apps/web/src/features/auth/actions.ts`, salvo as do convite, que ficam em `apps/web/src/features/invitations/actions.ts`. O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
 
 ## Cadastro
 
@@ -107,6 +108,43 @@ O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e 
 - **A resposta traz `Referrer-Policy: no-referrer`**, pela lista `TOKEN_PAGES` do `apps/web/next.config.ts`.
 - **O formulário precisa de JavaScript,** como o de `/verify-email`: o servidor lê o token da URL e só então entrega o formulário, por streaming. Sem JavaScript, a página mostra um aviso para ligá-lo.
 
+## Aceitar convite
+
+`/accept-invitation?token=` é a página que o link do email de convite abre; o endereço dela é a `ORGANIZATION_INVITATION_URL` da API. O que ela mostra fica em `apps/web/src/features/invitations/`.
+
+A cada requisição, a página pede à API o preview do convite (`POST /organizations/invitations/preview`, sem access token) e decide pelo resultado e pela sessão:
+
+| Estado | O que aparece |
+|---|---|
+| Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.". Sem token, aparece direto, sem chamar a API. |
+| Sem sessão | "Você foi convidado para **`<organização>`** como `<papel>`", "Entre com a conta de `<email>` para aceitar" e o botão **Entrar**, para `/login?next=<esta página>&email=<email do convite>`. |
+| Com sessão, mesmo email | O mesmo texto e o botão **Aceitar convite**. |
+| Com sessão, outro email | "Este convite é para `<email do convite>`, e você entrou como `<email da sessão>`." e o botão **Sair e continuar**. |
+| Preview com 429 `too_many_requests` | O alerta "Não foi possível abrir o convite", com "Muitas tentativas. Aguarde um minuto e tente de novo." O limite da API é de 10 previews por minuto, por IP. |
+| A API não responde ao preview | A página de erro do app. |
+
+O papel aparece como no email do convite: `admin` como "administrador", `member` como "membro".
+
+- **Abrir a página não aceita nada.** O preview não gasta o convite; quem aceita é o clique em **Aceitar convite**, que dispara a ação `acceptInvitation`.
+- **Com sessão, a página chama `getCurrentUser()`**: com o access token vencido ela renova a sessão por `/session/refresh`, e com a sessão recusada vai ao login; os dois voltam a ela.
+- **Sair e continuar** é a ação `signOutAndContinue`: revoga a sessão na API, apaga o cookie, como o logout, e volta para a página do convite, agora sem sessão.
+- **A resposta traz `Referrer-Policy: no-referrer`**, pela lista `TOKEN_PAGES` do `apps/web/next.config.ts`.
+- **A página precisa de JavaScript,** como `/verify-email`: o que ela mostra depende da API e da sessão, e chega por streaming. Sem JavaScript, aparece um aviso para ligá-lo.
+
+O que a ação `acceptInvitation` faz, depois de renovar a sessão, se está na hora:
+
+| Situação | Resultado |
+|---|---|
+| 200 | Vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` ou o 400 de um token malformado | Volta para a página do convite, que mostra o estado de agora: outro email ou convite que não vale mais. |
+| Sem sessão | Vai para o login, que volta à página do convite. |
+| 401 | Como numa página: `/session/refresh`, ou o login com `reauth=1`; veja [Sessão](sessao.md#onde-a-renovação-roda). |
+| Outro erro, ou a API não responde | Alerta "Não foi possível aceitar o convite", com o botão ainda na página. |
+
+### O email do convite no login
+
+O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem o preenche é o `EmailFromQuery`, de `apps/web/src/features/auth/email-from-query.tsx`, um componente do navegador dentro de `<Suspense>`, como o `NextInput`: assim o formulário continua na página pré-renderizada. Sem JavaScript, o campo fica vazio.
+
 ## Conta
 
 `/account` mostra o email, o papel e a data de criação da conta. O que muda com a verificação do email:
@@ -118,6 +156,8 @@ O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e 
 | `emailVerified: true` | Nada além dos dados. |
 
 O alerta de sucesso só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve.
+
+Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, e a chamada, em `find-organization-name.ts`, ao lado.
 
 ## Reenviar o link
 
@@ -135,15 +175,16 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`, salvo o do convite; a página confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`.
 
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|
 | `/login?notice=registered` | "Conta criada. Entre com sua senha" | `register`, quando o login automático falha |
 | `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | `resetPassword` |
+| `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
+| `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation`; o nome vem da API. O nome e o caminho ficam em `apps/web/src/features/invitations/invitation.ts` |
 
 Um `notice` que a página não conhece não mostra nada.
-| `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
 
 Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso não aparece: o que chega por streaming fica escondido.
 
@@ -163,8 +204,10 @@ O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/
 |---|---|
 | A mensagem de cada código | `src/features/auth/problem-messages.spec.ts` |
 | O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
-| `/register`, `/verify-email`, `/forgot-password` e `/reset-password` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
+| `/register`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
+| A página do convite em cada estado, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
+| O preview do convite: a resposta, o 422 em cada caso e o convite que continua pendente | `apps/api/test/organizations.e2e-spec.ts` |
 | O aviso de senha alterada: o envio, a conta apagada e a falha, que vai para o log | `apps/api/src/auth/password-changed.notifier.spec.ts` |
 | O aviso de senha alterada na aplicação inteira, e uma falha no envio que não desfaz a troca nem muda a resposta | `apps/api/test/auth.e2e-spec.ts` |

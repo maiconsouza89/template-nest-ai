@@ -1,5 +1,19 @@
 # AGENTS.md do app `web`
 
+
+O bloco abaixo é escrito pelo `next dev` e acompanha a versão instalada do Next: não o edite, e commite a mudança quando um upgrade o alterar.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+
 Complementa o `AGENTS.md` da raiz, que traz o fluxo de entrega, a documentação e os commits. Os caminhos abaixo são relativos a `apps/web/`, salvo os de `docs/`.
 
 ## Projeto
@@ -53,14 +67,4 @@ O detalhe de cada convenção está em `docs/web/`, na raiz do repositório:
 - `docs/adr/`: o porquê das decisões (0018, 0019, 0020 e 0021).
 - `docs/glossario.md`: os termos do projeto.
 
-O bloco abaixo é escrito pelo `next dev` e acompanha a versão instalada do Next: não o edite, e commite a mudança quando um upgrade o alterar.
 
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { InvitationPreview } from './organization-invitations.repository.js';
 import type { Member, MemberOrganization } from './organizations.repository.js';
 import {
   invitationRoleSchema,
@@ -69,6 +70,27 @@ export const invitationResponseSchema = z
   });
 export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
 
+// What the link of an invitation shows, to anyone holding it.
+export const invitationPreviewResponseSchema = z
+  .object({
+    organizationName: z.string(),
+    email: z.email().describe('The address invited.'),
+    role: invitationRoleSchema,
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({
+    id: 'InvitationPreviewResponse',
+    example: {
+      organizationName: 'Acme',
+      email: 'bia@example.com',
+      role: 'member',
+      expiresAt: '2026-12-08T12:00:00.000Z',
+    },
+  });
+export type InvitationPreviewResponse = z.infer<
+  typeof invitationPreviewResponseSchema
+>;
+
 // Named fields, so a column added to the tables stays out of the responses
 // until it is listed here.
 export function toOrganizationResponse(
@@ -101,5 +123,16 @@ export function toInvitationResponse(
     role: invitation.role,
     invitedBy: invitation.invitedBy,
     expiresAt: invitation.expiresAt.toISOString(),
+  };
+}
+
+export function toInvitationPreviewResponse(
+  preview: InvitationPreview,
+): InvitationPreviewResponse {
+  return {
+    organizationName: preview.organizationName,
+    email: preview.email,
+    role: preview.role,
+    expiresAt: preview.expiresAt.toISOString(),
   };
 }

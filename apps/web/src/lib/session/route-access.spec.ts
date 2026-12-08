@@ -19,13 +19,14 @@ describe('decideRouteAccess', () => {
       '/verify-email',
       '/forgot-password',
       '/reset-password',
+      '/accept-invitation',
     ])('lets %s through', (pathname) => {
       expect(decideRouteAccess(request({ pathname }))).toEqual({
         clearCookie: false,
       });
     });
 
-    it.each(['/verify-email', '/reset-password'])(
+    it.each(['/verify-email', '/reset-password', '/accept-invitation'])(
       'lets the link of an email through, with its token: %s',
       (pathname) => {
         expect(

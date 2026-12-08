@@ -3,7 +3,8 @@ import { connection } from 'next/server';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getCurrentUser } from '@/lib/session/current-user';
 import { DEFAULT_NEXT } from '@/lib/session/safe-next';
-import { EMAIL_VERIFIED_NOTICE, hasNotice, type SearchParams } from './notices';
+import { hasNotice, type SearchParams } from '@/lib/search-params';
+import { EMAIL_VERIFIED_NOTICE } from './notices';
 import { ResendEmailVerification } from './resend-email-verification';
 
 /**

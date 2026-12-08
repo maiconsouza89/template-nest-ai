@@ -1,4 +1,4 @@
-import { type SearchParams, tokenOf } from './notices';
+import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { ResetPasswordForm } from './reset-password-form';
 
 /**

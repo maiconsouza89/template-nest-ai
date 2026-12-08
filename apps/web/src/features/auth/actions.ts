@@ -12,7 +12,8 @@ import {
 } from '@/lib/api/problems';
 import { getRequestApi } from '@/lib/api/request-api';
 import { renewSession } from '@/lib/session/renew-session';
-import { revokeSession } from '@/lib/session/revoke-session';
+import { textOf } from '@/lib/form-data';
+import { revokeSession, signOut } from '@/lib/session/revoke-session';
 import {
   getAuthenticatedApi,
   redirectRefusedSession,
@@ -27,7 +28,6 @@ import {
   EMAIL_MESSAGES,
   issueFieldErrors,
   refusedMessages,
-  textOf,
 } from './form-state';
 import {
   LOGIN_FIELDS,
@@ -444,8 +444,7 @@ export async function resetPassword(
   // The API revoked every session of the account. The session of the
   // browser may be of another account: that one is revoked too, as on a
   // logout, and the cookie goes either way.
-  await revokeSession();
-  await deleteSession();
+  await signOut();
   redirect(PASSWORD_RESET_LOGIN_PATH);
 }
 
@@ -464,8 +463,7 @@ async function nextOfReferer(): Promise<string | null> {
  * the API answers, then goes to the home page.
  */
 export async function logout(): Promise<never> {
-  await revokeSession();
-  await deleteSession();
+  await signOut();
   redirect('/');
 }
 

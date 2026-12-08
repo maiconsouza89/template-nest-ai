@@ -2,6 +2,23 @@
 
 ## Não lançado
 
+### 2026-12-08 — Aceitar um convite no web
+
+A fatia 5 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-5-aceitar-convite-com-conta.md): quem recebe um convite e já tem conta abre o link, vê de qual organização ele é, entra (ou sai da conta errada) e o aceita.
+
+- **API: preview do convite.** `POST /organizations/invitations/preview`, pública, num controller à parte (`InvitationPreviewController`), para o documento OpenAPI não pedir o access token, com `{ token }`, responde `{ organizationName, email, role, expiresAt }` sem gastar o convite, ou o mesmo 422 `invalid_invitation_token` do aceite. Tem limite próprio, de 10 por minuto por IP. O documento OpenAPI e os tipos do web foram gerados de novo.
+- **Aceitar convite.** `/accept-invitation?token=`, pública, servida com `Referrer-Policy: no-referrer`. Pede o preview a cada requisição e mostra, conforme a sessão: o convite e **Entrar**, que leva ao login com o email do convite e volta; **Aceitar convite**, com a conta do email convidado; ou "Este convite é para …, e você entrou como …", com **Sair e continuar**. Um convite que não vale mais mostra "Este convite não vale mais. Peça um novo a quem convidou.", e o 429 do preview pede para aguardar um minuto. Abrir a página não aceita nada: o aceite é o clique.
+- **Conta.** Depois do aceite, `/account` mostra "Você entrou na `<organização>`", com o nome que a API dá para uma organização de que a conta é membro.
+- **Login.** `/login?email=` preenche o campo Email, se vazio. Precisa de JavaScript.
+- **Código do web.** A feature nova `features/invitations/`. `SearchParams`, `tokenOf()` e `hasNotice()` vão para `src/lib/search-params.ts`, e `textOf()` para `src/lib/form-data.ts`, para as duas features usarem. `signOut()`, de `src/lib/session/revoke-session.ts`, revoga a sessão e apaga o cookie, no logout, na redefinição de senha e no **Sair e continuar**. `loginPath()` aceita `email`.
+- **Além da spec.** Três pontos:
+  - a página do convite precisa de JavaScript, como `/verify-email`: o que ela mostra depende da API e da sessão;
+  - quando o aceite responde 403 ou 422, a ação volta para a página do convite, que mostra o estado de agora, em vez de repetir as mensagens;
+  - o alerta de `/account` leva o id da organização na URL e pede o nome à API: a query string, qualquer um escreve.
+- **Testes.** Na API, o e2e do preview (a resposta, o 422 de cada caso, o convite que continua pendente), o limite na tabela de limites do pipeline e o 429 do 11º preview anônimo do mesmo IP e a consulta no teste de integração do repositório. A API falsa do web ganha o preview, o aceite, `GET /organizations/:organizationId`, a organização Acme e as rotas `/__invitations`, `/__invitations/cancel` e `/__auth/unverify`. Os e2e da fatia ficam em `apps/web/test/e2e/invitations.e2e-spec.ts`, com o axe em cada estado da página.
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#aceitar-convite) · [Sessão](web/reference/sessao.md#proxy) · [Arquitetura](web/reference/arquitetura.md) · [Testes](web/reference/testes.md#api-falsa) · [Organizações](api/reference/organizacoes.md#ver-o-convite) · [Pipeline HTTP](api/reference/pipeline-http.md#limites) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#aceitar-um-convite) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Recuperar a senha no web
 
 A fatia 4 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-4-recuperar-a-senha.md): quem esqueceu a senha pede um link, troca a senha, é deslogado de todos os aparelhos, recebe um email avisando da troca e entra com a senha nova.

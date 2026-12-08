@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module.js';
+import { InvitationPreviewController } from './invitation-preview.controller.js';
 import { OrganizationInvitationMailer } from './organization-invitation.mailer.js';
 import { OrganizationInvitationsRepository } from './organization-invitations.repository.js';
 import { OrganizationsController } from './organizations.controller.js';
@@ -9,7 +10,7 @@ import { OrganizationsService } from './organizations.service.js';
 
 @Module({
   imports: [UsersModule],
-  controllers: [OrganizationsController],
+  controllers: [OrganizationsController, InvitationPreviewController],
   providers: [
     OrganizationsService,
     OrganizationsPolicy,
