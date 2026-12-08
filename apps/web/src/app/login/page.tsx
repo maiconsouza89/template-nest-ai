@@ -7,8 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { LoginForm } from '@/features/auth/login-form';
-import { LoginNotice } from '@/features/auth/login-notice';
+import { LoginForm } from '@/features/auth/login/login-form';
+import { LoginNotice } from '@/features/auth/login/login-notice';
 
 export const metadata: Metadata = { title: 'Entrar' };
 

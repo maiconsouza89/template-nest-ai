@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { UserMenu } from '@/features/auth/user-menu';
+import { UserMenu } from '@/features/auth/user-menu/user-menu';
 import './globals.css';
 
 export const metadata: Metadata = {

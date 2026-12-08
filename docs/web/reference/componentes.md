@@ -40,7 +40,7 @@ Um componente próprio que não conhece o domínio fica em `src/components/`, fo
 
 ## Erros de formulário
 
-Os formulários de login e de cadastro, `login-form.tsx` e `register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que todo formulário divide não conhece o domínio e fica fora das features, pronto para a próxima:
+Os formulários de login e de cadastro, `login/login-form.tsx` e `register/register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que todo formulário divide não conhece o domínio e fica fora das features, pronto para a próxima:
 
 | Arquivo | O que tem |
 |---|---|

@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-08 — Estrutura do web: os fluxos de `auth`
+
+O passo 2 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+
+- **Um fluxo por pasta.** `features/auth/` se divide em `login/`, `register/`, `email-verification/`, `password-reset/` e `user-menu/`, cada um com os componentes, o estado do formulário e as mensagens dele. O `actions.ts` de 592 linhas vira um `actions.ts` por fluxo, que ainda chama a API direto, até o passo 3.
+- **A raiz de `auth`.** O que dois fluxos dividem: `account-fields.ts`, `account-schemas.ts`, `link-request-problems.ts`, com `LINK_REQUEST_PROBLEMS` e `isRefusedLinkToken()`, e `request-tokens.ts`. `problem-messages.ts` se divide em `login/login-problems.ts`, `register/register-problems.ts` e `link-request-problems.ts`, cada um com o seu spec.
+- **Duas regras novas no dependency-cruiser.** `flow-not-to-flow` reprova um fluxo que importa outro da mesma feature, e `feature-root-not-to-flow`, um arquivo da raiz que importa de um fluxo.
+- **Além da spec.** Dois pontos, decididos com o mantenedor:
+  - `requestTokens()` fica na raiz, em `request-tokens.ts`, e não em `login/`: o cadastro também entra logo depois de criar a conta, e `register/` não pode importar de `login/`;
+  - o `emailSchema` fica em `account-schemas.ts`, e não em `account-fields.ts`: os formulários importam `account-fields.ts` no navegador, e o Zod entraria no bundle, num chunk de 114 KB.
+- **Testes.** `isRefusedLinkToken()` ganha teste de unidade. O `problem()` que os specs das mensagens repetiam vai para `apps/web/test/problem.ts`.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#fluxos-de-uma-feature) · [Páginas de conta](web/reference/paginas-de-conta.md#mensagens-dos-erros-da-api) · [Sessão](web/reference/sessao.md#login-e-logout) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Testes](web/reference/testes.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Glossário](glossario.md)
+
 ### 2026-12-08 — Estrutura do web: o compartilhado
 
 O passo 1 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md), com a spec e o [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md). Nada muda para o usuário: as URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.

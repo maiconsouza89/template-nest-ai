@@ -7,12 +7,12 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 | Pasta | O que fica | Importa de |
 |---|---|---|
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
-| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há quatro: `health`, `auth` (login, logout, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho), `account` (o conteúdo de `/account`) e `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite). | `components`, `lib` |
+| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há quatro: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho, cada um num [fluxo](#fluxos-de-uma-feature)), `account` (o conteúdo de `/account`) e `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite). | `components`, `lib` |
 | `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), e em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-alert.tsx` e `next-input.tsx`. | `lib` (menos `lib/api`) |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que não conhece o domínio: a query string de uma página (`search-params.ts`), o estado de um formulário (`form/`: `form-state.ts`, `use-field-checks.ts` e `form-data.ts`) e os [caminhos com aviso ou com token](#caminhos-com-aviso-ou-com-token) (`navigation.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
 | `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/env`, `lib/session` |
-| `test/` | A API falsa, o substituto do `server-only` e os e2e. | qualquer pasta |
+| `test/` | A API falsa, o substituto do `server-only`, o `problem()` dos testes das mensagens e os e2e. | qualquer pasta |
 
 `src/lib/session/` é a única pasta de `lib/` que chama a API, além de `lib/api/`: a sessão é usada por várias features, que não podem importar umas às outras.
 
@@ -29,6 +29,29 @@ A feature `health` mostra a divisão dentro de uma feature:
 | `health-status.tsx` | Server Component assíncrono: chama `connection()`, depois `getHealth()`, e entrega o resultado à view. Só o e2e o cobre. |
 | `health-status-view.tsx` | Componente síncrono que só recebe o resultado. É testado no Vitest com o Testing Library. |
 
+## Fluxos de uma feature
+
+Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpasta para cada fluxo. Hoje só `auth` tem:
+
+| Pasta | O fluxo |
+|---|---|
+| `features/auth/login/` | O login, o aviso da página e o email que vem do convite. Ação: `login`. |
+| `features/auth/register/` | O cadastro e o cadastro a convite. Ações: `register` e `registerFromInvitation`. |
+| `features/auth/email-verification/` | A confirmação do email e o reenvio do link. Ações: `verifyEmail` e `resendEmailVerification`. |
+| `features/auth/password-reset/` | O pedido do link e a troca da senha. Ações: `requestPasswordReset` e `resetPassword`. |
+| `features/auth/user-menu/` | O menu do cabeçalho e a renovação da sessão por ele. Ações: `logout` e `renew`. |
+
+- Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
+- Um fluxo não importa outro. O que dois fluxos dividem fica num arquivo na raiz da feature, sem pasta `shared/`, e esse arquivo não importa de um fluxo. Em `auth`, a raiz tem:
+  - `account-fields.ts`: as mensagens do campo de email e os limites da senha nova, que os formulários importam no navegador;
+  - `account-schemas.ts`: o `emailSchema`, do Zod, que só as Server Actions importam. Fica fora de `account-fields.ts` para o Zod não entrar no bundle do navegador;
+  - `link-request-problems.ts`: as mensagens de quando se pede um link de novo, e `isRefusedLinkToken()`, que reconhece o token recusado de um link;
+  - `request-tokens.ts`: o `POST /auth/login`, do login e do login logo depois do cadastro.
+- Os arquivos têm o nome completo, como `login/login-form.tsx`. Só o `actions.ts` fica curto.
+- Uma feature com um fluxo só, como `invitations`, fica plana.
+
+O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md).
+
 ## Caminhos com aviso ou com token
 
 Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fica em `src/lib/navigation.ts`, agrupado pela página de destino. Assim se vê, num arquivo só, o que cada página precisa saber mostrar: os avisos de `/account` vêm de `auth` e de `invitations`. Um link simples, como `'/login'`, continua escrito onde é usado. O caminho do login com `next`, `loginPath()`, fica com a sessão, em `src/lib/session/safe-next.ts`.
@@ -40,7 +63,7 @@ Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fic
 | `/login` | `REGISTERED_LOGIN_PATH` e `PASSWORD_RESET_LOGIN_PATH`, com os nomes dos avisos |
 | `/register` | `invitationRegisterPath(token)` |
 
-Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login-notice.tsx`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas).
+Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login/login-notice.tsx`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas).
 
 ## Regras do dependency-cruiser
 
@@ -50,6 +73,8 @@ As regras estão em `apps/web/.dependency-cruiser.cjs` e rodam em `pnpm lint`, p
 |---|---|
 | `not-to-app` | Um import de `src/app/` vindo de fora dela. |
 | `feature-not-to-feature` | Uma feature importando outra. |
+| `flow-not-to-flow` | Um fluxo, uma subpasta de `src/features/<feature>/`, importando outra subpasta da mesma feature. |
+| `feature-root-not-to-flow` | Um arquivo na raiz de uma feature importando de um fluxo dela. |
 | `components-not-to-features-or-app` | `src/components/` importando de `features/` ou de `app/`. |
 | `lib-not-to-upper-layers` | `src/lib/` importando de `features/`, `components/` ou `app/`. |
 | `api-client-only-in-features` | `src/lib/api/` importado de fora de `src/features/` e de `src/lib/session/`: uma página ou um componente compartilhado chamando a API direto. |

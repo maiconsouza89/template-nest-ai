@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { InvitationRegisterForm } from '@/features/auth/invitation-register-form';
+import { InvitationRegisterForm } from '@/features/auth/register/invitation-register-form';
 import { PreviewedInvitation } from '@/features/invitations/previewed-invitation';
 
 export const metadata: Metadata = { title: 'Criar conta' };

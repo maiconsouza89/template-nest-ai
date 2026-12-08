@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { RegisterForm } from '@/features/auth/register-form';
+import { RegisterForm } from '@/features/auth/register/register-form';
 
 export const metadata: Metadata = { title: 'Criar conta' };
 

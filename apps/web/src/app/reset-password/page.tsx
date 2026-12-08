@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ResetPassword } from '@/features/auth/reset-password';
+import { ResetPassword } from '@/features/auth/password-reset/reset-password';
 
 export const metadata: Metadata = { title: 'Redefinir a senha' };
 

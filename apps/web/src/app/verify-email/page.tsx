@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { VerifyEmail } from '@/features/auth/verify-email';
+import { VerifyEmail } from '@/features/auth/email-verification/verify-email';
 
 export const metadata: Metadata = { title: 'Confirmar o email' };
 

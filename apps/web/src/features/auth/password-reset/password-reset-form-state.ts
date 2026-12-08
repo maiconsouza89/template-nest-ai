@@ -3,7 +3,7 @@ import {
   EMAIL_MESSAGES,
   NEW_PASSWORD_LIMITS,
   NEW_PASSWORD_MESSAGES,
-} from './account-fields';
+} from '../account-fields';
 
 // ── Asking for the link ─────────────────────────────────────────────────
 

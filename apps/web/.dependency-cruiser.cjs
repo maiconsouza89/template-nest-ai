@@ -26,6 +26,25 @@ module.exports = {
       to: { path: '^src/features/', pathNot: '^src/features/$1/' },
     },
     {
+      name: 'flow-not-to-flow',
+      comment:
+        'A flow of a feature (a subfolder of it) does not import another: what two flows share goes to a file at the root of the feature.',
+      severity: 'error',
+      from: { path: '^src/features/([^/]+)/([^/]+)/', pathNot: TEST_CODE },
+      to: {
+        path: '^src/features/$1/[^/]+/',
+        pathNot: '^src/features/$1/$2/',
+      },
+    },
+    {
+      name: 'feature-root-not-to-flow',
+      comment:
+        'A file at the root of a feature does not import from its flows: what is shared does not depend on who uses it.',
+      severity: 'error',
+      from: { path: '^src/features/([^/]+)/[^/]+$', pathNot: TEST_CODE },
+      to: { path: '^src/features/$1/[^/]+/' },
+    },
+    {
       name: 'components-not-to-features-or-app',
       comment:
         'src/components/ is shared UI: it knows neither the features nor the routes.',

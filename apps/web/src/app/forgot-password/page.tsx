@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ForgotPasswordForm } from '@/features/auth/forgot-password-form';
+import { ForgotPasswordForm } from '@/features/auth/password-reset/forgot-password-form';
 
 export const metadata: Metadata = { title: 'Esqueci a senha' };
 

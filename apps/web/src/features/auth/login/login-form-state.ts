@@ -1,5 +1,5 @@
 import type { FieldMessages, FormState } from '@/lib/form/form-state';
-import { EMAIL_MESSAGES } from './account-fields';
+import { EMAIL_MESSAGES } from '../account-fields';
 
 /** The fields of the login form. */
 export const LOGIN_FIELDS = ['email', 'password'] as const;

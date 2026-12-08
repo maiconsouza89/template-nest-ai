@@ -21,6 +21,7 @@ O `apps/web/vitest.config.ts` tem dois projetos, separados pela extensão do arq
 - `globals: true`, como na API: `describe`, `it`, `expect` e `vi` não são importados. É também o que faz o Testing Library desmontar os componentes entre os testes.
 - O alias `@/` vem do `tsconfig.json`, por `resolve.tsconfigPaths`.
 - **`server-only`:** o pacote lança erro quando importado fora do servidor do Next. O `vitest.config.ts` troca o import por `apps/web/test/server-only.ts`, um módulo vazio, para os testes de `env.ts` e das features poderem importar o código de servidor.
+- **`problem()`:** `apps/web/test/problem.ts` monta um problema da API com o código dado, para os testes das mensagens dos erros, como `link-request-problems.spec.ts`.
 - Uma função que chama a API é testada contra a API falsa, e não com um mock do cliente: o teste sobe a API falsa numa porta livre, aponta a `API_URL` para ela e passa à função um `createApiClient()`.
 - O que lê cookie ou headers (`getSession()`, `getRequestApi()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções puras, testadas aqui: `unsealSession()`, `safeNext()`, `decideRouteAccess()`, `isAccessTokenDue()` e `createSingleFlight()`.
 

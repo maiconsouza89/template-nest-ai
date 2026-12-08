@@ -142,7 +142,7 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 
 ## Login e logout
 
-As duas Server Actions ficam em `apps/web/src/features/auth/actions.ts`.
+O login fica em `apps/web/src/features/auth/login/actions.ts`, e o logout, em `apps/web/src/features/auth/user-menu/actions.ts`.
 
 | Ação | Passos |
 |---|---|
