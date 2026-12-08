@@ -1,19 +1,25 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { FAKE_ACCOUNTS } from '../fake-api';
 import {
+  ANA,
+  BIA,
+  email,
+  fillLogin,
+  header,
+  password,
   readAuth,
+  requestsTo,
   resetAuth,
-  setAccessTokenLifetime,
+  SESSION_COOKIE,
+  sessionCookie,
   setApiState,
+  signIn,
+  submit,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
 test.describe.configure({ mode: 'serial' });
-
-const SESSION_COOKIE = '__Host-Http-session';
-const ANA = 'ana@example.com';
-const BIA = 'bia@example.com';
 
 test.beforeEach(async () => {
   await setApiState('ok');
@@ -22,39 +28,10 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const email = (page: Page) => page.getByLabel('Email');
-const password = (page: Page) => page.getByLabel('Senha');
-const submit = (page: Page) => page.getByRole('button', { name: 'Entrar' });
 /** The alert at the top of the form. */
 const formAlert = (page: Page) => page.locator('form [data-slot="alert"]');
-const header = (page: Page) => page.getByRole('banner');
 
-async function fillLogin(
-  page: Page,
-  account: keyof typeof FAKE_ACCOUNTS,
-  secret: string = FAKE_ACCOUNTS[account],
-) {
-  await email(page).fill(account);
-  await password(page).fill(secret);
-  await submit(page).click();
-}
-
-/** Signs in through the form, from the page the browser is on or `/login`. */
-async function signIn(page: Page, account: keyof typeof FAKE_ACCOUNTS = ANA) {
-  if (!new URL(page.url(), 'http://x').pathname.startsWith('/login')) {
-    await page.goto('/login');
-  }
-  await fillLogin(page, account);
-  await expect(header(page)).toContainText(account);
-}
-
-const sessionCookie = async (context: BrowserContext) =>
-  (await context.cookies()).find((cookie) => cookie.name === SESSION_COOKIE);
-
-const loginRequests = async () =>
-  (await readAuth()).requests.filter(
-    (request) => request.path === '/api/v1/auth/login',
-  );
+const loginRequests = () => requestsTo('/api/v1/auth/login');
 
 test('signs in with the right email and password', async ({
   page,
@@ -271,21 +248,8 @@ test('the IP of the user reaches the API', async ({ page }) => {
 
   const [login] = await loginRequests();
   expect(login.headers['x-forwarded-for']).toBe('203.0.113.7');
-  const { requests } = await readAuth();
-  const me = requests.find((request) => request.path === '/api/v1/users/me');
-  expect(me?.headers['x-forwarded-for']).toBe('203.0.113.7');
-});
-
-test('with no renewal, an expired access token leads to the login', async ({
-  page,
-}) => {
-  await setAccessTokenLifetime(2);
-  await signIn(page);
-
-  await page.waitForTimeout(2_500);
-  await page.goto('/account');
-
-  await expect(page).toHaveURL('/login?next=%2Faccount');
+  const [me] = await requestsTo('/api/v1/users/me');
+  expect(me.headers['x-forwarded-for']).toBe('203.0.113.7');
 });
 
 test.describe('without JavaScript', () => {

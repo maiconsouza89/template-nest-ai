@@ -59,7 +59,7 @@ Antes de começar, suba a API (`pnpm start:dev`, com o `docker compose up -d --w
 
 ## Em produção
 
-O login depende de quatro coisas fora da imagem.
+O login depende de cinco coisas fora da imagem.
 
 1. **Uma `SESSION_SECRET` por ambiente**, guardada com os outros segredos e igual em todas as instâncias do web. Trocá-la desloga todo mundo.
 
@@ -81,6 +81,8 @@ O login depende de quatro coisas fora da imagem.
    },
    ```
 
+5. **Sticky session com mais de uma instância do web.** O web renova a sessão uma troca por vez, e isso só vale dentro de uma instância. Sem afinidade, duas requisições do mesmo navegador podem renovar em instâncias diferentes: a API recebe o mesmo refresh token duas vezes, revoga a família, e o usuário volta ao login. No ALB, ligue a stickiness do target group, por cookie do load balancer. Com uma instância só, não é preciso. Veja [Por que a sessão renova uma troca por vez](../explanation/por-que-a-sessao-renova-uma-troca-por-vez.md#com-várias-instâncias).
+
 A Vercel não é suportada para a autenticação: lá a API não tem uma faixa de endereços do web em que confiar. Veja o [ADR 0021](../../adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md).
 
 ## Se algo der errado
@@ -91,6 +93,8 @@ A Vercel não é suportada para a autenticação: lá a API não tem uma faixa d
 | O container termina logo, e o log mostra `SESSION_SECRET: ...` | A `SESSION_SECRET` falta ou não é o base64 de exatamente 32 bytes. |
 | O login volta à página de login, sem erro | O navegador descartou o cookie: o web está em HTTP fora do `localhost`. |
 | O login responde erro atrás do proxy, e só atrás dele | O domínio público falta em `serverActions.allowedOrigins`. |
+| Usuários voltam ao login sem motivo, com mais de uma instância do web | Falta sticky session no load balancer: a renovação correu em duas instâncias. O log da API mostra `A spent refresh token was presented again`. |
+| Uma página responde "Não foi possível renovar a sessão" | A API não respondeu à troca do refresh token. A sessão continua: recarregar tenta de novo. |
 | A API responde 429 a usuários diferentes ao mesmo tempo | A API não confia no web: confira o `TRUST_PROXY`. |
 | `/health` mostra "API indisponível" | O container não alcança a API: `localhost` na `API_URL`, a API parada, ou a API numa rede que o container não vê. |
 | O build falha em `pnpm install --frozen-lockfile` | O `pnpm-lock.yaml` não bate com um `package.json`: rode `pnpm install` e commite o lockfile. |

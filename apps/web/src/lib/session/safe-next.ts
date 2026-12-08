@@ -17,6 +17,13 @@ export const REAUTH_PARAM = 'reauth';
 export const loginPath = (next: string, { reauth = false } = {}) =>
   `/login?next=${encodeURIComponent(next)}${reauth ? `&${REAUTH_PARAM}=1` : ''}` as const;
 
+/**
+ * The Route Handler that renews the session and comes back to `next`. Where
+ * a page goes when the access token is due or the API refused it.
+ */
+export const refreshPath = (next: string) =>
+  `/session/refresh?next=${encodeURIComponent(next)}` as const;
+
 // Any origin: only there to tell whether `next` leaves it.
 const BASE = 'http://web.invalid';
 
@@ -26,7 +33,7 @@ const BASE = 'http://web.invalid';
 const UNSAFE = /[\u0000-\u001f\u007f\\]/;
 
 /**
- * The `next` of the login, safe to redirect to: a path of the web itself.
+ * The `next` of the login and of the renewal, safe to redirect to: a path of the web itself.
  * Anything else, such as `//evil.example.com`, another origin or a path with
  * a backslash or a control character, becomes `/account`.
  */

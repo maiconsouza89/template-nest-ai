@@ -1,13 +1,14 @@
+import { EncryptJWT } from 'jose';
 import { type Session, sealSession, unsealSession } from './cookie';
+import { nowInSeconds as now } from './renewal';
 
 const SECRET = Buffer.alloc(32, 1).toString('base64');
 const OTHER_SECRET = Buffer.alloc(32, 2).toString('base64');
 
-const now = () => Math.floor(Date.now() / 1000);
-
 const session = (expiresAt: number): Session => ({
   accessToken: 'access-token',
   refreshToken: 'refresh-token',
+  issuedAt: now() - 60,
   accessExpiresAt: expiresAt,
   expiresAt,
 });
@@ -50,6 +51,17 @@ describe('the session cookie', () => {
     const value = await sealSession(session(now() + 900), SECRET);
 
     expect(await unsealSession(value, OTHER_SECRET)).toBeNull();
+  });
+
+  it('is no session without when its tokens were issued', async () => {
+    // As the cookie of before the renewal existed.
+    const { issuedAt: _issuedAt, expiresAt, ...claims } = session(now() + 900);
+    const value = await new EncryptJWT(claims)
+      .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
+      .setExpirationTime(expiresAt)
+      .encrypt(Buffer.from(SECRET, 'base64'));
+
+    expect(await unsealSession(value, SECRET)).toBeNull();
   });
 
   it.each(['', 'not-a-jwe', 'a.b.c.d.e'])(

@@ -25,7 +25,9 @@ export interface RouteAccess {
 }
 
 // Closed by default: a route is public only when it is listed here.
-const PUBLIC_ROUTES: readonly string[] = ['/', '/health'];
+// `/session/refresh` decides by itself: it renews the session or goes to the
+// login.
+const PUBLIC_ROUTES: readonly string[] = ['/', '/health', '/session/refresh'];
 // Only for who has no session: with one, the request goes to the account.
 const GUEST_ROUTES: readonly string[] = ['/login'];
 

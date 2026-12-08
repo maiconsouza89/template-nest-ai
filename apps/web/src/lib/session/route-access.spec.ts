@@ -10,11 +10,14 @@ const request = (input: Partial<RouteAccessInput>): RouteAccessInput => ({
 
 describe('decideRouteAccess', () => {
   describe('without a session', () => {
-    it.each(['/', '/health', '/login'])('lets %s through', (pathname) => {
-      expect(decideRouteAccess(request({ pathname }))).toEqual({
-        clearCookie: false,
-      });
-    });
+    it.each(['/', '/health', '/login', '/session/refresh'])(
+      'lets %s through',
+      (pathname) => {
+        expect(decideRouteAccess(request({ pathname }))).toEqual({
+          clearCookie: false,
+        });
+      },
+    );
 
     it('sends a closed route to the login, which comes back to it', () => {
       expect(decideRouteAccess(request({ pathname: '/account' }))).toEqual({

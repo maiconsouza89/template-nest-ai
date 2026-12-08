@@ -2,6 +2,28 @@
 
 ## Não lançado
 
+### 2026-12-07 — Continuar logado no web
+
+A fatia 2 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-2-continuar-logado.md): a sessão passa a durar o mesmo que o refresh token, 30 dias a partir da última renovação, e o web renova o access token sem o usuário perceber, uma troca por vez, inclusive com várias abas. A API não muda.
+
+- **Cookie.** O `Max-Age` passa a ser de 30 dias, contados de novo a cada renovação, e o JWE ganha o `iat`, quando os tokens foram emitidos. Um cookie da fatia 1 vale como "sem sessão".
+- **Renovação.** `renewSession()`, em `apps/web/src/lib/session/renew-session.ts`, troca o refresh token e regrava o cookie quando o access token venceu ou falta menos de 60 s. Um refresh recusado apaga o cookie e leva ao login.
+- **Single-flight.** As trocas do mesmo refresh token viram uma só: as requisições simultâneas esperam a mesma troca, e o resultado fica guardado por 30 s. Só vale dentro de uma instância do web.
+- **Onde renova.** O Route Handler `GET /session/refresh`, público no proxy, para onde `getCurrentUser()` e `getAuthenticatedApi()` redirecionam numa página; e as Server Actions, que chamam `renewSession()`. O logout renova antes de revogar, porque a API exige um access token dentro do prazo. O proxy não muda.
+- **Mudança de assinatura.** `getAuthenticatedApi()` passa a receber o caminho da página, `getAuthenticatedApi(next)`. `findCurrentUser()` devolve `null` enquanto o access token está na hora de renovar.
+- **ADR.** O [0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) passa a `accepted`.
+- **Além da spec.** Cinco pontos que a implementação acrescentou:
+  - a margem de 60 s nunca passa da metade da vida do access token: com um token de 1 minuto ou menos, a renovação não teria fim;
+  - `/session/refresh` não troca de novo tokens emitidos há menos de 30 s, e um 401 logo depois de renovar leva ao login com `reauth=1`, em vez de renovar sem fim (`redirectRefusedSession()`);
+  - com a API fora do ar, `/session/refresh` responde 503 e mantém o cookie;
+  - o cabeçalho de uma página pública aberta com o access token vencido pede a renovação pelo navegador (`SessionRenewer` e a Server Action `renew`): sem isso, ele ficava sem o email;
+  - o mapa do single-flight fica no `globalThis`, porque o bundler pode carregar o módulo mais de uma vez.
+- **Produção.** Com mais de uma instância do web, o load balancer precisa de sticky session.
+- **Testes.** A API falsa ganha `POST /auth/refresh`, de uso único e com reuso que revoga a família, e `POST /__auth/revoke`. Os e2e da renovação ficam em `apps/web/test/e2e/session.e2e-spec.ts`, e os auxiliares do login vão para `test/e2e/support.ts`.
+- **Glossário:** entram **Renovação** e **Single-flight**; **Sessão** ganha a duração.
+
+Documentos: [Sessão](web/reference/sessao.md#renovação) · [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md#em-produção) · [Testes](web/reference/testes.md) · [Cliente da API](web/reference/cliente-da-api.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Entrar e sair no web
 
 A fatia 1 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-1-entrar-e-sair.md): uma conta que já existe entra no web, vê `/account` e o próprio email no cabeçalho, e sai. A API não muda. Ainda não há renovação: a sessão dura o mesmo que o access token, 15 minutos, e depois o usuário volta ao login.

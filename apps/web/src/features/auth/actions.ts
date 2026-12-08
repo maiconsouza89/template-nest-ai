@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { problemFieldErrors, problemMessage } from '@/lib/api/problems';
 import { getRequestApi } from '@/lib/api/request-api';
+import { renewSession } from '@/lib/session/renew-session';
 import { revokeSession } from '@/lib/session/revoke-session';
 import { safeNext } from '@/lib/session/safe-next';
 import { createSession, deleteSession } from '@/lib/session/session';
@@ -105,4 +106,17 @@ export async function logout(): Promise<never> {
   await revokeSession();
   await deleteSession();
   redirect('/');
+}
+
+/**
+ * Renews the session when its access token is due, for the header of a page
+ * that does not redirect to `/session/refresh`. Never throws: with the API
+ * down, the header stays as it was rendered.
+ */
+export async function renew(): Promise<void> {
+  try {
+    await renewSession();
+  } catch {
+    // The API did not answer: the next page or action tries again.
+  }
 }
