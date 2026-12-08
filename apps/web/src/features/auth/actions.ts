@@ -11,36 +11,33 @@ import {
   problemMessage,
 } from '@/lib/api/problems';
 import { getRequestApi } from '@/lib/api/request-api';
-import { renewSession } from '@/lib/session/renew-session';
-import { textOf } from '@/lib/form-data';
-import { invitationAcceptedPath } from '@/lib/invitation-paths';
-import { revokeSession, signOut } from '@/lib/session/revoke-session';
+import { textOf } from '@/lib/form/form-data';
+import { issueFieldErrors, refusedMessages } from '@/lib/form/form-state';
+import {
+  EMAIL_VERIFIED_ACCOUNT_PATH,
+  invitationAcceptedPath,
+  PASSWORD_RESET_LOGIN_PATH,
+  REGISTERED_LOGIN_PATH,
+} from '@/lib/navigation';
 import {
   getAuthenticatedApi,
   redirectRefusedSession,
 } from '@/lib/session/current-user';
+import { renewSession } from '@/lib/session/renew-session';
 import type { TokenPair } from '@/lib/session/renewal';
+import { revokeSession, signOut } from '@/lib/session/revoke-session';
 import { DEFAULT_NEXT, loginPath, safeNext } from '@/lib/session/safe-next';
 import { createSession, deleteSession } from '@/lib/session/session';
+import { EMAIL_MESSAGES } from './account-fields';
 import type {
   ResendVerificationState,
   VerifyEmailState,
 } from './email-verification-state';
 import {
-  EMAIL_MESSAGES,
-  issueFieldErrors,
-  refusedMessages,
-} from './form-state';
-import {
   LOGIN_FIELDS,
   LOGIN_MESSAGES,
   type LoginFormState,
 } from './login-form-state';
-import {
-  EMAIL_VERIFIED_ACCOUNT_PATH,
-  PASSWORD_RESET_LOGIN_PATH,
-  REGISTERED_LOGIN_PATH,
-} from './notices';
 import {
   FORGOT_PASSWORD_FIELDS,
   FORGOT_PASSWORD_MESSAGES,

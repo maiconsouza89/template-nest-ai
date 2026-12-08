@@ -4,7 +4,7 @@ import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
   INVITATION_ACCEPTED_NOTICE,
   invitationAcceptedPath,
-} from '@/lib/invitation-paths';
+} from '@/lib/navigation';
 import { hasNotice, type SearchParams } from '@/lib/search-params';
 import { findOrganizationName } from './find-organization-name';
 

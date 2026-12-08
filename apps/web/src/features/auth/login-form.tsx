@@ -2,22 +2,22 @@
 
 import Link from 'next/link';
 import { Suspense, useActionState } from 'react';
+import { FormAlert } from '@/components/form/form-alert';
+import { FormField } from '@/components/form/form-field';
+import { NextInput } from '@/components/form/next-input';
 import { AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { useFieldChecks } from '@/lib/form/use-field-checks';
 import { login } from './actions';
 import { EmailFromQuery } from './email-from-query';
-import { FormAlert } from './form-alert';
-import { FormField } from './form-field';
 import {
   INITIAL_LOGIN_STATE,
   LOGIN_FIELDS,
   LOGIN_LABELS,
   LOGIN_MESSAGES,
 } from './login-form-state';
-import { NextInput } from './next-input';
-import { useFieldChecks } from './use-field-checks';
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(

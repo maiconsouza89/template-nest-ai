@@ -123,7 +123,7 @@ O botão **Enviar link** dispara a ação `requestPasswordReset`, que manda o em
 | Senha nova | `type="password"`, `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha nova", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
 | Confirme a senha nova | `type="password"`, `autocomplete="new-password"`, até 128 caracteres | "Confirme a senha nova", "As senhas não conferem" |
 
-Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `form-state.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
+Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `account-fields.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
 
 O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e a senha em `POST /auth/password/reset`.
 
@@ -207,7 +207,7 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`, salvo o do convite, que fica em `apps/web/src/lib/invitation-paths.ts`; a página confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). `/account` confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`, e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login-notice.tsx`.
 
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|

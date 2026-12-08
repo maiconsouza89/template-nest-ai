@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { type Problem, problemMessage } from '@/lib/api/problems';
-import { textOf } from '@/lib/form-data';
-import { invitationAcceptedPath, invitationPath } from '@/lib/invitation-paths';
+import { textOf } from '@/lib/form/form-data';
+import { invitationAcceptedPath, invitationPath } from '@/lib/navigation';
 import {
   getAuthenticatedApi,
   redirectRefusedSession,

@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { FormAlert } from '@/components/form/form-alert';
+import { FormField } from '@/components/form/form-field';
 import { AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { useFieldChecks } from '@/lib/form/use-field-checks';
 import { register } from './actions';
-import { FormAlert } from './form-alert';
-import { FormField } from './form-field';
 import {
   INITIAL_REGISTER_STATE,
   REGISTER_FIELDS,
@@ -16,7 +17,6 @@ import {
   REGISTER_LIMITS,
   REGISTER_MESSAGES,
 } from './register-form-state';
-import { useFieldChecks } from './use-field-checks';
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(

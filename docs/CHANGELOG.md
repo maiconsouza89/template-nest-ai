@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-08 — Estrutura do web: o compartilhado
+
+O passo 1 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md), com a spec e o [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md). Nada muda para o usuário: as URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+
+- **Formulário fora de `auth`.** `form-field.tsx`, `form-alert.tsx` e `next-input.tsx` vão para `src/components/form/`; `form-state.ts` e `use-field-checks.ts`, para `src/lib/form/`, junto com `form-data.ts`, que sai de `src/lib/`. A próxima feature monta um formulário sem importar de `auth`.
+- **Mensagens da conta.** `EMAIL_MESSAGES`, `NEW_PASSWORD_LIMITS` e `NEW_PASSWORD_MESSAGES` saem de `form-state.ts`, que fica sem domínio, para `features/auth/account-fields.ts`. A spec os põe nesse arquivo no passo 2, mas sem ele `form-state.ts` não sairia de `auth`. O `emailSchema` entra nele no passo 2.
+- **Caminhos num lugar só.** `features/auth/notices.ts` e `src/lib/invitation-paths.ts` viram `src/lib/navigation.ts`, agrupado pela página de destino.
+- **Regra do compartilhado.** O que não conhece o domínio vai para `components/` ou `lib/` desde o primeiro uso, e não mais quando a segunda feature precisar.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#caminhos-com-aviso-ou-com-token) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Páginas de conta](web/reference/paginas-de-conta.md#avisos-entre-páginas) · [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md)
+
 ### 2026-12-08 — Criar conta a partir de um convite
 
 A fatia 6, a última, da [spec da autenticação no web](product/specs/web-autenticacao/fatia-6-criar-conta-a-partir-de-convite.md): quem recebe um convite e não tem conta se cadastra pelo link e entra já como membro da organização, com o email verificado e sem criar uma organização própria.

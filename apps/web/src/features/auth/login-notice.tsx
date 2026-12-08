@@ -1,7 +1,7 @@
 import { CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
+import { PASSWORD_RESET_NOTICE, REGISTERED_NOTICE } from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
-import { PASSWORD_RESET_NOTICE, REGISTERED_NOTICE } from './notices';
 
 // What the login tells by the notice of the redirect that led to it.
 const NOTICES = new Map([

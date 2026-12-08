@@ -8,8 +8,8 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 |---|---|---|
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
 | `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há quatro: `health`, `auth` (login, logout, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho), `account` (o conteúdo de `/account`) e `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite). | `components`, `lib` |
-| `src/components/` | Interface compartilhada por mais de uma feature. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md). | `lib` (menos `lib/api`) |
-| `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que mais de uma feature lê da requisição: a query string de uma página (`search-params.ts`), os campos de um formulário (`form-data.ts`) e os caminhos do convite, que `auth` e `invitations` montam (`invitation-paths.ts`). | nada acima |
+| `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), e em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-alert.tsx` e `next-input.tsx`. | `lib` (menos `lib/api`) |
+| `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que não conhece o domínio: a query string de uma página (`search-params.ts`), o estado de um formulário (`form/`: `form-state.ts`, `use-field-checks.ts` e `form-data.ts`) e os [caminhos com aviso ou com token](#caminhos-com-aviso-ou-com-token) (`navigation.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
 | `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/env`, `lib/session` |
 | `test/` | A API falsa, o substituto do `server-only` e os e2e. | qualquer pasta |
@@ -19,7 +19,7 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 - Os imports vão num sentido só: `app` → `features` → `components` e `lib`.
 - Uma feature não importa outra. O que duas features dividem vai para `components/` ou `lib/`, ou a página compõe as duas. Quando o que uma mostra depende de um dado da outra, a página passa uma função como `children`: em `/register/invitation`, o `PreviewedInvitation`, de `invitations`, pede o preview e chama `children` com ele, que desenha o `InvitationRegisterForm`, de `auth`.
 - Não há arquivo barril (`index.ts`): quem usa importa o arquivo direto, com o alias `@/`, que aponta para `src/`.
-- Um componente usado por uma feature só fica na pasta dela. Ele vai para `src/components/` quando a segunda feature precisar.
+- O que não conhece o domínio vai para `src/components/` ou `src/lib/` desde o primeiro uso, e não quando a segunda feature precisar: a próxima feature usa sem importar de outra. O que conhece o domínio, como as mensagens do campo de email da conta (`features/auth/account-fields.ts`), fica na feature. O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md).
 
 A feature `health` mostra a divisão dentro de uma feature:
 
@@ -28,6 +28,19 @@ A feature `health` mostra a divisão dentro de uma feature:
 | `get-health.ts` | Chama a API e devolve um resultado simples. Não conhece o React nem o Next, e é testado no Vitest contra a API falsa. |
 | `health-status.tsx` | Server Component assíncrono: chama `connection()`, depois `getHealth()`, e entrega o resultado à view. Só o e2e o cobre. |
 | `health-status-view.tsx` | Componente síncrono que só recebe o resultado. É testado no Vitest com o Testing Library. |
+
+## Caminhos com aviso ou com token
+
+Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fica em `src/lib/navigation.ts`, agrupado pela página de destino. Assim se vê, num arquivo só, o que cada página precisa saber mostrar: os avisos de `/account` vêm de `auth` e de `invitations`. Um link simples, como `'/login'`, continua escrito onde é usado. O caminho do login com `next`, `loginPath()`, fica com a sessão, em `src/lib/session/safe-next.ts`.
+
+| Destino | O que `navigation.ts` exporta |
+|---|---|
+| `/accept-invitation` | `invitationPath(token)` |
+| `/account` | `EMAIL_VERIFIED_ACCOUNT_PATH` e `invitationAcceptedPath(organizationId)`, com os nomes dos avisos |
+| `/login` | `REGISTERED_LOGIN_PATH` e `PASSWORD_RESET_LOGIN_PATH`, com os nomes dos avisos |
+| `/register` | `invitationRegisterPath(token)` |
+
+Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login-notice.tsx`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas).
 
 ## Regras do dependency-cruiser
 

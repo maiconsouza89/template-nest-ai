@@ -36,20 +36,22 @@ pnpm dlx shadcn@latest add dialog
 - Um componente entra quando uma tela pede, e não antes.
 - Atualizar um componente é rodar o mesmo comando com `--overwrite` e revisar o diff: nada chega sozinho.
 
-Um componente próprio, usado por mais de uma feature, fica em `src/components/`, fora de `ui/`.
+Um componente próprio que não conhece o domínio fica em `src/components/`, fora de `ui/`, desde o primeiro uso, como os de `form/`. Um que conhece fica na feature.
 
 ## Erros de formulário
 
-Os formulários de login e de cadastro, `login-form.tsx` e `register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que os dois dividem fica na mesma pasta:
+Os formulários de login e de cadastro, `login-form.tsx` e `register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que todo formulário divide não conhece o domínio e fica fora das features, pronto para a próxima:
 
 | Arquivo | O que tem |
 |---|---|
-| `use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. |
-| `form-field.tsx` | `FormField`: o rótulo, o input, a descrição e o erro de um campo, com o `aria-invalid` e o `aria-describedby`. |
-| `form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
-| `form-state.ts` | `FormState`, o que a Server Action devolve, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
+| `src/lib/form/use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. |
+| `src/components/form/form-field.tsx` | `FormField`: o rótulo, o input, a descrição e o erro de um campo, com o `aria-invalid` e o `aria-describedby`. |
+| `src/components/form/form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
+| `src/lib/form/form-state.ts` | `FormState`, o que a Server Action devolve, `FieldMessages`, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
+| `src/lib/form/form-data.ts` | `textOf()`, o texto de um campo do `FormData` na Server Action. |
+| `src/components/form/next-input.tsx` | `NextInput`: o `next` da URL num campo escondido, dentro do próprio `<Suspense>`. |
 
-Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-form-state.ts`, que o navegador e a Server Action importam.
+Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-form-state.ts`, na feature, que o navegador e a Server Action importam. As mensagens que os formulários da conta repetem, as do email e os limites da senha nova, ficam em `features/auth/account-fields.ts`.
 
 | Situação | Como aparece |
 |---|---|

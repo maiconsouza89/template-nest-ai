@@ -2,20 +2,20 @@
 
 import { CircleCheckIcon } from 'lucide-react';
 import { useActionState } from 'react';
+import { FormAlert } from '@/components/form/form-alert';
+import { FormField } from '@/components/form/form-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { useFieldChecks } from '@/lib/form/use-field-checks';
 import { requestPasswordReset } from './actions';
-import { FormAlert } from './form-alert';
-import { FormField } from './form-field';
 import {
   FORGOT_PASSWORD_FIELDS,
   FORGOT_PASSWORD_LABELS,
   FORGOT_PASSWORD_MESSAGES,
   INITIAL_FORGOT_PASSWORD_STATE,
 } from './password-reset-form-state';
-import { useFieldChecks } from './use-field-checks';
 
 export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(

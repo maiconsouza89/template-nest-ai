@@ -64,7 +64,7 @@ O detalhe de cada convenção está em `docs/web/`, na raiz do repositório:
 - `docs/web/reference/`: [arquitetura](../../docs/web/reference/arquitetura.md), [configuração](../../docs/web/reference/configuracao.md), [cliente da API](../../docs/web/reference/cliente-da-api.md), [sessão](../../docs/web/reference/sessao.md), [páginas de conta](../../docs/web/reference/paginas-de-conta.md), [componentes](../../docs/web/reference/componentes.md) e [testes](../../docs/web/reference/testes.md). Leia o do que a tarefa toca antes de mexer nele.
 - `docs/web/how-to/`: [chamar uma rota da API](../../docs/web/how-to/chamar-uma-rota-da-api.md), [criar uma página](../../docs/web/how-to/criar-uma-pagina.md), [proteger uma página](../../docs/web/how-to/proteger-uma-pagina.md), [adicionar uma variável de ambiente](../../docs/web/how-to/adicionar-variavel-de-ambiente.md) e [rodar a imagem de produção](../../docs/web/how-to/rodar-a-imagem-de-producao.md).
 - `docs/web/explanation/`: [por que o web só chama a API do servidor](../../docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md) e [por que a sessão renova uma troca por vez](../../docs/web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md).
-- `docs/adr/`: o porquê das decisões (0018, 0019, 0020 e 0021).
+- `docs/adr/`: o porquê das decisões (0018, 0019, 0020, 0021 e 0022).
 - `docs/glossario.md`: os termos do projeto.
 
 

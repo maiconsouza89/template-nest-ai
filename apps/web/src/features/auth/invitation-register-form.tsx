@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { FormAlert } from '@/components/form/form-alert';
+import { FormField } from '@/components/form/form-field';
 import { AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
-import { invitationPath } from '@/lib/invitation-paths';
+import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { invitationPath } from '@/lib/navigation';
 import { loginPath } from '@/lib/session/safe-next';
 import { registerFromInvitation } from './actions';
-import { FormAlert } from './form-alert';
-import { FormField } from './form-field';
 import {
   INITIAL_INVITATION_REGISTER_STATE,
   INVITATION_REGISTER_FIELDS,
@@ -18,7 +19,6 @@ import {
   REGISTER_LIMITS,
   REGISTER_MESSAGES,
 } from './register-form-state';
-import { useFieldChecks } from './use-field-checks';
 
 interface InvitationRegisterFormProps {
   /** The token of the invitation, from the link. */

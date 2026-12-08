@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { invitationPath, invitationRegisterPath } from '@/lib/invitation-paths';
+import { invitationPath, invitationRegisterPath } from '@/lib/navigation';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { getCurrentUser } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';

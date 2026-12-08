@@ -2,20 +2,20 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { FormAlert } from '@/components/form/form-alert';
+import { FormField } from '@/components/form/form-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { useFieldChecks } from '@/lib/form/use-field-checks';
 import { resetPassword } from './actions';
-import { FormAlert } from './form-alert';
-import { FormField } from './form-field';
 import {
   RESET_PASSWORD_FIELDS,
   RESET_PASSWORD_LABELS,
   RESET_PASSWORD_LIMITS,
   RESET_PASSWORD_MESSAGES,
 } from './password-reset-form-state';
-import { useFieldChecks } from './use-field-checks';
 
 /**
  * The form that sets a new password with the `token` of the link of the
