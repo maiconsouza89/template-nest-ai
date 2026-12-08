@@ -62,8 +62,10 @@ O `apps/web/playwright.config.ts`:
 - **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
 - Os testes dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
-- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `revokeFamilies()`, `readAuth()` e `requestsTo()`), o login (`signIn()`, `fillLogin()` e os campos do formulário), `sessionCookie()`, `header()` e `visibleText()`.
-- **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto pode casar com as duas: filtre por visibilidade, como o `visibleText()`.
+- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `setAccessTokenLifetime()`, `revokeFamilies()`, `refuseNextLogin()`, `readAuth()`, `requestsTo()` e `emailsTo()`), o login (`signIn()`, `fillLogin()` e os campos do formulário), o cadastro (`signUp()`, `fillSignUp()` e `verificationLink()`, o link do último email de verificação), os erros de um formulário (`formAlert()`, `fieldError()` e `fieldHref()`), `sessionCookie()`, `header()` e `visibleText()`.
+- **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto ou de rótulo pode casar com as duas: filtre por visibilidade, como o `visibleText()` e os campos de `support.ts`.
+- **Campos sem `id` fixo:** os `id` dos campos vêm do `useId()`. Um teste acha o erro de um campo com `fieldError(page, 'Email')` e o destino de um link do alerta com `fieldHref()`.
+- **Espere o fim de uma ação antes de navegar:** um `page.goto()` logo depois do clique em **Sair** cancela a resposta da ação, e o cookie fica como estava.
 - **Cookie `Secure`:** o Chromium aceita o cookie da sessão em `http://localhost`. Por isso o `baseURL` usa `localhost`, e não `127.0.0.1`.
 - **Sem JavaScript:** `test.use({ javaScriptEnabled: false })` cobre os formulários como o servidor os entrega.
 - **Vencimento:** um teste que espera o access token vencer encurta a vida dele na API falsa, com `setAccessTokenLifetime(2)`, e volta aos 900 s antes da renovação, para o token novo não vencer no meio do teste. É o `signInAndExpire()` de `test/e2e/session.e2e-spec.ts`.
@@ -86,12 +88,15 @@ expect(violations).toEqual([]);
 | Rota | O que responde |
 |---|---|
 | `GET /health`, `GET /ready` | As verificações de vida e de prontidão. |
+| `POST /api/v1/auth/register` | 201 com a conta nova, de email não verificado, e um email de verificação registrado. 400 `validation_error` com os campos fora das regras da API, 409 `email_already_registered`. |
 | `POST /api/v1/auth/login` | Um par de tokens novo, de uma família nova, ou o 401 `invalid_credentials`. |
 | `POST /api/v1/auth/refresh` | Um par novo da mesma família, e o refresh token enviado fica gasto. 401 `invalid_refresh_token` para um token desconhecido, gasto ou de uma família revogada. Um token gasto que volta revoga a família. |
 | `POST /api/v1/auth/logout` | 204, e a família do refresh token fica revogada. 401 sem um access token válido. |
+| `POST /api/v1/auth/email/verify` | 200, e o email da conta do token fica verificado. 422 `invalid_email_verification_token` para um token desconhecido, usado ou trocado por um mais novo. |
+| `POST /api/v1/auth/email/verification` | 202 e um email novo, que invalida os anteriores. 429 `too_many_requests` depois de 3 pedidos da mesma conta. 401 sem um access token válido. |
 | `GET /api/v1/users/me` | A conta do access token, ou 401 quando ele é desconhecido ou venceu. |
 
-A autenticação tem estado: os tokens são emitidos, trocados, vencem e são revogados. As contas são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`.
+A autenticação tem estado: contas são criadas, os tokens são emitidos, trocados, vencem e são revogados, e emails são enviados. As contas que existem desde o começo são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`, com o email verificado.
 
 Os testes a dirigem pelas rotas sob `/__`:
 
@@ -99,9 +104,10 @@ Os testes a dirigem pelas rotas sob `/__`:
 |---|---|
 | `POST /__state` com `{ "state" }` | O que a API inteira responde: `ok`; `database-down`, em que `/ready` responde o problema 503; `offline`, em que o socket fecha sem resposta, como com a API fora do ar. |
 | `POST /__auth` com `{ "expiresIn" }` | Os segundos que um access token dura, dali em diante. O padrão é 900. |
+| `POST /__auth` com `{ "refuseNextLogin": true }` | O próximo login responde 429 `too_many_requests`. |
 | `POST /__auth/revoke` | Revoga todas as famílias, como uma redefinição de senha. Os access tokens já emitidos continuam valendo até vencer. |
-| `GET /__auth` | As famílias (`email`, `revoked`) e as requisições recebidas (`method`, `path`, `headers`). |
-| `DELETE /__auth` | Esquece tokens, famílias e requisições, e volta o `expiresIn` ao padrão. |
+| `GET /__auth` | As famílias (`email`, `revoked`), os emails de verificação enviados (`to`, `token`) e as requisições recebidas (`method`, `path`, `headers`). |
+| `DELETE /__auth` | Esquece tokens, famílias, emails, requisições e as contas criadas, e volta o `expiresIn` ao padrão. |
 
 - **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`.
 - **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.

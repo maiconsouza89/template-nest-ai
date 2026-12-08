@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -29,7 +30,12 @@ export function AccountDetailsView({ user }: { user: CurrentUser }) {
       <CardContent>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
           <dt className="text-muted-foreground">Email</dt>
-          <dd>{user.email}</dd>
+          <dd className="flex flex-wrap items-center gap-2">
+            {user.email}
+            {!user.emailVerified && (
+              <Badge variant="outline">Email não verificado</Badge>
+            )}
+          </dd>
           <dt className="text-muted-foreground">Papel</dt>
           <dd>{ROLES[user.role]}</dd>
           <dt className="text-muted-foreground">Conta criada em</dt>

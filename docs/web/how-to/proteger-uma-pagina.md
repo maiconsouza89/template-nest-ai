@@ -62,6 +62,8 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
    }
    ```
 
+   Uma ação que só faz uma chamada à API pode trocar o `getCurrentUser()` por `getAuthenticatedApi()` e tratar o 401 da chamada com `redirectRefusedSession()`, como no passo 2: a chamada é a checagem. É o que faz `resendEmailVerification`, em `apps/web/src/features/auth/actions.ts`.
+
    O `renewSession()` renova o access token na própria ação, que pode gravar o cookie. Sem ele, `getCurrentUser()` redirecionaria para `/session/refresh` quando o token estivesse na hora de renovar, e o formulário enviado se perderia. Veja [Sessão](../reference/sessao.md#onde-a-renovação-roda).
 
 4. Cubra no e2e o caminho sem sessão: abrir a página leva a `/login?next=...`. Veja `apps/web/test/e2e/auth.e2e-spec.ts`.

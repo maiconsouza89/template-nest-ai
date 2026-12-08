@@ -125,7 +125,7 @@ API=http://localhost:4000/api/v1
 O cadastro enviou um email, que o Mailpit segurou.
 
 1. Abra http://localhost:8025 e o email **Confirme o seu email**.
-2. O link tem a forma `http://localhost:5173/verify-email?token=...`. Não abra o link: ele aponta para um front end que não existe aqui. Copie só o valor depois de `token=`.
+2. O link tem a forma `http://localhost:3000/verify-email?token=...` e aponta para a página do web que confirma o email num clique. Este tutorial segue só pela API: não abra o link, e copie só o valor depois de `token=`.
 3. Mande o token para a API:
 
    ```bash

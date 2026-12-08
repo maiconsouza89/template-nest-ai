@@ -9,7 +9,14 @@ export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
 export const BIA = 'bia@example.com';
 
-type Account = keyof typeof FAKE_ACCOUNTS;
+// The account the tests of the sign-up create.
+export const CARLA = 'carla@example.com';
+export const CARLA_PASSWORD = 'senha-da-carla-123';
+
+const PASSWORDS: Record<string, string> = {
+  ...FAKE_ACCOUNTS,
+  [CARLA]: CARLA_PASSWORD,
+};
 
 /** What drives the fake API from a test: the routes under `/__`. */
 async function fakeApi(path: string, method: string, body?: unknown) {
@@ -25,7 +32,10 @@ export async function setApiState(state: FakeApiState): Promise<void> {
   await fakeApi('/__state', 'POST', { state });
 }
 
-/** Forgets the tokens, the families and the requests of the tests before. */
+/**
+ * Forgets the tokens, the families, the emails, the requests and the
+ * accounts created by the tests before.
+ */
 export async function resetAuth(): Promise<void> {
   await fakeApi('/__auth', 'DELETE');
 }
@@ -35,12 +45,17 @@ export async function setAccessTokenLifetime(expiresIn: number): Promise<void> {
   await fakeApi('/__auth', 'POST', { expiresIn });
 }
 
+/** Makes the API answer the next login with the 429 of its limit. */
+export async function refuseNextLogin(): Promise<void> {
+  await fakeApi('/__auth', 'POST', { refuseNextLogin: true });
+}
+
 /** Revokes every refresh token family, as a password reset does. */
 export async function revokeFamilies(): Promise<void> {
   await fakeApi('/__auth/revoke', 'POST');
 }
 
-/** The refresh token families and the requests the fake API received. */
+/** The families, the emails sent and the requests the fake API received. */
 export async function readAuth(): Promise<FakeAuthReport> {
   return (await fakeApi('/__auth', 'GET')).json() as Promise<FakeAuthReport>;
 }
@@ -52,17 +67,19 @@ export const visibleText = (page: Page, text: string) =>
 
 export const header = (page: Page) => page.getByRole('banner');
 
-// The login form.
-export const email = (page: Page) => page.getByLabel('Email');
-export const password = (page: Page) => page.getByLabel('Senha');
+// The fields the login and the sign-up forms share, of the one in sight.
+const field = (page: Page, label: string) =>
+  page.getByLabel(label, { exact: true }).filter({ visible: true });
+export const email = (page: Page) => field(page, 'Email');
+export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
   page.getByRole('button', { name: 'Entrar' });
 
 /** Fills the login form of the page the browser is on, and submits it. */
 export async function fillLogin(
   page: Page,
-  account: Account,
-  secret: string = FAKE_ACCOUNTS[account],
+  account: string,
+  secret: string = PASSWORDS[account],
 ) {
   await email(page).fill(account);
   await password(page).fill(secret);
@@ -70,7 +87,7 @@ export async function fillLogin(
 }
 
 /** Signs in through the form, from the page the browser is on or `/login`. */
-export async function signIn(page: Page, account: Account = ANA) {
+export async function signIn(page: Page, account: string = ANA) {
   if (!new URL(page.url(), 'http://x').pathname.startsWith('/login')) {
     await page.goto('/login');
   }
@@ -84,3 +101,57 @@ export const sessionCookie = async (context: BrowserContext) =>
 /** The requests the fake API received on `path`. */
 export const requestsTo = async (path: string) =>
   (await readAuth()).requests.filter((request) => request.path === path);
+
+/** The message under the field of `label`, of the form in sight. */
+export const fieldError = (page: Page, label: string) =>
+  page
+    .getByRole('group')
+    .filter({ has: page.getByLabel(label, { exact: true }), visible: true })
+    .locator('[data-slot="field-error"]');
+
+/** The `href` of a link of the alert to the field of `label`. */
+export const fieldHref = async (page: Page, label: string) =>
+  `#${await field(page, label).getAttribute('id')}`;
+
+/** The verification emails the fake API sent to `to`. */
+export const emailsTo = async (to: string) =>
+  (await readAuth()).emails.filter((sent) => sent.to === to);
+
+/** The alert at the top of the form of the page. */
+export const formAlert = (page: Page) =>
+  page.locator('form [data-slot="alert"]').filter({ visible: true });
+
+// The sign-up form.
+export const organizationName = (page: Page) =>
+  field(page, 'Nome da organização');
+export const signUpSubmit = (page: Page) =>
+  page.getByRole('main').getByRole('button', { name: 'Criar conta' });
+
+/** Fills the sign-up form of the page the browser is on, and submits it. */
+export async function fillSignUp(
+  page: Page,
+  {
+    account = CARLA,
+    secret = CARLA_PASSWORD,
+    organization = 'Oficina da Carla',
+  } = {},
+) {
+  await email(page).fill(account);
+  await password(page).fill(secret);
+  await organizationName(page).fill(organization);
+  await signUpSubmit(page).click();
+}
+
+/** Signs up through the form, which signs in: ends in the account page. */
+export async function signUp(page: Page, account: string = CARLA) {
+  await page.goto('/register');
+  await fillSignUp(page, { account });
+  await expect(header(page)).toContainText(account);
+}
+
+/** The page of the link of the last verification email sent to `to`. */
+export async function verificationLink(to: string = CARLA): Promise<string> {
+  const last = (await emailsTo(to)).at(-1);
+  if (!last) throw new Error(`No verification email was sent to ${to}.`);
+  return `/verify-email?token=${last.token}`;
+}

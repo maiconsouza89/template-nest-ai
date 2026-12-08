@@ -2,6 +2,26 @@
 
 ## Não lançado
 
+### 2026-12-07 — Criar conta e confirmar o email no web
+
+A fatia 3 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-3-criar-conta-e-confirmar-o-email.md): uma pessoa se cadastra no web, entra direto, vê o aviso de email não verificado, confirma o email pelo link e pode pedir outro. Na API, só o `.env.example` muda.
+
+- **Cadastro.** `/register`, só para quem não tem sessão, com email, senha e nome da organização. A ação cria a conta e entra com as mesmas credenciais; se só o login falhar, vai para o login com "Conta criada. Entre com sua senha". O 409 mostra "Já existe uma conta com este email", com um link para o login. O cabeçalho ganha **Criar conta**.
+- **Verificar o email.** `/verify-email?token=`, pública. Abrir a página não chama a API: quem confirma é o clique em **Confirmar email**. A resposta traz `Referrer-Policy: no-referrer`, pelo `headers` do `next.config.ts`.
+- **Conta.** Com o email não verificado, `/account` mostra o selo "Email não verificado" e um alerta com o botão **Reenviar**, que pede outro link.
+- **Componente.** Entra o `Badge`, do shadcn/ui.
+- **Formulários.** O que o login e o cadastro dividem saiu do formulário de login: `useFieldChecks()`, `FormField`, `FormAlert` e `form-state.ts`. Os `id` dos campos passam a vir do `useId()`.
+- **API.** O `.env.example` aponta os três links de email para o web, em `http://localhost:3000`. Quem já tem um `apps/api/.env` troca a porta à mão.
+- **Além da spec.** Cinco pontos que a implementação acrescentou ou mudou:
+  - ao confirmar o email, a ação pergunta à API pela conta da sessão, antes e depois: o link pode ser de outra conta. Só vai para `/account` quando era da conta logada, e não oferece **Reenviar** a uma conta já verificada, para a qual a API não envia nada;
+  - `/verify-email` precisa de JavaScript: o servidor lê o token da URL e só então entrega o botão. Com o botão na página pré-renderizada, um clique antes de o token chegar mostrava "Este link não vale mais" para um link válido, e o `no-referrer` tira o `Referer` que o login usa sem JavaScript;
+  - os avisos que atravessam um redirecionamento vão na query string (`?notice=registered`, `?notice=email-verified`), e "Email confirmado" só aparece para uma conta que a API diz verificada;
+  - o cadastro espera até 30 s pela API, que só responde depois de tentar enviar o email;
+  - sair de um campo para o botão de enviar não mostra o erro do campo antes do envio: a mensagem empurrava o botão para fora do clique.
+- **Testes.** A API falsa ganha `POST /auth/register`, `POST /auth/email/verify` e `POST /auth/email/verification`, com o 409, o 422 e o 429, os emails enviados em `GET /__auth` e `refuseNextLogin`. Os e2e da fatia ficam em `apps/web/test/e2e/sign-up.e2e-spec.ts`, com o axe em `/register`, `/verify-email` e `/account`.
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md) · [Sessão](web/reference/sessao.md#proxy) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Testes](web/reference/testes.md#api-falsa) · [Arquitetura](web/reference/arquitetura.md) · [Autenticação](api/reference/autenticacao.md#cadastro) · [Configuração](api/reference/configuracao.md) · [Rodar a imagem de produção da API](api/how-to/rodar-a-imagem-de-producao.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md)
+
 ### 2026-12-07 — Continuar logado no web
 
 A fatia 2 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-2-continuar-logado.md): a sessão passa a durar o mesmo que o refresh token, 30 dias a partir da última renovação, e o web renova o access token sem o usuário perceber, uma troca por vez, inclusive com várias abas. A API não muda.

@@ -11,12 +11,19 @@ import type { components } from '../src/lib/api/schema';
 // A stand-in for the API, for the tests of the web. It answers the routes the
 // web calls with the bodies of the API, typed by the generated schema:
 //   GET  /health, /ready        the probes;
+//   POST /api/v1/auth/register  a new account, its email not verified, and
+//                               the verification email of it;
 //   POST /api/v1/auth/login     a new token pair, of a new family;
 //   POST /api/v1/auth/refresh   exchanges a refresh token, once: one that
 //                               comes back revokes its family;
 //   POST /api/v1/auth/logout    revokes the family of the refresh token;
+//   POST /api/v1/auth/email/verify        verifies the email of the account
+//                               of a token of an email, once;
+//   POST /api/v1/auth/email/verification  another verification email, which
+//                               replaces the ones before: 3 for each account;
 //   GET  /api/v1/users/me       the account of the access token.
-// The authentication has state: tokens are issued, expire and are revoked.
+// The authentication has state: accounts are created, tokens are issued,
+// expire and are revoked, and emails are sent.
 //
 // The tests drive it through the routes under `/__`:
 //   POST   /__state  { "state" }      what the whole API answers:
@@ -25,9 +32,12 @@ import type { components } from '../src/lib/api/schema';
 //            offline        the socket closes with no response, as when the
 //                           API is down.
 //   POST   /__auth   { "expiresIn" }  seconds an access token lasts, from now on;
+//   POST   /__auth   { "refuseNextLogin": true }  the next login answers 429;
 //   POST   /__auth/revoke             revokes every family, as a password reset;
-//   GET    /__auth                    the families and the requests received;
-//   DELETE /__auth                    forgets tokens, families and requests.
+//   GET    /__auth                    the families, the emails sent and the
+//                                     requests received;
+//   DELETE /__auth                    forgets tokens, families, emails,
+//                                     requests and the accounts created.
 
 type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
@@ -51,13 +61,21 @@ export interface FakeRequest {
   headers: IncomingHttpHeaders;
 }
 
+/** A verification email the API sent: what Mailpit would show. */
+export interface FakeEmail {
+  to: string;
+  /** The `token` of the link of the email. */
+  token: string;
+}
+
 /** What `GET /__auth` answers. */
 export interface FakeAuthReport {
   families: FakeFamily[];
+  emails: FakeEmail[];
   requests: FakeRequest[];
 }
 
-/** The accounts that exist: the ones of the scenarios of the specs. */
+/** The accounts that exist from the start: the ones of the scenarios of the specs. */
 export const FAKE_ACCOUNTS = {
   'ana@example.com': 'senha-da-ana-123',
   'bia@example.com': 'senha-da-bia-123',
@@ -65,22 +83,72 @@ export const FAKE_ACCOUNTS = {
 
 const DEFAULT_EXPIRES_IN = 900;
 
+// The limit of `POST /auth/email/verification`. In the API, each 10 minutes.
+const VERIFICATION_EMAILS_LIMIT = 3;
+
 const LIVE = { status: 'ok', info: {}, error: {}, details: {} };
 const DATABASE = { database: { status: 'up', responseTime: 3 } };
 const READY = { status: 'ok', info: DATABASE, error: {}, details: DATABASE };
 
-const user = (email: string, index: number): User => ({
-  id: `0198c0de-0000-7000-8000-00000000000${index + 1}`,
-  email,
-  emailVerified: true,
-  role: 'user',
-  createdAt: '2026-12-01T12:00:00.000Z',
-  updatedAt: '2026-12-01T12:00:00.000Z',
+interface Account {
+  password: string;
+  user: User;
+  /** The verification emails it asked for, after the one of the sign-up. */
+  resent: number;
+}
+
+const account = (
+  email: string,
+  password: string,
+  index: number,
+  emailVerified: boolean,
+): Account => ({
+  password,
+  user: {
+    id: `0198c0de-0000-7000-8000-${String(index + 1).padStart(12, '0')}`,
+    email,
+    emailVerified,
+    role: 'user',
+    createdAt: '2026-12-01T12:00:00.000Z',
+    updatedAt: '2026-12-01T12:00:00.000Z',
+  },
+  resent: 0,
 });
 
-const USERS = new Map(
-  Object.keys(FAKE_ACCOUNTS).map((email, index) => [email, user(email, index)]),
-);
+const initialAccounts = () =>
+  new Map(
+    Object.entries(FAKE_ACCOUNTS).map(([email, password], index) => [
+      email,
+      account(email, password, index, true),
+    ]),
+  );
+
+/**
+ * The fields of a sign-up the API refuses, by the rules of
+ * `apps/api/src/auth/auth.schemas.ts`.
+ */
+function invalidSignUpFields(body: Record<string, unknown>): string[] {
+  const { email, password, organizationName } = body;
+  const invalid: string[] = [];
+  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    invalid.push('email');
+  }
+  if (
+    typeof password !== 'string' ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
+    invalid.push('password');
+  }
+  if (
+    typeof organizationName !== 'string' ||
+    organizationName.trim() === '' ||
+    organizationName.trim().length > 100
+  ) {
+    invalid.push('organizationName');
+  }
+  return invalid;
+}
 
 async function readJson(
   req: IncomingMessage,
@@ -106,8 +174,22 @@ export async function startFakeApi(
 ): Promise<FakeApi> {
   let state: FakeApiState = 'ok';
   let expiresIn = DEFAULT_EXPIRES_IN;
+  let refuseNextLogin = false;
+  let accounts = initialAccounts();
   let families: FakeFamily[] = [];
+  let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
+  // By the token of a verification email that still works: whose it is.
+  const verificationTokens = new Map<string, string>();
+  /** Sends a verification email to `to`: the ones before stop working. */
+  const sendVerificationEmail = (to: string) => {
+    for (const [token, email] of verificationTokens) {
+      if (email === to) verificationTokens.delete(token);
+    }
+    const token = randomUUID();
+    verificationTokens.set(token, to);
+    emails.push({ to, token });
+  };
   // By access token: whose it is and when it expires, in ms since 1970.
   const accessTokens = new Map<string, { email: string; expiresAt: number }>();
   // By refresh token: its family, and whether it was already exchanged.
@@ -142,7 +224,12 @@ export async function startFakeApi(
       res.writeHead(status, { 'Content-Type': type });
       res.end(JSON.stringify(body));
     };
-    const problem = (status: number, code: string, detail: string) => {
+    const problem = (
+      status: number,
+      code: string,
+      detail: string,
+      errors?: Problem['errors'],
+    ) => {
       const body: Problem = {
         type: `/problems/${code}`,
         title: code,
@@ -150,16 +237,21 @@ export async function startFakeApi(
         detail,
         instance: path,
         requestId: randomUUID(),
+        errors,
       };
       json(status, body, 'application/problem+json');
     };
     const unauthorized = () =>
       problem(401, 'unauthorized', 'The access token is invalid.');
-    /** The email of the access token of the request, if it is still valid. */
-    const authenticate = (): string | undefined => {
+    const tooManyRequests = () =>
+      problem(429, 'too_many_requests', 'Too many requests.');
+    /** The account of the access token of the request, if still valid. */
+    const authenticate = (): Account | undefined => {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
       const access = token ? accessTokens.get(token) : undefined;
-      return access && access.expiresAt > Date.now() ? access.email : undefined;
+      return access && access.expiresAt > Date.now()
+        ? accounts.get(access.email)
+        : undefined;
     };
 
     // ── The routes the tests drive it through ─────────────────────────────
@@ -177,21 +269,24 @@ export async function startFakeApi(
     }
     if (path === '/__auth') {
       if (method === 'POST') {
-        const next = (await readJson(req)).expiresIn;
-        if (typeof next !== 'number') {
-          return json(400, { error: `Not a number: ${String(next)}` });
-        }
-        expiresIn = next;
-        return json(200, { expiresIn });
+        const body = await readJson(req);
+        if (typeof body.expiresIn === 'number') expiresIn = body.expiresIn;
+        else if (body.refuseNextLogin === true) refuseNextLogin = true;
+        else return json(400, { error: `Unknown: ${JSON.stringify(body)}` });
+        return json(200, { expiresIn, refuseNextLogin });
       }
       if (method === 'DELETE') {
         expiresIn = DEFAULT_EXPIRES_IN;
+        refuseNextLogin = false;
+        accounts = initialAccounts();
         families = [];
+        emails = [];
         requests = [];
         accessTokens.clear();
         refreshTokens.clear();
+        verificationTokens.clear();
       }
-      const report: FakeAuthReport = { families, requests };
+      const report: FakeAuthReport = { families, emails, requests };
       return json(200, report);
     }
 
@@ -206,13 +301,46 @@ export async function startFakeApi(
         : problem(503, 'service_unavailable', 'The service is not ready.');
     }
 
+    if (path === '/api/v1/auth/register' && method === 'POST') {
+      const body = await readJson(req);
+      const invalid = invalidSignUpFields(body);
+      if (invalid.length > 0) {
+        return problem(
+          400,
+          'validation_error',
+          'The request is invalid.',
+          invalid.map((field) => ({ path: field, message: 'Invalid input' })),
+        );
+      }
+      const email = (body.email as string).toLowerCase();
+      if (accounts.has(email)) {
+        return problem(
+          409,
+          'email_already_registered',
+          'An account with this email already exists.',
+        );
+      }
+      const created = account(
+        email,
+        body.password as string,
+        accounts.size,
+        false,
+      );
+      accounts.set(email, created);
+      sendVerificationEmail(email);
+      return json(201, created.user);
+    }
+
     if (path === '/api/v1/auth/login' && method === 'POST') {
       const { email, password } = await readJson(req);
-      const known: Record<string, string> = FAKE_ACCOUNTS;
+      if (refuseNextLogin) {
+        refuseNextLogin = false;
+        return tooManyRequests();
+      }
       if (
         typeof email !== 'string' ||
         typeof password !== 'string' ||
-        known[email] !== password
+        accounts.get(email)?.password !== password
       ) {
         return problem(401, 'invalid_credentials', 'Invalid credentials.');
       }
@@ -240,9 +368,37 @@ export async function startFakeApi(
       return void res.end();
     }
 
+    if (path === '/api/v1/auth/email/verify' && method === 'POST') {
+      const { token } = await readJson(req);
+      const email =
+        typeof token === 'string' ? verificationTokens.get(token) : undefined;
+      const verified = email ? accounts.get(email) : undefined;
+      if (!verified) {
+        return problem(
+          422,
+          'invalid_email_verification_token',
+          'The email verification token is invalid or has expired.',
+        );
+      }
+      verificationTokens.delete(token as string);
+      verified.user = { ...verified.user, emailVerified: true };
+      const body: Schemas['EmailVerifiedResponse'] = { emailVerified: true };
+      return json(200, body);
+    }
+
+    if (path === '/api/v1/auth/email/verification' && method === 'POST') {
+      const asking = authenticate();
+      if (!asking) return unauthorized();
+      if (asking.resent >= VERIFICATION_EMAILS_LIMIT) return tooManyRequests();
+      asking.resent += 1;
+      if (!asking.user.emailVerified) sendVerificationEmail(asking.user.email);
+      res.writeHead(202);
+      return void res.end();
+    }
+
     if (path === '/api/v1/users/me' && method === 'GET') {
-      const account = USERS.get(authenticate() ?? '');
-      return account ? json(200, account) : unauthorized();
+      const current = authenticate();
+      return current ? json(200, current.user) : unauthorized();
     }
 
     json(404, { error: 'Not found' });

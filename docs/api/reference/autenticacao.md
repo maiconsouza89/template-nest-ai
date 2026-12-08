@@ -39,6 +39,7 @@ O login e o refresh passam o `TokenPair` do pacote por `toTokenPairResponse`, qu
 - Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e `emailVerified: false`.
 - O banco guarda só o hash da senha, feito com scrypt pelo `PasswordHasher` do pacote.
 - A conta, a organização e o vínculo da conta como `owner` dela são gravados num único `@Transactional()` (`OrganizationsService.createWithOwner`): quando qualquer escrita falha, nenhuma fica. O hash da senha é feito antes de a transação abrir.
+- **O 409 `email_already_registered` revela que o endereço tem conta.** É um desvio consciente da recomendação da OWASP, de responder igual para um email novo e um já cadastrado. O que o contém é o limite de 10 cadastros por minuto por IP. O motivo é o login automático depois do cadastro, no [web](../../web/reference/paginas-de-conta.md#cadastro): uma resposta sempre igual não diria ao cliente se a conta foi criada. A resposta genérica (sempre 202, com um aviso por email ao dono de um endereço já cadastrado) fica nas pendências da [spec da autenticação no web](../../product/specs/web-autenticacao/README.md#pendências), para quando um projeto precisar esconder quem tem conta.
 - Depois de criar a conta, o cadastro envia o email de verificação, fora da transação, e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Email no cadastro](#email-no-cadastro).
 
 ### Login
@@ -119,7 +120,7 @@ A verificação de email e a redefinição de senha mandam um link por email. O 
 
 O link não aponta para a API, e a API não aceita o token por `GET`: scanners de email e pré-visualizações de link seguem os links de uma mensagem e gastariam o token. `GET /api/v1/auth/email/verify` e `GET /api/v1/auth/password/reset` respondem 404.
 
-As páginas são as variáveis `EMAIL_VERIFICATION_URL` e `PASSWORD_RESET_URL`; veja [Configuração](#configuração).
+As páginas são as variáveis `EMAIL_VERIFICATION_URL` e `PASSWORD_RESET_URL`; veja [Configuração](#configuração). No ambiente local, o `.env.example` as aponta para o web, em `http://localhost:3000`; a de verificação é a página [`/verify-email`](../../web/reference/paginas-de-conta.md#verificar-o-email).
 
 ### Token
 
@@ -284,8 +285,8 @@ O `ExpiredTokensJob`, de `apps/api/src/auth/expired-tokens.job.ts`, apaga a cada
 | Variável | Descrição |
 |---|---|
 | `JWT_SECRET` | Segredo que assina os access tokens. Precisa ter 32 bytes ou mais; com um menor a aplicação não sobe. Gere um por ambiente com `openssl rand -base64 32`. |
-| `EMAIL_VERIFICATION_URL` | Página do front end que o link de verificação abre: `https://app.example.com/verify-email`. Obrigatória; uma URL `http://` ou `https://`. |
-| `PASSWORD_RESET_URL` | Página do front end que o link de redefinição abre: `https://app.example.com/reset-password`. Obrigatória; uma URL `http://` ou `https://`. |
+| `EMAIL_VERIFICATION_URL` | Página do front end que o link de verificação abre: `https://app.example.com/verify-email`; no ambiente local, `http://localhost:3000/verify-email`. Obrigatória; uma URL `http://` ou `https://`. |
+| `PASSWORD_RESET_URL` | Página do front end que o link de redefinição abre: `https://app.example.com/reset-password`; no ambiente local, `http://localhost:3000/reset-password`. Obrigatória; uma URL `http://` ou `https://`. |
 
 Ficam no namespace `auth` (`jwtSecret`, `emailVerificationUrl`, `passwordResetUrl`). O token é acrescentado às URLs como `?token=`; uma query string que a URL já tenha é mantida. Veja [Configuração](configuracao.md).
 

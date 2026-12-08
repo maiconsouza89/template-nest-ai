@@ -26,10 +26,16 @@ export interface RouteAccess {
 
 // Closed by default: a route is public only when it is listed here.
 // `/session/refresh` decides by itself: it renews the session or goes to the
-// login.
-const PUBLIC_ROUTES: readonly string[] = ['/', '/health', '/session/refresh'];
+// login. `/verify-email` is the page of a link of an email, opened with or
+// without a session.
+const PUBLIC_ROUTES: readonly string[] = [
+  '/',
+  '/health',
+  '/session/refresh',
+  '/verify-email',
+];
 // Only for who has no session: with one, the request goes to the account.
-const GUEST_ROUTES: readonly string[] = ['/login'];
+const GUEST_ROUTES: readonly string[] = ['/login', '/register'];
 
 /**
  * The optimistic check of the proxy, as a pure function: it decides from
@@ -45,9 +51,9 @@ export function decideRouteAccess({
   const isGuestRoute = GUEST_ROUTES.includes(pathname);
 
   if (session === 'valid') {
-    // Only a navigation: the POST of the login form of a tab opened before
-    // the session existed still reaches its Server Action, which revokes
-    // the session it replaces.
+    // Only a navigation: the POST of the login or sign-up form of a tab
+    // opened before the session existed still reaches its Server Action,
+    // which revokes the session it replaces.
     const isNavigation = method === 'GET' || method === 'HEAD';
     // Nor a login the API asked for: the cookie decrypts, but its token was
     // refused, and sending it back to the account would never end.

@@ -1,7 +1,16 @@
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
+// The pages a link of an email opens, with a token in the URL: the browser
+// tells no one, not even the web itself, where it came from.
+const TOKEN_PAGES = ['/verify-email'];
+
 const nextConfig: NextConfig = {
+  headers: () =>
+    TOKEN_PAGES.map((source) => ({
+      source,
+      headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+    })),
   // A server with only the files it needs, in `.next/standalone`: what the
   // production image runs.
   output: 'standalone',

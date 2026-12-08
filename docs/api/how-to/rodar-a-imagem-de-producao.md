@@ -17,9 +17,9 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
    SMTP_URL=smtp://mailpit:1025
    MAIL_FROM=no-reply@example.com
    JWT_SECRET=<saída de openssl rand -base64 32>
-   EMAIL_VERIFICATION_URL=http://localhost:5173/verify-email
-   PASSWORD_RESET_URL=http://localhost:5173/reset-password
-   ORGANIZATION_INVITATION_URL=http://localhost:5173/accept-invitation
+   EMAIL_VERIFICATION_URL=http://localhost:3000/verify-email
+   PASSWORD_RESET_URL=http://localhost:3000/reset-password
+   ORGANIZATION_INVITATION_URL=http://localhost:3000/accept-invitation
    ```
 
    O arquivo é lido pelo Docker, que não interpreta aspas: escreva os valores sem elas. A lista completa das variáveis está em [Configuração](../reference/configuracao.md).
