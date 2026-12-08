@@ -21,6 +21,11 @@ import type { components } from '../src/lib/api/schema';
 //                               of a token of an email, once;
 //   POST /api/v1/auth/email/verification  another verification email, which
 //                               replaces the ones before: 3 for each account;
+//   POST /api/v1/auth/password/forgot  a reset email, to an account that
+//                               exists: 5 links, then 429;
+//   POST /api/v1/auth/password/reset   sets the password of the account of a
+//                               token of an email, once, revokes its families
+//                               and sends the email that tells it;
 //   GET  /api/v1/users/me       the account of the access token.
 // The authentication has state: accounts are created, tokens are issued,
 // expire and are revoked, and emails are sent.
@@ -61,11 +66,12 @@ export interface FakeRequest {
   headers: IncomingHttpHeaders;
 }
 
-/** A verification email the API sent: what Mailpit would show. */
+/** An email the API sent: what Mailpit would show. */
 export interface FakeEmail {
+  kind: 'email-verification' | 'password-reset' | 'password-changed';
   to: string;
-  /** The `token` of the link of the email. */
-  token: string;
+  /** The `token` of the link of the email; none in `password-changed`. */
+  token?: string;
 }
 
 /** What `GET /__auth` answers. */
@@ -85,6 +91,9 @@ const DEFAULT_EXPIRES_IN = 900;
 
 // The limit of `POST /auth/email/verification`. In the API, each 10 minutes.
 const VERIFICATION_EMAILS_LIMIT = 3;
+
+// The limit of `POST /auth/password/forgot`, by IP. In the API, each 10 minutes.
+const RESET_REQUESTS_LIMIT = 5;
 
 const LIVE = { status: 'ok', info: {}, error: {}, details: {} };
 const DATABASE = { database: { status: 'up', responseTime: 3 } };
@@ -123,6 +132,12 @@ const initialAccounts = () =>
     ]),
   );
 
+/** Whether the API takes `password` as a new one. */
+const isNewPassword = (password: unknown) =>
+  typeof password === 'string' &&
+  password.length >= 12 &&
+  password.length <= 128;
+
 /**
  * The fields of a sign-up the API refuses, by the rules of
  * `apps/api/src/auth/auth.schemas.ts`.
@@ -133,13 +148,7 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
   if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     invalid.push('email');
   }
-  if (
-    typeof password !== 'string' ||
-    password.length < 12 ||
-    password.length > 128
-  ) {
-    invalid.push('password');
-  }
+  if (!isNewPassword(password)) invalid.push('password');
   if (
     typeof organizationName !== 'string' ||
     organizationName.trim() === '' ||
@@ -179,6 +188,7 @@ export async function startFakeApi(
   let families: FakeFamily[] = [];
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
+  let resetRequests = 0;
   // By the token of a verification email that still works: whose it is.
   const verificationTokens = new Map<string, string>();
   /** Sends a verification email to `to`: the ones before stop working. */
@@ -188,8 +198,10 @@ export async function startFakeApi(
     }
     const token = randomUUID();
     verificationTokens.set(token, to);
-    emails.push({ to, token });
+    emails.push({ kind: 'email-verification', to, token });
   };
+  // By the token of a reset email that still works: whose it is.
+  const resetTokens = new Map<string, string>();
   // By access token: whose it is and when it expires, in ms since 1970.
   const accessTokens = new Map<string, { email: string; expiresAt: number }>();
   // By refresh token: its family, and whether it was already exchanged.
@@ -241,6 +253,14 @@ export async function startFakeApi(
       };
       json(status, body, 'application/problem+json');
     };
+    /** The 400 of the API, with an error on each of `fields`. */
+    const invalid = (...fields: string[]) =>
+      problem(
+        400,
+        'validation_error',
+        'The request is invalid.',
+        fields.map((field) => ({ path: field, message: 'Invalid input' })),
+      );
     const unauthorized = () =>
       problem(401, 'unauthorized', 'The access token is invalid.');
     const tooManyRequests = () =>
@@ -282,9 +302,11 @@ export async function startFakeApi(
         families = [];
         emails = [];
         requests = [];
+        resetRequests = 0;
         accessTokens.clear();
         refreshTokens.clear();
         verificationTokens.clear();
+        resetTokens.clear();
       }
       const report: FakeAuthReport = { families, emails, requests };
       return json(200, report);
@@ -303,15 +325,8 @@ export async function startFakeApi(
 
     if (path === '/api/v1/auth/register' && method === 'POST') {
       const body = await readJson(req);
-      const invalid = invalidSignUpFields(body);
-      if (invalid.length > 0) {
-        return problem(
-          400,
-          'validation_error',
-          'The request is invalid.',
-          invalid.map((field) => ({ path: field, message: 'Invalid input' })),
-        );
-      }
+      const refused = invalidSignUpFields(body);
+      if (refused.length > 0) return invalid(...refused);
       const email = (body.email as string).toLowerCase();
       if (accounts.has(email)) {
         return problem(
@@ -394,6 +409,56 @@ export async function startFakeApi(
       if (!asking.user.emailVerified) sendVerificationEmail(asking.user.email);
       res.writeHead(202);
       return void res.end();
+    }
+
+    if (path === '/api/v1/auth/password/forgot' && method === 'POST') {
+      const { email } = await readJson(req);
+      if (typeof email !== 'string' || email === '') {
+        return invalid('email');
+      }
+      if (resetRequests >= RESET_REQUESTS_LIMIT) return tooManyRequests();
+      resetRequests += 1;
+      const to = email.trim().toLowerCase();
+      // The same answer whether or not the address has an account.
+      if (accounts.has(to)) {
+        const token = randomUUID();
+        resetTokens.set(token, to);
+        emails.push({ kind: 'password-reset', to, token });
+      }
+      res.writeHead(202);
+      return void res.end();
+    }
+
+    if (path === '/api/v1/auth/password/reset' && method === 'POST') {
+      const { token, password } = await readJson(req);
+      if (typeof token !== 'string' || token === '') {
+        return invalid('token');
+      }
+      // As the API: the password is checked before the token is spent.
+      if (!isNewPassword(password)) {
+        return invalid('password');
+      }
+      const email = resetTokens.get(token);
+      const owner = email ? accounts.get(email) : undefined;
+      if (!email || !owner) {
+        return problem(
+          422,
+          'invalid_password_reset_token',
+          'The password reset token is invalid or has expired.',
+        );
+      }
+      for (const [other, to] of resetTokens) {
+        if (to === email) resetTokens.delete(other);
+      }
+      owner.password = password as string;
+      // The link reached the address.
+      owner.user = { ...owner.user, emailVerified: true };
+      for (const family of families) {
+        if (family.email === email) family.revoked = true;
+      }
+      emails.push({ kind: 'password-changed', to: email });
+      const body: Schemas['PasswordResetResponse'] = { passwordReset: true };
+      return json(200, body);
     }
 
     if (path === '/api/v1/users/me' && method === 'GET') {

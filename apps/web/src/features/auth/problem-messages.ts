@@ -10,7 +10,8 @@ export const REGISTER_PROBLEMS = {
   email_already_registered: 'Já existe uma conta com este email.',
 };
 
-export const RESEND_VERIFICATION_PROBLEMS = {
-  // The limit of this route is of 3 each 10 minutes, not the one by minute.
+// Asking for another verification link or for a reset link: the limits of
+// those routes are of a few each 10 minutes, not the one by minute.
+export const LINK_REQUEST_PROBLEMS = {
   too_many_requests: 'Aguarde alguns minutos para pedir outro link.',
 };

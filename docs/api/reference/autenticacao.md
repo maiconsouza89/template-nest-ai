@@ -183,7 +183,7 @@ Como quem esqueceu a senha define outra.
 2. Se o email tem conta, ela recebe um email com um link.
 3. O link abre a página de `PASSWORD_RESET_URL`, com o token.
 4. A página pede a senha nova e manda as duas coisas em `POST /auth/password/reset`.
-5. A API troca a senha e derruba os logins da conta.
+5. A API troca a senha, derruba os logins da conta e avisa a conta por email.
 
 ### Pedir o link
 
@@ -213,9 +213,18 @@ Como quem esqueceu a senha define outra.
 | Revoga os refresh tokens | Todas as famílias da conta. Quem conhecia a senha antiga faz login de novo, em todos os aparelhos. |
 | Invalida os outros links | Os links de redefinição pendentes da conta são apagados. |
 | Marca o email como verificado | O link chegou ao endereço, e isso prova que ele é da conta. Veja [Verificação de email](#verificação-de-email). |
+| Avisa a conta | Um email "Sua senha foi alterada" para o endereço da conta, sem link: diz quando, que os outros aparelhos foram desconectados e, se não foi a pessoa, que peça outra redefinição. Veja [O aviso de senha alterada](#o-aviso-de-senha-alterada). |
 
 - Os access tokens já emitidos continuam valendo até vencer, no máximo 15 minutos; veja [Access token](#access-token).
 - A redefinição não faz login: o cliente chama `POST /auth/login` com a senha nova.
+
+### O aviso de senha alterada
+
+O `PasswordChangedNotifier`, de `apps/api/src/auth/password-changed.notifier.ts`, ouve o evento `password-reset` do pacote, em `AuthenticationEvents.events$`, e envia o email. O fluxo do pacote não muda.
+
+- O email sai depois da resposta. Uma falha no envio vai para o log (`Could not mail that the password was changed`, com o `userId`); a senha nova continua valendo e a resposta da rota não muda.
+- Usa o template `password-changed`, com o assunto `Sua senha foi alterada`. A hora vai em UTC, com o dia por extenso. Veja [Email](email.md#templates).
+- Ao encerrar, a aplicação espera os envios em andamento.
 
 ## Armazenamento
 
@@ -348,7 +357,7 @@ O cadastro, o login, o reenvio do email de verificação e o pedido de redefini�
 - `apps/api/src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas quatro tabelas, chama o método do job e confere que só as vencidas saíram.
 - `apps/api/test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. As respostas do cadastro e do login passam nos schemas, e o documento OpenAPI traz o schema e o exemplo do par de tokens. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
 - O e2e lê os links na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to }).link('/verify-email')`, ou `link('/reset-password')`, e o token em `searchParams.get('token')`.
-- O email de redefinição sai depois da resposta, então o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato.
+- O email de redefinição sai depois da resposta, então o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato. O aviso de senha alterada também: `await app.get(PasswordChangedNotifier).onModuleDestroy()`. As regras do aviso (o envio, a conta apagada, a falha no log) estão em `apps/api/src/auth/password-changed.notifier.spec.ts`, com um `Subject` no lugar de `AuthenticationEvents.events$`.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email` e `PASSWORD_RESET_URL` em `https://app.example.com/reset-password`.
 
 Para testar os emails no ambiente local, sem front end, veja [Testar os emails no ambiente local](../how-to/testar-emails-no-ambiente-local.md).
@@ -367,6 +376,7 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 | `apps/api/src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `apps/api/src/auth/email-verification.handler.ts` | `MailEmailVerificationHandler`: envia o email de verificação e pede ao `UsersService` para marcar a conta. |
 | `apps/api/src/auth/password-reset.handler.ts` | `MailPasswordResetHandler`: acha a conta do email, envia o link e grava o hash novo. |
+| `apps/api/src/auth/password-changed.notifier.ts` | `PasswordChangedNotifier`: envia o aviso de senha alterada no evento `password-reset`. |
 | `apps/api/src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`. |
 | `apps/api/src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
 | `apps/api/src/auth/email-token.store.ts` | `DrizzleEmailTokenStore`. |
@@ -377,3 +387,4 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 | `apps/api/src/config/auth.config.ts` | Namespace `auth` e as constantes das validades. |
 | `apps/api/src/mail/templates/email-verification.html` | O corpo do email de verificação. |
 | `apps/api/src/mail/templates/password-reset.html` | O corpo do email de redefinição. |
+| `apps/api/src/mail/templates/password-changed.html` | O corpo do aviso de senha alterada. |

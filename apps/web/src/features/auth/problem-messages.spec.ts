@@ -1,8 +1,8 @@
 import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
+  LINK_REQUEST_PROBLEMS,
   LOGIN_PROBLEMS,
   REGISTER_PROBLEMS,
-  RESEND_VERIFICATION_PROBLEMS,
 } from './problem-messages';
 
 const problem = (code: string): Problem => ({
@@ -23,7 +23,7 @@ describe('the messages of the problems of the account flows', () => {
       'Já existe uma conta com este email.',
     ],
     [
-      RESEND_VERIFICATION_PROBLEMS,
+      LINK_REQUEST_PROBLEMS,
       'too_many_requests',
       'Aguarde alguns minutos para pedir outro link.',
     ],

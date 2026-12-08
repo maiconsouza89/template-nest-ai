@@ -1,4 +1,8 @@
-import type { FieldMessages, FormState } from './form-state';
+import {
+  EMAIL_MESSAGES,
+  type FieldMessages,
+  type FormState,
+} from './form-state';
 
 /** The fields of the login form. */
 export const LOGIN_FIELDS = ['email', 'password'] as const;
@@ -11,10 +15,7 @@ export const LOGIN_LABELS = {
 } satisfies Record<LoginField, string>;
 
 export const LOGIN_MESSAGES = {
-  email: {
-    missing: 'Informe seu email',
-    invalid: 'Informe um email válido',
-  },
+  email: EMAIL_MESSAGES,
   password: { missing: 'Informe sua senha' },
 } satisfies Record<LoginField, FieldMessages>;
 

@@ -23,17 +23,34 @@ import type {
   ResendVerificationState,
   VerifyEmailState,
 } from './email-verification-state';
-import { issueFieldErrors, refusedMessages, textOf } from './form-state';
+import {
+  EMAIL_MESSAGES,
+  issueFieldErrors,
+  refusedMessages,
+  textOf,
+} from './form-state';
 import {
   LOGIN_FIELDS,
   LOGIN_MESSAGES,
   type LoginFormState,
 } from './login-form-state';
-import { EMAIL_VERIFIED_ACCOUNT_PATH, REGISTERED_LOGIN_PATH } from './notices';
 import {
+  EMAIL_VERIFIED_ACCOUNT_PATH,
+  PASSWORD_RESET_LOGIN_PATH,
+  REGISTERED_LOGIN_PATH,
+} from './notices';
+import {
+  FORGOT_PASSWORD_FIELDS,
+  FORGOT_PASSWORD_MESSAGES,
+  type ForgotPasswordFormState,
+  RESET_PASSWORD_FIELDS,
+  RESET_PASSWORD_MESSAGES,
+  type ResetPasswordFormState,
+} from './password-reset-form-state';
+import {
+  LINK_REQUEST_PROBLEMS,
   LOGIN_PROBLEMS,
   REGISTER_PROBLEMS,
-  RESEND_VERIFICATION_PROBLEMS,
 } from './problem-messages';
 import {
   REGISTER_FIELDS,
@@ -51,14 +68,17 @@ const REGISTER_TIMEOUT_MS = 30_000;
 
 type Credentials = z.infer<typeof loginSchema>;
 
+// The email of every form of the account: the rules are the API's.
+const emailSchema = z
+  .string(EMAIL_MESSAGES.missing)
+  .trim()
+  .min(1, EMAIL_MESSAGES.missing)
+  .pipe(z.email(EMAIL_MESSAGES.invalid));
+
 // Only the shape, and what stops a call that cannot work: the rules of the
 // fields are the ones of the API, which answers a 400 by field.
 const loginSchema = z.object({
-  email: z
-    .string(LOGIN_MESSAGES.email.missing)
-    .trim()
-    .min(1, LOGIN_MESSAGES.email.missing)
-    .pipe(z.email(LOGIN_MESSAGES.email.invalid)),
+  email: emailSchema,
   password: z
     .string(LOGIN_MESSAGES.password.missing)
     .min(1, LOGIN_MESSAGES.password.missing),
@@ -67,11 +87,7 @@ const loginSchema = z.object({
 // The same: a short password or a name of spaces goes to the API, whose 400
 // becomes the error of the field.
 const registerSchema = z.object({
-  email: z
-    .string(REGISTER_MESSAGES.email.missing)
-    .trim()
-    .min(1, REGISTER_MESSAGES.email.missing)
-    .pipe(z.email(REGISTER_MESSAGES.email.invalid)),
+  email: emailSchema,
   password: z
     .string(REGISTER_MESSAGES.password.missing)
     .min(1, REGISTER_MESSAGES.password.missing),
@@ -79,6 +95,24 @@ const registerSchema = z.object({
     .string(REGISTER_MESSAGES.organizationName.missing)
     .min(1, REGISTER_MESSAGES.organizationName.missing),
 });
+
+const forgotPasswordSchema = z.object({ email: emailSchema });
+
+// The length of the password is the API's to check. That both are the same
+// is the only rule of the web: the API gets one password.
+const resetPasswordSchema = z
+  .object({
+    password: z
+      .string(RESET_PASSWORD_MESSAGES.password.missing)
+      .min(1, RESET_PASSWORD_MESSAGES.password.missing),
+    passwordConfirmation: z
+      .string(RESET_PASSWORD_MESSAGES.passwordConfirmation.missing)
+      .min(1, RESET_PASSWORD_MESSAGES.passwordConfirmation.missing),
+  })
+  .refine((form) => form.password === form.passwordConfirmation, {
+    path: ['passwordConfirmation'],
+    message: RESET_PASSWORD_MESSAGES.passwordConfirmation.invalid,
+  });
 
 /** Asks the API for the tokens of `credentials`. Throws without an answer. */
 const requestTokens = (api: ApiClient, credentials: Credentials) =>
@@ -199,6 +233,23 @@ export async function register(
 }
 
 /**
+ * Whether the API refused the token of the link of an email: `code`, for
+ * one it does not take, or a 400 on `token`, for a text that is not one.
+ * Either way, the link is of no use.
+ */
+function isRefusedLinkToken(
+  problem: Problem | undefined,
+  code: string,
+): boolean {
+  const found = problemCode(problem);
+  return (
+    found === code ||
+    (found === 'validation_error' &&
+      !!problem?.errors?.some(({ path }) => path === 'token'))
+  );
+}
+
+/**
  * Whether the email of the account of the session is verified, asked to the
  * API now: not the answer a render keeps. `null` without a session the API
  * takes. Renews a session that is due, and never throws nor redirects.
@@ -251,11 +302,7 @@ export async function verifyEmail(
     return { status: 'failed', message: problemMessage(undefined) };
   }
   if (!answer.data) {
-    // A token the API does not take, or a text that is not one: the link
-    // is of no use.
-    const code = problemCode(answer.error);
-    return code === 'invalid_email_verification_token' ||
-      code === 'validation_error'
+    return isRefusedLinkToken(answer.error, 'invalid_email_verification_token')
       ? invalid
       : { status: 'failed', message: problemMessage(answer.error) };
   }
@@ -273,7 +320,7 @@ export async function verifyEmail(
 export async function resendEmailVerification(): Promise<ResendVerificationState> {
   const failed = (problem?: Problem): ResendVerificationState => ({
     status: 'failed',
-    message: problemMessage(problem, RESEND_VERIFICATION_PROBLEMS),
+    message: problemMessage(problem, LINK_REQUEST_PROBLEMS),
   });
 
   try {
@@ -299,6 +346,107 @@ export async function resendEmailVerification(): Promise<ResendVerificationState
     await redirectRefusedSession(DEFAULT_NEXT);
   }
   return answer.response.ok ? { status: 'sent' } : failed(answer.error);
+}
+
+/**
+ * Asks the API for a reset link to `email`. The answer is the same whether
+ * or not the email has an account: the API tells nothing, and nor does the
+ * page.
+ */
+export async function requestPasswordReset(
+  _previous: ForgotPasswordFormState,
+  formData: FormData,
+): Promise<ForgotPasswordFormState> {
+  const values = { email: textOf(formData, 'email') };
+
+  const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return {
+      values,
+      fieldErrors: issueFieldErrors(
+        parsed.error.issues,
+        FORGOT_PASSWORD_FIELDS,
+      ),
+    };
+  }
+
+  let answer;
+  try {
+    const api = await getRequestApi();
+    answer = await api.POST('/api/v1/auth/password/forgot', {
+      body: parsed.data,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // The API did not answer.
+    return { values, formError: problemMessage(undefined) };
+  }
+  if (answer.response.ok) return { values, sent: true };
+  const fieldErrors = problemFieldErrors(
+    answer.error,
+    refusedMessages(FORGOT_PASSWORD_MESSAGES),
+    FORGOT_PASSWORD_FIELDS,
+  );
+  return fieldErrors
+    ? { values, fieldErrors }
+    : {
+        values,
+        formError: problemMessage(answer.error, LINK_REQUEST_PROBLEMS),
+      };
+}
+
+/**
+ * Sets a new password with the token of the link of the reset email. The
+ * API signs the account out everywhere; this browser loses its cookie too,
+ * whatever account it was of, and goes to the login: no automatic sign-in.
+ */
+export async function resetPassword(
+  _previous: ResetPasswordFormState,
+  formData: FormData,
+): Promise<ResetPasswordFormState> {
+  const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return {
+      values: {},
+      fieldErrors: issueFieldErrors(parsed.error.issues, RESET_PASSWORD_FIELDS),
+    };
+  }
+
+  let answer;
+  try {
+    const api = await getRequestApi();
+    answer = await api.POST('/api/v1/auth/password/reset', {
+      body: {
+        token: textOf(formData, 'token'),
+        password: parsed.data.password,
+      },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    // The API did not answer.
+    return { values: {}, formError: problemMessage(undefined) };
+  }
+  if (!answer.data) {
+    const { error } = answer;
+    if (isRefusedLinkToken(error, 'invalid_password_reset_token')) {
+      return { values: {}, invalidLink: true };
+    }
+    const fieldErrors = problemFieldErrors(
+      error,
+      refusedMessages(RESET_PASSWORD_MESSAGES),
+      RESET_PASSWORD_FIELDS,
+    );
+    return fieldErrors
+      ? { values: {}, fieldErrors }
+      : { values: {}, formError: problemMessage(error) };
+  }
+
+  // The API revoked every session of the account. The session of the
+  // browser may be of another account: that one is revoked too, as on a
+  // logout, and the cookie goes either way.
+  await revokeSession();
+  await deleteSession();
+  redirect(PASSWORD_RESET_LOGIN_PATH);
 }
 
 /**

@@ -3,7 +3,7 @@ import type { NextConfig } from 'next';
 
 // The pages a link of an email opens, with a token in the URL: the browser
 // tells no one, not even the web itself, where it came from.
-const TOKEN_PAGES = ['/verify-email'];
+const TOKEN_PAGES = ['/verify-email', '/reset-password'];
 
 const nextConfig: NextConfig = {
   headers: () =>

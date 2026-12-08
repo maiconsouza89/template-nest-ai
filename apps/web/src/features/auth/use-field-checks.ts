@@ -72,12 +72,14 @@ export function useFieldChecks<Field extends string>({
 
   function handleBlur(event: React.FocusEvent<HTMLInputElement>) {
     const input = event.currentTarget;
-    // Left for the submit button: the submit checks every field. A message
-    // shown now would move the button away from under the click. The best
-    // that can be done: a browser that does not focus a clicked button
-    // gives no `relatedTarget`.
+    // Left for the submit button: the submit checks every field. Or for a
+    // link of the form, which leaves the page. A message shown now would
+    // move either away from under the click. The best that can be done: a
+    // browser that does not focus a clicked element gives no
+    // `relatedTarget`.
     const next: unknown = event.relatedTarget;
     if (next instanceof HTMLButtonElement && next.type === 'submit') return;
+    if (next instanceof HTMLAnchorElement) return;
     const field = fields.find((name) => name === input.name);
     // The value the server answered about: its error stays, the browser may
     // accept what the API refuses.

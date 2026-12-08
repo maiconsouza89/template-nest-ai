@@ -1,4 +1,4 @@
-import type { SearchParams } from './notices';
+import { type SearchParams, tokenOf } from './notices';
 import { VerifyEmailForm } from './verify-email-form';
 
 /**
@@ -11,6 +11,5 @@ export async function VerifyEmail({
 }: {
   searchParams: SearchParams;
 }) {
-  const { token } = await searchParams;
-  return <VerifyEmailForm token={typeof token === 'string' ? token : ''} />;
+  return <VerifyEmailForm token={await tokenOf(searchParams)} />;
 }

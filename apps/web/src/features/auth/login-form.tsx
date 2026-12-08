@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Suspense, useActionState } from 'react';
 import { AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -62,6 +63,12 @@ export function LoginForm() {
           autoComplete="current-password"
           maxLength={1024}
         />
+        <Link
+          href="/forgot-password"
+          className="text-sm underline underline-offset-4"
+        >
+          Esqueci a senha
+        </Link>
 
         <Button type="submit" disabled={pending}>
           {pending && <Spinner />}

@@ -1,11 +1,14 @@
 import { PasswordResetService, TokenService } from '@nestjs/authentication';
+import { MailError } from '@nestjs/mail';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { tokenPairResponseSchema } from '../src/auth/auth.mapper.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
+import { PasswordChangedNotifier } from '../src/auth/password-changed.notifier.js';
 import {
   createTestApp,
+  logs,
   mailbox,
   PROBLEM_JSON,
   signIn,
@@ -43,6 +46,9 @@ describe('Authentication (e2e)', () => {
     // The mail is sent after the answer: wait for what the package has in flight.
     await app.get(PasswordResetService).onModuleDestroy();
   };
+  // The notice of a new password is sent after the answer too.
+  const passwordChangedMailsSent = () =>
+    app.get(PasswordChangedNotifier).onModuleDestroy();
 
   beforeAll(async () => {
     app = await createTestApp({ imports: [AppModule] });
@@ -334,6 +340,50 @@ describe('Authentication (e2e)', () => {
       // The link reached the address, so the email is verified too.
       const account = await me(after.accessToken).expect(200);
       expect(account.body.emailVerified).toBe(true);
+    });
+
+    it('mails that the password was changed, with no link', async () => {
+      await signIn(app, 'notice@example.com');
+      await forgot('notice@example.com');
+      const token = mailedToken('notice@example.com', RESET_PAGE);
+      mailbox(app).clear();
+
+      await post('password/reset', { token, password: NEW_PASSWORD }).expect(
+        200,
+      );
+      await passwordChangedMailsSent();
+
+      const mail = mailbox(app).assertSent({ to: 'notice@example.com' });
+      expect(mail.subject).toBe('Sua senha foi alterada');
+      expect(mail.text).toContain('desconectados');
+      expect(mail.html).not.toContain('href=');
+    });
+
+    it('keeps the new password and the answer when the notice cannot be mailed', async () => {
+      const { userId } = await signIn(app, 'undelivered@example.com');
+      await forgot('undelivered@example.com');
+      const token = mailedToken('undelivered@example.com', RESET_PAGE);
+      mailbox(app).clear();
+      // Permanent, so the mailer does not try again.
+      mailbox(app).failNext(
+        new MailError('Mailbox unavailable', { permanent: true, code: 550 }),
+      );
+
+      await post('password/reset', { token, password: NEW_PASSWORD }).expect(
+        200,
+        { passwordReset: true },
+      );
+      await passwordChangedMailsSent();
+
+      expect(mailbox(app).mails).toHaveLength(0);
+      expect(
+        logs(app).lines.some(
+          (line) =>
+            line.msg === 'Could not mail that the password was changed' &&
+            line.userId === userId,
+        ),
+      ).toBe(true);
+      await login('undelivered@example.com', NEW_PASSWORD).expect(200);
     });
 
     it('answers 400 for a password under 12 characters, and the link still works', async () => {

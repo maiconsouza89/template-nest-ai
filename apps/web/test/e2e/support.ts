@@ -1,8 +1,10 @@
+import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 import {
   FAKE_ACCOUNTS,
   type FakeApiState,
   type FakeAuthReport,
+  type FakeEmail,
 } from '../fake-api';
 
 export const SESSION_COOKIE = '__Host-Http-session';
@@ -66,6 +68,11 @@ export const visibleText = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 
 export const header = (page: Page) => page.getByRole('banner');
+export const main = (page: Page) => page.getByRole('main');
+
+/** What axe finds wrong in the page, for the tests of accessibility. */
+export const violationsOf = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations;
 
 // The fields the login and the sign-up forms share, of the one in sight.
 const field = (page: Page, label: string) =>
@@ -113,9 +120,11 @@ export const fieldError = (page: Page, label: string) =>
 export const fieldHref = async (page: Page, label: string) =>
   `#${await field(page, label).getAttribute('id')}`;
 
-/** The verification emails the fake API sent to `to`. */
-export const emailsTo = async (to: string) =>
-  (await readAuth()).emails.filter((sent) => sent.to === to);
+/** The emails of `kind` the fake API sent to `to`, oldest first. */
+export const emailsTo = async (to: string, kind: FakeEmail['kind']) =>
+  (await readAuth()).emails.filter(
+    (sent) => sent.to === to && sent.kind === kind,
+  );
 
 /** The alert at the top of the form of the page. */
 export const formAlert = (page: Page) =>
@@ -151,7 +160,26 @@ export async function signUp(page: Page, account: string = CARLA) {
 
 /** The page of the link of the last verification email sent to `to`. */
 export async function verificationLink(to: string = CARLA): Promise<string> {
-  const last = (await emailsTo(to)).at(-1);
+  const last = (await emailsTo(to, 'email-verification')).at(-1);
   if (!last) throw new Error(`No verification email was sent to ${to}.`);
   return `/verify-email?token=${last.token}`;
+}
+
+/**
+ * Asks the fake API for a reset link to `to`, without the page: for the
+ * tests of the page of the link.
+ */
+export async function requestResetLink(to: string = ANA): Promise<void> {
+  const response = await fetch(
+    `${process.env.FAKE_API_URL}/api/v1/auth/password/forgot`,
+    { method: 'POST', body: JSON.stringify({ email: to }) },
+  );
+  expect(response.status).toBe(202);
+}
+
+/** The page of the link of the last reset email sent to `to`. */
+export async function resetLink(to: string = ANA): Promise<string> {
+  const last = (await emailsTo(to, 'password-reset')).at(-1);
+  if (!last) throw new Error(`No reset email was sent to ${to}.`);
+  return `/reset-password?token=${last.token}`;
 }

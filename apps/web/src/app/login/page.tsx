@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { LoginForm } from '@/features/auth/login-form';
-import { RegisteredNotice } from '@/features/auth/registered-notice';
+import { LoginNotice } from '@/features/auth/login-notice';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
@@ -17,7 +17,7 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
     <div className="mx-auto flex max-w-sm flex-col gap-4">
       {/* Reads the query string: the form stays in the prerendered page. */}
       <Suspense fallback={null}>
-        <RegisteredNotice searchParams={searchParams} />
+        <LoginNotice searchParams={searchParams} />
       </Suspense>
       <Card>
         <CardHeader>

@@ -7,6 +7,7 @@ import { DrizzleEmailTokenStore } from './email-token.store.js';
 import { MailEmailVerificationHandler } from './email-verification.handler.js';
 import { ExpiredTokensJob } from './expired-tokens.job.js';
 import { JwtAuthProvider } from './jwt-auth.provider.js';
+import { PasswordChangedNotifier } from './password-changed.notifier.js';
 import { MailPasswordResetHandler } from './password-reset.handler.js';
 import { DrizzleRefreshTokenStore } from './refresh-token.store.js';
 import { EmptySessionStore } from './session.store.js';
@@ -23,6 +24,7 @@ import { EmptySessionStore } from './session.store.js';
     EmptySessionStore,
     MailEmailVerificationHandler,
     MailPasswordResetHandler,
+    PasswordChangedNotifier,
     ExpiredTokensJob,
   ],
 })

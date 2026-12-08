@@ -26,13 +26,16 @@ export interface RouteAccess {
 
 // Closed by default: a route is public only when it is listed here.
 // `/session/refresh` decides by itself: it renews the session or goes to the
-// login. `/verify-email` is the page of a link of an email, opened with or
-// without a session.
+// login. `/verify-email` and `/reset-password` are the pages of the links of
+// emails, opened with or without a session; `/forgot-password` asks for the
+// second, which forgetting the password does not need a sign-out for.
 const PUBLIC_ROUTES: readonly string[] = [
   '/',
   '/health',
   '/session/refresh',
   '/verify-email',
+  '/forgot-password',
+  '/reset-password',
 ];
 // Only for who has no session: with one, the request goes to the account.
 const GUEST_ROUTES: readonly string[] = ['/login', '/register'];

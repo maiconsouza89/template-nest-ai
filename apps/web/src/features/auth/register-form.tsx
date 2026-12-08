@@ -46,7 +46,8 @@ export function RegisterForm() {
                 {state.emailTaken && (
                   <>
                     {' '}
-                    <Link href="/login">Entrar</Link>
+                    <Link href="/login">Entrar</Link> ou{' '}
+                    <Link href="/forgot-password">Esqueci a senha</Link>
                   </>
                 )}
               </AlertDescription>

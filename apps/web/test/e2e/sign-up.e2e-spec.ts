@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import {
   ANA,
@@ -12,6 +11,7 @@ import {
   fillSignUp,
   formAlert,
   header,
+  main,
   organizationName,
   password,
   readAuth,
@@ -25,6 +25,7 @@ import {
   signUp,
   signUpSubmit,
   verificationLink,
+  violationsOf,
   visibleText,
 } from './support';
 
@@ -38,7 +39,6 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const main = (page: Page) => page.getByRole('main');
 const unverifiedBadge = (page: Page) =>
   main(page).getByText('Email não verificado', { exact: true });
 const confirm = (page: Page) =>
@@ -63,7 +63,7 @@ test.describe('signing up', () => {
     await expect(header(page)).toContainText(CARLA);
     await expect(unverifiedBadge(page)).toBeVisible();
     expect(await sessionCookie(context)).toBeDefined();
-    expect(await emailsTo(CARLA)).toHaveLength(1);
+    expect(await emailsTo(CARLA, 'email-verification')).toHaveLength(1);
   });
 
   test('the header leads to it', async ({ page }) => {
@@ -404,7 +404,7 @@ test.describe('asking for another link', () => {
     await expect(
       visibleText(page, 'Enviamos um novo link para o seu email.'),
     ).toBeVisible();
-    expect(await emailsTo(CARLA)).toHaveLength(2);
+    expect(await emailsTo(CARLA, 'email-verification')).toHaveLength(2);
 
     await page.goto(firstLink);
     await confirm(page).click();
@@ -417,7 +417,7 @@ test.describe('asking for another link', () => {
     await expect(
       visibleText(page, 'Enviamos um novo link para o seu email.'),
     ).toBeVisible();
-    expect(await emailsTo(CARLA)).toHaveLength(3);
+    expect(await emailsTo(CARLA, 'email-verification')).toHaveLength(3);
 
     await page.goto(await verificationLink());
     await confirm(page).click();
@@ -457,9 +457,6 @@ test.describe('asking for another link', () => {
 });
 
 test.describe('accessibility', () => {
-  const violationsOf = async (page: Page) =>
-    (await new AxeBuilder({ page }).analyze()).violations;
-
   test('the sign-up page has no violation', async ({ page }) => {
     await page.goto('/register');
 

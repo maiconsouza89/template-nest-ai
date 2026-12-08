@@ -59,7 +59,7 @@ Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-fo
 | Estado da conta, como o email não verificado | `Badge`. |
 
 - **Sem os balões do navegador:** o `<form>` tem `noValidate`. A validação do HTML continua sendo a fonte da checagem no navegador: o formulário lê o `validity` do input e mostra a própria mensagem, em pt-BR.
-- **Quando a checagem roda:** ao sair do campo e ao enviar, nunca enquanto o usuário digita. Um campo vazio só vira erro no envio. Sair do campo para o botão de enviar não mostra a mensagem antes do envio: ela empurraria o botão para fora do clique.
+- **Quando a checagem roda:** ao sair do campo e ao enviar, nunca enquanto o usuário digita. Um campo vazio só vira erro no envio. Sair do campo para o botão de enviar, ou para um link do formulário, como o **Esqueci a senha** do login, não mostra a mensagem: ela empurraria o botão ou o link para fora do clique.
 - **Os `id` dos campos** vêm do `useId()` do React. Com Cache Components, a página anterior continua no documento, escondida, e dois formulários com um campo `email` teriam o mesmo `id`.
 - **Foco:** depois de um envio com erro, o foco vai para o `Alert`.
 - **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`.

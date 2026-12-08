@@ -86,5 +86,5 @@ Um `AbortSignal.timeout()` antes do `fetch` não quebra a pré-renderização. `
 | Lógica, dados ou componentes próprios em `src/app/` | Numa feature; a página só compõe. |
 | `fetch` direto para a API | O cliente tipado, `getRequestApi()`. |
 | Proteger uma página só com o proxy | `getCurrentUser()` na página e em cada Server Action fechada. Veja [Proteger uma página](../how-to/proteger-uma-pagina.md). |
-| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). A exceção é [`/verify-email`](paginas-de-conta.md#verificar-o-email), cujo botão depende do token da URL. |
+| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email) e [`/reset-password`](paginas-de-conta.md#redefinir-a-senha), cujos formulários dependem do token da URL. |
 | Validar em runtime a resposta da API | Os tipos gerados já são o contrato, e o CI falha quando ficam para trás do documento OpenAPI. |

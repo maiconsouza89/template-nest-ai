@@ -1,4 +1,10 @@
-import type { FieldMessages, FormState } from './form-state';
+import {
+  EMAIL_MESSAGES,
+  type FieldMessages,
+  type FormState,
+  NEW_PASSWORD_LIMITS,
+  NEW_PASSWORD_MESSAGES,
+} from './form-state';
 
 /** The fields of the sign-up form. */
 export const REGISTER_FIELDS = [
@@ -21,20 +27,13 @@ export const REGISTER_LABELS = {
  */
 export const REGISTER_LIMITS = {
   email: { maxLength: 254 },
-  password: { minLength: 12, maxLength: 128 },
+  password: NEW_PASSWORD_LIMITS,
   organizationName: { maxLength: 100 },
 } satisfies Record<RegisterField, { minLength?: number; maxLength: number }>;
 
 export const REGISTER_MESSAGES = {
-  email: {
-    missing: 'Informe seu email',
-    invalid: 'Informe um email válido',
-  },
-  password: {
-    missing: 'Crie uma senha',
-    tooShort: 'Use pelo menos 12 caracteres',
-    invalid: 'Use de 12 a 128 caracteres',
-  },
+  email: EMAIL_MESSAGES,
+  password: { missing: 'Crie uma senha', ...NEW_PASSWORD_MESSAGES },
   organizationName: {
     missing: 'Informe o nome da organização',
     invalid: 'Use um nome de 1 a 100 caracteres',

@@ -2,6 +2,23 @@
 
 ## Não lançado
 
+### 2026-12-07 — Recuperar a senha no web
+
+A fatia 4 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-4-recuperar-a-senha.md): quem esqueceu a senha pede um link, troca a senha, é deslogado de todos os aparelhos, recebe um email avisando da troca e entra com a senha nova.
+
+- **API: aviso de senha alterada.** Depois de uma redefinição, a conta recebe o email "Sua senha foi alterada", do template novo `password-changed`, sem link. Quem envia é o `PasswordChangedNotifier`, que ouve o evento `password-reset` do `@nestjs/authentication`: o fluxo do pacote não muda. O email sai depois da resposta; uma falha no envio vai para o log, com o `userId`, e a senha nova continua valendo.
+- **Esqueci a senha.** `/forgot-password`, pública, com o campo Email. Depois do envio, sempre "Se houver uma conta com esse email, enviamos um link para redefinir a senha"; o 429 mostra "Aguarde alguns minutos para pedir outro link". O login ganha o link **Esqueci a senha**, e o alerta do 409 do cadastro também.
+- **Redefinir a senha.** `/reset-password?token=`, pública, com "Senha nova" e "Confirme a senha nova". A confirmação é conferida pela Server Action. Com sucesso, revoga a sessão deste navegador, que pode ser de outra conta, apaga o cookie e vai para `/login`, com "Senha alterada. Entre com a senha nova"; não faz login. Um link usado, vencido ou sem token mostra "Este link não vale mais", com um link para pedir outro. A resposta traz `Referrer-Policy: no-referrer`.
+- **Formulários.** As mensagens do email e os limites e mensagens da senha nova passam a ficar uma vez só em `form-state.ts` (`EMAIL_MESSAGES`, `NEW_PASSWORD_LIMITS`, `NEW_PASSWORD_MESSAGES`), e o schema do email uma vez só em `actions.ts`. `RESEND_VERIFICATION_PROBLEMS` vira `LINK_REQUEST_PROBLEMS`, dividido com o pedido do link de redefinição. O `RegisteredNotice` vira `LoginNotice`, que mostra os dois avisos do login.
+- **Login.** Sair de um campo para um link do formulário, como **Esqueci a senha**, não mostra o erro do campo, que empurraria o link para fora do clique. O aviso do login vem de um `Map`: um `?notice=` desconhecido não mostra nada.
+- **Além da spec.** Três pontos:
+  - `/forgot-password` é pública, e não só para quem não tem sessão: quem está logado e esqueceu a senha não precisa sair antes;
+  - `/reset-password` precisa de JavaScript, como `/verify-email`: o formulário só aparece com o token que envia;
+  - a hora do aviso de senha alterada vai em UTC: a API não sabe o fuso de quem recebe.
+- **Testes.** Na API, um teste de unidade do `PasswordChangedNotifier` e dois e2e: o aviso sai depois da redefinição, e uma falha no envio não desfaz a troca nem muda a resposta. A API falsa do web ganha `POST /auth/password/forgot` e `POST /auth/password/reset`, com o 422, o 429 e a revogação das famílias da conta, e os emails dela passam a ter um tipo (`kind`). Os e2e da fatia ficam em `apps/web/test/e2e/password-reset.e2e-spec.ts`, com o axe nas duas páginas, com e sem erro.
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#esqueci-a-senha) · [Sessão](web/reference/sessao.md#proxy) · [Testes](web/reference/testes.md#api-falsa) · [Arquitetura](web/reference/arquitetura.md) · [Autenticação](api/reference/autenticacao.md#o-aviso-de-senha-alterada) · [Email](api/reference/email.md#templates) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#redefinir-uma-senha) · [Glossário](glossario.md)
+
 ### 2026-12-07 — Log da API legível em desenvolvimento
 
 Em desenvolvimento, o terminal da API mostrava cada linha de requisição com todos os headers da requisição e da resposta. O `apps/api/.pino-prettyrc` passa a configurar o `pino-pretty`: uma linha por entrada, com o contexto antes da mensagem e a linha por requisição resumida em método, URL, status e duração. O JSON que a API escreve, e que vai para produção, não muda.
