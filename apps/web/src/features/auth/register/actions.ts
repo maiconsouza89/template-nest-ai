@@ -21,7 +21,9 @@ import { DEFAULT_NEXT } from '@/lib/session/safe-next';
 import { createSession, deleteSession } from '@/lib/session/session';
 import { emailSchema } from '../account-schemas';
 import { isRefusedLinkToken } from '../link-request-problems';
-import { requestTokens } from '../request-tokens';
+import { requestTokens } from '../request-tokens.api';
+import { createAccount, type SignUpBody } from './create-account.api';
+import { findOnlyOrganization } from './find-only-organization.api';
 import {
   INVITATION_REGISTER_FIELDS,
   type InvitationRegisterFormState,
@@ -35,14 +37,6 @@ import {
   INVITATION_REGISTER_PROBLEMS,
   REGISTER_PROBLEMS,
 } from './register-problems';
-
-// For `GET /organizations`, after the sign-up.
-const TIMEOUT_MS = 10_000;
-
-// The sign-up only answers after the API tried to send the email, which a
-// slow SMTP server holds for more than 15 s. Giving up before that would
-// show an error for an account that was created.
-const REGISTER_TIMEOUT_MS = 30_000;
 
 // Only the shape, and what stops a call that cannot work: a short password
 // or a name of spaces goes to the API, whose 400 becomes the error of the
@@ -65,10 +59,6 @@ const invitationRegisterSchema = registerSchema
   .omit({ organizationName: true })
   .extend({ invitationToken: z.string().catch('') });
 
-/** The body of `POST /auth/register`, of one form or the other. */
-type SignUpBody =
-  z.infer<typeof registerSchema> | z.infer<typeof invitationRegisterSchema>;
-
 /**
  * Asks the API for the account and signs in with the same credentials, as
  * the login does. Gives back the problem of a refusal, `undefined` when the
@@ -78,27 +68,15 @@ type SignUpBody =
 async function signUp(
   body: SignUpBody,
 ): Promise<{ tokens: TokenPair } | { refused: Problem | undefined }> {
-  let api;
-  let answer;
-  try {
-    api = await getRequestApi();
-    answer = await api.POST('/api/v1/auth/register', {
-      body,
-      signal: AbortSignal.timeout(REGISTER_TIMEOUT_MS),
-    });
-  } catch {
-    // The API did not answer.
-    return { refused: undefined };
-  }
-  if (!answer.data) return { refused: answer.error };
+  const api = await getRequestApi();
+  const created = await createAccount(api, body);
+  if (!created.ok) return { refused: created.problem };
 
   // The account exists from here on: whatever the sign-in answers, the
   // session the browser had ends, against session fixation.
   const { email, password } = body;
-  const tokens = await requestTokens(api, { email, password }).then(
-    ({ data }) => data,
-    () => undefined,
-  );
+  const signedIn = await requestTokens(api, { email, password });
+  const tokens = signedIn.ok ? signedIn.data : undefined;
   await revokeSession();
   if (!tokens) {
     // The limit of the login, or the API went down in between.
@@ -204,27 +182,10 @@ export async function registerFromInvitation(
       ),
     };
   }
-  const organizationId = await onlyOrganizationOf(result.tokens.accessToken);
+  const organizationId = await findOnlyOrganization(
+    await getRequestApi(result.tokens.accessToken),
+  );
   redirect(
     organizationId ? invitationAcceptedPath(organizationId) : DEFAULT_NEXT,
   );
-}
-
-/**
- * The id of the organization of an account just created from an
- * invitation, its only one. `undefined` when the API does not tell: only
- * the notice of the account page depends on it.
- */
-async function onlyOrganizationOf(
-  accessToken: string,
-): Promise<string | undefined> {
-  try {
-    const api = await getRequestApi(accessToken);
-    const { data } = await api.GET('/api/v1/organizations', {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    return data?.items[0]?.id;
-  } catch {
-    return undefined;
-  }
 }

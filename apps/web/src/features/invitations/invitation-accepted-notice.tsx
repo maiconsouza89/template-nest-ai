@@ -6,7 +6,8 @@ import {
   invitationAcceptedPath,
 } from '@/lib/navigation';
 import { hasNotice, type SearchParams } from '@/lib/search-params';
-import { findOrganizationName } from './find-organization-name';
+import { getAuthenticatedApi } from '@/lib/session/current-user';
+import { findOrganizationName } from './find-organization-name.api';
 
 /**
  * The success alert of the account page after an invitation was accepted:
@@ -27,10 +28,10 @@ export async function InvitationAcceptedNotice({
     return null;
   }
   await connection();
-  const name = await findOrganizationName(
-    organization,
-    invitationAcceptedPath(organization),
-  );
+  // With an access token that is due, goes to `/session/refresh`, which
+  // comes back here.
+  const api = await getAuthenticatedApi(invitationAcceptedPath(organization));
+  const name = api && (await findOrganizationName(api, organization));
   return name ? (
     <Alert role="status">
       <CircleCheckIcon />

@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-08 — Estrutura do web: ações finas
+
+O passo 3 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+
+- **Arquivos de dados.** Toda chamada à API de uma feature fica num arquivo `*.api.ts`, que recebe o `ApiClient`, declara o próprio timeout e devolve um resultado simples, sem React, Next, sessão nem `FormData`. Quem cria o cliente é a Server Action ou o Server Component. Em `auth`: `request-tokens.api.ts`, `register/create-account.api.ts`, `register/find-only-organization.api.ts`, `email-verification/confirm-email.api.ts`, `email-verification/request-email-verification.api.ts`, `email-verification/read-email-verified.api.ts`, `password-reset/send-reset-link.api.ts` e `password-reset/set-new-password.api.ts`. Em `invitations`: `join-organization.api.ts`, e `preview-invitation.api.ts` e `find-organization-name.api.ts`, que deixam de criar o cliente. `get-health.ts` vira `get-health.api.ts`.
+- **Ações finas.** As Server Actions de `auth` e de `invitations` leem o `FormData`, validam, chamam o arquivo de dados, montam o estado do formulário e redirecionam.
+- **`ApiAnswer`.** `src/lib/api/answer.ts` traz `answerOf()`, que transforma a chamada do openapi-fetch num resultado sem exceção: o status e o corpo de um sucesso, o status e o problema de uma recusa, ou nenhum status, sem resposta.
+- **Duas regras novas no dependency-cruiser**, que fecham a pendência da spec com o sufixo, como decidiu o mantenedor. `data-file-no-framework` reprova um arquivo de dados que importa o React, o Next, `src/lib/session/` ou `getRequestApi()`. `data-file-gets-the-client` reprova um que importa `createApiClient()`: ele recebe o cliente.
+- **Testes.** Um spec por arquivo de dados, contra a API falsa, em cada resposta que quem o usa distingue. O `useFakeApi()`, de `apps/web/test/unit-api.ts`, sobe a API falsa por arquivo de specs e a zera antes de cada teste.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#a-divisão-dentro-de-uma-feature) · [Cliente da API](web/reference/cliente-da-api.md#apianswer) · [Testes](web/reference/testes.md#unidade) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Glossário](glossario.md)
+
 ### 2026-12-08 — Estrutura do web: os fluxos de `auth`
 
 O passo 2 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.

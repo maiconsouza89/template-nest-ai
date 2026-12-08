@@ -19,8 +19,9 @@ import type {
   ResendVerificationState,
   VerifyEmailState,
 } from './email-verification-state';
-
-const TIMEOUT_MS = 10_000;
+import { confirmEmail } from './confirm-email.api';
+import { readEmailVerified } from './read-email-verified.api';
+import { requestEmailVerification } from './request-email-verification.api';
 
 /**
  * Whether the email of the account of the session is verified, asked to the
@@ -31,12 +32,9 @@ async function isSessionEmailVerified(): Promise<boolean | null> {
   try {
     const session = await renewSession();
     if (!session) return null;
-    const api = await getRequestApi(session.accessToken);
-    const { data } = await api.GET('/api/v1/users/me', {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    return data?.emailVerified ?? null;
+    return await readEmailVerified(await getRequestApi(session.accessToken));
   } catch {
+    // The API did not answer the renewal.
     return null;
   }
 }
@@ -63,21 +61,14 @@ export async function verifyEmail(
   // A link with no token, which the API would answer with a 400.
   if (token === '') return invalid;
 
-  let answer;
-  try {
-    const api = await getRequestApi();
-    answer = await api.POST('/api/v1/auth/email/verify', {
-      body: { token },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    // The API did not answer.
-    return { status: 'failed', message: problemMessage(undefined) };
-  }
-  if (!answer.data) {
-    return isRefusedLinkToken(answer.error, 'invalid_email_verification_token')
+  const answer = await confirmEmail(await getRequestApi(), token);
+  if (!answer.ok) {
+    return isRefusedLinkToken(
+      answer.problem,
+      'invalid_email_verification_token',
+    )
       ? invalid
-      : { status: 'failed', message: problemMessage(answer.error) };
+      : { status: 'failed', message: problemMessage(answer.problem) };
   }
   // The link was of the account of the session: its page tells the rest.
   if (wasVerified === false && (await isSessionEmailVerified())) {
@@ -106,17 +97,8 @@ export async function resendEmailVerification(): Promise<ResendVerificationState
   const api = await getAuthenticatedApi(DEFAULT_NEXT);
   if (!api) redirect(loginPath(DEFAULT_NEXT));
 
-  let answer;
-  try {
-    answer = await api.POST('/api/v1/auth/email/verification', {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    return failed();
-  }
+  const answer = await requestEmailVerification(api);
   // The call itself is the real check of the session.
-  if (answer.response.status === 401) {
-    await redirectRefusedSession(DEFAULT_NEXT);
-  }
-  return answer.response.ok ? { status: 'sent' } : failed(answer.error);
+  if (answer.status === 401) await redirectRefusedSession(DEFAULT_NEXT);
+  return answer.ok ? { status: 'sent' } : failed(answer.problem);
 }

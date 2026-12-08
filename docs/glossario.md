@@ -8,6 +8,7 @@ Termos do template, em ordem alfabética.
 - **Antipattern**: forma recorrente de escrever código que parece resolver o problema, mas causa outro (um bug, um vazamento de dados, acoplamento). Os de uma API Nest neste stack estão em [Arquitetura](api/reference/arquitetura.md#antipatterns).
 - **App**: pacote de `apps/` que gera um artefato implantável: `api` e `web`.
 - **Aplicação**: nos documentos de `docs/api/`, a API em execução. _Evitar_ fora deles, onde há dois apps: diga "a API" ou "o web".
+- **Arquivo de dados**: no web, arquivo `*.api.ts` de uma feature que recebe o cliente da API, chama uma rota e devolve um resultado simples, sem React, Next nem sessão. Quem o chama é uma Server Action ou um Server Component, que cria o cliente. Veja [Arquitetura do web](web/reference/arquitetura.md#a-divisão-dentro-de-uma-feature).
 - **Arquivo público**: arquivo de uma feature que outra feature pode importar: `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. Veja [Arquitetura](api/reference/arquitetura.md#conceitos-que-as-regras-usam).
 - **Autor**: a conta que criou uma tarefa, em `createdBy`. Não dá nenhum direito sobre ela: a tarefa é da organização, fica quando o autor sai e perde o autor quando a conta dele é excluída. Veja [Tarefas](api/reference/tarefas.md#quando-um-membro-sai).
 - **Banco modelo**: o banco `model` do container de teste, que recebe as migrations uma vez por execução e é clonado (`CREATE DATABASE ... TEMPLATE model`) para cada arquivo de teste. Veja [Testes](api/reference/testes.md).

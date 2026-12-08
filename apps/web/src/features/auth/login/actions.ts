@@ -11,7 +11,7 @@ import { revokeSession } from '@/lib/session/revoke-session';
 import { safeNext } from '@/lib/session/safe-next';
 import { createSession } from '@/lib/session/session';
 import { emailSchema } from '../account-schemas';
-import { requestTokens } from '../request-tokens';
+import { requestTokens } from '../request-tokens.api';
 import {
   LOGIN_FIELDS,
   LOGIN_MESSAGES,
@@ -46,30 +46,23 @@ export async function login(
     };
   }
 
-  let answer;
-  try {
-    answer = await requestTokens(await getRequestApi(), parsed.data);
-  } catch {
-    // The API did not answer.
-    return { values, formError: problemMessage(undefined) };
-  }
-  const { data: tokens, error } = answer;
-  if (!tokens) {
+  const answer = await requestTokens(await getRequestApi(), parsed.data);
+  if (!answer.ok) {
     const fieldErrors = problemFieldErrors(
-      error,
+      answer.problem,
       refusedMessages(LOGIN_MESSAGES),
       LOGIN_FIELDS,
     );
     return fieldErrors
       ? { values, fieldErrors }
-      : { values, formError: problemMessage(error, LOGIN_PROBLEMS) };
+      : { values, formError: problemMessage(answer.problem, LOGIN_PROBLEMS) };
   }
 
   // Against session fixation: the session the browser had ends here, and
   // the cookie written below is always a new one. Only now: a login the API
   // refused leaves that session as it was.
   await revokeSession();
-  await createSession(tokens);
+  await createSession(answer.data);
   redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
 }
 

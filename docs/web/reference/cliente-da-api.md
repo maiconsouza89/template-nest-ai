@@ -10,6 +10,7 @@ Referência do `fetch` tipado com que o web chama a API: de onde vêm os tipos, 
 | `apps/web/src/lib/api/schema.d.ts` | Os tipos gerados do documento pelo openapi-typescript. Versionado, e fora do ESLint e do Prettier. Não edite à mão. |
 | `apps/web/src/lib/api/client.ts` | `createApiClient()`, com o openapi-fetch. O único lugar que conhece a URL da API. |
 | `apps/web/src/lib/api/request-api.ts` | `getRequestApi()`, o cliente da requisição que o web está atendendo. |
+| `apps/web/src/lib/api/answer.ts` | `ApiAnswer` e `answerOf()`, o resultado de uma chamada, sem exceção, que os arquivos de dados devolvem. |
 | `apps/web/src/lib/api/problems.ts` | As mensagens em pt-BR dos erros da API; veja [Componentes](componentes.md#erros-de-formulário). |
 
 ## Gerar os tipos
@@ -38,7 +39,7 @@ const { data, error, response } = await api.GET('/health', {
 - O cliente é criado a cada chamada e nunca guardado: os headers são de quem está pedindo.
 - Ele lê os headers da requisição, então só roda dentro de uma: num Server Component dinâmico, numa Server Action ou num Route Handler.
 - O módulo é `server-only`: só roda no servidor do Next.
-- Só `src/features/` e `src/lib/session/` importam `src/lib/api/`; o `pnpm lint` reprova o resto.
+- Só `src/features/` e `src/lib/session/` importam `src/lib/api/`; o `pnpm lint` reprova o resto. Numa feature, quem cria o cliente é a Server Action ou o Server Component, que o passa ao [arquivo de dados](arquitetura.md#a-divisão-dentro-de-uma-feature).
 - O caminho, os parâmetros de rota e de query e o corpo são conferidos pelo TypeScript contra o documento. Uma rota que não está no `schema.d.ts` não compila.
 - O cliente não tem timeout próprio: passe `signal: AbortSignal.timeout(ms)` em cada chamada.
 
@@ -58,9 +59,34 @@ O openapi-fetch trata de dois jeitos o que dá errado:
 
 Por isso toda chamada fica num `try/catch` **e** confere o `error`. O `type` do problema (`/problems/<código>`) é o identificador estável para distinguir os casos; o `response.status` dá o status HTTP.
 
-A função da feature devolve um estado que a página mostra, e nenhuma exceção chega à página. O exemplo é `apps/web/src/features/health/get-health.ts`: a API fora do ar vira `{ api: 'down' }`, e o `/ready` com 503 vira `{ database: 'down' }`.
+O arquivo de dados da feature devolve um estado que a página mostra, e nenhuma exceção chega à página. O exemplo é `apps/web/src/features/health/get-health.api.ts`: a API fora do ar vira `{ api: 'down' }`, e o `/ready` com 503 vira `{ database: 'down' }`.
 
 Um proxy na frente da API pode responder um erro que não é um problema, como um 502 em HTML. O `error` então não tem `type`: `problemCode()`, de `problems.ts`, devolve `undefined` nesse caso, e `problemMessage()`, a mensagem genérica.
+
+## `ApiAnswer`
+
+`answerOf(request)`, de `apps/web/src/lib/api/answer.ts`, recebe a chamada do openapi-fetch e devolve um `ApiAnswer`, sem lançar:
+
+```ts
+import { answerOf } from '@/lib/api/answer';
+import type { ApiClient } from '@/lib/api/client';
+
+export const sendResetLink = (api: ApiClient, email: string) =>
+  answerOf(
+    api.POST('/api/v1/auth/password/forgot', {
+      body: { email },
+      signal: AbortSignal.timeout(10_000),
+    }),
+  );
+```
+
+| A chamada | O `ApiAnswer` |
+|---|---|
+| 2xx | `{ ok: true, status, data }`. Numa resposta sem corpo, como um 202, `data` é `undefined`. |
+| 4xx ou 5xx | `{ ok: false, status, problem }`, com o corpo do problema. |
+| Conexão recusada, DNS, timeout | `{ ok: false }`, sem `status`. |
+
+Quem recebe o resultado decide pelo `ok` e pelo `status`, como o 401 de uma ação fechada, e passa o `problem` a `problemMessage()` ou `problemFieldErrors()`. Sem resposta, o `problem` é `undefined`, e a mensagem é a genérica.
 
 ## Sem `client.use()`
 

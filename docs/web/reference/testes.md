@@ -15,14 +15,20 @@ O `apps/web/vitest.config.ts` tem dois projetos, separados pela extensão do arq
 
 | Projeto | Arquivos | Ambiente | Para quê |
 |---|---|---|---|
-| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts`, o cookie, o single-flight e as decisões da sessão, as mensagens dos erros da API e as que chamam a API, como `get-health.ts`. |
+| `node` | `src/**/*.spec.ts` | Node.js | Funções: `env.ts`, o cookie, o single-flight e as decisões da sessão, as mensagens dos erros da API e os arquivos de dados (`*.api.ts`), que chamam a API. |
 | `jsdom` | `src/**/*.spec.tsx` | jsdom | Componentes síncronos, com o Testing Library. |
 
 - `globals: true`, como na API: `describe`, `it`, `expect` e `vi` não são importados. É também o que faz o Testing Library desmontar os componentes entre os testes.
 - O alias `@/` vem do `tsconfig.json`, por `resolve.tsconfigPaths`.
 - **`server-only`:** o pacote lança erro quando importado fora do servidor do Next. O `vitest.config.ts` troca o import por `apps/web/test/server-only.ts`, um módulo vazio, para os testes de `env.ts` e das features poderem importar o código de servidor.
 - **`problem()`:** `apps/web/test/problem.ts` monta um problema da API com o código dado, para os testes das mensagens dos erros, como `link-request-problems.spec.ts`.
-- Uma função que chama a API é testada contra a API falsa, e não com um mock do cliente: o teste sobe a API falsa numa porta livre, aponta a `API_URL` para ela e passa à função um `createApiClient()`.
+- Um arquivo de dados é testado contra a API falsa, e não com um mock do cliente, em cada resposta que quem o usa distingue: a de sucesso, cada recusa e a API fora do ar. O `useFakeApi()`, de `apps/web/test/unit-api.ts`, chamado no topo do `describe`, sobe a API falsa numa porta livre para o arquivo, aponta a `API_URL` para ela e a zera antes de cada teste. Ele devolve:
+  - `client(accessToken?)`, o cliente que o teste passa à função;
+  - `setState(estado)`, com `offline` para a API fora do ar;
+  - `signIn(email)`, o access token de uma conta do início;
+  - `invite(email)`, o token de um convite novo;
+  - `lastToken(kind, to)`, o token do último email de um tipo;
+  - `drive(method, path, body?)`, para as outras rotas de `/__`.
 - O que lê cookie ou headers (`getSession()`, `getRequestApi()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções puras, testadas aqui: `unsealSession()`, `safeNext()`, `decideRouteAccess()`, `isAccessTokenDue()` e `createSingleFlight()`.
 
 Outros comandos:
@@ -120,7 +126,7 @@ Os testes a dirigem pelas rotas sob `/__`:
 | `GET /__auth` | As famílias (`email`, `revoked`), os emails enviados (`kind`, que é `email-verification`, `password-reset`, `password-changed` ou `invitation`; `to`; e `token`, salvo no aviso de senha alterada), os membros da Acme (`email`, `role`) e as requisições recebidas (`method`, `path`, `headers`). |
 | `DELETE /__auth` | Esquece tokens, famílias, emails, convites, requisições, as contas criadas e os membros que entraram, e volta o `expiresIn` ao padrão. |
 
-- **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`.
+- **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`. O `useFakeApi()`, de `test/unit-api.ts`, faz isso por um arquivo de specs.
 - **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.
 - **Num e2e:** o Playwright sobe o arquivo como processo, e o teste usa as funções de `test/e2e/support.ts`, no endereço de `FAKE_API_URL`.
 - Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o tipo do schema. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.

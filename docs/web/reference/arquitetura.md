@@ -21,13 +21,27 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 - Não há arquivo barril (`index.ts`): quem usa importa o arquivo direto, com o alias `@/`, que aponta para `src/`.
 - O que não conhece o domínio vai para `src/components/` ou `src/lib/` desde o primeiro uso, e não quando a segunda feature precisar: a próxima feature usa sem importar de outra. O que conhece o domínio, como as mensagens do campo de email da conta (`features/auth/account-fields.ts`), fica na feature. O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md).
 
-A feature `health` mostra a divisão dentro de uma feature:
+## A divisão dentro de uma feature
+
+Toda chamada à API de uma feature fica num **arquivo de dados**, com o sufixo `.api.ts`. Quem o usa é uma Server Action ou um Server Component, que cria o cliente:
+
+| Arquivo | Papel | Teste |
+|---|---|---|
+| `*.api.ts` | Recebe o `ApiClient`, chama uma rota e devolve um resultado simples. Não conhece o React, o Next, a sessão nem o `FormData`, e declara o próprio timeout. | Vitest, contra a [API falsa](testes.md#api-falsa), em cada resposta que quem o usa distingue. |
+| `actions.ts` | Server Action fina: lê o `FormData`, valida, cria o cliente com `getRequestApi()` ou `getAuthenticatedApi()`, chama o arquivo de dados, monta o estado do formulário e redireciona. | e2e |
+| Server Component | Cria o cliente, chama o arquivo de dados e entrega o resultado a uma view. | e2e |
+
+O resultado de um arquivo de dados é, quase sempre, um `ApiAnswer`, de `src/lib/api/answer.ts`: o status e o corpo de um sucesso, o status e o problema de uma recusa, ou nenhum status, quando a API não respondeu. O `answerOf()` monta esse resultado da chamada do openapi-fetch, sem lançar; veja [Cliente da API](cliente-da-api.md#apianswer). Uma leitura de que só um aviso depende devolve o valor ou `undefined`, como `findOrganizationName()`. A exceção é `previewInvitation()`, de `invitations`, que lança quando a API não responde ou responde um status que ela não espera, e a página cai no `error.tsx`.
+
+A feature `health` mostra a divisão com uma view à parte:
 
 | Arquivo | Papel |
 |---|---|
-| `get-health.ts` | Chama a API e devolve um resultado simples. Não conhece o React nem o Next, e é testado no Vitest contra a API falsa. |
-| `health-status.tsx` | Server Component assíncrono: chama `connection()`, depois `getHealth()`, e entrega o resultado à view. Só o e2e o cobre. |
+| `get-health.api.ts` | O arquivo de dados: lê o `/health` e o `/ready` e devolve `{ api, database }`. |
+| `health-status.tsx` | Server Component assíncrono: chama `connection()`, cria o cliente, chama `getHealth()` e entrega o resultado à view. Só o e2e o cobre. |
 | `health-status-view.tsx` | Componente síncrono que só recebe o resultado. É testado no Vitest com o Testing Library. |
+
+O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md).
 
 ## Fluxos de uma feature
 
@@ -41,12 +55,12 @@ Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpast
 | `features/auth/password-reset/` | O pedido do link e a troca da senha. Ações: `requestPasswordReset` e `resetPassword`. |
 | `features/auth/user-menu/` | O menu do cabeçalho e a renovação da sessão por ele. Ações: `logout` e `renew`. |
 
-- Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
+- Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os arquivos de dados, os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
 - Um fluxo não importa outro. O que dois fluxos dividem fica num arquivo na raiz da feature, sem pasta `shared/`, e esse arquivo não importa de um fluxo. Em `auth`, a raiz tem:
   - `account-fields.ts`: as mensagens do campo de email e os limites da senha nova, que os formulários importam no navegador;
   - `account-schemas.ts`: o `emailSchema`, do Zod, que só as Server Actions importam. Fica fora de `account-fields.ts` para o Zod não entrar no bundle do navegador;
   - `link-request-problems.ts`: as mensagens de quando se pede um link de novo, e `isRefusedLinkToken()`, que reconhece o token recusado de um link;
-  - `request-tokens.ts`: o `POST /auth/login`, do login e do login logo depois do cadastro.
+  - `request-tokens.api.ts`: o `POST /auth/login`, do login e do login logo depois do cadastro.
 - Os arquivos têm o nome completo, como `login/login-form.tsx`. Só o `actions.ts` fica curto.
 - Uma feature com um fluxo só, como `invitations`, fica plana.
 
@@ -78,6 +92,8 @@ As regras estão em `apps/web/.dependency-cruiser.cjs` e rodam em `pnpm lint`, p
 | `components-not-to-features-or-app` | `src/components/` importando de `features/` ou de `app/`. |
 | `lib-not-to-upper-layers` | `src/lib/` importando de `features/`, `components/` ou `app/`. |
 | `api-client-only-in-features` | `src/lib/api/` importado de fora de `src/features/` e de `src/lib/session/`: uma página ou um componente compartilhado chamando a API direto. |
+| `data-file-no-framework` | Um arquivo de dados (`*.api.ts`) importando o React, o Next, `src/lib/session/` ou `getRequestApi()`. |
+| `data-file-gets-the-client` | Um arquivo de dados importando de `src/lib/api/client.ts` algo além do tipo: ele recebe o cliente, não o cria. |
 | `no-circular` | Dependência circular. |
 | `no-orphans` | Arquivo que ninguém importa. Exceções: os arquivos de `src/app/`, o `instrumentation.ts` e o `proxy.ts`, que o Next carrega, os `*.d.ts` e o código de teste. |
 | `not-to-dev-dep` | Código do app importando uma dependência de desenvolvimento, salvo só o tipo. |

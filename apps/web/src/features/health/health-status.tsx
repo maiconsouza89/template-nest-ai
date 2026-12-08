@@ -1,6 +1,6 @@
 import { connection } from 'next/server';
 import { getRequestApi } from '@/lib/api/request-api';
-import { getHealth } from './get-health';
+import { getHealth } from './get-health.api';
 import { HealthStatusView } from './health-status-view';
 
 export async function HealthStatus() {

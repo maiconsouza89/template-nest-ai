@@ -189,7 +189,7 @@ O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem
 
 O alerta de sucesso só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve.
 
-Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, e a chamada, em `find-organization-name.ts`, ao lado.
+Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado.
 
 ## Reenviar o link
 

@@ -21,9 +21,8 @@ import {
   RESET_PASSWORD_MESSAGES,
   type ResetPasswordFormState,
 } from './password-reset-form-state';
-
-// The API is slow on purpose where it hashes a password.
-const TIMEOUT_MS = 10_000;
+import { sendResetLink } from './send-reset-link.api';
+import { setNewPassword } from './set-new-password.api';
 
 const forgotPasswordSchema = z.object({ email: emailSchema });
 
@@ -65,20 +64,10 @@ export async function requestPasswordReset(
     };
   }
 
-  let answer;
-  try {
-    const api = await getRequestApi();
-    answer = await api.POST('/api/v1/auth/password/forgot', {
-      body: parsed.data,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    // The API did not answer.
-    return { values, formError: problemMessage(undefined) };
-  }
-  if (answer.response.ok) return { values, sent: true };
+  const answer = await sendResetLink(await getRequestApi(), parsed.data.email);
+  if (answer.ok) return { values, sent: true };
   const fieldErrors = problemFieldErrors(
-    answer.error,
+    answer.problem,
     refusedMessages(FORGOT_PASSWORD_MESSAGES),
     FORGOT_PASSWORD_FIELDS,
   );
@@ -86,7 +75,7 @@ export async function requestPasswordReset(
     ? { values, fieldErrors }
     : {
         values,
-        formError: problemMessage(answer.error, LINK_REQUEST_PROBLEMS),
+        formError: problemMessage(answer.problem, LINK_REQUEST_PROBLEMS),
       };
 }
 
@@ -107,33 +96,23 @@ export async function resetPassword(
     };
   }
 
-  let answer;
-  try {
-    const api = await getRequestApi();
-    answer = await api.POST('/api/v1/auth/password/reset', {
-      body: {
-        token: textOf(formData, 'token'),
-        password: parsed.data.password,
-      },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    // The API did not answer.
-    return { values: {}, formError: problemMessage(undefined) };
-  }
-  if (!answer.data) {
-    const { error } = answer;
-    if (isRefusedLinkToken(error, 'invalid_password_reset_token')) {
+  const answer = await setNewPassword(await getRequestApi(), {
+    token: textOf(formData, 'token'),
+    password: parsed.data.password,
+  });
+  if (!answer.ok) {
+    const { problem } = answer;
+    if (isRefusedLinkToken(problem, 'invalid_password_reset_token')) {
       return { values: {}, invalidLink: true };
     }
     const fieldErrors = problemFieldErrors(
-      error,
+      problem,
       refusedMessages(RESET_PASSWORD_MESSAGES),
       RESET_PASSWORD_FIELDS,
     );
     return fieldErrors
       ? { values: {}, fieldErrors }
-      : { values: {}, formError: problemMessage(error) };
+      : { values: {}, formError: problemMessage(problem) };
   }
 
   // The API revoked every session of the account. The session of the

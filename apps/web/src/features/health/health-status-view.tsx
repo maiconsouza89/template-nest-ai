@@ -1,5 +1,5 @@
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import type { Health } from './get-health';
+import type { Health } from './get-health.api';
 
 const API = {
   up: 'API no ar',
