@@ -15,6 +15,8 @@ import {
 export interface NewUser {
   email: string;
   passwordHash: string;
+  /** Proved already, as by an invitation. Not verified by default. */
+  emailVerified?: boolean;
 }
 
 @Injectable()
@@ -27,7 +29,11 @@ export class UsersRepository {
       // from a request body) must not reach a column.
       const [created] = await this.txHost.tx
         .insert(users)
-        .values({ email: user.email, passwordHash: user.passwordHash })
+        .values({
+          email: user.email,
+          passwordHash: user.passwordHash,
+          emailVerified: user.emailVerified ?? false,
+        })
         .returning();
       return created;
     } catch (error) {

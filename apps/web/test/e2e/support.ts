@@ -15,9 +15,14 @@ export const BIA = 'bia@example.com';
 export const CARLA = 'carla@example.com';
 export const CARLA_PASSWORD = 'senha-da-carla-123';
 
+// Invited with no account: the tests of the sign-up from an invitation.
+export const EDU = 'edu@example.com';
+export const EDU_PASSWORD = 'senha-do-edu-123';
+
 const PASSWORDS: Record<string, string> = {
   ...FAKE_ACCOUNTS,
   [CARLA]: CARLA_PASSWORD,
+  [EDU]: EDU_PASSWORD,
 };
 
 /** What drives the fake API from a test: the routes under `/__`. */
@@ -185,13 +190,29 @@ export async function resetLink(to: string = ANA): Promise<string> {
 }
 
 /**
- * Has ana, owner of Acme, invite bia as a member, as the API does: an
+ * Has ana, owner of Acme, invite `to` as a member, as the API does: an
  * invitation email with the token of the link. Returns the page of it.
  */
-export async function invite(): Promise<string> {
-  const response = await fakeApi('/__invitations', 'POST', { email: BIA });
+export async function invite(to: string = BIA): Promise<string> {
+  const response = await fakeApi('/__invitations', 'POST', { email: to });
   const { token } = (await response.json()) as { token: string };
   return `/accept-invitation?token=${token}`;
+}
+
+/** The sign-up from the invitation of the page of its link. */
+export const invitationRegisterPath = (link: string) =>
+  `/register?invitation=${new URL(link, 'http://x').searchParams.get('token')}`;
+
+/** Whether `account` signs in with its password: whether it exists. */
+export async function hasAccount(account: string): Promise<boolean> {
+  const response = await fetch(
+    `${process.env.FAKE_API_URL}/api/v1/auth/login`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ email: account, password: PASSWORDS[account] }),
+    },
+  );
+  return response.ok;
 }
 
 /** Cancels every invitation, as the owner of the organization would. */

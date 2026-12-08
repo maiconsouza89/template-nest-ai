@@ -117,21 +117,66 @@ describe('Authentication (e2e)', () => {
     });
 
     it.each([
-      ['without an organization name', {}],
       ['with a blank organization name', { organizationName: '   ' }],
       [
         'with an organization name over 100 characters',
         { organizationName: 'a'.repeat(101) },
       ],
-    ])('answers 400 %s', async (_, organization) => {
+    ])(
+      'answers 400 on the organization name alone %s',
+      async (_, organization) => {
+        const res = await post('register', {
+          email: 'no-org@example.com',
+          password: PASSWORD,
+          ...organization,
+        }).expect(400);
+
+        expect(res.body.type).toBe('/problems/validation_error');
+        expect(res.body.errors).toEqual([
+          { path: 'organizationName', message: expect.any(String) },
+        ]);
+      },
+    );
+
+    it.each([
+      [
+        'an organization name and an invitation token',
+        { organizationName: 'Acme', invitationToken: 'token' },
+      ],
+    ])('answers 400 with %s', async (_, rest) => {
       const res = await post('register', {
-        email: 'no-org@example.com',
+        email: 'form@example.com',
         password: PASSWORD,
-        ...organization,
+        ...rest,
       }).expect(400);
 
       expect(res.body.type).toBe('/problems/validation_error');
-      expect(res.body.errors[0].path).toBe('organizationName');
+      expect(res.body.errors).toEqual([
+        { path: 'body', message: expect.any(String) },
+      ]);
+    });
+
+    it('answers 400 on both fields of the two forms without either', async () => {
+      const res = await post('register', {
+        email: 'form@example.com',
+        password: PASSWORD,
+      }).expect(400);
+
+      expect(res.body.errors.map(({ path }: { path: string }) => path)).toEqual(
+        ['organizationName', 'invitationToken'],
+      );
+    });
+
+    it('answers 400 on the field, from an invitation too', async () => {
+      const res = await post('register', {
+        email: 'short@example.com',
+        password: 'a'.repeat(11),
+        invitationToken: 'token',
+      }).expect(400);
+
+      expect(res.body.errors).toEqual([
+        { path: 'password', message: expect.any(String) },
+      ]);
     });
 
     it('answers 400 for a password under 12 characters', async () => {
@@ -140,7 +185,9 @@ describe('Authentication (e2e)', () => {
       );
 
       expect(res.body.type).toBe('/problems/validation_error');
-      expect(res.body.errors[0].path).toBe('password');
+      expect(res.body.errors).toEqual([
+        { path: 'password', message: expect.any(String) },
+      ]);
     });
   });
 

@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { type Problem, problemMessage } from '@/lib/api/problems';
 import { textOf } from '@/lib/form-data';
+import { invitationAcceptedPath, invitationPath } from '@/lib/invitation-paths';
 import {
   getAuthenticatedApi,
   redirectRefusedSession,
@@ -11,7 +12,6 @@ import { renewSession } from '@/lib/session/renew-session';
 import { signOut } from '@/lib/session/revoke-session';
 import { loginPath } from '@/lib/session/safe-next';
 import type { AcceptInvitationState } from './accept-invitation-state';
-import { invitationAcceptedPath, invitationPath } from './invitation';
 
 const TIMEOUT_MS = 10_000;
 

@@ -48,6 +48,7 @@ describe('AuthService', () => {
   };
   const organizations = {
     createWithOwner: vi.fn<OrganizationsService['createWithOwner']>(),
+    createFromInvitation: vi.fn<OrganizationsService['createFromInvitation']>(),
   };
   const tokens = {
     issue: vi.fn<TokenService['issue']>(),
@@ -82,12 +83,16 @@ describe('AuthService', () => {
   });
 
   describe('register', () => {
+    const signUp = {
+      email: account.email,
+      password: PASSWORD,
+      organizationName: 'Acme',
+    };
+
     it('creates the account with a hash of the password, and its organization, then mails the verification link', async () => {
       organizations.createWithOwner.mockResolvedValue(created);
 
-      await expect(
-        service.register(account.email, PASSWORD, 'Acme'),
-      ).resolves.toBe(account);
+      await expect(service.register(signUp)).resolves.toBe(account);
 
       const [owner, name] = organizations.createWithOwner.mock.calls[0];
       expect(name).toBe('Acme');
@@ -100,9 +105,7 @@ describe('AuthService', () => {
     it('mails nothing when the account is not created', async () => {
       organizations.createWithOwner.mockRejectedValue(new Error('taken'));
 
-      await expect(
-        service.register(account.email, PASSWORD, 'Acme'),
-      ).rejects.toThrow('taken');
+      await expect(service.register(signUp)).rejects.toThrow('taken');
       expect(emailVerification.send).not.toHaveBeenCalled();
     });
 
@@ -111,10 +114,29 @@ describe('AuthService', () => {
       organizations.createWithOwner.mockResolvedValue(created);
       emailVerification.send.mockRejectedValue(new Error('smtp down'));
 
-      await expect(
-        service.register(account.email, PASSWORD, 'Acme'),
-      ).resolves.toBe(account);
+      await expect(service.register(signUp)).resolves.toBe(account);
       expect(error).toHaveBeenCalledTimes(1);
+    });
+
+    it('from an invitation, creates the account through it, with a hash of the password, and mails nothing', async () => {
+      const member = { ...account, emailVerified: true };
+      organizations.createFromInvitation.mockResolvedValue(member);
+
+      await expect(
+        service.register({
+          email: account.email,
+          password: PASSWORD,
+          invitationToken: 'invitation',
+        }),
+      ).resolves.toBe(member);
+
+      const [created, token] = organizations.createFromInvitation.mock.calls[0];
+      expect(token).toBe('invitation');
+      await expect(
+        passwordHasher.verify(PASSWORD, created.passwordHash),
+      ).resolves.toBe(true);
+      expect(organizations.createWithOwner).not.toHaveBeenCalled();
+      expect(emailVerification.send).not.toHaveBeenCalled();
     });
   });
 

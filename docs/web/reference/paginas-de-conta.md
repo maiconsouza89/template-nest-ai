@@ -6,6 +6,7 @@ Referência das páginas da autenticação e do convite no web: o que cada uma m
 |---|---|---|---|
 | Login | `/login` | só sem sessão | `login` |
 | Cadastro | `/register` | só sem sessão | `register` |
+| Cadastro a convite | `/register?invitation=` | só sem sessão | `registerFromInvitation` |
 | Verificar o email | `/verify-email?token=` | pública | `verifyEmail` e `resendEmailVerification` |
 | Esqueci a senha | `/forgot-password` | pública | `requestPasswordReset` |
 | Redefinir a senha | `/reset-password?token=` | pública | `resetPassword` |
@@ -40,6 +41,37 @@ O que a ação `register` faz:
 - **O login automático** é um `POST /auth/login` com as mesmas credenciais: o cadastro da API não devolve tokens.
 - **A ação espera até 30 s pelo cadastro**, e não os 10 s das outras chamadas. A API só responde depois de tentar enviar o email, o que passa de 15 s com o servidor SMTP lento; desistir antes mostraria um erro para uma conta que foi criada.
 - **O 409 revela que o email tem conta.** É um desvio consciente da OWASP; veja [Autenticação](../../api/reference/autenticacao.md#cadastro).
+
+## Cadastro a convite
+
+`/register?invitation=<token>` é o cadastro de quem foi convidado e não tem conta: o botão **Criar conta** de [`/accept-invitation`](#aceitar-convite) leva a ela. A conta nasce membro da organização do convite, com o email verificado e sem organização própria; veja [Cadastro a convite](../../api/reference/autenticacao.md#cadastro-a-convite) na API.
+
+A página é `apps/web/src/app/register/invitation/page.tsx`. Um rewrite `beforeFiles` do `apps/web/next.config.ts` serve-a quando `/register` tem o parâmetro `invitation`: assim `/register` continua pré-renderizada, com o formulário fora do `<Suspense>`, e esta página carrega pela API. O proxy roda antes do rewrite e vê `/register`, que é só sem sessão.
+
+A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitation`, de `features/invitations`:
+
+| Estado | O que aparece |
+|---|---|
+| Convite pendente | "Crie sua conta para entrar na **`<organização>`**", o campo Email com o email do convite, que não pode ser editado (`readOnly`), o campo Senha e o botão **Criar conta**. Não há campo de organização. |
+| Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.", e nenhum formulário. É o mesmo `InvitationUnavailable` de `/accept-invitation`. |
+| Preview com 429 | O alerta "Não foi possível abrir o convite", com o pedido para aguardar. |
+
+O formulário é o `InvitationRegisterForm`, de `features/auth/invitation-register-form.tsx`, com as regras e as mensagens do campo Senha do [cadastro](#cadastro). O que a ação `registerFromInvitation` faz:
+
+| Situação | Resultado |
+|---|---|
+| A API cria a conta (201) e aceita o login em seguida | Revoga a sessão anterior, grava o cookie novo e vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| A API cria a conta e o login falha | Como no cadastro: `/login?notice=registered`. |
+| 409 `email_already_registered` | Alerta "Já existe uma conta com este email.", com o link **Entrar**, para `/login?next=/accept-invitation?token=…&email=<email do convite>`: o login volta para o convite. |
+| 422 `invalid_invitation_token`, ou o 400 de um token vazio ou malformado | Alerta "Este convite não vale mais. Peça um novo a quem convidou.", para um convite cancelado enquanto a pessoa preenchia o formulário. |
+| 403 `invitation_email_mismatch` | Alerta "Este convite é para outro email." A interface não chega aqui, porque o email vem travado; só um formulário adulterado. |
+| 400, 429 ou a API não responde | Como no cadastro. |
+
+- **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link do cabeçalho: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
+- **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
+- **O id da organização do alerta** vem de `GET /organizations`, com o access token novo: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
+- **A resposta traz `Referrer-Policy: no-referrer`**, por uma regra de `headers` com `has` de query no `apps/web/next.config.ts`, só quando há `invitation`, e pela lista `TOKEN_PAGES`, que inclui `/register/invitation`, para quem abre a página pelo caminho dela. O `/register` comum não recebe o header: com `no-referrer`, o navegador envia o formulário sem JavaScript com `Origin: null`, e o Next recusa a Server Action.
+- **A página precisa de JavaScript,** como `/accept-invitation`: o formulário depende do preview. Sem JavaScript, aparece um aviso para ligá-lo.
 
 ## Verificar o email
 
@@ -117,7 +149,7 @@ A cada requisição, a página pede à API o preview do convite (`POST /organiza
 | Estado | O que aparece |
 |---|---|
 | Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.". Sem token, aparece direto, sem chamar a API. |
-| Sem sessão | "Você foi convidado para **`<organização>`** como `<papel>`", "Entre com a conta de `<email>` para aceitar" e o botão **Entrar**, para `/login?next=<esta página>&email=<email do convite>`. |
+| Sem sessão | "Você foi convidado para **`<organização>`** como `<papel>`", "Entre ou crie uma conta com `<email>` para aceitar.", o botão **Entrar**, para `/login?next=<esta página>&email=<email do convite>`, e o botão **Criar conta**, para o [cadastro a convite](#cadastro-a-convite). |
 | Com sessão, mesmo email | O mesmo texto e o botão **Aceitar convite**. |
 | Com sessão, outro email | "Este convite é para `<email do convite>`, e você entrou como `<email da sessão>`." e o botão **Sair e continuar**. |
 | Preview com 429 `too_many_requests` | O alerta "Não foi possível abrir o convite", com "Muitas tentativas. Aguarde um minuto e tente de novo." O limite da API é de 10 previews por minuto, por IP. |
@@ -175,14 +207,14 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`, salvo o do convite; a página confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`, salvo o do convite, que fica em `apps/web/src/lib/invitation-paths.ts`; a página confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`.
 
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|
 | `/login?notice=registered` | "Conta criada. Entre com sua senha" | `register`, quando o login automático falha |
 | `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | `resetPassword` |
 | `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
-| `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation`; o nome vem da API. O nome e o caminho ficam em `apps/web/src/features/invitations/invitation.ts` |
+| `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation` e `registerFromInvitation`; o nome vem da API |
 
 Um `notice` que a página não conhece não mostra nada.
 
@@ -196,6 +228,7 @@ O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/
 |---|---|---|
 | `LOGIN_PROBLEMS` | `invalid_credentials` | "Email ou senha incorretos." |
 | `REGISTER_PROBLEMS` | `email_already_registered` | "Já existe uma conta com este email." |
+| `INVITATION_REGISTER_PROBLEMS` | os de `REGISTER_PROBLEMS`, `invalid_invitation_token` e `invitation_email_mismatch` | "Este convite não vale mais. Peça um novo a quem convidou." e "Este convite é para outro email." |
 | `LINK_REQUEST_PROBLEMS` | `too_many_requests` | "Aguarde alguns minutos para pedir outro link.", no reenvio do link de verificação e no pedido do link de redefinição, cujos limites são de poucos pedidos a cada 10 minutos. |
 
 ## Testes
@@ -204,10 +237,12 @@ O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/
 |---|---|
 | A mensagem de cada código | `src/features/auth/problem-messages.spec.ts` |
 | O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
-| `/register`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
+| `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
 | A página do convite em cada estado, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
-| O preview do convite: a resposta, o 422 em cada caso e o convite que continua pendente | `apps/api/test/organizations.e2e-spec.ts` |
+| O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |
+| O preview do convite: a resposta, o 422 em cada caso e o convite que continua pendente; o cadastro a convite, com cada resposta | `apps/api/test/organizations.e2e-spec.ts` |
+| O cadastro a convite tudo ou nada, e dois cadastros simultâneos com o mesmo token | `apps/api/src/organizations/organizations.service.int-spec.ts` |
 | O aviso de senha alterada: o envio, a conta apagada e a falha, que vai para o log | `apps/api/src/auth/password-changed.notifier.spec.ts` |
 | O aviso de senha alterada na aplicação inteira, e uma falha no envio que não desfaz a troca nem muda a resposta | `apps/api/test/auth.e2e-spec.ts` |

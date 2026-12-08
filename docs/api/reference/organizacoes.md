@@ -1,6 +1,6 @@
 # Organizações
 
-Referência da feature `organizations`: as rotas, os papéis, os convites, as tabelas, os erros e o que cada camada faz. Uma organização é um grupo de usuários que trabalham juntos na aplicação; todo usuário ganha uma no [cadastro](autenticacao.md#cadastro), como `owner`, e entra nas outras por [convite](#convites). Os termos estão no [Glossário](../../glossario.md).
+Referência da feature `organizations`: as rotas, os papéis, os convites, as tabelas, os erros e o que cada camada faz. Uma organização é um grupo de usuários que trabalham juntos na aplicação; quem se cadastra com `organizationName` ganha uma, como `owner`, e entra nas outras por [convite](#convites). Quem se cadastra a partir de um convite não tem organização própria: entra só na do convite. Veja [Cadastro](autenticacao.md#cadastro). Os termos estão no [Glossário](../../glossario.md).
 
 ## Papéis
 
@@ -112,7 +112,7 @@ A organização é encontrada pelo vínculo de quem chama. A ordem das respostas
 
 ## Convites
 
-Um `owner` ou `admin` convida um email para a organização, com um papel. O convidado recebe um link e vira membro ao aceitar, logado com uma conta daquele email. Quem ainda não tem conta se cadastra antes, com o email convidado.
+Um `owner` ou `admin` convida um email para a organização, com um papel. O convidado recebe um link e vira membro ao aceitar, logado com uma conta daquele email. Quem ainda não tem conta se cadastra pelo link: o [cadastro a convite](autenticacao.md#cadastro-a-convite) cria a conta e aceita o convite numa transação só.
 
 ### Convidar
 
@@ -161,6 +161,7 @@ Um `owner` ou `admin` convida um email para a organização, com um papel. O con
 - O aceite roda num `@Transactional()`. Um único `DELETE ... RETURNING` gasta o convite, filtrando pelo hash do token, pelo email da conta e pelo vencimento; o vínculo entra com `INSERT ... ON CONFLICT DO NOTHING`. Dois aceites simultâneos do mesmo token criam um único vínculo: o segundo não acha mais o convite e recebe 422.
 - Quando o `DELETE` não acha nada, uma consulta confere se o token é de um convite pendente: se é, o convite é de outro email (403); se não, 422.
 - O email da conta é comparado em minúsculas com o do convite. Um usuário que trocou de email depois do convite precisa de um convite novo.
+- O gasto do convite e as respostas 403 e 422 ficam em `consumeInvitation`, método privado do `OrganizationsService` que o aceite e o [cadastro a convite](autenticacao.md#cadastro-a-convite) (`createFromInvitation`) dividem.
 
 ### Vencimento
 

@@ -3,12 +3,23 @@ import { z } from 'zod';
 // Length only, no composition rules (NIST SP 800-63B).
 const newPasswordSchema = z.string().min(12).max(128);
 
-export const registerSchema = z.object({
+const credentialsSchema = z.object({
   email: z.email().max(254),
   password: newPasswordSchema,
-  // The organization created with the account; the rules of its rename.
-  organizationName: z.string().trim().min(1).max(100),
 });
+
+// One of two forms, never both nor neither: the account with an
+// organization it owns, or with the invitation of the link that brought it.
+export const registerSchema = z.xor([
+  credentialsSchema.extend({
+    // The organization created with the account; the rules of its rename.
+    organizationName: z.string().trim().min(1).max(100),
+  }),
+  credentialsSchema.extend({
+    // Opaque, as in the acceptance: the service decides whether it is one.
+    invitationToken: z.string().min(1).max(512),
+  }),
+]);
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 // No password rules here, so a password set under older rules still signs in.

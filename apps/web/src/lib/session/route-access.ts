@@ -41,7 +41,13 @@ const PUBLIC_ROUTES: readonly string[] = [
   '/accept-invitation',
 ];
 // Only for who has no session: with one, the request goes to the account.
-const GUEST_ROUTES: readonly string[] = ['/login', '/register'];
+// `/register/invitation` is the page of `/register?invitation=`, by a
+// rewrite the proxy runs before: only typed by hand is it seen here.
+const GUEST_ROUTES: readonly string[] = [
+  '/login',
+  '/register',
+  '/register/invitation',
+];
 
 /**
  * The optimistic check of the proxy, as a pure function: it decides from

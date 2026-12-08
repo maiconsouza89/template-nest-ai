@@ -40,14 +40,40 @@ export const REGISTER_MESSAGES = {
   },
 } satisfies Record<RegisterField, FieldMessages>;
 
-export interface RegisterFormState extends FormState<
-  RegisterField,
-  { email: string; organizationName: string }
-> {
+/** What the Server Action of a sign-up form gives back to it. */
+export interface SignUpFormState<
+  Field extends RegisterField,
+  Values,
+> extends FormState<Field, Values> {
   /** The email already has an account: the alert links to the login. */
   emailTaken?: boolean;
 }
 
+export type RegisterFormState = SignUpFormState<
+  RegisterField,
+  { email: string; organizationName: string }
+>;
+
 export const INITIAL_REGISTER_STATE: RegisterFormState = {
   values: { email: '', organizationName: '' },
+};
+
+/**
+ * The fields of the sign-up from an invitation: the email is the one of the
+ * invitation, shown and not to be changed, and there is no organization.
+ */
+export const INVITATION_REGISTER_FIELDS = [
+  'email',
+  'password',
+] as const satisfies readonly RegisterField[];
+export type InvitationRegisterField =
+  (typeof INVITATION_REGISTER_FIELDS)[number];
+
+export type InvitationRegisterFormState = SignUpFormState<
+  InvitationRegisterField,
+  Record<string, never>
+>;
+
+export const INITIAL_INVITATION_REGISTER_STATE: InvitationRegisterFormState = {
+  values: {},
 };

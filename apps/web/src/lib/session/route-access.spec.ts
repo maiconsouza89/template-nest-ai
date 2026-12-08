@@ -15,6 +15,7 @@ describe('decideRouteAccess', () => {
       '/health',
       '/login',
       '/register',
+      '/register/invitation',
       '/session/refresh',
       '/verify-email',
       '/forgot-password',
@@ -85,11 +86,14 @@ describe('decideRouteAccess', () => {
       ).toEqual({ clearCookie: false });
     });
 
-    it.each(['/login', '/register'])('sends %s to the account', (pathname) => {
-      expect(
-        decideRouteAccess(request({ pathname, session: 'valid' })),
-      ).toEqual({ redirectTo: '/account', clearCookie: false });
-    });
+    it.each(['/login', '/register', '/register/invitation'])(
+      'sends %s to the account',
+      (pathname) => {
+        expect(
+          decideRouteAccess(request({ pathname, session: 'valid' })),
+        ).toEqual({ redirectTo: '/account', clearCookie: false });
+      },
+    );
 
     it('shows the login when the API refused the session', () => {
       expect(

@@ -1,12 +1,12 @@
 import { CircleCheckIcon } from 'lucide-react';
 import { connection } from 'next/server';
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import { hasNotice, type SearchParams } from '@/lib/search-params';
-import { findOrganizationName } from './find-organization-name';
 import {
   INVITATION_ACCEPTED_NOTICE,
   invitationAcceptedPath,
-} from './invitation';
+} from '@/lib/invitation-paths';
+import { hasNotice, type SearchParams } from '@/lib/search-params';
+import { findOrganizationName } from './find-organization-name';
 
 /**
  * The success alert of the account page after an invitation was accepted:

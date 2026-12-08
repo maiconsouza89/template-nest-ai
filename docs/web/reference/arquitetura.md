@@ -9,7 +9,7 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
 | `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há quatro: `health`, `auth` (login, logout, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho), `account` (o conteúdo de `/account`) e `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite). | `components`, `lib` |
 | `src/components/` | Interface compartilhada por mais de uma feature. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md). | `lib` (menos `lib/api`) |
-| `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que mais de uma feature lê da requisição: a query string de uma página (`search-params.ts`) e os campos de um formulário (`form-data.ts`). | nada acima |
+| `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que mais de uma feature lê da requisição: a query string de uma página (`search-params.ts`), os campos de um formulário (`form-data.ts`) e os caminhos do convite, que `auth` e `invitations` montam (`invitation-paths.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
 | `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/env`, `lib/session` |
 | `test/` | A API falsa, o substituto do `server-only` e os e2e. | qualquer pasta |
@@ -17,7 +17,7 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 `src/lib/session/` é a única pasta de `lib/` que chama a API, além de `lib/api/`: a sessão é usada por várias features, que não podem importar umas às outras.
 
 - Os imports vão num sentido só: `app` → `features` → `components` e `lib`.
-- Uma feature não importa outra. O que duas features dividem vai para `components/` ou `lib/`, ou a página compõe as duas.
+- Uma feature não importa outra. O que duas features dividem vai para `components/` ou `lib/`, ou a página compõe as duas. Quando o que uma mostra depende de um dado da outra, a página passa uma função como `children`: em `/register/invitation`, o `PreviewedInvitation`, de `invitations`, pede o preview e chama `children` com ele, que desenha o `InvitationRegisterForm`, de `auth`.
 - Não há arquivo barril (`index.ts`): quem usa importa o arquivo direto, com o alias `@/`, que aponta para `src/`.
 - Um componente usado por uma feature só fica na pasta dela. Ele vai para `src/components/` quando a segunda feature precisar.
 
@@ -86,5 +86,5 @@ Um `AbortSignal.timeout()` antes do `fetch` não quebra a pré-renderização. `
 | Lógica, dados ou componentes próprios em `src/app/` | Numa feature; a página só compõe. |
 | `fetch` direto para a API | O cliente tipado, `getRequestApi()`. |
 | Proteger uma página só com o proxy | `getCurrentUser()` na página e em cada Server Action fechada. Veja [Proteger uma página](../how-to/proteger-uma-pagina.md). |
-| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email), [`/reset-password`](paginas-de-conta.md#redefinir-a-senha) e [`/accept-invitation`](paginas-de-conta.md#aceitar-convite), cujos formulários dependem do token da URL. |
+| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email), [`/reset-password`](paginas-de-conta.md#redefinir-a-senha), [`/accept-invitation`](paginas-de-conta.md#aceitar-convite) e [`/register?invitation=`](paginas-de-conta.md#cadastro-a-convite), cujos formulários dependem do token da URL. |
 | Validar em runtime a resposta da API | Os tipos gerados já são o contrato, e o CI falha quando ficam para trás do documento OpenAPI. |

@@ -125,7 +125,7 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 | Rota | Sem sessão | Com sessão |
 |---|---|---|
 | Pública: `/`, `/health`, `/session/refresh`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` | passa | passa |
-| Só sem sessão: `/login` e `/register` | passa | uma navegação (`GET`) vai para `/account` |
+| Só sem sessão: `/login`, `/register` e `/register/invitation` | passa | uma navegação (`GET`) vai para `/account` |
 | Qualquer outra | vai para `/login?next=<caminho e query>` | passa |
 
 - **Fechado por padrão.** Uma rota é pública só quando está na lista de `route-access.ts`, com o caminho exato. Uma página nova já nasce fechada; veja [Proteger uma página](../how-to/proteger-uma-pagina.md).
@@ -136,6 +136,7 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 - **`/verify-email`** é pública porque o link do email é aberto com ou sem sessão; veja [Páginas de conta](paginas-de-conta.md#verificar-o-email).
 - **`/forgot-password` e `/reset-password`** são públicas, e não só para quem não tem sessão: quem esqueceu a senha não precisa sair antes, e o link do email é aberto com ou sem sessão. Veja [Páginas de conta](paginas-de-conta.md#esqueci-a-senha).
 - **`/accept-invitation`** é pública: a página decide pelo preview do convite e pela sessão. Veja [Páginas de conta](paginas-de-conta.md#aceitar-convite).
+- **`/register?invitation=`** chega ao proxy como `/register`: o rewrite para `/register/invitation` roda depois dele. `/register/invitation` entra na lista só para quem digita esse caminho. Veja [Páginas de conta](paginas-de-conta.md#cadastro-a-convite).
 - **`reauth`.** `/login?...&reauth=1` passa mesmo com sessão. É para onde `getCurrentUser()` manda quando o cookie se descriptografa mas a API recusa um access token recém-emitido: sem isso, o proxy devolveria o login para `/account`, sem fim.
 - O proxy não substitui a checagem real: ele só olha o cookie. Quem confere com a API é `getCurrentUser()`.
 
