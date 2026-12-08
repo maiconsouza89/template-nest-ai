@@ -84,6 +84,8 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
 Acrescente o caminho exato a `PUBLIC_ROUTES`, em `apps/web/src/lib/session/route-access.ts`, e um caso ao `route-access.spec.ts`. Uma página só para quem não tem sessão, como o login, vai em `GUEST_ROUTES`.
 
+Pôr a página em `src/app/(auth)/` não a torna pública: o proxy vê a URL, e o route group não entra nela. O grupo só dá o invólucro das páginas de conta.
+
 ## Mostrar algo diferente a quem está logado
 
 Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, sem redirecionar. O menu do cabeçalho, `apps/web/src/features/auth/user-menu/user-menu.tsx`, é o exemplo.
@@ -94,7 +96,7 @@ Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, s
 
 | Sintoma | Causa |
 |---|---|
-| A página pública redireciona para o login | O caminho não está em `PUBLIC_ROUTES`, ou está com outra grafia: a lista compara o caminho exato. |
+| A página pública redireciona para o login | O caminho não está em `PUBLIC_ROUTES`, ou está com outra grafia: a lista compara o caminho exato. Estar em `(auth)/` não conta. |
 | Uma imagem de `public/` não carrega para quem não tem sessão | Arquivos de `public/` passam pelo proxy. Liste o caminho em `PUBLIC_ROUTES` ou exclua-o no `matcher` de `apps/web/src/proxy.ts`. |
 | O login funciona e a página volta ao login, sem erro | O navegador descartou o cookie: o web está em HTTP fora do `localhost`. Veja [Sessão](../reference/sessao.md#cookie). |
 | Um formulário enviado some de vez em quando, e a página volta sem a mudança | A Server Action não chama `renewSession()` antes de `getCurrentUser()`: com o access token na hora de renovar, ela redireciona em vez de continuar. |

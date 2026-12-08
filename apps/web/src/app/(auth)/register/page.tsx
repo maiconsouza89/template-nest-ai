@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Criar conta' };
 
 export default function RegisterPage() {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h1>Criar conta</h1>

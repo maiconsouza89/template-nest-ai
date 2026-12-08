@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-08 — Estrutura do web: o route group `(auth)`
+
+O passo 4 de 4, o último, da [spec da estrutura do web](product/specs/web-estrutura/README.md). As URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+
+- **`src/app/(auth)/`.** As sete páginas de conta (`/login`, `/register`, `/register/invitation`, `/forgot-password`, `/reset-password`, `/verify-email` e `/accept-invitation`) entram no route group, que não entra na URL. `/`, `/health`, `/account` e `/session/refresh` ficam fora.
+- **O invólucro num lugar só.** O `mx-auto max-w-sm` que cada página repetia no `Card` passa para o `layout.tsx` do grupo. O DOM ganha um `<div>` em volta da página; a largura não muda.
+- **O acesso não muda.** O proxy não vê o grupo: quem diz se uma página é pública continua sendo `route-access.ts`.
+
+Documentos: [Criar uma página](web/how-to/criar-uma-pagina.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md#tornar-uma-página-pública) · [Páginas de conta](web/reference/paginas-de-conta.md) · [Sessão](web/reference/sessao.md#proxy) · [Arquitetura](web/reference/arquitetura.md#pastas)
+
 ### 2026-12-08 — Estrutura do web: ações finas
 
 O passo 3 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Esqueci a senha' };
 
 export default function ForgotPasswordPage() {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h1>Esqueci a senha</h1>

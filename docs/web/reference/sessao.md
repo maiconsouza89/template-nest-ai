@@ -138,6 +138,7 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 - **`/accept-invitation`** é pública: a página decide pelo preview do convite e pela sessão. Veja [Páginas de conta](paginas-de-conta.md#aceitar-convite).
 - **`/register?invitation=`** chega ao proxy como `/register`: o rewrite para `/register/invitation` roda depois dele. `/register/invitation` entra na lista só para quem digita esse caminho. Veja [Páginas de conta](paginas-de-conta.md#cadastro-a-convite).
 - **`reauth`.** `/login?...&reauth=1` passa mesmo com sessão. É para onde `getCurrentUser()` manda quando o cookie se descriptografa mas a API recusa um access token recém-emitido: sem isso, o proxy devolveria o login para `/account`, sem fim.
+- **O route group `(auth)`** não muda o acesso: o proxy vê a URL, sem o grupo, e as páginas dele têm acessos diferentes, umas só sem sessão, outras públicas. A lista de `route-access.ts` continua sendo a fonte.
 - O proxy não substitui a checagem real: ele só olha o cookie. Quem confere com a API é `getCurrentUser()`.
 
 ## Login e logout

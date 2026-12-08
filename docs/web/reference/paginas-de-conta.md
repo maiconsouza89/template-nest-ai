@@ -13,7 +13,11 @@ Referência das páginas da autenticação e do convite no web: o que cada uma m
 | Aceitar convite | `/accept-invitation?token=` | pública | `acceptInvitation` e `signOutAndContinue` |
 | Conta | `/account` | exige sessão | `resendEmailVerification` |
 
-Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`. O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
+Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`.
+
+As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL. O `layout.tsx` dele dá a coluna estreita (`mx-auto max-w-sm`) de todas; cada página só desenha o `Card`. O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy).
+
+O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
 
 ## Cadastro
 
@@ -46,7 +50,7 @@ O que a ação `register` faz:
 
 `/register?invitation=<token>` é o cadastro de quem foi convidado e não tem conta: o botão **Criar conta** de [`/accept-invitation`](#aceitar-convite) leva a ela. A conta nasce membro da organização do convite, com o email verificado e sem organização própria; veja [Cadastro a convite](../../api/reference/autenticacao.md#cadastro-a-convite) na API.
 
-A página é `apps/web/src/app/register/invitation/page.tsx`. Um rewrite `beforeFiles` do `apps/web/next.config.ts` serve-a quando `/register` tem o parâmetro `invitation`: assim `/register` continua pré-renderizada, com o formulário fora do `<Suspense>`, e esta página carrega pela API. O proxy roda antes do rewrite e vê `/register`, que é só sem sessão.
+A página é `apps/web/src/app/(auth)/register/invitation/page.tsx`. Um rewrite `beforeFiles` do `apps/web/next.config.ts` serve-a quando `/register` tem o parâmetro `invitation`: assim `/register` continua pré-renderizada, com o formulário fora do `<Suspense>`, e esta página carrega pela API. O proxy roda antes do rewrite e vê `/register`, que é só sem sessão.
 
 A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitation`, de `features/invitations`:
 

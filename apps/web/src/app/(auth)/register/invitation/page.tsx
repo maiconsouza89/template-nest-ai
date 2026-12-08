@@ -12,7 +12,7 @@ export default function InvitationRegisterPage({
   searchParams,
 }: PageProps<'/register/invitation'>) {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h1>Criar conta</h1>

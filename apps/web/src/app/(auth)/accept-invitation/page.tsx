@@ -9,7 +9,7 @@ export default function AcceptInvitationPage({
   searchParams,
 }: PageProps<'/accept-invitation'>) {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card>
       <CardHeader>
         <CardTitle>
           <h1>Convite para uma organização</h1>

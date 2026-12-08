@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Entrar' };
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {/* Reads the query string: the form stays in the prerendered page. */}
       <Suspense fallback={null}>
         <LoginNotice searchParams={searchParams} />
