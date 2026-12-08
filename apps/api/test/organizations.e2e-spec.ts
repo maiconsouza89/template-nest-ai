@@ -1,3 +1,4 @@
+import { TokenService } from '@nestjs/authentication';
 import { MailError } from '@nestjs/mail';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
@@ -13,6 +14,7 @@ import {
   organizationInvitations,
   type OrganizationRole,
 } from '../src/organizations/organizations.table.js';
+import { userResponseSchema } from '../src/users/users.mapper.js';
 import { UsersService } from '../src/users/users.service.js';
 import {
   createTestApp,
@@ -680,6 +682,97 @@ describe('Organizations (e2e)', () => {
         for (const res of [expired, unknown]) {
           expect(res.body.type).toBe('/problems/invalid_invitation_token');
         }
+      });
+    });
+
+    describe('POST /auth/register with an invitation', () => {
+      const PASSWORD = 'correct horse battery';
+      let newcomers = 0;
+      // An address with no account, invited by the owner.
+      const invitedNewcomer = async (role = 'member') => {
+        const email = `newcomer${++newcomers}@example.com`;
+        const res = await invite(owner, email, role).expect(201);
+        return { email, token: mailedToken(email), id: res.body.id };
+      };
+      const register = (email: string, invitationToken: string) =>
+        request(app.getHttpServer())
+          .post('/api/v1/auth/register')
+          .send({ email, password: PASSWORD, invitationToken });
+      const accountOf = (email: string) =>
+        app.get(UsersService).findCredentialsByEmail(email);
+      const organizationsOf = async (user: { id: string; email: string }) => {
+        const { accessToken: token } = await app
+          .get(TokenService)
+          .issue(user.id);
+        const res = await http('get', '', { ...user, token }).expect(200);
+        return res.body.items;
+      };
+
+      it('answers 201 with the account, verified, a member with the role of the invitation and no organization of its own, and mails no link to verify', async () => {
+        const { email, token } = await invitedNewcomer('admin');
+
+        const res = await register(email.toUpperCase(), token).expect(201);
+
+        expect(res.body).toMatchObject({ email, emailVerified: true });
+        userResponseSchema.parse(res.body);
+        await expect(organizationsOf(res.body)).resolves.toEqual([
+          expect.objectContaining({ id: organizationId, role: 'admin' }),
+        ]);
+        mailbox(app).assertNotSent({
+          to: email,
+          subject: 'Confirme o seu email',
+        });
+        await register(email, token).expect(422);
+      });
+
+      it('signs in with the password sent', async () => {
+        const { email, token } = await invitedNewcomer();
+        await register(email, token).expect(201);
+
+        await request(app.getHttpServer())
+          .post('/api/v1/auth/login')
+          .send({ email, password: PASSWORD })
+          .expect(200);
+      });
+
+      it('answers 422 for a token no longer valid, and creates no account', async () => {
+        const cancelled = await invitedNewcomer();
+        await http(
+          'delete',
+          `/${organizationId}/invitations/${cancelled.id}`,
+          owner,
+        ).expect(204);
+        const expired = await invitedNewcomer();
+        await expireAll();
+
+        for (const { email, token } of [
+          cancelled,
+          expired,
+          { email: 'unknown@example.com', token: 'not-a-token' },
+        ]) {
+          const res = await register(email, token).expect(422);
+          expect(res.body.type).toBe('/problems/invalid_invitation_token');
+          await expect(accountOf(email)).resolves.toBeUndefined();
+        }
+      });
+
+      it('answers 403 for another email, creates no account and the invitation stays', async () => {
+        const { email, token } = await invitedNewcomer();
+
+        const res = await register('other@example.com', token).expect(403);
+
+        expect(res.body.type).toBe('/problems/invitation_email_mismatch');
+        await expect(accountOf('other@example.com')).resolves.toBeUndefined();
+        await register(email, token).expect(201);
+      });
+
+      it('answers 409 when the email has an account, and the invitation stays', async () => {
+        const { invitee, token } = await invited();
+
+        const res = await register(invitee.email, token).expect(409);
+
+        expect(res.body.type).toBe('/problems/email_already_registered');
+        await accept(invitee, token).expect(200);
       });
     });
   });

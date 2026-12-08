@@ -52,18 +52,13 @@ export class AuthController {
   @Post('register')
   @ApiCreatedResponse({
     description:
-      'The account, its email not yet verified; a verification link goes to it.',
+      'The account. With `organizationName`, it owns that new organization, and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified.',
     standardSchema: userResponseSchema,
   })
   async register(
     @Body({ schema: registerSchema }) body: RegisterInput,
   ): Promise<UserResponse> {
-    const user = await this.auth.register(
-      body.email,
-      body.password,
-      body.organizationName,
-    );
-    return toUserResponse(user);
+    return toUserResponse(await this.auth.register(body));
   }
 
   @Public()

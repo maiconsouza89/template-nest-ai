@@ -3,9 +3,12 @@ export type SearchParams = Promise<
   Record<string, string | string[] | undefined>
 >;
 
-/** The `token` of the link of an email that opened the page, or empty. */
-export const tokenOf = async (searchParams: SearchParams) => {
-  const { token } = await searchParams;
+/**
+ * The token of the link of an email that opened the page, or empty: the
+ * `token` of the URL, or the one of `name`.
+ */
+export const tokenOf = async (searchParams: SearchParams, name = 'token') => {
+  const token = (await searchParams)[name];
   return typeof token === 'string' ? token : '';
 };
 

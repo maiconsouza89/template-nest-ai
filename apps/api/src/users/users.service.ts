@@ -38,6 +38,7 @@ export class UsersService {
     const created = await this.users.create({
       email: normalizeEmail(user.email),
       passwordHash: user.passwordHash,
+      emailVerified: user.emailVerified,
     });
     return toUserAccount(created);
   }

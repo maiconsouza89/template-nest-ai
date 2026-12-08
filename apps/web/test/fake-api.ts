@@ -6,13 +6,15 @@ import {
   type Server,
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { components } from '../src/lib/api/schema';
+import type { components, operations } from '../src/lib/api/schema';
 
 // A stand-in for the API, for the tests of the web. It answers the routes the
 // web calls with the bodies of the API, typed by the generated schema:
 //   GET  /health, /ready        the probes;
 //   POST /api/v1/auth/register  a new account, its email not verified, and
-//                               the verification email of it;
+//                               the verification email of it; or, with an
+//                               invitation token, a member of Acme, its
+//                               email verified, and no email;
 //   POST /api/v1/auth/login     a new token pair, of a new family;
 //   POST /api/v1/auth/refresh   exchanges a refresh token, once: one that
 //                               comes back revokes its family;
@@ -32,6 +34,7 @@ import type { components } from '../src/lib/api/schema';
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
 //                               a token, for the account of its email, which
 //                               becomes a member, its email verified;
+//   GET  /api/v1/organizations      the organizations of the account;
 //   GET  /api/v1/organizations/:id  an organization the account is a member of.
 // The authentication has state: accounts are created, tokens are issued,
 // expire and are revoked, and emails are sent. So do the invitations.
@@ -62,6 +65,8 @@ type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
 type TokenPair = Schemas['TokenPairResponse'];
 type Problem = Schemas['ProblemDetails'];
+type OrganizationPage =
+  operations['OrganizationsController_list_api_v1']['responses'][200]['content']['application/json'];
 
 export type FakeApiState = 'ok' | 'database-down' | 'offline';
 
@@ -180,13 +185,20 @@ const isNewPassword = (password: unknown) =>
  * `apps/api/src/auth/auth.schemas.ts`.
  */
 function invalidSignUpFields(body: Record<string, unknown>): string[] {
-  const { email, password, organizationName } = body;
+  const { email, password, organizationName, invitationToken } = body;
   const invalid: string[] = [];
   if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     invalid.push('email');
   }
   if (!isNewPassword(password)) invalid.push('password');
-  if (
+  // One form or the other, as the API: an invitation token in place of
+  // the organization.
+  if (invitationToken !== undefined) {
+    if (typeof invitationToken !== 'string' || invitationToken === '') {
+      invalid.push('invitationToken');
+    }
+    if (organizationName !== undefined) invalid.push('');
+  } else if (
     typeof organizationName !== 'string' ||
     organizationName.trim() === '' ||
     organizationName.trim().length > 100
@@ -331,6 +343,27 @@ export async function startFakeApi(
         'invalid_invitation_token',
         'The invitation token is invalid or has expired.',
       );
+    /** The 403 of an invitation for another email than the account's. */
+    const invitationEmailMismatch = () =>
+      problem(
+        403,
+        'invitation_email_mismatch',
+        'The invitation is for another email address.',
+      );
+    /**
+     * Spends the pending invitation of `token`, when it is for `email`, and
+     * gives it back. Otherwise answers why, as the API: `undefined`.
+     */
+    const consumeInvitation = (
+      token: unknown,
+      email: string,
+    ): Invitation | undefined => {
+      const invitation = findInvitation(token);
+      if (!invitation) return void invalidInvitationToken();
+      if (invitation.email !== email) return void invitationEmailMismatch();
+      invitations.delete(token as string);
+      return invitation;
+    };
     /** The account of the access token of the request, if still valid. */
     const authenticate = (): Account | undefined => {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
@@ -432,21 +465,35 @@ export async function startFakeApi(
       const refused = invalidSignUpFields(body);
       if (refused.length > 0) return invalid(...refused);
       const email = (body.email as string).toLowerCase();
+      const { invitationToken } = body;
+      // From an invitation: spent as by its acceptance, before the account.
+      let invitation: Invitation | undefined;
+      if (invitationToken !== undefined) {
+        invitation = consumeInvitation(invitationToken, email);
+        if (!invitation) return;
+      }
       if (accounts.has(email)) {
+        // As the transaction of the API, undone: the invitation stays.
+        if (invitation) invitations.set(invitationToken as string, invitation);
         return problem(
           409,
           'email_already_registered',
           'An account with this email already exists.',
         );
       }
+      // The invitation proves the email: no link to verify it.
       const created = account(
         email,
         body.password as string,
         accounts.size,
-        false,
+        invitation !== undefined,
       );
       accounts.set(email, created);
-      sendVerificationEmail(email);
+      if (invitation) {
+        memberships.push({ email, role: invitation.role });
+      } else {
+        sendVerificationEmail(email);
+      }
       return json(201, created.user);
     }
 
@@ -592,20 +639,9 @@ export async function startFakeApi(
     ) {
       const accepting = authenticate();
       if (!accepting) return unauthorized();
-      const { token } = await readJson(req);
-      const invitation = findInvitation(token);
-      if (typeof token !== 'string' || !invitation) {
-        return invalidInvitationToken();
-      }
       const { email } = accepting.user;
-      if (invitation.email !== email) {
-        return problem(
-          403,
-          'invitation_email_mismatch',
-          'The invitation is for another email address.',
-        );
-      }
-      invitations.delete(token);
+      const invitation = consumeInvitation((await readJson(req)).token, email);
+      if (!invitation) return;
       // As the API: a member keeps their role.
       if (!organizationOf(email)) {
         memberships.push({ email, role: invitation.role });
@@ -613,6 +649,17 @@ export async function startFakeApi(
       // The invitation proves the email.
       accepting.user = { ...accepting.user, emailVerified: true };
       return json(200, organizationOf(email));
+    }
+
+    if (path === '/api/v1/organizations' && method === 'GET') {
+      const reading = authenticate();
+      if (!reading) return unauthorized();
+      const found = organizationOf(reading.user.email);
+      const body: OrganizationPage = {
+        items: found ? [found] : [],
+        nextCursor: null,
+      };
+      return json(200, body);
     }
 
     const organization = /^\/api\/v1\/organizations\/([^/]+)$/.exec(path);

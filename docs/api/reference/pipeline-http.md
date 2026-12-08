@@ -303,6 +303,7 @@ list(@Query({ schema: listTasksQuerySchema }) query: ListTasksQuery) { ... }
 - O handler recebe a saída do schema (valores convertidos e com padrões aplicados).
 - Entrada inválida responde 400 com o problema [`validation_error`](#catálogo), com um item em `errors` por falha.
 - `path` é o caminho do campo, com pontos (`size.width`). Em `@Param('slug', { schema })` e `@Query('limit', { schema })`, o caminho começa pelo nome do parâmetro. Quando o body ou a query inteira é inválida (um body ausente, por exemplo), o caminho é `body` ou `query`.
+- **Uma união** (`z.union`, `z.xor`) que nenhuma opção aceita responde com os erros da opção de que o valor chegou mais perto, e não com um erro só no body. A mais perto é a que pede menos campos que o valor não tem; no empate, a com menos erros. O cadastro com `organizationName` e uma senha curta recebe só o erro em `password`, e nenhum sobre o `invitationToken` da outra forma. Opções igualmente perto dão todos os erros delas, sem repetir: sem nenhum dos dois campos, o cadastro recebe um erro em cada. Uma `z.xor` que mais de uma opção aceita responde um erro só, com o caminho `body`. O `ValidationPipe` lê o valor para isso: a `exceptionFactory` só lança os erros do schema, e o `transform` monta a resposta.
 
 O mesmo schema descreve o parâmetro no [documento OpenAPI](#o-que-entra-no-documento).
 

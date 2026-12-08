@@ -12,7 +12,7 @@ import {
 } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from '../users/users.errors.js';
-import type { UserAccount } from '../users/users.service.js';
+import { type UserAccount, UsersService } from '../users/users.service.js';
 import { users } from '../users/users.table.js';
 import {
   InvalidInvitationTokenError,
@@ -37,6 +37,12 @@ describe('OrganizationsService', () => {
 
   const signUp = (email: string, name = 'Acme') =>
     service.createWithOwner({ email, passwordHash: 'hash' }, name);
+  // The token of the link of the latest invitation mailed to `email`.
+  const invitationToken = (email: string) =>
+    mail
+      .assertSent({ to: email })
+      .link('/accept-invitation')
+      .searchParams.get('token')!;
 
   beforeAll(async () => {
     module = await createTestDatabaseModule({
@@ -190,10 +196,7 @@ describe('OrganizationsService', () => {
 
     it('makes one membership when the same token is accepted twice at once', async () => {
       await service.invite(ana, organizationId, 'bia@example.com', 'admin');
-      const token = mail
-        .assertSent({ to: 'bia@example.com' })
-        .link('/accept-invitation')
-        .searchParams.get('token')!;
+      const token = invitationToken('bia@example.com');
 
       const results = await Promise.allSettled([
         service.acceptInvitation(bia, token),
@@ -209,6 +212,78 @@ describe('OrganizationsService', () => {
       await expect(db.select().from(organizationInvitations)).resolves.toEqual(
         [],
       );
+    });
+  });
+
+  describe('createFromInvitation', () => {
+    const EDU = 'edu@example.com';
+    let organizationId: string;
+    let token: string;
+
+    const accountOf = (email: string) =>
+      module.get(UsersService).findCredentialsByEmail(email);
+    const signUpFromInvitation = (email = EDU) =>
+      service.createFromInvitation({ email, passwordHash: 'hash' }, token);
+
+    beforeEach(async () => {
+      const { owner: ana, organization } = await signUp('ana@example.com');
+      organizationId = organization.id;
+      await service.invite(ana, organizationId, EDU, 'admin');
+      token = invitationToken(EDU);
+    });
+
+    it('creates the account as a member with the role of the invitation, verified, and spends it', async () => {
+      const edu = await signUpFromInvitation('Edu@Example.com');
+
+      expect(edu).toMatchObject({ email: EDU, emailVerified: true });
+      await expect(
+        repository.findMember(organizationId, edu.id),
+      ).resolves.toMatchObject({ role: 'admin' });
+      await expect(db.select().from(organizations)).resolves.toHaveLength(1);
+      await expect(db.select().from(organizationInvitations)).resolves.toEqual(
+        [],
+      );
+    });
+
+    it.each([
+      ['the account', () => vi.spyOn(module.get(UsersService), 'create')],
+      ['the membership', () => vi.spyOn(repository, 'addMember')],
+    ])(
+      'creates no account and keeps the invitation when writing %s fails',
+      async (_, spy) => {
+        spy().mockRejectedValue(new Error('boom'));
+
+        await expect(signUpFromInvitation()).rejects.toThrow('boom');
+
+        await expect(accountOf(EDU)).resolves.toBeUndefined();
+        await expect(
+          db.select().from(organizationInvitations),
+        ).resolves.toHaveLength(1);
+      },
+    );
+
+    it('keeps the invitation when the email is taken', async () => {
+      await signUp(EDU, 'Edu');
+
+      await expect(signUpFromInvitation()).rejects.toThrow(
+        EmailAlreadyRegisteredError,
+      );
+
+      await expect(
+        db.select().from(organizationInvitations),
+      ).resolves.toHaveLength(1);
+    });
+
+    it('creates one account when the same token signs up twice at once', async () => {
+      const results = await Promise.allSettled([
+        signUpFromInvitation(),
+        signUpFromInvitation(),
+      ]);
+
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(InvalidInvitationTokenError);
+      await expect(accountOf(EDU)).resolves.toBeDefined();
     });
   });
 });

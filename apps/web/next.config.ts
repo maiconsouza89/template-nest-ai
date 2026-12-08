@@ -3,14 +3,40 @@ import type { NextConfig } from 'next';
 
 // The pages a link of an email opens, with a token in the URL: the browser
 // tells no one, not even the web itself, where it came from.
-const TOKEN_PAGES = ['/verify-email', '/reset-password', '/accept-invitation'];
+// `/register/invitation` is the page of `/register?invitation=`, opened by
+// its own path.
+const TOKEN_PAGES = [
+  '/verify-email',
+  '/reset-password',
+  '/accept-invitation',
+  '/register/invitation',
+];
+const NO_REFERRER = [{ key: 'Referrer-Policy', value: 'no-referrer' }];
 
 const nextConfig: NextConfig = {
-  headers: () =>
-    TOKEN_PAGES.map((source) => ({
-      source,
-      headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
-    })),
+  headers: () => [
+    ...TOKEN_PAGES.map((source) => ({ source, headers: NO_REFERRER })),
+    // The sign-up from an invitation, and only it: under `no-referrer`, the
+    // browser posts a form with `Origin: null`, which the Server Action
+    // refuses, and the sign-up of `/register` works without JavaScript.
+    {
+      source: '/register',
+      has: [{ type: 'query', key: 'invitation' }],
+      headers: NO_REFERRER,
+    },
+  ],
+  rewrites: async () => ({
+    // The sign-up from an invitation has a page of its own: `/register`
+    // stays prerendered, its form outside `<Suspense>`, and the other
+    // streams with the invitation. The proxy still sees `/register`.
+    beforeFiles: [
+      {
+        source: '/register',
+        has: [{ type: 'query', key: 'invitation' }],
+        destination: '/register/invitation',
+      },
+    ],
+  }),
   // A server with only the files it needs, in `.next/standalone`: what the
   // production image runs.
   output: 'standalone',

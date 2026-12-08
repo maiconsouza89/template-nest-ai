@@ -18,8 +18,8 @@ import { OrganizationsService } from './organizations.service.js';
     OrganizationInvitationsRepository,
     OrganizationInvitationMailer,
   ],
-  // `AuthModule` creates the organization of the sign-up through it, and its
-  // cleanup job deletes the expired invitations.
+  // `AuthModule` signs up through it, with an organization or from an
+  // invitation, and its cleanup job deletes the expired invitations.
   exports: [OrganizationsService],
 })
 export class OrganizationsModule {}

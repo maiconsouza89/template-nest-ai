@@ -302,28 +302,42 @@ export class OrganizationsService {
     user: UserAccount,
     token: string,
   ): Promise<MemberOrganization> {
-    const now = new Date();
-    const tokenHash = hashToken(token);
-    const invitation = await this.invitations.consume(
-      tokenHash,
+    const { organizationId, role } = await this.consumeInvitation(
+      token,
       user.email,
-      now,
     );
-    if (!invitation) {
-      if (await this.invitations.isPending(tokenHash, now)) {
-        throw new InvitationEmailMismatchError();
-      }
-      throw new InvalidInvitationTokenError();
-    }
-    const { organizationId } = invitation;
     await this.organizations.addMemberUnlessMember(
       organizationId,
       user.id,
-      invitation.role,
+      role,
     );
     await this.users.markEmailVerified(user.id, user.email);
     // The membership was just written, or was there: never `undefined`.
     return (await this.organizations.findForMember(organizationId, user.id))!;
+  }
+
+  /**
+   * The sign-up from the link of an invitation: spends it, and creates the
+   * account as a member with its role, its email verified, and no
+   * organization of its own; all or none. Rejects as the acceptance does,
+   * and with `EmailAlreadyRegisteredError` when the email is taken: the
+   * invitation is then not spent.
+   */
+  @Transactional()
+  async createFromInvitation(
+    member: NewUser,
+    token: string,
+  ): Promise<UserAccount> {
+    // First: of two sign-ups with the token at once, the second waits on the
+    // row the first deletes, finds nothing and creates no account.
+    const { organizationId, role } = await this.consumeInvitation(
+      token,
+      normalizeEmail(member.email),
+    );
+    // The invitation proves the email.
+    const user = await this.users.create({ ...member, emailVerified: true });
+    await this.organizations.addMember(organizationId, user.id, role);
+    return user;
   }
 
   /** For the cleanup job. */
@@ -367,6 +381,23 @@ export class OrganizationsService {
     });
     // Locked: a membership means the organization was found.
     return { invitation, organizationName: organizationName! };
+  }
+
+  // Deletes the pending invitation of the token, when it is for `email`, and
+  // gives it back. Otherwise tells why: another email, whose invitation
+  // stays, or a token no longer valid.
+  private async consumeInvitation(
+    token: string,
+    email: string,
+  ): Promise<Invitation> {
+    const now = new Date();
+    const tokenHash = hashToken(token);
+    const invitation = await this.invitations.consume(tokenHash, email, now);
+    if (invitation) return invitation;
+    if (await this.invitations.isPending(tokenHash, now)) {
+      throw new InvitationEmailMismatchError();
+    }
+    throw new InvalidInvitationTokenError();
   }
 
   // The lock comes first, so the memberships read after it are the ones the

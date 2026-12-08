@@ -58,7 +58,7 @@ test.describe('the page of the link of an invitation', () => {
 
     await expect(main(page)).toContainText(INVITED);
     await expect(main(page)).toContainText(
-      `Entre com a conta de ${BIA} para aceitar`,
+      `Entre ou crie uma conta com ${BIA} para aceitar`,
     );
     await expect(signInLink(page)).toBeVisible();
     await expect(accept(page)).toHaveCount(0);

@@ -15,6 +15,7 @@ import {
   InvalidEmailVerificationTokenError,
   InvalidPasswordResetTokenError,
 } from './auth.errors.js';
+import type { RegisterInput } from './auth.schemas.js';
 
 @Injectable()
 export class AuthService {
@@ -31,19 +32,28 @@ export class AuthService {
   ) {}
 
   /**
-   * Creates the account and an organization it owns, in one transaction.
-   * Rejects with `EmailAlreadyRegisteredError` when the email is taken.
+   * Creates the account, in one transaction with what comes with it: an
+   * organization it owns, or, with `invitationToken`, the membership of the
+   * invitation, which proves the email. Rejects with
+   * `EmailAlreadyRegisteredError` when the email is taken, and, from an
+   * invitation, as `OrganizationsService.acceptInvitation` does.
    */
-  async register(
-    email: string,
-    password: string,
-    organizationName: string,
-  ): Promise<UserAccount> {
+  async register(input: RegisterInput): Promise<UserAccount> {
     // Hashed before the transaction opens: it holds a connection while open.
-    const passwordHash = await this.passwordHasher.hash(password);
+    const account = {
+      email: input.email,
+      passwordHash: await this.passwordHasher.hash(input.password),
+    };
+    if ('invitationToken' in input) {
+      // Verified already: no link to send.
+      return this.organizations.createFromInvitation(
+        account,
+        input.invitationToken,
+      );
+    }
     const { owner: user } = await this.organizations.createWithOwner(
-      { email, passwordHash },
-      organizationName,
+      account,
+      input.organizationName,
     );
     // After the commit: a mail sent from inside the transaction would go out
     // even if it were rolled back.

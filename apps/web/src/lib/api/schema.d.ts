@@ -715,11 +715,16 @@ export interface operations {
                     email: string;
                     password: string;
                     organizationName: string;
+                } | {
+                    /** Format: email */
+                    email: string;
+                    password: string;
+                    invitationToken: string;
                 };
             };
         };
         responses: {
-            /** @description The account, its email not yet verified; a verification link goes to it. */
+            /** @description The account. With `organizationName`, it owns that new organization, and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified. */
             201: {
                 headers: {
                     [name: string]: unknown;

@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { invitationPath, invitationRegisterPath } from '@/lib/invitation-paths';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { getCurrentUser } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { getSession } from '@/lib/session/session';
 import { AcceptInvitationForm } from './accept-invitation-form';
 import { signOutAndContinue } from './actions';
-import { invitationPath, roleLabel } from './invitation';
+import { roleLabel } from './invitation';
+import { InvitationUnavailable } from './invitation-unavailable';
 import { previewInvitation } from './preview-invitation';
 
 /**
@@ -33,21 +34,8 @@ export async function AcceptInvitation({
     session ? getCurrentUser(page) : null,
   ]);
 
-  if (result.status === 'invalid') {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Este convite não vale mais</AlertTitle>
-        <AlertDescription>Peça um novo a quem convidou.</AlertDescription>
-      </Alert>
-    );
-  }
-  if (result.status === 'limited') {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Não foi possível abrir o convite</AlertTitle>
-        <AlertDescription>{result.message}</AlertDescription>
-      </Alert>
-    );
+  if (result.status !== 'pending') {
+    return <InvitationUnavailable result={result} />;
   }
   const { preview } = result;
 
@@ -65,11 +53,20 @@ export async function AcceptInvitation({
       <div className="flex flex-col gap-5">
         {invited}
         <p className="text-muted-foreground">
-          Entre com a conta de {preview.email} para aceitar.
+          Entre ou crie uma conta com {preview.email} para aceitar.
         </p>
         <Link href={login} className={buttonVariants()}>
           Entrar
         </Link>
+        {/* Not a `<Link>`: the router of the browser would show the shell of
+            `/register` it prefetched, not knowing the rewrite that serves
+            `?invitation=` with another page. A document load gets it. */}
+        <a
+          href={invitationRegisterPath(token)}
+          className={buttonVariants({ variant: 'outline' })}
+        >
+          Criar conta
+        </a>
       </div>
     );
   }
