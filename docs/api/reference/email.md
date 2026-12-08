@@ -53,6 +53,7 @@ Os templates ficam em `apps/api/src/mail/templates/` e são copiados para `dist/
 | `layout.html` | Envolve o HTML de todo email; o corpo entra em `{{{ body }}}`. | |
 | `email-verification.html` | Confirmação de email, enviado no cadastro e no reenvio. Veja [Verificação de email](autenticacao.md#verificação-de-email). | `url`, `expiresInHours` |
 | `password-reset.html` | Redefinição de senha. Veja [Redefinição de senha](autenticacao.md#redefinição-de-senha). | `url`, `expiresInHours` |
+| `password-changed.html` | Aviso de senha alterada, com o assunto `Sua senha foi alterada`, depois de uma redefinição. Sem link. Veja [O aviso de senha alterada](autenticacao.md#o-aviso-de-senha-alterada). | `changedAt` (data e hora já formatadas, em UTC) |
 | `organization-invitation.html` | Convite para uma organização, com o assunto `Convite para <organização>`. Veja [Convites](organizacoes.md#convites). | `url`, `organizationName`, `invitedBy` (email de quem convidou), `role` (`administrador` ou `membro`), `expiresInDays` |
 | `partials/link-fallback.html` | Endereço do link por extenso, para quando o botão não funciona. | `url` |
 

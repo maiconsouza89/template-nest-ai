@@ -9,19 +9,24 @@ import { SessionRenewer } from './session-renewer';
 
 /**
  * What the header shows about the session. With one: the email, a link to
- * the account and the button to sign out. Without one: the link to sign in.
+ * the account and the button to sign out. Without one: the links to sign in and to sign up.
  */
 export async function UserMenu() {
   await connection();
   const session = await getSession();
   if (!session) {
     return (
-      <Link
-        href="/login"
-        className={buttonVariants({ variant: 'outline', size: 'sm' })}
-      >
-        Entrar
-      </Link>
+      <nav aria-label="Conta" className="flex items-center gap-2">
+        <Link
+          href="/login"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          Entrar
+        </Link>
+        <Link href="/register" className={buttonVariants({ size: 'sm' })}>
+          Criar conta
+        </Link>
+      </nav>
     );
   }
 

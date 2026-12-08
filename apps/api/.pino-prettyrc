@@ -1,0 +1,6 @@
+{
+  "ignore": "pid,hostname,context,req,res,responseTime",
+  "messageFormat": "{if context}[{context}] {end}{msg}{if req.method} {req.method} {req.url} {res.statusCode} {responseTime}ms{end}",
+  "singleLine": true,
+  "translateTime": "SYS:HH:MM:ss.l"
+}

@@ -2,6 +2,49 @@
 
 ## Não lançado
 
+### 2026-12-07 — Recuperar a senha no web
+
+A fatia 4 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-4-recuperar-a-senha.md): quem esqueceu a senha pede um link, troca a senha, é deslogado de todos os aparelhos, recebe um email avisando da troca e entra com a senha nova.
+
+- **API: aviso de senha alterada.** Depois de uma redefinição, a conta recebe o email "Sua senha foi alterada", do template novo `password-changed`, sem link. Quem envia é o `PasswordChangedNotifier`, que ouve o evento `password-reset` do `@nestjs/authentication`: o fluxo do pacote não muda. O email sai depois da resposta; uma falha no envio vai para o log, com o `userId`, e a senha nova continua valendo.
+- **Esqueci a senha.** `/forgot-password`, pública, com o campo Email. Depois do envio, sempre "Se houver uma conta com esse email, enviamos um link para redefinir a senha"; o 429 mostra "Aguarde alguns minutos para pedir outro link". O login ganha o link **Esqueci a senha**, e o alerta do 409 do cadastro também.
+- **Redefinir a senha.** `/reset-password?token=`, pública, com "Senha nova" e "Confirme a senha nova". A confirmação é conferida pela Server Action. Com sucesso, revoga a sessão deste navegador, que pode ser de outra conta, apaga o cookie e vai para `/login`, com "Senha alterada. Entre com a senha nova"; não faz login. Um link usado, vencido ou sem token mostra "Este link não vale mais", com um link para pedir outro. A resposta traz `Referrer-Policy: no-referrer`.
+- **Formulários.** As mensagens do email e os limites e mensagens da senha nova passam a ficar uma vez só em `form-state.ts` (`EMAIL_MESSAGES`, `NEW_PASSWORD_LIMITS`, `NEW_PASSWORD_MESSAGES`), e o schema do email uma vez só em `actions.ts`. `RESEND_VERIFICATION_PROBLEMS` vira `LINK_REQUEST_PROBLEMS`, dividido com o pedido do link de redefinição. O `RegisteredNotice` vira `LoginNotice`, que mostra os dois avisos do login.
+- **Login.** Sair de um campo para um link do formulário, como **Esqueci a senha**, não mostra o erro do campo, que empurraria o link para fora do clique. O aviso do login vem de um `Map`: um `?notice=` desconhecido não mostra nada.
+- **Além da spec.** Três pontos:
+  - `/forgot-password` é pública, e não só para quem não tem sessão: quem está logado e esqueceu a senha não precisa sair antes;
+  - `/reset-password` precisa de JavaScript, como `/verify-email`: o formulário só aparece com o token que envia;
+  - a hora do aviso de senha alterada vai em UTC: a API não sabe o fuso de quem recebe.
+- **Testes.** Na API, um teste de unidade do `PasswordChangedNotifier` e dois e2e: o aviso sai depois da redefinição, e uma falha no envio não desfaz a troca nem muda a resposta. A API falsa do web ganha `POST /auth/password/forgot` e `POST /auth/password/reset`, com o 422, o 429 e a revogação das famílias da conta, e os emails dela passam a ter um tipo (`kind`). Os e2e da fatia ficam em `apps/web/test/e2e/password-reset.e2e-spec.ts`, com o axe nas duas páginas, com e sem erro.
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#esqueci-a-senha) · [Sessão](web/reference/sessao.md#proxy) · [Testes](web/reference/testes.md#api-falsa) · [Arquitetura](web/reference/arquitetura.md) · [Autenticação](api/reference/autenticacao.md#o-aviso-de-senha-alterada) · [Email](api/reference/email.md#templates) · [Testar os emails no ambiente local](api/how-to/testar-emails-no-ambiente-local.md#redefinir-uma-senha) · [Glossário](glossario.md)
+
+### 2026-12-07 — Log da API legível em desenvolvimento
+
+Em desenvolvimento, o terminal da API mostrava cada linha de requisição com todos os headers da requisição e da resposta. O `apps/api/.pino-prettyrc` passa a configurar o `pino-pretty`: uma linha por entrada, com o contexto antes da mensagem e a linha por requisição resumida em método, URL, status e duração. O JSON que a API escreve, e que vai para produção, não muda.
+
+Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#formato-do-log)
+
+### 2026-12-07 — Criar conta e confirmar o email no web
+
+A fatia 3 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-3-criar-conta-e-confirmar-o-email.md): uma pessoa se cadastra no web, entra direto, vê o aviso de email não verificado, confirma o email pelo link e pode pedir outro. Na API, só o `.env.example` muda.
+
+- **Cadastro.** `/register`, só para quem não tem sessão, com email, senha e nome da organização. A ação cria a conta e entra com as mesmas credenciais; se só o login falhar, vai para o login com "Conta criada. Entre com sua senha". O 409 mostra "Já existe uma conta com este email", com um link para o login. O cabeçalho ganha **Criar conta**.
+- **Verificar o email.** `/verify-email?token=`, pública. Abrir a página não chama a API: quem confirma é o clique em **Confirmar email**. A resposta traz `Referrer-Policy: no-referrer`, pelo `headers` do `next.config.ts`.
+- **Conta.** Com o email não verificado, `/account` mostra o selo "Email não verificado" e um alerta com o botão **Reenviar**, que pede outro link.
+- **Componente.** Entra o `Badge`, do shadcn/ui.
+- **Formulários.** O que o login e o cadastro dividem saiu do formulário de login: `useFieldChecks()`, `FormField`, `FormAlert` e `form-state.ts`. Os `id` dos campos passam a vir do `useId()`.
+- **API.** O `.env.example` aponta os três links de email para o web, em `http://localhost:3000`. Quem já tem um `apps/api/.env` troca a porta à mão.
+- **Além da spec.** Cinco pontos que a implementação acrescentou ou mudou:
+  - ao confirmar o email, a ação pergunta à API pela conta da sessão, antes e depois: o link pode ser de outra conta. Só vai para `/account` quando era da conta logada, e não oferece **Reenviar** a uma conta já verificada, para a qual a API não envia nada;
+  - `/verify-email` precisa de JavaScript: o servidor lê o token da URL e só então entrega o botão. Com o botão na página pré-renderizada, um clique antes de o token chegar mostrava "Este link não vale mais" para um link válido, e o `no-referrer` tira o `Referer` que o login usa sem JavaScript;
+  - os avisos que atravessam um redirecionamento vão na query string (`?notice=registered`, `?notice=email-verified`), e "Email confirmado" só aparece para uma conta que a API diz verificada;
+  - o cadastro espera até 30 s pela API, que só responde depois de tentar enviar o email;
+  - sair de um campo para o botão de enviar não mostra o erro do campo antes do envio: a mensagem empurrava o botão para fora do clique.
+- **Testes.** A API falsa ganha `POST /auth/register`, `POST /auth/email/verify` e `POST /auth/email/verification`, com o 409, o 422 e o 429, os emails enviados em `GET /__auth` e `refuseNextLogin`. Os e2e da fatia ficam em `apps/web/test/e2e/sign-up.e2e-spec.ts`, com o axe em `/register`, `/verify-email` e `/account`.
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md) · [Sessão](web/reference/sessao.md#proxy) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Testes](web/reference/testes.md#api-falsa) · [Arquitetura](web/reference/arquitetura.md) · [Autenticação](api/reference/autenticacao.md#cadastro) · [Configuração](api/reference/configuracao.md) · [Rodar a imagem de produção da API](api/how-to/rodar-a-imagem-de-producao.md) · [Conhecer o template](api/tutorials/conhecer-o-template.md)
+
 ### 2026-12-07 — Continuar logado no web
 
 A fatia 2 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-2-continuar-logado.md): a sessão passa a durar o mesmo que o refresh token, 30 dias a partir da última renovação, e o web renova o access token sem o usuário perceber, uma troca por vez, inclusive com várias abas. A API não muda.

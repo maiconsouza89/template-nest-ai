@@ -10,12 +10,27 @@ const request = (input: Partial<RouteAccessInput>): RouteAccessInput => ({
 
 describe('decideRouteAccess', () => {
   describe('without a session', () => {
-    it.each(['/', '/health', '/login', '/session/refresh'])(
-      'lets %s through',
+    it.each([
+      '/',
+      '/health',
+      '/login',
+      '/register',
+      '/session/refresh',
+      '/verify-email',
+      '/forgot-password',
+      '/reset-password',
+    ])('lets %s through', (pathname) => {
+      expect(decideRouteAccess(request({ pathname }))).toEqual({
+        clearCookie: false,
+      });
+    });
+
+    it.each(['/verify-email', '/reset-password'])(
+      'lets the link of an email through, with its token: %s',
       (pathname) => {
-        expect(decideRouteAccess(request({ pathname }))).toEqual({
-          clearCookie: false,
-        });
+        expect(
+          decideRouteAccess(request({ pathname, search: '?token=abc' })),
+        ).toEqual({ clearCookie: false });
       },
     );
 
@@ -35,14 +50,16 @@ describe('decideRouteAccess', () => {
       });
     });
 
-    it.each(['/health/deep', '/login/other', '/unknown'])(
-      'closes %s: only the listed paths are public',
-      (pathname) => {
-        expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
-          `/login?next=${encodeURIComponent(pathname)}`,
-        );
-      },
-    );
+    it.each([
+      '/health/deep',
+      '/login/other',
+      '/verify-email/other',
+      '/unknown',
+    ])('closes %s: only the listed paths are public', (pathname) => {
+      expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
+        `/login?next=${encodeURIComponent(pathname)}`,
+      );
+    });
 
     it('closes the Server Action of a closed route too', () => {
       expect(
@@ -53,18 +70,23 @@ describe('decideRouteAccess', () => {
   });
 
   describe('with a session', () => {
-    it.each(['/', '/health', '/account', '/unknown'])(
-      'lets %s through',
-      (pathname) => {
-        expect(
-          decideRouteAccess(request({ pathname, session: 'valid' })),
-        ).toEqual({ clearCookie: false });
-      },
-    );
-
-    it('sends the login page to the account', () => {
+    it.each([
+      '/',
+      '/health',
+      '/account',
+      '/verify-email',
+      '/forgot-password',
+      '/reset-password',
+      '/unknown',
+    ])('lets %s through', (pathname) => {
       expect(
-        decideRouteAccess(request({ pathname: '/login', session: 'valid' })),
+        decideRouteAccess(request({ pathname, session: 'valid' })),
+      ).toEqual({ clearCookie: false });
+    });
+
+    it.each(['/login', '/register'])('sends %s to the account', (pathname) => {
+      expect(
+        decideRouteAccess(request({ pathname, session: 'valid' })),
       ).toEqual({ redirectTo: '/account', clearCookie: false });
     });
 
@@ -80,13 +102,16 @@ describe('decideRouteAccess', () => {
       ).toEqual({ clearCookie: false });
     });
 
-    it('lets the POST of the login form reach its Server Action', () => {
-      expect(
-        decideRouteAccess(
-          request({ method: 'POST', pathname: '/login', session: 'valid' }),
-        ),
-      ).toEqual({ clearCookie: false });
-    });
+    it.each(['/login', '/register'])(
+      'lets the POST of the form of %s reach its Server Action',
+      (pathname) => {
+        expect(
+          decideRouteAccess(
+            request({ method: 'POST', pathname, session: 'valid' }),
+          ),
+        ).toEqual({ clearCookie: false });
+      },
+    );
   });
 
   describe('with a cookie that does not decrypt or has expired', () => {

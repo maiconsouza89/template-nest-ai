@@ -1,0 +1,170 @@
+# Páginas de conta
+
+Referência das páginas da autenticação no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a renovação estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
+
+| Página | Caminho | Acesso | Server Action |
+|---|---|---|---|
+| Login | `/login` | só sem sessão | `login` |
+| Cadastro | `/register` | só sem sessão | `register` |
+| Verificar o email | `/verify-email?token=` | pública | `verifyEmail` e `resendEmailVerification` |
+| Esqueci a senha | `/forgot-password` | pública | `requestPasswordReset` |
+| Redefinir a senha | `/reset-password?token=` | pública | `resetPassword` |
+| Conta | `/account` | exige sessão | `resendEmailVerification` |
+
+As ações ficam em `apps/web/src/features/auth/actions.ts`. O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
+
+## Cadastro
+
+`/register`, com o formulário `register-form.tsx`.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Email | `type="email"`, `autocomplete="email"`, até 254 caracteres | "Informe seu email", "Informe um email válido" |
+| Senha | `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
+| Nome da organização | `autocomplete="organization"`, até 100 caracteres | "Informe o nome da organização", "Use um nome de 1 a 100 caracteres" |
+
+Os limites repetem os da API e ficam em `REGISTER_LIMITS`, de `register-form-state.ts`. A Server Action só confere que os campos vieram preenchidos e que o email tem forma de email: uma senha curta ou um nome só com espaços chega à API, e o 400 dela vira o erro do campo.
+
+O que a ação `register` faz:
+
+| Situação | Resultado |
+|---|---|
+| A API cria a conta (201) e aceita o login em seguida | Revoga a sessão que o navegador já tinha, grava o cookie novo e vai para `/account`. |
+| A API cria a conta e o login falha (429, ou a API caiu no meio) | Revoga a sessão anterior, apaga o cookie e vai para `/login?notice=registered`, que mostra "Conta criada. Entre com sua senha". |
+| 409 `email_already_registered` | Alerta "Já existe uma conta com este email", com os links **Entrar**, para `/login`, e **Esqueci a senha**, para `/forgot-password`. Email e nome da organização continuam preenchidos; a senha, não. |
+| 400 `validation_error` | Erro no campo de cada `errors[].path`, e uma linha no alerta do topo com link para o campo. |
+| 429 `too_many_requests` | Alerta "Muitas tentativas. Aguarde um minuto e tente de novo." |
+| A API não responde | Alerta "Algo deu errado. Tente de novo." |
+
+- **O login automático** é um `POST /auth/login` com as mesmas credenciais: o cadastro da API não devolve tokens.
+- **A ação espera até 30 s pelo cadastro**, e não os 10 s das outras chamadas. A API só responde depois de tentar enviar o email, o que passa de 15 s com o servidor SMTP lento; desistir antes mostraria um erro para uma conta que foi criada.
+- **O 409 revela que o email tem conta.** É um desvio consciente da OWASP; veja [Autenticação](../../api/reference/autenticacao.md#cadastro).
+
+## Verificar o email
+
+`/verify-email?token=` é a página que o link do email de verificação abre; o endereço dela é a `EMAIL_VERIFICATION_URL` da API.
+
+- **Abrir a página não confirma nada.** Ela mostra "Confirme o email da sua conta" e o botão **Confirmar email**, e não chama a API. Um prefetch ou um leitor de links não gasta o token.
+- **O botão dispara a ação `verifyEmail`**, que manda o token em `POST /auth/email/verify`.
+- **A resposta traz `Referrer-Policy: no-referrer`**, pelo `headers` do `apps/web/next.config.ts`: o token está na URL, e o navegador não a conta a ninguém. A lista `TOKEN_PAGES`, no mesmo arquivo, recebe as outras páginas de link de email.
+
+| Situação | O que aparece |
+|---|---|
+| Confirmado, e o link era da conta da sessão | Vai para `/account?notice=email-verified`, com o alerta "Email confirmado". |
+| Confirmado, sem sessão | "Email confirmado" e um link para `/login`, na própria página. |
+| Confirmado, e o link era de outra conta que não a da sessão | "Email confirmado" e um link para `/account`, na própria página. |
+| 422 `invalid_email_verification_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", e, conforme a conta da sessão: com o email não verificado, o botão **Reenviar**; com o email já verificado, "O email da sua conta já está confirmado" e um link para `/account`; sem sessão, o link "Entre para pedir outro link". |
+| Outro erro, ou a API não responde | Alerta "Não foi possível confirmar o email", com o botão ainda na página. |
+
+- **A ação pergunta à API pela conta da sessão**, antes e depois de confirmar (`GET /users/me`): a resposta de `POST /auth/email/verify` não diz de quem era o link. O link era da conta da sessão quando o email dela passou de não verificado a verificado. A segunda pergunta só acontece nesse caso.
+- **A ação renova a sessão**, se está na hora: sem isso, `/account` redirecionaria para `/session/refresh`, que perde o `?notice=`.
+- **O formulário precisa de JavaScript.** O servidor lê o token da URL e só então entrega o botão, por streaming: assim o botão nunca aparece sem o token que envia. Sem JavaScript, a página mostra um aviso para ligá-lo. O `Referer`, que o login usa nesse caso, não existe aqui, por causa do `no-referrer`.
+
+## Esqueci a senha
+
+`/forgot-password`, com o formulário `forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do campo de senha.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Email | `type="email"`, `autocomplete="email"`, até 254 caracteres | "Informe seu email", "Informe um email válido" |
+
+O botão **Enviar link** dispara a ação `requestPasswordReset`, que manda o email em `POST /auth/password/forgot`.
+
+| Situação | O que aparece |
+|---|---|
+| 202 | O alerta de sucesso "Se houver uma conta com esse email, enviamos um link para redefinir a senha", acima do formulário. O email continua no campo. Uma nova tentativa que o navegador barra esconde o alerta. |
+| 429 `too_many_requests` | "Aguarde alguns minutos para pedir outro link." O limite da API é de 5 pedidos a cada 10 minutos, por IP. |
+| 400 `validation_error` | Erro no campo, e uma linha no alerta do topo. |
+| A API não responde | "Algo deu errado. Tente de novo." |
+
+- **A resposta é a mesma com ou sem conta.** A API responde 202 nos dois casos, e a página não tem como distinguir: ninguém descobre por ela quais emails têm conta.
+- **A página é pública,** e não só para quem não tem sessão: quem está logado e esqueceu a senha não precisa sair antes.
+- **Funciona sem JavaScript:** o formulário não depende da URL e fica fora de `<Suspense>`.
+
+## Redefinir a senha
+
+`/reset-password?token=` é a página que o link do email de redefinição abre; o endereço dela é a `PASSWORD_RESET_URL` da API. O formulário é o `reset-password-form.tsx`.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Senha nova | `type="password"`, `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha nova", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
+| Confirme a senha nova | `type="password"`, `autocomplete="new-password"`, até 128 caracteres | "Confirme a senha nova", "As senhas não conferem" |
+
+Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `form-state.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
+
+O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e a senha em `POST /auth/password/reset`.
+
+| Situação | O que aparece |
+|---|---|
+| 200 | Revoga a sessão deste navegador, se houver, e apaga o cookie, e vai para `/login?notice=password-reset`, com o alerta "Senha alterada. Entre com a senha nova". Não faz login. |
+| As senhas não conferem | "As senhas não conferem" abaixo de "Confirme a senha nova", sem chamar a API. |
+| 400 `validation_error` em `password` | Erro no campo "Senha nova", e o link continua valendo. |
+| 422 `invalid_password_reset_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", no lugar do formulário, com o link **Pedir outro link**, para `/forgot-password`. Sem token, aparece direto, sem chamar a API. |
+| Outro erro, ou a API não responde | Alerta "Não foi possível trocar a senha", com o formulário ainda na página. |
+
+- **A troca desloga todos os aparelhos.** A API revoga todas as famílias da conta: os outros navegadores voltam ao login quando o access token deles vence, em até 15 minutos. Este navegador perde o cookie na hora. Se a sessão dele era de outra conta, a ação também a revoga na API, como no logout: senão, ela continuaria valendo lá.
+- **A API avisa por email.** Depois da troca, a conta recebe "Sua senha foi alterada"; veja [Autenticação](../../api/reference/autenticacao.md#o-aviso-de-senha-alterada).
+- **A resposta traz `Referrer-Policy: no-referrer`**, pela lista `TOKEN_PAGES` do `apps/web/next.config.ts`.
+- **O formulário precisa de JavaScript,** como o de `/verify-email`: o servidor lê o token da URL e só então entrega o formulário, por streaming. Sem JavaScript, a página mostra um aviso para ligá-lo.
+
+## Conta
+
+`/account` mostra o email, o papel e a data de criação da conta. O que muda com a verificação do email:
+
+| Estado da conta | O que aparece |
+|---|---|
+| `emailVerified: false` | O selo "Email não verificado" ao lado do email, e o alerta "Confirme seu email", com o botão **Reenviar**. |
+| `emailVerified: true`, chegando por `?notice=email-verified` | O alerta "Email confirmado". |
+| `emailVerified: true` | Nada além dos dados. |
+
+O alerta de sucesso só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve.
+
+## Reenviar o link
+
+A ação `resendEmailVerification` é a do botão **Reenviar**, em `/account` e em `/verify-email`. É uma ação fechada: renova a sessão, se está na hora, e chama `POST /auth/email/verification` com o access token. Ela não chama `getCurrentUser()`: a única coisa que faz é essa chamada, e o 401 dela é a checagem real.
+
+O botão só aparece para uma conta com o email não verificado: para uma verificada, a API responde 202 e não envia nada.
+
+| Situação | O que aparece |
+|---|---|
+| 202 | "Enviamos um novo link para o seu email." Os links enviados antes deixam de valer. |
+| 429 `too_many_requests` | "Aguarde alguns minutos para pedir outro link." O limite da API é de 3 pedidos a cada 10 minutos. |
+| Sem sessão | Vai para `/login?next=%2Faccount`. |
+| 401 | Como numa página: `/session/refresh`, ou o login com `reauth=1`; veja [Sessão](sessao.md#onde-a-renovação-roda). |
+| A API não responde | "Algo deu errado. Tente de novo." |
+
+## Avisos entre páginas
+
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`.
+
+| Caminho | Aviso | Quem redireciona |
+|---|---|---|
+| `/login?notice=registered` | "Conta criada. Entre com sua senha" | `register`, quando o login automático falha |
+| `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | `resetPassword` |
+
+Um `notice` que a página não conhece não mostra nada.
+| `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
+
+Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso não aparece: o que chega por streaming fica escondido.
+
+## Mensagens dos erros da API
+
+O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/problem-messages.ts`, um mapa por fluxo, passado a [`problemMessage()`](componentes.md#erros-de-formulário).
+
+| Mapa | Código | Mensagem |
+|---|---|---|
+| `LOGIN_PROBLEMS` | `invalid_credentials` | "Email ou senha incorretos." |
+| `REGISTER_PROBLEMS` | `email_already_registered` | "Já existe uma conta com este email." |
+| `LINK_REQUEST_PROBLEMS` | `too_many_requests` | "Aguarde alguns minutos para pedir outro link.", no reenvio do link de verificação e no pedido do link de redefinição, cujos limites são de poucos pedidos a cada 10 minutos. |
+
+## Testes
+
+| O quê | Onde |
+|---|---|
+| A mensagem de cada código | `src/features/auth/problem-messages.spec.ts` |
+| O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
+| `/register`, `/verify-email`, `/forgot-password` e `/reset-password` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
+| O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
+| O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
+| O aviso de senha alterada: o envio, a conta apagada e a falha, que vai para o log | `apps/api/src/auth/password-changed.notifier.spec.ts` |
+| O aviso de senha alterada na aplicação inteira, e uma falha no envio que não desfaz a troca nem muda a resposta | `apps/api/test/auth.e2e-spec.ts` |

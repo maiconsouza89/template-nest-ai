@@ -1,11 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { FAKE_ACCOUNTS } from '../fake-api';
 import {
   ANA,
   BIA,
   email,
+  fieldError,
+  fieldHref,
   fillLogin,
+  formAlert,
   header,
   password,
   readAuth,
@@ -27,9 +30,6 @@ test.beforeEach(async () => {
 });
 
 test.afterAll(() => setApiState('ok'));
-
-/** The alert at the top of the form. */
-const formAlert = (page: Page) => page.locator('form [data-slot="alert"]');
 
 const loginRequests = () => requestsTo('/api/v1/auth/login');
 
@@ -83,12 +83,12 @@ test('points at an invalid field, without the bubbles of the browser nor a call 
 
   await submit(page).click();
 
-  await expect(page.locator('#email-error')).toHaveText('Informe seu email');
+  await expect(fieldError(page, 'Email')).toHaveText('Informe seu email');
   await expect(email(page)).toHaveAttribute('aria-invalid', 'true');
   const link = formAlert(page).getByRole('link', {
     name: 'Email: Informe seu email',
   });
-  await expect(link).toHaveAttribute('href', '#email');
+  await expect(link).toHaveAttribute('href', await fieldHref(page, 'Email'));
   await expect(formAlert(page)).toBeFocused();
   // What turns the bubbles off: the browser does not validate on submit.
   await expect(page.locator('form[novalidate]')).toHaveCount(1);
@@ -102,13 +102,11 @@ test('shows the message of a field when leaving it, not while typing', async ({
 
   await email(page).pressSequentially('ana@');
 
-  await expect(page.locator('#email-error')).toHaveCount(0);
+  await expect(fieldError(page, 'Email')).toHaveCount(0);
 
   await email(page).press('Tab');
 
-  await expect(page.locator('#email-error')).toHaveText(
-    'Informe um email válido',
-  );
+  await expect(fieldError(page, 'Email')).toHaveText('Informe um email válido');
   // Only the field: the alert lists the fields after an attempt to submit.
   await expect(formAlert(page)).toHaveCount(0);
 });
@@ -260,10 +258,8 @@ test.describe('without JavaScript', () => {
 
     await submit(page).click();
 
-    await expect(page.locator('#email-error')).toHaveText('Informe seu email');
-    await expect(page.locator('#password-error')).toHaveText(
-      'Informe sua senha',
-    );
+    await expect(fieldError(page, 'Email')).toHaveText('Informe seu email');
+    await expect(fieldError(page, 'Senha')).toHaveText('Informe sua senha');
     await expect(
       formAlert(page).getByRole('link', { name: 'Email: Informe seu email' }),
     ).toBeVisible();

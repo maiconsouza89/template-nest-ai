@@ -1,13 +1,13 @@
 # Arquitetura do web
 
-Referência de como o código do web é organizado: as pastas de `apps/web/src/`, o sentido dos imports, o que o lint verifica, o que só roda no servidor e as regras de Cache Components. A sessão e o proxy têm referência própria, em [Sessão](sessao.md), e os componentes, em [Componentes](componentes.md). O porquê de o web chamar a API só do servidor está no [ADR 0018](../../adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md).
+Referência de como o código do web é organizado: as pastas de `apps/web/src/`, o sentido dos imports, o que o lint verifica, o que só roda no servidor e as regras de Cache Components. A sessão e o proxy têm referência própria, em [Sessão](sessao.md), os componentes, em [Componentes](componentes.md), e as páginas da autenticação, em [Páginas de conta](paginas-de-conta.md). O porquê de o web chamar a API só do servidor está no [ADR 0018](../../adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md).
 
 ## Pastas
 
 | Pasta | O que fica | Importa de |
 |---|---|---|
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
-| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há três: `health`, `auth` (login, logout e o menu do cabeçalho) e `account` (o conteúdo de `/account`). | `components`, `lib` |
+| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há três: `health`, `auth` (login, logout, cadastro, verificação de email e o menu do cabeçalho) e `account` (o conteúdo de `/account`). | `components`, `lib` |
 | `src/components/` | Interface compartilhada por mais de uma feature. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md). | `lib` (menos `lib/api`) |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`) e a [sessão](sessao.md) (`session/`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
@@ -86,5 +86,5 @@ Um `AbortSignal.timeout()` antes do `fetch` não quebra a pré-renderização. `
 | Lógica, dados ou componentes próprios em `src/app/` | Numa feature; a página só compõe. |
 | `fetch` direto para a API | O cliente tipado, `getRequestApi()`. |
 | Proteger uma página só com o proxy | `getCurrentUser()` na página e em cada Server Action fechada. Veja [Proteger uma página](../how-to/proteger-uma-pagina.md). |
-| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). |
+| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email) e [`/reset-password`](paginas-de-conta.md#redefinir-a-senha), cujos formulários dependem do token da URL. |
 | Validar em runtime a resposta da API | Os tipos gerados já são o contrato, e o CI falha quando ficam para trás do documento OpenAPI. |

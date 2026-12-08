@@ -70,7 +70,9 @@ Precisa de uma conta cadastrada.
 
    A resposta é 200 com `{"passwordReset":true}`.
 
-4. Confira: faça login com a senha nova. A senha antiga responde 401, e os refresh tokens emitidos antes deixam de funcionar.
+4. Confira: faça login com a senha nova. A senha antiga responde 401, e os refresh tokens emitidos antes deixam de funcionar. No Mailpit chega também o email `Sua senha foi alterada`, sem link.
+
+Com o web rodando, o mesmo fluxo passa pelas páginas: `http://localhost:3000/forgot-password` pede o link, e o link do email abre `/reset-password`.
 
 ## Aceitar um convite
 

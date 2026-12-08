@@ -124,15 +124,17 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 
 | Rota | Sem sessão | Com sessão |
 |---|---|---|
-| Pública: `/`, `/health` e `/session/refresh` | passa | passa |
-| Só sem sessão: `/login` | passa | uma navegação (`GET`) vai para `/account` |
+| Pública: `/`, `/health`, `/session/refresh`, `/verify-email`, `/forgot-password` e `/reset-password` | passa | passa |
+| Só sem sessão: `/login` e `/register` | passa | uma navegação (`GET`) vai para `/account` |
 | Qualquer outra | vai para `/login?next=<caminho e query>` | passa |
 
 - **Fechado por padrão.** Uma rota é pública só quando está na lista de `route-access.ts`, com o caminho exato. Uma página nova já nasce fechada; veja [Proteger uma página](../how-to/proteger-uma-pagina.md).
 - **Arquivos de `public/`** são rotas como as outras: fechados, salvo se entrarem na lista ou no `matcher` do proxy.
 - **Cookie inválido.** Um cookie que não se descriptografa, ou vencido, vale como "sem sessão", e a resposta manda o navegador apagá-lo.
 - **O proxy não renova.** Com o access token vencido e o cookie dentro dos 30 dias, a sessão existe e a requisição passa: quem renova é a página, pelo redirecionamento.
-- **O `POST` de `/login` passa com sessão.** O formulário de uma aba aberta antes do login ainda chega à Server Action, que revoga a sessão que substitui.
+- **O `POST` de `/login` e de `/register` passa com sessão.** O formulário de uma aba aberta antes do login ainda chega à Server Action, que revoga a sessão que substitui.
+- **`/verify-email`** é pública porque o link do email é aberto com ou sem sessão; veja [Páginas de conta](paginas-de-conta.md#verificar-o-email).
+- **`/forgot-password` e `/reset-password`** são públicas, e não só para quem não tem sessão: quem esqueceu a senha não precisa sair antes, e o link do email é aberto com ou sem sessão. Veja [Páginas de conta](paginas-de-conta.md#esqueci-a-senha).
 - **`reauth`.** `/login?...&reauth=1` passa mesmo com sessão. É para onde `getCurrentUser()` manda quando o cookie se descriptografa mas a API recusa um access token recém-emitido: sem isso, o proxy devolveria o login para `/account`, sem fim.
 - O proxy não substitui a checagem real: ele só olha o cookie. Quem confere com a API é `getCurrentUser()`.
 
@@ -148,7 +150,7 @@ As duas Server Actions ficam em `apps/web/src/features/auth/actions.ts`.
 
 - O logout renova antes porque `POST /auth/logout` exige um access token dentro do prazo. Com a API travada, ele espera até 10 s pela renovação e 3 s pela revogação antes de apagar o cookie.
 - Um login recusado não mexe na sessão que o navegador já tinha.
-- O login sempre grava um cookie novo, contra fixação de sessão.
+- O login sempre grava um cookie novo, contra fixação de sessão. O cadastro, que entra em seguida, faz o mesmo; veja [Páginas de conta](paginas-de-conta.md#cadastro).
 - Os erros do formulário seguem o [padrão de erros](componentes.md#erros-de-formulário).
 
 ## Parâmetro `next`

@@ -12,9 +12,9 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
 | `JWT_SECRET` | texto de 32 bytes ou mais | obrigatória | Segredo que assina os access tokens. Veja [Autenticação](autenticacao.md#access-token). |
-| `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. Veja [Autenticação](autenticacao.md#configuração). |
-| `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. Veja [Autenticação](autenticacao.md#configuração). |
-| `ORGANIZATION_INVITATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de convite para uma organização abre, com `?token=`. Veja [Convites](organizacoes.md#convites). |
+| `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. No `.env.example`, a do web: `http://localhost:3000/verify-email`. Veja [Autenticação](autenticacao.md#configuração). |
+| `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. No `.env.example`, `http://localhost:3000/reset-password`. Veja [Autenticação](autenticacao.md#configuração). |
+| `ORGANIZATION_INVITATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de convite para uma organização abre, com `?token=`. No `.env.example`, `http://localhost:3000/accept-invitation`. Veja [Convites](organizacoes.md#convites). |
 | `CORS_ORIGINS` | lista separada por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Pipeline HTTP](pipeline-http.md#cors). |
 | `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](pipeline-http.md#openapi). |
 | `TRUST_PROXY` | `true`, `false` ou lista separada por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis). |

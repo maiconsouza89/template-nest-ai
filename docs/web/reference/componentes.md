@@ -15,7 +15,7 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `apps/web/.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `Button`, `Card`, `Field`, `Input`, `Label`, `Separator` e `Spinner`. O `Label` e o `Separator` entraram como dependências do `Field`.
+Os que existem hoje: `Alert`, `Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Separator` e `Spinner`. O `Label` e o `Separator` entraram como dependências do `Field`.
 
 O que o template mudou no que a CLI gerou:
 
@@ -28,7 +28,7 @@ O que o template mudou no que a CLI gerou:
 A partir de `apps/web/`:
 
 ```bash
-pnpm dlx shadcn@latest add badge
+pnpm dlx shadcn@latest add dialog
 ```
 
 - O arquivo entra em `src/components/ui/`. Rode `pnpm format` depois: a CLI não segue o Prettier do repositório.
@@ -40,16 +40,27 @@ Um componente próprio, usado por mais de uma feature, fica em `src/components/`
 
 ## Erros de formulário
 
-O formulário de login, `apps/web/src/features/auth/login-form.tsx`, é o exemplo.
+Os formulários de login e de cadastro, `login-form.tsx` e `register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que os dois dividem fica na mesma pasta:
+
+| Arquivo | O que tem |
+|---|---|
+| `use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. |
+| `form-field.tsx` | `FormField`: o rótulo, o input, a descrição e o erro de um campo, com o `aria-invalid` e o `aria-describedby`. |
+| `form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
+| `form-state.ts` | `FormState`, o que a Server Action devolve, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
+
+Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-form-state.ts`, que o navegador e a Server Action importam.
 
 | Situação | Como aparece |
 |---|---|
 | Erro de um campo | Mensagem abaixo do campo (`FieldError`), com `data-invalid` no `Field` e `aria-invalid` e `aria-describedby` no input. Depois de uma tentativa de envio, também uma linha no `Alert` do topo, com link para o campo. |
 | Erro do formulário inteiro, como senha errada | Só o `Alert` do topo. |
-| Sucesso que muda de página | `Alert` de sucesso na página de destino. |
+| Sucesso que muda de página | `Alert` de sucesso na página de destino; veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas). |
+| Estado da conta, como o email não verificado | `Badge`. |
 
 - **Sem os balões do navegador:** o `<form>` tem `noValidate`. A validação do HTML continua sendo a fonte da checagem no navegador: o formulário lê o `validity` do input e mostra a própria mensagem, em pt-BR.
-- **Quando a checagem roda:** ao sair do campo e ao enviar, nunca enquanto o usuário digita. Um campo vazio só vira erro no envio.
+- **Quando a checagem roda:** ao sair do campo e ao enviar, nunca enquanto o usuário digita. Um campo vazio só vira erro no envio. Sair do campo para o botão de enviar, ou para um link do formulário, como o **Esqueci a senha** do login, não mostra a mensagem: ela empurraria o botão ou o link para fora do clique.
+- **Os `id` dos campos** vêm do `useId()` do React. Com Cache Components, a página anterior continua no documento, escondida, e dois formulários com um campo `email` teriam o mesmo `id`.
 - **Foco:** depois de um envio com erro, o foco vai para o `Alert`.
 - **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`.
 - **Toast nunca mostra erro.**
@@ -58,7 +69,7 @@ De onde vêm as regras:
 
 | Camada | O que confere |
 |---|---|
-| Navegador | Só os limites que os atributos HTML repetem (`required`, `type="email"`, `maxLength`). |
+| Navegador | Só os limites que os atributos HTML repetem (`required`, `type="email"`, `minLength`, `maxLength`). |
 | Server Action, com Zod | Só a forma e o que impede uma chamada que não pode dar certo. |
 | API | As regras dos campos. Um 400 `validation_error` vira erro no campo de cada `errors[].path`. |
 
