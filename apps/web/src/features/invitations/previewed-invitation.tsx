@@ -1,8 +1,9 @@
 import { connection } from 'next/server';
+import { getRequestApi } from '@/lib/api/request-api';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import type { InvitationPreview } from './invitation';
 import { InvitationUnavailable } from './invitation-unavailable';
-import { previewInvitation } from './preview-invitation';
+import { previewInvitation } from './preview-invitation.api';
 
 interface PreviewedInvitationProps {
   searchParams: SearchParams;
@@ -24,7 +25,7 @@ export async function PreviewedInvitation({
 }: PreviewedInvitationProps) {
   await connection();
   const token = await tokenOf(searchParams, 'invitation');
-  const result = await previewInvitation(token);
+  const result = await previewInvitation(await getRequestApi(), token);
   return result.status === 'pending' ? (
     children({ token, preview: result.preview })
   ) : (

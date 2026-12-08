@@ -19,6 +19,8 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
 
    O texto da interface fica em pt-BR, e o código em inglês.
 
+   Uma página de conta, como o login, o cadastro ou a que um link de email abre, vai em `apps/web/src/app/(auth)/`: o `layout.tsx` do grupo dá a coluna estreita, e a página não repete o `mx-auto max-w-sm`. O grupo não entra na URL, e o tipo das props continua o da URL: `app/(auth)/login/page.tsx` é `/login`, com `PageProps<'/login'>`.
+
 2. A página nasce fechada: sem sessão, o proxy manda para o login. Para ela ser pública, ou para conferir a sessão com a API, veja [Proteger uma página](proteger-uma-pagina.md).
 
 3. Se a página tem lógica, dados ou componentes próprios, ponha-os numa feature, em `apps/web/src/features/<feature>/`, e importe os arquivos direto, sem arquivo barril. Em `src/app/` ficam só os arquivos especiais do Next (`page.tsx`, `layout.tsx`, `error.tsx`, `not-found.tsx`).

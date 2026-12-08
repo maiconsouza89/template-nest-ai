@@ -24,4 +24,5 @@
 | [0018](0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md) | Usar Next.js self-hosted como web, chamando a API só do servidor | accepted | 2026-12-07 |
 | [0019](0019-gerar-o-cliente-da-api-com-openapi-typescript-e-openapi-fetch.md) | Gerar o cliente da API com openapi-typescript e openapi-fetch | accepted | 2026-12-07 |
 | [0020](0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) | Usar shadcn/ui com Base UI nos componentes do web | accepted | 2026-12-07 |
-| [0021](0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) | Guardar a sessão do web num cookie criptografado e renovar fora do proxy | proposed | 2026-12-07 |
+| [0021](0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) | Guardar a sessão do web num cookie criptografado e renovar fora do proxy | accepted | 2026-12-07 |
+| [0022](0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md) | Organizar o web por feature de domínio, com fluxos isolados | accepted | 2026-12-08 |

@@ -13,11 +13,15 @@ Referência das páginas da autenticação e do convite no web: o que cada uma m
 | Aceitar convite | `/accept-invitation?token=` | pública | `acceptInvitation` e `signOutAndContinue` |
 | Conta | `/account` | exige sessão | `resendEmailVerification` |
 
-As ações ficam em `apps/web/src/features/auth/actions.ts`, salvo as do convite, que ficam em `apps/web/src/features/invitations/actions.ts`. O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
+Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`.
+
+As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL. O `layout.tsx` dele dá a coluna estreita (`mx-auto max-w-sm`) de todas; cada página só desenha o `Card`. O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy).
+
+O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
 
 ## Cadastro
 
-`/register`, com o formulário `register-form.tsx`.
+`/register`, com o formulário `register/register-form.tsx`.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -25,7 +29,7 @@ As ações ficam em `apps/web/src/features/auth/actions.ts`, salvo as do convite
 | Senha | `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
 | Nome da organização | `autocomplete="organization"`, até 100 caracteres | "Informe o nome da organização", "Use um nome de 1 a 100 caracteres" |
 
-Os limites repetem os da API e ficam em `REGISTER_LIMITS`, de `register-form-state.ts`. A Server Action só confere que os campos vieram preenchidos e que o email tem forma de email: uma senha curta ou um nome só com espaços chega à API, e o 400 dela vira o erro do campo.
+Os limites repetem os da API e ficam em `REGISTER_LIMITS`, de `register/register-form-state.ts`. A Server Action só confere que os campos vieram preenchidos e que o email tem forma de email: uma senha curta ou um nome só com espaços chega à API, e o 400 dela vira o erro do campo.
 
 O que a ação `register` faz:
 
@@ -46,7 +50,7 @@ O que a ação `register` faz:
 
 `/register?invitation=<token>` é o cadastro de quem foi convidado e não tem conta: o botão **Criar conta** de [`/accept-invitation`](#aceitar-convite) leva a ela. A conta nasce membro da organização do convite, com o email verificado e sem organização própria; veja [Cadastro a convite](../../api/reference/autenticacao.md#cadastro-a-convite) na API.
 
-A página é `apps/web/src/app/register/invitation/page.tsx`. Um rewrite `beforeFiles` do `apps/web/next.config.ts` serve-a quando `/register` tem o parâmetro `invitation`: assim `/register` continua pré-renderizada, com o formulário fora do `<Suspense>`, e esta página carrega pela API. O proxy roda antes do rewrite e vê `/register`, que é só sem sessão.
+A página é `apps/web/src/app/(auth)/register/invitation/page.tsx`. Um rewrite `beforeFiles` do `apps/web/next.config.ts` serve-a quando `/register` tem o parâmetro `invitation`: assim `/register` continua pré-renderizada, com o formulário fora do `<Suspense>`, e esta página carrega pela API. O proxy roda antes do rewrite e vê `/register`, que é só sem sessão.
 
 A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitation`, de `features/invitations`:
 
@@ -56,7 +60,7 @@ A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitat
 | Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.", e nenhum formulário. É o mesmo `InvitationUnavailable` de `/accept-invitation`. |
 | Preview com 429 | O alerta "Não foi possível abrir o convite", com o pedido para aguardar. |
 
-O formulário é o `InvitationRegisterForm`, de `features/auth/invitation-register-form.tsx`, com as regras e as mensagens do campo Senha do [cadastro](#cadastro). O que a ação `registerFromInvitation` faz:
+O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitation-register-form.tsx`, com as regras e as mensagens do campo Senha do [cadastro](#cadastro). O que a ação `registerFromInvitation` faz:
 
 | Situação | Resultado |
 |---|---|
@@ -68,7 +72,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/invitation-regist
 | 400, 429 ou a API não responde | Como no cadastro. |
 
 - **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link do cabeçalho: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
-- **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
+- **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `register/actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
 - **O id da organização do alerta** vem de `GET /organizations`, com o access token novo: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
 - **A resposta traz `Referrer-Policy: no-referrer`**, por uma regra de `headers` com `has` de query no `apps/web/next.config.ts`, só quando há `invitation`, e pela lista `TOKEN_PAGES`, que inclui `/register/invitation`, para quem abre a página pelo caminho dela. O `/register` comum não recebe o header: com `no-referrer`, o navegador envia o formulário sem JavaScript com `Origin: null`, e o Next recusa a Server Action.
 - **A página precisa de JavaScript,** como `/accept-invitation`: o formulário depende do preview. Sem JavaScript, aparece um aviso para ligá-lo.
@@ -95,7 +99,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/invitation-regist
 
 ## Esqueci a senha
 
-`/forgot-password`, com o formulário `forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do campo de senha.
+`/forgot-password`, com o formulário `password-reset/forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do campo de senha.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -116,14 +120,14 @@ O botão **Enviar link** dispara a ação `requestPasswordReset`, que manda o em
 
 ## Redefinir a senha
 
-`/reset-password?token=` é a página que o link do email de redefinição abre; o endereço dela é a `PASSWORD_RESET_URL` da API. O formulário é o `reset-password-form.tsx`.
+`/reset-password?token=` é a página que o link do email de redefinição abre; o endereço dela é a `PASSWORD_RESET_URL` da API. O formulário é o `password-reset/reset-password-form.tsx`.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
 | Senha nova | `type="password"`, `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha nova", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
 | Confirme a senha nova | `type="password"`, `autocomplete="new-password"`, até 128 caracteres | "Confirme a senha nova", "As senhas não conferem" |
 
-Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `form-state.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
+Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset/password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `account-fields.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
 
 O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e a senha em `POST /auth/password/reset`.
 
@@ -175,7 +179,7 @@ O que a ação `acceptInvitation` faz, depois de renovar a sessão, se está na 
 
 ### O email do convite no login
 
-O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem o preenche é o `EmailFromQuery`, de `apps/web/src/features/auth/email-from-query.tsx`, um componente do navegador dentro de `<Suspense>`, como o `NextInput`: assim o formulário continua na página pré-renderizada. Sem JavaScript, o campo fica vazio.
+O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem o preenche é o `EmailFromQuery`, de `apps/web/src/features/auth/login/email-from-query.tsx`, um componente do navegador dentro de `<Suspense>`, como o `NextInput`: assim o formulário continua na página pré-renderizada. Sem JavaScript, o campo fica vazio.
 
 ## Conta
 
@@ -189,7 +193,7 @@ O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem
 
 O alerta de sucesso só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve.
 
-Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, e a chamada, em `find-organization-name.ts`, ao lado.
+Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado.
 
 ## Reenviar o link
 
@@ -207,7 +211,7 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/features/auth/notices.ts`, salvo o do convite, que fica em `apps/web/src/lib/invitation-paths.ts`; a página confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). `/account` confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`, e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login/login-notice.tsx`.
 
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|
@@ -222,7 +226,7 @@ Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso não aparec
 
 ## Mensagens dos erros da API
 
-O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/problem-messages.ts`, um mapa por fluxo, passado a [`problemMessage()`](componentes.md#erros-de-formulário).
+O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMessage()`](componentes.md#erros-de-formulário), no arquivo de mensagens do fluxo, em `apps/web/src/features/auth/`: `login/login-problems.ts`, `register/register-problems.ts` e, para os dois fluxos que pedem um link por email, `link-request-problems.ts`, na raiz.
 
 | Mapa | Código | Mensagem |
 |---|---|---|
@@ -235,7 +239,8 @@ O que cada código quer dizer em cada fluxo fica em `apps/web/src/features/auth/
 
 | O quê | Onde |
 |---|---|
-| A mensagem de cada código | `src/features/auth/problem-messages.spec.ts` |
+| A mensagem de cada código | `src/features/auth/login/login-problems.spec.ts`, `src/features/auth/register/register-problems.spec.ts` e `src/features/auth/link-request-problems.spec.ts` |
+| O token recusado de um link (`isRefusedLinkToken()`) | `src/features/auth/link-request-problems.spec.ts` |
 | O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |

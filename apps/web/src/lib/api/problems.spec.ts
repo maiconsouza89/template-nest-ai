@@ -1,21 +1,11 @@
+import { problem } from '../../../test/problem';
 import {
   GENERIC_ERROR,
   GENERIC_FIELD_ERROR,
-  type Problem,
   problemCode,
   problemFieldErrors,
   problemMessage,
 } from './problems';
-
-const problem = (code: string, errors?: Problem['errors']): Problem => ({
-  type: `/problems/${code}`,
-  title: 'Title',
-  status: 400,
-  detail: 'A detail in English.',
-  instance: '/api/v1/auth/login',
-  requestId: 'request-id',
-  errors,
-});
 
 describe('problemCode', () => {
   it('reads the code from the type', () => {

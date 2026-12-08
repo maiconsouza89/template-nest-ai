@@ -2,6 +2,53 @@
 
 ## Não lançado
 
+### 2026-12-08 — Estrutura do web: o route group `(auth)`
+
+O passo 4 de 4, o último, da [spec da estrutura do web](product/specs/web-estrutura/README.md). As URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+
+- **`src/app/(auth)/`.** As sete páginas de conta (`/login`, `/register`, `/register/invitation`, `/forgot-password`, `/reset-password`, `/verify-email` e `/accept-invitation`) entram no route group, que não entra na URL. `/`, `/health`, `/account` e `/session/refresh` ficam fora.
+- **O invólucro num lugar só.** O `mx-auto max-w-sm` que cada página repetia no `Card` passa para o `layout.tsx` do grupo. O DOM ganha um `<div>` em volta da página; a largura não muda.
+- **O acesso não muda.** O proxy não vê o grupo: quem diz se uma página é pública continua sendo `route-access.ts`.
+
+Documentos: [Criar uma página](web/how-to/criar-uma-pagina.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md#tornar-uma-página-pública) · [Páginas de conta](web/reference/paginas-de-conta.md) · [Sessão](web/reference/sessao.md#proxy) · [Arquitetura](web/reference/arquitetura.md#pastas)
+
+### 2026-12-08 — Estrutura do web: ações finas
+
+O passo 3 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+
+- **Arquivos de dados.** Toda chamada à API de uma feature fica num arquivo `*.api.ts`, que recebe o `ApiClient`, declara o próprio timeout e devolve um resultado simples, sem React, Next, sessão nem `FormData`. Quem cria o cliente é a Server Action ou o Server Component. Em `auth`: `request-tokens.api.ts`, `register/create-account.api.ts`, `register/find-only-organization.api.ts`, `email-verification/confirm-email.api.ts`, `email-verification/request-email-verification.api.ts`, `email-verification/read-email-verified.api.ts`, `password-reset/send-reset-link.api.ts` e `password-reset/set-new-password.api.ts`. Em `invitations`: `join-organization.api.ts`, e `preview-invitation.api.ts` e `find-organization-name.api.ts`, que deixam de criar o cliente. `get-health.ts` vira `get-health.api.ts`.
+- **Ações finas.** As Server Actions de `auth` e de `invitations` leem o `FormData`, validam, chamam o arquivo de dados, montam o estado do formulário e redirecionam.
+- **`ApiAnswer`.** `src/lib/api/answer.ts` traz `answerOf()`, que transforma a chamada do openapi-fetch num resultado sem exceção: o status e o corpo de um sucesso, o status e o problema de uma recusa, ou nenhum status, sem resposta.
+- **Duas regras novas no dependency-cruiser**, que fecham a pendência da spec com o sufixo, como decidiu o mantenedor. `data-file-no-framework` reprova um arquivo de dados que importa o React, o Next, `src/lib/session/` ou `getRequestApi()`. `data-file-gets-the-client` reprova um que importa `createApiClient()`: ele recebe o cliente.
+- **Testes.** Um spec por arquivo de dados, contra a API falsa, em cada resposta que quem o usa distingue. O `useFakeApi()`, de `apps/web/test/unit-api.ts`, sobe a API falsa por arquivo de specs e a zera antes de cada teste.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#a-divisão-dentro-de-uma-feature) · [Cliente da API](web/reference/cliente-da-api.md#apianswer) · [Testes](web/reference/testes.md#unidade) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Glossário](glossario.md)
+
+### 2026-12-08 — Estrutura do web: os fluxos de `auth`
+
+O passo 2 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+
+- **Um fluxo por pasta.** `features/auth/` se divide em `login/`, `register/`, `email-verification/`, `password-reset/` e `user-menu/`, cada um com os componentes, o estado do formulário e as mensagens dele. O `actions.ts` de 592 linhas vira um `actions.ts` por fluxo, que ainda chama a API direto, até o passo 3.
+- **A raiz de `auth`.** O que dois fluxos dividem: `account-fields.ts`, `account-schemas.ts`, `link-request-problems.ts`, com `LINK_REQUEST_PROBLEMS` e `isRefusedLinkToken()`, e `request-tokens.ts`. `problem-messages.ts` se divide em `login/login-problems.ts`, `register/register-problems.ts` e `link-request-problems.ts`, cada um com o seu spec.
+- **Duas regras novas no dependency-cruiser.** `flow-not-to-flow` reprova um fluxo que importa outro da mesma feature, e `feature-root-not-to-flow`, um arquivo da raiz que importa de um fluxo.
+- **Além da spec.** Dois pontos, decididos com o mantenedor:
+  - `requestTokens()` fica na raiz, em `request-tokens.ts`, e não em `login/`: o cadastro também entra logo depois de criar a conta, e `register/` não pode importar de `login/`;
+  - o `emailSchema` fica em `account-schemas.ts`, e não em `account-fields.ts`: os formulários importam `account-fields.ts` no navegador, e o Zod entraria no bundle, num chunk de 114 KB.
+- **Testes.** `isRefusedLinkToken()` ganha teste de unidade. O `problem()` que os specs das mensagens repetiam vai para `apps/web/test/problem.ts`.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#fluxos-de-uma-feature) · [Páginas de conta](web/reference/paginas-de-conta.md#mensagens-dos-erros-da-api) · [Sessão](web/reference/sessao.md#login-e-logout) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Testes](web/reference/testes.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Glossário](glossario.md)
+
+### 2026-12-08 — Estrutura do web: o compartilhado
+
+O passo 1 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md), com a spec e o [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md). Nada muda para o usuário: as URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+
+- **Formulário fora de `auth`.** `form-field.tsx`, `form-alert.tsx` e `next-input.tsx` vão para `src/components/form/`; `form-state.ts` e `use-field-checks.ts`, para `src/lib/form/`, junto com `form-data.ts`, que sai de `src/lib/`. A próxima feature monta um formulário sem importar de `auth`.
+- **Mensagens da conta.** `EMAIL_MESSAGES`, `NEW_PASSWORD_LIMITS` e `NEW_PASSWORD_MESSAGES` saem de `form-state.ts`, que fica sem domínio, para `features/auth/account-fields.ts`. A spec os põe nesse arquivo no passo 2, mas sem ele `form-state.ts` não sairia de `auth`. O `emailSchema` entra nele no passo 2.
+- **Caminhos num lugar só.** `features/auth/notices.ts` e `src/lib/invitation-paths.ts` viram `src/lib/navigation.ts`, agrupado pela página de destino.
+- **Regra do compartilhado.** O que não conhece o domínio vai para `components/` ou `lib/` desde o primeiro uso, e não mais quando a segunda feature precisar.
+
+Documentos: [Arquitetura](web/reference/arquitetura.md#caminhos-com-aviso-ou-com-token) · [Componentes](web/reference/componentes.md#erros-de-formulário) · [Páginas de conta](web/reference/paginas-de-conta.md#avisos-entre-páginas) · [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md)
+
 ### 2026-12-08 — Criar conta a partir de um convite
 
 A fatia 6, a última, da [spec da autenticação no web](product/specs/web-autenticacao/fatia-6-criar-conta-a-partir-de-convite.md): quem recebe um convite e não tem conta se cadastra pelo link e entra já como membro da organização, com o email verificado e sem criar uma organização própria.

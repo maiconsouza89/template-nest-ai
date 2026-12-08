@@ -26,6 +26,25 @@ module.exports = {
       to: { path: '^src/features/', pathNot: '^src/features/$1/' },
     },
     {
+      name: 'flow-not-to-flow',
+      comment:
+        'A flow of a feature (a subfolder of it) does not import another: what two flows share goes to a file at the root of the feature.',
+      severity: 'error',
+      from: { path: '^src/features/([^/]+)/([^/]+)/', pathNot: TEST_CODE },
+      to: {
+        path: '^src/features/$1/[^/]+/',
+        pathNot: '^src/features/$1/$2/',
+      },
+    },
+    {
+      name: 'feature-root-not-to-flow',
+      comment:
+        'A file at the root of a feature does not import from its flows: what is shared does not depend on who uses it.',
+      severity: 'error',
+      from: { path: '^src/features/([^/]+)/[^/]+$', pathNot: TEST_CODE },
+      to: { path: '^src/features/$1/[^/]+/' },
+    },
+    {
       name: 'components-not-to-features-or-app',
       comment:
         'src/components/ is shared UI: it knows neither the features nor the routes.',
@@ -44,7 +63,7 @@ module.exports = {
     {
       name: 'api-client-only-in-features',
       comment:
-        'Only a feature and the session call the API: a page or a component gets the data from a function of src/features/ or of src/lib/session/.',
+        'Only a feature and the session call the API: a page or a component gets the data from a data file of src/features/ (*.api.ts), or from src/lib/session/.',
       severity: 'error',
       from: {
         path: '^src/',
@@ -56,6 +75,33 @@ module.exports = {
         ],
       },
       to: { path: '^src/lib/api/' },
+    },
+
+    {
+      name: 'data-file-no-framework',
+      comment:
+        'A data file (*.api.ts) gets the ApiClient, calls the API and gives back a plain result: no React, no Next and no session, and the one who calls it makes the client.',
+      severity: 'error',
+      from: { path: '\\.api\\.ts$', pathNot: TEST_CODE },
+      to: {
+        path: [
+          '(^|/)node_modules/(react|react-dom|next)/',
+          '^src/lib/session/',
+          '^src/lib/api/request-api\\.ts$',
+        ],
+      },
+    },
+
+    {
+      name: 'data-file-gets-the-client',
+      comment:
+        'A data file (*.api.ts) gets the ApiClient from who calls it, which makes it for the request: it only imports the type of the client.',
+      severity: 'error',
+      from: { path: '\\.api\\.ts$', pathNot: TEST_CODE },
+      to: {
+        path: '^src/lib/api/client\\.ts$',
+        dependencyTypesNot: ['type-only'],
+      },
     },
 
     // ── Hygiene ─────────────────────────────────────────────────────────────

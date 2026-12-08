@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AccountDetails } from '@/features/account/account-details';
-import { EmailVerificationStatus } from '@/features/auth/email-verification-status';
+import { EmailVerificationStatus } from '@/features/auth/email-verification/email-verification-status';
 import { InvitationAcceptedNotice } from '@/features/invitations/invitation-accepted-notice';
 
 export const metadata: Metadata = { title: 'Sua conta' };

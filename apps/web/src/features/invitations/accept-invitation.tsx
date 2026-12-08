@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { invitationPath, invitationRegisterPath } from '@/lib/invitation-paths';
+import { getRequestApi } from '@/lib/api/request-api';
+import { invitationPath, invitationRegisterPath } from '@/lib/navigation';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { getCurrentUser } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
@@ -10,7 +11,7 @@ import { AcceptInvitationForm } from './accept-invitation-form';
 import { signOutAndContinue } from './actions';
 import { roleLabel } from './invitation';
 import { InvitationUnavailable } from './invitation-unavailable';
-import { previewInvitation } from './preview-invitation';
+import { previewInvitation } from './preview-invitation.api';
 
 /**
  * The page of the link of an invitation: what it is, from the preview of
@@ -30,7 +31,7 @@ export async function AcceptInvitation({
   // the login, and comes back here either way.
   const session = await getSession();
   const [result, user] = await Promise.all([
-    previewInvitation(token),
+    getRequestApi().then((api) => previewInvitation(api, token)),
     session ? getCurrentUser(page) : null,
   ]);
 

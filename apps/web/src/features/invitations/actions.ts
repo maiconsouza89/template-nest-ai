@@ -2,8 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { type Problem, problemMessage } from '@/lib/api/problems';
-import { textOf } from '@/lib/form-data';
-import { invitationAcceptedPath, invitationPath } from '@/lib/invitation-paths';
+import { textOf } from '@/lib/form/form-data';
+import { invitationAcceptedPath, invitationPath } from '@/lib/navigation';
 import {
   getAuthenticatedApi,
   redirectRefusedSession,
@@ -12,8 +12,7 @@ import { renewSession } from '@/lib/session/renew-session';
 import { signOut } from '@/lib/session/revoke-session';
 import { loginPath } from '@/lib/session/safe-next';
 import type { AcceptInvitationState } from './accept-invitation-state';
-
-const TIMEOUT_MS = 10_000;
+import { joinOrganization } from './join-organization.api';
 
 /**
  * Accepts the invitation of the token with the account of the session, and
@@ -45,23 +44,14 @@ export async function acceptInvitation(
   const api = await getAuthenticatedApi(page);
   if (!api) redirect(loginPath(page));
 
-  let answer;
-  try {
-    answer = await api.POST('/api/v1/organizations/invitations/accept', {
-      body: { token },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    return failed();
-  }
-  const { data, response, error } = answer;
-  if (data) redirect(invitationAcceptedPath(data.id));
+  const answer = await joinOrganization(api, token);
+  if (answer.ok) redirect(invitationAcceptedPath(answer.data.id));
   // The call itself is the real check of the session.
-  if (response.status === 401) await redirectRefusedSession(page);
+  if (answer.status === 401) await redirectRefusedSession(page);
   // 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` or a
   // 400 on the token: the page of the link tells which.
-  if ([400, 403, 422].includes(response.status)) redirect(page);
-  return failed(error);
+  if ([400, 403, 422].includes(answer.status ?? 0)) redirect(page);
+  return failed(answer.problem);
 }
 
 /**

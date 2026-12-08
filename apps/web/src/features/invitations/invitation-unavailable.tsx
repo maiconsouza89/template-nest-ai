@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { InvitationPreviewResult } from './preview-invitation';
+import type { InvitationPreviewResult } from './preview-invitation.api';
 
 /**
  * What a page of an invitation shows when the preview has none: one no

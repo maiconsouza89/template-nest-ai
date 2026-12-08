@@ -22,25 +22,37 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
    O componente lê o cookie, então é dinâmico: fica dentro de `<Suspense>` na página, como em [Criar uma página](criar-uma-pagina.md).
 
-2. Para chamar uma rota fechada da API, use `getAuthenticatedApi()`, com o mesmo caminho. Ele manda o access token da sessão e, como `getCurrentUser()`, redireciona para `/session/refresh` quando o token está na hora de renovar. Se a API responder 401 mesmo assim, chame `redirectRefusedSession()`:
+2. Para chamar uma rota fechada da API, o componente cria o cliente com `getAuthenticatedApi()`, com o mesmo caminho, e o passa ao [arquivo de dados](chamar-uma-rota-da-api.md). Ele manda o access token da sessão e, como `getCurrentUser()`, redireciona para `/session/refresh` quando o token está na hora de renovar. Se a API responder 401 mesmo assim, chame `redirectRefusedSession()`:
 
    ```ts
-   // apps/web/src/features/organizations/get-organizations.ts
+   // apps/web/src/features/organizations/list-organizations.api.ts
+   import 'server-only';
+   import { answerOf } from '@/lib/api/answer';
+   import type { ApiClient } from '@/lib/api/client';
+
+   export const listOrganizations = (api: ApiClient) =>
+     answerOf(
+       api.GET('/api/v1/organizations', { signal: AbortSignal.timeout(5_000) }),
+     );
+   ```
+
+   ```tsx
+   // apps/web/src/features/organizations/organization-list.tsx
+   import { connection } from 'next/server';
    import {
      getAuthenticatedApi,
      redirectRefusedSession,
    } from '@/lib/session/current-user';
+   import { listOrganizations } from './list-organizations.api';
 
-   export async function getOrganizations() {
+   export async function OrganizationList() {
+     await connection();
      const api = await getAuthenticatedApi('/organizations');
-     if (!api) return { status: 'signed-out' } as const;
-     const { data, response } = await api.GET('/api/v1/organizations', {
-       signal: AbortSignal.timeout(5_000),
-     });
-     if (response.status === 401) await redirectRefusedSession('/organizations');
-     return data
-       ? ({ status: 'ok', organizations: data.items } as const)
-       : ({ status: 'unavailable' } as const);
+     if (!api) return null;
+     const answer = await listOrganizations(api);
+     if (answer.status === 401) await redirectRefusedSession('/organizations');
+     if (!answer.ok) return <p>Tente de novo em instantes.</p>;
+     return <p>{answer.data.items.length} organizações</p>;
    }
    ```
 
@@ -62,7 +74,7 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
    }
    ```
 
-   Uma ação que só faz uma chamada à API pode trocar o `getCurrentUser()` por `getAuthenticatedApi()` e tratar o 401 da chamada com `redirectRefusedSession()`, como no passo 2: a chamada é a checagem. É o que faz `resendEmailVerification`, em `apps/web/src/features/auth/actions.ts`.
+   Uma ação que só faz uma chamada à API pode trocar o `getCurrentUser()` por `getAuthenticatedApi()` e tratar o 401 da chamada com `redirectRefusedSession()`, como no passo 2: a chamada é a checagem. É o que faz `resendEmailVerification`, em `apps/web/src/features/auth/email-verification/actions.ts`.
 
    O `renewSession()` renova o access token na própria ação, que pode gravar o cookie. Sem ele, `getCurrentUser()` redirecionaria para `/session/refresh` quando o token estivesse na hora de renovar, e o formulário enviado se perderia. Veja [Sessão](../reference/sessao.md#onde-a-renovação-roda).
 
@@ -72,9 +84,11 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
 Acrescente o caminho exato a `PUBLIC_ROUTES`, em `apps/web/src/lib/session/route-access.ts`, e um caso ao `route-access.spec.ts`. Uma página só para quem não tem sessão, como o login, vai em `GUEST_ROUTES`.
 
+Pôr a página em `src/app/(auth)/` não a torna pública: o proxy vê a URL, e o route group não entra nela. O grupo só dá o invólucro das páginas de conta.
+
 ## Mostrar algo diferente a quem está logado
 
-Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, sem redirecionar. O menu do cabeçalho, `apps/web/src/features/auth/user-menu.tsx`, é o exemplo.
+Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, sem redirecionar. O menu do cabeçalho, `apps/web/src/features/auth/user-menu/user-menu.tsx`, é o exemplo.
 
 `findCurrentUser()` não renova: com o access token na hora de renovar, devolve `null`. O cabeçalho pede a renovação pelo navegador, e a página é rendida de novo, com a conta, logo depois.
 
@@ -82,7 +96,7 @@ Numa página pública, use `findCurrentUser()`: ele devolve a conta ou `null`, s
 
 | Sintoma | Causa |
 |---|---|
-| A página pública redireciona para o login | O caminho não está em `PUBLIC_ROUTES`, ou está com outra grafia: a lista compara o caminho exato. |
+| A página pública redireciona para o login | O caminho não está em `PUBLIC_ROUTES`, ou está com outra grafia: a lista compara o caminho exato. Estar em `(auth)/` não conta. |
 | Uma imagem de `public/` não carrega para quem não tem sessão | Arquivos de `public/` passam pelo proxy. Liste o caminho em `PUBLIC_ROUTES` ou exclua-o no `matcher` de `apps/web/src/proxy.ts`. |
 | O login funciona e a página volta ao login, sem erro | O navegador descartou o cookie: o web está em HTTP fora do `localhost`. Veja [Sessão](../reference/sessao.md#cookie). |
 | Um formulário enviado some de vez em quando, e a página volta sem a mudança | A Server Action não chama `renewSession()` antes de `getCurrentUser()`: com o access token na hora de renovar, ela redireciona em vez de continuar. |
