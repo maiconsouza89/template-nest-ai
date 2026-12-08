@@ -83,7 +83,7 @@ O login depende de cinco coisas fora da imagem.
 
 5. **Sticky session com mais de uma instância do web.** O web renova a sessão uma troca por vez, e isso só vale dentro de uma instância. Sem afinidade, duas requisições do mesmo navegador podem renovar em instâncias diferentes: a API recebe o mesmo refresh token duas vezes, revoga a família, e o usuário volta ao login. No ALB, ligue a stickiness do target group, por cookie do load balancer. Com uma instância só, não é preciso. Veja [Por que a sessão renova uma troca por vez](../explanation/por-que-a-sessao-renova-uma-troca-por-vez.md#com-várias-instâncias).
 
-A Vercel não é suportada para a autenticação: lá a API não tem uma faixa de endereços do web em que confiar. Veja o [ADR 0021](../../adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md).
+A Vercel não é suportada para a autenticação: lá a API não tem uma faixa de endereços do web em que confiar. Suportá-la exigiria o IP do cliente num header assinado com um segredo dividido com a API, e uma janela de tolerância de reuso na API. Veja o [ADR 0021](../../adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md).
 
 ## Se algo der errado
 

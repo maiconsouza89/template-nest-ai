@@ -7,7 +7,7 @@ Referência das duas camadas de teste do web, da API falsa que as duas usam, do 
 | Unidade | `src/**/*.spec.ts` e `src/**/*.spec.tsx`, ao lado do código | Vitest e Testing Library | `pnpm test` | nada |
 | e2e | `test/e2e/*.e2e-spec.ts` | Playwright, no Chromium | `pnpm test:e2e` | o navegador do Playwright |
 
-Nenhuma das duas usa Docker, banco ou a API de verdade.
+Nenhuma das duas usa Docker, banco ou a API de verdade. Ainda não há testes de jornada, que rodariam o build da API e do web juntos, com PostgreSQL e Mailpit em container.
 
 ## Unidade
 
