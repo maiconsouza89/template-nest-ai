@@ -18,9 +18,9 @@ Se cada uma fizesse a sua troca, a primeira ganharia um par novo e a segunda apr
 
 A autenticação da API é do `@nestjs/authentication` ([ADR 0009](../../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md)), e nele duas trocas simultâneas do mesmo token contam como reuso, por desenho. O pacote deixa a solução com o cliente: fazer uma troca por vez e esperar a resposta.
 
-Outros servidores de autorização resolvem do lado deles, com uma janela de tolerância: por alguns segundos depois da troca, o token anterior ainda é aceito e devolve o mesmo par. A Auth0 chama isso de *rotation overlap period*, e a Okta, de *grace period*, com 30 s por padrão. O pacote não tem essa janela, e escrevê-la à mão, em volta do `TokenService`, seria reescrever a parte de segurança que o ADR 0009 entregou a ele.
+Outros servidores de autorização resolvem do lado deles, com uma janela de tolerância: por alguns segundos depois da troca, o token anterior ainda é aceito e devolve o mesmo par. A [Auth0](https://auth0.com/docs/secure/tokens/refresh-tokens/configure-refresh-token-rotation) chama isso de *rotation overlap period*, e a [Okta](https://developer.okta.com/docs/guides/refresh-tokens/refresh-token-rotation/), de *grace period*, com 30 s por padrão. O pacote não tem essa janela, e escrevê-la à mão, em volta do `TokenService`, seria reescrever a parte de segurança que o ADR 0009 entregou a ele.
 
-Nenhuma norma trata do caso: o RFC 9700 e o RFC 10017 descrevem a rotação e a revogação no reuso, e não falam de trocas simultâneas. A [pesquisa](../../product/research/web-autenticacao/relatorio.md#a-corrida-do-refresh) traz as fontes.
+Nenhuma norma trata do caso: o [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) e o [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html) descrevem a rotação e a revogação no reuso, e não falam de trocas simultâneas. O [Auth.js](https://authjs.dev/guides/refresh-token-rotation) reconhece a corrida e não traz solução pronta: cita uma trava, com o custo de virar um gargalo.
 
 ## O single-flight
 
@@ -66,6 +66,6 @@ As alternativas ficaram de fora por custo:
 |---|---|
 | Uma trava num Redis, dividida entre as instâncias | Traz um serviço a mais para o web operar, só para a renovação. |
 | A sessão guardada no servidor, com um id no cookie | O mesmo: Redis ou banco no web. Foi descartada no ADR 0021. |
-| A janela de tolerância na API | É a solução certa, e depende do pacote. Está nas pendências da [spec](../../product/specs/web-autenticacao/README.md#pendências): pedir ao `@nestjs/authentication`. |
+| A janela de tolerância na API | É a solução certa, e depende do pacote: fica pendente, à espera de um pedido ao `@nestjs/authentication`. |
 
 É também por isso que a Vercel não é suportada para a autenticação: lá cada requisição pode cair numa função diferente, e o single-flight quase nunca junta duas.

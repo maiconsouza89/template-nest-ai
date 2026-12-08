@@ -29,7 +29,7 @@ O que o JWE guarda:
 | `exp` | Quando a sessão termina se não for renovada: 30 dias depois do `iat`. |
 
 - Os 30 dias são a constante `SESSION_TTL_SECONDS`, de `renewal.ts`, que repete o `REFRESH_TOKEN_TTL` de `apps/api/src/config/auth.config.ts`: a API não diz o prazo do refresh token na resposta. Ao mudar um, mude o outro.
-- A chave é a [`SESSION_SECRET`](configuracao.md#variáveis-de-ambiente), o base64 de 32 bytes. Trocá-la desloga todo mundo.
+- A chave é a [`SESSION_SECRET`](configuracao.md#variáveis-de-ambiente), o base64 de 32 bytes. Trocá-la desloga todo mundo. Trocar sem deslogar exigiria aceitar a chave anterior junto com a nova, pela função que escolhe a chave no `jwtDecrypt`, do `jose`; o web ainda não faz isso.
 - O prefixo `__Host-` faz o navegador recusar o cookie sem `Secure`, com `Domain` ou com outro `Path`. Por isso o web apaga o cookie regravando-o com os mesmos atributos e `Max-Age=0`: o `cookies().delete()` do Next escreve um `Set-Cookie` sem `Secure`, que o navegador ignora.
 - **HTTP fora do `localhost`:** o navegador descarta o cookie, e o login volta à página de login sem erro. Abrir o `pnpm web:dev` pelo IP da máquina, de outro aparelho, cai nesse caso. O Safari pode recusar o cookie também em `http://localhost`.
 
@@ -114,7 +114,7 @@ A API revoga a família de um refresh token que recebe duas vezes. `renewSession
 - uma falha (a API não respondeu) chega a todos que esperavam e não fica guardada: a próxima chamada tenta de novo;
 - o mapa fica no `globalThis`, porque o bundler pode carregar o módulo uma vez para os Route Handlers e outra para as páginas.
 
-**Uma troca que o navegador não recebe custa a sessão.** Se a API troca o token e a resposta não chega ao navegador (o web desistiu aos 10 s, ou a aba fechou no meio), o cookie fica com um refresh token gasto. Dentro dos 30 s, a próxima requisição recebe o resultado guardado; depois, a API vê um reuso, e o usuário faz login de novo. Só uma janela de tolerância na API resolveria; veja as pendências da [spec](../../product/specs/web-autenticacao/README.md#pendências).
+**Uma troca que o navegador não recebe custa a sessão.** Se a API troca o token e a resposta não chega ao navegador (o web desistiu aos 10 s, ou a aba fechou no meio), o cookie fica com um refresh token gasto. Dentro dos 30 s, a próxima requisição recebe o resultado guardado; depois, a API vê um reuso, e o usuário faz login de novo. Só uma janela de tolerância na API resolveria, e ela depende do `@nestjs/authentication`; veja [Por que a sessão renova uma troca por vez](../explanation/por-que-a-sessao-renova-uma-troca-por-vez.md#com-várias-instâncias).
 
 **Só vale dentro de uma instância do web.** Com mais de uma, o load balancer precisa de sticky session; veja [Rodar a imagem de produção](../how-to/rodar-a-imagem-de-producao.md#em-produção).
 

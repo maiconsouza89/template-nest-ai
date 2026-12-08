@@ -2,9 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-08 — Specs da autenticação e da estrutura do web saem do repositório
+
+Só documentação: nenhum código muda. A spec da autenticação no web, com as seis fatias e a pesquisa que a precedeu, e a spec da estrutura do web, com os quatro passos, já foram entregues e saem de `docs/product/`. O estado atual continua em `docs/api/`, `docs/web/` e nos ADRs 0020 a 0022, que já traziam as fontes de cada decisão.
+
+- **Pendências.** As que continuam abertas passam para o documento do assunto: a janela de tolerância de reuso, em [Sessão](web/reference/sessao.md) e em [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md); a resposta genérica no cadastro, em [Autenticação](api/reference/autenticacao.md); dois segredos de sessão ao mesmo tempo, em [Sessão](web/reference/sessao.md#cookie); o suporte à Vercel, em [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md); e os testes de jornada, em [Testes do web](web/reference/testes.md). A da estrutura já tinha sido fechada no passo 3.
+- **Fontes.** A explicação da renovação passa a citar direto o RFC 9700, o RFC 10017, a Auth0, a Okta e o Auth.js, que antes estavam na pesquisa.
+- **Links.** O glossário e as entradas antigas deste changelog deixam de apontar para as specs.
+- A convenção do `AGENTS.md` continua: uma mudança grande nova ainda começa com pesquisa e spec em `docs/product/`.
+
+Documentos: [Sessão](web/reference/sessao.md) · [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md) · [Autenticação](api/reference/autenticacao.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md) · [Testes do web](web/reference/testes.md) · [Glossário](glossario.md)
+
 ### 2026-12-08 — Estrutura do web: o route group `(auth)`
 
-O passo 4 de 4, o último, da [spec da estrutura do web](product/specs/web-estrutura/README.md). As URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+O passo 4 de 4, o último, da spec da estrutura do web. As URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
 
 - **`src/app/(auth)/`.** As sete páginas de conta (`/login`, `/register`, `/register/invitation`, `/forgot-password`, `/reset-password`, `/verify-email` e `/accept-invitation`) entram no route group, que não entra na URL. `/`, `/health`, `/account` e `/session/refresh` ficam fora.
 - **O invólucro num lugar só.** O `mx-auto max-w-sm` que cada página repetia no `Card` passa para o `layout.tsx` do grupo. O DOM ganha um `<div>` em volta da página; a largura não muda.
@@ -14,7 +25,7 @@ Documentos: [Criar uma página](web/how-to/criar-uma-pagina.md) · [Proteger uma
 
 ### 2026-12-08 — Estrutura do web: ações finas
 
-O passo 3 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+O passo 3 de 4 da spec da estrutura do web. Nada muda para o usuário: os e2e passam sem alteração.
 
 - **Arquivos de dados.** Toda chamada à API de uma feature fica num arquivo `*.api.ts`, que recebe o `ApiClient`, declara o próprio timeout e devolve um resultado simples, sem React, Next, sessão nem `FormData`. Quem cria o cliente é a Server Action ou o Server Component. Em `auth`: `request-tokens.api.ts`, `register/create-account.api.ts`, `register/find-only-organization.api.ts`, `email-verification/confirm-email.api.ts`, `email-verification/request-email-verification.api.ts`, `email-verification/read-email-verified.api.ts`, `password-reset/send-reset-link.api.ts` e `password-reset/set-new-password.api.ts`. Em `invitations`: `join-organization.api.ts`, e `preview-invitation.api.ts` e `find-organization-name.api.ts`, que deixam de criar o cliente. `get-health.ts` vira `get-health.api.ts`.
 - **Ações finas.** As Server Actions de `auth` e de `invitations` leem o `FormData`, validam, chamam o arquivo de dados, montam o estado do formulário e redirecionam.
@@ -26,7 +37,7 @@ Documentos: [Arquitetura](web/reference/arquitetura.md#a-divisão-dentro-de-uma-
 
 ### 2026-12-08 — Estrutura do web: os fluxos de `auth`
 
-O passo 2 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md). Nada muda para o usuário: os e2e passam sem alteração.
+O passo 2 de 4 da spec da estrutura do web. Nada muda para o usuário: os e2e passam sem alteração.
 
 - **Um fluxo por pasta.** `features/auth/` se divide em `login/`, `register/`, `email-verification/`, `password-reset/` e `user-menu/`, cada um com os componentes, o estado do formulário e as mensagens dele. O `actions.ts` de 592 linhas vira um `actions.ts` por fluxo, que ainda chama a API direto, até o passo 3.
 - **A raiz de `auth`.** O que dois fluxos dividem: `account-fields.ts`, `account-schemas.ts`, `link-request-problems.ts`, com `LINK_REQUEST_PROBLEMS` e `isRefusedLinkToken()`, e `request-tokens.ts`. `problem-messages.ts` se divide em `login/login-problems.ts`, `register/register-problems.ts` e `link-request-problems.ts`, cada um com o seu spec.
@@ -40,7 +51,7 @@ Documentos: [Arquitetura](web/reference/arquitetura.md#fluxos-de-uma-feature) ·
 
 ### 2026-12-08 — Estrutura do web: o compartilhado
 
-O passo 1 de 4 da [spec da estrutura do web](product/specs/web-estrutura/README.md), com a spec e o [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md). Nada muda para o usuário: as URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
+O passo 1 de 4 da spec da estrutura do web, com a spec e o [ADR 0022](adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md). Nada muda para o usuário: as URLs, os textos e o comportamento ficam iguais, e os e2e passam sem alteração.
 
 - **Formulário fora de `auth`.** `form-field.tsx`, `form-alert.tsx` e `next-input.tsx` vão para `src/components/form/`; `form-state.ts` e `use-field-checks.ts`, para `src/lib/form/`, junto com `form-data.ts`, que sai de `src/lib/`. A próxima feature monta um formulário sem importar de `auth`.
 - **Mensagens da conta.** `EMAIL_MESSAGES`, `NEW_PASSWORD_LIMITS` e `NEW_PASSWORD_MESSAGES` saem de `form-state.ts`, que fica sem domínio, para `features/auth/account-fields.ts`. A spec os põe nesse arquivo no passo 2, mas sem ele `form-state.ts` não sairia de `auth`. O `emailSchema` entra nele no passo 2.
@@ -51,7 +62,7 @@ Documentos: [Arquitetura](web/reference/arquitetura.md#caminhos-com-aviso-ou-com
 
 ### 2026-12-08 — Criar conta a partir de um convite
 
-A fatia 6, a última, da [spec da autenticação no web](product/specs/web-autenticacao/fatia-6-criar-conta-a-partir-de-convite.md): quem recebe um convite e não tem conta se cadastra pelo link e entra já como membro da organização, com o email verificado e sem criar uma organização própria.
+A fatia 6, a última, da spec da autenticação no web: quem recebe um convite e não tem conta se cadastra pelo link e entra já como membro da organização, com o email verificado e sem criar uma organização própria.
 
 - **API: cadastro a convite.** `POST /auth/register` aceita `{ email, password, organizationName }` ou `{ email, password, invitationToken }`, nunca os dois nem nenhum (`z.xor`). Com o token, `OrganizationsService.createFromInvitation` gasta o convite, cria a conta já verificada e o vínculo com o papel do convite num único `@Transactional()`, sem organização própria e sem email de verificação. Um token que não vale responde 422 `invalid_invitation_token`; outro email, 403 `invitation_email_mismatch`; email cadastrado, 409. Nos dois últimos, o convite continua pendente. O aceite e o cadastro dividem o `consumeInvitation`. `UsersService.create` aceita `emailVerified`. O documento OpenAPI e os tipos do web foram gerados de novo, com as duas formas do body.
 - **API: erros de uma união.** O `ValidationPipe` responde a uma união que nenhuma opção aceita com os erros da opção de que o body chegou mais perto: a que pede menos campos que ele não tem e, no empate, a com menos erros. O cadastro com uma senha curta ou um nome de organização em branco recebe só o erro do campo, e não um erro no body inteiro nem um sobre `invitationToken`.
@@ -67,7 +78,7 @@ Documentos: [Autenticação](api/reference/autenticacao.md#cadastro-a-convite) �
 
 ### 2026-12-08 — Aceitar um convite no web
 
-A fatia 5 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-5-aceitar-convite-com-conta.md): quem recebe um convite e já tem conta abre o link, vê de qual organização ele é, entra (ou sai da conta errada) e o aceita.
+A fatia 5 da spec da autenticação no web: quem recebe um convite e já tem conta abre o link, vê de qual organização ele é, entra (ou sai da conta errada) e o aceita.
 
 - **API: preview do convite.** `POST /organizations/invitations/preview`, pública, num controller à parte (`InvitationPreviewController`), para o documento OpenAPI não pedir o access token, com `{ token }`, responde `{ organizationName, email, role, expiresAt }` sem gastar o convite, ou o mesmo 422 `invalid_invitation_token` do aceite. Tem limite próprio, de 10 por minuto por IP. O documento OpenAPI e os tipos do web foram gerados de novo.
 - **Aceitar convite.** `/accept-invitation?token=`, pública, servida com `Referrer-Policy: no-referrer`. Pede o preview a cada requisição e mostra, conforme a sessão: o convite e **Entrar**, que leva ao login com o email do convite e volta; **Aceitar convite**, com a conta do email convidado; ou "Este convite é para …, e você entrou como …", com **Sair e continuar**. Um convite que não vale mais mostra "Este convite não vale mais. Peça um novo a quem convidou.", e o 429 do preview pede para aguardar um minuto. Abrir a página não aceita nada: o aceite é o clique.
@@ -84,7 +95,7 @@ Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#aceitar-convit
 
 ### 2026-12-07 — Recuperar a senha no web
 
-A fatia 4 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-4-recuperar-a-senha.md): quem esqueceu a senha pede um link, troca a senha, é deslogado de todos os aparelhos, recebe um email avisando da troca e entra com a senha nova.
+A fatia 4 da spec da autenticação no web: quem esqueceu a senha pede um link, troca a senha, é deslogado de todos os aparelhos, recebe um email avisando da troca e entra com a senha nova.
 
 - **API: aviso de senha alterada.** Depois de uma redefinição, a conta recebe o email "Sua senha foi alterada", do template novo `password-changed`, sem link. Quem envia é o `PasswordChangedNotifier`, que ouve o evento `password-reset` do `@nestjs/authentication`: o fluxo do pacote não muda. O email sai depois da resposta; uma falha no envio vai para o log, com o `userId`, e a senha nova continua valendo.
 - **Esqueci a senha.** `/forgot-password`, pública, com o campo Email. Depois do envio, sempre "Se houver uma conta com esse email, enviamos um link para redefinir a senha"; o 429 mostra "Aguarde alguns minutos para pedir outro link". O login ganha o link **Esqueci a senha**, e o alerta do 409 do cadastro também.
@@ -107,7 +118,7 @@ Documentos: [Pipeline HTTP](api/reference/pipeline-http.md#formato-do-log)
 
 ### 2026-12-07 — Criar conta e confirmar o email no web
 
-A fatia 3 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-3-criar-conta-e-confirmar-o-email.md): uma pessoa se cadastra no web, entra direto, vê o aviso de email não verificado, confirma o email pelo link e pode pedir outro. Na API, só o `.env.example` muda.
+A fatia 3 da spec da autenticação no web: uma pessoa se cadastra no web, entra direto, vê o aviso de email não verificado, confirma o email pelo link e pode pedir outro. Na API, só o `.env.example` muda.
 
 - **Cadastro.** `/register`, só para quem não tem sessão, com email, senha e nome da organização. A ação cria a conta e entra com as mesmas credenciais; se só o login falhar, vai para o login com "Conta criada. Entre com sua senha". O 409 mostra "Já existe uma conta com este email", com um link para o login. O cabeçalho ganha **Criar conta**.
 - **Verificar o email.** `/verify-email?token=`, pública. Abrir a página não chama a API: quem confirma é o clique em **Confirmar email**. A resposta traz `Referrer-Policy: no-referrer`, pelo `headers` do `next.config.ts`.
@@ -127,7 +138,7 @@ Documentos: [Páginas de conta](web/reference/paginas-de-conta.md) · [Sessão](
 
 ### 2026-12-07 — Continuar logado no web
 
-A fatia 2 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-2-continuar-logado.md): a sessão passa a durar o mesmo que o refresh token, 30 dias a partir da última renovação, e o web renova o access token sem o usuário perceber, uma troca por vez, inclusive com várias abas. A API não muda.
+A fatia 2 da spec da autenticação no web: a sessão passa a durar o mesmo que o refresh token, 30 dias a partir da última renovação, e o web renova o access token sem o usuário perceber, uma troca por vez, inclusive com várias abas. A API não muda.
 
 - **Cookie.** O `Max-Age` passa a ser de 30 dias, contados de novo a cada renovação, e o JWE ganha o `iat`, quando os tokens foram emitidos. Um cookie da fatia 1 vale como "sem sessão".
 - **Renovação.** `renewSession()`, em `apps/web/src/lib/session/renew-session.ts`, troca o refresh token e regrava o cookie quando o access token venceu ou falta menos de 60 s. Um refresh recusado apaga o cookie e leva ao login.
@@ -149,7 +160,7 @@ Documentos: [Sessão](web/reference/sessao.md#renovação) · [Por que a sessão
 
 ### 2026-12-07 — Entrar e sair no web
 
-A fatia 1 da [spec da autenticação no web](product/specs/web-autenticacao/fatia-1-entrar-e-sair.md): uma conta que já existe entra no web, vê `/account` e o próprio email no cabeçalho, e sai. A API não muda. Ainda não há renovação: a sessão dura o mesmo que o access token, 15 minutos, e depois o usuário volta ao login.
+A fatia 1 da spec da autenticação no web: uma conta que já existe entra no web, vê `/account` e o próprio email no cabeçalho, e sai. A API não muda. Ainda não há renovação: a sessão dura o mesmo que o access token, 15 minutos, e depois o usuário volta ao login.
 
 - **Componentes.** O shadcn/ui com Base UI entra em `apps/web/src/components/ui/`, com `Alert`, `Button`, `Card`, `Field`, `Input` e `Spinner`; `/` e `/health` passam a usá-los. O [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) passa a `accepted`. A skill `shadcn` entra em `apps/web/.claude/skills/`, com a origem no `apps/web/skills-lock.json`, e o MCP `shadcn` no `.mcp.json` da raiz; os dois entram nas fontes de consulta do `apps/web/AGENTS.md`.
 - **Ambiente.** Variável nova e obrigatória no web, `SESSION_SECRET`: o base64 de exatamente 32 bytes, validado quando o servidor sobe.
@@ -175,7 +186,7 @@ Só documentação: nenhum código muda. A autenticação no web ganha pesquisa,
 - **ADRs propostos:** [0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md), shadcn/ui com Base UI, aceito na fatia 1, e [0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md), a sessão do web num cookie criptografado renovado fora do proxy, aceito na fatia 2.
 - **Glossário:** entra **Fatia**; a entrada **Feature** troca "uma fatia do negócio" por "uma parte do negócio", para não confundir os dois termos.
 
-Documentos: [Pesquisa](product/research/web-autenticacao/relatorio.md) · [Spec](product/specs/web-autenticacao/README.md) · [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
+Documentos: [ADR 0020](adr/0020-usar-shadcn-ui-com-base-ui-nos-componentes-do-web.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
 
 ### 2026-12-07 — Dependabot deixa de propor o TypeScript 7
 
