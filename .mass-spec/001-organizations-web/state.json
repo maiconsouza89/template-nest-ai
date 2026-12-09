@@ -66,6 +66,12 @@
       "branch": "task/001-organizations-web/06-papeis",
       "base": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
       "merged": false
+    },
+    "07-sair": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/07-sair",
+      "branch": "task/001-organizations-web/07-sair",
+      "base": "471395919e0b72e527222c4dc638bc27a00f8223",
+      "merged": false
     }
   },
   "in_flight": [
@@ -75,6 +81,14 @@
       "round": 1,
       "head": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
       "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis/.mass-spec/001-organizations-web/tasks/06-papeis/briefings/implement-round-01.md",
+      "at": "2026-12-09T14:51:19Z"
+    },
+    {
+      "type": "implement",
+      "task": "07-sair",
+      "round": 1,
+      "head": "471395919e0b72e527222c4dc638bc27a00f8223",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/07-sair/.mass-spec/001-organizations-web/tasks/07-sair/briefings/implement-round-01.md",
       "at": "2026-12-09T14:51:19Z"
     }
   ],
@@ -90,7 +104,7 @@
     },
     {
       "task": "07-sair",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-sair"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-sair verifying --summary \"...\""
     },
     {
       "task": "08-cancelar-convite",
