@@ -2,7 +2,7 @@
 
 Spec em revisão, de 2026-12-08. Descreve uma skill de agente que conduz uma mudança da spec à entrega: escreve a spec com critérios de aceite em BDD, quebra em tasks que entregam algo concreto, planeja e implementa cada task (em paralelo, com worktrees, quando dá) e só aceita uma task com a verificação de um agente que não a implementou.
 
-**Base:** o artigo [How to write a good spec for AI agents](https://addyosmani.com/blog/good-spec/), de Addy Osmani (2026-01-13), e uma sessão de perguntas com o mantenedor em 2026-12-08.
+**Base:** o artigo [How to write a good spec for AI agents](https://addyosmani.com/blog/good-spec/), de Addy Osmani (2026-01-13), e duas sessões de perguntas com o mantenedor: a de 2026-12-08 e a de 2026-12-09, que comparou a spec com as recomendações do artigo (decisões 33 a 47).
 
 ## Objetivo
 
@@ -36,6 +36,10 @@ Com a skill, um agente consegue, em qualquer repositório:
 - **Evidência**: o resultado de algo executado (comando, commit, data e saída) que mostra um cenário atendido.
 - **Briefing**: o arquivo com tudo o que um subagente recebe para uma rodada.
 - **Retomada**: o recomeço depois de uma compactação de contexto ou numa sessão nova, a partir só dos arquivos e do git.
+- **Modo enxuto**: o fluxo de uma spec com uma task só, em que spec, contrato e plano são aprovados juntos e não há verificador de integração.
+- **Autochecagem**: os testes dos cenários e os checks que o implementador roda antes do commit da rodada. Não é verificação nem evidência.
+- **Decisão do orquestrador**: uma ação ⚠️ não prevista no plano que o orquestrador aprovou sem perguntar, porque a spec, os limites ou as decisões transversais a justificam; fica no `questions.md` e no relatório.
+- **Lição**: o que gerou bloqueio, rodada extra ou mudança de cenário numa spec, registrado para a próxima.
 
 ## Princípios
 
@@ -46,9 +50,11 @@ Com a skill, um agente consegue, em qualquer repositório:
 5. **Contexto pequeno por fase**: cada fase descobre e carrega só o que usa.
 6. **Um escritor por arquivo**: cada arquivo tem um só lugar e um só papel que o escrevem.
 7. **Os arquivos são a memória, a conversa é rascunho.** Toda decisão, resposta e instrução vai para o disco antes do passo que depende dela, e cada passo é decidido lendo os arquivos. Compactar o contexto ou abrir uma sessão nova não muda o resultado.
-8. **Quem implementa não verifica**, e evidência é algo executado, preso a um commit.
+8. **Quem implementa não verifica**, e evidência é algo executado, preso a um commit. A autochecagem do implementador evita rodadas perdidas, mas não substitui a verificação.
 9. **O repositório prevalece**: se ele tiver um fluxo de spec próprio ou regras que conflitem com a skill, valem as dele, e o conflito fica registrado na spec.
 10. **Mecânico é script, julgamento é agente.** O que sempre deve dar o mesmo resultado (ler e reconciliar o estado, validar estrutura e transições, calcular ondas, criar worktrees, montar briefings, capturar evidências) é feito por scripts. O agente fica com o que exige julgamento.
+11. **Proporcional à mudança.** Uma mudança pequena não paga a cerimônia de uma grande; o verificador separado, porém, nunca sai.
+12. **Planejar não toca o código.** De discover até plan, o agente só lê o repositório e só escreve em `.mass-spec/`.
 
 ## Decisões
 
@@ -86,23 +92,41 @@ Com a skill, um agente consegue, em qualquer repositório:
 | 30 | Os arquivos lidos por scripts são JSON (`config.json`, `state.json`, `breakdown.json`); o resto é Markdown. A tabela do grafo no `breakdown.md` é gerada do `breakdown.json` | JSON se lê com a biblioteca padrão, e uma fonte só evita divergência entre tabela e dados |
 | 31 | Cenários e perguntas seguem formato rígido: cada cenário é `### CA-NN: <título>` seguido de um bloco `gherkin`; cada pergunta tem ID e campos fixos e é acrescentada pelo script | O script extrai IDs e textos sem ambiguidade |
 | 32 | Onde a ferramenta oferecer um gancho depois da compactação ou no início da sessão, ele roda `status` e injeta `next` e `in_flight` no contexto; é um reforço opcional, documentado à parte | A garantia é a instrução do `SKILL.md`, que é agnóstica; o gancho só a reforça |
+| 33 | **Modo enxuto**: quando a spec tem uma task só, o agente o propõe na fase specify e o usuário escolhe; a escolha vai ao `state.json`. O breakdown é gerado sem aprovação própria, spec, contrato e plano são aprovados juntos, e não há verificador de integração, porque o verificador da task já roda na branch final | O artigo pede não detalhar demais o que é simples; o verificador separado continua, porque é a garantia central |
+| 34 | Se, no modo enxuto, o breakdown ou uma mudança de cenário levar a mais de uma task ou passar do teto de cenários, a skill avisa, sai do modo enxuto e retoma no gate do breakdown; spec e cenários aprovados continuam valendo | O modo enxuto é uma aposta feita antes do breakdown, e não pode esconder uma mudança que cresceu |
+| 35 | Os briefings do implementador e do verificador levam os limites da spec e as decisões transversais que tocam a task | O artigo recomenda lembrar as regras globais a cada task, e o implementador é quem mais precisa delas |
+| 36 | O `plan.md` lista as ações ⚠️ que a task já prevê, aprovadas junto com o plano. Uma ação ⚠️ não prevista vai ao orquestrador, que a aprova se a spec, os limites ou as decisões transversais a justificarem, registrando-a como **decisão do orquestrador** no `questions.md`; senão, pergunta ao usuário | O subagente não fala com o usuário, e parar a onda por toda ação ⚠️ custaria mais que revisar as decisões no relatório |
+| 37 | **Autochecagem**: antes do commit da rodada, o implementador roda os testes dos cenários e os checks; só devolve para verificação com tudo passando, ou marca `blocked` dizendo o que não fecha. O resultado vai no resumo de retorno, nunca no `report.md` nem em `evidence/` | O artigo pede que o agente confira o próprio trabalho; corta rodadas de verificação perdidas sem virar autoverificação |
+| 38 | O verificador confere também a aderência às convenções que o plano da task citou (documentação de agente, skills, docs). Só a violação de uma regra escrita no repositório reprova a rodada; o resto vira observação no `round-NN.md` | É o "LLM como juiz" do artigo para estilo e arquitetura, sem abrir loop de correção por gosto |
+| 39 | O fluxo de entrega do repositório tem lugar fixo: os passos de qualidade de código rodam por task, na rodada do implementador; documentação e changelog rodam uma vez, na integração, antes do verificador de integração (no modo enxuto, no fim da task, antes do verificador); os checks, nos dois. O plano de integração registra onde cai cada passo | O artigo pede revisar diffs pequenos; documentação e changelog são pontos de conflito entre worktrees |
+| 40 | O `spec.md` ganha a seção **Domínio e armadilhas**. Um requisito não funcional vira cenário com ID quando é verificável e limite ✅/🚫 quando não é | O artigo pede registrar o que não é óbvio; um requisito não funcional sem cenário fica sem evidência |
+| 41 | O `contract.md` traz ao menos um exemplo concreto por item exposto (requisição e resposta, payload, props). Quando o repositório tem um contrato em formato de máquina (OpenAPI, schemas, tipos), o `contract.md` aponta para ele, e o verificador compara com o gerado | Um exemplo real vale mais que três parágrafos, e o formato de máquina é o que o agente lê sem ambiguidade |
+| 42 | O breakdown sinaliza para quebrar uma task acima do teto de cenários (`config.json`, padrão 5); o usuário pode manter a task. O `report.md` da spec ganha **O que revisar**: caminhos críticos (auth, dados, segurança), desvios aceitos e decisões do orquestrador | Pedaços pequenos são revisáveis, e o usuário só aprova código que consegue explicar ("I won't commit code I couldn't explain") |
+| 43 | `max_parallel` no `config.json` (padrão 3): o script `waves` divide a onda em lotes, sem mudar a ordem dos merges | O artigo recomenda começar com 2 ou 3 agentes ao mesmo tempo |
+| 44 | De discover até plan, o agente só lê o código e só escreve em `.mass-spec/`. O `status` grava os arquivos já modificados ao começar a spec e acusa qualquer mudança nova fora de `.mass-spec/` nessas fases | É o "plan mode" do artigo de forma agnóstica, sem confundir o trabalho que já era do usuário |
+| 45 | Cada spec tem um `log.jsonl` só de acréscimo, escrito só pelos scripts do orquestrador, junto dos arquivos da integração: transições, disparos, retornos, merges e decisões | O artigo pede registrar tudo; o log ajuda a reconciliar na retomada, a detectar achado repetido e a avaliar a skill, e as worktrees nunca o escrevem, para não gerar conflito |
+| 46 | Ao ficar `done`, o `report.md` da spec ganha **Lições**, tiradas do `log.jsonl`; as que valem para o repositório sobem ao `context.md`, com a aprovação do usuário no gate final, e a fase specify da próxima spec as lê | O artigo pede levar adiante o que confundiu o agente |
+| 47 | O `config.json` aceita um modelo por papel (implementador, verificador), opcional; o padrão é herdar o da sessão. A skill avisa se o verificador ficar com um modelo mais fraco que o do implementador | Modelos mais baratos servem ao trabalho repetitivo, mas um verificador mais fraco enfraquece a garantia central |
 
 ## Estrutura de `.mass-spec/`
 
 ```
 .mass-spec/
 ├── config.json                   # [scripts] versionar, último destino A/B, padrão de nomes de branch e worktree,
-│                                 # remover worktree após o merge (padrão: sim), limite de rodadas (3)
-├── context.md                    # [integração] spec ativa, lista de specs com status, descoberta + commit
+│                                 # remover worktree após o merge (padrão: sim), limite de rodadas (3),
+│                                 # teto de cenários por task (5), max_parallel (3), modelo por papel (opcional)
+├── context.md                    # [integração] spec ativa, lista de specs com status, descoberta + commit, lições
 └── 001-<slug>/
     ├── state.json                # [integração] fase, aprovações, onda atual, destino A/B, modo de execução,
-    │                             # next, in_flight
+    │                             # modo enxuto, arquivos já modificados no início, next, in_flight
+    ├── log.jsonl                 # [scripts do orquestrador] eventos, só de acréscimo
     ├── questions.md              # [integração] perguntas, opções, respostas, fase e impacto
-    ├── spec.md                   # [integração] objetivo, público, escopo, premissas, limites ✅⚠️🚫, cenários
+    ├── spec.md                   # [integração] objetivo, público, escopo, premissas, domínio e armadilhas,
+    │                             # limites ✅⚠️🚫, cenários
     ├── breakdown.json            # [integração] grafo: tasks, cenários, dependências e tipo, áreas tocadas
     ├── breakdown.md              # [integração] tabela do grafo (gerada), ondas, conflitos, decisões transversais,
     │                             # plano de integração, evidências previstas
-    ├── report.md                 # [verificador de integração] matriz de rastreabilidade
+    ├── report.md                 # [verificador de integração] matriz de rastreabilidade, o que revisar, lições
     ├── reviews/                  # [verificador de integração] rodadas da integração
     └── tasks/
         └── 01-<slug>/
@@ -120,15 +144,16 @@ Com a skill, um agente consegue, em qualquer repositório:
 
 ### O que cada arquivo da spec guarda
 
-- **`context.md`**: a spec ativa e a lista das specs com o status de cada uma; a descoberta do repositório (só links e inferências) e o commit em que foi feita. Se o repositório mudou desde então, a skill confere de novo só o que foi afetado. Com duas sessões em specs diferentes ao mesmo tempo, o marcador de spec ativa reflete a última; o `state.json` de cada spec continua correto.
+- **`context.md`**: a spec ativa e a lista das specs com o status de cada uma; a descoberta do repositório (só links e inferências) e o commit em que foi feita. Se o repositório mudou desde então, a skill confere de novo só o que foi afetado. Com duas sessões em specs diferentes ao mesmo tempo, o marcador de spec ativa reflete a última; o `state.json` de cada spec continua correto. Guarda também as lições que valem para o repositório, acumuladas spec a spec e lidas pela fase specify da próxima.
+- **`log.jsonl`**: um evento por linha (transição, disparo, retorno, merge, decisão do orquestrador), com horário, task, rodada e commit. Só os scripts do orquestrador o escrevem e nunca reescrevem uma linha.
 - **`questions.md`**: cada pergunta com as opções oferecidas, a resposta, a fase e o artefato que ela mudou, e as instruções que o usuário deu fora de uma pergunta. Pergunta respondida não se repete; resposta nova que contradiz uma antiga é apontada.
-- **`spec.md`**: objetivo, público, critérios de sucesso, fora do escopo, premissas, limites em três níveis (✅ sempre, ⚠️ pergunte antes, 🚫 nunca) desta mudança e os cenários BDD por funcionalidade. As seis áreas do artigo (comandos, testes, estrutura, estilo, git, limites) são referenciadas na documentação do repositório; a spec registra só o que muda nesta entrega.
+- **`spec.md`**: objetivo, público, critérios de sucesso, fora do escopo, premissas, **domínio e armadilhas** (relações que não são óbvias, bibliotecas com comportamento traiçoeiro, casos de borda conhecidos), limites em três níveis (✅ sempre, ⚠️ pergunte antes, 🚫 nunca) desta mudança e os cenários BDD por funcionalidade. Um requisito não funcional (segurança, desempenho, acessibilidade) vira cenário com ID quando é verificável e limite ✅/🚫 quando não é. As seis áreas do artigo (comandos, testes, estrutura, estilo, git, limites) são referenciadas na documentação do repositório; a spec registra só o que muda nesta entrega.
 - **`breakdown.md`**:
-  - **Grafo**: para cada task, os cenários, as dependências e o tipo (`contract` ou `merge`), a onda e as áreas que toca. Os dados ficam no `breakdown.json`; a tabela e as ondas são geradas por script.
+  - **Grafo**: para cada task, os cenários, as dependências e o tipo (`contract` ou `merge`), a onda, o lote dentro da onda (`max_parallel`) e as áreas que toca. Os dados ficam no `breakdown.json`; a tabela, as ondas e os lotes são gerados por script. Uma task acima do teto de cenários sai sinalizada para quebrar.
   - **Pontos de conflito**: arquivos que várias tasks tendem a tocar (migrations, registros de rotas ou módulos, arquivos gerados, lockfile, config), cada um com uma saída: serializar, eleger dona ou regra de regeneração no merge.
   - **Recursos isolados**: portas e bancos de dados por worktree, quando o repositório não resolve.
   - **Decisões transversais**, que viram ADR se valerem para o projeto inteiro e o repositório usar ADRs.
-  - **Plano de integração**: ordem dos merges (topológica), destino A ou B (preenchido ao iniciar a implementação) e o que fazer a cada merge (atualizar com a base, regenerar arquivos gerados, renumerar migrations, trocar stubs pela implementação real, rodar os cenários da task e os de todas as já integradas, rodar os checks).
+  - **Plano de integração**: ordem dos merges (topológica), destino A ou B (preenchido ao iniciar a implementação) e o que fazer a cada merge (atualizar com a base, regenerar arquivos gerados, renumerar migrations, trocar stubs pela implementação real, rodar os cenários da task e os de todas as já integradas, rodar os checks). Diz também onde cai cada passo do fluxo de entrega do repositório: os de qualidade de código, por task; documentação e changelog, uma vez, antes do verificador de integração.
   - **Evidências previstas**: como cada cenário será evidenciado; o que o repositório não tiver como evidenciar é perguntado aqui.
 - **Cobertura**: todo cenário pertence a exatamente uma task. Um cenário que atravessa tasks fica com a que o completa, a que depende das outras.
 
@@ -137,9 +162,9 @@ Com a skill, um agente consegue, em qualquer repositório:
 | Arquivo | Conteúdo | Escrito em |
 |---|---|---|
 | `task.md` | O que a task entrega e por quê, os cenários (ID e texto), dependências e limites próprios | breakdown |
-| `contract.md` | O que a task expõe e consome; um contrato de outra task é referenciado, não copiado. Os compartilhados ficam na primeira task que os implementa | breakdown |
-| `plan.md` | Desenho interno, arquivos e passos de fora para dentro: o cenário vira um teste de aceitação que falha, depois testes unitários, depois implementação | antes da onda |
-| `report.md` | Por cenário: Gherkin, teste que o cobre, resultado e evidência; checks e resultados; desvios do contrato ou do plano; pendências; número de rodadas e o que foi corrigido | verificação aceita |
+| `contract.md` | O que a task expõe e consome, com ao menos um exemplo concreto por item (requisição e resposta, payload, props); um contrato de outra task é referenciado, não copiado. Os compartilhados ficam na primeira task que os implementa. Quando o repositório tem um contrato em formato de máquina (OpenAPI, schemas, tipos), aponta para o trecho dele | breakdown |
+| `plan.md` | Desenho interno, arquivos e passos de fora para dentro: o cenário vira um teste de aceitação que falha, depois testes unitários, depois implementação. Lista as convenções do repositório que se aplicam e as ações ⚠️ previstas | antes da onda |
+| `report.md` | Por cenário: Gherkin, teste que o cobre, resultado e evidência; checks e resultados; desvios do contrato ou do plano; observações de convenção; decisões do orquestrador; pendências; número de rodadas e o que foi corrigido | verificação aceita |
 
 ## Fluxo
 
@@ -182,7 +207,19 @@ flowchart TD
     gateFinal -->|sim| done([done])
 ```
 
-Aprovações do usuário: a spec, o breakdown, os planos e contratos de cada onda, as mudanças de cenário, as saídas do loop de verificação e o relatório final.
+Aprovações do usuário: a spec, o breakdown, os planos e contratos de cada onda (com as ações ⚠️ previstas), as mudanças de cenário, as saídas do loop de verificação e o relatório final.
+
+### Modo enxuto
+
+Quando a spec tem uma task só, o agente propõe o modo enxuto na fase specify, e o usuário escolhe. Nele:
+
+- o breakdown é gerado, validado e não tem aprovação própria;
+- spec, contrato e plano são aprovados juntos, numa aprovação só;
+- a task segue o mesmo loop de implementação e verificação, com o verificador separado;
+- documentação e changelog rodam no fim da task, antes do verificador, que os confere junto;
+- não há verificador de integração: o verificador da task roda na branch final e gera também o `report.md` da spec.
+
+Se o breakdown ou uma mudança de cenário levar a mais de uma task ou passar do teto de cenários, a skill avisa, sai do modo enxuto e retoma no gate do breakdown. A spec e os cenários aprovados continuam valendo.
 
 ### Implementar e verificar uma task
 
@@ -191,14 +228,17 @@ Cada task da onda passa por este loop. O verificador de integração segue o mes
 ```mermaid
 flowchart TD
     dispatch["Orquestrador dispara o implementador"] --> implement["Implementador escreve código e testes"]
-    implement --> stuck{Travou?}
+    implement --> stuck{"Travou ou precisa de ação ⚠️ não prevista?"}
     stuck -->|sim| blocked["Registra a dúvida no questions.md e marca blocked"]
-    blocked --> known{Spec, histórico ou contrato respondem?}
-    known -->|sim| resume["Orquestrador responde e retoma"]
+    blocked --> known{"Spec, limites, decisões transversais, histórico ou contrato respondem?"}
+    known -->|sim| resume["Orquestrador responde e retoma; ação ⚠️ vira decisão do orquestrador"]
     known -->|não| askUser[/"Orquestrador pergunta ao usuário"/]
     askUser --> resume
     resume --> implement
-    stuck -->|não| commit["Commit da rodada"]
+    stuck -->|não| selfcheck["Autochecagem: testes dos cenários, checks e passos de qualidade do repositório"]
+    selfcheck --> passes{Tudo passa?}
+    passes -->|não| implement
+    passes -->|sim| commit["Commit da rodada"]
     commit --> verifier["Orquestrador dispara um verificador novo"]
     verifier --> round["Verificador escreve reviews/round-NN.md"]
     round --> verdict{Todos os cenários atendidos?}
@@ -231,7 +271,7 @@ flowchart TD
 
 | Papel | Escreve | Nunca escreve |
 |---|---|---|
-| Orquestrador | `state.json` das tasks, arquivos da integração, merges | código da task |
+| Orquestrador | `state.json` das tasks, arquivos da integração (com o `log.jsonl`, pelos scripts), decisões do orquestrador no `questions.md`, merges | código da task |
 | Implementador | código, testes, entradas no `questions.md` da task | `report.md`, `evidence/`, `state.json` |
 | Verificador | `reviews/round-NN.md`, `report.md`, `evidence/` | código, testes, `state.json` |
 
@@ -254,23 +294,29 @@ O andamento de todas as tasks sai de `git worktree list` e do `state.json` de ca
 
 ### Briefings
 
-- **Implementador**: a pasta da task, o caminho da worktree, a regra de dono dos arquivos, o que fazer ao travar, commitar ao fim de cada rodada e não fazer merge. Na correção, recebe também os achados da rodada.
-- **Verificador**: `task.md`, `contract.md`, os limites da spec, o caminho da worktree e o commit a avaliar (diff contra a base). Não recebe as conclusões nem as anotações do implementador.
+- **Implementador**: a pasta da task, o caminho da worktree, os limites da spec, as decisões transversais que tocam a task, a regra de dono dos arquivos, o que fazer ao travar ou diante de uma ação ⚠️ não prevista, os passos de qualidade de código do repositório, a autochecagem antes do commit, commitar ao fim de cada rodada e não fazer merge. Na correção, recebe também os achados da rodada.
+- **Verificador**: `task.md`, `contract.md`, os limites da spec, as decisões transversais que tocam a task, as convenções que o plano citou, o caminho da worktree e o commit a avaliar (diff contra a base). Não recebe as conclusões, as anotações nem a autochecagem do implementador.
 
 ### O que o verificador confere
 
 - Cada cenário tem um teste que exercita de fato o Dado / Quando / Então; teste enfraquecido, trivial ou desviado reprova.
 - Os testes passam, rodados por ele.
 - O cenário é exercitado também por fora do teste quando possível (chamar o endpoint, abrir a tela).
-- O contrato foi respeitado: formatos, rotas, erros.
-- Os limites foram respeitados: nenhum teste removido ou pulado, nenhuma dependência nova sem aprovação, nada fora do escopo.
+- O contrato foi respeitado: formatos, rotas, erros, e os exemplos do `contract.md`. Se o repositório tiver um contrato em formato de máquina, o gerado bate com ele.
+- Os limites foram respeitados: nenhum teste removido ou pulado, nenhuma ação ⚠️ sem aprovação (no plano, do usuário ou do orquestrador), nada fora do escopo.
+- As convenções que o plano citou foram seguidas. Só a violação de uma regra escrita no repositório reprova; o resto vira observação.
 - Os checks do repositório passam.
 
-O resultado é por cenário (**atendido**, **não atendido** ou **parcial**); para o que não é atendido, o esperado, o observado e a evidência da falha, que servem de briefing para a correção.
+O resultado é por cenário (**atendido**, **não atendido** ou **parcial**); para o que não é atendido, o esperado, o observado e a evidência da falha, que servem de briefing para a correção. As observações de convenção ficam à parte e não abrem correção.
+
+O verificador de integração (ou, no modo enxuto, o da task) escreve no `report.md` da spec também:
+
+- **O que revisar**: os caminhos críticos tocados (auth, dados, segurança), os desvios aceitos e as decisões do orquestrador, para o usuário revisar o diff onde importa;
+- **Lições**: o que gerou bloqueios, rodadas extras ou mudanças de cenário, tirado do `log.jsonl` e do `questions.md`. As que valem para o repositório sobem ao `context.md` com a aprovação do usuário no gate final.
 
 ### Regras de evidência
 
-- Evidência é algo executado, com comando, commit e data. Afirmação não conta.
+- Evidência é algo executado, com comando, commit e data. Afirmação não conta, nem a autochecagem do implementador.
 - Cenário sem evidência é não atendido.
 - A spec só fica `done` com todos os cenários atendidos, ou com a aceitação explícita do usuário registrada no `questions.md`.
 - A matriz do `report.md` da spec é gerada rodando os cenários de novo na branch integrada, não copiada dos relatórios das tasks.
@@ -297,7 +343,7 @@ stateDiagram-v2
     merged --> [*]
 ```
 
-Spec: `discover → specify → breakdown → implement (onda N) → integrate → done`
+Spec: `discover → specify → breakdown → implement (onda N) → integrate → done`. No modo enxuto, `integrate` não tem verificador próprio: o merge da task leva direto ao gate final.
 
 ## Retomada e compactação
 
@@ -327,6 +373,8 @@ Exemplos de reconciliação de uma ação em `in_flight`:
 | merge de uma task | merge em andamento ou com conflito | leva ao usuário, com o estado do merge |
 | verificação da rodada N | o `round-NN.md` existe | lê o veredito e segue o loop |
 
+Quando o `state.json` e o git não bastam para saber o que aconteceu, o `log.jsonl` mostra a sequência de eventos até a interrupção.
+
 O orquestrador mantém o contexto enxuto para compactar menos: os subagentes devolvem um resumo curto e deixam o detalhe nos arquivos, e cada passo lê só o que usa.
 
 ## Scripts
@@ -336,18 +384,18 @@ Um CLI em Python 3, só com a biblioteca padrão, em `scripts/mass_spec.py`. Cad
 | Comando | O que faz |
 |---|---|
 | `init` | cria `.mass-spec/` e o `config.json`; acrescenta ao `.gitignore` se não versionar; numera a spec nova |
-| `status` | spec ativa, fase, `next`, `in_flight` reconciliado com o git e divergências. É o primeiro comando de toda retomada |
-| `transition` | muda o status de uma task ou da spec; recusa transições inválidas e escrita fora do dono; atualiza `next` e `in_flight` |
-| `question` | acrescenta uma pergunta, uma resposta ou uma instrução do usuário ao `questions.md`, no formato fixo |
-| `validate` | arquivos obrigatórios presentes, IDs de cenário únicos, cada cenário em exatamente uma task, cópia do `task.md` igual à spec, grafo sem ciclos, contratos referenciados existentes |
+| `status` | spec ativa, fase, `next`, `in_flight` reconciliado com o git e divergências; de discover até plan, acusa mudanças fora de `.mass-spec/` além das que já existiam ao começar a spec. É o primeiro comando de toda retomada |
+| `transition` | muda o status de uma task ou da spec; recusa transições inválidas e escrita fora do dono; atualiza `next` e `in_flight`. Ele e os demais comandos que mudam o estado acrescentam o evento ao `log.jsonl` |
+| `question` | acrescenta uma pergunta, uma resposta, uma instrução do usuário ou uma decisão do orquestrador ao `questions.md`, no formato fixo |
+| `validate` | arquivos obrigatórios presentes, IDs de cenário únicos, cada cenário em exatamente uma task, cópia do `task.md` igual à spec, grafo sem ciclos, contratos referenciados existentes, ao menos um exemplo por item de contrato; sinaliza task acima do teto de cenários e, no modo enxuto, mais de uma task |
 | `gate` | a conferência antes de disparar uma onda: planejamento completo e aprovado |
-| `waves` | ondas e ordem de merge a partir do `breakdown.json`; gera a tabela do `breakdown.md` |
+| `waves` | ondas, lotes de até `max_parallel` tasks e ordem de merge a partir do `breakdown.json`; gera a tabela do `breakdown.md` |
 | `worktree` | cria ou remove a worktree e a branch de uma task, com os nomes do `config.json`, e registra o commit base |
 | `briefing` | gera o briefing do implementador ou do verificador a partir dos arquivos da task; o do verificador sai sem as anotações do implementador por construção |
 | `evidence` | roda um comando e grava em `evidence/` o comando, o commit, a data, o código de saída e a saída |
-| `report` | esqueleto da matriz cenário → task → teste → evidência |
+| `report` | esqueleto da matriz cenário → task → teste → evidência, e das seções **O que revisar** e **Lições**, pré-preenchidas com as decisões do orquestrador e os eventos do `log.jsonl` |
 
-O que fica com o agente: escrever spec, contratos e planos; decidir o que perguntar; quebrar a spec em tasks; julgar se um teste exercita o cenário; resolver conflitos fora das regras; perceber um achado repetido entre rodadas.
+O que fica com o agente: escrever spec, contratos e planos; decidir o que perguntar; quebrar a spec em tasks; julgar se um teste exercita o cenário e se o código segue as convenções; decidir uma ação ⚠️ não prevista; resolver conflitos fora das regras; perceber um achado repetido entre rodadas, com o `log.jsonl` como apoio; tirar as lições de uma spec.
 
 ## Organização da skill
 
@@ -361,7 +409,7 @@ mass-spec-ai/
 │   ├── plan.md             # plano por task, de fora para dentro
 │   ├── orchestrate.md      # worktrees, briefings, bloqueios, loop de verificação, merges
 │   ├── verify.md           # briefing e critérios do verificador, evidências, relatórios
-│   ├── state.md            # formatos de state.json, breakdown.json, questions.md e config.json; transições
+│   ├── state.md            # formatos de state.json, breakdown.json, questions.md, config.json e log.jsonl; transições
 │   └── resume.md           # retomada, reconciliação e gancho opcional por ferramenta
 ├── scripts/
 │   ├── mass_spec.py        # CLI com os subcomandos
@@ -373,7 +421,8 @@ mass-spec-ai/
 
 - **Onde a skill vai morar**: em `.claude/skills/` deste repositório, num repositório próprio para ser instalada em outros, ou nos dois.
 - **Convívio com o `AGENTS.md` deste repositório**: hoje as specs ficam em `docs/product/specs/` e são removidas depois da entrega. Adotar a skill aqui muda o fluxo de trabalho, e o `AGENTS.md` precisaria dizer qual dos dois vale.
-- **Formato exato** de `state.json`, `breakdown.json`, `questions.md` e `config.json`: fica para a escrita da skill, em `references/state.md`.
+- **Formato exato** de `state.json`, `breakdown.json`, `questions.md`, `config.json` e `log.jsonl`: fica para a escrita da skill, em `references/state.md`.
+- **Modelo por papel em cada ferramenta**: verificar como cada ferramenta deixa escolher o modelo de um subagente, e como comparar a força de dois modelos para o aviso da decisão 47, na escrita de `references/orchestrate.md`.
 - **Gancho pós-compactação por ferramenta**: verificar como cada ferramenta oferece um gancho depois da compactação ou no início da sessão, na escrita de `references/resume.md`.
 - **Como avaliar a skill**: casos de teste para rodar com a `skill-creator`, por exemplo:
   - uma spec pequena com duas tasks paralelas e uma dependente;
