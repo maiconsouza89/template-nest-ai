@@ -23,7 +23,12 @@
     }
   },
   "tasks": {
-    "01-lista": {}
+    "01-lista": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/01-lista",
+      "branch": "task/001-organizations-web/01-lista",
+      "base": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35",
+      "merged": false
+    }
   },
   "in_flight": [],
   "start": "083936555d662e60065b28ab7bc25ace800d27d5",
@@ -34,7 +39,7 @@
   "next": [
     {
       "task": "01-lista",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-lista"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-lista --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "02-detalhe",

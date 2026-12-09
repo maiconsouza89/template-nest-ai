@@ -26,3 +26,4 @@
 {"ts": "2026-12-09T05:14:41Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 1)"}
 {"ts": "2026-12-09T05:15:03Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-013 (pergunta)"}
 {"ts": "2026-12-09T05:15:14Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-013 set destination=A"}
+{"ts": "2026-12-09T05:15:16Z", "event": "worktree", "spec": "001-organizations-web", "task": "01-lista", "commit": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/01-lista (task/001-organizations-web/01-lista)"}
