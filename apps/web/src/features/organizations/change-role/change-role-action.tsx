@@ -2,9 +2,8 @@ import Form from 'next/form';
 import { ConfirmCard } from '@/components/confirm/confirm-card';
 import { Button } from '@/components/ui/button';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
-import { fetchUser } from '@/lib/session/current-user';
-import { getSessionToken } from '@/lib/session/session';
 import { canChangeRoles } from '../organization-abilities';
+import { cursorsOf } from '../organization-cursors';
 import {
   type Member,
   type Organization,
@@ -12,6 +11,7 @@ import {
   organizationPath,
   roleLabel,
 } from '../organization';
+import { viewerIdOf } from '../organization-viewer';
 import { changeRoleAction } from './actions';
 import { stepDownRoleOf } from './step-down';
 
@@ -55,18 +55,17 @@ export async function ChangeRoleAction({
   searchParams: SearchParams;
 }) {
   if (!canChangeRoles(organization.role)) return null;
-  // The `OrganizationDetail` checked the session. With `/users/me` down,
-  // the rows only lose the action: the list still shows.
-  const token = await getSessionToken();
-  const viewer = token && (await fetchUser(token).catch(() => null));
-  if (!viewer) return null;
+  const viewerId = await viewerIdOf();
+  if (!viewerId) return null;
 
   const hidden = {
     organizationId: organization.id,
     userId: member.userId,
     email: member.email,
   };
-  if (viewer.id !== member.userId) {
+  if (viewerId !== member.userId) {
+    // The confirmation of their removal stands alone in the row.
+    if ((await tokenOf(searchParams, 'remove')) === member.userId) return null;
     return (
       <form action={changeRoleAction} className="flex items-center gap-2">
         {Object.entries(hidden).map(([name, value]) => (
@@ -79,11 +78,7 @@ export async function ChangeRoleAction({
   }
 
   // The page keeps the pages of the lists it was in.
-  const cursors: Record<string, string> = {};
-  for (const name of ['membersCursor', 'invitationsCursor']) {
-    const cursor = await tokenOf(searchParams, name);
-    if (cursor) cursors[name] = cursor;
-  }
+  const cursors = await cursorsOf(searchParams);
   const role = stepDownRoleOf(await searchParams, member.userId);
   if (role) {
     return (

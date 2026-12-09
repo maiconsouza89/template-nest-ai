@@ -1,7 +1,8 @@
 import { connection } from 'next/server';
-import { type SearchParams, tokenOf } from '@/lib/search-params';
+import type { SearchParams } from '@/lib/search-params';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import type { Member, Organization } from '../organization';
+import { cursorsOf } from '../organization-cursors';
 import { listMembers } from './list-members.api';
 import { OrganizationMembersView } from './organization-members-view';
 
@@ -21,10 +22,9 @@ export async function OrganizationMembers({
   memberActions?: (member: Member) => React.ReactNode;
 }) {
   await connection();
-  const cursor = await tokenOf(searchParams, 'membersCursor');
+  const cursor = (await cursorsOf(searchParams)).membersCursor;
   const api = await getAuthenticatedApi();
-  const answer =
-    api && (await listMembers(api, organization.id, cursor || undefined));
+  const answer = api && (await listMembers(api, organization.id, cursor));
   if (!answer?.ok) {
     return (
       <p className="text-muted-foreground">

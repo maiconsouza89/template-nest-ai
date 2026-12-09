@@ -13,6 +13,7 @@ import {
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { organizationPath } from '../organization';
+import { redirectIfForbidden } from '../organization-problems';
 import { cancelInvitation } from './cancel-invitation.api';
 import { inviteMember } from './invite.api';
 import { inviteAnswerState } from './invite-answer';
@@ -58,6 +59,7 @@ export async function inviteAction(
   const answer = await inviteMember(api, organizationId, email, role);
   // The call itself is the real check of the session.
   if (answer.status === 401) await endRefusedSession(page);
+  if (!answer.ok) redirectIfForbidden(organizationId, answer.problem);
   // The list of the page shows the new invitation; after a failed email,
   // the API dropped the pending invitation of the email, if any.
   if (answer.ok || problemCode(answer.problem) === 'email_delivery_failed') {

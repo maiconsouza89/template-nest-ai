@@ -1,11 +1,12 @@
 import { connection } from 'next/server';
-import { type SearchParams, tokenOf } from '@/lib/search-params';
+import type { SearchParams } from '@/lib/search-params';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import type { Invitation, Organization } from '../organization';
 import {
   canManageInvitations,
   invitableRoles,
 } from '../organization-abilities';
+import { cursorsOf } from '../organization-cursors';
 import { InviteForm } from './invite-form';
 import { listInvitations } from './list-invitations.api';
 import { OrganizationInvitationsView } from './organization-invitations-view';
@@ -30,10 +31,9 @@ export async function OrganizationInvitations({
 }: OrganizationInvitationsProps) {
   if (!canManageInvitations(organization.role)) return null;
   await connection();
-  const cursor = await tokenOf(searchParams, 'invitationsCursor');
+  const cursor = (await cursorsOf(searchParams)).invitationsCursor;
   const api = await getAuthenticatedApi();
-  const answer =
-    api && (await listInvitations(api, organization.id, cursor || undefined));
+  const answer = api && (await listInvitations(api, organization.id, cursor));
   return (
     <OrganizationInvitationsView
       organization={organization}

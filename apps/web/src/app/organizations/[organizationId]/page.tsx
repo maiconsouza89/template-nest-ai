@@ -19,60 +19,68 @@ export default function OrganizationPage({
   searchParams,
 }: PageProps<'/organizations/[organizationId]'>) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
-      <OrganizationDetail params={params}>
-        {(organization) => (
-          <div className="flex flex-col gap-8">
-            <OrganizationHeader organization={organization} />
-            <OrganizationNotice searchParams={searchParams} />
-            {canRename(organization.role) && (
-              <RenameOrganization organization={organization} />
-            )}
-            {/* Streamed apart: the header does not wait for the members. */}
-            <Suspense
-              fallback={<p className="text-muted-foreground">Carregando…</p>}
-            >
-              <OrganizationMembers
-                organization={organization}
-                searchParams={searchParams}
-                memberActions={(member) => (
-                  <>
-                    <RemoveMemberAction
+    <>
+      {/* Streamed, with the API: it needs JavaScript to show. */}
+      <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
+        <OrganizationDetail params={params}>
+          {(organization) => (
+            <div className="flex flex-col gap-8">
+              <OrganizationHeader organization={organization} />
+              <OrganizationNotice searchParams={searchParams} />
+              {canRename(organization.role) && (
+                <RenameOrganization organization={organization} />
+              )}
+              {/* Streamed apart: the header does not wait for the members. */}
+              <Suspense
+                fallback={<p className="text-muted-foreground">Carregando…</p>}
+              >
+                <OrganizationMembers
+                  organization={organization}
+                  searchParams={searchParams}
+                  memberActions={(member) => (
+                    <>
+                      <RemoveMemberAction
+                        organization={organization}
+                        member={member}
+                        searchParams={searchParams}
+                      />
+                      <ChangeRoleAction
+                        organization={organization}
+                        member={member}
+                        searchParams={searchParams}
+                      />
+                    </>
+                  )}
+                />
+              </Suspense>
+              <Suspense
+                fallback={<p className="text-muted-foreground">Carregando…</p>}
+              >
+                <OrganizationInvitations
+                  organization={organization}
+                  searchParams={searchParams}
+                  invitationActions={(invitation) => (
+                    <CancelInvitationAction
                       organization={organization}
-                      member={member}
+                      invitation={invitation}
                       searchParams={searchParams}
                     />
-                    <ChangeRoleAction
-                      organization={organization}
-                      member={member}
-                      searchParams={searchParams}
-                    />
-                  </>
-                )}
-              />
-            </Suspense>
-            <Suspense
-              fallback={<p className="text-muted-foreground">Carregando…</p>}
-            >
-              <OrganizationInvitations
+                  )}
+                />
+              </Suspense>
+              <LeaveOrganization
                 organization={organization}
                 searchParams={searchParams}
-                invitationActions={(invitation) => (
-                  <CancelInvitationAction
-                    organization={organization}
-                    invitation={invitation}
-                    searchParams={searchParams}
-                  />
-                )}
               />
-            </Suspense>
-            <LeaveOrganization
-              organization={organization}
-              searchParams={searchParams}
-            />
-          </div>
-        )}
-      </OrganizationDetail>
-    </Suspense>
+            </div>
+          )}
+        </OrganizationDetail>
+      </Suspense>
+      <noscript>
+        <p>
+          Para ver e gerir as organizações, ligue o JavaScript do navegador.
+        </p>
+      </noscript>
+    </>
   );
 }
