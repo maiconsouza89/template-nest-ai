@@ -38,14 +38,14 @@ pnpm --filter web exec playwright install --only-shell chromium   # uma vez, ant
 ## Fontes de consulta
 Em toda tarefa que toca código Next, consulte antes de escrever. Quando as fontes divergirem, vale a primeira:
 1. A documentação empacotada na versão instalada, em `node_modules/next/dist/docs/` (a partir de `apps/web/`). O conhecimento do framework vem dela, e não das skills.
-2. As skills do Next em `.claude/skills/`: `next-dev-loop` (verifica a mudança com o `next dev` e um navegador; precisa da CLI [`agent-browser`](https://github.com/vercel-labs/agent-browser), opcional, que o template não instala), `next-cache-components-optimizer` e `next-partial-prefetching-optimizer`.
-3. A skill `shadcn`, em `.claude/skills/`, numa tarefa que cria ou muda um componente de `src/components/ui/` ou um formulário.
+2. As skills do Next em `.claude/skills/`, na raiz: `next-dev-loop` (verifica a mudança com o `next dev` e um navegador; precisa da CLI [`agent-browser`](https://github.com/vercel-labs/agent-browser), opcional, que o template não instala), `next-cache-components-optimizer` e `next-partial-prefetching-optimizer`.
+3. A skill `shadcn`, em `.claude/skills/`, na raiz, numa tarefa que cria ou muda um componente de `src/components/ui/` ou um formulário.
 4. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 5. Documentação oficial na web.
 
 Com o `pnpm web:dev` rodando, o MCP `next-devtools`, do `.mcp.json` da raiz, dá os erros, as rotas e os logs do app em execução. O MCP `shadcn`, do mesmo arquivo, busca, mostra e instala componentes do registro do shadcn/ui.
 
-As skills do Nest, de `apps/api/.claude/skills/`, não valem aqui.
+As skills do Nest (`nestjs-*`), também em `.claude/skills/`, não valem aqui.
 
 ## Regras do app
 - A API só se chama do servidor, por um arquivo de dados de `src/features/<feature>/` (`*.api.ts`), que recebe o cliente e devolve um resultado simples, sem React nem Next, ou por `src/lib/session/`. Quem cria o cliente é a Server Action ou o Server Component: `getRequestApi()`, de `src/lib/api/request-api.ts`, ou, numa rota que exige login, `getAuthenticatedApi()`. Uma página ou um componente não chama a API direto.

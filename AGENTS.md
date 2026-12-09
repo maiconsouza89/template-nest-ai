@@ -30,12 +30,14 @@ pnpm test:e2e               # e2e (API: PostgreSQL em container, precisa de Dock
 Os demais scripts de um app rodam com `pnpm --filter <app> <script>` e estão no `package.json` dele; cada um é explicado no documento de `docs/` do assunto.
 
 ## Fontes de consulta
-Em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobrem a tarefa, de `apps/api/.claude/skills/` (`nestjs`, `nestjs-feature`, `nestjs-data`, `nestjs-auth`, `nestjs-testing`, `nestjs-production`). Antes de adicionar uma biblioteca, veja se há pacote first-party do Nest (skill `nestjs`, `references/docs-map.md`). Quando as fontes divergirem, vale a primeira:
-1. Skills oficiais do Nest (instale ou atualize com `pnpm dlx @nestjs/skills add --dir apps/api/.claude/skills`). Para o Drizzle, a skill oficial `drizzle`, que vem do `drizzle-kit` instalado e que o `pnpm install` liga em `.claude/skills/`, na raiz.
+Ao planejar uma spec que envolve a API e em toda tarefa que toca código Nest, carregue antes as skills do Nest que cobrem a tarefa, de `.claude/skills/` (`nestjs`, `nestjs-feature`, `nestjs-data`, `nestjs-auth`, `nestjs-testing`, `nestjs-production`). Antes de adicionar uma biblioteca, veja se há pacote first-party do Nest (skill `nestjs`, `references/docs-map.md`). Quando as fontes divergirem, vale a primeira:
+1. Skills oficiais do Nest (instale ou atualize com `pnpm dlx @nestjs/skills add --dir .claude/skills`). Para o Drizzle, a skill oficial `drizzle`, que vem do `drizzle-kit` instalado e que o `pnpm install` liga em `.claude/skills/`.
 2. Context7 (MCP `context7`: `resolve-library-id`, depois `query-docs`).
 3. Documentação oficial na web (índice: https://docs.nestjs.com/llms.txt).
 
-Numa tarefa no web, as fontes são as de `apps/web/AGENTS.md`: a documentação empacotada do Next, as skills do Next em `apps/web/.claude/skills/`, o Context7 e a web. As skills do Nest não valem lá.
+Numa tarefa no web, ou ao planejar uma spec que envolve o web, as fontes são as de `apps/web/AGENTS.md`: a documentação empacotada do Next, as skills do Next e a `shadcn`, o Context7 e a web. As skills do Nest não valem lá, nem as do Next na API.
+
+Todas as skills ficam em `.claude/skills/`, na raiz, para que o agente as encontre também quando a sessão parte da raiz, como no planejamento de uma spec; o nome diz o app de cada uma (`nestjs-*`, `next-*`, `shadcn`).
 
 Para a configuração do monorepo (`turbo.json`, tasks, cache, `turbo prune`), carregue a skill `turborepo`, de `.claude/skills/`, e leia `docs/reference/monorepo.md`.
 

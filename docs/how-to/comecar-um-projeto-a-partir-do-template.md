@@ -82,7 +82,7 @@ Com `version` em `0.0.0`, a primeira versão que você lançar, seguindo [Versõ
 ### O que fica como está
 
 - `docs/adr/`: as decisões do template continuam valendo para o projeto. Uma decisão que você mudar ganha um ADR novo, que substitui o antigo.
-- `docs/api/`, `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, os dois `AGENTS.md` (raiz e `apps/api/`) e as skills (`.claude/skills/` e `apps/api/.claude/skills/`): descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
+- `docs/api/`, `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, os dois `AGENTS.md` (raiz e `apps/api/`) e as skills (`.claude/skills/`): descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
 - `apps/api/src/tasks/`: a feature de referência, que o `AGENTS.md` e [Criar uma feature](../api/how-to/criar-uma-feature.md) mandam copiar. Para removê-la depois, tire também essas referências.
 - `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template. Se uma porta padrão estiver ocupada na sua máquina, crie um `.env` na raiz só com `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_UI_PORT`, e use a mesma porta no `apps/api/.env`.
 

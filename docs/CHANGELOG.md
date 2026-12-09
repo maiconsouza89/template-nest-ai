@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-08 — As skills dos apps vão para a raiz
+
+Nenhum código muda. As skills do Nest (`nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing`), as do Next (`next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer`) e a `shadcn` saem de `apps/api/.claude/skills/` e `apps/web/.claude/skills/` e passam para `.claude/skills/`, na raiz. Desfaz a parte das skills da divisão do `AGENTS.md`: o Claude Code só encontra as skills de uma pasta de app depois que a sessão mexe num arquivo dela, e o planejamento de uma spec parte da raiz, sem tocar código.
+
+- **Agentes.** O `AGENTS.md` da raiz aponta as skills para `.claude/skills/`, o comando do Nest passa a ser `pnpm dlx @nestjs/skills add --dir .claude/skills`, e a regra de carregar as skills do Nest passa a valer também ao planejar uma spec que envolve a API. O `apps/web/AGENTS.md` aponta as skills do Next e a `shadcn` para a raiz.
+- **Origem.** O `apps/web/skills-lock.json` sai; as entradas dele vão para o `skills-lock.json` da raiz, e os comandos `pnpm dlx skills add` das skills do web passam a rodar da raiz.
+
+Documentos: [Monorepo](reference/monorepo.md#skills-dos-agentes) · [Desenvolvimento com IA](explanation/desenvolvimento-com-ia.md#a-ordem-das-fontes) · [Começar um projeto a partir do template](how-to/comecar-um-projeto-a-partir-do-template.md) · [Componentes do web](web/reference/componentes.md)
+
 ### 2026-12-08 — A sessão do navegador fica no banco da API
 
 **Mudança incompatível.** A API deixa o JWT bearer e o refresh rotativo e passa a autenticar o navegador por uma sessão opaca guardada no PostgreSQL, com o `SessionCookieProvider` do `@nestjs/authentication`. O web só guarda o token da sessão e o repassa à API. A decisão está no [ADR 0023](adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md), que substitui os ADRs 0009 e 0021; a análise e o spike estão na [issue 76](https://github.com/maiconsouza89/template-nest-ai/issues/76).
