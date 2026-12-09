@@ -56,3 +56,19 @@
 {"ts": "2026-12-09T13:25:12Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 2)"}
 {"ts": "2026-12-09T13:25:20Z", "event": "worktree", "spec": "001-organizations-web", "task": "03-renomear", "commit": "bb1ad925fdab9c41c281a45d86c4290ad23a1fab", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/03-renomear (task/001-organizations-web/03-renomear)"}
 {"ts": "2026-12-09T13:25:20Z", "event": "worktree", "spec": "001-organizations-web", "task": "04-remover", "commit": "29f2381d94c07e1ce081ca2331c48f23ca824b0b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/04-remover (task/001-organizations-web/04-remover)"}
+{"ts": "2026-12-09T13:25:20Z", "event": "worktree", "spec": "001-organizations-web", "task": "05-convidar", "commit": "60073fc495a24286a9e411a34184b163dfdbc561", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/05-convidar (task/001-organizations-web/05-convidar)"}
+{"ts": "2026-12-09T13:25:20Z", "event": "dispatch", "spec": "001-organizations-web", "task": "03-renomear", "round": 1, "commit": "bb1ad925fdab9c41c281a45d86c4290ad23a1fab", "detail": "implement"}
+{"ts": "2026-12-09T13:25:20Z", "event": "dispatch", "spec": "001-organizations-web", "task": "04-remover", "round": 1, "commit": "29f2381d94c07e1ce081ca2331c48f23ca824b0b", "detail": "implement"}
+{"ts": "2026-12-09T13:25:21Z", "event": "dispatch", "spec": "001-organizations-web", "task": "05-convidar", "round": 1, "commit": "60073fc495a24286a9e411a34184b163dfdbc561", "detail": "implement"}
+{"ts": "2026-12-09T13:40:55Z", "event": "return", "spec": "001-organizations-web", "task": "03-renomear", "round": 1, "commit": "a842cb6a235d91b32d98a71e3f7e6db85fc49ff2", "detail": "implement"}
+{"ts": "2026-12-09T13:40:55Z", "event": "dispatch", "spec": "001-organizations-web", "task": "03-renomear", "round": 1, "commit": "a842cb6a235d91b32d98a71e3f7e6db85fc49ff2", "detail": "verify"}
+{"ts": "2026-12-09T13:46:55Z", "event": "return", "spec": "001-organizations-web", "task": "04-remover", "round": 1, "commit": "f031bcda077bac62064d696f5036799c4c233229", "detail": "implement"}
+{"ts": "2026-12-09T13:46:55Z", "event": "dispatch", "spec": "001-organizations-web", "task": "04-remover", "round": 1, "commit": "f031bcda077bac62064d696f5036799c4c233229", "detail": "verify"}
+{"ts": "2026-12-09T13:47:59Z", "event": "decision", "spec": "001-organizations-web", "task": "04-remover", "detail": "Q-04-001 (decisao)"}
+{"ts": "2026-12-09T13:55:11Z", "event": "return", "spec": "001-organizations-web", "task": "05-convidar", "round": 1, "commit": "2a8efd5ba6f8ea2922b74f31e1a6b29a7b8a43c3", "detail": "implement"}
+{"ts": "2026-12-09T13:55:12Z", "event": "dispatch", "spec": "001-organizations-web", "task": "05-convidar", "round": 1, "commit": "2a8efd5ba6f8ea2922b74f31e1a6b29a7b8a43c3", "detail": "verify"}
+{"ts": "2026-12-09T14:03:26Z", "event": "return", "spec": "001-organizations-web", "task": "03-renomear", "round": 1, "commit": "a842cb6a235d91b32d98a71e3f7e6db85fc49ff2", "detail": "verify accepted"}
+{"ts": "2026-12-09T14:18:46Z", "event": "return", "spec": "001-organizations-web", "task": "04-remover", "round": 1, "commit": "f031bcda077bac62064d696f5036799c4c233229", "detail": "verify accepted"}
+{"ts": "2026-12-09T14:21:32Z", "event": "return", "spec": "001-organizations-web", "task": "05-convidar", "round": 1, "commit": "2a8efd5ba6f8ea2922b74f31e1a6b29a7b8a43c3", "detail": "verify accepted"}
+{"ts": "2026-12-09T14:23:30Z", "event": "decision", "spec": "001-organizations-web", "detail": "Q-018 (decisao)"}
+{"ts": "2026-12-09T14:23:30Z", "event": "merge", "spec": "001-organizations-web", "task": "03-renomear", "commit": "570fb0fa0adc09431cc11c2bb129ef0bcbff112e", "detail": "task/001-organizations-web/03-renomear → spec/001-organizations-web"}
