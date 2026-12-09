@@ -44,3 +44,4 @@
 {"ts": "2026-12-09T17:54:57Z", "event": "return", "spec": "002-criar-organizacao", "task": "02-web", "round": 1, "commit": "34ea794e6a4e4418d1b5b4bfb3b7c789ca21e3fc", "detail": "implement"}
 {"ts": "2026-12-09T17:54:57Z", "event": "dispatch", "spec": "002-criar-organizacao", "task": "02-web", "round": 1, "commit": "34ea794e6a4e4418d1b5b4bfb3b7c789ca21e3fc", "detail": "verify"}
 {"ts": "2026-12-09T18:04:20Z", "event": "return", "spec": "002-criar-organizacao", "task": "02-web", "round": 1, "commit": "34ea794e6a4e4418d1b5b4bfb3b7c789ca21e3fc", "detail": "verify accepted"}
+{"ts": "2026-12-09T18:06:50Z", "event": "merge", "spec": "002-criar-organizacao", "task": "02-web", "commit": "088070176bbd2ecafe3dd3ef6d5f736e7fc4f934", "detail": "spec/002-criar-organizacao → spec/002-criar-organizacao"}

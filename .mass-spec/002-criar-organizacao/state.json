@@ -37,7 +37,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
       "branch": "spec/002-criar-organizacao",
       "base": "30c350ec770553ccf61613744adccc7144a4fcc8",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -48,8 +48,7 @@
   },
   "next": [
     {
-      "task": "02-web",
-      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-web merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }
