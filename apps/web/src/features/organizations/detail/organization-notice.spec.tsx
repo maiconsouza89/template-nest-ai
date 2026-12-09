@@ -1,0 +1,70 @@
+import { GENERIC_ERROR } from '@/lib/api/problems';
+import { noticeOf } from './organization-notice';
+
+const BIA = 'bia@example.com';
+
+describe('noticeOf', () => {
+  it('tells a member was removed', () => {
+    expect(noticeOf({ notice: 'member-removed', email: BIA })).toEqual({
+      variant: 'success',
+      text: `${BIA} foi removido da organização`,
+    });
+  });
+
+  it('tells nothing of a removal without the email', () => {
+    expect(noticeOf({ notice: 'member-removed' })).toBeNull();
+  });
+
+  it('tells the action was refused, by the code of the problem', () => {
+    expect(
+      noticeOf({ notice: 'action-refused', problem: 'last_owner' }),
+    ).toEqual({
+      variant: 'error',
+      text: 'A organização precisa de outro proprietário. Promova outro membro antes.',
+      unverified: false,
+    });
+  });
+
+  it('tells which member is no longer in the organization', () => {
+    expect(
+      noticeOf({
+        notice: 'action-refused',
+        problem: 'member_not_found',
+        email: BIA,
+      }),
+    ).toMatchObject({ text: `${BIA} não está mais na organização.` });
+  });
+
+  it('links to the account when the email is not verified', () => {
+    expect(
+      noticeOf({ notice: 'action-refused', problem: 'email_unverified' }),
+    ).toEqual({
+      variant: 'error',
+      text: 'Confirme seu email para mudar a organização.',
+      unverified: true,
+    });
+  });
+
+  it('tells the text every form shares for its code', () => {
+    expect(
+      noticeOf({ notice: 'action-refused', problem: 'too_many_requests' }),
+    ).toMatchObject({
+      text: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+    });
+  });
+
+  it.each([['unknown_code'], ['constructor'], [undefined]])(
+    'tells the generic error for the code %s',
+    (problem) => {
+      expect(noticeOf({ notice: 'action-refused', problem })).toMatchObject({
+        variant: 'error',
+        text: GENERIC_ERROR,
+      });
+    },
+  );
+
+  it('tells nothing without a notice it knows', () => {
+    expect(noticeOf({})).toBeNull();
+    expect(noticeOf({ notice: 'other' })).toBeNull();
+  });
+});

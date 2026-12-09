@@ -40,6 +40,42 @@ export const REGISTERED_LOGIN_PATH =
 export const PASSWORD_RESET_LOGIN_PATH =
   `/login?notice=${PASSWORD_RESET_NOTICE}` as Route;
 
+// ── /organizations/[organizationId] ────────────────────────────────────────
+
+// What a confirmed action tells after it redirects. The email of the target
+// goes with the notice: it is gone from the organization, and the page shows
+// it only as text.
+export const MEMBER_REMOVED_NOTICE = 'member-removed';
+export const ACTION_REFUSED_NOTICE = 'action-refused';
+
+const organizationNoticePath = (
+  organizationId: string,
+  params: Record<string, string>,
+) =>
+  `/organizations/${encodeURIComponent(organizationId)}?${new URLSearchParams(params)}` as Route;
+
+/** The organization, telling the member of `email` was removed. */
+export const memberRemovedPath = (organizationId: string, email: string) =>
+  organizationNoticePath(organizationId, {
+    notice: MEMBER_REMOVED_NOTICE,
+    email,
+  });
+
+/**
+ * The organization, telling the API refused a confirmed action with the
+ * problem of `problemCode`, about `email` when given.
+ */
+export const actionRefusedPath = (
+  organizationId: string,
+  problemCode: string | undefined,
+  email?: string,
+) =>
+  organizationNoticePath(organizationId, {
+    notice: ACTION_REFUSED_NOTICE,
+    ...(problemCode && { problem: problemCode }),
+    ...(email && { email }),
+  });
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */

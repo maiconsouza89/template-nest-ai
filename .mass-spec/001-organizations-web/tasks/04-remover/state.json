@@ -1,7 +1,10 @@
 {
   "task": "04-remover",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "f031bcda077bac62064d696f5036799c4c233229"
+  },
+  "proposals": [],
+  "last_return": "Commit f031bcd: link 'Remover' na linha do membro (sob canRemove, nunca na própria linha), confirmação na linha com ConfirmCard (src/components/confirm/), prop memberActions, memberRemovedPath e actionRefusedPath em navigation.ts, OrganizationNotice, organization-problems.ts no formato da 03 mais member_not_found; API falsa com DELETE do membro e POST /__organizations/:id/members, addMember em support.ts. CA-16, CA-17, CA-18 e checks passam. Desvios: helper noticeOf em organization-notice.tsx; problemMessage em lib/api/problems.ts lê só chaves próprias do mapa; API falsa recusa cross-site em todo método inseguro; falha de /users/me só tira o link 'Remover'; e-mail do alerta vem da query sem checagem (aceito pelas Decisões transversais, segundo o implementador); briefings/ ficou fora do commit."
 }

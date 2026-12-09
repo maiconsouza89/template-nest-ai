@@ -38,7 +38,9 @@ export function problemMessage(
   messages: Record<string, string> = {},
 ): string {
   const code = problemCode(problem) ?? '';
-  return messages[code] ?? MESSAGES[code] ?? GENERIC_ERROR;
+  // Own keys only: a code such as `constructor` is not a text.
+  if (Object.hasOwn(messages, code)) return messages[code];
+  return Object.hasOwn(MESSAGES, code) ? MESSAGES[code] : GENERIC_ERROR;
 }
 
 /**

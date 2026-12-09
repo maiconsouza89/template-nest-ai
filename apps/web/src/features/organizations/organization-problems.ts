@@ -19,6 +19,8 @@ export const ORGANIZATION_PROBLEMS = {
   organization_not_found: 'Organização não encontrada',
   last_owner:
     'A organização precisa de outro proprietário. Promova outro membro antes.',
+  // The notice puts the email of the member in it, when it has it.
+  member_not_found: 'O membro não está mais na organização.',
 };
 
 /** What the Server Action of an action of the page of an organization gives back. */

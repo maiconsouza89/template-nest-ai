@@ -2,6 +2,8 @@ import { type ApiClient, createApiClient } from '@/lib/api/client';
 import { apiSessionCookie, sessionOfSetCookie } from '@/lib/api/session-cookie';
 import {
   FAKE_ACCOUNTS,
+  FAKE_ORGANIZATION,
+  type FakeMember,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
@@ -73,6 +75,16 @@ export function useFakeApi() {
       };
       return token;
     },
+    /** Makes `email` a member of the organization of `organizationId`. */
+    addMember: (
+      email: string,
+      role: FakeMember['role'],
+      organizationId: string = FAKE_ORGANIZATION.id,
+    ) =>
+      drive('POST', `/__organizations/${organizationId}/members`, {
+        email,
+        role,
+      }),
     /** The token of the last email of `kind` sent to `to`. */
     lastToken: async (kind: FakeEmail['kind'], to: string): Promise<string> => {
       const { emails } = (await drive('GET', '/__auth')) as FakeAuthReport;
