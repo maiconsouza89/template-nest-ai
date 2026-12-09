@@ -82,6 +82,12 @@
       "branch": "task/001-organizations-web/08-cancelar-convite",
       "base": "b025ab4b893ae183fb1f1c8d2396110b0c8fb5d1",
       "merged": true
+    },
+    "09-acoes-por-papel": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/09-acoes-por-papel",
+      "branch": "task/001-organizations-web/09-acoes-por-papel",
+      "base": "7c7a2aabe8432cc490cbc0509054469ac1d2464c",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -92,8 +98,7 @@
   },
   "next": [
     {
-      "task": "09-acoes-por-papel",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 09-acoes-por-papel"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }

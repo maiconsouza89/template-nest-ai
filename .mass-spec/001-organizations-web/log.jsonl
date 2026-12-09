@@ -116,3 +116,9 @@
 {"ts": "2026-12-09T15:29:55Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-022"}
 {"ts": "2026-12-09T15:29:55Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-023 set single_worktree=own"}
 {"ts": "2026-12-09T15:29:55Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 4)"}
+{"ts": "2026-12-09T15:29:58Z", "event": "worktree", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "commit": "7c7a2aabe8432cc490cbc0509054469ac1d2464c", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/09-acoes-por-papel (task/001-organizations-web/09-acoes-por-papel)"}
+{"ts": "2026-12-09T15:29:58Z", "event": "dispatch", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "round": 1, "commit": "7c7a2aabe8432cc490cbc0509054469ac1d2464c", "detail": "implement"}
+{"ts": "2026-12-09T15:41:44Z", "event": "return", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "round": 1, "commit": "2873005e54614693d7279303e8ef68da587aa93f", "detail": "implement"}
+{"ts": "2026-12-09T15:41:44Z", "event": "dispatch", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "round": 1, "commit": "2873005e54614693d7279303e8ef68da587aa93f", "detail": "verify"}
+{"ts": "2026-12-09T15:48:46Z", "event": "return", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "round": 1, "commit": "2873005e54614693d7279303e8ef68da587aa93f", "detail": "verify accepted"}
+{"ts": "2026-12-09T15:51:21Z", "event": "merge", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "commit": "d4085a048d89bd2728c54af7abc2732a2b963775", "detail": "task/001-organizations-web/09-acoes-por-papel → spec/001-organizations-web"}
