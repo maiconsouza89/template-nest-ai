@@ -1,13 +1,13 @@
 {
   "spec": "001-organizations-web",
   "title": "Organizações no web",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 4,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/001-organizations-web",
   "execution": "subagents",
-  "single_worktree": null,
+  "single_worktree": "own",
   "approvals": {
     "spec": {
       "question": "Q-009",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-020",
       "at": "2026-12-09T14:51:16Z"
+    },
+    "wave-4": {
+      "question": "Q-022",
+      "at": "2026-12-09T15:29:55Z"
     }
   },
   "tasks": {
@@ -88,10 +92,8 @@
   },
   "next": [
     {
-      "do": "Obter do usuário a resposta de Q-022 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-022 --answer \"...\""
-    },
-    {
-      "do": "Obter do usuário a resposta de Q-023 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-023 --answer \"...\""
+      "task": "09-acoes-por-papel",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 09-acoes-por-papel"
     }
   ]
 }

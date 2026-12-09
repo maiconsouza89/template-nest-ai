@@ -112,3 +112,7 @@
 {"ts": "2026-12-09T15:20:54Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec implement → plan (onda 4)"}
 {"ts": "2026-12-09T15:22:17Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-022 (gate)"}
 {"ts": "2026-12-09T15:22:20Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-023 (pergunta)"}
+{"ts": "2026-12-09T15:29:55Z", "event": "approve", "spec": "001-organizations-web", "detail": "wave-4"}
+{"ts": "2026-12-09T15:29:55Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-022"}
+{"ts": "2026-12-09T15:29:55Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-023 set single_worktree=own"}
+{"ts": "2026-12-09T15:29:55Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 4)"}

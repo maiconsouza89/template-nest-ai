@@ -150,11 +150,14 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-09T15:22:17Z
 - **Texto:** Contrato e plano da onda 4: 09-acoes-por-papel (CA-11, CA-12, CA-28, CA-29, CA-30). Implementador: claude opus-5-5 medium effort; verificador: claude opus-5-5 high effort.
 - **Gate:** wave-4
-- **Resposta:** _pendente_
+- **Resposta:** Aprovo (Recomendado)
+- **Respondida em:** 2026-12-09T15:29:55Z
 
 ## Q-023 · pergunta · plan
 - **Quando:** 2026-12-09T15:22:20Z
 - **Texto:** A onda 4 tem uma task só (09-acoes-por-papel): ela roda numa worktree própria ou na worktree principal, direto na branch spec/001-organizations-web?
 - **Opções:** worktree principal | worktree própria
 - **Recomendada:** worktree principal
-- **Resposta:** _pendente_
+- **Define:** single_worktree=own
+- **Resposta:** Worktree própria (Recomendado)
+- **Respondida em:** 2026-12-09T15:29:55Z
