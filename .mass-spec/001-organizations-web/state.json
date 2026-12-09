@@ -71,7 +71,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/07-sair",
       "branch": "task/001-organizations-web/07-sair",
       "base": "471395919e0b72e527222c4dc638bc27a00f8223",
-      "merged": false
+      "merged": true
     },
     "08-cancelar-convite": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/08-cancelar-convite",
@@ -88,12 +88,8 @@
   },
   "next": [
     {
-      "task": "07-sair",
-      "do": "Fazer o merge de task/001-organizations-web/07-sair em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-sair merged"
-    },
-    {
       "task": "08-cancelar-convite",
-      "do": "Verificada; o merge espera 07-sair (ordem dos merges)."
+      "do": "Fazer o merge de task/001-organizations-web/08-cancelar-convite em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-cancelar-convite merged"
     }
   ]
 }
