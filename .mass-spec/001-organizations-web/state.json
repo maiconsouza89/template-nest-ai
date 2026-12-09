@@ -55,7 +55,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/05-convidar",
       "branch": "task/001-organizations-web/05-convidar",
       "base": "60073fc495a24286a9e411a34184b163dfdbc561",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -66,8 +66,7 @@
   },
   "next": [
     {
-      "task": "05-convidar",
-      "do": "Fazer o merge de task/001-organizations-web/05-convidar em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-convidar merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }

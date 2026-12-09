@@ -75,3 +75,6 @@
 {"ts": "2026-12-09T14:23:43Z", "event": "worktree", "spec": "001-organizations-web", "task": "03-renomear", "detail": "remove"}
 {"ts": "2026-12-09T14:23:58Z", "event": "decision", "spec": "001-organizations-web", "task": "04-remover", "detail": "Q-04-002 (decisao)"}
 {"ts": "2026-12-09T14:27:45Z", "event": "merge", "spec": "001-organizations-web", "task": "04-remover", "commit": "abdff09cb161eeed9d82bc5c785f8a13c47a7c11", "detail": "task/001-organizations-web/04-remover → spec/001-organizations-web"}
+{"ts": "2026-12-09T14:27:50Z", "event": "worktree", "spec": "001-organizations-web", "task": "04-remover", "detail": "remove"}
+{"ts": "2026-12-09T14:28:35Z", "event": "decision", "spec": "001-organizations-web", "task": "05-convidar", "detail": "Q-05-001 (decisao)"}
+{"ts": "2026-12-09T14:37:23Z", "event": "merge", "spec": "001-organizations-web", "task": "05-convidar", "commit": "1e74e319e0df897d636ff5b18d927ac9e00b5087", "detail": "task/001-organizations-web/05-convidar → spec/001-organizations-web"}
