@@ -1,13 +1,13 @@
 {
   "spec": "002-criar-organizacao",
   "title": "Criar organização depois do cadastro",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 1,
   "lean": false,
-  "destination": null,
-  "integration_branch": null,
+  "destination": "A",
+  "integration_branch": "spec/002-criar-organizacao",
   "execution": "subagents",
-  "single_worktree": null,
+  "single_worktree": "main",
   "approvals": {
     "spec": {
       "question": "Q-007",
@@ -22,7 +22,9 @@
       "at": "2026-12-09T17:10:01Z"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "01-api": {}
+  },
   "in_flight": [],
   "start": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
   "baseline": {
@@ -31,7 +33,8 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+      "task": "01-api",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-api"
     }
   ]
 }

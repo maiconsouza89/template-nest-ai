@@ -67,3 +67,29 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-010 · instrucao · plan
 - **Quando:** 2026-12-09T17:10:01Z
 - **Texto:** Usuário aprovou a onda 1, mas pediu para não implementar agora: a spec fica em plan, sem transition para implement nem disparo, até ele pedir.
+
+## Q-011 · pergunta · implement
+- **Quando:** 2026-12-09T17:11:11Z
+- **Texto:** A Q-010 mandava não implementar até você pedir. Chamar /mass-spec-ai agora é o pedido para implementar a onda 1 (01-api)?
+- **Opções:** sim, implementar; não, manter parada
+- **Recomendada:** sim, implementar
+- **Resposta:** Sim, implementar.
+- **Respondida em:** 2026-12-09T17:24:59Z
+
+## Q-012 · pergunta · implement
+- **Quando:** 2026-12-09T17:11:11Z
+- **Texto:** Destino dos merges da spec 002?
+- **Opções:** A: branch da spec, que vira PR; B: direto na branch principal
+- **Recomendada:** A: branch da spec, que vira PR
+- **Define:** destination=A
+- **Resposta:** A: branch da spec.
+- **Respondida em:** 2026-12-09T17:24:59Z
+
+## Q-013 · pergunta · implement
+- **Quando:** 2026-12-09T17:11:11Z
+- **Texto:** A onda 1 tem uma task só (01-api): roda na worktree principal ou numa worktree própria?
+- **Opções:** principal; própria
+- **Recomendada:** principal
+- **Define:** single_worktree=main
+- **Resposta:** Worktree principal.
+- **Respondida em:** 2026-12-09T17:24:59Z

@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-organizations-web` | done |
-| `002-criar-organizacao` | plan |
+| `002-criar-organizacao` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -79,8 +79,8 @@ flock /tmp/mass-spec-web-e2e.lock pnpm test:e2e
 Do `AGENTS.md`, Fluxo de entrega:
 
 - Por task, depois de implementar e antes dos checks: a skill `/simplify` sobre as mudanças da task, depois a skill `/code-review` sobre as mesmas mudanças; corrija o que elas apontarem.
-- Documentação (`/documentation-writer`, em `docs/web/` pelo Diátaxis) e a entrada do `docs/CHANGELOG.md` (sob `## Não lançado`, `### <data> — <título>`): uma vez, na fase `integrate`, não nas tasks.
-- Commits em Conventional Commits, em inglês, com o escopo `web/organizations` (`CONTRIBUTING.md`, Commits), por exemplo `feat(web/organizations): list the organizations of the account`.
+- Documentação (`/documentation-writer`, pelo Diátaxis: `docs/api/` para o que é da API, `docs/web/` para o que é do web) e a entrada do `docs/CHANGELOG.md` (sob `## Não lançado`, `### <data> — <título>`): uma vez, na fase `integrate`, não nas tasks.
+- Commits em Conventional Commits, em inglês, com o escopo do que a task toca (`CONTRIBUTING.md`, Escopos): `organizations` na API (`feat(organizations): ...`), `web/organizations` no web (`feat(web/organizations): ...`).
 
 ## Lições
 

@@ -21,3 +21,10 @@
 {"ts": "2026-12-09T17:10:01Z", "event": "approve", "spec": "002-criar-organizacao", "detail": "wave-1"}
 {"ts": "2026-12-09T17:10:01Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-009"}
 {"ts": "2026-12-09T17:10:01Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-010 (instrucao)"}
+{"ts": "2026-12-09T17:10:58Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-09T17:11:11Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-011 (pergunta)"}
+{"ts": "2026-12-09T17:11:11Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-012 (pergunta)"}
+{"ts": "2026-12-09T17:11:11Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-013 (pergunta)"}
+{"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-011"}
+{"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-012 set destination=A"}
+{"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-013 set single_worktree=main"}
