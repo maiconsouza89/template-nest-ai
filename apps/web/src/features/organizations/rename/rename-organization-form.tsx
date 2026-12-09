@@ -11,14 +11,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
 import type { Organization } from '../organization';
 import { OrganizationActionError } from '../organization-action-error';
-import { renameOrganizationAction } from './actions';
 import {
-  initialRenameState,
-  RENAME_FIELDS,
-  RENAME_LABELS,
-  RENAME_LIMITS,
-  RENAME_MESSAGES,
-} from './rename-form-state';
+  NAME_FIELDS,
+  NAME_LABELS,
+  NAME_LIMITS,
+  NAME_MESSAGES,
+} from '../organization-name';
+import { renameOrganizationAction } from './actions';
+import { initialRenameState } from './rename-form-state';
 
 /** The form that renames the organization, with its name in the field. */
 export function RenameOrganizationForm({
@@ -32,9 +32,9 @@ export function RenameOrganizationForm({
   );
   const { alertRef, alertLinks, handleSubmit, fieldProps } = useFieldChecks({
     state,
-    fields: RENAME_FIELDS,
-    labels: RENAME_LABELS,
-    messages: RENAME_MESSAGES,
+    fields: NAME_FIELDS,
+    labels: NAME_LABELS,
+    messages: NAME_MESSAGES,
   });
 
   return (
@@ -63,7 +63,7 @@ export function RenameOrganizationForm({
 
         <FormField
           {...fieldProps('name')}
-          {...RENAME_LIMITS.name}
+          {...NAME_LIMITS.name}
           autoComplete="organization"
           defaultValue={state.values.name}
         />

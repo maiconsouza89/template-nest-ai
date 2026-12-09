@@ -26,6 +26,8 @@ const GLOBEX = organization(
 );
 
 const nextPage = () => screen.queryByRole('link', { name: 'Próxima página' });
+const createLink = () =>
+  screen.queryByRole('link', { name: 'Criar organização' });
 
 describe('OrganizationListView', () => {
   it('lists each organization, a link to it, with the role', () => {
@@ -48,6 +50,7 @@ describe('OrganizationListView', () => {
       screen.getByRole('link', { name: 'Globex' }).getAttribute('href'),
     ).toBe(`/organizations/${GLOBEX.id}`);
     expect(nextPage()).toBeNull();
+    expect(createLink()?.getAttribute('href')).toBe('/organizations/new');
   });
 
   it('links to the next page when there is one', () => {
@@ -75,6 +78,7 @@ describe('OrganizationListView', () => {
       screen.getByText('Você não é membro de nenhuma organização.'),
     ).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
+    expect(createLink()?.getAttribute('href')).toBe('/organizations/new');
   });
 
   it('tells when a later page has no organization left', () => {

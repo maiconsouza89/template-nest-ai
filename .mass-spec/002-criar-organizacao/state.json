@@ -32,9 +32,24 @@
       "branch": "spec/002-criar-organizacao",
       "base": "01b2b6c51ab6ec3c0a6c3fa7076f5a78cd50b2ef",
       "merged": true
+    },
+    "02-web": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-criar-organizacao",
+      "base": "30c350ec770553ccf61613744adccc7144a4fcc8",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "02-web",
+      "round": 1,
+      "head": "30c350ec770553ccf61613744adccc7144a4fcc8",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/002-criar-organizacao/tasks/02-web/briefings/implement-round-01.md",
+      "at": "2026-12-09T17:47:12Z"
+    }
+  ],
   "start": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
   "baseline": {
     "head": "3f4420addd2773a567694b775c1957d06595ce8a",
@@ -43,7 +58,7 @@
   "next": [
     {
       "task": "02-web",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-web"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-web verifying --summary \"...\""
     }
   ]
 }

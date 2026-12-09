@@ -9,13 +9,9 @@ import {
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { organizationPath } from '../organization';
+import { NAME_FIELDS, NAME_MESSAGES } from '../organization-name';
 import { redirectIfForbidden, refusedState } from '../organization-problems';
-import {
-  RENAME_FIELDS,
-  RENAME_MESSAGES,
-  RENAMED,
-  type RenameFormState,
-} from './rename-form-state';
+import { RENAMED, type RenameFormState } from './rename-form-state';
 import { renameOrganization } from './rename-organization.api';
 
 /**
@@ -32,7 +28,7 @@ export async function renameOrganizationAction(
   const values = { name };
   // Only what stops a call that cannot work: the rules are of the API.
   if (name.trim() === '') {
-    return { values, fieldErrors: { name: RENAME_MESSAGES.name.missing } };
+    return { values, fieldErrors: { name: NAME_MESSAGES.name.missing } };
   }
 
   const page = organizationPath(organizationId);
@@ -43,7 +39,7 @@ export async function renameOrganizationAction(
   if (answer.status === 401) await endRefusedSession(page);
   if (!answer.ok) {
     redirectIfForbidden(organizationId, answer.problem);
-    return refusedState(answer.problem, values, RENAME_MESSAGES, RENAME_FIELDS);
+    return refusedState(answer.problem, values, NAME_MESSAGES, NAME_FIELDS);
   }
   refresh();
   return { values: { name: answer.data.name }, success: RENAMED };

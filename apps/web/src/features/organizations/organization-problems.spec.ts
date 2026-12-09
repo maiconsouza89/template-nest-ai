@@ -33,6 +33,27 @@ describe('refusedState', () => {
     });
   });
 
+  it('takes the texts of the map it is given', () => {
+    const problems = {
+      ...ORGANIZATION_PROBLEMS,
+      email_unverified: 'Confirme seu email para criar uma organização.',
+    };
+
+    expect(
+      refusedState(
+        problem('email_unverified'),
+        values,
+        messages,
+        fields,
+        problems,
+      ),
+    ).toEqual({
+      values,
+      formError: 'Confirme seu email para criar uma organização.',
+      unverified: true,
+    });
+  });
+
   it('tells the organization needs another owner', () => {
     expect(
       refusedState(problem('last_owner'), values, messages, fields),
