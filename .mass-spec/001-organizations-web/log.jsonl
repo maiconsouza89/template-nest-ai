@@ -124,3 +124,5 @@
 {"ts": "2026-12-09T15:51:21Z", "event": "merge", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "commit": "d4085a048d89bd2728c54af7abc2732a2b963775", "detail": "task/001-organizations-web/09-acoes-por-papel → spec/001-organizations-web"}
 {"ts": "2026-12-09T15:51:28Z", "event": "worktree", "spec": "001-organizations-web", "task": "09-acoes-por-papel", "detail": "remove"}
 {"ts": "2026-12-09T15:51:28Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec implement → integrate"}
+{"ts": "2026-12-09T15:54:58Z", "event": "dispatch", "spec": "001-organizations-web", "task": "integration", "round": 1, "commit": "8ab1a680f29283ff14a059d9a42b6ee6ac38b2ff", "detail": "verify"}
+{"ts": "2026-12-09T16:03:53Z", "event": "return", "spec": "001-organizations-web", "task": "integration", "round": 1, "commit": "8ab1a680f29283ff14a059d9a42b6ee6ac38b2ff", "detail": "verify accepted"}
