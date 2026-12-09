@@ -40,8 +40,14 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id  an organization the account is a member
 //                               of: 404 for any other, 400 for an id that
 //                               is not a UUID;
+//   PATCH /api/v1/organizations/:id  renames it (03-renomear): 403
+//                               email_unverified for an account not
+//                               verified, 403 forbidden for a member;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
 //                               the order of their `userId`;
+//   DELETE /api/v1/organizations/:id/members/:userId  removes the member,
+//                               as an owner (anyone) or an admin (members);
+//                               409 for the last owner;
 //   POST /api/v1/organizations/:id/invitations  (05-convidar) invites an
 //                               email as `admin` or `member`, in place of its
 //                               pending invitation: the invitation email of
@@ -80,6 +86,8 @@ import type { components, operations } from '../src/lib/api/schema';
 //            "joinedAt"? }] }         an organization with those members:
 //                                     201 { "id" }, the ids growing in the
 //                                     order of creation;
+//   POST   /__organizations/:id/members { "email", "role" }  `email` joins
+//                                     the organization as `role`;
 //   GET    /__auth                    the sessions, the emails sent, the
 //                                     memberships of every organization
 //                                     and the requests received;
@@ -296,6 +304,10 @@ const isNewPassword = (password: unknown) =>
   password.length >= 12 &&
   password.length <= 128;
 
+/** Whether the API takes `name` as the name of an organization: 1 to 100, trimmed. */
+const isOrganizationName = (name: unknown): name is string =>
+  typeof name === 'string' && name.trim() !== '' && name.trim().length <= 100;
+
 /**
  * The fields of a sign-up the API refuses, by the rules of
  * `apps/api/src/auth/auth.schemas.ts`.
@@ -314,11 +326,7 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
       invalid.push('invitationToken');
     }
     if (organizationName !== undefined) invalid.push('');
-  } else if (
-    typeof organizationName !== 'string' ||
-    organizationName.trim() === '' ||
-    organizationName.trim().length > 100
-  ) {
+  } else if (!isOrganizationName(organizationName)) {
     invalid.push('organizationName');
   }
   return invalid;
@@ -609,6 +617,19 @@ export async function startFakeApi(
       });
       return json(201, { id });
     }
+    // 04-remover
+    const joining = /^\/__organizations\/([^/]+)\/members$/.exec(path);
+    if (joining && method === 'POST') {
+      const { email, role } = await readJson(req);
+      const joined = organizations.find(({ id }) => id === joining[1]);
+      if (!joined || typeof email !== 'string' || typeof role !== 'string') {
+        return json(400, {
+          error: 'Join an organization with an email and a role.',
+        });
+      }
+      joined.members.push({ email, role: role as Role, joinedAt: CREATED_AT });
+      return json(201, {});
+    }
     if (path === '/__auth') {
       if (method === 'POST') {
         const body = await readJson(req);
@@ -654,7 +675,7 @@ export async function startFakeApi(
     const fromBrowser =
       req.headers.origin !== undefined ||
       req.headers['sec-fetch-site'] !== undefined;
-    if (method === 'POST' && fromBrowser) {
+    if (method !== 'GET' && method !== 'HEAD' && fromBrowser) {
       return problem(403, 'forbidden', 'Cross-origin request refused.');
     }
 
@@ -900,6 +921,26 @@ export async function startFakeApi(
       return read && json(200, read.viewed);
     }
 
+    // 03-renomear. In the order of the API: the session, the verified
+    // email, the body, the membership, then the role.
+    if (organization && method === 'PATCH') {
+      const renaming = authenticate();
+      if (!renaming) return unauthorized();
+      if (!renaming.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const { name } = await readJson(req);
+      if (!isOrganizationName(name)) return invalid('name');
+      const read = readOrganization(organization[1]);
+      if (!read) return;
+      if (read.viewed.role === 'member') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      read.found.name = name.trim();
+      read.found.updatedAt = new Date().toISOString();
+      return json(200, asSeenBy(read.found, renaming.user.email));
+    }
+
     const members = /^\/api\/v1\/organizations\/([^/]+)\/members$/.exec(path);
     if (members && method === 'GET') {
       const read = readOrganization(members[1]);
@@ -924,6 +965,50 @@ export async function startFakeApi(
         nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
       };
       return json(200, body);
+    }
+
+    // 04-remover
+    const member = /^\/api\/v1\/organizations\/([^/]+)\/members\/([^/]+)$/.exec(
+      path,
+    );
+    if (member && method === 'DELETE') {
+      const removing = authenticate();
+      if (!removing) return unauthorized();
+      // As the API: the guard of the verified email, before the ids.
+      if (!removing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'The email is not verified.');
+      }
+      const [, organizationId, userId] = member;
+      if (!UUID.test(userId)) return invalid('userId');
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      const removed = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!removed) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      // As `OrganizationsPolicy.removeMember`.
+      const { role } = read.viewed;
+      if (!(
+        role === 'owner' ||
+        (role === 'admin' && removed.role === 'member')
+      )) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (removed.role === 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      read.found.members = read.found.members.filter(
+        (each) => each !== removed,
+      );
+      res.writeHead(204);
+      return void res.end();
     }
 
     // 05-convidar

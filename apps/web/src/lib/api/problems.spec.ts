@@ -54,6 +54,15 @@ describe('problemMessage', () => {
     );
   });
 
+  it.each([['constructor'], ['__proto__'], ['toString']])(
+    'is generic for the code %s, which only objects have',
+    (code) => {
+      expect(problemMessage(problem(code), { known: 'Conhecido.' })).toBe(
+        GENERIC_ERROR,
+      );
+    },
+  );
+
   it('is generic without a problem, as when the API is down', () => {
     expect(problemMessage(undefined)).toBe(GENERIC_ERROR);
   });

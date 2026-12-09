@@ -80,8 +80,9 @@ export const main = (page: Page) => page.getByRole('main');
 export const violationsOf = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations;
 
-// The fields the login and the sign-up forms share, of the one in sight.
-const field = (page: Page, label: string) =>
+// A field of the form in sight, by its label: the login and the sign-up
+// forms share some.
+export const field = (page: Page, label: string) =>
   page.getByLabel(label, { exact: true }).filter({ visible: true });
 export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
@@ -296,4 +297,16 @@ async function listAsAna<Item>(path: string): Promise<Item[]> {
 /** Makes the preview of an invitation answer the 429 of its limit. */
 export async function limitInvitationPreviews(): Promise<void> {
   await fakeApi('/__invitations/limit', 'POST');
+}
+
+/** Makes `email` a member of the organization of `organizationId`, as `role`. */
+export async function addMember(
+  organizationId: string,
+  email: string,
+  role: FakeMember['role'],
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'POST', {
+    email,
+    role,
+  });
 }

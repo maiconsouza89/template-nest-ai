@@ -1,6 +1,5 @@
 import type { ApiAnswer } from '@/lib/api/answer';
 import { problemCode } from '@/lib/api/problems';
-import { refusedMessages } from '@/lib/form/form-state';
 import type { Invitation } from '../organization';
 import { ORGANIZATION_PROBLEMS, refusedState } from '../organization-problems';
 import {
@@ -32,10 +31,5 @@ export function inviteAnswerState(
       fieldErrors: { email: ORGANIZATION_PROBLEMS.already_member },
     };
   }
-  return refusedState(
-    answer.problem,
-    values,
-    refusedMessages(INVITE_MESSAGES),
-    INVITE_FIELDS,
-  );
+  return refusedState(answer.problem, values, INVITE_MESSAGES, INVITE_FIELDS);
 }

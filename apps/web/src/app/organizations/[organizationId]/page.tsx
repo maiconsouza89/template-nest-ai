@@ -3,7 +3,11 @@ import { Suspense } from 'react';
 import { OrganizationDetail } from '@/features/organizations/detail/organization-detail';
 import { OrganizationHeader } from '@/features/organizations/detail/organization-header';
 import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
+import { OrganizationNotice } from '@/features/organizations/detail/organization-notice';
 import { OrganizationInvitations } from '@/features/organizations/invite/organization-invitations';
+import { canRename } from '@/features/organizations/organization-abilities';
+import { RemoveMemberAction } from '@/features/organizations/remove-member/remove-member-action';
+import { RenameOrganization } from '@/features/organizations/rename/rename-organization';
 
 export const metadata: Metadata = { title: 'Organização' };
 
@@ -17,7 +21,10 @@ export default function OrganizationPage({
         {(organization) => (
           <div className="flex flex-col gap-8">
             <OrganizationHeader organization={organization} />
-            {/* 03-renomear: <RenameOrganization organization={organization} /> */}
+            <OrganizationNotice searchParams={searchParams} />
+            {canRename(organization.role) && (
+              <RenameOrganization organization={organization} />
+            )}
             {/* Streamed apart: the header does not wait for the members. */}
             <Suspense
               fallback={<p className="text-muted-foreground">Carregando…</p>}
@@ -25,6 +32,14 @@ export default function OrganizationPage({
               <OrganizationMembers
                 organization={organization}
                 searchParams={searchParams}
+                memberActions={(member) => (
+                  <RemoveMemberAction
+                    organization={organization}
+                    member={member}
+                    searchParams={searchParams}
+                  />
+                  /* 06-papeis acrescenta aqui: <ChangeRoleAction ... /> */
+                )}
               />
             </Suspense>
             <Suspense
