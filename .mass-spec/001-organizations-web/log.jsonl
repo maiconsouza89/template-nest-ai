@@ -82,3 +82,6 @@
 {"ts": "2026-12-09T14:37:33Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec implement → plan (onda 3)"}
 {"ts": "2026-12-09T14:40:04Z", "event": "decision", "spec": "001-organizations-web", "detail": "Q-019 (decisao)"}
 {"ts": "2026-12-09T14:40:04Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-020 (gate)"}
+{"ts": "2026-12-09T14:51:16Z", "event": "approve", "spec": "001-organizations-web", "detail": "wave-3"}
+{"ts": "2026-12-09T14:51:16Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-020"}
+{"ts": "2026-12-09T14:51:16Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 3)"}

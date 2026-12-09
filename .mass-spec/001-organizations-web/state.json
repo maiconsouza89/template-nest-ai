@@ -1,7 +1,7 @@
 {
   "spec": "001-organizations-web",
   "title": "Organizações no web",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 3,
   "lean": false,
   "destination": "A",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-016",
       "at": "2026-12-09T12:58:04Z"
+    },
+    "wave-3": {
+      "question": "Q-020",
+      "at": "2026-12-09T14:51:16Z"
     }
   },
   "tasks": {
@@ -66,7 +70,16 @@
   },
   "next": [
     {
-      "do": "Obter do usuário a resposta de Q-020 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-020 --answer \"...\""
+      "task": "06-papeis",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-papeis"
+    },
+    {
+      "task": "07-sair",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-sair"
+    },
+    {
+      "task": "08-cancelar-convite",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-cancelar-convite"
     }
   ]
 }

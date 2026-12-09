@@ -139,4 +139,5 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-09T14:40:04Z
 - **Texto:** Contratos e planos da onda 3: 06-papeis (CA-13 a CA-15), 07-sair (CA-19, CA-20) e 08-cancelar-convite (CA-26). Implementador: claude opus-5-5 medium effort; verificador: claude opus-5-5 high effort.
 - **Gate:** wave-3
-- **Resposta:** _pendente_
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T14:51:16Z
