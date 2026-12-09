@@ -130,3 +130,13 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-018 · decisao · implement
 - **Quando:** 2026-12-09T14:23:30Z
 - **Texto:** Regressão do merge da 03-renomear: o e2e do web falhou duas vezes com 'Failed to find Server Action' porque o build do web veio do cache do Turborepo (cache hit de um .next/ gerado na worktree da task, com o mesmo hash). Com 'pnpm turbo run build --filter web --force' antes do e2e, os 135 testes do web e os 164 da API passam. Nas regressões desta spec o build do web roda com --force. O defeito é do cache compartilhado entre worktrees, não do código da task; fica para o usuário decidir a correção no repositório.
+
+## Q-019 · decisao · plan
+- **Quando:** 2026-12-09T14:40:04Z
+- **Texto:** Pendências das verificações da onda 2 que vão para o plano de 09-acoes-por-papel (onda 4), a única task com a feature inteira nas áreas: (1) remove-member/remove-member-action.tsx mantém só membersCursor nos links 'Remover' e 'Voltar' e perde invitationsCursor, contra o contrato da 04 ('mantendo os cursores da página'); (2) rename/actions.ts não chama refresh() no 403 forbidden, contra a decisão transversal 'Depois de um erro de estado', e CA-28 precisa cobrir a renomeação; (3) as tasks da onda 3 leem os dois cursores cada uma no seu arquivo, e a 09 extrai um helper único na raiz da feature. Nos planos da onda 3, 06 e 08 mudam navigation.ts, detail/organization-notice.tsx e page.tsx, e a 08 muda organization-problems.ts, além das áreas do breakdown.json: é o que o contrato da 04 previa ('OrganizationNotice para todas as ações confirmadas'); no merge ficam as linhas de todas.
+
+## Q-020 · gate · plan
+- **Quando:** 2026-12-09T14:40:04Z
+- **Texto:** Contratos e planos da onda 3: 06-papeis (CA-13 a CA-15), 07-sair (CA-19, CA-20) e 08-cancelar-convite (CA-26). Implementador: claude opus-5-5 medium effort; verificador: claude opus-5-5 high effort.
+- **Gate:** wave-3
+- **Resposta:** _pendente_
