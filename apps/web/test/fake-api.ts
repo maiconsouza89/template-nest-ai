@@ -34,10 +34,13 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
 //                               a token, for the account of its email, which
 //                               becomes a member, its email verified;
-//   GET  /api/v1/organizations      the organizations of the account;
+//   GET  /api/v1/organizations      a page of the organizations of the
+//                               account, by `?limit=&cursor=`, in the order
+//                               of their ids, as the API;
 //   GET  /api/v1/organizations/:id  an organization the account is a member of.
 // The authentication has state: accounts are created, sessions open and end,
-// and emails are sent. So do the invitations. As the API, a POST that a
+// and emails are sent. So do the invitations and the organizations: Acme,
+// of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
 // browser sends from another site (`Origin` or `Sec-Fetch-Site`) is a 403:
 // the web must not pass those headers on.
 //
@@ -56,11 +59,17 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__invitations/cancel      cancels every invitation;
 //   POST   /__invitations/limit       the preview answers 429, until the
 //                                     next DELETE /__auth;
+//   POST   /__organizations { "name", "members": [{ "email", "role",
+//            "joinedAt"? }] }         an organization with those members:
+//                                     201 { "id" }, the ids growing in the
+//                                     order of creation;
 //   GET    /__auth                    the sessions, the emails sent, the
-//                                     memberships and the requests received;
+//                                     memberships of every organization
+//                                     and the requests received;
 //   DELETE /__auth                    forgets sessions, emails,
-//                                     invitations, memberships, requests and
-//                                     the accounts created.
+//                                     invitations, requests, the accounts
+//                                     and the organizations created, and
+//                                     the members that joined Acme.
 
 type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
@@ -100,10 +109,29 @@ export interface FakeEmail {
   token?: string;
 }
 
-/** A member of the organization, by the email of the account. */
-export interface FakeMembership {
+type Role = Schemas['OrganizationResponse']['role'];
+
+/** A member of an organization, by the email of the account. */
+export interface FakeMember {
   email: string;
-  role: Schemas['OrganizationResponse']['role'];
+  role: Role;
+  joinedAt: string;
+}
+
+/** An organization, with its members. */
+export interface FakeOrganization {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  members: FakeMember[];
+}
+
+/** A member of an organization, as `GET /__auth` lists them. */
+export interface FakeMembership {
+  organizationId: string;
+  email: string;
+  role: Role;
 }
 
 /** What `GET /__auth` answers. */
@@ -120,9 +148,30 @@ export const FAKE_ORGANIZATION = {
   name: 'Acme',
 } as const;
 
-const initialMemberships = (): FakeMembership[] => [
-  { email: 'ana@example.com', role: 'owner' },
+// When the accounts, the organizations and the members of the start were
+// created.
+const CREATED_AT = '2026-12-01T12:00:00.000Z';
+
+const initialOrganizations = (): FakeOrganization[] => [
+  {
+    ...FAKE_ORGANIZATION,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    members: [
+      { email: 'ana@example.com', role: 'owner', joinedAt: CREATED_AT },
+    ],
+  },
 ];
+
+/**
+ * The id of the organization `POST /__organizations` creates the `index`th
+ * time, from 0: after the one of Acme, and growing, so that the order of
+ * the ids is the order of creation.
+ */
+const createdOrganizationId = (index: number) =>
+  `0198c0de-0000-7000-8000-${(0xa1 + index).toString(16).padStart(12, '0')}`;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Invitation {
   email: string;
@@ -164,8 +213,8 @@ const account = (
     email,
     emailVerified,
     role: 'user',
-    createdAt: '2026-12-01T12:00:00.000Z',
-    updatedAt: '2026-12-01T12:00:00.000Z',
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
   },
   resent: 0,
 });
@@ -239,26 +288,30 @@ export async function startFakeApi(
   let accounts = initialAccounts();
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
-  let memberships = initialMemberships();
+  let organizations = initialOrganizations();
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
   let resetRequests = 0;
   // By the token of an invitation still pending: who it is for.
   const invitations = new Map<string, Invitation>();
-  /** Acme, with the role of `email` in it, when a member. */
-  const organizationOf = (
+  /** `organization` as the API answers it to `email`, when a member. */
+  const asSeenBy = (
+    organization: FakeOrganization | undefined,
     email: string,
   ): Schemas['OrganizationResponse'] | undefined => {
-    const membership = memberships.find((member) => member.email === email);
-    return (
-      membership && {
-        ...FAKE_ORGANIZATION,
-        role: membership.role,
-        createdAt: '2026-12-01T12:00:00.000Z',
-        updatedAt: '2026-12-01T12:00:00.000Z',
-      }
-    );
+    if (!organization) return undefined;
+    const { members, ...seen } = organization;
+    const member = members.find((each) => each.email === email);
+    return member && { ...seen, role: member.role };
   };
+  // The organization of the invitations: always there.
+  const acme = () =>
+    organizations.find(({ id }) => id === FAKE_ORGANIZATION.id)!;
+  /** Acme, with the role of `email` in it, when a member. */
+  const organizationOf = (email: string) => asSeenBy(acme(), email);
+  /** `email` joins Acme as `role`. */
+  const joinAcme = (email: string, role: Role) =>
+    acme().members.push({ email, role, joinedAt: new Date().toISOString() });
   /** The pending invitation of `token`, if any. */
   const findInvitation = (token: unknown) =>
     typeof token === 'string' ? invitations.get(token) : undefined;
@@ -292,7 +345,8 @@ export async function startFakeApi(
 
   const server: Server = createServer(async (req, res) => {
     const method = req.method ?? 'GET';
-    const path = (req.url ?? '/').split('?')[0];
+    const [path, search] = (req.url ?? '/').split('?');
+    const query = new URLSearchParams(search);
     const json = (status: number, body: unknown, type = 'application/json') => {
       res.writeHead(status, { 'Content-Type': type });
       res.end(JSON.stringify(body));
@@ -413,6 +467,27 @@ export async function startFakeApi(
       invitations.clear();
       return json(200, {});
     }
+    if (path === '/__organizations' && method === 'POST') {
+      const { name, members } = await readJson(req);
+      if (typeof name !== 'string' || !Array.isArray(members)) {
+        return json(400, { error: 'Create with a name and the members.' });
+      }
+      const id = createdOrganizationId(organizations.length - 1);
+      organizations.push({
+        id,
+        name,
+        createdAt: CREATED_AT,
+        updatedAt: CREATED_AT,
+        members: (members as Partial<FakeMember>[]).map(
+          ({ email, role, joinedAt = CREATED_AT }) => ({
+            email: email!,
+            role: role!,
+            joinedAt,
+          }),
+        ),
+      });
+      return json(201, { id });
+    }
     if (path === '/__auth') {
       if (method === 'POST') {
         const body = await readJson(req);
@@ -425,7 +500,7 @@ export async function startFakeApi(
         accounts = initialAccounts();
         emails = [];
         requests = [];
-        memberships = initialMemberships();
+        organizations = initialOrganizations();
         limitPreviews = false;
         invitations.clear();
         resetRequests = 0;
@@ -436,7 +511,13 @@ export async function startFakeApi(
       const report: FakeAuthReport = {
         sessions: [...sessions.values()],
         emails,
-        memberships,
+        memberships: organizations.flatMap(({ id, members }) =>
+          members.map(({ email, role }) => ({
+            organizationId: id,
+            email,
+            role,
+          })),
+        ),
         requests,
       };
       return json(200, report);
@@ -491,7 +572,7 @@ export async function startFakeApi(
       );
       accounts.set(email, created);
       if (invitation) {
-        memberships.push({ email, role: invitation.role });
+        joinAcme(email, invitation.role);
       } else {
         sendVerificationEmail(email);
       }
@@ -638,9 +719,7 @@ export async function startFakeApi(
       const invitation = consumeInvitation((await readJson(req)).token, email);
       if (!invitation) return;
       // As the API: a member keeps their role.
-      if (!organizationOf(email)) {
-        memberships.push({ email, role: invitation.role });
-      }
+      if (!organizationOf(email)) joinAcme(email, invitation.role);
       // The invitation proves the email.
       accepting.user = { ...accepting.user, emailVerified: true };
       return json(200, organizationOf(email));
@@ -649,10 +728,23 @@ export async function startFakeApi(
     if (path === '/api/v1/organizations' && method === 'GET') {
       const reading = authenticate();
       if (!reading) return unauthorized();
-      const found = organizationOf(reading.user.email);
+      // As `pageQuerySchema` of the API.
+      const limit = Number(query.get('limit') ?? 20);
+      const cursor = query.get('cursor') ?? undefined;
+      const refused: string[] = [];
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        refused.push('limit');
+      }
+      if (cursor !== undefined && !UUID.test(cursor)) refused.push('cursor');
+      if (refused.length > 0) return invalid(...refused);
+      const after = organizations
+        .filter(({ id }) => cursor === undefined || id > cursor)
+        .flatMap((each) => asSeenBy(each, reading.user.email) ?? [])
+        .toSorted((a, b) => (a.id < b.id ? -1 : 1));
+      const items = after.slice(0, limit);
       const body: OrganizationPage = {
-        items: found ? [found] : [],
-        nextCursor: null,
+        items,
+        nextCursor: after.length > limit ? items[limit - 1].id : null,
       };
       return json(200, body);
     }
@@ -661,10 +753,10 @@ export async function startFakeApi(
     if (organization && method === 'GET') {
       const reading = authenticate();
       if (!reading) return unauthorized();
-      const found =
-        organization[1] === FAKE_ORGANIZATION.id
-          ? organizationOf(reading.user.email)
-          : undefined;
+      const found = asSeenBy(
+        organizations.find(({ id }) => id === organization[1]),
+        reading.user.email,
+      );
       return found
         ? json(200, found)
         : problem(404, 'organization_not_found', 'Organization not found.');

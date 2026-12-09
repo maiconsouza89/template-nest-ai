@@ -2,9 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 import {
   FAKE_ACCOUNTS,
+  FAKE_ORGANIZATION,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
+  type FakeMember,
 } from '../fake-api';
 
 export const SESSION_COOKIE = '__Host-Http-session';
@@ -222,7 +224,21 @@ export async function unverifyEmail(to: string): Promise<void> {
 
 /** The emails of the accounts that are members of Acme, owner included. */
 export const membersOfAcme = async () =>
-  (await readAuth()).memberships.map((member) => member.email);
+  (await readAuth()).memberships
+    .filter((member) => member.organizationId === FAKE_ORGANIZATION.id)
+    .map((member) => member.email);
+
+/**
+ * Creates an organization with `members`, the accounts of their emails, in
+ * the fake API. Returns its id: the ids grow in the order of creation.
+ */
+export async function createOrganization(
+  name: string,
+  members: Pick<FakeMember, 'email' | 'role'>[],
+): Promise<string> {
+  const response = await fakeApi('/__organizations', 'POST', { name, members });
+  return ((await response.json()) as { id: string }).id;
+}
 
 /** Makes the preview of an invitation answer the 429 of its limit. */
 export async function limitInvitationPreviews(): Promise<void> {
