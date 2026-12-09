@@ -42,7 +42,7 @@ export function OrganizationInvitationsView({
       ) : page.items.length === 0 ? (
         <p className="text-muted-foreground">Nenhum convite pendente.</p>
       ) : (
-        <ul className="divide-y">
+        <ul aria-label="Convites" className="divide-y">
           {page.items.map((invitation) => (
             <InvitationRow key={invitation.id} invitation={invitation}>
               {invitationActions?.(invitation)}

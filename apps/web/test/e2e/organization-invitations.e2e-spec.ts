@@ -4,6 +4,7 @@ import {
   ANA,
   BIA,
   CARLA,
+  cancelInvitations,
   createOrganization,
   email,
   failNextInvitation,
@@ -11,6 +12,7 @@ import {
   formAlert,
   invitationsOf,
   invite,
+  main,
   resetAuth,
   setApiState,
   signIn,
@@ -36,8 +38,11 @@ const invitationsSection = (page: Page) =>
   page
     .getByRole('region', { name: 'Convites pendentes' })
     .filter({ visible: true });
+// Only the list of the invitations: the alert of the form lists links too.
 const invitationRows = (page: Page) =>
-  invitationsSection(page).getByRole('listitem');
+  invitationsSection(page)
+    .getByRole('list', { name: 'Convites' })
+    .getByRole('listitem');
 const invitationRow = (page: Page, to: string) =>
   invitationRows(page).filter({ hasText: to });
 const moreInvitations = (page: Page) =>
@@ -180,5 +185,62 @@ test('tells, in the alert, the email the browser refuses', async ({ page }) => {
 
   await expect(fieldError(page, 'Email')).toHaveText('Informe um email válido');
   await expect(formAlert(page)).toContainText('Email: Informe um email válido');
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+const CANCEL_QUESTION = `Cancelar o convite para ${CARLA}?`;
+
+/** Opens the confirmation of the cancel of the invitation of carla. */
+async function askToCancelCarla(page: Page) {
+  await invite(CARLA);
+  await openAsAna(page);
+  await invitationRow(page, CARLA)
+    .getByRole('link', { name: 'Cancelar' })
+    .click();
+  await expect(visibleText(page, CANCEL_QUESTION)).toBeVisible();
+}
+
+test('CA-26: cancels an invitation', async ({ page }) => {
+  await askToCancelCarla(page);
+  expect(await violationsOf(page)).toEqual([]);
+
+  await invitationRow(page, CARLA)
+    .getByRole('button', { name: 'Cancelar convite' })
+    .click();
+
+  await expect(page.getByRole('status')).toHaveText(
+    `Convite para ${CARLA} cancelado`,
+  );
+  await expect(invitationRow(page, CARLA)).toHaveCount(0);
+  await expect(visibleText(page, 'Nenhum convite pendente.')).toBeVisible();
+  expect(await invitationsOf(FAKE_ORGANIZATION.id)).toEqual([]);
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+test('going back keeps the invitation', async ({ page }) => {
+  await askToCancelCarla(page);
+
+  await invitationRow(page, CARLA)
+    .getByRole('link', { name: 'Voltar' })
+    .click();
+
+  await expect(page).toHaveURL(detailPath(FAKE_ORGANIZATION.id));
+  await expect(visibleText(page, CANCEL_QUESTION)).toHaveCount(0);
+  await expect(invitationRow(page, CARLA)).toBeVisible();
+  expect(await invitationsOf(FAKE_ORGANIZATION.id)).toHaveLength(1);
+});
+
+test('tells the invitation was already cancelled', async ({ page }) => {
+  await askToCancelCarla(page);
+  await cancelInvitations();
+
+  await invitationRow(page, CARLA)
+    .getByRole('button', { name: 'Cancelar convite' })
+    .click();
+
+  await expect(
+    main(page).getByRole('alert').filter({ visible: true }),
+  ).toContainText('O convite não existe mais.');
+  await expect(visibleText(page, 'Nenhum convite pendente.')).toBeVisible();
   expect(await violationsOf(page)).toEqual([]);
 });

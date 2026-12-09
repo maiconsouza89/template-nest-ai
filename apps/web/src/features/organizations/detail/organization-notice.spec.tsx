@@ -2,6 +2,7 @@ import { GENERIC_ERROR } from '@/lib/api/problems';
 import { noticeOf } from './organization-notice';
 
 const BIA = 'bia@example.com';
+const CARLA = 'carla@example.com';
 
 describe('noticeOf', () => {
   it('tells a member was removed', () => {
@@ -62,6 +63,27 @@ describe('noticeOf', () => {
       });
     },
   );
+
+  it('tells an invitation was cancelled', () => {
+    expect(noticeOf({ notice: 'invitation-cancelled', email: CARLA })).toEqual({
+      variant: 'success',
+      text: `Convite para ${CARLA} cancelado`,
+    });
+  });
+
+  it('tells nothing of a cancel without the email', () => {
+    expect(noticeOf({ notice: 'invitation-cancelled' })).toBeNull();
+  });
+
+  it('tells the invitation no longer exists', () => {
+    expect(
+      noticeOf({
+        notice: 'action-refused',
+        problem: 'invitation_not_found',
+        email: CARLA,
+      }),
+    ).toMatchObject({ variant: 'error', text: 'O convite não existe mais.' });
+  });
 
   it('tells nothing without a notice it knows', () => {
     expect(noticeOf({})).toBeNull();

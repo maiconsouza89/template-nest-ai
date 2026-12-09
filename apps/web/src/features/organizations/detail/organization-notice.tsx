@@ -2,7 +2,11 @@ import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
-import { ACTION_REFUSED_NOTICE, MEMBER_REMOVED_NOTICE } from '@/lib/navigation';
+import {
+  ACTION_REFUSED_NOTICE,
+  INVITATION_CANCELLED_NOTICE,
+  MEMBER_REMOVED_NOTICE,
+} from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 import { ORGANIZATION_PROBLEMS } from '../organization-problems';
 
@@ -43,6 +47,10 @@ export function noticeOf(query: Query): Notice | null {
         unverified: code === 'email_unverified',
       };
     }
+    case INVITATION_CANCELLED_NOTICE:
+      return email
+        ? { variant: 'success', text: `Convite para ${email} cancelado` }
+        : null;
     default:
       return null;
   }

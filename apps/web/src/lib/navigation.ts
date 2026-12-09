@@ -76,6 +76,18 @@ export const actionRefusedPath = (
     ...(email && { email }),
   });
 
+export const INVITATION_CANCELLED_NOTICE = 'invitation-cancelled';
+
+/** The organization, telling the invitation of `email` was cancelled. */
+export const invitationCancelledPath = (
+  organizationId: string,
+  email: string,
+) =>
+  organizationNoticePath(organizationId, {
+    notice: INVITATION_CANCELLED_NOTICE,
+    email,
+  });
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */
