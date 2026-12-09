@@ -1,9 +1,5 @@
 import type { INestApplicationContext, ModuleMetadata } from '@nestjs/common';
-import {
-  PasswordHasher,
-  type TokenPair,
-  TokenService,
-} from '@nestjs/authentication';
+import { PasswordHasher, SessionService } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
@@ -114,15 +110,30 @@ export function logs(_app: INestApplicationContext): LogCapture {
   return logCapture;
 }
 
-// An account and its tokens, without the cost of the sign-up and login routes.
+/**
+ * A new session of `userId`, as the `Cookie` header the web sends back:
+ * `__Host-sid=<token>`.
+ */
+export async function sessionCookie(
+  app: INestApplicationContext,
+  userId: string,
+): Promise<string> {
+  const { cookie } = await app
+    .get(SessionService, { strict: false })
+    .create(userId);
+  // The `Set-Cookie` value, without its attributes.
+  return cookie.split(';')[0]!;
+}
+
+// An account and its session, without the cost of the sign-up and login
+// routes. `cookie` goes in the `Cookie` header.
 export async function signIn(
   app: INestApplicationContext,
   email: string,
   { verified = true } = {},
-): Promise<TokenPair & { userId: string }> {
+): Promise<{ cookie: string; userId: string }> {
   const users = app.get(UsersService, { strict: false });
   const user = await users.create({ email, passwordHash: 'hash' });
   if (verified) await users.markEmailVerified(user.id, email);
-  const tokens = await app.get(TokenService, { strict: false }).issue(user.id);
-  return { ...tokens, userId: user.id };
+  return { cookie: await sessionCookie(app, user.id), userId: user.id };
 }

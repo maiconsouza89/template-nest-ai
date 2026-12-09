@@ -18,7 +18,6 @@ ENVIRONMENT=(
   -e "DATABASE_URL=postgres://app:app@$POSTGRES:5432/app"
   -e SMTP_URL=smtp://localhost:1025
   -e MAIL_FROM=no-reply@example.com
-  -e JWT_SECRET=smoke-test-secret-of-at-least-32-bytes
   -e EMAIL_VERIFICATION_URL=https://app.example.com/verify-email
   -e PASSWORD_RESET_URL=https://app.example.com/reset-password
   -e ORGANIZATION_INVITATION_URL=https://app.example.com/accept-invitation

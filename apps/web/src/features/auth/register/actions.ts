@@ -15,13 +15,11 @@ import {
   invitationAcceptedPath,
   REGISTERED_LOGIN_PATH,
 } from '@/lib/navigation';
-import type { TokenPair } from '@/lib/session/renewal';
-import { revokeSession } from '@/lib/session/revoke-session';
+import { signOut } from '@/lib/session/sign-out';
 import { DEFAULT_NEXT } from '@/lib/session/safe-next';
-import { createSession, deleteSession } from '@/lib/session/session';
+import { signIn } from '@/lib/session/sign-in';
 import { emailSchema } from '../account-schemas';
 import { isRefusedLinkToken } from '../link-request-problems';
-import { requestTokens } from '../request-tokens.api';
 import { createAccount, type SignUpBody } from './create-account.api';
 import { findOnlyOrganization } from './find-only-organization.api';
 import {
@@ -67,24 +65,20 @@ const invitationRegisterSchema = registerSchema
  */
 async function signUp(
   body: SignUpBody,
-): Promise<{ tokens: TokenPair } | { refused: Problem | undefined }> {
-  const api = await getRequestApi();
-  const created = await createAccount(api, body);
+): Promise<{ sessionToken: string } | { refused: Problem | undefined }> {
+  const created = await createAccount(await getRequestApi(), body);
   if (!created.ok) return { refused: created.problem };
 
   // The account exists from here on: whatever the sign-in answers, the
   // session the browser had ends, against session fixation.
   const { email, password } = body;
-  const signedIn = await requestTokens(api, { email, password });
-  const tokens = signedIn.ok ? signedIn.data : undefined;
-  await revokeSession();
-  if (!tokens) {
+  const signedIn = await signIn({ email, password });
+  if (!signedIn.ok) {
     // The limit of the login, or the API went down in between.
-    await deleteSession();
+    await signOut();
     redirect(REGISTERED_LOGIN_PATH);
   }
-  await createSession(tokens);
-  return { tokens };
+  return { sessionToken: signedIn.data.token };
 }
 
 /**
@@ -183,7 +177,7 @@ export async function registerFromInvitation(
     };
   }
   const organizationId = await findOnlyOrganization(
-    await getRequestApi(result.tokens.accessToken),
+    await getRequestApi(result.sessionToken),
   );
   redirect(
     organizationId ? invitationAcceptedPath(organizationId) : DEFAULT_NEXT,

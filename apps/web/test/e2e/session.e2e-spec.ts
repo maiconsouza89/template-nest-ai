@@ -1,14 +1,14 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { FAKE_SESSION_MAX_AGE } from '../fake-api';
 import {
   ANA,
+  endSessions,
   fillLogin,
   header,
   readAuth,
   requestsTo,
   resetAuth,
-  revokeFamilies,
   sessionCookie,
-  setAccessTokenLifetime,
   setApiState,
   signIn,
 } from './support';
@@ -23,23 +23,7 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const THIRTY_DAYS = 30 * 24 * 60 * 60;
-
-const exchanges = () => requestsTo('/api/v1/auth/refresh');
-
-/**
- * Signs in, with `signIn`, and waits for the access token to expire. The
- * tokens of the renewals that follow last the usual 15 minutes.
- */
-async function signInAndExpire(page: Page, signInWith = () => signIn(page)) {
-  // Due at half of its life: the sign-in has 2 s to end before that.
-  await setAccessTokenLifetime(4);
-  await signInWith();
-  await setAccessTokenLifetime(900);
-  await page.waitForTimeout(4_200);
-}
-
-test('the cookie lasts the 30 days of the refresh token', async ({
+test('the cookie lasts as long as the session in the API at most', async ({
   page,
   context,
 }) => {
@@ -47,187 +31,143 @@ test('the cookie lasts the 30 days of the refresh token', async ({
 
   const cookie = await sessionCookie(context);
   const now = Date.now() / 1000;
-  expect(cookie?.expires).toBeGreaterThan(now + THIRTY_DAYS - 60);
-  expect(cookie?.expires).toBeLessThan(now + THIRTY_DAYS + 60);
+  expect(cookie?.expires).toBeGreaterThan(now + FAKE_SESSION_MAX_AGE - 60);
+  expect(cookie?.expires).toBeLessThan(now + FAKE_SESSION_MAX_AGE + 60);
 });
 
-test('opening a page with an expired access token renews it, unnoticed', async ({
+test('the server of the web sends the session to the API as its cookie, and no header of the browser', async ({
   page,
   context,
 }) => {
-  await signInAndExpire(page);
-  const before = await sessionCookie(context);
+  await signIn(page);
+  const cookie = await sessionCookie(context);
 
   await page.goto('/account');
 
-  await expect(page).toHaveURL('/account');
-  await expect(header(page)).toContainText(ANA);
-  await expect(page.getByRole('main').getByText(ANA)).toBeVisible();
-  expect(await exchanges()).toHaveLength(1);
-  const after = await sessionCookie(context);
-  expect(after?.value).not.toBe(before?.value);
-  // The 30 days start again at each renewal.
-  expect(after?.expires).toBeGreaterThan(before?.expires ?? 0);
+  const [request] = (await requestsTo('/api/v1/users/me')).slice(-1);
+  expect(request.headers.cookie).toBe(`__Host-sid=${cookie?.value}`);
+  expect(request.headers).not.toHaveProperty('origin');
+  expect(request.headers).not.toHaveProperty('sec-fetch-site');
+  expect(request.headers).not.toHaveProperty('authorization');
 });
 
-test('a form sent with an expired access token renews it in the action itself', async ({
+test('the cookie never changes while the session goes on', async ({
   page,
   context,
 }) => {
-  await signInAndExpire(page);
+  await signIn(page);
+  const before = await sessionCookie(context);
 
-  await header(page).getByRole('button', { name: 'Sair' }).click();
-
-  await expect(page).toHaveURL('/');
-  expect(await sessionCookie(context)).toBeUndefined();
-  expect(await exchanges()).toHaveLength(1);
-  // The API only signs out who has an access token it still takes.
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: true }]);
-});
-
-test('tabs that renew at the same time make one exchange, and keep the session', async ({
-  page,
-  context,
-}) => {
-  const otherTab = await context.newPage();
-  await signInAndExpire(page, async () => {
-    await signIn(page);
-    await otherTab.goto('/account');
-  });
-
-  await Promise.all([page.reload(), otherTab.reload()]);
-
-  for (const tab of [page, otherTab]) {
-    await expect(tab).toHaveURL('/account');
-    await expect(header(tab)).toContainText(ANA);
-  }
-  expect(await exchanges()).toHaveLength(1);
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: false }]);
-});
-
-test('requests that renew at the same time receive the same session', async ({
-  page,
-  context,
-}) => {
-  await signInAndExpire(page);
-
-  // Each with the cookie of before, as the tabs and the prefetches of a
-  // browser, and none following its redirect.
-  const responses = await Promise.all(
-    Array.from({ length: 5 }, () =>
-      context.request.get('/session/refresh?next=%2Faccount', {
-        maxRedirects: 0,
-      }),
-    ),
-  );
-
-  for (const response of responses) {
-    expect(response.status()).toBe(307);
-    expect(response.headers().location).toBe('/account');
-  }
-  expect(await exchanges()).toHaveLength(1);
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: false }]);
-});
-
-test('a public page renews an expired access token from its header', async ({
-  page,
-}) => {
-  await signInAndExpire(page);
-
+  await page.goto('/account');
   await page.goto('/');
+  await page.goto('/account');
 
-  await expect(header(page)).toContainText(ANA);
-  await expect(page).toHaveURL('/');
-  expect(await exchanges()).toHaveLength(1);
+  expect(await sessionCookie(context)).toEqual(before);
 });
 
-test('the prefetches of a page do not take the session down', async ({
+test('a session the API ended sends a closed page to the login, and drops the cookie', async ({
   page,
+  context,
 }) => {
-  await signInAndExpire(page);
-
-  // The header links to the account, a closed page.
-  await page.goto('/');
-  await expect(header(page).getByRole('link', { name: 'Conta' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
-
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: false }]);
-
-  await header(page).getByRole('link', { name: 'Conta' }).click();
-
-  await expect(page).toHaveURL('/account');
-  await expect(page.getByRole('main').getByText(ANA)).toBeVisible();
-  expect(await exchanges()).toHaveLength(1);
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: false }]);
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('a closed page still renews an expired access token', async ({
-    page,
-  }) => {
-    // Not `signIn()`: without JavaScript, what is streamed stays hidden.
-    await signInAndExpire(page, async () => {
-      await page.goto('/login');
-      await fillLogin(page, ANA);
-      await expect(page).toHaveURL('/account');
-    });
-
-    await page.goto('/account');
-
-    await expect.poll(exchanges).toHaveLength(1);
-    await expect(page).toHaveURL('/account');
-    expect((await readAuth()).families).toEqual([
-      { email: ANA, revoked: false },
-    ]);
-  });
-});
-
-test('a refused refresh token ends the session', async ({ page, context }) => {
-  await signInAndExpire(page);
+  await signIn(page);
   // As a password reset on another device does.
-  await revokeFamilies();
+  await endSessions();
 
   await page.goto('/account');
 
   await expect(page).toHaveURL('/login?next=%2Faccount');
   expect(await sessionCookie(context)).toBeUndefined();
+  await fillLogin(page, ANA);
+  await expect(page).toHaveURL('/account');
 });
 
-test('with the API down, the renewal keeps the session to try again', async ({
+test('a public page shows a session the API ended as signed out', async ({
+  page,
+}) => {
+  await signIn(page);
+  await endSessions();
+
+  await page.goto('/');
+
+  await expect(
+    header(page).getByRole('link', { name: 'Entrar' }),
+  ).toBeVisible();
+});
+
+test('the login of a session the API ended comes back to its next', async ({
   page,
   context,
 }) => {
-  await signInAndExpire(page);
-  await setApiState('offline');
+  await signIn(page);
+  await endSessions();
 
-  const response = await context.request.get(
-    '/session/refresh?next=%2Faccount',
-  );
+  await page.goto('/login?next=%2Fhealth');
 
-  expect(response.status()).toBe(503);
-  expect(await sessionCookie(context)).toBeDefined();
+  // The proxy sends a cookie to the next, which, being public, shows; a
+  // closed one would have dropped the cookie and come back to the login.
+  await expect(page).toHaveURL('/health');
+  await page.goto('/login?next=%2Faccount');
+  await expect(page).toHaveURL('/login?next=%2Faccount');
+  expect(await sessionCookie(context)).toBeUndefined();
+});
 
-  await setApiState('ok');
-  await page.goto('/account');
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('a closed page drops a session the API ended', async ({
+    page,
+    context,
+  }) => {
+    // Not `signIn()`: without JavaScript, what is streamed stays hidden.
+    await page.goto('/login');
+    await fillLogin(page, ANA);
+    await expect(page).toHaveURL('/account');
+    await endSessions();
+
+    await page.goto('/account');
+
+    await expect(page).toHaveURL('/login?next=%2Faccount');
+    expect(await sessionCookie(context)).toBeUndefined();
+  });
+});
+
+test('/session/end keeps a session the API still takes: a link of another site signs nobody out', async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+
+  await page.goto('/session/end?next=%2Faccount');
 
   await expect(page).toHaveURL('/account');
   await expect(header(page)).toContainText(ANA);
+  expect(await sessionCookie(context)).toBeDefined();
+  expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: false }]);
 });
 
-test('the renewal does not lead to another site', async ({ page }) => {
+test('with the API down, /session/end keeps the cookie to try again', async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await setApiState('offline');
+
+  const response = await context.request.get('/session/end?next=%2Faccount');
+
+  expect(response.status()).toBe(503);
+  expect(await sessionCookie(context)).toBeDefined();
+});
+
+test('/session/end does not lead to another site', async ({ page }) => {
   await signIn(page);
 
-  await page.goto('/session/refresh?next=https://evil.example.com');
+  await page.goto('/session/end?next=https://evil.example.com');
 
   await expect(page).toHaveURL('/account');
-  // The tokens of the login are of a moment ago: nothing to renew.
-  expect(await exchanges()).toHaveLength(0);
 });
 
-test('the renewal without a session goes to the login', async ({ page }) => {
-  await page.goto('/session/refresh?next=%2Faccount');
+test('/session/end without a session goes to the login', async ({ page }) => {
+  await page.goto('/session/end?next=%2Faccount');
 
   await expect(page).toHaveURL('/login?next=%2Faccount');
 });

@@ -16,11 +16,8 @@ import { users } from '../users/users.table.js';
 import { DrizzleEmailTokenStore } from './email-token.store.js';
 import { emailTokens } from './email-tokens.table.js';
 import { ExpiredTokensJob } from './expired-tokens.job.js';
-import { DrizzleRefreshTokenStore } from './refresh-token.store.js';
-import {
-  refreshTokens,
-  revokedRefreshTokenFamilies,
-} from './refresh-tokens.table.js';
+import { DrizzleSessionStore } from './session.store.js';
+import { sessions } from './sessions.table.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -38,7 +35,7 @@ describe('ExpiredTokensJob', () => {
       ],
       providers: [
         ExpiredTokensJob,
-        DrizzleRefreshTokenStore,
+        DrizzleSessionStore,
         DrizzleEmailTokenStore,
         authenticationStorageProvider(),
       ],
@@ -51,16 +48,15 @@ describe('ExpiredTokensJob', () => {
     await module.close();
   });
 
-  it('deletes the expired rows of the four tables, and only those', async () => {
+  it('deletes the expired rows of the three tables, and only those', async () => {
     const past = new Date(Date.now() - HOUR_MS);
     const future = new Date(Date.now() + HOUR_MS);
-    const refreshToken = (id: string, familyExpiresAt: Date) => ({
+    const session = (id: string, expiresAt: Date) => ({
       id,
-      familyId: id,
       userId: 'user',
       createdAt: past,
-      expiresAt: familyExpiresAt,
-      familyExpiresAt,
+      expiresAt,
+      lastActiveAt: past,
     });
     const emailToken = (id: string, expiresAt: Date) => ({
       id,
@@ -71,12 +67,8 @@ describe('ExpiredTokensJob', () => {
       expiresAt,
     });
     await db
-      .insert(refreshTokens)
-      .values([refreshToken('expired', past), refreshToken('live', future)]);
-    await db.insert(revokedRefreshTokenFamilies).values([
-      { familyId: 'expired', expiresAt: past },
-      { familyId: 'live', expiresAt: future },
-    ]);
+      .insert(sessions)
+      .values([session('expired', past), session('live', future)]);
     await db
       .insert(emailTokens)
       .values([emailToken('expired', past), emailToken('live', future)]);
@@ -107,10 +99,7 @@ describe('ExpiredTokensJob', () => {
     await job.deleteExpired();
 
     const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
-    expect(ids(await db.select().from(refreshTokens))).toEqual(['live']);
-    expect(await db.select().from(revokedRefreshTokenFamilies)).toEqual([
-      { familyId: 'live', expiresAt: future },
-    ]);
+    expect(ids(await db.select().from(sessions))).toEqual(['live']);
     expect(ids(await db.select().from(emailTokens))).toEqual(['live']);
     expect(
       (await db.select().from(organizationInvitations)).map((row) => row.email),

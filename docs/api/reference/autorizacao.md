@@ -1,6 +1,6 @@
 # Autorização
 
-Referência de como a aplicação decide se o usuário autenticado pode chamar uma rota. A autorização usa o pacote `@nestjs/authorization`; o porquê está no [ADR 0009](../../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md). Quem é o usuário é assunto de [Autenticação](autenticacao.md).
+Referência de como a aplicação decide se o usuário autenticado pode chamar uma rota. A autorização usa o pacote `@nestjs/authorization`; o porquê está no [ADR 0023](../../adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md), que mantém a escolha dos pacotes do [ADR 0009](../../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md). Quem é o usuário é assunto de [Autenticação](autenticacao.md).
 
 ## Negada por padrão
 
@@ -23,7 +23,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 
 | Rota | Declaração |
 |---|---|
-| `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset` | `@Public()` |
+| `POST /auth/register`, `POST /auth/login`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset` | `@Public()` |
 | `POST /auth/logout`, `POST /auth/email/verification` | `@Can.Anyone()` |
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |

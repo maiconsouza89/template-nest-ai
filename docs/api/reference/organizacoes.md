@@ -17,7 +17,7 @@ Um usuário pode ser membro de várias organizações, com um papel na organiza�
 
 ## Rotas
 
-Ficam sob `/api/v1`. Todas exigem o access token, salvo o preview do convite, que é público; as marcadas com "sim" exigem também o email verificado.
+Ficam sob `/api/v1`. Todas exigem a sessão, salvo o preview do convite, que é público; as marcadas com "sim" exigem também o email verificado.
 
 | Rota | Body | Quem pode | Verificado | Resposta | Erros |
 |---|---|---|---|---|---|
@@ -321,8 +321,8 @@ O teste de concorrência atrasa `countOwners` para que as duas mudanças contem 
 | Arquivo | Papel |
 |---|---|
 | `apps/api/src/organizations/organizations.module.ts` | `OrganizationsModule`: registra o controller, o service, a policy e o repositório; exporta o service. |
-| `apps/api/src/organizations/organizations.controller.ts` | As onze rotas que exigem o access token. |
-| `apps/api/src/organizations/invitation-preview.controller.ts` | O preview do convite, a única rota pública, à parte: o `@ApiBearerAuth()` do outro controller vale para todas as rotas dele. |
+| `apps/api/src/organizations/organizations.controller.ts` | As onze rotas que exigem a sessão. |
+| `apps/api/src/organizations/invitation-preview.controller.ts` | O preview do convite, a única rota pública, à parte: o `@ApiCookieAuth()` do outro controller vale para todas as rotas dele. |
 | `apps/api/src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome, do papel, do convite e do aceite. |
 | `apps/api/src/organizations/organizations.mapper.ts` | Os schemas das respostas, com exemplo, e `toOrganizationResponse`, `toMemberResponse` e `toInvitationResponse`. |
 | `apps/api/src/organizations/organizations.service.ts` | `OrganizationsService`. |

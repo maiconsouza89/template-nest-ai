@@ -13,14 +13,14 @@ describe('Users (e2e)', () => {
 
   const get = (path: string, token?: string) => {
     const req = request(app.getHttpServer()).get(`/api/v1${path}`);
-    return token ? req.auth(token, { type: 'bearer' }) : req;
+    return token ? req.set('Cookie', token) : req;
   };
 
   beforeAll(async () => {
     app = await createTestApp({ imports: [AppModule] });
-    ({ accessToken: admin } = await signIn(app, 'admin@example.com'));
+    ({ cookie: admin } = await signIn(app, 'admin@example.com'));
     await app.get(UsersService).promoteToAdmin('admin@example.com');
-    ({ accessToken: user } = await signIn(app, 'user@example.com', {
+    ({ cookie: user } = await signIn(app, 'user@example.com', {
       verified: false,
     }));
   });
@@ -44,11 +44,10 @@ describe('Users (e2e)', () => {
       userResponseSchema.parse(res.body);
     });
 
-    it('answers 401 without a token', async () => {
+    it('answers 401 without a session', async () => {
       const res = await get('/users/me').expect(401);
 
       expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
-      expect(res.headers['www-authenticate']).toMatch(/^Bearer/);
       expect(res.body.type).toBe('/problems/missing_credentials');
     });
   });

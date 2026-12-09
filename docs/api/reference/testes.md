@@ -88,7 +88,7 @@ function mailbox(app): InMemoryMailTransport
 ```
 
 - `createTestApp` cria a aplicação como o `main.ts`; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
-- `signIn` cria uma conta e emite os tokens dela com `TokenService.issue`, sem passar pelo cadastro nem pelo login. O email fica verificado, salvo com `{ verified: false }`. Só `apps/api/test/auth.e2e-spec.ts` entra pelo login real.
+- `signIn` cria uma conta e abre uma sessão dela com `SessionService.create`, sem passar pelo cadastro nem pelo login, e devolve `{ cookie, userId }`; o teste manda `.set('Cookie', cookie)`. `sessionCookie(app, userId)` abre uma sessão de uma conta que já existe. O email fica verificado, salvo com `{ verified: false }`. Só `apps/api/test/auth.e2e-spec.ts` entra pelo login real.
 - `mailbox` devolve a [caixa de teste](email.md#nos-testes).
 
 ## Arquivos

@@ -39,15 +39,15 @@ describe('Tasks (e2e)', () => {
   ) =>
     request(app.getHttpServer())
       [method](`/api/v1/organizations/${organization}/tasks${path}`)
-      .auth(token, { type: 'bearer' });
+      .set('Cookie', token);
 
   const account = async (options?: { verified: boolean }): Promise<Caller> => {
-    const { userId, accessToken } = await signIn(
+    const { userId, cookie } = await signIn(
       app,
       `user${++emails}@example.com`,
       options,
     );
-    return { id: userId, token: accessToken };
+    return { id: userId, token: cookie };
   };
 
   const join = async (
@@ -93,13 +93,12 @@ describe('Tasks (e2e)', () => {
   });
 
   describe('access', () => {
-    it('answers 401 without a token', async () => {
+    it('answers 401 without a session', async () => {
       const res = await request(app.getHttpServer())
         .get(`/api/v1/organizations/${organizationId}/tasks`)
         .expect(401);
 
       expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
-      expect(res.headers['www-authenticate']).toMatch(/^Bearer/);
     });
 
     it('answers 403 email_unverified before the email is verified', async () => {
@@ -314,7 +313,7 @@ describe('Tasks (e2e)', () => {
 
       await request(app.getHttpServer())
         .delete(`/api/v1/organizations/${organizationId}/membership`)
-        .auth(member.token, { type: 'bearer' })
+        .set('Cookie', member.token)
         .expect(204);
 
       await call('get', `/${task.id}`, owner).expect(200, task);

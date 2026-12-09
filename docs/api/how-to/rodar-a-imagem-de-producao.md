@@ -16,7 +16,6 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
    DATABASE_URL=postgres://app:app@postgres:5432/app
    SMTP_URL=smtp://mailpit:1025
    MAIL_FROM=no-reply@example.com
-   JWT_SECRET=<saída de openssl rand -base64 32>
    EMAIL_VERIFICATION_URL=http://localhost:3000/verify-email
    PASSWORD_RESET_URL=http://localhost:3000/reset-password
    ORGANIZATION_INVITATION_URL=http://localhost:3000/accept-invitation

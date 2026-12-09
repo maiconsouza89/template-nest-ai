@@ -4,9 +4,7 @@ import {
   EmailVerificationService,
   PasswordHasher,
   PasswordResetService,
-  RefreshTokenError,
-  type TokenPair,
-  TokenService,
+  SignInService,
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
 import { OrganizationsService } from '../organizations/organizations.service.js';
@@ -25,7 +23,7 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly organizations: OrganizationsService,
     private readonly passwordHasher: PasswordHasher,
-    private readonly tokens: TokenService,
+    private readonly signInService: SignInService,
     private readonly emailVerification: EmailVerificationService,
     private readonly storage: AuthenticationStorage,
     private readonly passwordReset: PasswordResetService,
@@ -87,10 +85,12 @@ export class AuthService {
   }
 
   /**
+   * Opens a session for the account, and sets its cookie on the response;
+   * the session the request carried, if any, ends (session fixation).
    * Rejects with a 401 `invalid_credentials`, the same for a wrong email and
    * a wrong password: the answer does not tell which emails have an account.
    */
-  async login(email: string, password: string): Promise<TokenPair> {
+  async login(email: string, password: string): Promise<UserAccount> {
     const user = await this.users.findCredentialsByEmail(email);
     // Checked even with no user (against a dummy hash), and before deciding:
     // an unknown email then takes as long as a wrong password.
@@ -103,39 +103,17 @@ export class AuthService {
         code: 'invalid_credentials',
       });
     }
-    return this.tokens.issue(user.id, { method: 'password' });
+    // The credentials carry only what the check needs. Read before the
+    // session opens: a failure then leaves no session behind.
+    const account = await this.users.findById(user.id);
+    if (!account) throw new Error(`User ${user.id} vanished at sign-in.`);
+    await this.signInService.signIn(user.id, { method: 'password' });
+    return account;
   }
 
-  /**
-   * Rejects with a 401 `invalid_refresh_token`, whatever is wrong with the
-   * token. A spent token that comes back revokes its whole family.
-   */
-  async refresh(refreshToken: string): Promise<TokenPair> {
-    try {
-      return await this.tokens.refresh(refreshToken);
-    } catch (error) {
-      if (error instanceof RefreshTokenError) {
-        // Two parties hold the token: the sign of a stolen one.
-        if (error.reason === 'reused') {
-          this.logger.warn(
-            'A spent refresh token was presented again: its family was revoked',
-          );
-        }
-        throw new AuthenticationError('Invalid refresh token.', {
-          code: 'invalid_refresh_token',
-          cause: error,
-        });
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Revokes the family of the token; an unknown token is not an error.
-   * Access tokens already issued last until they expire.
-   */
-  async logout(refreshToken: string): Promise<void> {
-    await this.tokens.revoke(refreshToken);
+  /** Ends the session of the request, and clears its cookie on the response. */
+  async logout(): Promise<void> {
+    await this.signInService.signOut();
   }
 
   /**
@@ -148,7 +126,7 @@ export class AuthService {
 
   /**
    * Rejects with `InvalidPasswordResetTokenError`; the token is spent. Also
-   * revokes the user's refresh tokens and marks the address verified.
+   * ends every session of the user and marks the address verified.
    */
   async resetPassword(token: string, password: string): Promise<void> {
     const reset = await this.passwordReset.reset(token, password);

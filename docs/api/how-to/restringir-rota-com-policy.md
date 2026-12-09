@@ -63,11 +63,11 @@ Toda rota precisa dizer quem pode chamá-la; sem isso, ela responde 403 a todo u
    ```ts
    await request(app.getHttpServer())
      .get('/api/v1/reports')
-     .set('Authorization', `Bearer ${adminToken}`)
+     .set('Cookie', adminCookie)
      .expect(200);
    await request(app.getHttpServer())
      .get('/api/v1/reports')
-     .set('Authorization', `Bearer ${userToken}`)
+     .set('Cookie', userCookie)
      .expect(403);
    ```
 

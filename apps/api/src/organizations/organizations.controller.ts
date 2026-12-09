@@ -12,7 +12,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -56,7 +56,7 @@ import { OrganizationsService } from './organizations.service.js';
 // role there lets them do (`OrganizationsPolicy`, 403 otherwise). The routes
 // that change something also need a verified email (403 `email_unverified`).
 @Controller('organizations')
-@ApiBearerAuth()
+@ApiCookieAuth()
 @Can.Anyone()
 export class OrganizationsController {
   constructor(private readonly organizations: OrganizationsService) {}

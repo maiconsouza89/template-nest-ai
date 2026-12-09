@@ -16,7 +16,6 @@ import {
   resetAuth,
   resetLink,
   sessionCookie,
-  setAccessTokenLifetime,
   setApiState,
   signIn,
   violationsOf,
@@ -190,12 +189,11 @@ test.describe('setting the new password', () => {
     await expect(formAlert(page)).toContainText('Email ou senha incorretos');
   });
 
-  test('signs out this browser and, once its access token expires, the others', async ({
+  test('signs out this browser and the others at once', async ({
     page,
     context,
     browser,
   }) => {
-    await setAccessTokenLifetime(2);
     const other = await browser.newContext();
     const otherPage = await other.newPage();
     await signIn(otherPage);
@@ -207,22 +205,19 @@ test.describe('setting the new password', () => {
     await expect(
       header(page).getByRole('link', { name: 'Entrar' }),
     ).toBeVisible();
-    await otherPage.waitForTimeout(2_500);
     await otherPage.goto('/account');
     await expect(otherPage).toHaveURL('/login?next=%2Faccount');
     await other.close();
   });
 
-  test('revokes the session of another account this browser had', async ({
+  test('ends the session of another account this browser had', async ({
     page,
   }) => {
     await signIn(page, BIA);
 
     await changePassword(page);
 
-    expect((await readAuth()).families).toEqual([
-      { email: BIA, revoked: true },
-    ]);
+    expect((await readAuth()).sessions).toEqual([{ email: BIA, ended: true }]);
   });
 
   test('points at a confirmation that does not match, and empties both', async ({

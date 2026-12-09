@@ -6,12 +6,12 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 
 | Pasta | O que fica | Importa de |
 |---|---|---|
-| `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. As [páginas de conta](paginas-de-conta.md) ficam no route group `(auth)/`, cujo `layout.tsx` dá a coluna estreita; o grupo não entra na URL. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/refresh/route.ts`, que é o `renewSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
+| `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. As [páginas de conta](paginas-de-conta.md) ficam no route group `(auth)/`, cujo `layout.tsx` dá a coluna estreita; o grupo não entra na URL. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/end/route.ts`, que é o `dropRefusedSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
 | `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há quatro: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho, cada um num [fluxo](#fluxos-de-uma-feature)), `account` (o conteúdo de `/account`) e `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite). | `components`, `lib` |
 | `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), e em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-alert.tsx` e `next-input.tsx`. | `lib` (menos `lib/api`) |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que não conhece o domínio: a query string de uma página (`search-params.ts`), o estado de um formulário (`form/`: `form-state.ts`, `use-field-checks.ts` e `form-data.ts`) e os [caminhos com aviso ou com token](#caminhos-com-aviso-ou-com-token) (`navigation.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
-| `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/env`, `lib/session` |
+| `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/session` |
 | `test/` | A API falsa, o substituto do `server-only`, o `problem()` dos testes das mensagens e os e2e. | qualquer pasta |
 
 `src/lib/session/` é a única pasta de `lib/` que chama a API, além de `lib/api/`: a sessão é usada por várias features, que não podem importar umas às outras.
@@ -53,14 +53,15 @@ Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpast
 | `features/auth/register/` | O cadastro e o cadastro a convite. Ações: `register` e `registerFromInvitation`. |
 | `features/auth/email-verification/` | A confirmação do email e o reenvio do link. Ações: `verifyEmail` e `resendEmailVerification`. |
 | `features/auth/password-reset/` | O pedido do link e a troca da senha. Ações: `requestPasswordReset` e `resetPassword`. |
-| `features/auth/user-menu/` | O menu do cabeçalho e a renovação da sessão por ele. Ações: `logout` e `renew`. |
+| `features/auth/user-menu/` | O menu do cabeçalho. Ação: `logout`. |
 
 - Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os arquivos de dados, os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
 - Um fluxo não importa outro. O que dois fluxos dividem fica num arquivo na raiz da feature, sem pasta `shared/`, e esse arquivo não importa de um fluxo. Em `auth`, a raiz tem:
   - `account-fields.ts`: as mensagens do campo de email e os limites da senha nova, que os formulários importam no navegador;
   - `account-schemas.ts`: o `emailSchema`, do Zod, que só as Server Actions importam. Fica fora de `account-fields.ts` para o Zod não entrar no bundle do navegador;
-  - `link-request-problems.ts`: as mensagens de quando se pede um link de novo, e `isRefusedLinkToken()`, que reconhece o token recusado de um link;
-  - `request-tokens.api.ts`: o `POST /auth/login`, do login e do login logo depois do cadastro.
+  - `link-request-problems.ts`: as mensagens de quando se pede um link de novo, e `isRefusedLinkToken()`, que reconhece o token recusado de um link.
+
+  O `POST /auth/login`, do login e do login logo depois do cadastro, fica em `src/lib/session/sign-in.ts`: ele grava o cookie da sessão, o que um arquivo de dados não faz.
 - Os arquivos têm o nome completo, como `login/login-form.tsx`. Só o `actions.ts` fica curto.
 - Uma feature com um fluxo só, como `invitations`, fica plana.
 
@@ -112,7 +113,7 @@ Para rodar só as regras: `pnpm --filter web lint:arch`.
 You're importing a module that depends on "server-only" into a React Client Component module.
 ```
 
-É o que o dependency-cruiser não vê: ele confere pastas, e não se o arquivo roda no navegador. O resultado é que a `API_URL`, a `SESSION_SECRET`, os tokens e as respostas cruas da API nunca chegam ao bundle do navegador. Um dado que o navegador precisa chega como prop, de um Server Component, já reduzido ao que a tela mostra.
+É o que o dependency-cruiser não vê: ele confere pastas, e não se o arquivo roda no navegador. O resultado é que a `API_URL`, o token da sessão e as respostas cruas da API nunca chegam ao bundle do navegador. Um dado que o navegador precisa chega como prop, de um Server Component, já reduzido ao que a tela mostra.
 
 ## Cache Components
 

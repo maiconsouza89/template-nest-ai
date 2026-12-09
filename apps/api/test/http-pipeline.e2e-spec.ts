@@ -349,10 +349,10 @@ describe('HTTP pipeline (e2e)', () => {
 
   describe('rate limit', () => {
     it('answers 429 with Retry-After past the limit of a route, counting each user apart', async () => {
-      const { accessToken: ana } = await signIn(app, 'ana@example.com');
-      const { accessToken: bia } = await signIn(app, 'bia@example.com');
+      const { cookie: ana } = await signIn(app, 'ana@example.com');
+      const { cookie: bia } = await signIn(app, 'bia@example.com');
       const limited = (token: string) =>
-        http().get('/api/v1/widgets/limited').auth(token, { type: 'bearer' });
+        http().get('/api/v1/widgets/limited').set('Cookie', token);
       await limited(ana).expect(200);
       await limited(ana).expect(200);
 
@@ -384,11 +384,9 @@ describe('HTTP pipeline (e2e)', () => {
     ])(
       'gives POST /%s a limit of %s requests in %s seconds',
       async (route, limit, seconds) => {
-        const { accessToken } = await signIn(app, `${limit}-${route}@x.test`);
+        const { cookie } = await signIn(app, `${limit}-${route}@x.test`);
 
-        const res = await http()
-          .post(`/api/v1/${route}`)
-          .auth(accessToken, { type: 'bearer' });
+        const res = await http().post(`/api/v1/${route}`).set('Cookie', cookie);
 
         expect(res.headers['x-ratelimit-limit']).toBe(String(limit));
         const reset = Number(res.headers['x-ratelimit-reset']);

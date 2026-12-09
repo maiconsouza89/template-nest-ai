@@ -1,15 +1,14 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { type Problem, problemMessage } from '@/lib/api/problems';
+import { problemMessage } from '@/lib/api/problems';
 import { getRequestApi } from '@/lib/api/request-api';
 import { textOf } from '@/lib/form/form-data';
 import { EMAIL_VERIFIED_ACCOUNT_PATH } from '@/lib/navigation';
 import {
+  endRefusedSession,
   getAuthenticatedApi,
-  redirectRefusedSession,
 } from '@/lib/session/current-user';
-import { renewSession } from '@/lib/session/renew-session';
 import { DEFAULT_NEXT, loginPath } from '@/lib/session/safe-next';
 import {
   isRefusedLinkToken,
@@ -26,17 +25,11 @@ import { requestEmailVerification } from './request-email-verification.api';
 /**
  * Whether the email of the account of the session is verified, asked to the
  * API now: not the answer a render keeps. `null` without a session the API
- * takes. Renews a session that is due, and never throws nor redirects.
+ * takes. Never throws nor redirects.
  */
 async function isSessionEmailVerified(): Promise<boolean | null> {
-  try {
-    const session = await renewSession();
-    if (!session) return null;
-    return await readEmailVerified(await getRequestApi(session.accessToken));
-  } catch {
-    // The API did not answer the renewal.
-    return null;
-  }
+  const api = await getAuthenticatedApi();
+  return api && readEmailVerified(api);
 }
 
 /**
@@ -82,23 +75,16 @@ export async function verifyEmail(
  * of the session. The links sent before stop working.
  */
 export async function resendEmailVerification(): Promise<ResendVerificationState> {
-  const failed = (problem?: Problem): ResendVerificationState => ({
-    status: 'failed',
-    message: problemMessage(problem, LINK_REQUEST_PROBLEMS),
-  });
-
-  try {
-    // Renewed here: the redirect of a page to renew would lose the click.
-    await renewSession();
-  } catch {
-    // The API did not answer.
-    return failed();
-  }
-  const api = await getAuthenticatedApi(DEFAULT_NEXT);
+  const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(DEFAULT_NEXT));
 
   const answer = await requestEmailVerification(api);
   // The call itself is the real check of the session.
-  if (answer.status === 401) await redirectRefusedSession(DEFAULT_NEXT);
-  return answer.ok ? { status: 'sent' } : failed(answer.problem);
+  if (answer.status === 401) await endRefusedSession(DEFAULT_NEXT);
+  return answer.ok
+    ? { status: 'sent' }
+    : {
+        status: 'failed',
+        message: problemMessage(answer.problem, LINK_REQUEST_PROBLEMS),
+      };
 }

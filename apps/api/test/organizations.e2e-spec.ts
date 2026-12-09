@@ -1,4 +1,3 @@
-import { TokenService } from '@nestjs/authentication';
 import { MailError } from '@nestjs/mail';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
@@ -20,6 +19,7 @@ import {
   createTestApp,
   mailbox,
   PROBLEM_JSON,
+  sessionCookie,
   signIn,
 } from './create-test-app.js';
 import { testDatabase } from './database/postgres-database.js';
@@ -48,12 +48,12 @@ describe('Organizations (e2e)', () => {
   ) =>
     request(app.getHttpServer())
       [method](`/api/v1/organizations${path}`)
-      .auth(token, { type: 'bearer' });
+      .set('Cookie', token);
 
   const account = async (options?: { verified: boolean }): Promise<Caller> => {
     const email = `user${++emails}@example.com`;
-    const { userId, accessToken } = await signIn(app, email, options);
-    return { id: userId, email, token: accessToken };
+    const { userId, cookie } = await signIn(app, email, options);
+    return { id: userId, email, token: cookie };
   };
 
   const join = async (
@@ -645,7 +645,7 @@ describe('Organizations (e2e)', () => {
         organizationResponseSchema.parse(res.body);
         const me = await request(app.getHttpServer())
           .get('/api/v1/users/me')
-          .auth(invitee.token, { type: 'bearer' });
+          .set('Cookie', invitee.token);
         expect(me.body.emailVerified).toBe(true);
         const again = await accept(invitee, token).expect(422);
         expect(again.body.type).toBe('/problems/invalid_invitation_token');
@@ -701,9 +701,7 @@ describe('Organizations (e2e)', () => {
       const accountOf = (email: string) =>
         app.get(UsersService).findCredentialsByEmail(email);
       const organizationsOf = async (user: { id: string; email: string }) => {
-        const { accessToken: token } = await app
-          .get(TokenService)
-          .issue(user.id);
+        const token = await sessionCookie(app, user.id);
         const res = await http('get', '', { ...user, token }).expect(200);
         return res.body.items;
       };

@@ -7,7 +7,7 @@ import { getRequestApi } from '@/lib/api/request-api';
 import { textOf } from '@/lib/form/form-data';
 import { issueFieldErrors, refusedMessages } from '@/lib/form/form-state';
 import { PASSWORD_RESET_LOGIN_PATH } from '@/lib/navigation';
-import { signOut } from '@/lib/session/revoke-session';
+import { signOut } from '@/lib/session/sign-out';
 import { emailSchema } from '../account-schemas';
 import {
   isRefusedLinkToken,
@@ -115,9 +115,9 @@ export async function resetPassword(
       : { values: {}, formError: problemMessage(problem) };
   }
 
-  // The API revoked every session of the account. The session of the
-  // browser may be of another account: that one is revoked too, as on a
-  // logout, and the cookie goes either way.
+  // The API ended every session of the account. The session of the
+  // browser may be of another account: that one ends too, as on a logout,
+  // and the cookie goes either way.
   await signOut();
   redirect(PASSWORD_RESET_LOGIN_PATH);
 }

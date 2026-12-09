@@ -1,4 +1,5 @@
 import { type ApiClient, createApiClient } from '@/lib/api/client';
+import { apiSessionCookie, sessionOfSetCookie } from '@/lib/api/session-cookie';
 import {
   FAKE_ACCOUNTS,
   type FakeApiState,
@@ -35,7 +36,6 @@ export function useFakeApi() {
     api = await startFakeApi();
     // Before the first call: the client reads the environment once.
     vi.stubEnv('API_URL', api.url);
-    vi.stubEnv('SESSION_SECRET', Buffer.alloc(32, 7).toString('base64'));
   });
 
   afterAll(async () => {
@@ -50,20 +50,21 @@ export function useFakeApi() {
 
   return {
     drive,
-    /** A client of the fake API, with the access token, when given. */
-    client: (accessToken?: string): ApiClient =>
+    /** A client of the fake API, with the session of the token, when given. */
+    client: (sessionToken?: string): ApiClient =>
       createApiClient(
-        accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+        sessionToken ? { Cookie: apiSessionCookie(sessionToken) } : undefined,
       ),
     /** What the whole API answers: `offline` drops every connection. */
     setState: (state: FakeApiState) => api.setState(state),
-    /** The access token of a login of `email`, an account of the start. */
+    /** The session token of a login of `email`, an account of the start. */
     signIn: async (email: keyof typeof FAKE_ACCOUNTS): Promise<string> => {
-      const tokens = (await drive('POST', '/api/v1/auth/login', {
-        email,
-        password: FAKE_ACCOUNTS[email],
-      })) as { accessToken: string };
-      return tokens.accessToken;
+      const { response } = await createApiClient().POST('/api/v1/auth/login', {
+        body: { email, password: FAKE_ACCOUNTS[email] },
+      });
+      const session = sessionOfSetCookie(response.headers.getSetCookie());
+      if (!session) throw new Error(`No session for ${email}.`);
+      return session.token;
     },
     /** The token of a new invitation of Acme to `email`, as a member. */
     invite: async (email: string): Promise<string> => {

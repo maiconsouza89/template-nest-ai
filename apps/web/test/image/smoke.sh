@@ -12,9 +12,6 @@ NETWORK=$ID
 API=$ID-api
 APP=$ID-app
 PORT=${SMOKE_PORT:-3900}
-# Only for this test: the base64 of 32 bytes, and of 16.
-SESSION_SECRET=$(head -c 32 /dev/zero | base64)
-SHORT_SESSION_SECRET=$(head -c 16 /dev/zero | base64)
 FAKE_API=$(cd "$(dirname "$0")/.." && pwd)/fake-api.ts
 
 cleanup() {
@@ -55,18 +52,16 @@ output=$(timeout 30 docker run --name "$APP" --network "$NETWORK" "$IMAGE" 2>&1)
 [[ $output == *'API_URL'* ]] || fail 'the boot did not name API_URL'
 docker rm -f "$APP" >/dev/null
 
-echo '2. An invalid SESSION_SECRET stops the boot'
+echo '2. An API_URL that is not an HTTP URL stops the boot'
 output=$(timeout 30 docker run --name "$APP" --network "$NETWORK" \
-  -e "API_URL=http://$API:4000" -e "SESSION_SECRET=$SHORT_SESSION_SECRET" \
-  "$IMAGE" 2>&1) && code=0 || code=$?
-[ "$code" = 1 ] || fail "the app exited with $code with a SESSION_SECRET of 16 bytes"
-[[ $output == *'SESSION_SECRET'* ]] || fail 'the boot did not name SESSION_SECRET'
+  -e "API_URL=ftp://$API:4000" "$IMAGE" 2>&1) && code=0 || code=$?
+[ "$code" = 1 ] || fail "the app exited with $code with an ftp API_URL"
+[[ $output == *'API_URL'* ]] || fail 'the boot did not name API_URL'
 docker rm -f "$APP" >/dev/null
 
 echo '3. The app serves the pages and reaches the API'
 docker run -d --name "$APP" --network "$NETWORK" -p "127.0.0.1:$PORT:3000" \
-  -e "API_URL=http://$API:4000" -e "SESSION_SECRET=$SESSION_SECRET" \
-  "$IMAGE" >/dev/null
+  -e "API_URL=http://$API:4000" "$IMAGE" >/dev/null
 wait_for curl -fsS "http://127.0.0.1:$PORT/" || fail '/ did not answer 200'
 health=$(curl -fsS "http://127.0.0.1:$PORT/health") ||
   fail '/health did not answer 200'

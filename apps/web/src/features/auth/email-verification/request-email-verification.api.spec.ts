@@ -18,7 +18,7 @@ describe('requestEmailVerification', () => {
     ).resolves.toEqual(expect.any(String));
   });
 
-  it('gives back the 401 of an access token the API does not take', async () => {
+  it('gives back the 401 of a session the API does not take', async () => {
     expect(
       await requestEmailVerification(fake.client('expired')),
     ).toMatchObject({ ok: false, status: 401 });

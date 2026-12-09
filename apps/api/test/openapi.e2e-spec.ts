@@ -46,16 +46,16 @@ describe('OpenAPI (e2e)', () => {
     expect(committed).toEqual(document);
   });
 
-  it('declares the bearer scheme, so Swagger UI offers Authorize', () => {
+  it('declares the session cookie as the scheme of the closed routes', () => {
     expect(document.components.securitySchemes).toEqual({
-      bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      cookie: { type: 'apiKey', in: 'cookie', name: '__Host-sid' },
     });
   });
 
   // Swagger does not read the authentication guard: a closed route repeats it
-  // with `@ApiBearerAuth()`. Without a token, the guard answers before the
+  // with `@ApiCookieAuth()`. Without a session, the guard answers before the
   // validation, so a route is closed exactly when it answers the guard's 401.
-  it('asks for the token on exactly the routes the guard closes', async () => {
+  it('asks for the session on exactly the routes the guard closes', async () => {
     const documented: string[] = [];
     const answered: string[] = [];
     for (const [path, operations] of Object.entries(document.paths)) {

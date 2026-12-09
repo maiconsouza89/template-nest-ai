@@ -53,6 +53,13 @@ export function configureApp(
       contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
     }),
   );
+  // A write a browser sends from another origin is a 403, signed in or not:
+  // the session cookie must not do what another site's page asks. The web
+  // calls from its server, with no `Origin`, and passes. An origin that CORS
+  // opens to browser code may call the public writes too, but not sign in:
+  // the package refuses a sign-in from an origin out of
+  // `session.trustedOrigins`, which stays empty.
+  app.enableCsrfProtection({ trustedOrigins: config.corsOrigins });
   // With no origin listed, CORS stays off and browsers block cross-origin calls.
   if (config.corsOrigins.length > 0) {
     app.enableCors({

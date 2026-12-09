@@ -38,7 +38,7 @@ describe('joinOrganization', () => {
     expect(!answer.ok && problemCode(answer.problem)).toBe(code);
   });
 
-  it('gives back the 401 of an access token the API does not take', async () => {
+  it('gives back the 401 of a session the API does not take', async () => {
     expect(
       await joinOrganization(fake.client('expired'), 'a-token'),
     ).toMatchObject({ ok: false, status: 401 });

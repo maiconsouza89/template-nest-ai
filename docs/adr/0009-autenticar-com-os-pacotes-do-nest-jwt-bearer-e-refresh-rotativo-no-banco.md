@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-01
+status: superseded
+date: 2026-12-08
 title: 'Autenticar com os pacotes do Nest, JWT bearer e refresh rotativo no banco'
 description: 'Por que a autenticação e a autorização usam @nestjs/authentication e @nestjs/authorization, com access token JWT curto e refresh token rotativo guardado no PostgreSQL, em vez de Passport com @nestjs/jwt ou de sessão em cookie.'
 supersedes:
-superseded-by:
+superseded-by: '0023'
 ---
 
 # 0009. Autenticar com os pacotes do Nest, JWT bearer e refresh rotativo no banco

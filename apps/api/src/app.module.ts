@@ -29,11 +29,14 @@ import { UsersModule } from './users/users.module.js';
     AuthenticationModule.forRootAsync({
       inject: [authConfig.KEY],
       useFactory: (auth: ConfigType<typeof authConfig>) => ({
-        accessToken: { key: auth.jwtSecret, ttl: auth.accessTokenTtl },
-        // Kept in PostgreSQL by the store of `AuthModule`.
-        refreshToken: {
-          ttl: auth.refreshTokenTtl,
-          absoluteTtl: auth.refreshTokenFamilyTtl,
+        // Kept in PostgreSQL by the store of `AuthModule`. The web keeps the
+        // cookie and sends it back from its server, which sends no `Origin`:
+        // no `trustedOrigins`.
+        session: {
+          cookieName: auth.sessionCookieName,
+          idleTtl: auth.sessionIdleTtl,
+          absoluteTtl: auth.sessionAbsoluteTtl,
+          touchInterval: auth.sessionTouchInterval,
         },
         // The handlers that mail the links are in `AuthModule`.
         emailVerification: {

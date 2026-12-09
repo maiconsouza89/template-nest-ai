@@ -6,6 +6,7 @@ import {
   SwaggerModule,
 } from '@nestjs/swagger';
 import { z } from 'zod';
+import { SESSION_COOKIE_NAME } from '../config/auth.config.js';
 import { problemDetailsSchema } from './problem-details.schema.js';
 
 /** Where Swagger UI is served; its static files are mounted under it. */
@@ -21,9 +22,9 @@ export function createOpenApiDocument(app: NestNodeApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Template Nest AI')
     .setVersion('1')
-    // The access token; a closed controller or route asks for it with
-    // `@ApiBearerAuth()`.
-    .addBearerAuth()
+    // The session cookie; a closed controller or route asks for it with
+    // `@ApiCookieAuth()`.
+    .addCookieAuth(SESSION_COOKIE_NAME)
     // The global filter answers every error of every route the same way.
     .addGlobalResponse({
       status: 'default',

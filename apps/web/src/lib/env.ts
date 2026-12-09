@@ -6,12 +6,6 @@ import { z } from 'zod';
 const envSchema = z.object({
   // Not `z.httpUrl()`: it refuses `localhost` and a host such as `api:4000`.
   API_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }),
-  // The key of the session cookie (A256GCM): the base64 of exactly 32 bytes.
-  SESSION_SECRET: z
-    .base64()
-    .refine((value) => Buffer.from(value, 'base64').length === 32, {
-      error: 'Must be the base64 of exactly 32 bytes: openssl rand -base64 32',
-    }),
 });
 
 export type Env = z.infer<typeof envSchema>;

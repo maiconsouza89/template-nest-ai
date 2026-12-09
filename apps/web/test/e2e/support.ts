@@ -40,16 +40,11 @@ export async function setApiState(state: FakeApiState): Promise<void> {
 }
 
 /**
- * Forgets the tokens, the families, the emails, the requests and the
- * accounts created by the tests before.
+ * Forgets the sessions, the emails, the requests and the accounts created
+ * by the tests before.
  */
 export async function resetAuth(): Promise<void> {
   await fakeApi('/__auth', 'DELETE');
-}
-
-/** How many seconds the access tokens issued from now on last. */
-export async function setAccessTokenLifetime(expiresIn: number): Promise<void> {
-  await fakeApi('/__auth', 'POST', { expiresIn });
 }
 
 /** Makes the API answer the next login with the 429 of its limit. */
@@ -57,12 +52,12 @@ export async function refuseNextLogin(): Promise<void> {
   await fakeApi('/__auth', 'POST', { refuseNextLogin: true });
 }
 
-/** Revokes every refresh token family, as a password reset does. */
-export async function revokeFamilies(): Promise<void> {
+/** Ends every session in the API, as a password reset on another device does. */
+export async function endSessions(): Promise<void> {
   await fakeApi('/__auth/revoke', 'POST');
 }
 
-/** The families, the emails sent and the requests the fake API received. */
+/** The sessions, the emails sent and the requests the fake API received. */
 export async function readAuth(): Promise<FakeAuthReport> {
   return (await fakeApi('/__auth', 'GET')).json() as Promise<FakeAuthReport>;
 }

@@ -17,7 +17,7 @@ describe('readEmailVerified', () => {
     expect(await readEmailVerified(api)).toBe(false);
   });
 
-  it('gives back null for an access token the API does not take', async () => {
+  it('gives back null for a session the API does not take', async () => {
     expect(await readEmailVerified(fake.client('expired'))).toBeNull();
   });
 

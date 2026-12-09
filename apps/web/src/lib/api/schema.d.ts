@@ -68,22 +68,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AuthController_refresh_api_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -464,21 +448,6 @@ export interface components {
         };
         /**
          * @example {
-         *       "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTk4…",
-         *       "expiresIn": 900,
-         *       "refreshToken": "q3Jv2mX8b1tZ0pW7yH4kLcN9sR6uE5aD"
-         *     }
-         */
-        TokenPairResponse: {
-            /** @description A JWT, sent as `Authorization: Bearer <accessToken>`. */
-            accessToken: string;
-            /** @description Seconds until the access token expires. */
-            expiresIn: number;
-            /** @description Opaque and single use: `POST /auth/refresh` exchanges it. */
-            refreshToken: string;
-        };
-        /**
-         * @example {
          *       "emailVerified": true
          *     }
          */
@@ -760,48 +729,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The tokens of the new session. */
+            /** @description The account signed in. `Set-Cookie` carries the session cookie, `__Host-sid`, which every closed route asks for; the session the request carried ends. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenPairResponse"];
-                };
-            };
-            /** @description Any error, as RFC 9457 problem details. */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    AuthController_refresh_api_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    refreshToken: string;
-                };
-            };
-        };
-        responses: {
-            /** @description A new pair; the refresh token sent is spent. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenPairResponse"];
+                    "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Any error, as RFC 9457 problem details. */
@@ -822,15 +756,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    refreshToken: string;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description The refresh token was revoked. */
+            /** @description The session ended; `Set-Cookie` clears its cookie. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -959,7 +887,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The password was changed, and the refresh tokens of the account revoked. */
+            /** @description The password was changed, and every session of the account ended. */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -6,7 +6,7 @@ import { invitationPath, invitationRegisterPath } from '@/lib/navigation';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { getCurrentUser } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
-import { getSession } from '@/lib/session/session';
+import { getSessionToken } from '@/lib/session/session';
 import { AcceptInvitationForm } from './accept-invitation-form';
 import { signOutAndContinue } from './actions';
 import { roleLabel } from './invitation';
@@ -27,9 +27,9 @@ export async function AcceptInvitation({
   const token = await tokenOf(searchParams);
   const page = invitationPath(token);
   // Only the cookie: the two calls to the API below go together. With a
-  // session, `getCurrentUser()` is its real check: it renews it or goes to
-  // the login, and comes back here either way.
-  const session = await getSession();
+  // session, `getCurrentUser()` is its real check: when the API refused it,
+  // it goes to the login, which comes back here.
+  const session = await getSessionToken();
   const [result, user] = await Promise.all([
     getRequestApi().then((api) => previewInvitation(api, token)),
     session ? getCurrentUser(page) : null,

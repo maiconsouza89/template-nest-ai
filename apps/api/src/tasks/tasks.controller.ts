@@ -12,7 +12,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -40,7 +40,7 @@ import { TasksService } from './tasks.service.js';
 // the service decides, from their membership, which organization's tasks
 // they reach (404 otherwise).
 @Controller('organizations/:organizationId/tasks')
-@ApiBearerAuth()
+@ApiCookieAuth()
 @Authenticate({ verifiedEmail: true })
 @Can.Anyone()
 export class TasksController {
