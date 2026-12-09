@@ -28,3 +28,5 @@
 {"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-011"}
 {"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-012 set destination=A"}
 {"ts": "2026-12-09T17:24:59Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-013 set single_worktree=main"}
+{"ts": "2026-12-09T17:25:08Z", "event": "worktree", "spec": "002-criar-organizacao", "task": "01-api", "commit": "01b2b6c51ab6ec3c0a6c3fa7076f5a78cd50b2ef", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/002-criar-organizacao)"}
+{"ts": "2026-12-09T17:25:08Z", "event": "dispatch", "spec": "002-criar-organizacao", "task": "01-api", "round": 1, "commit": "01b2b6c51ab6ec3c0a6c3fa7076f5a78cd50b2ef", "detail": "implement"}

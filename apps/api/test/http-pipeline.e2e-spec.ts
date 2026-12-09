@@ -381,6 +381,7 @@ describe('HTTP pipeline (e2e)', () => {
       ['auth/password/forgot', 5, 600],
       ['auth/email/verification', 3, 600],
       ['organizations/invitations/preview', 10, 60],
+      ['organizations', 10, 600],
     ])(
       'gives POST /%s a limit of %s requests in %s seconds',
       async (route, limit, seconds) => {
@@ -394,6 +395,21 @@ describe('HTTP pipeline (e2e)', () => {
         expect(reset).toBeLessThanOrEqual(seconds);
       },
     );
+
+    it('CA-05: answers 429 to the 11th organization a user creates in 10 minutes', async () => {
+      const { cookie } = await signIn(app, 'creator@example.com');
+      const create = () =>
+        http()
+          .post('/api/v1/organizations')
+          .set('Cookie', cookie)
+          .send({ name: 'Globex' });
+      for (let i = 0; i < 10; i++) await create().expect(201);
+
+      const res = await create().expect(429);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/too_many_requests');
+    });
 
     it('answers 429 to an anonymous preview of an invitation past its limit, by IP', async () => {
       const preview = () =>

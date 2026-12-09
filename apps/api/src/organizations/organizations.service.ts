@@ -75,9 +75,15 @@ export class OrganizationsService {
     name: string,
   ): Promise<{ owner: UserAccount; organization: MemberOrganization }> {
     const user = await this.users.create(owner);
+    return { owner: user, organization: await this.create(user, name) };
+  }
+
+  /** A new organization, with `user` as its owner: both or none. */
+  @Transactional()
+  async create(user: UserAccount, name: string): Promise<MemberOrganization> {
     const organization = await this.organizations.create(name);
     await this.organizations.addMember(organization.id, user.id, 'owner');
-    return { owner: user, organization: { ...organization, role: 'owner' } };
+    return { ...organization, role: 'owner' };
   }
 
   list(user: UserAccount, page: PageParams): Promise<Page<MemberOrganization>> {

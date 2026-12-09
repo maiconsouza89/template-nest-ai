@@ -12,6 +12,7 @@ import { OrganizationsRepository } from '../src/organizations/organizations.repo
 import {
   organizationInvitations,
   type OrganizationRole,
+  organizations,
 } from '../src/organizations/organizations.table.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
 import { UsersService } from '../src/users/users.service.js';
@@ -121,6 +122,97 @@ describe('Organizations (e2e)', () => {
 
     it('answers 200 to an unverified user', async () => {
       await http('get', '', await account({ verified: false })).expect(200);
+    });
+  });
+
+  describe('POST /organizations', () => {
+    const create = (caller: Caller, name: unknown) =>
+      http('post', '', caller).send({ name });
+    const countOrganizations = () => testDatabase(app).$count(organizations);
+    const organizationsOf = async (caller: Caller) =>
+      (await http('get', '', caller).expect(200)).body.items;
+
+    it('CA-01: answers 201 with the organization, its name trimmed, and the caller as its owner', async () => {
+      const ana = await account();
+
+      const res = await create(ana, '  Globex  ').expect(201);
+
+      expect(res.body).toEqual({
+        id: expect.any(String),
+        name: 'Globex',
+        role: 'owner',
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
+      });
+      organizationResponseSchema.parse(res.body);
+      await expect(organizationsOf(ana)).resolves.toEqual([
+        expect.objectContaining({ id: res.body.id, role: 'owner' }),
+      ]);
+    });
+
+    it('CA-02: answers 201 to someone who left their only organization, now the owner of the new one', async () => {
+      const bia = await account();
+      await http('post', `/${organizationId}/invitations`, owner)
+        .send({ email: bia.email, role: 'member' })
+        .expect(201);
+      const token = mailbox(app)
+        .assertSent({ to: bia.email })
+        .link('/accept-invitation')
+        .searchParams.get('token')!;
+      await http('post', '/invitations/accept', bia)
+        .send({ token })
+        .expect(200);
+      await http('delete', `/${organizationId}/membership`, bia).expect(204);
+      await expect(organizationsOf(bia)).resolves.toEqual([]);
+
+      const res = await create(bia, 'Initech').expect(201);
+
+      expect(res.body).toMatchObject({ name: 'Initech', role: 'owner' });
+      await expect(organizationsOf(bia)).resolves.toEqual([
+        expect.objectContaining({
+          id: res.body.id,
+          name: 'Initech',
+          role: 'owner',
+        }),
+      ]);
+    });
+
+    it('CA-03: answers 400 for a blank name, and saves no organization', async () => {
+      const before = await countOrganizations();
+
+      const res = await create(await account(), '   ').expect(400);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        expect.objectContaining({ path: 'name' }),
+      ]);
+      await expect(countOrganizations()).resolves.toBe(before);
+    });
+
+    it('answers 400 for a name over 100 characters', async () => {
+      const res = await create(await account(), 'a'.repeat(101)).expect(400);
+
+      expect(res.body.errors[0].path).toBe('name');
+    });
+
+    it('CA-04: answers 403 to a user whose email is not verified, and saves no organization', async () => {
+      const before = await countOrganizations();
+
+      const res = await create(
+        await account({ verified: false }),
+        'Globex',
+      ).expect(403);
+
+      expect(res.body.type).toBe('/problems/email_unverified');
+      await expect(countOrganizations()).resolves.toBe(before);
+    });
+
+    it('answers 401 without a session', async () => {
+      await request(app.getHttpServer())
+        .post('/api/v1/organizations')
+        .send({ name: 'Globex' })
+        .expect(401);
     });
   });
 

@@ -112,6 +112,33 @@ describe('OrganizationsService', () => {
     });
   });
 
+  describe('create', () => {
+    let ana: UserAccount;
+
+    beforeEach(async () => {
+      ({ owner: ana } = await signUp('ana@example.com'));
+    });
+
+    it('creates the organization with the user as its owner', async () => {
+      const organization = await service.create(ana, 'Globex');
+
+      expect(organization).toMatchObject({ name: 'Globex', role: 'owner' });
+      await expect(
+        repository.findForMember(organization.id, ana.id),
+      ).resolves.toMatchObject({ name: 'Globex', role: 'owner' });
+    });
+
+    it('persists no organization when writing the membership fails', async () => {
+      vi.spyOn(repository, 'addMember').mockRejectedValue(new Error('boom'));
+
+      await expect(service.create(ana, 'Globex')).rejects.toThrow('boom');
+
+      await expect(db.select().from(organizations)).resolves.toEqual([
+        expect.objectContaining({ name: 'Acme' }),
+      ]);
+    });
+  });
+
   describe('the last owner', () => {
     let ana: UserAccount;
     let bia: UserAccount;
