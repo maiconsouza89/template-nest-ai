@@ -1,7 +1,10 @@
 {
   "task": "06-papeis",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "b932135097b28b830f89d2e1339ae73a242e63b8"
+  },
+  "proposals": [],
+  "last_return": "Commit b932135: fluxo change-role/ (api, Server Action, select na linha do membro, confirmação 'Deixar de ser proprietário' na própria linha), roleChangedPath e aviso role-changed, ação ligada no page.tsx, API falsa com PATCH do membro. CA-13, CA-14, CA-15 e checks passam. Desvios: regra da confirmação em change-role/step-down.ts (stepDownRoleOf) com teste unitário; ORGANIZATION_ROLES exportada de organization.ts; docs/changelog ficam para integrate."
 }

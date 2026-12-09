@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
+import { CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import type { SearchParams } from '@/lib/search-params';
 import {
@@ -7,6 +8,7 @@ import {
   getCurrentUser,
 } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
+import { leftNoticeOf } from './left-notice';
 import { listOrganizations } from './list-organizations.api';
 import { OrganizationListView } from './organization-list-view';
 
@@ -24,7 +26,8 @@ export async function OrganizationList({
   await connection();
   const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(PATH));
-  const { cursor } = await searchParams;
+  const query = await searchParams;
+  const { cursor } = query;
   const after = typeof cursor === 'string' ? cursor : undefined;
 
   // `getCurrentUser()` is the real check of the page: without a session the
@@ -43,10 +46,19 @@ export async function OrganizationList({
       </Alert>
     );
   }
+  const left = leftNoticeOf(query);
   return (
-    <OrganizationListView
-      page={answer.data}
-      isFirstPage={after === undefined}
-    />
+    <>
+      {left && (
+        <Alert role="status">
+          <CircleCheckIcon />
+          <AlertTitle>{left}</AlertTitle>
+        </Alert>
+      )}
+      <OrganizationListView
+        page={answer.data}
+        isFirstPage={after === undefined}
+      />
+    </>
   );
 }

@@ -64,6 +64,17 @@ describe('noticeOf', () => {
     },
   );
 
+  it('tells the role of a member was changed', () => {
+    expect(noticeOf({ notice: 'role-changed', email: BIA })).toEqual({
+      variant: 'success',
+      text: `Papel de ${BIA} alterado`,
+    });
+  });
+
+  it('tells nothing of a change of role without the email', () => {
+    expect(noticeOf({ notice: 'role-changed' })).toBeNull();
+  });
+
   it('tells an invitation was cancelled', () => {
     expect(noticeOf({ notice: 'invitation-cancelled', email: CARLA })).toEqual({
       variant: 'success',

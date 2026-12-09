@@ -6,6 +6,7 @@ import {
   ACTION_REFUSED_NOTICE,
   INVITATION_CANCELLED_NOTICE,
   MEMBER_REMOVED_NOTICE,
+  ROLE_CHANGED_NOTICE,
 } from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 import { ORGANIZATION_PROBLEMS } from '../organization-problems';
@@ -47,6 +48,10 @@ export function noticeOf(query: Query): Notice | null {
         unverified: code === 'email_unverified',
       };
     }
+    case ROLE_CHANGED_NOTICE:
+      return email
+        ? { variant: 'success', text: `Papel de ${email} alterado` }
+        : null;
     case INVITATION_CANCELLED_NOTICE:
       return email
         ? { variant: 'success', text: `Convite para ${email} cancelado` }

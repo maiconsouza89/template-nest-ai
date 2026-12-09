@@ -40,6 +40,17 @@ export const REGISTERED_LOGIN_PATH =
 export const PASSWORD_RESET_LOGIN_PATH =
   `/login?notice=${PASSWORD_RESET_NOTICE}` as Route;
 
+// ── /organizations ─────────────────────────────────────────────────────────
+
+// The name of the organization left goes with the notice: the account is no
+// longer a member, so the page cannot ask the API for it, and shows it only
+// as text.
+export const LEFT_ORGANIZATION_NOTICE = 'left-organization';
+
+/** The organizations of the account, telling the one of `name` was left. */
+export const leftOrganizationPath = (name: string) =>
+  `/organizations?${new URLSearchParams({ notice: LEFT_ORGANIZATION_NOTICE, name })}` as Route;
+
 // ── /organizations/[organizationId] ────────────────────────────────────────
 
 // What a confirmed action tells after it redirects. The email of the target
@@ -74,6 +85,15 @@ export const actionRefusedPath = (
     notice: ACTION_REFUSED_NOTICE,
     ...(problemCode && { problem: problemCode }),
     ...(email && { email }),
+  });
+
+export const ROLE_CHANGED_NOTICE = 'role-changed';
+
+/** The organization, telling the role of the member of `email` changed. */
+export const roleChangedPath = (organizationId: string, email: string) =>
+  organizationNoticePath(organizationId, {
+    notice: ROLE_CHANGED_NOTICE,
+    email,
   });
 
 export const INVITATION_CANCELLED_NOTICE = 'invitation-cancelled';
