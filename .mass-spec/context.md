@@ -7,7 +7,7 @@
 
 | Spec | Fase |
 |---|---|
-| `001-organizations-web` | integrate |
+| `001-organizations-web` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -68,3 +68,8 @@ Do `AGENTS.md`, Fluxo de entrega:
 ## Lições
 
 <!-- O que valeu de specs anteriores para este repositório. Entra aqui com a aprovação do usuário no gate final. -->
+
+- **Cache do Turborepo entre worktrees** (001-organizations-web, Q-018): o build do web que vem do cache de outra worktree quebra o e2e com "Failed to find Server Action". Antes do e2e do web, rode `pnpm turbo run build --filter web --force`, até o repositório corrigir a causa.
+- **Checks sem cache na verificação** (001-organizations-web): um verificador roda `pnpm lint`, `pnpm build` e `pnpm test` com `TURBO_FORCE=true`, ou confere `cache bypass` no log, para afirmar que rodaram no commit avaliado.
+- **Datas de cenário** (001-organizations-web, CA-24): uma data futura num cenário vem relativa a hoje ou num ano distante; uma data fixa próxima vence e o teste passa a usar outra.
+- **Pendências de verificação** (001-organizations-web, Q-019 e Q-021): uma pendência levada de uma onda para a task seguinte vira item do plano com teste, ou é recusada de forma explícita.

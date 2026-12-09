@@ -161,3 +161,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=own
 - **Resposta:** Worktree própria (Recomendado)
 - **Respondida em:** 2026-12-09T15:29:55Z
+
+## Q-024 · gate · integrate
+- **Quando:** 2026-12-09T16:03:58Z
+- **Texto:** Entrega final da spec 001-organizations-web: 30 cenários atendidos na integração (report.md), documentação em docs/, branch spec/001-organizations-web pronta para o PR. Quais lições do report.md sobem ao context.md?
+- **Gate:** final
+- **Resposta:** Aprovo (Recomendado). Lições: 'Sugira' — o orquestrador sugeriu e gravou as quatro do report.md no context.md (cache do Turborepo, checks sem cache, datas de cenário, pendências com teste).
+- **Respondida em:** 2026-12-09T16:05:28Z

@@ -1,7 +1,7 @@
 {
   "spec": "001-organizations-web",
   "title": "Organizações no web",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 4,
   "lean": false,
   "destination": "A",
@@ -32,6 +32,10 @@
     "wave-4": {
       "question": "Q-022",
       "at": "2026-12-09T15:29:55Z"
+    },
+    "final": {
+      "question": "Q-024",
+      "at": "2026-12-09T16:05:28Z"
     }
   },
   "tasks": {
@@ -98,7 +102,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {
