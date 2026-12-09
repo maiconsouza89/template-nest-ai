@@ -104,3 +104,6 @@
 {"ts": "2026-12-09T15:14:36Z", "event": "worktree", "spec": "001-organizations-web", "task": "06-papeis", "detail": "remove"}
 {"ts": "2026-12-09T15:17:38Z", "event": "decision", "spec": "001-organizations-web", "task": "07-sair", "detail": "Q-07-001 (decisao)"}
 {"ts": "2026-12-09T15:17:38Z", "event": "merge", "spec": "001-organizations-web", "task": "07-sair", "commit": "dccc08edb73d0278101f70cbad745cb625dff07a", "detail": "task/001-organizations-web/07-sair → spec/001-organizations-web"}
+{"ts": "2026-12-09T15:17:41Z", "event": "worktree", "spec": "001-organizations-web", "task": "07-sair", "detail": "remove"}
+{"ts": "2026-12-09T15:20:48Z", "event": "decision", "spec": "001-organizations-web", "task": "08-cancelar-convite", "detail": "Q-08-001 (decisao)"}
+{"ts": "2026-12-09T15:20:48Z", "event": "merge", "spec": "001-organizations-web", "task": "08-cancelar-convite", "commit": "226f558e5afd67ca960208e49a7263b8c4927e06", "detail": "task/001-organizations-web/08-cancelar-convite → spec/001-organizations-web"}
