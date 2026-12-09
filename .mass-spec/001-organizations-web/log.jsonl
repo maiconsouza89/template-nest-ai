@@ -107,3 +107,8 @@
 {"ts": "2026-12-09T15:17:41Z", "event": "worktree", "spec": "001-organizations-web", "task": "07-sair", "detail": "remove"}
 {"ts": "2026-12-09T15:20:48Z", "event": "decision", "spec": "001-organizations-web", "task": "08-cancelar-convite", "detail": "Q-08-001 (decisao)"}
 {"ts": "2026-12-09T15:20:48Z", "event": "merge", "spec": "001-organizations-web", "task": "08-cancelar-convite", "commit": "226f558e5afd67ca960208e49a7263b8c4927e06", "detail": "task/001-organizations-web/08-cancelar-convite → spec/001-organizations-web"}
+{"ts": "2026-12-09T15:20:51Z", "event": "worktree", "spec": "001-organizations-web", "task": "08-cancelar-convite", "detail": "remove"}
+{"ts": "2026-12-09T15:20:51Z", "event": "decision", "spec": "001-organizations-web", "detail": "Q-021 (decisao)"}
+{"ts": "2026-12-09T15:20:54Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec implement → plan (onda 4)"}
+{"ts": "2026-12-09T15:22:17Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-022 (gate)"}
+{"ts": "2026-12-09T15:22:20Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-023 (pergunta)"}

@@ -141,3 +141,20 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** sim
 - **Respondida em:** 2026-12-09T14:51:16Z
+
+## Q-021 · decisao · implement
+- **Quando:** 2026-12-09T15:20:51Z
+- **Texto:** Observações dos verificadores da onda 3 para o plano de 09-acoes-por-papel: (1) ChangeRoleAction e RemoveMemberAction chamam a API sem await connection() próprio (apps/web/AGENTS.md pede; hoje ficam dinâmicas por renderizarem dentro de OrganizationMembers); (2) com ?remove=<id> aberto na linha de outro membro, a confirmação de remoção e o select de papel aparecem juntos; (3) a API falsa não revoga os convites enviados por quem é rebaixado ou sai, e a API real revoga; (4) sem teste: saída com 404 organization_not_found leva à lista com 'Você saiu da …'; (5) o e2e de CA-26 só exercita a proprietária, sem teste de tela do admin.
+
+## Q-022 · gate · plan
+- **Quando:** 2026-12-09T15:22:17Z
+- **Texto:** Contrato e plano da onda 4: 09-acoes-por-papel (CA-11, CA-12, CA-28, CA-29, CA-30). Implementador: claude opus-5-5 medium effort; verificador: claude opus-5-5 high effort.
+- **Gate:** wave-4
+- **Resposta:** _pendente_
+
+## Q-023 · pergunta · plan
+- **Quando:** 2026-12-09T15:22:20Z
+- **Texto:** A onda 4 tem uma task só (09-acoes-por-papel): ela roda numa worktree própria ou na worktree principal, direto na branch spec/001-organizations-web?
+- **Opções:** worktree principal | worktree própria
+- **Recomendada:** worktree principal
+- **Resposta:** _pendente_

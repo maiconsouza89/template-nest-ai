@@ -1,8 +1,8 @@
 {
   "spec": "001-organizations-web",
   "title": "Organizações no web",
-  "phase": "implement",
-  "wave": 3,
+  "phase": "plan",
+  "wave": 4,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/001-organizations-web",
@@ -83,12 +83,15 @@
   "in_flight": [],
   "start": "083936555d662e60065b28ab7bc25ace800d27d5",
   "baseline": {
-    "head": "d2b7f8ea37ebd421e3e4c861d863146bdd03cbd4",
+    "head": "ff0c98edbd6f18e1fd42bab9249d50936329263b",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "do": "Obter do usuário a resposta de Q-022 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-022 --answer \"...\""
+    },
+    {
+      "do": "Obter do usuário a resposta de Q-023 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-023 --answer \"...\""
     }
   ]
 }
