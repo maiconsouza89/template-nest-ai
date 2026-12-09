@@ -40,3 +40,7 @@
 {"ts": "2026-12-09T05:32:08Z", "event": "dispatch", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "d49815a0280d9e90397f304a27fde37b7819f02e", "detail": "verify"}
 {"ts": "2026-12-09T05:36:14Z", "event": "decision", "spec": "001-organizations-web", "task": "01-lista", "detail": "Q-01-002 (decisao)"}
 {"ts": "2026-12-09T05:36:14Z", "event": "merge", "spec": "001-organizations-web", "task": "01-lista", "commit": "b05f458cbf15c699fcaa3be736a577bd83527b3b", "detail": "task/001-organizations-web/01-lista → spec/001-organizations-web"}
+{"ts": "2026-12-09T05:36:18Z", "event": "worktree", "spec": "001-organizations-web", "task": "01-lista", "detail": "remove"}
+{"ts": "2026-12-09T05:37:24Z", "event": "return", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "d49815a0280d9e90397f304a27fde37b7819f02e", "detail": "verify accepted"}
+{"ts": "2026-12-09T05:38:36Z", "event": "decision", "spec": "001-organizations-web", "task": "02-detalhe", "detail": "Q-02-003 (decisao)"}
+{"ts": "2026-12-09T05:40:58Z", "event": "merge", "spec": "001-organizations-web", "task": "02-detalhe", "commit": "d89ff6e8dacfcec2d3d9e1f39a6c65ac152f60fb", "detail": "task/001-organizations-web/02-detalhe → spec/001-organizations-web"}
