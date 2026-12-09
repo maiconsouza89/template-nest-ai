@@ -4,6 +4,7 @@ import { OrganizationDetail } from '@/features/organizations/detail/organization
 import { OrganizationHeader } from '@/features/organizations/detail/organization-header';
 import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
 import { OrganizationNotice } from '@/features/organizations/detail/organization-notice';
+import { OrganizationInvitations } from '@/features/organizations/invite/organization-invitations';
 import { canRename } from '@/features/organizations/organization-abilities';
 import { RemoveMemberAction } from '@/features/organizations/remove-member/remove-member-action';
 import { RenameOrganization } from '@/features/organizations/rename/rename-organization';
@@ -41,7 +42,15 @@ export default function OrganizationPage({
                 )}
               />
             </Suspense>
-            {/* 05-convidar: <OrganizationInvitations organization={organization} searchParams={searchParams} /> */}
+            <Suspense
+              fallback={<p className="text-muted-foreground">Carregando…</p>}
+            >
+              <OrganizationInvitations
+                organization={organization}
+                searchParams={searchParams}
+                /* 08-cancelar-convite: invitationActions={(invitation) => <CancelInvitationAction ... />} */
+              />
+            </Suspense>
             {/* 07-sair: <LeaveOrganization organization={organization} searchParams={searchParams} /> */}
           </div>
         )}

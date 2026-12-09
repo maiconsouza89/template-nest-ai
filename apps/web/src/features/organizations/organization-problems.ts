@@ -21,6 +21,8 @@ export const ORGANIZATION_PROBLEMS = {
     'A organização precisa de outro proprietário. Promova outro membro antes.',
   // The notice puts the email of the member in it, when it has it.
   member_not_found: 'O membro não está mais na organização.',
+  already_member: 'Este email já é de um membro da organização',
+  email_delivery_failed: 'Não foi possível enviar o convite. Tente de novo.',
 };
 
 /** What the Server Action of an action of the page of an organization gives back. */
