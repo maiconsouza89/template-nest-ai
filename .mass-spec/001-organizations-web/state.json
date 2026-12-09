@@ -60,9 +60,24 @@
       "branch": "task/001-organizations-web/05-convidar",
       "base": "60073fc495a24286a9e411a34184b163dfdbc561",
       "merged": true
+    },
+    "06-papeis": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis",
+      "branch": "task/001-organizations-web/06-papeis",
+      "base": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "06-papeis",
+      "round": 1,
+      "head": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis/.mass-spec/001-organizations-web/tasks/06-papeis/briefings/implement-round-01.md",
+      "at": "2026-12-09T14:51:19Z"
+    }
+  ],
   "start": "083936555d662e60065b28ab7bc25ace800d27d5",
   "baseline": {
     "head": "d2b7f8ea37ebd421e3e4c861d863146bdd03cbd4",
@@ -71,7 +86,7 @@
   "next": [
     {
       "task": "06-papeis",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-papeis"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-papeis verifying --summary \"...\""
     },
     {
       "task": "07-sair",
