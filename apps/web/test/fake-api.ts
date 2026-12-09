@@ -40,6 +40,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id  an organization the account is a member
 //                               of: 404 for any other, 400 for an id that
 //                               is not a UUID;
+//   PATCH /api/v1/organizations/:id  renames it (03-renomear): 403
+//                               email_unverified for an account not
+//                               verified, 403 forbidden for a member;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
 //                               the order of their `userId`.
 // The authentication has state: accounts are created, sessions open and end,
@@ -250,6 +253,10 @@ const isNewPassword = (password: unknown) =>
   password.length >= 12 &&
   password.length <= 128;
 
+/** Whether the API takes `name` as the name of an organization: 1 to 100, trimmed. */
+const isOrganizationName = (name: unknown): name is string =>
+  typeof name === 'string' && name.trim() !== '' && name.trim().length <= 100;
+
 /**
  * The fields of a sign-up the API refuses, by the rules of
  * `apps/api/src/auth/auth.schemas.ts`.
@@ -268,11 +275,7 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
       invalid.push('invitationToken');
     }
     if (organizationName !== undefined) invalid.push('');
-  } else if (
-    typeof organizationName !== 'string' ||
-    organizationName.trim() === '' ||
-    organizationName.trim().length > 100
-  ) {
+  } else if (!isOrganizationName(organizationName)) {
     invalid.push('organizationName');
   }
   return invalid;
@@ -803,6 +806,26 @@ export async function startFakeApi(
     if (organization && method === 'GET') {
       const read = readOrganization(organization[1]);
       return read && json(200, read.viewed);
+    }
+
+    // 03-renomear. In the order of the API: the session, the verified
+    // email, the body, the membership, then the role.
+    if (organization && method === 'PATCH') {
+      const renaming = authenticate();
+      if (!renaming) return unauthorized();
+      if (!renaming.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const { name } = await readJson(req);
+      if (!isOrganizationName(name)) return invalid('name');
+      const read = readOrganization(organization[1]);
+      if (!read) return;
+      if (read.viewed.role === 'member') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      read.found.name = name.trim();
+      read.found.updatedAt = new Date().toISOString();
+      return json(200, asSeenBy(read.found, renaming.user.email));
     }
 
     const members = /^\/api\/v1\/organizations\/([^/]+)\/members$/.exec(path);

@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import { OrganizationDetail } from '@/features/organizations/detail/organization-detail';
 import { OrganizationHeader } from '@/features/organizations/detail/organization-header';
 import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
+import { canRename } from '@/features/organizations/organization-abilities';
+import { RenameOrganization } from '@/features/organizations/rename/rename-organization';
 
 export const metadata: Metadata = { title: 'Organização' };
 
@@ -16,7 +18,9 @@ export default function OrganizationPage({
         {(organization) => (
           <div className="flex flex-col gap-8">
             <OrganizationHeader organization={organization} />
-            {/* 03-renomear: <RenameOrganization organization={organization} /> */}
+            {canRename(organization.role) && (
+              <RenameOrganization organization={organization} />
+            )}
             {/* Streamed apart: the header does not wait for the members. */}
             <Suspense
               fallback={<p className="text-muted-foreground">Carregando…</p>}
