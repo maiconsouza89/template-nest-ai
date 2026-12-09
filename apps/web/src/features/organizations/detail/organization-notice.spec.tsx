@@ -96,6 +96,16 @@ describe('noticeOf', () => {
     ).toMatchObject({ variant: 'error', text: 'O convite não existe mais.' });
   });
 
+  it('tells the organization of the name was created', () => {
+    expect(
+      noticeOf({ notice: 'organization-created', name: 'Globex' }),
+    ).toEqual({ variant: 'success', text: 'Organização Globex criada' });
+  });
+
+  it('tells nothing of a creation without the name', () => {
+    expect(noticeOf({ notice: 'organization-created' })).toBeNull();
+  });
+
   it('tells nothing without a notice it knows', () => {
     expect(noticeOf({})).toBeNull();
     expect(noticeOf({ notice: 'other' })).toBeNull();

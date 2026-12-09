@@ -34,6 +34,11 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
 //                               a token, for the account of its email, which
 //                               becomes a member, its email verified;
+//   POST /api/v1/organizations      (002-criar-organizacao) creates an
+//                               organization, with the account as its
+//                               owner: 403 email_unverified for an account
+//                               not verified, 429 after
+//                               `/__organizations/limit`;
 //   GET  /api/v1/organizations      a page of the organizations of the
 //                               account, by `?limit=&cursor=`, in the order
 //                               of their ids, as the API;
@@ -96,6 +101,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //            "joinedAt"? }] }         an organization with those members:
 //                                     201 { "id" }, the ids growing in the
 //                                     order of creation;
+//   POST   /__organizations/limit     (002-criar-organizacao) the next
+//                                     creation answers 429, until it is
+//                                     spent or the next DELETE /__auth;
 //   POST   /__organizations/:id/members { "email", "role" }  `email` joins
 //                                     the organization as `role`;
 //   PATCH  /__organizations/:id/members { "email", "role" }
@@ -392,6 +400,8 @@ export async function startFakeApi(
   };
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
+  // The next creation of an organization answers 429, until the next reset.
+  let limitNextCreation = false;
   let resetRequests = 0;
   // By the token of an invitation still pending: who it is for.
   const invitations = new Map<string, Invitation>();
@@ -434,6 +444,25 @@ export async function startFakeApi(
     const { members, ...seen } = organization;
     const member = members.find((each) => each.email === email);
     return member && { ...seen, role: member.role };
+  };
+  /**
+   * Creates an organization of `name` with `members`, at `at`: its id after
+   * the ones before, so that the order of the ids is the order of creation.
+   */
+  const addOrganization = (
+    name: string,
+    members: FakeMember[],
+    at: string,
+  ): FakeOrganization => {
+    const created = {
+      id: createdOrganizationId(organizations.length - 1),
+      name,
+      createdAt: at,
+      updatedAt: at,
+      members,
+    };
+    organizations.push(created);
+    return created;
   };
   /** The organization of `id`, if it exists. */
   const organizationById = (id: string) =>
@@ -616,25 +645,26 @@ export async function startFakeApi(
       invitations.clear();
       return json(200, {});
     }
+    if (path === '/__organizations/limit' && method === 'POST') {
+      limitNextCreation = true;
+      return json(200, {});
+    }
     if (path === '/__organizations' && method === 'POST') {
       const { name, members } = await readJson(req);
       if (typeof name !== 'string' || !Array.isArray(members)) {
         return json(400, { error: 'Create with a name and the members.' });
       }
-      const id = createdOrganizationId(organizations.length - 1);
-      organizations.push({
-        id,
+      const { id } = addOrganization(
         name,
-        createdAt: CREATED_AT,
-        updatedAt: CREATED_AT,
-        members: (members as Partial<FakeMember>[]).map(
+        (members as Partial<FakeMember>[]).map(
           ({ email, role, joinedAt = CREATED_AT }) => ({
             email: email!,
             role: role!,
             joinedAt,
           }),
         ),
-      });
+        CREATED_AT,
+      );
       return json(201, { id });
     }
     // 04-remover
@@ -680,6 +710,7 @@ export async function startFakeApi(
         organizations = initialOrganizations();
         memberIds.clear();
         limitPreviews = false;
+        limitNextCreation = false;
         invitations.clear();
         failNextInvitation = false;
         resetRequests = 0;
@@ -926,6 +957,30 @@ export async function startFakeApi(
         nextCursor: after.length > limit ? items[limit - 1].id : null,
       };
       return json(200, body);
+    }
+
+    // 002-criar-organizacao. In the order of the API: the session, the
+    // verified email, the limit, then the body.
+    if (path === '/api/v1/organizations' && method === 'POST') {
+      const creating = authenticate();
+      if (!creating) return unauthorized();
+      if (!creating.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      if (limitNextCreation) {
+        limitNextCreation = false;
+        return tooManyRequests();
+      }
+      const { name } = await readJson(req);
+      if (!isOrganizationName(name)) return invalid('name');
+      const { email } = creating.user;
+      const now = new Date().toISOString();
+      const created = addOrganization(
+        name.trim(),
+        [{ email, role: 'owner', joinedAt: now }],
+        now,
+      );
+      return json(201, asSeenBy(created, email));
     }
 
     /**

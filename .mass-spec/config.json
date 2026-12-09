@@ -1,7 +1,7 @@
 {
   "versioned": true,
   "lang": "pt",
-  "active": "001-organizations-web",
+  "active": "002-criar-organizacao",
   "last_destination": "A",
   "spec_branch": "spec/{spec}",
   "task_branch": "task/{spec}/{task}",

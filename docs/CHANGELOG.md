@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-09 — Criar uma organização depois do cadastro
+
+Um usuário com o email verificado passa a criar organizações, pela API e pelo web, e é `owner` de cada uma. Antes, uma organização só nascia no cadastro: quem entrou por convite e saiu da organização ficava sem nenhuma e sem como criar outra.
+
+- **API.** Rota nova `POST /api/v1/organizations`, com `{ name }`: 201 com a organização e `role: "owner"`. Exige o email verificado (403 `email_unverified`) e tem limite próprio, de 10 criações a cada 10 minutos por usuário (429 `too_many_requests`). O `OrganizationsService.create` grava a organização e o vínculo `owner` num `@Transactional()`, e o `createWithOwner`, do cadastro, passa a chamá-lo. O nome da criação e do rename vem de um schema só, o `organizationNameSchema`.
+- **Contrato.** O `apps/api/openapi.json` e o `apps/web/src/lib/api/schema.d.ts` ganham a rota. Nenhuma rota que já existia muda.
+- **Web.** Página nova `/organizations/new`, com o formulário do nome, e o link **Criar organização** na primeira página de `/organizations`, com a lista vazia ou não. O sucesso vai para `/organizations/<id>` com o aviso "Organização `<nome>` criada" (`organizationCreatedPath()`, em `src/lib/navigation.ts`). O email não verificado tem texto próprio, "Confirme seu email para criar uma organização."
+- **Estrutura.** A feature `organizations` ganha o fluxo `create/`, o oitavo. O campo Nome sai de `rename/rename-form-state.ts` para `organization-name.ts`, na raiz da feature (`NAME_FIELDS`, `NAME_LABELS`, `NAME_LIMITS` e `NAME_MESSAGES`, no lugar dos `RENAME_*`), porque um fluxo não importa outro. O `refusedState()` ganha o parâmetro opcional `problems`, o mapa de mensagens.
+- **Testes.** A API falsa responde `POST /api/v1/organizations` e ganha o controle `POST /__organizations/limit`, com o helper `limitNextOrganizationCreation()`; o e2e novo é o `organization-create.e2e-spec.ts`, com o axe na página, com e sem erro. Na API, o e2e das organizações, o do limite e o teste de integração da criação tudo ou nada.
+
+Documentos: [Organizações](api/reference/organizacoes.md#criar-uma-organização) · [Pipeline HTTP](api/reference/pipeline-http.md#limites) · [Banco de dados](api/reference/banco-de-dados.md) · [Organizações no web](web/reference/organizacoes.md#criar-organização) · [Arquitetura do web](web/reference/arquitetura.md#caminhos-com-aviso-ou-com-token) · [Testes do web](web/reference/testes.md#api-falsa) · [Glossário](glossario.md)
+
 ### 2026-12-09 — Organizações no web
 
 O web passa a mostrar e gerir as organizações: toda rota da API de organizações que exige sessão tem uma ação numa página. A API não muda, e `pnpm generate` não altera nada.

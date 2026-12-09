@@ -1,10 +1,11 @@
 # Organizações no web
 
-Referência das duas páginas de organizações do web: o que cada uma mostra a cada papel na organização, as Server Actions que disparam e o que aparece em cada resposta da API. As rotas, os papéis e os erros são os de [Organizações](../../api/reference/organizacoes.md), na API; o aceite de convite está em [Páginas de conta](paginas-de-conta.md#aceitar-convite).
+Referência das três páginas de organizações do web: o que cada uma mostra, e a cada papel na organização, as Server Actions que disparam e o que aparece em cada resposta da API. As rotas, os papéis e os erros são os de [Organizações](../../api/reference/organizacoes.md), na API; o aceite de convite está em [Páginas de conta](paginas-de-conta.md#aceitar-convite).
 
 | Página | Caminho | Acesso | Server Actions |
 |---|---|---|---|
 | Lista | `/organizations` | exige sessão | nenhuma |
+| Criar organização | `/organizations/new` | exige sessão | `createOrganizationAction` |
 | Organização | `/organizations/<id>` | exige sessão | `renameOrganizationAction`, `changeRoleAction`, `removeMemberAction`, `inviteAction`, `cancelInvitationAction` e `leaveOrganizationAction` |
 
 O cabeçalho mostra o link **Organizações**, para `/organizations`, a quem tem sessão.
@@ -13,7 +14,8 @@ O código fica na feature `apps/web/src/features/organizations/`, com um [fluxo]
 
 | Pasta | O fluxo | Ação |
 |---|---|---|
-| `list/` | A lista de `/organizations` e o aviso de saída. | — |
+| `list/` | A lista de `/organizations`, com o link para a criação, e o aviso de saída. | — |
+| `create/` | O formulário de `/organizations/new` e a conferência da sessão da página. | `createOrganizationAction` |
 | `detail/` | A organização, o cabeçalho dela, a lista de membros e o aviso da página. | — |
 | `rename/` | O formulário do nome. | `renameOrganizationAction` |
 | `change-role/` | A mudança de papel, na linha do membro. | `changeRoleAction` |
@@ -27,6 +29,7 @@ Na raiz da feature fica o que os fluxos dividem:
 |---|---|
 | `organization.ts` | Os tipos `Organization`, `Member` e `Invitation`, do schema da API; `organizationPath(id, params?)`; `roleLabel()` e `ORGANIZATION_ROLES`; `formatDate()`. |
 | `organization-abilities.ts` | O que cada papel vê; veja [O que cada papel vê](#o-que-cada-papel-vê). |
+| `organization-name.ts` | O campo Nome, que os formulários de criar e de renomear dividem: `NAME_FIELDS`, o tipo `NameField`, `NAME_LABELS`, `NAME_LIMITS` e `NAME_MESSAGES`. |
 | `organization-problems.ts` | `ORGANIZATION_PROBLEMS`, o tipo `OrganizationActionState`, `refusedState()` e `redirectIfForbidden()`; veja [Mensagens dos erros da API](#mensagens-dos-erros-da-api). |
 | `organization-action-error.tsx` | `OrganizationActionError`, o erro de um formulário, com o link **Ir para a conta** quando o email não está verificado. |
 | `organization-cursors.ts` | `cursorsOf(searchParams)`: os cursores das listas que estão na URL; veja [Paginação](#paginação). |
@@ -42,13 +45,38 @@ Na raiz da feature fica o que os fluxos dividem:
 
 | Estado | O que aparece |
 |---|---|
+| Na primeira página, com ou sem organizações | O link **Criar organização**, para [`/organizations/new`](#criar-organização), acima da lista. Depois de um cursor ele não aparece. |
 | Com organizações | Uma linha por organização: o nome, que é um link para `/organizations/<id>`, e o papel da conta nela. |
 | Há mais páginas | O link **Próxima página**, para `/organizations?cursor=<id da última da página>`. |
-| Nenhuma organização | "Você não é membro de nenhuma organização." |
+| Nenhuma organização | "Você não é membro de nenhuma organização.", abaixo do link **Criar organização**. |
 | Página vazia depois de um cursor | "Não há mais organizações." e o link **Voltar à primeira página**. Acontece quando a conta saiu das organizações que vinham depois do cursor. |
 | `?notice=left-organization&name=<nome>` | O alerta "Você saiu da `<nome>`", acima da lista. |
 | A API não responde, ou recusa o cursor | O alerta "Não foi possível carregar as organizações. Tente de novo em instantes." |
 | Sem sessão, ou 401 | Vai para o login, com `next=/organizations`; veja [Sessão recusada](sessao.md#sessão-recusada). |
+
+## Criar organização
+
+`/organizations/new` cria uma organização de que a conta é proprietária, por `POST /organizations`. Quem não é membro de nenhuma organização, como quem saiu da única que tinha, chega a ela pelo link da lista vazia. O formulário é o `create/create-organization-form.tsx`, com o campo vazio e o botão **Criar organização**.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Nome | `autocomplete="organization"`, até 100 caracteres | "Informe o nome da organização", "Use um nome de 1 a 100 caracteres" |
+
+O campo é o do [rename](#renomear), de `organization-name.ts`. A Server Action só recusa o nome vazio ou só de espaços, sem chamar a API; as outras regras são da API, e o 400 dela vira o erro do campo.
+
+| Situação | Resultado |
+|---|---|
+| 201 | Vai para `/organizations/<id>?notice=organization-created&name=<nome>`, a página da organização nova, com o alerta "Organização `<nome>` criada". O formulário não mostra o sucesso. |
+| 400 `validation_error` | O erro no campo Nome. |
+| 403 `email_unverified` | O alerta "Confirme seu email para criar uma organização.", com o link **Ir para a conta**. |
+| 429 `too_many_requests` | O alerta "Muitas tentativas. Aguarde um minuto e tente de novo." |
+| Outra recusa, ou a API não responde | O alerta do formulário, com a mensagem do código. |
+| Sem sessão, ou 401 | Vai para o login, com `next=/organizations/new`, e volta para a página depois do login. |
+
+- **O título do alerta** é "Não foi possível criar a organização"; com erro de campo, "Corrija o campo para criar a organização".
+- **O nome do aviso é o que a API devolveu**, já sem os espaços das pontas.
+- **O nome não é único:** enviar duas vezes o mesmo nome cria duas organizações.
+- **A sessão é conferida por um componente à parte**, o `CreateOrganizationSession`, de `create/create-organization-session.tsx`, dentro de um `<Suspense>`: ele chama `GET /users/me` e não mostra nada. O formulário fica fora do `<Suspense>`; veja [Sem JavaScript](#sem-javascript).
 
 ## Organização
 
@@ -91,7 +119,7 @@ Um `member` vê o nome, os membros e **Sair da organização**. A linha de quem 
 
 ### Renomear
 
-O formulário `rename/rename-organization-form.tsx`, com o nome atual no campo e o botão **Salvar nome**.
+O formulário `rename/rename-organization-form.tsx`, com o nome atual no campo e o botão **Salvar nome**. O campo vem de `organization-name.ts`, na raiz da feature, e é o mesmo de [Criar organização](#criar-organização).
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -204,14 +232,15 @@ Uma ação confirmada redireciona para a página com o nome do aviso na query st
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|
 | `/organizations?notice=left-organization&name=<nome>` | "Você saiu da `<nome>`" | `leaveOrganizationAction` |
+| `/organizations/<id>?notice=organization-created&name=<nome>` | "Organização `<nome>` criada" | `createOrganizationAction` |
 | `/organizations/<id>?notice=member-removed&email=<email>` | "`<email>` foi removido da organização" | `removeMemberAction` |
 | `/organizations/<id>?notice=role-changed&email=<email>` | "Papel de `<email>` alterado" | `changeRoleAction` |
 | `/organizations/<id>?notice=invitation-cancelled&email=<email>` | "Convite para `<email>` cancelado" | `cancelInvitationAction` |
 | `/organizations/<id>?notice=action-refused&problem=<código>&email=<email>` | A mensagem do código, como erro | as ações confirmadas e, no `forbidden`, `renameOrganizationAction` e `inviteAction` |
 
-- **O email e o nome do aviso vêm da query string** e aparecem só como texto: o alvo já saiu da organização, e a página não tem como pedi-lo à API. Uma query forjada mostra um texto falso de sucesso e não tem outro efeito.
+- **O email e o nome do aviso vêm da query string** e aparecem só como texto: o alvo já saiu da organização, e a página não tem como pedi-lo à API. O nome do aviso de criação também vem dela, e não do título da página. Uma query forjada mostra um texto falso de sucesso e não tem outro efeito.
 - **Só o código do problema vai na query.** O `detail` da API, em inglês, nunca chega à tela.
-- **Renomear e convidar mostram o sucesso e os erros no próprio formulário**, sem redirecionar. A exceção é o `forbidden`.
+- **Renomear e convidar mostram o sucesso e os erros no próprio formulário**, sem redirecionar. A exceção é o `forbidden`. Criar mostra os erros no formulário e o sucesso na página da organização nova.
 - Um aviso de sucesso sem o email ou sem o nome, ou um `notice` que a página não conhece, não mostra nada.
 
 ## Mensagens dos erros da API
@@ -220,7 +249,7 @@ As mensagens ficam em `ORGANIZATION_PROBLEMS`, de `organization-problems.ts`, pa
 
 | Código | Mensagem |
 |---|---|
-| `email_unverified` | "Confirme seu email para mudar a organização.", com o link **Ir para a conta** |
+| `email_unverified` | "Confirme seu email para mudar a organização.", com o link **Ir para a conta**. Na criação, "Confirme seu email para criar uma organização." |
 | `forbidden` | "Você não tem mais permissão para isso." |
 | `organization_not_found` | "Organização não encontrada" |
 | `last_owner` | "A organização precisa de outro proprietário. Promova outro membro antes." |
@@ -229,9 +258,9 @@ As mensagens ficam em `ORGANIZATION_PROBLEMS`, de `organization-problems.ts`, pa
 | `email_delivery_failed` | "Não foi possível enviar o convite. Tente de novo." |
 | `invitation_not_found` | "O convite não existe mais." |
 
-Renomear, mudar papel, remover, convidar e cancelar um convite exigem o email verificado. Listar e sair, não.
+Criar, renomear, mudar papel, remover, convidar e cancelar um convite exigem o email verificado. Listar e sair, não.
 
-`refusedState()` monta o estado de um formulário recusado: os erros de campo de um `validation_error` ou o erro do formulário, com `unverified` quando o código é `email_unverified`.
+`refusedState()` monta o estado de um formulário recusado: os erros de campo de um `validation_error` ou o erro do formulário, com `unverified` quando o código é `email_unverified`. O último parâmetro, `problems`, é opcional e troca o mapa de mensagens, que por padrão é o `ORGANIZATION_PROBLEMS`. A criação passa o `CREATE_PROBLEMS`, de `create/create-form-state.ts`: o mesmo mapa, com o texto próprio do `email_unverified`, porque criar não é mudar uma organização.
 
 ## Quando o estado mudou
 
@@ -253,7 +282,9 @@ As três listas usam a [paginação por cursor](../../api/reference/banco-de-dad
 
 ## Sem JavaScript
 
-As duas páginas precisam de JavaScript: tudo o que mostram depende da API e chega por streaming, dentro de `<Suspense>`. Sem JavaScript, cada uma mostra "Para ver e gerir as organizações, ligue o JavaScript do navegador.", num `<noscript>` fora do `<Suspense>`, como [`/verify-email`](paginas-de-conta.md#verificar-o-email).
+A lista e a página de uma organização precisam de JavaScript: tudo o que mostram depende da API e chega por streaming, dentro de `<Suspense>`. Sem JavaScript, cada uma mostra "Para ver e gerir as organizações, ligue o JavaScript do navegador.", num `<noscript>` fora do `<Suspense>`, como [`/verify-email`](paginas-de-conta.md#verificar-o-email).
+
+`/organizations/new` não depende de nada da API para mostrar o formulário: ele fica fora do `<Suspense>`, no HTML pré-renderizado, e não tem `<noscript>`. A Server Action confere a sessão antes de chamar a API.
 
 ## Testes
 
@@ -261,9 +292,11 @@ As duas páginas precisam de JavaScript: tudo o que mostram depende da API e che
 |---|---|
 | Os arquivos de dados, contra a [API falsa](testes.md#api-falsa) | `*.api.spec.ts`, ao lado de cada um |
 | O que cada papel vê | `organization-abilities.spec.ts` |
-| Os cursores, quem vê a página, as mensagens e os avisos | `organization-cursors.spec.ts`, `organization-viewer.spec.ts`, `organization-problems.spec.ts`, `detail/organization-notice.spec.tsx` e `list/left-notice.spec.ts` |
-| As Server Actions de renomear, convidar e sair, com o `redirect` e o cliente trocados por mocks | `rename/actions.spec.ts`, `invite/actions.spec.ts` e `leave/actions.spec.ts` |
+| Os cursores, quem vê a página, as mensagens (com o mapa de `problems`) e os avisos | `organization-cursors.spec.ts`, `organization-viewer.spec.ts`, `organization-problems.spec.ts`, `detail/organization-notice.spec.tsx` e `list/left-notice.spec.ts` |
+| O link **Criar organização** na view da lista | `list/organization-list-view.spec.tsx` |
+| As Server Actions de criar, renomear, convidar e sair, com o `redirect` e o cliente trocados por mocks | `create/actions.spec.ts`, `rename/actions.spec.ts`, `invite/actions.spec.ts` e `leave/actions.spec.ts` |
 | A lista no navegador | `test/e2e/organizations-list.e2e-spec.ts` |
+| Criar: o link na lista vazia, o sucesso com o aviso, o nome de espaços, o email não verificado, o limite e a ida ao login e a volta | `test/e2e/organization-create.e2e-spec.ts` |
 | A organização, a lista de membros e a não encontrada | `test/e2e/organization-detail.e2e-spec.ts` |
 | Renomear | `test/e2e/organization-rename.e2e-spec.ts` |
 | Mudar o papel e remover | `test/e2e/organization-members.e2e-spec.ts` |

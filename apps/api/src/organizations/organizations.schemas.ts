@@ -6,8 +6,15 @@ export const memberIdSchema = z.uuid();
 export const invitationIdSchema = z.uuid();
 
 // The `organizationName` of the sign-up, in `auth.schemas.ts`, has the same rules.
+const organizationNameSchema = z.string().trim().min(1).max(100);
+
+export const createOrganizationSchema = z.object({
+  name: organizationNameSchema,
+});
+export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
+
 export const renameOrganizationSchema = z.object({
-  name: z.string().trim().min(1).max(100),
+  name: organizationNameSchema,
 });
 export type RenameOrganizationInput = z.infer<typeof renameOrganizationSchema>;
 

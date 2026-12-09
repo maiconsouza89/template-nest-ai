@@ -1,0 +1,10 @@
+{
+  "task": "01-api",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "9898973753b44acc025ddd430d321c9692dac949"
+  },
+  "proposals": [],
+  "last_return": "Commit 9898973: POST /organizations (email verificado, 10/10 min, 201 owner), OrganizationsService.create transacional; CA-01 a CA-05 com testes; checks passam; desvios: organizationNameSchema não exportado, escopo de commit organizations."
+}

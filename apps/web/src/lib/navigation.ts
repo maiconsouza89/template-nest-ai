@@ -96,6 +96,17 @@ export const roleChangedPath = (organizationId: string, email: string) =>
     email,
   });
 
+// The name of the organization created goes with the notice, and the page
+// shows it only as text.
+export const ORGANIZATION_CREATED_NOTICE = 'organization-created';
+
+/** The organization of `organizationId`, telling it was created as `name`. */
+export const organizationCreatedPath = (organizationId: string, name: string) =>
+  organizationNoticePath(organizationId, {
+    notice: ORGANIZATION_CREATED_NOTICE,
+    name,
+  });
+
 export const INVITATION_CANCELLED_NOTICE = 'invitation-cancelled';
 
 /** The organization, telling the invitation of `email` was cancelled. */

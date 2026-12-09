@@ -1,0 +1,65 @@
+{
+  "spec": "002-criar-organizacao",
+  "title": "Criar organização depois do cadastro",
+  "phase": "done",
+  "wave": 2,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/002-criar-organizacao",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-007",
+      "at": "2026-12-09T17:01:08Z"
+    },
+    "breakdown": {
+      "question": "Q-008",
+      "at": "2026-12-09T17:02:48Z"
+    },
+    "wave-1": {
+      "question": "Q-009",
+      "at": "2026-12-09T17:10:01Z"
+    },
+    "wave-2": {
+      "question": "Q-014",
+      "at": "2026-12-09T17:47:09Z"
+    },
+    "final": {
+      "question": "Q-015",
+      "at": "2026-12-09T18:41:50Z"
+    }
+  },
+  "tasks": {
+    "01-api": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-criar-organizacao",
+      "base": "01b2b6c51ab6ec3c0a6c3fa7076f5a78cd50b2ef",
+      "merged": true
+    },
+    "02-web": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-criar-organizacao",
+      "base": "30c350ec770553ccf61613744adccc7144a4fcc8",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
+  "baseline": {
+    "head": "3f4420addd2773a567694b775c1957d06595ce8a",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "3e2bf238a1354fecdc627e4b55dac5cd0204fc2b"
+    }
+  }
+}

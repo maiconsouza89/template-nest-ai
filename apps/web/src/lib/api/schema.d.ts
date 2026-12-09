@@ -189,7 +189,7 @@ export interface paths {
         };
         get: operations["OrganizationsController_list_api_v1"];
         put?: never;
-        post?: never;
+        post: operations["OrganizationsController_create_api_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1001,6 +1001,41 @@ export interface operations {
                          */
                         nextCursor: string | null;
                     };
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OrganizationsController_create_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The organization created, with the caller as its owner. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationResponse"];
                 };
             };
             /** @description Any error, as RFC 9457 problem details. */

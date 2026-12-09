@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "id": "01-api",
+      "title": "Criar organização pela API",
+      "scenarios": ["CA-01", "CA-02", "CA-03", "CA-04", "CA-05"],
+      "depends_on": [],
+      "areas": [
+        "apps/api/src/organizations/",
+        "apps/api/test/organizations.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts"
+      ]
+    },
+    {
+      "id": "02-web",
+      "title": "Criar organização pelo web",
+      "scenarios": ["CA-06", "CA-07", "CA-08", "CA-09", "CA-10"],
+      "depends_on": [{"task": "01-api", "type": "merge"}],
+      "areas": [
+        "apps/web/src/app/organizations/",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    }
+  ]
+}

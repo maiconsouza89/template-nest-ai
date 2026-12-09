@@ -42,6 +42,8 @@ import {
   type ChangeMemberRoleInput,
   changeMemberRoleSchema,
   type CreateInvitationInput,
+  type CreateOrganizationInput,
+  createOrganizationSchema,
   createInvitationSchema,
   invitationIdSchema,
   memberIdSchema,
@@ -73,6 +75,23 @@ export class OrganizationsController {
     return mapPage(
       await this.organizations.list(user, query),
       toOrganizationResponse,
+    );
+  }
+
+  @Post()
+  @Authenticate({ verifiedEmail: true })
+  // Nothing deletes an organization yet: bounds what one account piles up.
+  @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
+  @ApiCreatedResponse({
+    description: 'The organization created, with the caller as its owner.',
+    standardSchema: organizationResponseSchema,
+  })
+  async create(
+    @CurrentUser() user: UserAccount,
+    @Body({ schema: createOrganizationSchema }) body: CreateOrganizationInput,
+  ): Promise<OrganizationResponse> {
+    return toOrganizationResponse(
+      await this.organizations.create(user, body.name),
     );
   }
 

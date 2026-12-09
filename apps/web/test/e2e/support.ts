@@ -338,3 +338,8 @@ export async function dropMember(
     email,
   });
 }
+
+/** Makes the API answer the next creation of an organization with 429. */
+export async function limitNextOrganizationCreation(): Promise<void> {
+  await fakeApi('/__organizations/limit', 'POST');
+}

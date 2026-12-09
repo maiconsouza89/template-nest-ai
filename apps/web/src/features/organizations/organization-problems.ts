@@ -43,18 +43,20 @@ export type OrganizationActionState<Field extends string, Values> = FormState<
  * What an action shows of the refusal of the API: the errors of `fields`
  * of a `validation_error`, with the texts of `messages`, or else the error
  * of the form, with the link to the account when its email is not
- * verified. An action with no field passes neither.
+ * verified. An action with no field passes neither. The texts of the
+ * codes are the ones of `problems`.
  */
 export function refusedState<Field extends string, Values>(
   problem: Problem | undefined,
   values: Values,
   messages?: Record<Field, FieldMessages>,
   fields: readonly Field[] = [],
+  problems: Record<string, string> = ORGANIZATION_PROBLEMS,
 ): OrganizationActionState<Field, Values> {
   const fieldErrors =
     messages && problemFieldErrors(problem, refusedMessages(messages), fields);
   if (fieldErrors) return { values, fieldErrors };
-  const formError = problemMessage(problem, ORGANIZATION_PROBLEMS);
+  const formError = problemMessage(problem, problems);
   return problemCode(problem) === 'email_unverified'
     ? { values, formError, unverified: true }
     : { values, formError };
