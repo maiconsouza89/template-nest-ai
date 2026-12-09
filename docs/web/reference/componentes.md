@@ -85,6 +85,20 @@ As mensagens dos erros da API saem de `apps/web/src/lib/api/problems.ts`:
 
 O `detail` do problema, em inglês, nunca vai para a tela.
 
+## Confirmação
+
+O `ConfirmCard`, de `apps/web/src/components/confirm/confirm-card.tsx`, é o passo que pergunta antes de uma ação destrutiva. Não é um diálogo: a página o renderiza no lugar da ação quando a URL pede, e ele funciona como um formulário comum.
+
+| Prop | O que é |
+|---|---|
+| `question` | O que vai acontecer, montado com dados da API, nunca da query string. |
+| `action` | A Server Action da confirmação, que redireciona ao terminar. |
+| `hidden` | O que a ação lê do formulário; cada chave vira um `<input type="hidden">`. |
+| `confirmLabel` | O texto do botão que confirma, na variante `destructive`. |
+| `backHref` | Para onde o link **Voltar** leva: a página sem o passo. |
+
+Quem o usa hoje são as [páginas de organizações](organizacoes.md#confirmação).
+
 ## Acessibilidade
 
 O e2e roda o `@axe-core/playwright` em cada página de formulário, com e sem erro, e falha com qualquer violação; veja [Testes](testes.md#acessibilidade).

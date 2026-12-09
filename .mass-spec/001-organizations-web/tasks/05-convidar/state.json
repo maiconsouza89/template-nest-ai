@@ -1,0 +1,10 @@
+{
+  "task": "05-convidar",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "2a8efd5ba6f8ea2922b74f31e1a6b29a7b8a43c3"
+  },
+  "proposals": [],
+  "last_return": "Commit 2a8efd5: fluxo invite/ (list-invitations.api, invite.api com timeout de 30 s, estado, invite-answer, Server Action, formulário com select nativo, InvitationRow, seção de convites com invitationActions para a 08), tipo Invitation, Suspense próprio no page.tsx, API falsa com rotas de convite, /__invitations com opções e /__invitations/fail-next; failNextInvitation, invite(to, options) e invitationsOf em support.ts. CA-21 a CA-25 e checks passam. Desvios: organization-problems.ts criado como stub do contrato da 03 (quatro chaves comuns mais already_member e email_delivery_failed; refusedState(problem, values, fieldMessages, fields)), a reconciliar no merge; CA-24 usa expiresAt em 2099; CA-22 usa createOrganization em vez do controle de membros da 04; API falsa substitui convite por organização e e-mail, e preview/aceite usam a organização e o expiresAt do convite; refresh() também em email_delivery_failed."
+}

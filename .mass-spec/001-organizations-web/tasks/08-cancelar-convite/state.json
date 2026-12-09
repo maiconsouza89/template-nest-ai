@@ -1,0 +1,10 @@
+{
+  "task": "08-cancelar-convite",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "6bb8481a505c231f9309b7ac77b2693d7e7bd8f8"
+  },
+  "proposals": [],
+  "last_return": "Commit 6bb8481: link 'Cancelar' em cada convite pendente (proprietário e admin), ConfirmCard 'Cancelar o convite para <email>?', aviso 'Convite para <email> cancelado', 'O convite não existe mais.' no 404; API falsa com DELETE do convite; aria-label 'Convites' na lista. CA-26 e checks passam (test:int passou na segunda execução: 'Failed to connect to Reaper' na primeira, colisão provável com outras worktrees). Desvios: testes escritos junto com o código; docs/changelog ficam para integrate."
+}

@@ -1,11 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page } from '@playwright/test';
+import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
+  FAKE_ORGANIZATION,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
+  type FakeMember,
 } from '../fake-api';
+
+type Member = components['schemas']['MemberResponse'];
+type Invitation = components['schemas']['InvitationResponse'];
 
 export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
@@ -74,8 +80,9 @@ export const main = (page: Page) => page.getByRole('main');
 export const violationsOf = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations;
 
-// The fields the login and the sign-up forms share, of the one in sight.
-const field = (page: Page, label: string) =>
+// A field of the form in sight, by its label: the login and the sign-up
+// forms share some.
+export const field = (page: Page, label: string) =>
   page.getByLabel(label, { exact: true }).filter({ visible: true });
 export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
@@ -184,14 +191,33 @@ export async function resetLink(to: string = ANA): Promise<string> {
   return `/reset-password?token=${last.token}`;
 }
 
+/** What `invite()` may change of the invitation of ana to Acme as a member. */
+export interface InviteOptions {
+  organizationId?: string;
+  role?: Invitation['role'];
+  /** By default, one week after now. */
+  expiresAt?: string;
+}
+
 /**
  * Has ana, owner of Acme, invite `to` as a member, as the API does: an
  * invitation email with the token of the link. Returns the page of it.
  */
-export async function invite(to: string = BIA): Promise<string> {
-  const response = await fakeApi('/__invitations', 'POST', { email: to });
+export async function invite(
+  to: string = BIA,
+  options: InviteOptions = {},
+): Promise<string> {
+  const response = await fakeApi('/__invitations', 'POST', {
+    email: to,
+    ...options,
+  });
   const { token } = (await response.json()) as { token: string };
   return `/accept-invitation?token=${token}`;
+}
+
+/** Makes the email of the next invitation fail: the API answers 503. */
+export async function failNextInvitation(): Promise<void> {
+  await fakeApi('/__invitations/fail-next', 'POST');
 }
 
 /** The sign-up from the invitation of the page of its link. */
@@ -200,15 +226,15 @@ export const invitationRegisterPath = (link: string) =>
 
 /** Whether `account` signs in with its password: whether it exists. */
 export async function hasAccount(account: string): Promise<boolean> {
-  const response = await fetch(
-    `${process.env.FAKE_API_URL}/api/v1/auth/login`,
-    {
-      method: 'POST',
-      body: JSON.stringify({ email: account, password: PASSWORDS[account] }),
-    },
-  );
-  return response.ok;
+  return (await loginToApi(account)).ok;
 }
+
+/** A login of `account` with its password, straight to the fake API. */
+const loginToApi = (account: string) =>
+  fetch(`${process.env.FAKE_API_URL}/api/v1/auth/login`, {
+    method: 'POST',
+    body: JSON.stringify({ email: account, password: PASSWORDS[account] }),
+  });
 
 /** Cancels every invitation, as the owner of the organization would. */
 export async function cancelInvitations(): Promise<void> {
@@ -222,9 +248,93 @@ export async function unverifyEmail(to: string): Promise<void> {
 
 /** The emails of the accounts that are members of Acme, owner included. */
 export const membersOfAcme = async () =>
-  (await readAuth()).memberships.map((member) => member.email);
+  (await readAuth()).memberships
+    .filter((member) => member.organizationId === FAKE_ORGANIZATION.id)
+    .map((member) => member.email);
+
+/**
+ * Creates an organization with `members`, each from `joinedAt`, by default
+ * 2026-12-01. Returns its id: they grow in the order of creation.
+ */
+export async function createOrganization(
+  name: string,
+  members: (Omit<FakeMember, 'joinedAt'> & { joinedAt?: string })[],
+): Promise<string> {
+  const response = await fakeApi('/__organizations', 'POST', {
+    name,
+    members,
+  });
+  return ((await response.json()) as { id: string }).id;
+}
+
+/**
+ * The members of the organization of `organizationId`, all of them, in the
+ * order of the API: what ana, a member of it, reads.
+ */
+export const membersOf = (organizationId: string) =>
+  listAsAna<Member>(`/api/v1/organizations/${organizationId}/members`);
+
+/**
+ * The pending invitations of the organization of `organizationId`, all of
+ * them, in the order of the API: what ana, its owner, reads.
+ */
+export const invitationsOf = (organizationId: string) =>
+  listAsAna<Invitation>(`/api/v1/organizations/${organizationId}/invitations`);
+
+/** The items of the list route of `path`, up to 100, read by ana. */
+async function listAsAna<Item>(path: string): Promise<Item[]> {
+  const login = await loginToApi(ANA);
+  expect(login.ok).toBe(true);
+  // `__Host-sid=<token>`, the first pair of the `Set-Cookie`.
+  const [cookie] = login.headers.get('set-cookie')!.split(';');
+  const response = await fetch(`${process.env.FAKE_API_URL}${path}?limit=100`, {
+    headers: { cookie },
+  });
+  expect(response.ok).toBe(true);
+  return ((await response.json()) as { items: Item[] }).items;
+}
 
 /** Makes the preview of an invitation answer the 429 of its limit. */
 export async function limitInvitationPreviews(): Promise<void> {
   await fakeApi('/__invitations/limit', 'POST');
+}
+
+/** Makes `email` a member of the organization of `organizationId`, as `role`. */
+export async function addMember(
+  organizationId: string,
+  email: string,
+  role: FakeMember['role'],
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'POST', {
+    email,
+    role,
+  });
+}
+
+/**
+ * Makes the member of `email` of the organization of `organizationId`
+ * `role`, as another page would: what the page in sight does not know.
+ */
+export async function setMemberRole(
+  organizationId: string,
+  email: string,
+  role: FakeMember['role'],
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'PATCH', {
+    email,
+    role,
+  });
+}
+
+/**
+ * Takes the member of `email` out of the organization of `organizationId`,
+ * as another page would: what the page in sight does not know.
+ */
+export async function dropMember(
+  organizationId: string,
+  email: string,
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'DELETE', {
+    email,
+  });
 }

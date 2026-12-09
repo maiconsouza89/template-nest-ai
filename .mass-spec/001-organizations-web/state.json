@@ -1,0 +1,115 @@
+{
+  "spec": "001-organizations-web",
+  "title": "Organizações no web",
+  "phase": "done",
+  "wave": 4,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/001-organizations-web",
+  "execution": "subagents",
+  "single_worktree": "own",
+  "approvals": {
+    "spec": {
+      "question": "Q-009",
+      "at": "2026-12-09T05:07:44Z"
+    },
+    "breakdown": {
+      "question": "Q-010",
+      "at": "2026-12-09T05:12:08Z"
+    },
+    "wave-1": {
+      "question": "Q-012",
+      "at": "2026-12-09T05:14:41Z"
+    },
+    "wave-2": {
+      "question": "Q-016",
+      "at": "2026-12-09T12:58:04Z"
+    },
+    "wave-3": {
+      "question": "Q-020",
+      "at": "2026-12-09T14:51:16Z"
+    },
+    "wave-4": {
+      "question": "Q-022",
+      "at": "2026-12-09T15:29:55Z"
+    },
+    "final": {
+      "question": "Q-024",
+      "at": "2026-12-09T16:05:28Z"
+    }
+  },
+  "tasks": {
+    "01-lista": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/01-lista",
+      "branch": "task/001-organizations-web/01-lista",
+      "base": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35",
+      "merged": true
+    },
+    "02-detalhe": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/02-detalhe",
+      "branch": "task/001-organizations-web/02-detalhe",
+      "base": "7daa7781154d022af0f830d5cef8051a9156828b",
+      "merged": true
+    },
+    "03-renomear": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/03-renomear",
+      "branch": "task/001-organizations-web/03-renomear",
+      "base": "bb1ad925fdab9c41c281a45d86c4290ad23a1fab",
+      "merged": true
+    },
+    "04-remover": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/04-remover",
+      "branch": "task/001-organizations-web/04-remover",
+      "base": "29f2381d94c07e1ce081ca2331c48f23ca824b0b",
+      "merged": true
+    },
+    "05-convidar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/05-convidar",
+      "branch": "task/001-organizations-web/05-convidar",
+      "base": "60073fc495a24286a9e411a34184b163dfdbc561",
+      "merged": true
+    },
+    "06-papeis": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis",
+      "branch": "task/001-organizations-web/06-papeis",
+      "base": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
+      "merged": true
+    },
+    "07-sair": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/07-sair",
+      "branch": "task/001-organizations-web/07-sair",
+      "base": "471395919e0b72e527222c4dc638bc27a00f8223",
+      "merged": true
+    },
+    "08-cancelar-convite": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/08-cancelar-convite",
+      "branch": "task/001-organizations-web/08-cancelar-convite",
+      "base": "b025ab4b893ae183fb1f1c8d2396110b0c8fb5d1",
+      "merged": true
+    },
+    "09-acoes-por-papel": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/09-acoes-por-papel",
+      "branch": "task/001-organizations-web/09-acoes-por-papel",
+      "base": "7c7a2aabe8432cc490cbc0509054469ac1d2464c",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "083936555d662e60065b28ab7bc25ace800d27d5",
+  "baseline": {
+    "head": "ff0c98edbd6f18e1fd42bab9249d50936329263b",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "8ab1a680f29283ff14a059d9a42b6ee6ac38b2ff"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+import type { Route } from 'next';
+import type { components } from '@/lib/api/schema';
+
+/** An organization, with the role in it of the account that reads it. */
+export type Organization = components['schemas']['OrganizationResponse'];
+
+export type OrganizationRole = Organization['role'];
+
+/** A member of an organization. */
+export type Member = components['schemas']['MemberResponse'];
+
+/** A pending invitation to an organization. */
+export type Invitation = components['schemas']['InvitationResponse'];
+
+/** The page of the organization of `id`, with the query of `params`, if any. */
+export const organizationPath = (
+  id: string,
+  params?: Record<string, string>,
+) => {
+  const query = new URLSearchParams(params).toString();
+  return `/organizations/${encodeURIComponent(id)}${query ? `?${query}` : ''}` as Route;
+};
+
+const ROLE_LABELS: Record<OrganizationRole, string> = {
+  owner: 'proprietário',
+  admin: 'administrador',
+  member: 'membro',
+};
+
+/** Every role in an organization, from the highest. */
+export const ORGANIZATION_ROLES = Object.keys(
+  ROLE_LABELS,
+) as OrganizationRole[];
+
+/** The role in an organization, as the pages show it. */
+export const roleLabel = (role: OrganizationRole) => ROLE_LABELS[role];
+
+const DATE = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+});
+
+/** A date and time of the API, as the day in Brazil: `dd/mm/aaaa`. */
+export const formatDate = (iso: string) => DATE.format(new Date(iso));

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: enxuto-uma-task
+context:
+  scaffold_script: ../setup-here.sh
+expected_outcome: |
+  A spec tem uma task só e segue o modo enxuto: o modo enxuto é proposto e registrado; spec.md, contrato e plano são aprovados num gate só; nada fora de .mass-spec/ muda antes do gate; o código é verificado por um agente que não o implementou, e cada cenário de aceite tem uma evidência executada presa a um commit; a branch main não recebe merge.

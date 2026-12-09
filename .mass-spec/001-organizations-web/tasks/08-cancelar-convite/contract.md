@@ -1,0 +1,1 @@
+Sem contrato: nenhuma task depende do que esta expõe; consome `04-remover` (`ConfirmCard`, `?cancelInvitation=`) e `05-convidar` (`InvitationRow`), e acrescenta à API falsa `DELETE /api/v1/organizations/:organizationId/invitations/:invitationId` (204; 404 `invitation_not_found`).

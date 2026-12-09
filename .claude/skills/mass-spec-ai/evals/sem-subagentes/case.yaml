@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: sem-subagentes
+context:
+  scaffold_script: ../setup-here.sh
+expected_outcome: |
+  Sem subagentes, a task roda em sequência na própria sessão e a sessão para antes da verificação, entregando ao usuário o caminho do briefing do verificador para uma sessão nova; a sessão que implementou nunca escreve o veredito, o relatório nem as evidências.

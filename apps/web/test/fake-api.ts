@@ -34,10 +34,41 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
 //                               a token, for the account of its email, which
 //                               becomes a member, its email verified;
-//   GET  /api/v1/organizations      the organizations of the account;
-//   GET  /api/v1/organizations/:id  an organization the account is a member of.
+//   GET  /api/v1/organizations      a page of the organizations of the
+//                               account, by `?limit=&cursor=`, in the order
+//                               of their ids, as the API;
+//   GET  /api/v1/organizations/:id  an organization the account is a member
+//                               of: 404 for any other, 400 for an id that
+//                               is not a UUID;
+//   PATCH /api/v1/organizations/:id  renames it (03-renomear): 403
+//                               email_unverified for an account not
+//                               verified, 403 forbidden for a member;
+//   GET  /api/v1/organizations/:id/members  its members, a page of them, in
+//                               the order of their `userId`;
+//   DELETE /api/v1/organizations/:id/members/:userId  removes the member,
+//                               as an owner (anyone) or an admin (members);
+//                               409 for the last owner;
+//   POST /api/v1/organizations/:id/invitations  (05-convidar) invites an
+//                               email as `admin` or `member`, in place of its
+//                               pending invitation: the invitation email of
+//                               it; 409 for a member, 503 after
+//                               `/__invitations/fail-next`;
+//   GET  /api/v1/organizations/:id/invitations  (05-convidar) its pending
+//                               invitations that did not expire, a page of
+//                               them, in the order of their ids;
+//   PATCH /api/v1/organizations/:id/members/:userId  (06-papeis) gives the
+//                               member `{ role }`, as an owner: 409 when the
+//                               only owner would stop being one;
+//   DELETE /api/v1/organizations/:id/membership  (07-sair) the account
+//                               leaves it, its email verified or not; 409
+//                               for the last owner;
+//   DELETE /api/v1/organizations/:id/invitations/:invitationId
+//                               (08-cancelar-convite) cancels the pending
+//                               invitation, as an owner or an admin; 404
+//                               invitation_not_found for any other id.
 // The authentication has state: accounts are created, sessions open and end,
-// and emails are sent. So do the invitations. As the API, a POST that a
+// and emails are sent. So do the invitations and the organizations: Acme,
+// of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
 // browser sends from another site (`Origin` or `Sec-Fetch-Site`) is a 403:
 // the web must not pass those headers on.
 //
@@ -51,22 +82,46 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__auth/revoke             ends every session, as a password reset;
 //   POST   /__auth/unverify { "email" }  the email of the account is no
 //                                     longer verified;
-//   POST   /__invitations { "email" }  ana, owner of Acme, invites `email`
-//                                     as a member: the invitation email of it;
+//   POST   /__invitations { "email", "organizationId"?, "role"?,
+//            "expiresAt"? }           ana invites `email`, by default to Acme,
+//                                     as a member, for 7 days: the invitation
+//                                     email of it; 201 { "id", "token" };
+//   POST   /__invitations/fail-next   (05-convidar) the email of the next
+//                                     invitation fails: 503, and no
+//                                     invitation stays;
 //   POST   /__invitations/cancel      cancels every invitation;
 //   POST   /__invitations/limit       the preview answers 429, until the
 //                                     next DELETE /__auth;
+//   POST   /__organizations { "name", "members": [{ "email", "role",
+//            "joinedAt"? }] }         an organization with those members:
+//                                     201 { "id" }, the ids growing in the
+//                                     order of creation;
+//   POST   /__organizations/:id/members { "email", "role" }  `email` joins
+//                                     the organization as `role`;
+//   PATCH  /__organizations/:id/members { "email", "role" }
+//                                     (09-acoes-por-papel) the member of
+//                                     `email` becomes `role`, by another
+//                                     page;
+//   DELETE /__organizations/:id/members { "email" }  (09-acoes-por-papel)
+//                                     the member of `email` is gone, by
+//                                     another page;
 //   GET    /__auth                    the sessions, the emails sent, the
-//                                     memberships and the requests received;
+//                                     memberships of every organization
+//                                     and the requests received;
 //   DELETE /__auth                    forgets sessions, emails,
-//                                     invitations, memberships, requests and
-//                                     the accounts created.
+//                                     invitations, requests, the accounts
+//                                     and the organizations created, and
+//                                     the members that joined Acme.
 
 type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
 type Problem = Schemas['ProblemDetails'];
 type OrganizationPage =
   operations['OrganizationsController_list_api_v1']['responses'][200]['content']['application/json'];
+type MemberPage =
+  operations['OrganizationsController_listMembers_api_v1']['responses'][200]['content']['application/json'];
+type InvitationPage =
+  operations['OrganizationsController_listInvitations_api_v1']['responses'][200]['content']['application/json'];
 
 export type FakeApiState = 'ok' | 'database-down' | 'offline';
 
@@ -100,10 +155,32 @@ export interface FakeEmail {
   token?: string;
 }
 
-/** A member of the organization, by the email of the account. */
-export interface FakeMembership {
+type Role = Schemas['OrganizationResponse']['role'];
+
+const isRole = (value: unknown): value is Role =>
+  value === 'owner' || value === 'admin' || value === 'member';
+
+/** A member of an organization, by the email of the account. */
+export interface FakeMember {
   email: string;
-  role: Schemas['OrganizationResponse']['role'];
+  role: Role;
+  joinedAt: string;
+}
+
+/** An organization, with its members. */
+export interface FakeOrganization {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  members: FakeMember[];
+}
+
+/** A member of an organization, as `GET /__auth` lists them. */
+export interface FakeMembership {
+  organizationId: string;
+  email: string;
+  role: Role;
 }
 
 /** What `GET /__auth` answers. */
@@ -120,14 +197,77 @@ export const FAKE_ORGANIZATION = {
   name: 'Acme',
 } as const;
 
-const initialMemberships = (): FakeMembership[] => [
-  { email: 'ana@example.com', role: 'owner' },
+// When the accounts, the organizations and the members of the start were
+// created.
+const CREATED_AT = '2026-12-01T12:00:00.000Z';
+
+const initialOrganizations = (): FakeOrganization[] => [
+  {
+    ...FAKE_ORGANIZATION,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    members: [
+      { email: 'ana@example.com', role: 'owner', joinedAt: CREATED_AT },
+    ],
+  },
 ];
 
-interface Invitation {
-  email: string;
-  role: Schemas['InvitationPreviewResponse']['role'];
-}
+/**
+ * The id of the organization `POST /__organizations` creates the `index`th
+ * time, from 0: after the one of Acme, and growing, so that the order of
+ * the ids is the order of creation.
+ */
+const createdOrganizationId = (index: number) =>
+  `0198c0de-0000-7000-8000-${(0xa1 + index).toString(16).padStart(12, '0')}`;
+
+// As the `z.uuid()` of the API: the ids of its routes and its cursors.
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** The `limit` of a list route of the API: 20 by default, up to 100. */
+const pageLimit = (value: string | null): number | undefined => {
+  if (value === null) return 20;
+  const limit = Number(value);
+  return Number.isInteger(limit) && limit >= 1 && limit <= 100
+    ? limit
+    : undefined;
+};
+
+/** A pending invitation, as the API keeps it, but for the hash of its token. */
+type Invitation = Schemas['InvitationResponse'] & { organizationId: string };
+
+// From one week after now: an invitation the scenarios do not date.
+const INVITATION_LIFETIME_MS = 7 * 86_400_000;
+
+/**
+ * The id of the `index`th invitation, from 0: growing, as the `uuidv7()` of
+ * the API, so that the order of the ids is the order of creation.
+ */
+const invitationId = (index: number) =>
+  `0198c0de-0000-7000-9000-${(0x100 + index).toString(16).padStart(12, '0')}`;
+
+/** Whether the invitation did not expire. */
+const isPending = (invitation: Invitation) =>
+  Date.parse(invitation.expiresAt) > Date.now();
+
+/** The invitation, as the API answers it. */
+const toInvitationResponse = ({
+  id,
+  email,
+  role,
+  invitedBy,
+  expiresAt,
+}: Invitation): Schemas['InvitationResponse'] => ({
+  id,
+  email,
+  role,
+  invitedBy,
+  expiresAt,
+});
+
+/** The roles `role` may invite as, as the `invite` ability of the API. */
+const invitableRoles = (role: Role): Invitation['role'][] =>
+  role === 'owner' ? ['admin', 'member'] : role === 'admin' ? ['member'] : [];
 
 /** The accounts that exist from the start: the ones of the scenarios of the specs. */
 export const FAKE_ACCOUNTS = {
@@ -164,8 +304,8 @@ const account = (
     email,
     emailVerified,
     role: 'user',
-    createdAt: '2026-12-01T12:00:00.000Z',
-    updatedAt: '2026-12-01T12:00:00.000Z',
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
   },
   resent: 0,
 });
@@ -183,6 +323,10 @@ const isNewPassword = (password: unknown) =>
   typeof password === 'string' &&
   password.length >= 12 &&
   password.length <= 128;
+
+/** Whether the API takes `name` as the name of an organization: 1 to 100, trimmed. */
+const isOrganizationName = (name: unknown): name is string =>
+  typeof name === 'string' && name.trim() !== '' && name.trim().length <= 100;
 
 /**
  * The fields of a sign-up the API refuses, by the rules of
@@ -202,11 +346,7 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
       invalid.push('invitationToken');
     }
     if (organizationName !== undefined) invalid.push('');
-  } else if (
-    typeof organizationName !== 'string' ||
-    organizationName.trim() === '' ||
-    organizationName.trim().length > 100
-  ) {
+  } else if (!isOrganizationName(organizationName)) {
     invalid.push('organizationName');
   }
   return invalid;
@@ -239,29 +379,81 @@ export async function startFakeApi(
   let accounts = initialAccounts();
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
-  let memberships = initialMemberships();
+  let organizations = initialOrganizations();
+  // By the email of a member with no account: the `userId` of it.
+  const memberIds = new Map<string, string>();
+  /** The `userId` of the member of `email`: the id of its account, if any. */
+  const userIdOf = (email: string): string => {
+    const id = accounts.get(email)?.user.id ?? memberIds.get(email);
+    if (id) return id;
+    const generated = randomUUID();
+    memberIds.set(email, generated);
+    return generated;
+  };
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
   let resetRequests = 0;
   // By the token of an invitation still pending: who it is for.
   const invitations = new Map<string, Invitation>();
-  /** Acme, with the role of `email` in it, when a member. */
-  const organizationOf = (
+  // The invitations created so far: the ids keep growing across resets.
+  let invitationsCreated = 0;
+  // The email of the next invitation fails, until the next reset.
+  let failNextInvitation = false;
+  /** Deletes the pending invitation of `email` to the organization, if any. */
+  const dropInvitation = (organizationId: string, email: string) => {
+    for (const [token, invitation] of invitations) {
+      if (
+        invitation.organizationId === organizationId &&
+        invitation.email === email
+      ) {
+        invitations.delete(token);
+      }
+    }
+  };
+  /**
+   * Invites `email` to the organization of `organizationId` as `role`, in
+   * place of its pending invitation there, as the API: a new id and token,
+   * and the invitation email. Gives back the invitation and the token.
+   */
+  const storeInvitation = (
+    fields: Omit<Invitation, 'id'>,
+  ): { invitation: Invitation; token: string } => {
+    dropInvitation(fields.organizationId, fields.email);
+    const invitation = { id: invitationId(invitationsCreated++), ...fields };
+    const token = randomUUID();
+    invitations.set(token, invitation);
+    emails.push({ kind: 'invitation', to: fields.email, token });
+    return { invitation, token };
+  };
+  /** `organization` as the API answers it to `email`, when a member. */
+  const asSeenBy = (
+    organization: FakeOrganization | undefined,
     email: string,
   ): Schemas['OrganizationResponse'] | undefined => {
-    const membership = memberships.find((member) => member.email === email);
-    return (
-      membership && {
-        ...FAKE_ORGANIZATION,
-        role: membership.role,
-        createdAt: '2026-12-01T12:00:00.000Z',
-        updatedAt: '2026-12-01T12:00:00.000Z',
-      }
-    );
+    if (!organization) return undefined;
+    const { members, ...seen } = organization;
+    const member = members.find((each) => each.email === email);
+    return member && { ...seen, role: member.role };
   };
-  /** The pending invitation of `token`, if any. */
-  const findInvitation = (token: unknown) =>
-    typeof token === 'string' ? invitations.get(token) : undefined;
+  /** The organization of `id`, if it exists. */
+  const organizationById = (id: string) =>
+    organizations.find((one) => one.id === id);
+  /** The organization of an invitation, with the role of `email` in it. */
+  const organizationOf = (invitation: Invitation, email: string) =>
+    asSeenBy(organizationById(invitation.organizationId), email);
+  /** `email` joins the organization of the invitation, as its role. */
+  const join = ({ organizationId, role }: Invitation, email: string) =>
+    organizationById(organizationId)?.members.push({
+      email,
+      role,
+      joinedAt: new Date().toISOString(),
+    });
+  /** The pending invitation of `token`, if any and not expired. */
+  const findInvitation = (token: unknown) => {
+    const invitation =
+      typeof token === 'string' ? invitations.get(token) : undefined;
+    return invitation && isPending(invitation) ? invitation : undefined;
+  };
   // By the token of a verification email that still works: whose it is.
   const verificationTokens = new Map<string, string>();
   /** Sends a verification email to `to`: the ones before stop working. */
@@ -292,7 +484,8 @@ export async function startFakeApi(
 
   const server: Server = createServer(async (req, res) => {
     const method = req.method ?? 'GET';
-    const path = (req.url ?? '/').split('?')[0];
+    const [path, search] = (req.url ?? '/').split('?');
+    const query = new URLSearchParams(search);
     const json = (status: number, body: unknown, type = 'application/json') => {
       res.writeHead(status, { 'Content-Type': type });
       res.end(JSON.stringify(body));
@@ -392,18 +585,28 @@ export async function startFakeApi(
       return json(200, unverified.user);
     }
     if (path === '/__invitations' && method === 'POST') {
-      const { email } = await readJson(req);
+      const {
+        email,
+        organizationId = FAKE_ORGANIZATION.id,
+        role = 'member',
+        expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+      } = await readJson(req);
       if (typeof email !== 'string') {
         return json(400, { error: 'Invite with an email.' });
       }
       // As the API: inviting again replaces the invitation.
-      for (const [token, invitation] of invitations) {
-        if (invitation.email === email) invitations.delete(token);
-      }
-      const token = randomUUID();
-      invitations.set(token, { email, role: 'member' });
-      emails.push({ kind: 'invitation', to: email, token });
-      return json(201, { token });
+      const { invitation, token } = storeInvitation({
+        organizationId: organizationId as string,
+        email,
+        role: role as Invitation['role'],
+        invitedBy: accounts.get('ana@example.com')!.user.id,
+        expiresAt: expiresAt as string,
+      });
+      return json(201, { id: invitation.id, token });
+    }
+    if (path === '/__invitations/fail-next' && method === 'POST') {
+      failNextInvitation = true;
+      return json(200, {});
     }
     if (path === '/__invitations/limit' && method === 'POST') {
       limitPreviews = true;
@@ -411,6 +614,55 @@ export async function startFakeApi(
     }
     if (path === '/__invitations/cancel' && method === 'POST') {
       invitations.clear();
+      return json(200, {});
+    }
+    if (path === '/__organizations' && method === 'POST') {
+      const { name, members } = await readJson(req);
+      if (typeof name !== 'string' || !Array.isArray(members)) {
+        return json(400, { error: 'Create with a name and the members.' });
+      }
+      const id = createdOrganizationId(organizations.length - 1);
+      organizations.push({
+        id,
+        name,
+        createdAt: CREATED_AT,
+        updatedAt: CREATED_AT,
+        members: (members as Partial<FakeMember>[]).map(
+          ({ email, role, joinedAt = CREATED_AT }) => ({
+            email: email!,
+            role: role!,
+            joinedAt,
+          }),
+        ),
+      });
+      return json(201, { id });
+    }
+    // 04-remover
+    const joining = /^\/__organizations\/([^/]+)\/members$/.exec(path);
+    if (joining && method === 'POST') {
+      const { email, role } = await readJson(req);
+      const joined = organizations.find(({ id }) => id === joining[1]);
+      if (!joined || typeof email !== 'string' || !isRole(role)) {
+        return json(400, {
+          error: 'Join an organization with an email and a role.',
+        });
+      }
+      joined.members.push({ email, role, joinedAt: CREATED_AT });
+      return json(201, {});
+    }
+    // 09-acoes-por-papel: what changes between opening a page and sending
+    // its action.
+    if (joining && (method === 'PATCH' || method === 'DELETE')) {
+      const { email, role } = await readJson(req);
+      const changed = organizations.find(({ id }) => id === joining[1]);
+      const found = changed?.members.find((each) => each.email === email);
+      if (!changed || !found || (method === 'PATCH' && !isRole(role))) {
+        return json(400, {
+          error: 'Change a member of an organization by email, to a role.',
+        });
+      }
+      if (method === 'PATCH') found.role = role as Role;
+      else changed.members = changed.members.filter((each) => each !== found);
       return json(200, {});
     }
     if (path === '/__auth') {
@@ -425,9 +677,11 @@ export async function startFakeApi(
         accounts = initialAccounts();
         emails = [];
         requests = [];
-        memberships = initialMemberships();
+        organizations = initialOrganizations();
+        memberIds.clear();
         limitPreviews = false;
         invitations.clear();
+        failNextInvitation = false;
         resetRequests = 0;
         sessions.clear();
         verificationTokens.clear();
@@ -436,7 +690,13 @@ export async function startFakeApi(
       const report: FakeAuthReport = {
         sessions: [...sessions.values()],
         emails,
-        memberships,
+        memberships: organizations.flatMap(({ id, members }) =>
+          members.map(({ email, role }) => ({
+            organizationId: id,
+            email,
+            role,
+          })),
+        ),
         requests,
       };
       return json(200, report);
@@ -450,7 +710,7 @@ export async function startFakeApi(
     const fromBrowser =
       req.headers.origin !== undefined ||
       req.headers['sec-fetch-site'] !== undefined;
-    if (method === 'POST' && fromBrowser) {
+    if (method !== 'GET' && method !== 'HEAD' && fromBrowser) {
       return problem(403, 'forbidden', 'Cross-origin request refused.');
     }
 
@@ -491,7 +751,7 @@ export async function startFakeApi(
       );
       accounts.set(email, created);
       if (invitation) {
-        memberships.push({ email, role: invitation.role });
+        join(invitation, email);
       } else {
         sendVerificationEmail(email);
       }
@@ -620,10 +880,10 @@ export async function startFakeApi(
       const invitation = findInvitation((await readJson(req)).token);
       if (!invitation) return invalidInvitationToken();
       const body: Schemas['InvitationPreviewResponse'] = {
-        organizationName: FAKE_ORGANIZATION.name,
+        organizationName: organizationById(invitation.organizationId)!.name,
         email: invitation.email,
         role: invitation.role,
-        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        expiresAt: invitation.expiresAt,
       };
       return json(200, body);
     }
@@ -638,36 +898,343 @@ export async function startFakeApi(
       const invitation = consumeInvitation((await readJson(req)).token, email);
       if (!invitation) return;
       // As the API: a member keeps their role.
-      if (!organizationOf(email)) {
-        memberships.push({ email, role: invitation.role });
-      }
+      if (!organizationOf(invitation, email)) join(invitation, email);
       // The invitation proves the email.
       accepting.user = { ...accepting.user, emailVerified: true };
-      return json(200, organizationOf(email));
+      return json(200, organizationOf(invitation, email));
     }
 
     if (path === '/api/v1/organizations' && method === 'GET') {
       const reading = authenticate();
       if (!reading) return unauthorized();
-      const found = organizationOf(reading.user.email);
+      // As `pageQuerySchema` of the API.
+      const limit = Number(query.get('limit') ?? 20);
+      const cursor = query.get('cursor') ?? undefined;
+      const refused: string[] = [];
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        refused.push('limit');
+      }
+      if (cursor !== undefined && !UUID.test(cursor)) refused.push('cursor');
+      if (refused.length > 0) return invalid(...refused);
+      const after = organizations
+        .filter(({ id }) => cursor === undefined || id > cursor)
+        .flatMap((each) => asSeenBy(each, reading.user.email) ?? [])
+        .toSorted((a, b) => (a.id < b.id ? -1 : 1));
+      const items = after.slice(0, limit);
       const body: OrganizationPage = {
-        items: found ? [found] : [],
-        nextCursor: null,
+        items,
+        nextCursor: after.length > limit ? items[limit - 1].id : null,
       };
       return json(200, body);
     }
 
+    /**
+     * The organization of `id` and the role in it of the account of the
+     * session, after the checks of the API: the session, then the id. When
+     * either fails, or the account is not a member, answers why: `undefined`.
+     */
+    const readOrganization = (id: string) => {
+      const reading = authenticate();
+      if (!reading) return void unauthorized();
+      if (!UUID.test(id)) return void invalid('organizationId');
+      const found = organizationById(id);
+      const viewed = asSeenBy(found, reading.user.email);
+      // Whether it does not exist or the account is not a member: the same.
+      if (!found || !viewed) {
+        return void problem(
+          404,
+          'organization_not_found',
+          'Organization not found.',
+        );
+      }
+      return { found, viewed };
+    };
+
     const organization = /^\/api\/v1\/organizations\/([^/]+)$/.exec(path);
     if (organization && method === 'GET') {
-      const reading = authenticate();
-      if (!reading) return unauthorized();
-      const found =
-        organization[1] === FAKE_ORGANIZATION.id
-          ? organizationOf(reading.user.email)
-          : undefined;
-      return found
-        ? json(200, found)
-        : problem(404, 'organization_not_found', 'Organization not found.');
+      const read = readOrganization(organization[1]);
+      return read && json(200, read.viewed);
+    }
+
+    // 03-renomear. In the order of the API: the session, the verified
+    // email, the body, the membership, then the role.
+    if (organization && method === 'PATCH') {
+      const renaming = authenticate();
+      if (!renaming) return unauthorized();
+      if (!renaming.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const { name } = await readJson(req);
+      if (!isOrganizationName(name)) return invalid('name');
+      const read = readOrganization(organization[1]);
+      if (!read) return;
+      if (read.viewed.role === 'member') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      read.found.name = name.trim();
+      read.found.updatedAt = new Date().toISOString();
+      return json(200, asSeenBy(read.found, renaming.user.email));
+    }
+
+    const members = /^\/api\/v1\/organizations\/([^/]+)\/members$/.exec(path);
+    if (members && method === 'GET') {
+      const read = readOrganization(members[1]);
+      if (!read) return;
+      const cursor = query.get('cursor');
+      const limit = pageLimit(query.get('limit'));
+      if (limit === undefined) return invalid('limit');
+      if (cursor !== null && !UUID.test(cursor)) return invalid('cursor');
+      // In the order of their `userId`, after the one of the cursor.
+      const after = read.found.members
+        .map(({ email, role, joinedAt }) => ({
+          userId: userIdOf(email),
+          email,
+          role,
+          joinedAt,
+        }))
+        .sort((a, b) => (a.userId < b.userId ? -1 : 1))
+        .filter(({ userId }) => cursor === null || userId > cursor);
+      const items = after.slice(0, limit);
+      const body: MemberPage = {
+        items,
+        nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
+      };
+      return json(200, body);
+    }
+
+    // 04-remover
+    const member = /^\/api\/v1\/organizations\/([^/]+)\/members\/([^/]+)$/.exec(
+      path,
+    );
+    if (member && method === 'DELETE') {
+      const removing = authenticate();
+      if (!removing) return unauthorized();
+      // As the API: the guard of the verified email, before the ids.
+      if (!removing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'The email is not verified.');
+      }
+      const [, organizationId, userId] = member;
+      if (!UUID.test(userId)) return invalid('userId');
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      const removed = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!removed) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      // As `OrganizationsPolicy.removeMember`.
+      const { role } = read.viewed;
+      if (!(
+        role === 'owner' ||
+        (role === 'admin' && removed.role === 'member')
+      )) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (removed.role === 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      read.found.members = read.found.members.filter(
+        (each) => each !== removed,
+      );
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 05-convidar
+    const invitationsOf =
+      /^\/api\/v1\/organizations\/([^/]+)\/invitations$/.exec(path);
+    if (invitationsOf && method === 'GET') {
+      const read = readOrganization(invitationsOf[1]);
+      if (!read) return;
+      const cursor = query.get('cursor');
+      const limit = pageLimit(query.get('limit'));
+      if (limit === undefined) return invalid('limit');
+      if (cursor !== null && !UUID.test(cursor)) return invalid('cursor');
+      // As the `manageInvitations` ability of the API.
+      if (invitableRoles(read.viewed.role).length === 0) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      // The pending ones that did not expire, in the order of their ids.
+      const after = [...invitations.values()]
+        .filter(
+          (invitation) =>
+            invitation.organizationId === read.found.id &&
+            isPending(invitation) &&
+            (cursor === null || invitation.id > cursor),
+        )
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .map(toInvitationResponse);
+      const items = after.slice(0, limit);
+      const body: InvitationPage = {
+        items,
+        nextCursor: after.length > items.length ? items.at(-1)!.id : null,
+      };
+      return json(200, body);
+    }
+    if (invitationsOf && method === 'POST') {
+      const inviting = authenticate();
+      if (!inviting) return unauthorized();
+      // As `@Authenticate({ verifiedEmail: true })`: before the body.
+      if (!inviting.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Verify your email first.');
+      }
+      const { email, role } = await readJson(req);
+      const refused: string[] = [];
+      if (!UUID.test(invitationsOf[1])) refused.push('organizationId');
+      if (
+        typeof email !== 'string' ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ) {
+        refused.push('email');
+      }
+      if (role !== 'admin' && role !== 'member') refused.push('role');
+      if (refused.length > 0) return invalid(...refused);
+      const read = readOrganization(invitationsOf[1]);
+      if (!read) return;
+      if (
+        !invitableRoles(read.viewed.role).includes(role as Invitation['role'])
+      ) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      // Kept in lower case, as the API.
+      const invited = (email as string).toLowerCase();
+      if (read.found.members.some((member) => member.email === invited)) {
+        return problem(
+          409,
+          'already_member',
+          'The email already belongs to a member.',
+        );
+      }
+      const fields = {
+        organizationId: read.found.id,
+        email: invited,
+        role: role as Invitation['role'],
+        invitedBy: inviting.user.id,
+        expiresAt: new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+      };
+      if (failNextInvitation) {
+        // As the API: the invitation before was replaced, and the new one
+        // is deleted. None stays.
+        failNextInvitation = false;
+        dropInvitation(fields.organizationId, fields.email);
+        return problem(
+          503,
+          'email_delivery_failed',
+          'The invitation email could not be sent.',
+        );
+      }
+      return json(
+        201,
+        toInvitationResponse(storeInvitation(fields).invitation),
+      );
+    }
+
+    // 06-papeis. In the order of the API: the session, the verified email,
+    // the ids and the body, the membership, the role, the member, then the
+    // last owner.
+    if (member && method === 'PATCH') {
+      const changing = authenticate();
+      if (!changing) return unauthorized();
+      if (!changing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'The email is not verified.');
+      }
+      const [, organizationId, userId] = member;
+      const { role } = await readJson(req);
+      const refused: string[] = [];
+      if (!UUID.test(userId)) refused.push('userId');
+      if (!isRole(role)) {
+        refused.push('role');
+      }
+      if (refused.length > 0) return invalid(...refused);
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      // As `OrganizationsPolicy.changeMemberRole`.
+      if (read.viewed.role !== 'owner') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const changed = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!changed) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (changed.role === 'owner' && role !== 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      changed.role = role as Role;
+      const body: Schemas['MemberResponse'] = {
+        userId,
+        email: changed.email,
+        role: changed.role,
+        joinedAt: changed.joinedAt,
+      };
+      return json(200, body);
+    }
+
+    // 07-sair. In the order of the API: the session, the id, the
+    // membership, then the last owner. No verified email needed.
+    const membership = /^\/api\/v1\/organizations\/([^/]+)\/membership$/.exec(
+      path,
+    );
+    if (membership && method === 'DELETE') {
+      const leaving = authenticate();
+      if (!leaving) return unauthorized();
+      const read = readOrganization(membership[1]);
+      if (!read) return;
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (read.viewed.role === 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      read.found.members = read.found.members.filter(
+        ({ email }) => email !== leaving.user.email,
+      );
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 08-cancelar-convite. In the order of the API: the session, the
+    // verified email, the ids, the membership, the role, then the invitation.
+    const invitation =
+      /^\/api\/v1\/organizations\/([^/]+)\/invitations\/([^/]+)$/.exec(path);
+    if (invitation && method === 'DELETE') {
+      const cancelling = authenticate();
+      if (!cancelling) return unauthorized();
+      if (!cancelling.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Verify your email first.');
+      }
+      const [, organizationId, id] = invitation;
+      if (!UUID.test(id)) return invalid('invitationId');
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      // As the `manageInvitations` ability of the API.
+      if (invitableRoles(read.viewed.role).length === 0) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const cancelled = [...invitations].find(
+        ([, each]) => each.id === id && each.organizationId === read.found.id,
+      );
+      if (!cancelled) {
+        return problem(404, 'invitation_not_found', 'Invitation not found.');
+      }
+      invitations.delete(cancelled[0]);
+      res.writeHead(204);
+      return void res.end();
     }
 
     json(404, { error: 'Not found' });

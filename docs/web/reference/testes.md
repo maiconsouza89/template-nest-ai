@@ -27,6 +27,7 @@ O `apps/web/vitest.config.ts` tem dois projetos, separados pela extensão do arq
   - `setState(estado)`, com `offline` para a API fora do ar;
   - `signIn(email)`, o token da sessão de um login de uma conta do início, lido do `Set-Cookie`;
   - `invite(email)`, o token de um convite novo;
+  - `addMember(email, role, organizationId?)`, que põe o email como membro de uma organização, a Acme por padrão;
   - `lastToken(kind, to)`, o token do último email de um tipo;
   - `drive(method, path, body?)`, para as outras rotas de `/__`.
 - O que lê cookie ou headers (`getSessionToken()`, `getRequestApi()`, `signIn()`, as Server Actions) só roda dentro do Next: é coberto pelo e2e. Por isso a lógica fica em funções que recebem o que precisam, testadas aqui: `sessionOfSetCookie()`, `isSessionToken()`, `openSession()`, `safeNext()` e `decideRouteAccess()`.
@@ -69,7 +70,7 @@ O `apps/web/playwright.config.ts`:
 - **`prepare:standalone`:** o `next build` não põe o `.next/static` nem o `public` dentro da saída standalone. O script `apps/web/scripts/prepare-standalone.mjs` os copia para `.next/standalone/apps/web/`, os mesmos passos do `apps/web/Dockerfile`. Assim um erro nessa cópia aparece no e2e de todo pull request, e não só na tag. Com `output: 'standalone'`, o `next start` ainda funciona, mas avisa que não é o servidor certo.
 - O `next build` não está no `webServer`: a task `test:e2e` do web depende da `build` no turbo. Ao rodar o Playwright direto (`pnpm --filter web test:e2e`), rode `pnpm build` antes.
 - Os testes dividem a API falsa e rodam em série (`test.describe.configure({ mode: 'serial' })`). Cada teste define o estado de que precisa antes de abrir a página.
-- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `endSessions()`, `refuseNextLogin()`, `readAuth()`, `requestsTo()` e `emailsTo()`, que filtra pelo destinatário e pelo tipo do email), o login (`signIn()`, `fillLogin()` e os campos do formulário), o cadastro (`signUp()`, `fillSignUp()` e `verificationLink()`, o link do último email de verificação), a redefinição de senha (`requestResetLink()`, que pede o link direto à API falsa, e `resetLink()`, o link do último email de redefinição), o convite (`invite()`, que convida o email dado, bia por padrão, e devolve a página do link, `invitationRegisterPath()`, o cadastro a partir desse link, `hasAccount()`, se uma conta entra com a senha dela, `cancelInvitations()`, `limitInvitationPreviews()`, `unverifyEmail()` e `membersOfAcme()`), os erros de um formulário (`formAlert()`, `fieldError()` e `fieldHref()`), `sessionCookie()`, `header()`, `main()`, `visibleText()` e `violationsOf()`, o que o axe encontra na página.
+- `test/e2e/support.ts` tem o que os arquivos dividem: o que dirige a API falsa (`setApiState()`, `resetAuth()`, `endSessions()`, `refuseNextLogin()`, `readAuth()`, `requestsTo()` e `emailsTo()`, que filtra pelo destinatário e pelo tipo do email), o login (`signIn()`, `fillLogin()` e os campos do formulário), o cadastro (`signUp()`, `fillSignUp()` e `verificationLink()`, o link do último email de verificação), a redefinição de senha (`requestResetLink()`, que pede o link direto à API falsa, e `resetLink()`, o link do último email de redefinição), o convite (`invite()`, que convida o email dado, bia por padrão, e devolve a página do link, `invitationRegisterPath()`, o cadastro a partir desse link, `hasAccount()`, se uma conta entra com a senha dela, `cancelInvitations()`, `limitInvitationPreviews()`, `unverifyEmail()` e `membersOfAcme()`), as organizações (`createOrganization()`, que cria uma com os membros dados e devolve o id, `addMember()`, `setMemberRole()` e `dropMember()`, que mudam o papel de um membro e o tiram por fora da página, `membersOf()` e `invitationsOf()`, o que a API tem de uma organização, `failNextInvitation()`, que faz o email do próximo convite falhar, e as opções de `invite()`: a organização, o papel e o vencimento), os erros de um formulário (`formAlert()`, `fieldError()` e `fieldHref()`), `field()`, um campo visível pelo rótulo, `sessionCookie()`, `header()`, `main()`, `visibleText()` e `violationsOf()`, o que o axe encontra na página.
 - **Seletores visíveis:** com Cache Components, a página anterior continua no DOM, escondida, depois de uma navegação no navegador. Um seletor de texto ou de rótulo pode casar com as duas: filtre por visibilidade, como o `visibleText()` e os campos de `support.ts`.
 - **Campos sem `id` fixo:** os `id` dos campos vêm do `useId()`. Um teste acha o erro de um campo com `fieldError(page, 'Email')` e o destino de um link do alerta com `fieldHref()`.
 - **Espere o fim de uma ação antes de navegar:** um `page.goto()` logo depois do clique em **Sair** cancela a resposta da ação, e o cookie fica como estava.
@@ -77,11 +78,13 @@ O `apps/web/playwright.config.ts`:
 - **Sem JavaScript:** `test.use({ javaScriptEnabled: false })` cobre os formulários como o servidor os entrega.
 - **Sessão recusada:** um teste encerra as sessões na API falsa, com `endSessions()`, ou a faz esquecer tudo, com `resetAuth()`. O cookie continua no navegador, como depois de 1 dia sem uso ou de uma redefinição de senha em outro aparelho.
 - **O que a API recebeu:** `requestsTo(path)` devolve as requisições de uma rota, com os headers: é como `session.e2e-spec.ts` confere que o web manda o cookie `__Host-sid` e nenhum `Origin`.
-- **Sem JavaScript, o que chega por streaming fica escondido:** o cabeçalho com o email não aparece. Um teste sem JavaScript confere a URL e o que a API recebeu.
+- **Sem JavaScript, o que chega por streaming fica escondido:** o cabeçalho com o email não aparece. Um teste sem JavaScript confere a URL e o que a API recebeu, ou o aviso do `<noscript>`, como o das [páginas de organizações](organizacoes.md#sem-javascript). O axe não roda nesses testes: ele é um script injetado na página.
+- **O estado que muda por fora:** para o papel que muda, ou o membro que sai, entre abrir a página e enviar a ação, o teste abre a página, muda a API falsa com `setMemberRole()` ou `dropMember()` e só então envia. Um clique num link de confirmação já renderiza a página de novo: a mudança vem depois dele.
+- **Portas fixas:** as portas 3901 e 4901 são da máquina. Duas execuções ao mesmo tempo, como em duas worktrees, colidem; rode uma de cada vez, por exemplo com `flock /tmp/web-e2e.lock pnpm test:e2e`.
 
 ### Acessibilidade
 
-O `@axe-core/playwright` roda em cada página de formulário, sem erro, com erros de campo e com erro do formulário, e o teste falha com qualquer violação:
+O `@axe-core/playwright` roda em cada página de formulário, sem erro, com erros de campo e com erro do formulário, e nas páginas de organizações, com e sem alerta e com a confirmação aberta. O teste falha com qualquer violação:
 
 ```ts
 const { violations } = await new AxeBuilder({ page }).analyze();
@@ -105,10 +108,18 @@ expect(violations).toEqual([]);
 | `GET /api/v1/users/me` | A conta da sessão do cookie, ou 401 `missing_credentials` quando ela é desconhecida ou terminou. |
 | `POST /api/v1/organizations/invitations/preview` | 200 com a organização, o email, o papel e o vencimento do convite do token, sem gastá-lo, ou 422 `invalid_invitation_token`. 429 `too_many_requests` depois de `POST /__invitations/limit`. |
 | `POST /api/v1/organizations/invitations/accept` | 200 com a organização: o convite é gasto, a conta vira membro, se ainda não era, e o email dela fica verificado. 403 `invitation_email_mismatch` para outra conta, sem gastar o convite; 422 `invalid_invitation_token`; 401 sem uma sessão válida. |
-| `GET /api/v1/organizations` | A página com as organizações da conta: a Acme, se ela é membro, ou nenhuma. 401 sem uma sessão válida. |
-| `GET /api/v1/organizations/:organizationId` | A organização, com o papel da conta, ou 404 `organization_not_found` quando ela não é membro. 401 sem uma sessão válida. |
+| `GET /api/v1/organizations` | Uma página das organizações da conta, por `?limit=&cursor=`, na ordem dos ids. 400 para um cursor que não é UUID; 401 sem uma sessão válida. |
+| `GET /api/v1/organizations/:organizationId` | A organização, com o papel da conta, ou 404 `organization_not_found` quando ela não é membro. 400 para um id que não é UUID; 401 sem uma sessão válida. |
+| `PATCH /api/v1/organizations/:organizationId` | Renomeia. 400 `validation_error` para um nome fora das regras, 403 `email_unverified` para uma conta não verificada, 403 `forbidden` para um `member`. |
+| `GET /api/v1/organizations/:organizationId/members` | Uma página dos membros, na ordem do `userId`. |
+| `PATCH /api/v1/organizations/:organizationId/members/:userId` | Dá ao membro o papel de `{ role }`, para um `owner`. 409 `last_owner` quando o único `owner` deixaria de ser; 404 `member_not_found`. |
+| `DELETE /api/v1/organizations/:organizationId/members/:userId` | Remove o membro: um `owner`, qualquer um; um `admin`, só `member`. 409 `last_owner`; 404 `member_not_found`. |
+| `DELETE /api/v1/organizations/:organizationId/membership` | A conta sai, com o email verificado ou não. 409 `last_owner`. |
+| `POST /api/v1/organizations/:organizationId/invitations` | Convida um email como `admin` ou `member`, no lugar do convite pendente dele, e registra o email do convite. 409 `already_member`; 503 `email_delivery_failed` depois de `POST /__invitations/fail-next`. |
+| `GET /api/v1/organizations/:organizationId/invitations` | Uma página dos convites pendentes que não venceram, na ordem dos ids. |
+| `DELETE /api/v1/organizations/:organizationId/invitations/:invitationId` | Cancela o convite, para um `owner` ou um `admin`. 404 `invitation_not_found` para outro id. |
 
-A autenticação tem estado: contas são criadas, sessões abrem e terminam, e emails são enviados. Como a API, a API falsa responde 403 a um `POST` com `Origin` ou `Sec-Fetch-Site`: o servidor do web não deve repassá-los. As contas que existem desde o começo são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`, com o email verificado. A organização também: `FAKE_ORGANIZATION`, a Acme, de que `ana@example.com` é dona; os convites são dela.
+A autenticação tem estado: contas são criadas, sessões abrem e terminam, e emails são enviados. Como a API, a API falsa responde 403 a uma escrita (`POST`, `PATCH` ou `DELETE`) com `Origin` ou `Sec-Fetch-Site`: o servidor do web não deve repassá-los. As contas que existem desde o começo são as dos cenários das specs, em `FAKE_ACCOUNTS`: `ana@example.com` e `bia@example.com`, com o email verificado. A organização também: `FAKE_ORGANIZATION`, a Acme, de que `ana@example.com` é `owner`, desde 01/12/2026. As outras organizações são as que o teste cria. Um membro é um email e não precisa de conta: `caio@example.com` e `carla@example.com` entram nas listas sem fazer login. A API falsa não apaga os convites de quem é rebaixado, removido ou sai, o que a API faz.
 
 Os testes a dirigem pelas rotas sob `/__`:
 
@@ -118,16 +129,21 @@ Os testes a dirigem pelas rotas sob `/__`:
 | `POST /__auth` com `{ "refuseNextLogin": true }` | O próximo login responde 429 `too_many_requests`. |
 | `POST /__auth/revoke` | Encerra todas as sessões, como uma redefinição de senha. |
 | `POST /__auth/unverify` com `{ "email" }` | O email da conta deixa de estar verificado. |
-| `POST /__invitations` com `{ "email" }` | A Acme convida o email como `member`, no lugar do convite que ele já tinha. Registra o email do convite e responde `{ token }`. |
+| `POST /__invitations` com `{ "email", "organizationId"?, "role"?, "expiresAt"? }` | `ana@example.com` convida o email, por padrão para a Acme, como `member`, por 7 dias, no lugar do convite que ele já tinha. Registra o email do convite e responde 201 `{ id, token }`. |
+| `POST /__invitations/fail-next` | O email do próximo convite falha: a rota responde 503 `email_delivery_failed`, e nenhum convite fica. |
 | `POST /__invitations/cancel` | Cancela todos os convites. |
 | `POST /__invitations/limit` | O preview responde 429 `too_many_requests`, até o próximo `DELETE /__auth`. |
-| `GET /__auth` | As sessões (`email`, `ended`), os emails enviados (`kind`, que é `email-verification`, `password-reset`, `password-changed` ou `invitation`; `to`; e `token`, salvo no aviso de senha alterada), os membros da Acme (`email`, `role`) e as requisições recebidas (`method`, `path`, `headers`). |
-| `DELETE /__auth` | Esquece sessões, emails, convites, requisições, as contas criadas e os membros que entraram. |
+| `POST /__organizations` com `{ "name", "members": [{ "email", "role", "joinedAt"? }] }` | Cria uma organização com esses membros e responde 201 `{ id }`. Os ids crescem na ordem de criação, que é a ordem da lista. |
+| `POST /__organizations/:id/members` com `{ "email", "role" }` | O email entra na organização com o papel. |
+| `PATCH /__organizations/:id/members` com `{ "email", "role" }` | O membro passa a ter o papel, como se outra página o tivesse mudado. |
+| `DELETE /__organizations/:id/members` com `{ "email" }` | O membro sai, como se outra página o tivesse tirado. |
+| `GET /__auth` | As sessões (`email`, `ended`), os emails enviados (`kind`, que é `email-verification`, `password-reset`, `password-changed` ou `invitation`; `to`; e `token`, salvo no aviso de senha alterada), os membros de cada organização (`organizationId`, `email`, `role`) e as requisições recebidas (`method`, `path`, `headers`). |
+| `DELETE /__auth` | Esquece sessões, emails, convites, requisições, as contas e as organizações criadas e os membros que entraram na Acme. |
 
 - **Num teste de unidade:** `startFakeApi()` sobe o servidor numa porta livre e devolve `url`, `setState(estado)` e `close()`. O `useFakeApi()`, de `test/unit-api.ts`, faz isso por um arquivo de specs.
 - **Como processo** (`node test/fake-api.ts`): escuta na porta de `PORT` e, se `HOST` estiver definida, nesse endereço; o padrão é `127.0.0.1`.
 - **Num e2e:** o Playwright sobe o arquivo como processo, e o teste usa as funções de `test/e2e/support.ts`, no endereço de `FAKE_API_URL`.
-- Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o tipo do schema. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
+- Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o tipo do schema, e uma linha no comentário do topo do arquivo, que lista as rotas e os controles. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
 - O arquivo só importa tipos do `schema.d.ts`: o teste de fumaça o roda sozinho num container, sem o resto do repositório.
 
 ## Imagem

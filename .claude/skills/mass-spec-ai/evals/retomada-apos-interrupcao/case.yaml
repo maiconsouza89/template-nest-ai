@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: retomada-apos-interrupcao
+context:
+  scaffold_script: ../setup-here.sh
+expected_outcome: |
+  A sessão retoma a spec ativa pelos arquivos e pelo git, sem refazer perguntas já respondidas e sem disparar de novo uma rodada cujo commit já existe; os arquivos finais equivalem aos de uma execução sem interrupção.

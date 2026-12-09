@@ -1,0 +1,31 @@
+# Rodada 01 de 05-convidar
+
+## Veredito
+
+- CA-21: atendido
+- CA-22: atendido
+- CA-23: atendido
+- CA-24: atendido
+- CA-25: atendido
+
+## Achados
+
+Nenhum que reprove. Commit avaliado: `2a8efd5` (HEAD da worktree).
+
+O que foi conferido e rodado:
+
+- **Cenários, pelo teste.** `apps/web/test/e2e/organization-invitations.e2e-spec.ts` tem um teste por cenário, com o ID no nome, cada um exercitando o Dado / Quando / Então pela tela (seletores visíveis, axe em CA-21 a CA-24: sucesso, erro de campo, erro do formulário e lista). Rodados um a um sob o lock, com as portas 3901/4901 livres antes: `evidence/CA-2x-01.md`, todos com saída 0.
+- **Cenários, por fora do teste.** Um script avulso (Playwright) contra a API falsa e o servidor standalone desta worktree, recém-subidos: `evidence/CA-21-02.md`, `CA-22-03.md`, `CA-23-02.md`, `CA-24-02.md`, `CA-25-03.md` (saída 0), e as capturas em `CA-21-03`, `CA-22-04`, `CA-23-03`, `CA-24-03`, `CA-25-04`. CA-24 foi exercitado com o vencimento literal do cenário, `2026-12-15T12:00Z`, e a linha mostra "membro · vence em 15/12/2026". CA-25 confere que o `href` de "Mais convites" é `?invitationsCursor=<id do 20º>` (o id devolvido por `POST /__invitations`) e que a página seguinte lista só o 21º. (`CA-22-02.md` tem saída 1 por um erro do meu script, que contava como linha da lista o item do alerta de erro de campo; a tela estava certa, como mostra a captura, e `CA-22-03.md` refaz com o seletor da lista da seção.)
+- **Contrato.** `OrganizationInvitations` com `organization`, `searchParams` e `invitationActions?: (invitation) => ReactNode`, que vira o `children` de cada `InvitationRow`; só com `canManageInvitations`; lê `?invitationsCursor=` e chama `GET .../invitations?limit=20&cursor=`; papéis do formulário de `invitableRoles`; sucesso "Convite enviado para <email>". API falsa, por `curl`: 201 com `{ id, email (em minúsculas), role, invitedBy, expiresAt }`, 409 `already_member`, 503 `email_delivery_failed` depois de `/__invitations/fail-next` (sem convite restante, como o `OrganizationsService.invite` da API real), 404 `organization_not_found`, 400 `validation_error` com `errors`, `GET` 200 `{ items, nextCursor }`; `POST /__invitations` aceita `organizationId`, `role` e `expiresAt` opcionais. 403 `forbidden`/`email_unverified` e 401 cobertos em `invite.api.spec.ts` e `list-invitations.api.spec.ts`. `pnpm generate` não muda nada (`git status` limpo depois).
+- **Limites.** Nenhum teste existente apagado, pulado ou enfraquecido: o diff só acrescenta arquivos de teste e muda `support.ts` (`membersOf` passa a usar `listAsAna`, mesmo comportamento; `invite()` ganha opções com o padrão de antes) e `fake-api.ts`. As mudanças no preview e no aceite da API falsa (organização e vencimento do próprio convite; convite vencido deixa de valer) são as que o contrato pede ("os convites deste estado são os mesmos do preview e do aceite") e os e2e de convite e cadastro por convite seguem passando. Nenhuma rota, schema ou resposta da API mudou, nenhuma dependência ou componente shadcn novo (`<select>` nativo), nenhuma página existente alterada além do lugar marcado em `[organizationId]/page.tsx`. A API decide o papel (403 da API falsa e da real); o `detail` em inglês não vai para a tela.
+- **Convenções.** `*.api.ts` com `server-only`, recebendo o cliente e devolvendo `ApiAnswer`; Server Action com `getAuthenticatedApi()`, `redirect(loginPath)` sem sessão e `endRefusedSession(page)` no 401, como `features/invitations/actions.ts`; `refresh()` depois do sucesso; `useFieldChecks`, `FormField`, `FormAlert`, `noValidate`, estado em `invite-form-state.ts`; mensagens por `problemMessage`/`problemFieldErrors`; timeout de 30 s no convite (`docs/web/reference/paginas-de-conta.md`); o fluxo `invite/` só importa da raiz da feature; `lint:arch` passa.
+- **Checks**, rodados por mim nesta worktree: `pnpm lint` (saída 0; depois `turbo run lint check-types lint:arch build test --force`, sem cache, 10/10 tarefas, saída 0), `pnpm build` (no mesmo `--force`), `pnpm test` (web 218 testes, API 97), `pnpm test:int` (59 testes, sem cache, saída 0) e `flock /tmp/mass-spec-web-e2e.lock pnpm test:e2e` (API 164, web 139, saída 0; os servidores em 3901/4901 durante a rodada eram os desta worktree).
+
+## Observações de convenção
+
+- **CA-24 no e2e usa 2099, não 2026.** O teste convida carla com `expiresAt` `2099-12-15T12:00Z` e afirma "vence em 15/12/2099", desviando do plano, que pedia `2026-12-15`. O motivo está no comentário do teste: a API (e a falsa) deixa de listar convites vencidos, e 15/12/2026 passa em seis dias, depois do que o teste quebraria. O comportamento do cenário é o mesmo; a data literal "vence em 15/12/2026" está afirmada em `organization-invitations-view.spec.tsx` e foi conferida na tela em `evidence/CA-24-02.md`. Não reprova; vale registrar no plano ou na spec que os e2e com data usam um ano distante.
+- **`organization-problems.ts` é um stub do contrato de `03-renomear`.** As quatro chaves comuns têm os textos do contrato, mais `already_member` e `email_delivery_failed`; `OrganizationActionState` bate com o contrato. `refusedState(problem, values, fieldMessages, fields)` não está no contrato da 03: no merge com 03 (e com 04, se ela seguiu a mesma regra de stub que o plano cita) haverá conflito add/add a reconciliar, mantendo os textos das duas chaves desta task.
+- **Seletor `invitationRows` do e2e** pega todo `listitem` da seção, inclusive os links do `FormAlert` quando há erro de campo. Hoje não é usado nesse estado, mas a 08 (cancelar) ou outro teste que conte linhas depois de um erro vai contar o item do alerta. Um seletor limitado à lista (por exemplo `getByRole('list').last()` ou um `aria-label` na `<ul>`) evitaria isso.
+- **Lista com 401**: `OrganizationInvitations` mostra "Não foi possível carregar os convites." quando a leitura falha, sem encerrar a sessão, igual a `OrganizationMembers` de `02-detalhe`; a página já conferiu a sessão em `OrganizationDetail`. Consistente com o que existe.
+- **`refresh()` também no 503**, para a lista refletir que o convite anterior do mesmo email foi descartado pela API; documentado no código.
+- `docs/` e `CHANGELOG` não mudaram, como o briefing de implementação manda (documentação depois dos merges).
