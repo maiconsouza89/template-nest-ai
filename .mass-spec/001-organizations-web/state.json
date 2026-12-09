@@ -1,7 +1,7 @@
 {
   "spec": "001-organizations-web",
   "title": "Organizações no web",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 2,
   "lean": false,
   "destination": "A",
@@ -48,7 +48,16 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+      "task": "03-renomear",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-renomear"
+    },
+    {
+      "task": "04-remover",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-remover"
+    },
+    {
+      "task": "05-convidar",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-convidar"
     }
   ]
 }

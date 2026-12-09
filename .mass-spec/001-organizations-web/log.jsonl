@@ -53,3 +53,4 @@
 {"ts": "2026-12-09T12:58:04Z", "event": "approve", "spec": "001-organizations-web", "detail": "wave-2"}
 {"ts": "2026-12-09T12:58:04Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-016"}
 {"ts": "2026-12-09T12:58:04Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-017 (instrucao)"}
+{"ts": "2026-12-09T13:25:12Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 2)"}
