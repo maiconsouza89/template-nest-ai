@@ -3,12 +3,7 @@
     {
       "id": "01-lista",
       "title": "Ver a lista das minhas organizações",
-      "scenarios": [
-        "CA-01",
-        "CA-02",
-        "CA-03",
-        "CA-04"
-      ],
+      "scenarios": ["CA-01", "CA-02", "CA-03", "CA-04"],
       "depends_on": [],
       "areas": [
         "apps/web/src/app/organizations/page.tsx",
@@ -21,12 +16,7 @@
     {
       "id": "02-detalhe",
       "title": "Ver uma organização e os membros dela",
-      "scenarios": [
-        "CA-05",
-        "CA-06",
-        "CA-07",
-        "CA-08"
-      ],
+      "scenarios": ["CA-05", "CA-06", "CA-07", "CA-08"],
       "depends_on": [
         {
           "task": "01-lista",
@@ -44,11 +34,7 @@
     {
       "id": "03-renomear",
       "title": "Renomear a organização",
-      "scenarios": [
-        "CA-09",
-        "CA-10",
-        "CA-27"
-      ],
+      "scenarios": ["CA-09", "CA-10", "CA-27"],
       "depends_on": [
         {
           "task": "02-detalhe",
@@ -66,12 +52,7 @@
     {
       "id": "04-remover",
       "title": "Remover um membro, com confirmação",
-      "scenarios": [
-        "CA-16",
-        "CA-17",
-        "CA-18",
-        "CA-30"
-      ],
+      "scenarios": ["CA-16", "CA-17", "CA-18", "CA-30"],
       "depends_on": [
         {
           "task": "02-detalhe",
@@ -94,13 +75,7 @@
     {
       "id": "05-convidar",
       "title": "Convidar e ver os convites pendentes",
-      "scenarios": [
-        "CA-21",
-        "CA-22",
-        "CA-23",
-        "CA-24",
-        "CA-25"
-      ],
+      "scenarios": ["CA-21", "CA-22", "CA-23", "CA-24", "CA-25"],
       "depends_on": [
         {
           "task": "02-detalhe",
@@ -122,11 +97,7 @@
     {
       "id": "06-papeis",
       "title": "Mudar o papel de um membro",
-      "scenarios": [
-        "CA-13",
-        "CA-14",
-        "CA-15"
-      ],
+      "scenarios": ["CA-13", "CA-14", "CA-15"],
       "depends_on": [
         {
           "task": "04-remover",
@@ -148,10 +119,7 @@
     {
       "id": "07-sair",
       "title": "Sair da organização",
-      "scenarios": [
-        "CA-19",
-        "CA-20"
-      ],
+      "scenarios": ["CA-19", "CA-20"],
       "depends_on": [
         {
           "task": "01-lista",
@@ -174,9 +142,7 @@
     {
       "id": "08-cancelar-convite",
       "title": "Cancelar um convite",
-      "scenarios": [
-        "CA-26"
-      ],
+      "scenarios": ["CA-26"],
       "depends_on": [
         {
           "task": "04-remover",
@@ -196,12 +162,7 @@
     {
       "id": "09-acoes-por-papel",
       "title": "Cada papel vê só o que pode, e a tela acompanha o estado de agora",
-      "scenarios": [
-        "CA-11",
-        "CA-12",
-        "CA-28",
-        "CA-29"
-      ],
+      "scenarios": ["CA-11", "CA-12", "CA-28", "CA-29"],
       "depends_on": [
         {
           "task": "03-renomear",
