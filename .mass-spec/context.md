@@ -1,0 +1,70 @@
+# Contexto do repositório
+
+<!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Checks" e "## Passos de qualidade". O resto é livre. -->
+
+<!-- mass-spec:specs:start -->
+**Spec ativa:** `001-organizations-web`
+
+| Spec | Fase |
+|---|---|
+| `001-organizations-web` | implement |
+<!-- mass-spec:specs:end -->
+
+## Descoberta
+
+<!-- Só links para o que o repositório documenta e inferências do código, cada uma com o arquivo de onde saiu. Abra com o commit em que foi feita. Cada fase acrescenta aqui o que descobriu. -->
+
+### discover · commit `0839365`
+
+- Idioma: português (pt-BR) na documentação, na interface do web e nas instruções; código e commits em inglês (`AGENTS.md`, `apps/web/AGENTS.md`, `CONTRIBUTING.md`).
+- Documentação de agente: `AGENTS.md` (raiz; `CLAUDE.md` só o importa), `apps/api/AGENTS.md`, `apps/web/AGENTS.md`; skills em `.claude/skills/` (`nestjs-*`, `next-*`, `shadcn`, `drizzle`, `turborepo`).
+- Fluxo de spec próprio: sim, parcial. Pesquisas e specs de mudança grande ficam em `docs/product/{research,specs}/`, registram a decisão do momento e não são atualizadas depois da entrega; ao implementar uma spec, segue-se a spec e leva-se ao usuário o que precisar mudar (`AGENTS.md`, seção Documentação). Exemplo: `docs/product/specs/mass-spec-ai/README.md`.
+- Fluxo de entrega próprio: `/simplify`, `/code-review`, `/documentation-writer` (Diátaxis em `docs/`, entrada em `docs/CHANGELOG.md`) e os checks `pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e` (`AGENTS.md`, seções Fluxo de entrega e Comandos).
+- Inferido: a API de organizações já está completa (rotas, papéis, convites): `docs/api/reference/organizacoes.md`, `apps/api/src/organizations/`.
+- Inferido: no web, de organizações só existem o cadastro com `organizationName`, o cadastro a partir de convite e o aceite de convite (`apps/web/src/features/invitations/`, `apps/web/src/features/auth/register/`, `apps/web/src/app/(auth)/accept-invitation/`); não há páginas para listar, ver, renomear, membros, papéis, sair nem convidar/cancelar convites.
+
+### specify · commit `0839365`
+
+- Domínio de organizações (rotas, papéis, erros, último owner, convites): `docs/api/reference/organizacoes.md`.
+- Termos: `docs/glossario.md` (Organização, Membro, Papel na organização, Convite, Convite pendente, Vínculo).
+- Páginas e padrões do web: `docs/web/reference/paginas-de-conta.md`, `docs/web/reference/componentes.md` (erros de formulário), `docs/web/reference/arquitetura.md`, `docs/web/reference/sessao.md`, `docs/web/reference/testes.md` (API falsa do e2e).
+- ADRs que valem: 0018 (web chama a API só do servidor), 0019 (cliente gerado), 0020 (shadcn com Base UI), 0022 (web por feature) em `docs/adr/`.
+- Inferido: rótulos dos papéis "administrador" e "membro" em `apps/web/src/features/invitations/invitation.ts`; `owner` ainda sem rótulo no web.
+
+### breakdown · commit `0839365`
+
+- Estrutura do web e regras de import: `docs/web/reference/arquitetura.md` (feature com fluxos, `navigation.ts`, dependency-cruiser em `pnpm lint`).
+- Testes do web: Vitest para `*.api.ts` e views; Playwright contra a API falsa `apps/web/test/fake-api.ts`, com controles em `/__*` e helpers em `apps/web/test/e2e/support.ts` (`docs/web/reference/testes.md`).
+- Inferido: o e2e do web usa portas fixas 3901/4901 com `reuseExistingServer` fora do CI (`apps/web/playwright.config.ts`); worktrees paralelas colidem.
+- Inferido: a API falsa só conhece a Acme, com `memberships` (`apps/web/test/fake-api.ts`).
+- Fluxo de git: merge por squash, Conventional Commits com escopo `web/<feature>` (`CONTRIBUTING.md`).
+
+## Checks
+
+<!-- Os comandos de verificação de uma entrega (lint, build, testes), um por linha, como o repositório os define. Preenchido ao iniciar a implementação. Vai inteiro para os briefings. -->
+
+Da raiz do repositório (`AGENTS.md`, Comandos; `CONTRIBUTING.md`). O e2e roda sob o lock de máquina do `breakdown.md` (Recursos isolados), porque as portas 3901 e 4901 são fixas:
+
+```bash
+pnpm lint
+pnpm build
+pnpm test
+pnpm test:int
+flock /tmp/mass-spec-web-e2e.lock pnpm test:e2e
+```
+
+`pnpm test:int` e o e2e da API precisam de Docker. Antes do primeiro e2e do web numa máquina: `pnpm --filter web exec playwright install --only-shell chromium`. Numa worktree nova: `pnpm install` antes de tudo.
+
+## Passos de qualidade
+
+<!-- As revisões por agente que o fluxo de entrega do repositório pede, por task (por exemplo /simplify e /code-review), e onde caem documentação e changelog. Vai inteiro para o briefing do implementador. -->
+
+Do `AGENTS.md`, Fluxo de entrega:
+
+- Por task, depois de implementar e antes dos checks: a skill `/simplify` sobre as mudanças da task, depois a skill `/code-review` sobre as mesmas mudanças; corrija o que elas apontarem.
+- Documentação (`/documentation-writer`, em `docs/web/` pelo Diátaxis) e a entrada do `docs/CHANGELOG.md` (sob `## Não lançado`, `### <data> — <título>`): uma vez, na fase `integrate`, não nas tasks.
+- Commits em Conventional Commits, em inglês, com o escopo `web/organizations` (`CONTRIBUTING.md`, Commits), por exemplo `feat(web/organizations): list the organizations of the account`.
+
+## Lições
+
+<!-- O que valeu de specs anteriores para este repositório. Entra aqui com a aprovação do usuário no gate final. -->

@@ -1,0 +1,104 @@
+# Perguntas e instruções: 001-organizations-web
+
+Escrito só pelo comando `question`. Não edite à mão.
+
+## Q-001 · brief · discover
+- **Quando:** 2026-12-09T05:01:03Z
+- **Texto:** criar o restante de organizations
+
+## Q-002 · pergunta · discover
+- **Quando:** 2026-12-09T05:01:03Z
+- **Texto:** .mass-spec/ é versionada no git?
+- **Opções:** sim | não
+- **Recomendada:** sim
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T05:01:03Z
+- **Impacto:** config.json
+
+## Q-003 · decisao · discover
+- **Quando:** 2026-12-09T05:01:29Z
+- **Texto:** O repositório guarda as specs de mudança grande em docs/product/specs/ (AGENTS.md, seção Documentação), e a skill as guarda em .mass-spec/. Como o repositório prevalece: a spec é escrita e conduzida em .mass-spec/ e, na fase integrate, o spec.md aprovado é copiado para docs/product/specs/organizations-web/README.md junto com a documentação da entrega. O fluxo de entrega do AGENTS.md (/simplify, /code-review, /documentation-writer e checks) vale para cada task.
+- **Opções:** copiar a spec aprovada para docs/product/specs na integração | manter só em .mass-spec/
+- **Recomendada:** copiar a spec aprovada para docs/product/specs na integração
+- **Impacto:** spec.md (Premissas), integrate
+
+## Q-004 · instrucao · discover
+- **Quando:** 2026-12-09T05:02:06Z
+- **Texto:** Resposta do usuário a Q-003: a spec fica só em .mass-spec/ (versionada); nada vai para docs/product/specs/. O fluxo de entrega do AGENTS.md (/simplify, /code-review, /documentation-writer e checks) continua valendo em cada task.
+- **Impacto:** spec.md (Premissas), integrate
+
+## Q-005 · pergunta · specify
+- **Quando:** 2026-12-09T05:02:37Z
+- **Texto:** Escopo: o que entra em 'o restante de organizations'? A API já tem as 12 rotas de organizações; o web só tem cadastro e aceite de convite. Faltam no web: listar, ver, renomear, membros, papéis, remover, sair, convidar, listar e cancelar convites. Na API não existem criar organização depois do cadastro nem excluir organização.
+- **Opções:** só as telas do web para as rotas que existem | telas + criar organização (API e web) | telas + criar + excluir organização (API e web)
+- **Recomendada:** só as telas do web para as rotas que existem
+- **Resposta:** só as telas do web para as rotas que existem; a API não muda
+- **Respondida em:** 2026-12-09T05:03:56Z
+- **Impacto:** spec.md (Objetivo, Fora do escopo, Cenários)
+
+## Q-006 · pergunta · specify
+- **Quando:** 2026-12-09T05:02:37Z
+- **Texto:** Onde ficam as telas de organizações no web?
+- **Opções:** páginas próprias /organizations (lista) e /organizations/[id] (detalhe com membros e convites), com link no cabeçalho | uma seção dentro de /account
+- **Recomendada:** páginas próprias /organizations e /organizations/[id]
+- **Resposta:** páginas próprias /organizations (lista) e /organizations/[id] (detalhe com membros e convites), com link no cabeçalho
+- **Respondida em:** 2026-12-09T05:03:56Z
+- **Impacto:** spec.md (Cenários)
+
+## Q-007 · pergunta · specify
+- **Quando:** 2026-12-09T05:02:37Z
+- **Texto:** Ações que o papel de quem vê não permite (ex.: member vendo 'Remover'):
+- **Opções:** escondidas; a API continua decidindo | mostradas desabilitadas
+- **Recomendada:** escondidas; a API continua decidindo
+- **Resposta:** escondidas; a API continua decidindo
+- **Respondida em:** 2026-12-09T05:03:57Z
+- **Impacto:** spec.md (Cenários)
+
+## Q-008 · pergunta · specify
+- **Quando:** 2026-12-09T05:02:37Z
+- **Texto:** Ações destrutivas (remover membro, sair, cancelar convite, rebaixar a si mesmo) pedem confirmação?
+- **Opções:** sim, num segundo passo que funciona sem JavaScript | não, o clique já executa
+- **Recomendada:** sim, num segundo passo que funciona sem JavaScript
+- **Resposta:** sim, num segundo passo que funciona sem JavaScript
+- **Respondida em:** 2026-12-09T05:03:57Z
+- **Impacto:** spec.md (Cenários, Limites)
+
+## Q-009 · gate · specify
+- **Quando:** 2026-12-09T05:05:47Z
+- **Texto:** Aprovar o spec.md de 001-organizations-web: páginas /organizations e /organizations/[id] no web, 30 cenários (CA-01 a CA-30), sem mudar a API.
+- **Gate:** spec
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T05:07:44Z
+
+## Q-010 · gate · breakdown
+- **Quando:** 2026-12-09T05:11:00Z
+- **Texto:** Aprovar o breakdown de 001-organizations-web: 9 tasks em 4 ondas, contratos de 01 a 05, pontos de conflito, lock do e2e e decisões transversais.
+- **Gate:** breakdown
+- **Resposta:** sim, aprovado
+- **Respondida em:** 2026-12-09T05:12:08Z
+
+## Q-011 · pergunta · plan
+- **Quando:** 2026-12-09T05:12:39Z
+- **Texto:** CA-06 pede status HTTP 404. Com Cache Components, notFound() numa checagem feita na requisição roda depois de o shell sair, e a resposta fica 200 com <meta name=robots content=noindex> (node_modules/next/dist/docs/app/api-reference/file-conventions/loading.md, Status codes). O 404 real exigiria o proxy chamar a API, o que apps/web/AGENTS.md proíbe (o proxy só olha o cookie). Proposta: trocar 'com o status HTTP 404' por 'e a página tem a meta robots noindex'.
+- **Opções:** trocar por noindex | manter o 404 e deixar o proxy chamar a API
+- **Recomendada:** trocar por noindex
+- **Resposta:** trocar por noindex
+- **Respondida em:** 2026-12-09T05:13:20Z
+- **Impacto:** spec.md CA-06
+
+## Q-012 · gate · plan
+- **Quando:** 2026-12-09T05:14:22Z
+- **Texto:** Aprovar contratos e planos da onda 1: 01-lista e 02-detalhe.
+- **Gate:** wave-1
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T05:14:41Z
+
+## Q-013 · pergunta · implement
+- **Quando:** 2026-12-09T05:15:03Z
+- **Texto:** Destino dos merges das tasks: A, uma branch da spec (spec/001-organizations-web), que vira um PR para o usuário aprovar; B, direto na branch principal.
+- **Opções:** A | B
+- **Recomendada:** A
+- **Define:** destination=A
+- **Resposta:** A: branch da spec, criada a partir da branch atual
+- **Respondida em:** 2026-12-09T05:15:14Z
+- **Impacto:** state.json destination

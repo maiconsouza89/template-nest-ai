@@ -1,0 +1,44 @@
+{
+  "spec": "001-organizations-web",
+  "title": "Organizações no web",
+  "phase": "implement",
+  "wave": 1,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/001-organizations-web",
+  "execution": "subagents",
+  "single_worktree": null,
+  "approvals": {
+    "spec": {
+      "question": "Q-009",
+      "at": "2026-12-09T05:07:44Z"
+    },
+    "breakdown": {
+      "question": "Q-010",
+      "at": "2026-12-09T05:12:08Z"
+    },
+    "wave-1": {
+      "question": "Q-012",
+      "at": "2026-12-09T05:14:41Z"
+    }
+  },
+  "tasks": {
+    "01-lista": {}
+  },
+  "in_flight": [],
+  "start": "083936555d662e60065b28ab7bc25ace800d27d5",
+  "baseline": {
+    "head": "083936555d662e60065b28ab7bc25ace800d27d5",
+    "files": {}
+  },
+  "next": [
+    {
+      "task": "01-lista",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-lista"
+    },
+    {
+      "task": "02-detalhe",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-detalhe"
+    }
+  ]
+}

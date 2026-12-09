@@ -1,0 +1,234 @@
+{
+  "tasks": [
+    {
+      "id": "01-lista",
+      "title": "Ver a lista das minhas organizações",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04"
+      ],
+      "depends_on": [],
+      "areas": [
+        "apps/web/src/app/organizations/page.tsx",
+        "apps/web/src/features/organizations/list/",
+        "apps/web/src/features/auth/user-menu/user-menu.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organizations-list.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "02-detalhe",
+      "title": "Ver uma organização e os membros dela",
+      "scenarios": [
+        "CA-05",
+        "CA-06",
+        "CA-07",
+        "CA-08"
+      ],
+      "depends_on": [
+        {
+          "task": "01-lista",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/organizations/[organizationId]/",
+        "apps/web/src/features/organizations/detail/",
+        "apps/web/src/features/organizations/organization.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-detail.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "03-renomear",
+      "title": "Renomear a organização",
+      "scenarios": [
+        "CA-09",
+        "CA-10",
+        "CA-27"
+      ],
+      "depends_on": [
+        {
+          "task": "02-detalhe",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/rename/",
+        "apps/web/src/features/organizations/organization-problems.ts",
+        "apps/web/src/app/organizations/[organizationId]/page.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-rename.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "04-remover",
+      "title": "Remover um membro, com confirmação",
+      "scenarios": [
+        "CA-16",
+        "CA-17",
+        "CA-18",
+        "CA-30"
+      ],
+      "depends_on": [
+        {
+          "task": "02-detalhe",
+          "type": "merge"
+        },
+        {
+          "task": "03-renomear",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/remove-member/",
+        "apps/web/src/components/confirm/",
+        "apps/web/src/features/organizations/organization-problems.ts",
+        "apps/web/src/app/organizations/[organizationId]/page.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-members.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "05-convidar",
+      "title": "Convidar e ver os convites pendentes",
+      "scenarios": [
+        "CA-21",
+        "CA-22",
+        "CA-23",
+        "CA-24",
+        "CA-25"
+      ],
+      "depends_on": [
+        {
+          "task": "02-detalhe",
+          "type": "merge"
+        },
+        {
+          "task": "03-renomear",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/invite/",
+        "apps/web/src/features/organizations/organization-problems.ts",
+        "apps/web/src/app/organizations/[organizationId]/page.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-invitations.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "06-papeis",
+      "title": "Mudar o papel de um membro",
+      "scenarios": [
+        "CA-13",
+        "CA-14",
+        "CA-15"
+      ],
+      "depends_on": [
+        {
+          "task": "04-remover",
+          "type": "merge"
+        },
+        {
+          "task": "03-renomear",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/change-role/",
+        "apps/web/src/features/organizations/detail/",
+        "apps/web/src/features/organizations/organization-problems.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-members.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "07-sair",
+      "title": "Sair da organização",
+      "scenarios": [
+        "CA-19",
+        "CA-20"
+      ],
+      "depends_on": [
+        {
+          "task": "01-lista",
+          "type": "merge"
+        },
+        {
+          "task": "04-remover",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/leave/",
+        "apps/web/src/features/organizations/list/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/src/app/organizations/[organizationId]/page.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-leave.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "08-cancelar-convite",
+      "title": "Cancelar um convite",
+      "scenarios": [
+        "CA-26"
+      ],
+      "depends_on": [
+        {
+          "task": "04-remover",
+          "type": "merge"
+        },
+        {
+          "task": "05-convidar",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/invite/",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-invitations.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "09-acoes-por-papel",
+      "title": "Cada papel vê só o que pode, e a tela acompanha o estado de agora",
+      "scenarios": [
+        "CA-11",
+        "CA-12",
+        "CA-28",
+        "CA-29"
+      ],
+      "depends_on": [
+        {
+          "task": "03-renomear",
+          "type": "merge"
+        },
+        {
+          "task": "05-convidar",
+          "type": "merge"
+        },
+        {
+          "task": "06-papeis",
+          "type": "merge"
+        },
+        {
+          "task": "07-sair",
+          "type": "merge"
+        },
+        {
+          "task": "08-cancelar-convite",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/organizations/",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/organization-roles.e2e-spec.ts"
+      ]
+    }
+  ]
+}
