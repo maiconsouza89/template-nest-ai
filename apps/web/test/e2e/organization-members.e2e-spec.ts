@@ -5,6 +5,7 @@ import {
   ANA,
   BIA,
   main,
+  membersOf,
   membersOfAcme,
   resetAuth,
   setApiState,
@@ -103,4 +104,91 @@ test('tells why the API refused the removal', async ({ page }) => {
   await expect(memberRow(page, BIA)).toBeVisible();
   expect(await membersOfAcme()).toContain(BIA);
   expect(await violationsOf(page)).toEqual([]);
+});
+
+// 06-papeis
+
+const CAIO = 'caio@example.com';
+const STEP_DOWN = 'Deixar de ser proprietário da Acme?';
+const LAST_OWNER =
+  'A organização precisa de outro proprietário. Promova outro membro antes.';
+
+/** The role of the member of `email`, as their row tells it. */
+const roleIn = (page: Page, email: string) =>
+  memberRow(page, email).getByText(/ · desde /);
+
+/** Chooses `role` in the row of `email` and asks to change it. */
+async function chooseRole(page: Page, email: string, role: string) {
+  const row = memberRow(page, email);
+  await row.getByRole('combobox', { name: `Papel de ${email}` }).selectOption({
+    label: role,
+  });
+  await row.getByRole('button', { name: 'Mudar papel' }).click();
+}
+
+/** ana asks to change her own role to `role`, up to the confirmation. */
+async function askToStepDown(page: Page, role: string) {
+  await page.goto(DETAIL);
+  await chooseRole(page, ANA, role);
+  await expect(visibleText(page, STEP_DOWN)).toBeVisible();
+}
+
+const roleOfAcme = async (email: string) =>
+  (await membersOf(ACME)).find((member) => member.email === email)?.role;
+
+test('CA-13: changes the role of a member', async ({ page }) => {
+  await page.goto(DETAIL);
+
+  await chooseRole(page, BIA, 'administrador');
+
+  await expect(page.getByRole('status')).toHaveText(`Papel de ${BIA} alterado`);
+  await expect(roleIn(page, BIA)).toHaveText(/^administrador · desde/);
+  expect(await roleOfAcme(BIA)).toBe('admin');
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+test('CA-14: stops being an owner after confirming', async ({ page }) => {
+  await addMember(ACME, CAIO, 'owner');
+  await askToStepDown(page, 'membro');
+  expect(await violationsOf(page)).toEqual([]);
+
+  await memberRow(page, ANA)
+    .getByRole('button', { name: 'Deixar de ser proprietário' })
+    .click();
+
+  await expect(page.getByRole('status')).toHaveText(`Papel de ${ANA} alterado`);
+  await expect(roleIn(page, ANA)).toHaveText(/^membro · desde/);
+  await expect(
+    main(page).getByRole('button', { name: 'Mudar papel' }),
+  ).toHaveCount(0);
+  await expect(
+    main(page).getByRole('button', { name: 'Convidar' }),
+  ).toHaveCount(0);
+  expect(await roleOfAcme(ANA)).toBe('member');
+});
+
+test('CA-15: the last owner cannot step down', async ({ page }) => {
+  await askToStepDown(page, 'administrador');
+
+  await memberRow(page, ANA)
+    .getByRole('button', { name: 'Deixar de ser proprietário' })
+    .click();
+
+  const refused = main(page).getByRole('alert').filter({ visible: true });
+  await expect(refused).toContainText(LAST_OWNER);
+  await expect(roleIn(page, ANA)).toHaveText(/^proprietário · desde/);
+  expect(await roleOfAcme(ANA)).toBe('owner');
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+test('going back from stepping down changes no role', async ({ page }) => {
+  await addMember(ACME, CAIO, 'owner');
+  await askToStepDown(page, 'membro');
+
+  await memberRow(page, ANA).getByRole('link', { name: 'Voltar' }).click();
+
+  await expect(page).toHaveURL(DETAIL);
+  await expect(visibleText(page, STEP_DOWN)).toHaveCount(0);
+  await expect(roleIn(page, ANA)).toHaveText(/^proprietário · desde/);
+  expect(await roleOfAcme(ANA)).toBe('owner');
 });

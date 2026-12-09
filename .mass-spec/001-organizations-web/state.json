@@ -65,19 +65,22 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis",
       "branch": "task/001-organizations-web/06-papeis",
       "base": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
+      "merged": true
+    },
+    "07-sair": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/07-sair",
+      "branch": "task/001-organizations-web/07-sair",
+      "base": "471395919e0b72e527222c4dc638bc27a00f8223",
+      "merged": false
+    },
+    "08-cancelar-convite": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/08-cancelar-convite",
+      "branch": "task/001-organizations-web/08-cancelar-convite",
+      "base": "b025ab4b893ae183fb1f1c8d2396110b0c8fb5d1",
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "06-papeis",
-      "round": 1,
-      "head": "363b0ece64fab44f1908f06cb28f7d068a7fa7a2",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/06-papeis/.mass-spec/001-organizations-web/tasks/06-papeis/briefings/implement-round-01.md",
-      "at": "2026-12-09T14:51:19Z"
-    }
-  ],
+  "in_flight": [],
   "start": "083936555d662e60065b28ab7bc25ace800d27d5",
   "baseline": {
     "head": "d2b7f8ea37ebd421e3e4c861d863146bdd03cbd4",
@@ -85,16 +88,12 @@
   },
   "next": [
     {
-      "task": "06-papeis",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-papeis verifying --summary \"...\""
-    },
-    {
       "task": "07-sair",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-sair"
+      "do": "Fazer o merge de task/001-organizations-web/07-sair em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-sair merged"
     },
     {
       "task": "08-cancelar-convite",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-cancelar-convite"
+      "do": "Verificada; o merge espera 07-sair (ordem dos merges)."
     }
   ]
 }

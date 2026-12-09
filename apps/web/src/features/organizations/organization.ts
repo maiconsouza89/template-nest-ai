@@ -22,6 +22,11 @@ const ROLE_LABELS: Record<OrganizationRole, string> = {
   member: 'membro',
 };
 
+/** Every role in an organization, from the highest. */
+export const ORGANIZATION_ROLES = Object.keys(
+  ROLE_LABELS,
+) as OrganizationRole[];
+
 /** The role in an organization, as the pages show it. */
 export const roleLabel = (role: OrganizationRole) => ROLE_LABELS[role];
 
