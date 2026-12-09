@@ -54,3 +54,4 @@
 {"ts": "2026-12-09T12:58:04Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-016"}
 {"ts": "2026-12-09T12:58:04Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-017 (instrucao)"}
 {"ts": "2026-12-09T13:25:12Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec plan → implement (onda 2)"}
+{"ts": "2026-12-09T13:25:20Z", "event": "worktree", "spec": "001-organizations-web", "task": "03-renomear", "commit": "bb1ad925fdab9c41c281a45d86c4290ad23a1fab", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/03-renomear (task/001-organizations-web/03-renomear)"}
