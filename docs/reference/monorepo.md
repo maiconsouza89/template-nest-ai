@@ -8,9 +8,9 @@ Os apps ficam em `apps/` e os pacotes compartilhados, quando existirem, em `pack
 
 | Onde | O que fica |
 |---|---|
-| Raiz | O que vale para o repositório inteiro: `package.json` (scripts, Prettier, turbo e a versão do pnpm), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.prettierrc`, `.gitignore`, `docker-compose.yml`, `.mcp.json`, `.github/`, `docs/` e os arquivos dos agentes (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
-| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env`, o `turbo.json` do app, o `openapi.json` gerado, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). |
-| `apps/web/` | O que só o web usa: `src/`, `test/`, `public/`, o `package.json` com as dependências e os scripts dele, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env.local`, o `turbo.json` do app, as configurações (Next, TypeScript, ESLint, Vitest, Playwright, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`). Veja [Arquitetura do web](../web/reference/arquitetura.md). |
+| Raiz | O que vale para o repositório inteiro: `package.json` (scripts, Prettier, turbo e a versão do pnpm), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.nvmrc`, `.prettierrc`, `.gitignore`, `docker-compose.yml`, `.mcp.json`, `.github/`, `docs/` e os arquivos dos agentes (`AGENTS.md`, `CLAUDE.md` e `.claude/skills/`, com as skills dos dois apps). |
+| `apps/api/` | O que só a API usa: `src/`, `test/`, `drizzle/`, o `package.json` com as dependências e os scripts dela, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env`, o `turbo.json` do app, o `openapi.json` gerado, as configurações (Nest CLI, TypeScript, Vitest, Drizzle Kit, oxlint, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md` e `CLAUDE.md`). |
+| `apps/web/` | O que só o web usa: `src/`, `test/`, `public/`, o `package.json` com as dependências e os scripts dele, o `Dockerfile` e o `Dockerfile.dockerignore`, o `.env.local`, o `turbo.json` do app, as configurações (Next, TypeScript, ESLint, Vitest, Playwright, dependency-cruiser) e os arquivos dos agentes do app (`AGENTS.md` e `CLAUDE.md`). Veja [Arquitetura do web](../web/reference/arquitetura.md). |
 
 O `Dockerfile` de cada app fica no app, mas é construído a partir da raiz; veja [Entrega](entrega.md#imagem-de-produção). O `docker-compose.yml` lê um `.env` opcional na raiz, só para as portas; a API lê o `apps/api/.env`, e o web, o `apps/web/.env.local`.
 
@@ -141,13 +141,13 @@ O CI liga o `--affected` nos pull requests que só mudam `apps/`, `packages/` e 
 | `.claude/skills/` | `adr-writer`, `documentation-writer`, `mermaid-diagrams` | No git. |
 | `.claude/skills/` | `turborepo` | No git, instalada com `DO_NOT_TRACK=1 pnpm dlx skills add vercel/turborepo --agent claude-code --skill turborepo -y`; o `skills-lock.json` da raiz registra a origem. O mesmo comando a atualiza. |
 | `.claude/skills/` | `drizzle` | Fora do git: link que o `pnpm install` cria para a skill que vem no `drizzle-kit` instalado, aprovada em `permissions` no `pnpm-workspace.yaml`. |
-| `apps/api/.claude/skills/` | `nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing` | No git. O comando que as instala e atualiza está no [`AGENTS.md`](../../AGENTS.md#fontes-de-consulta). |
-| `apps/web/.claude/skills/` | `next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` | No git, instaladas de `vercel/next.js` com `pnpm dlx skills add vercel/next.js --agent claude-code --skill <nome> -y`, rodado em `apps/web/`; o `apps/web/skills-lock.json` registra a origem. O mesmo comando as atualiza. |
-| `apps/web/.claude/skills/` | `shadcn` | No git, instalada de `shadcn-ui/ui` com `DO_NOT_TRACK=1 pnpm dlx skills add shadcn/ui --agent claude-code --skill shadcn -y`, rodado em `apps/web/`; o `apps/web/skills-lock.json` registra a origem. O mesmo comando a atualiza. |
+| `.claude/skills/` | `nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing` | No git. O comando que as instala e atualiza está no [`AGENTS.md`](../../AGENTS.md#fontes-de-consulta). |
+| `.claude/skills/` | `next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer` | No git, instaladas de `vercel/next.js` com `pnpm dlx skills add vercel/next.js --agent claude-code --skill <nome> -y`; o `skills-lock.json` da raiz registra a origem. O mesmo comando as atualiza. |
+| `.claude/skills/` | `shadcn` | No git, instalada de `shadcn-ui/ui` com `DO_NOT_TRACK=1 pnpm dlx skills add shadcn/ui --agent claude-code --skill shadcn -y`; o `skills-lock.json` da raiz registra a origem. O mesmo comando a atualiza. |
 
 A skill `turborepo` não traz a documentação: ela manda ler a que vem no pacote instalado, em `node_modules/turbo/docs/`, que é a da versão em uso.
 
-A regra é a do layout: na raiz, as skills que servem ao repositório inteiro; no app, as que só ele usa, para que uma sessão em outro app não as carregue. A skill `drizzle` é a exceção: é da API, mas o pnpm só cria o link na raiz.
+Todas as skills ficam na raiz, inclusive as que só um app usa, e os comandos acima rodam da raiz. O Claude Code só encontra as skills de uma pasta de app depois que a sessão mexe num arquivo dela, e o planejamento de uma spec parte da raiz; o porquê está em [Desenvolvimento com IA](../explanation/desenvolvimento-com-ia.md#a-ordem-das-fontes). O `AGENTS.md` de cada app diz quais valem nele.
 
 O `agentGuidance` do turbo, que escreveria instruções no `AGENTS.md`, não está ligado no `turbo.json`: a skill `turborepo` aponta para a mesma documentação.
 

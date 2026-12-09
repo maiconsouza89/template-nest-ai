@@ -13,7 +13,7 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 | Tokens de cor e raio | `apps/web/src/app/globals.css`, em variáveis CSS (`--primary`, `--destructive`, `--radius`) |
 | Junção de classes | `cn()`, do pacote `cn`, importado direto pelos componentes |
 
-Para o agente, a skill `shadcn`, em `apps/web/.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
+Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
 Os que existem hoje: `Alert`, `Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Separator` e `Spinner`. O `Label` e o `Separator` entraram como dependências do `Field`.
 
