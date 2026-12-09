@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-organizations-web` | done |
-| `002-criar-organizacao` | implement |
+| `002-criar-organizacao` | integrate |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
