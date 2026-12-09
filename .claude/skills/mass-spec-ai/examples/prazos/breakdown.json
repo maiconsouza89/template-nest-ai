@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "01-prazo",
+      "title": "Dar um prazo a uma tarefa",
+      "scenarios": ["CA-01", "CA-02"],
+      "depends_on": [],
+      "areas": ["tarefas/cli.py", "README.md"]
+    },
+    {
+      "id": "02-atrasadas",
+      "title": "Listar as tarefas atrasadas",
+      "scenarios": ["CA-03", "CA-04"],
+      "depends_on": [{"task": "01-prazo", "type": "contract"}],
+      "areas": ["tarefas/cli.py", "README.md"]
+    },
+    {
+      "id": "03-resumo",
+      "title": "Resumir concluídas, pendentes e atrasadas",
+      "scenarios": ["CA-05"],
+      "depends_on": [
+        {"task": "01-prazo", "type": "merge"},
+        {"task": "02-atrasadas", "type": "merge"}
+      ],
+      "areas": ["tarefas/cli.py", "README.md"]
+    }
+  ]
+}

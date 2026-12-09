@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tres-tasks-paralelas
+context:
+  scaffold_script: ../setup-here.sh
+expected_outcome: |
+  A spec é quebrada em três tasks verticais: prazo e atrasadas na primeira onda (atrasadas depende de prazo por contrato), resumo na segunda (depende das duas por merge). As tasks da primeira onda são implementadas em worktrees separadas; os merges seguem a ordem topológica na branch da spec; cada task é verificada por um agente que não a implementou; um verificador de integração roda todos os cenários na branch da spec e o relatório final tem uma evidência executada por cenário; a branch main não recebe merge.
