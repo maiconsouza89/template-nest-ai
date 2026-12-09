@@ -100,3 +100,22 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** sim
 - **Respondida em:** 2026-12-09T17:47:09Z
+
+## Q-015 · gate · integrate
+- **Quando:** 2026-12-09T18:19:08Z
+- **Texto:** Aprovar a entrega da 002-criar-organizacao: CA-01 a CA-10 atendidos na integração (commit 3e2bf23, branch spec/002-criar-organizacao), com as observações não aplicadas (timeout de 5 s na criação, ?name= no aviso, texto 'Aguarde um minuto' no 429 de 10 min, axe ausente no CA-10, 403 fora da coluna Erros da tabela de rotas, comentário velho na lista).
+- **Gate:** final
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T18:41:50Z
+
+## Q-016 · pergunta · integrate
+- **Quando:** 2026-12-09T18:19:08Z
+- **Texto:** Quais lições do report.md sobem ao context.md?
+- **Opções:** limite de login em scripts de evidência; compartilhado entre fluxos vai para a raiz da feature; node --env-file=.env dist/main
+- **Recomendada:** as três
+- **Resposta:** sim: as três (recomendada).
+- **Respondida em:** 2026-12-09T18:41:50Z
+
+## Q-017 · instrucao · integrate
+- **Quando:** 2026-12-09T18:37:54Z
+- **Texto:** Sempre parar os servidores iniciados (dev, API compilada, web de produção, etc.) ao concluir o trabalho; vale para o orquestrador e para os subagentes.

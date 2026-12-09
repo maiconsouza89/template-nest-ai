@@ -1,7 +1,7 @@
 {
   "spec": "002-criar-organizacao",
   "title": "Criar organização depois do cadastro",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 2,
   "lean": false,
   "destination": "A",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-014",
       "at": "2026-12-09T17:47:09Z"
+    },
+    "final": {
+      "question": "Q-015",
+      "at": "2026-12-09T18:41:50Z"
     }
   },
   "tasks": {
@@ -48,7 +52,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {

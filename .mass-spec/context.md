@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-organizations-web` | done |
-| `002-criar-organizacao` | integrate |
+| `002-criar-organizacao` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -90,3 +90,7 @@ Do `AGENTS.md`, Fluxo de entrega:
 - **Checks sem cache na verificação** (001-organizations-web): um verificador roda `pnpm lint`, `pnpm build` e `pnpm test` com `TURBO_FORCE=true`, ou confere `cache bypass` no log, para afirmar que rodaram no commit avaliado.
 - **Datas de cenário** (001-organizations-web, CA-24): uma data futura num cenário vem relativa a hoje ou num ano distante; uma data fixa próxima vence e o teste passa a usar outra.
 - **Pendências de verificação** (001-organizations-web, Q-019 e Q-021): uma pendência levada de uma onda para a task seguinte vira item do plano com teste, ou é recusada de forma explícita.
+- **Parar os servidores iniciados** (instrução do usuário, 002-criar-organizacao, Q-017): quem sobe um servidor (`pnpm dev`, a API compilada, o web de produção, um container próprio) para-o ao concluir o trabalho, e confere com `ss -ltnp` que a porta fechou. Vale para o orquestrador, o implementador e o verificador.
+- **Limite de login em scripts de evidência** (002-criar-organizacao): o limite de login da API (10 por minuto por IP) derruba scripts que fazem vários logins seguidos contra a API real. Espace os cenários ou reaproveite a sessão entre eles.
+- **Compartilhado entre fluxos do web** (002-criar-organizacao): a regra `flow-not-to-flow` proíbe um fluxo importar outro. Ao planejar no web, o que dois fluxos usam já nasce num arquivo na raiz da feature.
+- **Subir a API compilada** (002-criar-organizacao): fora do `pnpm`, use `node --env-file=.env dist/main`; carregar o `apps/api/.env` com `source` quebra, porque o `MAIL_FROM` tem `<...>` sem aspas.
