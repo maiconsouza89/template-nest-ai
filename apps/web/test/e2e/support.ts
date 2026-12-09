@@ -310,3 +310,31 @@ export async function addMember(
     role,
   });
 }
+
+/**
+ * Makes the member of `email` of the organization of `organizationId`
+ * `role`, as another page would: what the page in sight does not know.
+ */
+export async function setMemberRole(
+  organizationId: string,
+  email: string,
+  role: FakeMember['role'],
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'PATCH', {
+    email,
+    role,
+  });
+}
+
+/**
+ * Takes the member of `email` out of the organization of `organizationId`,
+ * as another page would: what the page in sight does not know.
+ */
+export async function dropMember(
+  organizationId: string,
+  email: string,
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'DELETE', {
+    email,
+  });
+}

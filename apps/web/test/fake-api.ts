@@ -98,6 +98,13 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     order of creation;
 //   POST   /__organizations/:id/members { "email", "role" }  `email` joins
 //                                     the organization as `role`;
+//   PATCH  /__organizations/:id/members { "email", "role" }
+//                                     (09-acoes-por-papel) the member of
+//                                     `email` becomes `role`, by another
+//                                     page;
+//   DELETE /__organizations/:id/members { "email" }  (09-acoes-por-papel)
+//                                     the member of `email` is gone, by
+//                                     another page;
 //   GET    /__auth                    the sessions, the emails sent, the
 //                                     memberships of every organization
 //                                     and the requests received;
@@ -149,6 +156,9 @@ export interface FakeEmail {
 }
 
 type Role = Schemas['OrganizationResponse']['role'];
+
+const isRole = (value: unknown): value is Role =>
+  value === 'owner' || value === 'admin' || value === 'member';
 
 /** A member of an organization, by the email of the account. */
 export interface FakeMember {
@@ -632,13 +642,28 @@ export async function startFakeApi(
     if (joining && method === 'POST') {
       const { email, role } = await readJson(req);
       const joined = organizations.find(({ id }) => id === joining[1]);
-      if (!joined || typeof email !== 'string' || typeof role !== 'string') {
+      if (!joined || typeof email !== 'string' || !isRole(role)) {
         return json(400, {
           error: 'Join an organization with an email and a role.',
         });
       }
-      joined.members.push({ email, role: role as Role, joinedAt: CREATED_AT });
+      joined.members.push({ email, role, joinedAt: CREATED_AT });
       return json(201, {});
+    }
+    // 09-acoes-por-papel: what changes between opening a page and sending
+    // its action.
+    if (joining && (method === 'PATCH' || method === 'DELETE')) {
+      const { email, role } = await readJson(req);
+      const changed = organizations.find(({ id }) => id === joining[1]);
+      const found = changed?.members.find((each) => each.email === email);
+      if (!changed || !found || (method === 'PATCH' && !isRole(role))) {
+        return json(400, {
+          error: 'Change a member of an organization by email, to a role.',
+        });
+      }
+      if (method === 'PATCH') found.role = role as Role;
+      else changed.members = changed.members.filter((each) => each !== found);
+      return json(200, {});
     }
     if (path === '/__auth') {
       if (method === 'POST') {
@@ -1124,7 +1149,7 @@ export async function startFakeApi(
       const { role } = await readJson(req);
       const refused: string[] = [];
       if (!UUID.test(userId)) refused.push('userId');
-      if (role !== 'owner' && role !== 'admin' && role !== 'member') {
+      if (!isRole(role)) {
         refused.push('role');
       }
       if (refused.length > 0) return invalid(...refused);

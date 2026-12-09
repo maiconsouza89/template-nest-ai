@@ -1,7 +1,10 @@
 {
   "task": "09-acoes-por-papel",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "2873005e54614693d7279303e8ef68da587aa93f"
+  },
+  "proposals": [],
+  "last_return": "Commit 2873005: e2e de CA-11, CA-12, CA-28 (remover, renomear, convidar), CA-29, CA-30, cursores e confirmação sem select em organization-roles.e2e-spec.ts; cursorsOf e viewerIdOf nos componentes de ação e nas listas; redirectIfForbidden (em organization-problems.ts) nas ações de renomear e convidar; noscript nas duas páginas; API falsa com PATCH/DELETE /__organizations/:id/members, setMemberRole e dropMember em support.ts; 404 da saída coberto em leave/actions.spec.ts. Checks e e2e passam. Desvios: organizationPath não deixa mais '?' no fim e cursorsOf sempre devolve um record; unitários dos helpers escritos depois deles; CA-30 sem axe (não roda sem JavaScript); unitários novos das ações de renomear, convidar e sair; API falsa segue sem revogar convites de quem é rebaixado ou removido (vai ao relatório final)."
 }

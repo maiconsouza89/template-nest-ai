@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { ConfirmCard } from '@/components/confirm/confirm-card';
 import { buttonVariants } from '@/components/ui/button';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
-import { fetchUser } from '@/lib/session/current-user';
-import { getSessionToken } from '@/lib/session/session';
 import { canRemove } from '../organization-abilities';
+import { cursorsOf } from '../organization-cursors';
 import {
   type Member,
   type Organization,
   organizationPath,
 } from '../organization';
+import { viewerIdOf } from '../organization-viewer';
 import { removeMemberAction } from './actions';
 
 /**
@@ -28,20 +28,16 @@ export async function RemoveMemberAction({
   searchParams: SearchParams;
 }) {
   if (!canRemove(organization.role, member.role)) return null;
-  // The `OrganizationDetail` checked the session. With `/users/me` down,
-  // the rows only lose the action: the list still shows.
-  const token = await getSessionToken();
-  const viewer = token && (await fetchUser(token).catch(() => null));
-  if (!viewer || viewer.id === member.userId) return null;
+  const viewerId = await viewerIdOf();
+  if (!viewerId || viewerId === member.userId) return null;
 
-  const membersCursor = await tokenOf(searchParams, 'membersCursor');
-  const cursor = membersCursor ? { membersCursor } : undefined;
+  const cursors = await cursorsOf(searchParams);
   if ((await tokenOf(searchParams, 'remove')) !== member.userId) {
     return (
       <Link
         href={organizationPath(organization.id, {
           remove: member.userId,
-          ...cursor,
+          ...cursors,
         })}
         scroll={false}
         className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -61,7 +57,7 @@ export async function RemoveMemberAction({
         email: member.email,
       }}
       confirmLabel="Remover"
-      backHref={organizationPath(organization.id, cursor)}
+      backHref={organizationPath(organization.id, cursors)}
     />
   );
 }

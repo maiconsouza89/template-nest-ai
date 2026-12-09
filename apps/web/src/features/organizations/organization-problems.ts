@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import {
   type Problem,
   problemCode,
@@ -9,6 +10,7 @@ import {
   type FormState,
   refusedMessages,
 } from '@/lib/form/form-state';
+import { actionRefusedPath } from '@/lib/navigation';
 
 // What the codes of the problems of the API mean in the actions of an
 // organization, for `problemMessage()`. The codes every form shares are in
@@ -56,4 +58,19 @@ export function refusedState<Field extends string, Values>(
   return problemCode(problem) === 'email_unverified'
     ? { values, formError, unverified: true }
     : { values, formError };
+}
+
+/**
+ * What an action that answers its form does when the API refused it with
+ * `forbidden`: the role changed since the page opened, and the page shows
+ * again with the role of now, with the refusal in its notice. The form
+ * that would tell it may be gone for that role.
+ */
+export function redirectIfForbidden(
+  organizationId: string,
+  problem: Problem | undefined,
+): void {
+  if (problemCode(problem) === 'forbidden') {
+    redirect(actionRefusedPath(organizationId, 'forbidden'));
+  }
 }

@@ -8,6 +8,7 @@ import {
   organizationPath,
 } from '../organization';
 import { canManageInvitations } from '../organization-abilities';
+import { cursorsOf } from '../organization-cursors';
 import { cancelInvitationAction } from './actions';
 
 /**
@@ -26,15 +27,7 @@ export async function CancelInvitationAction({
 }) {
   if (!canManageInvitations(organization.role)) return null;
 
-  const membersCursor = await tokenOf(searchParams, 'membersCursor');
-  const invitationsCursor = await tokenOf(searchParams, 'invitationsCursor');
-  const cursors =
-    membersCursor || invitationsCursor
-      ? {
-          ...(membersCursor && { membersCursor }),
-          ...(invitationsCursor && { invitationsCursor }),
-        }
-      : undefined;
+  const cursors = await cursorsOf(searchParams);
   if ((await tokenOf(searchParams, 'cancelInvitation')) !== invitation.id) {
     return (
       <Link

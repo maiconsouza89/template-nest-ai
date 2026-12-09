@@ -9,7 +9,7 @@ import {
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { organizationPath } from '../organization';
-import { refusedState } from '../organization-problems';
+import { redirectIfForbidden, refusedState } from '../organization-problems';
 import {
   RENAME_FIELDS,
   RENAME_MESSAGES,
@@ -42,6 +42,7 @@ export async function renameOrganizationAction(
   // The call itself is the real check of the session.
   if (answer.status === 401) await endRefusedSession(page);
   if (!answer.ok) {
+    redirectIfForbidden(organizationId, answer.problem);
     return refusedState(answer.problem, values, RENAME_MESSAGES, RENAME_FIELDS);
   }
   refresh();

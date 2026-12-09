@@ -3,10 +3,10 @@ import { ConfirmCard } from '@/components/confirm/confirm-card';
 import { buttonVariants } from '@/components/ui/button';
 import type { SearchParams } from '@/lib/search-params';
 import { type Organization, organizationPath } from '../organization';
+import { cursorsOf } from '../organization-cursors';
 import { leaveOrganizationAction } from './actions';
 
 const HEADING_ID = 'leave-organization';
-const CURSORS = ['membersCursor', 'invitationsCursor'];
 
 /**
  * The section of leaving the organization, for any role: the link that asks
@@ -20,17 +20,9 @@ export async function LeaveOrganization({
   organization: Organization;
   searchParams: SearchParams;
 }) {
-  const query = await searchParams;
   // The cursors of the page stay, so going back keeps the lists in sight.
-  const cursors = Object.fromEntries(
-    CURSORS.flatMap((name) => {
-      const cursor = query[name];
-      return typeof cursor === 'string' && cursor ? [[name, cursor]] : [];
-    }),
-  );
-  // Without a cursor, the page itself: `organizationPath` would end in `?`.
-  const back = Object.keys(cursors).length > 0 ? cursors : undefined;
-  const asking = query.leave === '1';
+  const cursors = await cursorsOf(searchParams);
+  const asking = (await searchParams).leave === '1';
 
   return (
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-4">
@@ -44,7 +36,7 @@ export async function LeaveOrganization({
           action={leaveOrganizationAction}
           hidden={{ organizationId: organization.id, name: organization.name }}
           confirmLabel="Sair"
-          backHref={organizationPath(organization.id, back)}
+          backHref={organizationPath(organization.id, cursors)}
         />
       ) : (
         <Link

@@ -12,9 +12,14 @@ export type Member = components['schemas']['MemberResponse'];
 /** A pending invitation to an organization. */
 export type Invitation = components['schemas']['InvitationResponse'];
 
-/** The page of the organization of `id`, with the query of `params`. */
-export const organizationPath = (id: string, params?: Record<string, string>) =>
-  `/organizations/${encodeURIComponent(id)}${params ? `?${new URLSearchParams(params)}` : ''}` as Route;
+/** The page of the organization of `id`, with the query of `params`, if any. */
+export const organizationPath = (
+  id: string,
+  params?: Record<string, string>,
+) => {
+  const query = new URLSearchParams(params).toString();
+  return `/organizations/${encodeURIComponent(id)}${query ? `?${query}` : ''}` as Route;
+};
 
 const ROLE_LABELS: Record<OrganizationRole, string> = {
   owner: 'proprietário',
