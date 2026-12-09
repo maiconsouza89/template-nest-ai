@@ -4,7 +4,9 @@ import { OrganizationDetail } from '@/features/organizations/detail/organization
 import { OrganizationHeader } from '@/features/organizations/detail/organization-header';
 import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
 import { OrganizationNotice } from '@/features/organizations/detail/organization-notice';
+import { canRename } from '@/features/organizations/organization-abilities';
 import { RemoveMemberAction } from '@/features/organizations/remove-member/remove-member-action';
+import { RenameOrganization } from '@/features/organizations/rename/rename-organization';
 
 export const metadata: Metadata = { title: 'Organização' };
 
@@ -19,7 +21,9 @@ export default function OrganizationPage({
           <div className="flex flex-col gap-8">
             <OrganizationHeader organization={organization} />
             <OrganizationNotice searchParams={searchParams} />
-            {/* 03-renomear: <RenameOrganization organization={organization} /> */}
+            {canRename(organization.role) && (
+              <RenameOrganization organization={organization} />
+            )}
             {/* Streamed apart: the header does not wait for the members. */}
             <Suspense
               fallback={<p className="text-muted-foreground">Carregando…</p>}

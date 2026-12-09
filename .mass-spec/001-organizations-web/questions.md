@@ -126,3 +126,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-017 · instrucao · plan
 - **Quando:** 2026-12-09T12:58:04Z
 - **Texto:** O usuário aprovou a onda 2 e pediu para não implementar ainda: não criar worktree, não disparar implementador nem fazer transition --to implement até ele pedir.
+
+## Q-018 · decisao · implement
+- **Quando:** 2026-12-09T14:23:30Z
+- **Texto:** Regressão do merge da 03-renomear: o e2e do web falhou duas vezes com 'Failed to find Server Action' porque o build do web veio do cache do Turborepo (cache hit de um .next/ gerado na worktree da task, com o mesmo hash). Com 'pnpm turbo run build --filter web --force' antes do e2e, os 135 testes do web e os 164 da API passam. Nas regressões desta spec o build do web roda com --force. O defeito é do cache compartilhado entre worktrees, não do código da task; fica para o usuário decidir a correção no repositório.
