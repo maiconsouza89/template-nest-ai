@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-09 — Organizações no web
+
+O web passa a mostrar e gerir as organizações: toda rota da API de organizações que exige sessão tem uma ação numa página. A API não muda, e `pnpm generate` não altera nada.
+
+- **Páginas.** `/organizations` lista as organizações da conta com o papel em cada uma, e `/organizations/<id>` mostra uma organização, os membros e os convites pendentes. O cabeçalho ganha o link **Organizações**. As duas exigem sessão e precisam de JavaScript; sem ele, mostram um aviso.
+- **Ações.** Renomear, mudar o papel de um membro, remover um membro, convidar, cancelar um convite e sair. Cada papel vê só o que a `OrganizationsPolicy` da API lhe permite, por `organization-abilities.ts`; a API continua decidindo. Os papéis aparecem como "proprietário", "administrador" e "membro".
+- **Confirmação.** Remover, cancelar um convite, sair e deixar de ser proprietário pedem confirmação num passo que é um estado da URL, sem diálogo, com o componente novo `ConfirmCard`, de `src/components/confirm/`.
+- **Erros.** Cada erro de domínio tem uma mensagem em pt-BR, em `ORGANIZATION_PROBLEMS`. Quando o papel, o membro ou o convite mudou depois de a página abrir, ela mostra o alerta ao lado do estado de agora.
+- **Listas.** Paginação por cursor, de 20 itens, com `?cursor=`, `?membersCursor=` e `?invitationsCursor=` na URL.
+- **Estrutura.** A feature `organizations`, com sete fluxos (`list`, `detail`, `rename`, `change-role`, `remove-member`, `invite` e `leave`), e os caminhos com aviso das duas páginas em `src/lib/navigation.ts`. O `problemMessage()` passa a ler só as chaves próprias do mapa de mensagens: um código como `constructor` cai na mensagem genérica.
+- **Testes.** A API falsa ganha as rotas de organizações, várias organizações e os controles `/__organizations` e `/__invitations/fail-next`; sete arquivos de e2e cobrem os 30 cenários, com o axe em cada página. O `.mass-spec/` entra no `.prettierignore`.
+
+Documentos: [Organizações no web](web/reference/organizacoes.md) · [Arquitetura do web](web/reference/arquitetura.md) · [Componentes do web](web/reference/componentes.md#confirmação) · [Testes do web](web/reference/testes.md#api-falsa) · [Páginas de conta](web/reference/paginas-de-conta.md) · [Glossário](glossario.md)
+
 ### 2026-12-08 — As skills dos apps vão para a raiz
 
 Nenhum código muda. As skills do Nest (`nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing`), as do Next (`next-dev-loop`, `next-cache-components-optimizer`, `next-partial-prefetching-optimizer`) e a `shadcn` saem de `apps/api/.claude/skills/` e `apps/web/.claude/skills/` e passam para `.claude/skills/`, na raiz. Desfaz a parte das skills da divisão do `AGENTS.md`: o Claude Code só encontra as skills de uma pasta de app depois que a sessão mexe num arquivo dela, e o planejamento de uma spec parte da raiz, sem tocar código.

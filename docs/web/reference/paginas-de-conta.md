@@ -17,7 +17,7 @@ Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/aut
 
 As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL. O `layout.tsx` dele dá a coluna estreita (`mx-auto max-w-sm`) de todas; cada página só desenha o `Card`. O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy).
 
-O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão.
+O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão, e o email, **Organizações**, **Conta** e **Sair** a quem tem. As páginas de organizações estão em [Organizações](organizacoes.md).
 
 ## Cadastro
 
