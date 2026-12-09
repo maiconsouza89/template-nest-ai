@@ -5,6 +5,7 @@ import { OrganizationDetail } from '@/features/organizations/detail/organization
 import { OrganizationHeader } from '@/features/organizations/detail/organization-header';
 import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
 import { OrganizationNotice } from '@/features/organizations/detail/organization-notice';
+import { CancelInvitationAction } from '@/features/organizations/invite/cancel-invitation-action';
 import { OrganizationInvitations } from '@/features/organizations/invite/organization-invitations';
 import { LeaveOrganization } from '@/features/organizations/leave/leave-organization';
 import { canRename } from '@/features/organizations/organization-abilities';
@@ -56,7 +57,13 @@ export default function OrganizationPage({
               <OrganizationInvitations
                 organization={organization}
                 searchParams={searchParams}
-                /* 08-cancelar-convite: invitationActions={(invitation) => <CancelInvitationAction ... />} */
+                invitationActions={(invitation) => (
+                  <CancelInvitationAction
+                    organization={organization}
+                    invitation={invitation}
+                    searchParams={searchParams}
+                  />
+                )}
               />
             </Suspense>
             <LeaveOrganization

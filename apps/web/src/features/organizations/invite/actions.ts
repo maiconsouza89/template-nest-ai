@@ -6,12 +6,14 @@ import { z } from 'zod';
 import { problemCode } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
 import { issueFieldErrors } from '@/lib/form/form-state';
+import { actionRefusedPath, invitationCancelledPath } from '@/lib/navigation';
 import {
   endRefusedSession,
   getAuthenticatedApi,
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { organizationPath } from '../organization';
+import { cancelInvitation } from './cancel-invitation.api';
 import { inviteMember } from './invite.api';
 import { inviteAnswerState } from './invite-answer';
 import {
@@ -62,4 +64,28 @@ export async function inviteAction(
     refresh();
   }
   return inviteAnswerState(answer, parsed.data);
+}
+
+/**
+ * Cancels the invitation of the confirmation, and goes back to the page of
+ * the organization: with the notice of the cancel, or with why the API
+ * refused it. The API decides who may; the email is only for the notice.
+ */
+export async function cancelInvitationAction(
+  formData: FormData,
+): Promise<void> {
+  const organizationId = textOf(formData, 'organizationId');
+  const invitationId = textOf(formData, 'invitationId');
+  const email = textOf(formData, 'email');
+  const page = organizationPath(organizationId);
+
+  const api = await getAuthenticatedApi();
+  if (!api) redirect(loginPath(page));
+  const answer = await cancelInvitation(api, organizationId, invitationId);
+  if (answer.status === 401) await endRefusedSession(page);
+  redirect(
+    answer.ok
+      ? invitationCancelledPath(organizationId, email)
+      : actionRefusedPath(organizationId, problemCode(answer.problem), email),
+  );
 }

@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
   ACTION_REFUSED_NOTICE,
+  INVITATION_CANCELLED_NOTICE,
   MEMBER_REMOVED_NOTICE,
   ROLE_CHANGED_NOTICE,
 } from '@/lib/navigation';
@@ -50,6 +51,10 @@ export function noticeOf(query: Query): Notice | null {
     case ROLE_CHANGED_NOTICE:
       return email
         ? { variant: 'success', text: `Papel de ${email} alterado` }
+        : null;
+    case INVITATION_CANCELLED_NOTICE:
+      return email
+        ? { variant: 'success', text: `Convite para ${email} cancelado` }
         : null;
     default:
       return null;

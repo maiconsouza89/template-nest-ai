@@ -61,7 +61,11 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               only owner would stop being one;
 //   DELETE /api/v1/organizations/:id/membership  (07-sair) the account
 //                               leaves it, its email verified or not; 409
-//                               for the last owner.
+//                               for the last owner;
+//   DELETE /api/v1/organizations/:id/invitations/:invitationId
+//                               (08-cancelar-convite) cancels the pending
+//                               invitation, as an owner or an admin; 404
+//                               invitation_not_found for any other id.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -1175,6 +1179,35 @@ export async function startFakeApi(
       read.found.members = read.found.members.filter(
         ({ email }) => email !== leaving.user.email,
       );
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 08-cancelar-convite. In the order of the API: the session, the
+    // verified email, the ids, the membership, the role, then the invitation.
+    const invitation =
+      /^\/api\/v1\/organizations\/([^/]+)\/invitations\/([^/]+)$/.exec(path);
+    if (invitation && method === 'DELETE') {
+      const cancelling = authenticate();
+      if (!cancelling) return unauthorized();
+      if (!cancelling.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Verify your email first.');
+      }
+      const [, organizationId, id] = invitation;
+      if (!UUID.test(id)) return invalid('invitationId');
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      // As the `manageInvitations` ability of the API.
+      if (invitableRoles(read.viewed.role).length === 0) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const cancelled = [...invitations].find(
+        ([, each]) => each.id === id && each.organizationId === read.found.id,
+      );
+      if (!cancelled) {
+        return problem(404, 'invitation_not_found', 'Invitation not found.');
+      }
+      invitations.delete(cancelled[0]);
       res.writeHead(204);
       return void res.end();
     }
