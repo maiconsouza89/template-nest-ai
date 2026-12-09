@@ -34,3 +34,8 @@
 {"ts": "2026-12-09T17:31:33Z", "event": "dispatch", "spec": "002-criar-organizacao", "task": "01-api", "round": 1, "commit": "9898973753b44acc025ddd430d321c9692dac949", "detail": "verify"}
 {"ts": "2026-12-09T17:39:22Z", "event": "return", "spec": "002-criar-organizacao", "task": "01-api", "round": 1, "commit": "9898973753b44acc025ddd430d321c9692dac949", "detail": "verify accepted"}
 {"ts": "2026-12-09T17:41:52Z", "event": "merge", "spec": "002-criar-organizacao", "task": "01-api", "commit": "86563925ac03197c31368c1658bb2f42aa8b4c07", "detail": "spec/002-criar-organizacao → spec/002-criar-organizacao"}
+{"ts": "2026-12-09T17:41:55Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-09T17:43:06Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-014 (gate)"}
+{"ts": "2026-12-09T17:47:09Z", "event": "approve", "spec": "002-criar-organizacao", "detail": "wave-2"}
+{"ts": "2026-12-09T17:47:09Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-014"}
+{"ts": "2026-12-09T17:47:09Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec plan → implement (onda 2)"}

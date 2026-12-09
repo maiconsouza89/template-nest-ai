@@ -93,3 +93,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** Worktree principal.
 - **Respondida em:** 2026-12-09T17:24:59Z
+
+## Q-014 · gate · plan
+- **Quando:** 2026-12-09T17:43:06Z
+- **Texto:** Aprovar o plano da onda 2 (02-web: página /organizations/new e link 'Criar organização', CA-06 a CA-10), com implementador 'claude opus-5-5 medium effort' e verificador 'claude opus-5-5 high effort'. As observações do verificador da 01-api (CA-05 sem afirmar Retry-After; CA-02 pelo aceite do convite) não entram na 02-web.
+- **Gate:** wave-2
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T17:47:09Z

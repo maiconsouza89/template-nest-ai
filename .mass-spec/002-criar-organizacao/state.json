@@ -2,7 +2,7 @@
   "spec": "002-criar-organizacao",
   "title": "Criar organização depois do cadastro",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/002-criar-organizacao",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-009",
       "at": "2026-12-09T17:10:01Z"
+    },
+    "wave-2": {
+      "question": "Q-014",
+      "at": "2026-12-09T17:47:09Z"
     }
   },
   "tasks": {
@@ -33,12 +37,13 @@
   "in_flight": [],
   "start": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
   "baseline": {
-    "head": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
+    "head": "3f4420addd2773a567694b775c1957d06595ce8a",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "02-web",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-web"
     }
   ]
 }
