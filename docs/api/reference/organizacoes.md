@@ -1,6 +1,6 @@
 # Organizações
 
-Referência da feature `organizations`: as rotas, os papéis, os convites, as tabelas, os erros e o que cada camada faz. Uma organização é um grupo de usuários que trabalham juntos na aplicação; quem se cadastra com `organizationName` ganha uma, como `owner`, e entra nas outras por [convite](#convites). Quem se cadastra a partir de um convite não tem organização própria: entra só na do convite. Veja [Cadastro](autenticacao.md#cadastro). Os termos estão no [Glossário](../../glossario.md).
+Referência da feature `organizations`: as rotas, os papéis, os convites, as tabelas, os erros e o que cada camada faz. Uma organização é um grupo de usuários que trabalham juntos na aplicação; quem se cadastra com `organizationName` ganha uma, como `owner`, e entra nas outras por [convite](#convites). Quem se cadastra a partir de um convite não tem organização própria: entra só na do convite. Veja [Cadastro](autenticacao.md#cadastro). Depois do cadastro, qualquer usuário com o email verificado [cria outra](#criar-uma-organização), de que também é `owner`. Os termos estão no [Glossário](../../glossario.md).
 
 ## Papéis
 
@@ -21,6 +21,7 @@ Ficam sob `/api/v1`. Todas exigem a sessão, salvo o preview do convite, que é 
 
 | Rota | Body | Quem pode | Verificado | Resposta | Erros |
 |---|---|---|---|---|---|
+| `POST /organizations` | `{ name }` | Qualquer usuário | sim | 201 com a organização, com `role: "owner"` | 400 `validation_error`, 429 `too_many_requests` |
 | `GET /organizations` | `?limit=&cursor=` | Qualquer usuário | não | 200 com `{ items, nextCursor }` das organizações de que é membro | 400 `validation_error` |
 | `GET /organizations/:organizationId` | | Qualquer membro | não | 200 com a organização | 400 `validation_error`, 404 `organization_not_found` |
 | `PATCH /organizations/:organizationId` | `{ name }` | `owner`, `admin` | sim | 200 com a organização | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` |
@@ -60,7 +61,7 @@ Um membro:
 ```
 
 - As respostas são montadas por `toOrganizationResponse` e `toMemberResponse`, de `apps/api/src/organizations/organizations.mapper.ts`, que listam os campos um a um.
-- Os formatos vêm de `organizationResponseSchema` e `memberResponseSchema`, schemas Zod do mesmo arquivo, com um `example` cada, que o documento OpenAPI mostra como os componentes `OrganizationResponse` e `MemberResponse`. Os tipos `OrganizationResponse` e `MemberResponse` são inferidos deles, e o controller os declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) com `@ApiOkResponse({ standardSchema })`; as listas, com `pageResponseSchema(item)`. As datas saem como texto ISO 8601.
+- Os formatos vêm de `organizationResponseSchema` e `memberResponseSchema`, schemas Zod do mesmo arquivo, com um `example` cada, que o documento OpenAPI mostra como os componentes `OrganizationResponse` e `MemberResponse`. Os tipos `OrganizationResponse` e `MemberResponse` são inferidos deles, e o controller os declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) com `@ApiOkResponse({ standardSchema })`, ou `@ApiCreatedResponse`, na criação; as listas, com `pageResponseSchema(item)`. As datas saem como texto ISO 8601.
 - `joinedAt` é quando o usuário entrou na organização, não quando criou a conta.
 
 Um convite, na criação e na lista:
@@ -82,7 +83,7 @@ Um convite, na criação e na lista:
 
 | Campo | Regra |
 |---|---|
-| `name` | Texto de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. Não é único. |
+| `name` | Na criação e no rename, texto de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. Não é único. A regra é uma só, o `organizationNameSchema` de `organizations.schemas.ts`; o `organizationName` do cadastro, em `auth.schemas.ts`, repete a mesma. |
 | `role` | Na mudança de papel, `owner`, `admin` ou `member`. No convite, `admin` ou `member`: `owner` responde 400 `validation_error` para qualquer um. |
 | `email` | No convite, um endereço de até 254 caracteres. É guardado em minúsculas. |
 | `token` | No preview e no aceite, o token do link, de 1 a 512 caracteres. |
@@ -109,6 +110,26 @@ A organização é encontrada pelo vínculo de quem chama. A ordem das respostas
 - O controller declara `@Can.Anyone()`: a policy é conferida no service, com `AuthorizationService.authorize()`, depois de carregar o vínculo. Veja [Autorização](autorizacao.md#recursos-de-uma-organização).
 - O email verificado é exigido por `@Authenticate({ verifiedEmail: true })` nas rotas que mudam a organização, os membros ou os convites. Sair dela não exige: uma conta não verificada sai de uma organização. Aceitar um convite também não: o aceite prova o email.
 - O preview e o aceite não passam por esses passos: a organização vem do convite, e não do vínculo de quem chama. Veja [Ver o convite](#ver-o-convite) e [Aceitar](#aceitar).
+- A criação também não: a organização ainda não existe, e não há vínculo nem habilidade a conferir. Veja [Criar uma organização](#criar-uma-organização).
+
+## Criar uma organização
+
+`POST /organizations` recebe `{ name }` e cria uma organização de que quem chama é `owner`. Qualquer usuário com o email verificado chama, seja ou não membro de outra: é como quem saiu da única organização que tinha, ou entrou só por convite, volta a ter uma.
+
+| Situação | Resposta |
+|---|---|
+| Criada | 201 com a organização, com o nome sem os espaços das pontas e `role: "owner"`. |
+| Sem sessão | 401. |
+| Email não verificado | 403 `email_unverified`; nada é gravado. |
+| 11ª criação da conta em 10 minutos | 429 `too_many_requests`, com `Retry-After: 600`. |
+| `name` ausente, vazio, só de espaços ou com mais de 100 caracteres | 400 `validation_error`, com o erro em `name`; nada é gravado. |
+
+- A organização e o vínculo `owner` são gravados num único `@Transactional()` (`OrganizationsService.create`): se o vínculo falha, a organização não fica. Uma organização sem `owner` não seria vista nem apagada por ninguém.
+- O cadastro grava pelo mesmo método: `createWithOwner` cria a conta e chama `create`, que entra na transação já aberta.
+- Não há trava: a organização é nova, e a de [O último owner](#o-último-owner) não se aplica.
+- O nome não é único: duas criações com o mesmo nome criam duas organizações.
+- O limite é de 10 criações a cada 10 minutos por usuário. Nada apaga uma organização ainda, e o limite contém o que uma conta acumula. Não há teto de organizações por conta. Veja [Limites](pipeline-http.md#limites).
+- A policy não tem habilidade para a criação: o controller declara `@Can.Anyone()`, e o email verificado é a única exigência.
 
 ## Convites
 
@@ -248,7 +269,7 @@ De `apps/api/src/organizations/organizations.policy.ts`. Cada habilidade recebe 
 | `invite` | `user, membership, role` | `owner`, com `role` `admin` ou `member`; `admin`, só com `member`. Os papéis vêm de `invitationRolesOf(role)`, exportada do mesmo arquivo, que o service também usa para saber que convites um membro rebaixado mantém. |
 | `manageInvitations` | `user, membership` | `owner` e `admin`: listar e cancelar convites. |
 
-Ver a organização, listar os membros e sair dela não têm habilidade: basta ser membro. Aceitar um convite também não: o convite decide.
+Ver a organização, listar os membros e sair dela não têm habilidade: basta ser membro. Aceitar um convite também não: o convite decide. Criar uma organização também não: basta o email verificado.
 
 ## `OrganizationsService`
 
@@ -256,7 +277,8 @@ O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limp
 
 | Método | Resultado | Erro |
 |---|---|---|
-| `createWithOwner(owner, name)` | `{ owner, organization }`: a conta, a organização e o vínculo `owner`, num `@Transactional()`. Usado pelo cadastro. | `EmailAlreadyRegisteredError`. |
+| `createWithOwner(owner, name)` | `{ owner, organization }`: a conta, a organização e o vínculo `owner`, num `@Transactional()`. Cria a conta e chama `create`. Usado pelo cadastro. | `EmailAlreadyRegisteredError`. |
+| `create(user, name)` | A organização nova, com `role: 'owner'`: a organização e o vínculo `owner` de `user`, num `@Transactional()`, sem trava. | |
 | `list(user, { limit, cursor? })` | Uma página das organizações do usuário. | |
 | `findOne(user, organizationId)` | A organização, com o papel do usuário. | `OrganizationNotFoundError`. |
 | `membership(userId, organizationId)` | O membro (`{ userId, email, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
@@ -310,9 +332,10 @@ O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organizati
 | `apps/api/src/organizations/organizations.policy.spec.ts` | Unitário | Cada habilidade, com os papéis que permite e os que nega, inclusive `invite` e `manageInvitations`. |
 | `apps/api/src/organizations/organizations.repository.int-spec.ts` | Integração | As duas listas paginadas, com o papel e com o email. |
 | `apps/api/src/organizations/organization-invitations.repository.int-spec.ts` | Integração | O que o preview lê: o email, o papel e o vencimento do convite, com o nome da organização; nada para outro token nem depois do vencimento. |
-| `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. |
-| `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, o preview (a resposta, o 422 do token desconhecido, vencido, cancelado, substituído e usado, e o convite que continua pendente), cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. |
+| `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado), a criação tudo ou nada (a organização com o `owner`, e nenhuma organização quando o vínculo falha) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. |
+| `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. Na criação: o 201 com o nome sem os espaços das pontas e quem chama como `owner`, a criação por quem saiu da única organização, o 400 do nome vazio e do longo, o 403 `email_unverified` e o 401, sem gravar nada nas recusas. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, o preview (a resposta, o 422 do token desconhecido, vencido, cancelado, substituído e usado, e o convite que continua pendente), cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. |
 | `apps/api/test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização e recusa o `organizationName` ausente, vazio ou longo. |
+| `apps/api/test/http-pipeline.e2e-spec.ts` | E2E | O limite da criação: os headers de 10 em 600 segundos e o 429 na 11ª criação de uma conta. |
 
 O teste de concorrência atrasa `countOwners` para que as duas mudanças contem os owners antes de qualquer uma gravar; sem a trava, ele falha.
 
@@ -321,9 +344,9 @@ O teste de concorrência atrasa `countOwners` para que as duas mudanças contem 
 | Arquivo | Papel |
 |---|---|
 | `apps/api/src/organizations/organizations.module.ts` | `OrganizationsModule`: registra o controller, o service, a policy e o repositório; exporta o service. |
-| `apps/api/src/organizations/organizations.controller.ts` | As onze rotas que exigem a sessão. |
+| `apps/api/src/organizations/organizations.controller.ts` | As doze rotas que exigem a sessão. |
 | `apps/api/src/organizations/invitation-preview.controller.ts` | O preview do convite, a única rota pública, à parte: o `@ApiCookieAuth()` do outro controller vale para todas as rotas dele. |
-| `apps/api/src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome, do papel, do convite e do aceite. |
+| `apps/api/src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome (`organizationNameSchema`, da criação e do rename), do papel, do convite e do aceite. |
 | `apps/api/src/organizations/organizations.mapper.ts` | Os schemas das respostas, com exemplo, e `toOrganizationResponse`, `toMemberResponse` e `toInvitationResponse`. |
 | `apps/api/src/organizations/organizations.service.ts` | `OrganizationsService`. |
 | `apps/api/src/organizations/organizations.policy.ts` | `OrganizationsPolicy`. |

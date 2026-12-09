@@ -91,7 +91,7 @@ O `DatabaseModule` registra o `ClsModule` do `nestjs-cls` com o plugin transacio
 | `@Transactional()` dentro de outro | Entra na transação que já está aberta. |
 | Fora de `@Transactional()` | Cada query é confirmada sozinha, numa conexão do pool: numa requisição, no comando `users:promote` e no job de limpeza. |
 
-Quem usa `@Transactional()` hoje: `OrganizationsService.createWithOwner` (o cadastro), as mudanças de membros de uma organização e os convites (gravar, cancelar e aceitar); veja [Organizações](organizacoes.md#o-último-owner) e [Convites](organizacoes.md#convites). O `ClsModule` não monta middleware: o contexto só existe dentro de um método transacional.
+Quem usa `@Transactional()` hoje: `OrganizationsService.createWithOwner` (o cadastro) e `create` (a [criação de uma organização](organizacoes.md#criar-uma-organização)), as mudanças de membros de uma organização e os convites (gravar, cancelar e aceitar); veja [Organizações](organizacoes.md#o-último-owner) e [Convites](organizacoes.md#convites). O `ClsModule` não monta middleware: o contexto só existe dentro de um método transacional.
 
 Dentro de um método transacional:
 
