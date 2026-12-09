@@ -1,7 +1,7 @@
 import { connection } from 'next/server';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
-import type { Organization } from '../organization';
+import type { Member, Organization } from '../organization';
 import { listMembers } from './list-members.api';
 import { OrganizationMembersView } from './organization-members-view';
 
@@ -13,9 +13,12 @@ import { OrganizationMembersView } from './organization-members-view';
 export async function OrganizationMembers({
   organization,
   searchParams,
+  memberActions,
 }: {
   organization: Organization;
   searchParams: SearchParams;
+  /** The actions on a member, in their row: the page composes them. */
+  memberActions?: (member: Member) => React.ReactNode;
 }) {
   await connection();
   const cursor = await tokenOf(searchParams, 'membersCursor');
@@ -30,6 +33,10 @@ export async function OrganizationMembers({
     );
   }
   return (
-    <OrganizationMembersView organization={organization} page={answer.data} />
+    <OrganizationMembersView
+      organization={organization}
+      page={answer.data}
+      memberActions={memberActions}
+    />
   );
 }

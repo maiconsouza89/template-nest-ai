@@ -267,3 +267,15 @@ export async function membersOf(organizationId: string): Promise<Member[]> {
 export async function limitInvitationPreviews(): Promise<void> {
   await fakeApi('/__invitations/limit', 'POST');
 }
+
+/** Makes `email` a member of the organization of `organizationId`, as `role`. */
+export async function addMember(
+  organizationId: string,
+  email: string,
+  role: FakeMember['role'],
+): Promise<void> {
+  await fakeApi(`/__organizations/${organizationId}/members`, 'POST', {
+    email,
+    role,
+  });
+}

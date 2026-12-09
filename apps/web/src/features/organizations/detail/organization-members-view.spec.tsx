@@ -68,4 +68,35 @@ describe('OrganizationMembersView', () => {
 
     expect(screen.queryByRole('link', { name: 'Mais membros' })).toBeNull();
   });
+
+  it('puts in each row the actions it is given for the member', () => {
+    render(
+      <OrganizationMembersView
+        organization={ACME}
+        page={{ items: MEMBERS, nextCursor: null }}
+        memberActions={(each) => (
+          <button type="button">Remover {each.email}</button>
+        )}
+      />,
+    );
+
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0].querySelector('button')?.textContent).toBe(
+      'Remover ana@example.com',
+    );
+    expect(rows[1].querySelector('button')?.textContent).toBe(
+      'Remover bia@example.com',
+    );
+  });
+
+  it('has no actions without them', () => {
+    render(
+      <OrganizationMembersView
+        organization={ACME}
+        page={{ items: MEMBERS, nextCursor: null }}
+      />,
+    );
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

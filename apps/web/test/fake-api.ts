@@ -41,7 +41,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               of: 404 for any other, 400 for an id that
 //                               is not a UUID;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
-//                               the order of their `userId`.
+//                               the order of their `userId`;
+//   DELETE /api/v1/organizations/:id/members/:userId  removes the member,
+//                               as an owner (anyone) or an admin (members);
+//                               409 for the last owner.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -67,6 +70,8 @@ import type { components, operations } from '../src/lib/api/schema';
 //            "joinedAt"? }] }         an organization with those members:
 //                                     201 { "id" }, the ids growing in the
 //                                     order of creation;
+//   POST   /__organizations/:id/members { "email", "role" }  `email` joins
+//                                     the organization as `role`;
 //   GET    /__auth                    the sessions, the emails sent, the
 //                                     memberships of every organization
 //                                     and the requests received;
@@ -515,6 +520,19 @@ export async function startFakeApi(
       });
       return json(201, { id });
     }
+    // 04-remover
+    const joining = /^\/__organizations\/([^/]+)\/members$/.exec(path);
+    if (joining && method === 'POST') {
+      const { email, role } = await readJson(req);
+      const joined = organizations.find(({ id }) => id === joining[1]);
+      if (!joined || typeof email !== 'string' || typeof role !== 'string') {
+        return json(400, {
+          error: 'Join an organization with an email and a role.',
+        });
+      }
+      joined.members.push({ email, role: role as Role, joinedAt: CREATED_AT });
+      return json(201, {});
+    }
     if (path === '/__auth') {
       if (method === 'POST') {
         const body = await readJson(req);
@@ -559,7 +577,7 @@ export async function startFakeApi(
     const fromBrowser =
       req.headers.origin !== undefined ||
       req.headers['sec-fetch-site'] !== undefined;
-    if (method === 'POST' && fromBrowser) {
+    if (method !== 'GET' && method !== 'HEAD' && fromBrowser) {
       return problem(403, 'forbidden', 'Cross-origin request refused.');
     }
 
@@ -829,6 +847,50 @@ export async function startFakeApi(
         nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
       };
       return json(200, body);
+    }
+
+    // 04-remover
+    const member = /^\/api\/v1\/organizations\/([^/]+)\/members\/([^/]+)$/.exec(
+      path,
+    );
+    if (member && method === 'DELETE') {
+      const removing = authenticate();
+      if (!removing) return unauthorized();
+      // As the API: the guard of the verified email, before the ids.
+      if (!removing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'The email is not verified.');
+      }
+      const [, organizationId, userId] = member;
+      if (!UUID.test(userId)) return invalid('userId');
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      const removed = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!removed) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      // As `OrganizationsPolicy.removeMember`.
+      const { role } = read.viewed;
+      if (!(
+        role === 'owner' ||
+        (role === 'admin' && removed.role === 'member')
+      )) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (removed.role === 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      read.found.members = read.found.members.filter(
+        (each) => each !== removed,
+      );
+      res.writeHead(204);
+      return void res.end();
     }
 
     json(404, { error: 'Not found' });
