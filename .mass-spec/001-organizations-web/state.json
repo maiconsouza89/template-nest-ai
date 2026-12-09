@@ -49,7 +49,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/04-remover",
       "branch": "task/001-organizations-web/04-remover",
       "base": "29f2381d94c07e1ce081ca2331c48f23ca824b0b",
-      "merged": false
+      "merged": true
     },
     "05-convidar": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/05-convidar",
@@ -66,12 +66,8 @@
   },
   "next": [
     {
-      "task": "04-remover",
-      "do": "Fazer o merge de task/001-organizations-web/04-remover em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-remover merged"
-    },
-    {
       "task": "05-convidar",
-      "do": "Verificada; o merge espera 04-remover (ordem dos merges)."
+      "do": "Fazer o merge de task/001-organizations-web/05-convidar em spec/001-organizations-web seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-convidar merged"
     }
   ]
 }
