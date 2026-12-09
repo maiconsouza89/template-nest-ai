@@ -76,6 +76,15 @@ export const actionRefusedPath = (
     ...(email && { email }),
   });
 
+export const ROLE_CHANGED_NOTICE = 'role-changed';
+
+/** The organization, telling the role of the member of `email` changed. */
+export const roleChangedPath = (organizationId: string, email: string) =>
+  organizationNoticePath(organizationId, {
+    notice: ROLE_CHANGED_NOTICE,
+    email,
+  });
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */
