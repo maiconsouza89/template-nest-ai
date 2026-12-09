@@ -56,6 +56,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id/invitations  (05-convidar) its pending
 //                               invitations that did not expire, a page of
 //                               them, in the order of their ids.
+//   PATCH /api/v1/organizations/:id/members/:userId  (06-papeis) gives the
+//                               member `{ role }`, as an owner: 409 when the
+//                               only owner would stop being one.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -1099,6 +1102,53 @@ export async function startFakeApi(
         201,
         toInvitationResponse(storeInvitation(fields).invitation),
       );
+    }
+
+    // 06-papeis. In the order of the API: the session, the verified email,
+    // the ids and the body, the membership, the role, the member, then the
+    // last owner.
+    if (member && method === 'PATCH') {
+      const changing = authenticate();
+      if (!changing) return unauthorized();
+      if (!changing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'The email is not verified.');
+      }
+      const [, organizationId, userId] = member;
+      const { role } = await readJson(req);
+      const refused: string[] = [];
+      if (!UUID.test(userId)) refused.push('userId');
+      if (role !== 'owner' && role !== 'admin' && role !== 'member') {
+        refused.push('role');
+      }
+      if (refused.length > 0) return invalid(...refused);
+      const read = readOrganization(organizationId);
+      if (!read) return;
+      // As `OrganizationsPolicy.changeMemberRole`.
+      if (read.viewed.role !== 'owner') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const changed = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!changed) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (changed.role === 'owner' && role !== 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      changed.role = role as Role;
+      const body: Schemas['MemberResponse'] = {
+        userId,
+        email: changed.email,
+        role: changed.role,
+        joinedAt: changed.joinedAt,
+      };
+      return json(200, body);
     }
 
     json(404, { error: 'Not found' });
