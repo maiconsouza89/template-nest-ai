@@ -1,7 +1,10 @@
 {
   "task": "03-renomear",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "a842cb6a235d91b32d98a71e3f7e6db85fc49ff2"
+  },
+  "proposals": [],
+  "last_return": "Commit a842cb6: fluxo rename/ (api, estado, Server Action, formulário, seção sob canRename), organization-problems.ts (ORGANIZATION_PROBLEMS, OrganizationActionState, refusedState), API falsa com PATCH /organizations/:id; CA-09, CA-10, CA-27 e checks passam. Desvios: refusedState(problem, values, messages?, fields?) chama refusedMessages por dentro; novo organization-action-error.tsx (OrganizationActionError) na raiz da feature; título da seção 'Nome da organização'; field exportado em support.ts; isOrganizationName na API falsa; e2e não rodado falhando antes."
 }
