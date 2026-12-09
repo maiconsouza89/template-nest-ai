@@ -34,8 +34,6 @@ export default defineConfig({
         'pnpm run prepare:standalone && node .next/standalone/apps/web/server.js',
       env: {
         API_URL: FAKE_API_URL,
-        // Only for the tests: the base64 of 32 bytes.
-        SESSION_SECRET: Buffer.alloc(32, 'e2e').toString('base64'),
         PORT: '3901',
         HOSTNAME: 'localhost',
       },

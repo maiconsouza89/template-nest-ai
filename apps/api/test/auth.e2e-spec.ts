@@ -1,9 +1,8 @@
-import { PasswordResetService, TokenService } from '@nestjs/authentication';
+import { PasswordResetService } from '@nestjs/authentication';
 import { MailError } from '@nestjs/mail';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { tokenPairResponseSchema } from '../src/auth/auth.mapper.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
 import { PasswordChangedNotifier } from '../src/auth/password-changed.notifier.js';
 import {
@@ -11,6 +10,7 @@ import {
   logs,
   mailbox,
   PROBLEM_JSON,
+  sessionCookie,
   signIn,
 } from './create-test-app.js';
 
@@ -22,19 +22,26 @@ const RESET_PAGE = '/reset-password';
 describe('Authentication (e2e)', () => {
   let app: NestNodeApplication;
 
-  const post = (path: string, body?: object, accessToken?: string) => {
+  // `cookie` as the web sends it back: `__Host-sid=<token>`.
+  const post = (path: string, body?: object, cookie?: string) => {
     const req = request(app.getHttpServer()).post(`/api/v1/auth/${path}`);
-    if (accessToken) req.auth(accessToken, { type: 'bearer' });
+    if (cookie) req.set('Cookie', cookie);
     return req.send(body);
   };
   const register = (email: string, password = PASSWORD) =>
     post('register', { email, password, organizationName: 'Acme' });
   const login = (email: string, password = PASSWORD) =>
     post('login', { email, password });
-  const me = (accessToken: string) =>
-    request(app.getHttpServer())
-      .get('/api/v1/users/me')
-      .auth(accessToken, { type: 'bearer' });
+  const me = (cookie: string) =>
+    request(app.getHttpServer()).get('/api/v1/users/me').set('Cookie', cookie);
+  // The session cookie a response sets, as the web keeps it: without its
+  // attributes.
+  const cookieOf = (res: request.Response): string => {
+    const setCookie = [res.headers['set-cookie'] ?? []].flat() as string[];
+    const session = setCookie.find((line) => line.startsWith('__Host-sid='));
+    if (!session) throw new Error('No session cookie in the response.');
+    return session.split(';')[0]!;
+  };
   // The token of the link to `page` in the latest mail sent to the address.
   const mailedToken = (email: string, page: string): string =>
     mailbox(app)
@@ -104,11 +111,11 @@ describe('Authentication (e2e)', () => {
         password: PASSWORD,
         organizationName: '  Acme  ',
       }).expect(201);
-      const { accessToken } = await app.get(TokenService).issue(user.id);
+      const cookie = await sessionCookie(app, user.id);
 
       const res = await request(app.getHttpServer())
         .get('/api/v1/organizations')
-        .auth(accessToken, { type: 'bearer' })
+        .set('Cookie', cookie)
         .expect(200);
 
       expect(res.body.items).toEqual([
@@ -196,17 +203,35 @@ describe('Authentication (e2e)', () => {
       await register('login@example.com').expect(201);
     });
 
-    it('answers 200 with an access token that lasts 15 minutes and a refresh token', async () => {
+    it('answers 200 with the account, and sets the cookie of a session that signs in', async () => {
       const res = await login('Login@example.com').expect(200);
 
-      expect(res.body).toEqual({
-        accessToken: expect.any(String),
-        expiresIn: 900,
-        refreshToken: expect.any(String),
-      });
-      tokenPairResponseSchema.parse(res.body);
-      const account = await me(res.body.accessToken).expect(200);
+      expect(userResponseSchema.parse(res.body).email).toBe(
+        'login@example.com',
+      );
+      const [setCookie] = [res.headers['set-cookie']].flat() as string[];
+      expect(setCookie).toMatch(/^__Host-sid=[\w-]+; /);
+      // The absolute lifetime of the session: 7 days.
+      expect(setCookie).toContain('Max-Age=604800');
+      expect(setCookie).toContain('Path=/');
+      expect(setCookie).toContain('HttpOnly');
+      expect(setCookie).toContain('Secure');
+      expect(setCookie).toContain('SameSite=Lax');
+      const account = await me(cookieOf(res)).expect(200);
       expect(account.body.email).toBe('login@example.com');
+    });
+
+    it('ends the session the request carried: against session fixation', async () => {
+      const { cookie: before } = await signIn(app, 'fixation@example.com');
+
+      const res = await post(
+        'login',
+        { email: 'login@example.com', password: PASSWORD },
+        before,
+      ).expect(200);
+
+      await me(before).expect(401);
+      await me(cookieOf(res)).expect(200);
     });
 
     it('answers the same 401 for a wrong password and an unknown email', async () => {
@@ -239,73 +264,69 @@ describe('Authentication (e2e)', () => {
     });
   });
 
-  describe('POST /auth/refresh', () => {
-    it('answers 200 with a new pair, whose access token works', async () => {
-      const first = await signIn(app, 'refresh@example.com');
+  describe('POST /auth/logout', () => {
+    it('answers 204, clears the cookie and ends the session at once', async () => {
+      const { cookie } = await signIn(app, 'logout@example.com');
 
-      const res = await post('refresh', {
-        refreshToken: first.refreshToken,
-      }).expect(200);
+      const res = await post('logout', undefined, cookie).expect(204, '');
 
-      expect(res.body).toEqual({
-        accessToken: expect.any(String),
-        expiresIn: 900,
-        refreshToken: expect.any(String),
-      });
-      expect(res.body.refreshToken).not.toBe(first.refreshToken);
-      await me(res.body.accessToken).expect(200);
+      expect([res.headers['set-cookie']].flat()).toEqual([
+        expect.stringMatching(/^__Host-sid=; Max-Age=0; /),
+      ]);
+      await me(cookie).expect(401);
     });
 
-    it('answers 401 and revokes the whole family when a spent token comes back', async () => {
-      const first = await signIn(app, 'stolen@example.com');
-      const { body: second } = await post('refresh', {
-        refreshToken: first.refreshToken,
-      }).expect(200);
+    it('answers 401 without a session', async () => {
+      const res = await post('logout').expect(401);
 
-      const reused = await post('refresh', {
-        refreshToken: first.refreshToken,
-      }).expect(401);
-
-      expect(reused.headers['content-type']).toMatch(PROBLEM_JSON);
-      expect(reused.body.type).toBe('/problems/invalid_refresh_token');
-      // The newest token of the family stopped working too.
-      await post('refresh', { refreshToken: second.refreshToken }).expect(401);
+      expect(res.body.type).toBe('/problems/missing_credentials');
     });
   });
 
-  describe('POST /auth/logout', () => {
-    it('answers 204 and revokes the refresh token', async () => {
-      const { accessToken, refreshToken } = await signIn(
-        app,
-        'logout@example.com',
-      );
+  // The web calls the API from its server, which sends neither `Origin` nor
+  // `Sec-Fetch-Site`: every other test here passes that way. A browser that
+  // sends a write from another site's page carries one of them.
+  describe('a write from another origin', () => {
+    it.each([
+      ['Origin', 'https://evil.example'],
+      ['Sec-Fetch-Site', 'cross-site'],
+    ])(
+      'answers 403 with %s of another site, and the session goes on',
+      async (header, value) => {
+        const { cookie } = await signIn(app, `csrf-${header}@example.com`);
 
-      await post('logout', { refreshToken }, accessToken).expect(204, '');
+        const res = await post('logout', undefined, cookie)
+          .set(header, value)
+          .expect(403);
 
-      await post('refresh', { refreshToken }).expect(401);
-    });
+        expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+        await me(cookie).expect(200);
+      },
+    );
 
-    it('answers 401 without an access token, and revokes nothing', async () => {
-      const { refreshToken } = await signIn(app, 'anonymous@example.com');
+    it('answers 403 to a login from another origin, and sets no cookie', async () => {
+      const res = await post('login', {
+        email: 'login@example.com',
+        password: PASSWORD,
+      })
+        .set('Origin', 'https://evil.example')
+        .expect(403);
 
-      const res = await post('logout', { refreshToken }).expect(401);
-
-      expect(res.headers['www-authenticate']).toMatch(/^Bearer/);
-      await post('refresh', { refreshToken }).expect(200);
+      expect(res.headers['set-cookie']).toBeUndefined();
     });
   });
 
   describe('POST /auth/email/verify', () => {
     it('answers 200 and marks the email verified', async () => {
       const { body: user } = await register('verify@example.com').expect(201);
-      const tokens = await app.get(TokenService).issue(user.id);
+      const cookie = await sessionCookie(app, user.id);
       const token = mailedToken('verify@example.com', VERIFY_PAGE);
 
       await post('email/verify', { token }).expect(200, {
         emailVerified: true,
       });
 
-      const account = await me(tokens.accessToken).expect(200);
+      const account = await me(cookie).expect(200);
       expect(account.body.emailVerified).toBe(true);
     });
 
@@ -324,20 +345,17 @@ describe('Authentication (e2e)', () => {
   describe('POST /auth/email/verification', () => {
     it('answers 202 and mails a new link, and the links sent before stop working', async () => {
       const { body: user } = await register('again@example.com').expect(201);
-      const tokens = await app.get(TokenService).issue(user.id);
+      const cookie = await sessionCookie(app, user.id);
       const first = mailedToken('again@example.com', VERIFY_PAGE);
 
-      await post('email/verification', undefined, tokens.accessToken).expect(
-        202,
-        '',
-      );
+      await post('email/verification', undefined, cookie).expect(202, '');
 
       const second = mailedToken('again@example.com', VERIFY_PAGE);
       await post('email/verify', { token: first }).expect(422);
       await post('email/verify', { token: second }).expect(200);
     });
 
-    it('answers 401 without an access token, and mails nothing', async () => {
+    it('answers 401 without a session, and mails nothing', async () => {
       await post('email/verification').expect(401);
 
       expect(mailbox(app).mails).toHaveLength(0);
@@ -367,9 +385,9 @@ describe('Authentication (e2e)', () => {
   });
 
   describe('POST /auth/password/reset', () => {
-    it('answers 200, changes the password and revokes the refresh tokens', async () => {
+    it('answers 200, changes the password and ends every session of the account', async () => {
       await register('reset@example.com').expect(201);
-      const { body: before } = await login('reset@example.com').expect(200);
+      const before = cookieOf(await login('reset@example.com').expect(200));
       await forgot('reset@example.com');
       const token = mailedToken('reset@example.com', RESET_PAGE);
 
@@ -379,13 +397,12 @@ describe('Authentication (e2e)', () => {
       );
 
       await login('reset@example.com', PASSWORD).expect(401);
-      await post('refresh', { refreshToken: before.refreshToken }).expect(401);
-      const { body: after } = await login(
-        'reset@example.com',
-        NEW_PASSWORD,
-      ).expect(200);
+      await me(before).expect(401);
+      const after = cookieOf(
+        await login('reset@example.com', NEW_PASSWORD).expect(200),
+      );
       // The link reached the address, so the email is verified too.
-      const account = await me(after.accessToken).expect(200);
+      const account = await me(after).expect(200);
       expect(account.body.emailVerified).toBe(true);
     });
 
@@ -481,30 +498,25 @@ describe('Authentication (e2e)', () => {
       ).toEqual({ $ref: '#/components/schemas/UserResponse' });
       expect(
         responses('login')['200'].content['application/json'].schema,
-      ).toEqual({ $ref: '#/components/schemas/TokenPairResponse' });
-      expect(body.components.schemas.TokenPairResponse.example).toMatchObject({
-        expiresIn: 900,
-      });
+      ).toEqual({ $ref: '#/components/schemas/UserResponse' });
     });
   });
 
-  it('answers 401 with an invalid_token challenge to a token it did not sign', async () => {
-    const res = await me('not.a.token').expect(401);
+  // An unknown cookie is no credentials: browsers keep sending stale ones.
+  it('answers 401 missing_credentials to a cookie it did not issue', async () => {
+    const res = await me('__Host-sid=not-a-session').expect(401);
 
-    expect(res.headers['www-authenticate']).toContain('error="invalid_token"');
-    expect(res.body.type).toBe('/problems/unauthorized');
+    expect(res.body.type).toBe('/problems/missing_credentials');
   });
 
   it.each([
     ['a user that no longer exists', '0198c0de-0000-7000-8000-000000000000'],
-    ['a subject that is not a user id', 'service-account'],
-  ])('answers 401 to the token of %s', async (_case, subject) => {
-    const { accessToken } = await app.get(TokenService).issue(subject);
-
-    await me(accessToken).expect(401);
+    ['a user id that is not a uuid', 'service-account'],
+  ])('answers 401 to the session of %s', async (_case, userId) => {
+    await me(await sessionCookie(app, userId)).expect(401);
   });
 
-  it('boots in production, where the package refuses to keep tokens in memory', async () => {
+  it('boots in production, where the package refuses to keep sessions in memory', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     onTestFinished(() => void vi.unstubAllEnvs());
 

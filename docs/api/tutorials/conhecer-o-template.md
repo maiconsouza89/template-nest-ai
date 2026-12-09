@@ -18,14 +18,13 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
    pnpm install
    ```
 
-2. Crie o `apps/api/.env` a partir do exemplo e gere o segredo que assina os tokens:
+2. Crie o `apps/api/.env` a partir do exemplo:
 
    ```bash
    cp apps/api/.env.example apps/api/.env
-   openssl rand -base64 32
    ```
 
-   Cole a saída do `openssl` em `JWT_SECRET=`, no `apps/api/.env`. As outras variáveis já servem para o ambiente local.
+   As variáveis do exemplo já servem para o ambiente local.
 
 3. Suba o PostgreSQL e o Mailpit, e crie as tabelas:
 
@@ -73,21 +72,21 @@ API=http://localhost:4000/api/v1
 2. Faça login:
 
    ```bash
-   curl -X POST $API/auth/login \
+   curl -i -X POST $API/auth/login \
      -H 'Content-Type: application/json' \
      -d '{"email":"voce@example.com","password":"correct horse battery"}'
    ```
 
-   A resposta traz `accessToken`, `refreshToken` e `expiresIn` (900 segundos). Guarde o access token:
+   A resposta traz a conta no corpo e, no header `Set-Cookie`, o cookie da sessão: `__Host-sid=...; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax`. A sessão vive no banco da API, e o cookie só a identifica. Guarde o nome e o valor, até o primeiro `;`:
 
    ```bash
-   TOKEN=<o valor de accessToken>
+   SID='__Host-sid=<o valor do cookie>'
    ```
 
 3. As tarefas pertencem a uma organização, e as rotas delas ficam sob a organização. Liste as suas:
 
    ```bash
-   curl $API/organizations -H "Authorization: Bearer $TOKEN"
+   curl $API/organizations -H "Cookie: $SID"
    ```
 
    Você deve ver a `Minha empresa`, com `"role":"owner"`. Guarde o endereço das tarefas dela:
@@ -100,7 +99,7 @@ API=http://localhost:4000/api/v1
 
    ```bash
    curl -i -X POST $TASKS \
-     -H "Authorization: Bearer $TOKEN" \
+     -H "Cookie: $SID" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Ler o tutorial"}'
    ```
@@ -136,7 +135,7 @@ O cadastro enviou um email, que o Mailpit segurou.
 
    Você deve ver `{"emailVerified":true}`.
 
-O mesmo access token já passa a valer para as tarefas: a API carrega a conta do banco a cada requisição.
+A mesma sessão já passa a valer para as tarefas: a API carrega a conta do banco a cada requisição.
 
 ## 4. Usar a feature de referência
 
@@ -146,7 +145,7 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
 
    ```bash
    curl -X POST $TASKS \
-     -H "Authorization: Bearer $TOKEN" \
+     -H "Cookie: $SID" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Ler o tutorial"}'
    ```
@@ -178,7 +177,7 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
 
    ```bash
    curl -X POST $TASKS \
-     -H "Authorization: Bearer $TOKEN" \
+     -H "Cookie: $SID" \
      -H 'Content-Type: application/json' \
      -d '{"title":"","status":"archived"}'
    ```
@@ -192,10 +191,10 @@ O mesmo access token já passa a valer para as tarefas: a API carrega a conta do
    ]
    ```
 
-4. Crie uma segunda conta, `outra@example.com`, repetindo os passos [2](#2-criar-uma-conta) e [3](#3-confirmar-o-email) com esse email, e guarde o access token dela em `OUTRA`. Não troque o `TASKS`: ele continua apontando para a sua organização. Com ele, peça a tarefa da primeira conta:
+4. Crie uma segunda conta, `outra@example.com`, repetindo os passos [2](#2-criar-uma-conta) e [3](#3-confirmar-o-email) com esse email, e guarde o cookie da sessão dela em `OUTRA`, no mesmo formato de `SID`. Não troque o `TASKS`: ele continua apontando para a sua organização. Com ele, peça a tarefa da primeira conta:
 
    ```bash
-   curl $TASKS/$ID -H "Authorization: Bearer $OUTRA"
+   curl $TASKS/$ID -H "Cookie: $OUTRA"
    ```
 
    Você deve ver `404` com `"type":"/problems/organization_not_found"`. A outra conta ganhou uma organização própria no cadastro e não é membro da sua; a resposta é a mesma de uma organização que não existe, e ela não descobre nem que o ID existe. Quem é membro da sua organização, de qualquer papel, vê e altera todas as tarefas dela.
@@ -318,12 +317,12 @@ git switch -c tutorial/prioridade
 
    ```bash
    curl -X POST $TASKS \
-     -H "Authorization: Bearer $TOKEN" \
+     -H "Cookie: $SID" \
      -H 'Content-Type: application/json' \
      -d '{"title":"Revisar o PR","priority":"high"}'
    ```
 
-   Você deve ver `"priority":"medium"` na primeira e `"priority":"high"` na segunda. Peça também a tarefa que você criou antes da mudança (`curl $TASKS/$ID -H "Authorization: Bearer $TOKEN"`): ela veio com `"priority":"medium"`, o padrão da coluna. E `"priority":"urgent"` responde `400`, com `path: "priority"` em `errors`.
+   Você deve ver `"priority":"medium"` na primeira e `"priority":"high"` na segunda. Peça também a tarefa que você criou antes da mudança (`curl $TASKS/$ID -H "Cookie: $SID"`): ela veio com `"priority":"medium"`, o padrão da coluna. E `"priority":"urgent"` responde `400`, com `path: "priority"` em `errors`.
 
 ### Os testes
 

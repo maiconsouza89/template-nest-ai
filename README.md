@@ -17,7 +17,7 @@ Starter opinativo para APIs REST em NestJS, feito para ser desenvolvido com agen
 | Base | NestJS 12 em ESM, TypeScript 6, Node.js 26, `NodeAdapter` |
 | Configuração e validação | Ambiente validado no boot e entrada das rotas validada com Zod 4 |
 | Banco | PostgreSQL 19 com Drizzle, migrations versionadas em SQL |
-| Autenticação | Cadastro, login, JWT, refresh token rotativo, verificação de email e redefinição de senha |
+| Autenticação | Cadastro, login com sessão no banco, verificação de email e redefinição de senha |
 | Autorização | Policies por feature; toda rota é negada até declarar quem pode chamá-la |
 | Erros | RFC 9457 (`application/problem+json`) com exceções do Nest e `errorCode` |
 | Operação | Logs estruturados, `/health` e `/ready`, encerramento limpo, limite de requisições, `helmet`, CORS e OpenAPI |
@@ -38,15 +38,11 @@ cd template-nest-ai
 pnpm install
 
 cp apps/api/.env.example apps/api/.env
-# Preencha JWT_SECRET no apps/api/.env com a saída de:
-openssl rand -base64 32
 
 docker compose up -d --wait   # PostgreSQL e Mailpit
 pnpm db:migrate               # cria as tabelas
 
 cp apps/web/.env.example apps/web/.env.local
-# Preencha SESSION_SECRET no apps/web/.env.local com outra saída de:
-openssl rand -base64 32
 
 pnpm dev                      # API em http://localhost:4000 e web em http://localhost:3000
 ```

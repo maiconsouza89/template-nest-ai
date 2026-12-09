@@ -19,7 +19,6 @@ import {
   requestsTo,
   resetAuth,
   sessionCookie,
-  setAccessTokenLifetime,
   setApiState,
   signIn,
   signUp,
@@ -161,7 +160,7 @@ test.describe('signing up', () => {
     await expect(page).toHaveURL('/account');
   });
 
-  test('over another session, revokes it', async ({ page, context }) => {
+  test('over another session, ends it', async ({ page, context }) => {
     // The form of a tab opened before the session existed.
     await page.goto('/register');
     const otherTab = await context.newPage();
@@ -170,9 +169,9 @@ test.describe('signing up', () => {
     await fillSignUp(page);
 
     await expect(header(page)).toContainText(CARLA);
-    expect((await readAuth()).families).toEqual([
-      { email: ANA, revoked: true },
-      { email: CARLA, revoked: false },
+    expect((await readAuth()).sessions).toEqual([
+      { email: ANA, ended: true },
+      { email: CARLA, ended: false },
     ]);
   });
 
@@ -187,9 +186,7 @@ test.describe('signing up', () => {
     await fillSignUp(page, { account: ANA });
 
     await expect(formAlert(page)).toContainText('Já existe uma conta');
-    expect((await readAuth()).families).toEqual([
-      { email: ANA, revoked: false },
-    ]);
+    expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: false }]);
   });
 
   test.describe('without JavaScript', () => {
@@ -305,23 +302,6 @@ test.describe('confirming the email', () => {
       main(page).getByRole('link', { name: 'Ir para a sua conta' }),
     ).toHaveAttribute('href', '/account');
     expect(await sessionCookie(context)).toBeDefined();
-  });
-
-  test('with an access token that is due, still tells it in the account', async ({
-    page,
-  }) => {
-    // Due at half of its life: the sign-up has 2 s to end before that.
-    await setAccessTokenLifetime(4);
-    await signUp(page);
-    await setAccessTokenLifetime(900);
-    const link = await verificationLink();
-    await page.waitForTimeout(4_200);
-    await page.goto(link);
-
-    await confirm(page).click();
-
-    await expect(page).toHaveURL('/account?notice=email-verified');
-    await expect(visibleText(page, 'Email confirmado')).toBeVisible();
   });
 
   test('a link of no use, without a session, sends to the login', async ({
@@ -446,13 +426,13 @@ test.describe('asking for another link', () => {
 
   test('a session the API refuses goes to the login', async ({ page }) => {
     await signUp(page);
-    // The API forgets the tokens: the cookie still decrypts.
+    // The API forgets the session: the cookie still holds its token.
     await resetAuth();
 
     await resend(page).click();
 
-    // Not through the renewal: the tokens are of a moment ago.
-    await expect(page).toHaveURL('/login?next=%2Faccount&reauth=1');
+    // The action drops the cookie itself.
+    await expect(page).toHaveURL('/login?next=%2Faccount');
   });
 });
 

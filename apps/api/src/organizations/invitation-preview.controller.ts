@@ -14,7 +14,7 @@ import {
 import { OrganizationsService } from './organizations.service.js';
 
 // The one public route of the organizations, apart from `OrganizationsController`,
-// whose routes all ask for the access token (`@ApiBearerAuth()` on the class).
+// whose routes all ask for the session cookie (`@ApiCookieAuth()` on the class).
 @Controller('organizations/invitations')
 export class InvitationPreviewController {
   constructor(private readonly organizations: OrganizationsService) {}

@@ -18,7 +18,7 @@ const TIMEOUT_MS = 5_000;
 
 /**
  * What the invitation of `token` is, asked to the API without spending it.
- * Anonymous, whatever the session: `api` sends no access token, and the API
+ * Anonymous, whatever the session: `api` sends no session cookie, and the API
  * limits it by IP. Throws when the API does not answer or answers another
  * error.
  */

@@ -33,13 +33,13 @@ Os três fluxos usam os mesmos passos para chegar ao token:
 
    A resposta é 200 com `{"emailVerified":true}`.
 
-4. Confira: faça login e chame `GET /api/v1/users/me` com o access token. O campo `emailVerified` vem `true`.
+4. Confira: faça login e chame `GET /api/v1/users/me` com o cookie da sessão. O campo `emailVerified` vem `true`.
 
-Para pedir outro link, use o access token da conta:
+Para pedir outro link, use o cookie da sessão da conta, que o login devolve no header `Set-Cookie` (`curl -i` o mostra). Mande o nome e o valor, até o primeiro `;`:
 
 ```bash
 curl -X POST http://localhost:4000/api/v1/auth/email/verification \
-  -H 'Authorization: Bearer <access token>'
+  -H 'Cookie: __Host-sid=<o valor do cookie>'
 ```
 
 A resposta é 202 e um email novo chega ao Mailpit. Os links enviados antes deixam de valer.
@@ -70,26 +70,26 @@ Precisa de uma conta cadastrada.
 
    A resposta é 200 com `{"passwordReset":true}`.
 
-4. Confira: faça login com a senha nova. A senha antiga responde 401, e os refresh tokens emitidos antes deixam de funcionar. No Mailpit chega também o email `Sua senha foi alterada`, sem link.
+4. Confira: faça login com a senha nova. A senha antiga responde 401, e as sessões abertas antes deixam de funcionar. No Mailpit chega também o email `Sua senha foi alterada`, sem link.
 
 Com o web rodando, o mesmo fluxo passa pelas páginas: `http://localhost:3000/forgot-password` pede o link, e o link do email abre `/reset-password`.
 
 ## Aceitar um convite
 
-Precisa de uma conta com o email verificado que seja `owner` de uma organização, como a de [Confirmar um email](#confirmar-um-email), e do access token dela.
+Precisa de uma conta com o email verificado que seja `owner` de uma organização, como a de [Confirmar um email](#confirmar-um-email), e do cookie da sessão dela.
 
 1. Pegue o id da organização:
 
    ```bash
    curl http://localhost:4000/api/v1/organizations \
-     -H 'Authorization: Bearer <access token do owner>'
+     -H 'Cookie: __Host-sid=<o cookie do owner>'
    ```
 
 2. Convide um email:
 
    ```bash
    curl -X POST http://localhost:4000/api/v1/organizations/<organizationId>/invitations \
-     -H 'Authorization: Bearer <access token do owner>' \
+     -H 'Cookie: __Host-sid=<o cookie do owner>' \
      -H 'Content-Type: application/json' \
      -d '{"email":"bia@example.com","role":"admin"}'
    ```
@@ -108,11 +108,11 @@ Precisa de uma conta com o email verificado que seja `owner` de uma organizaçã
 
 4. Cadastre a conta convidada, com o mesmo email, e faça login com ela. A conta não precisa confirmar o email.
 
-5. Mande o token com o access token da conta convidada:
+5. Mande o token com o cookie da sessão da conta convidada:
 
    ```bash
    curl -X POST http://localhost:4000/api/v1/organizations/invitations/accept \
-     -H 'Authorization: Bearer <access token da conta convidada>' \
+     -H 'Cookie: __Host-sid=<o cookie da conta convidada>' \
      -H 'Content-Type: application/json' \
      -d '{"token":"<token>"}'
    ```

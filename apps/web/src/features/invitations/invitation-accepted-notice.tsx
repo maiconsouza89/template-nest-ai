@@ -1,10 +1,7 @@
 import { CircleCheckIcon } from 'lucide-react';
 import { connection } from 'next/server';
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import {
-  INVITATION_ACCEPTED_NOTICE,
-  invitationAcceptedPath,
-} from '@/lib/navigation';
+import { INVITATION_ACCEPTED_NOTICE } from '@/lib/navigation';
 import { hasNotice, type SearchParams } from '@/lib/search-params';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { findOrganizationName } from './find-organization-name.api';
@@ -28,9 +25,7 @@ export async function InvitationAcceptedNotice({
     return null;
   }
   await connection();
-  // With an access token that is due, goes to `/session/refresh`, which
-  // comes back here.
-  const api = await getAuthenticatedApi(invitationAcceptedPath(organization));
+  const api = await getAuthenticatedApi();
   const name = api && (await findOrganizationName(api, organization));
   return name ? (
     <Alert role="status">

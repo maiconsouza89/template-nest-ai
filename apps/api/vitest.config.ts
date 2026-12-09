@@ -22,7 +22,6 @@ export default defineConfig({
       DATABASE_URL: 'postgres://test:test@localhost:5432/unused',
       SMTP_URL: 'smtp://localhost:1',
       MAIL_FROM: 'Test <no-reply@example.com>',
-      JWT_SECRET: 'test-secret-of-at-least-32-bytes!!',
       EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
       PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
       ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',

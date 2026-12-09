@@ -69,7 +69,7 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
 
    export async function OrganizationList() {
      await connection();
-     const api = await getAuthenticatedApi('/organizations');
+     const api = await getAuthenticatedApi();
      if (!api) return null;
      const result = await getOrganizations(api);
      if (result.status !== 'ok') return <p>Tente de novo em instantes.</p>;
@@ -84,7 +84,7 @@ Antes de começar, a rota precisa existir na API e estar no `apps/api/openapi.js
    ```
 
    - Peça o cliente dentro do componente, nunca no topo do módulo: ele lê os headers e o cookie da requisição.
-   - `getAuthenticatedApi()` recebe o caminho da página: com o access token na hora de renovar, ele redireciona para `/session/refresh`, que volta para esse caminho. Para o 401 e para as Server Actions, veja [Proteger uma página](proteger-uma-pagina.md).
+   - `getAuthenticatedApi()` manda a sessão em cada chamada, como o cookie que a API lê, e é `null` sem sessão. Para o 401 e para as Server Actions, veja [Proteger uma página](proteger-uma-pagina.md).
    - Os dois clientes repetem o `X-Forwarded-For` da requisição; veja [Sessão](../reference/sessao.md#x-forwarded-for).
 
 5. Use o componente numa página, dentro de `<Suspense>`; veja [Criar uma página](criar-uma-pagina.md).

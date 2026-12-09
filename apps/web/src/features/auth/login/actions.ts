@@ -4,14 +4,11 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { problemFieldErrors, problemMessage } from '@/lib/api/problems';
-import { getRequestApi } from '@/lib/api/request-api';
 import { textOf } from '@/lib/form/form-data';
 import { issueFieldErrors, refusedMessages } from '@/lib/form/form-state';
-import { revokeSession } from '@/lib/session/revoke-session';
 import { safeNext } from '@/lib/session/safe-next';
-import { createSession } from '@/lib/session/session';
+import { signIn } from '@/lib/session/sign-in';
 import { emailSchema } from '../account-schemas';
-import { requestTokens } from '../request-tokens.api';
 import {
   LOGIN_FIELDS,
   LOGIN_MESSAGES,
@@ -29,8 +26,8 @@ const loginSchema = z.object({
 });
 
 /**
- * Signs in: checks the form, asks the API for the tokens, revokes the
- * session the browser already had, writes the cookie and goes to `next`.
+ * Signs in: checks the form, asks the API for a session, writes its cookie
+ * and goes to `next`.
  */
 export async function login(
   _previous: LoginFormState,
@@ -46,7 +43,7 @@ export async function login(
     };
   }
 
-  const answer = await requestTokens(await getRequestApi(), parsed.data);
+  const answer = await signIn(parsed.data);
   if (!answer.ok) {
     const fieldErrors = problemFieldErrors(
       answer.problem,
@@ -58,11 +55,6 @@ export async function login(
       : { values, formError: problemMessage(answer.problem, LOGIN_PROBLEMS) };
   }
 
-  // Against session fixation: the session the browser had ends here, and
-  // the cookie written below is always a new one. Only now: a login the API
-  // refused leaves that session as it was.
-  await revokeSession();
-  await createSession(answer.data);
   redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
 }
 

@@ -1,7 +1,7 @@
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse } from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
 import {
   type PageQuery,
@@ -17,7 +17,7 @@ import { UsersPolicy } from './users.policy.js';
 import { type UserAccount, UsersService } from './users.service.js';
 
 @Controller('users')
-@ApiBearerAuth()
+@ApiCookieAuth()
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 

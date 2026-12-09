@@ -4,7 +4,7 @@ Referência da feature `users`: as rotas, a tabela, o que o `UsersService` ofere
 
 ## Rotas
 
-Ficam sob `/api/v1` e exigem o access token.
+Ficam sob `/api/v1` e exigem a sessão.
 
 | Rota | Quem pode | Resposta | Erros |
 |---|---|---|---|

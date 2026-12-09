@@ -3,7 +3,7 @@ import { Can } from '@nestjs/authorization';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -20,17 +20,12 @@ import {
   emailVerifiedResponseSchema,
   type PasswordResetResponse,
   passwordResetResponseSchema,
-  type TokenPairResponse,
-  tokenPairResponseSchema,
-  toTokenPairResponse,
 } from './auth.mapper.js';
 import {
   type ForgotPasswordInput,
   forgotPasswordSchema,
   type LoginInput,
   loginSchema,
-  type RefreshTokenInput,
-  refreshTokenSchema,
   type RegisterInput,
   registerSchema,
   type ResetPasswordInput,
@@ -66,39 +61,25 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @ApiOkResponse({
-    description: 'The tokens of the new session.',
-    standardSchema: tokenPairResponseSchema,
+    description:
+      'The account signed in. `Set-Cookie` carries the session cookie, `__Host-sid`, which every closed route asks for; the session the request carried ends.',
+    standardSchema: userResponseSchema,
   })
   async login(
     @Body({ schema: loginSchema }) body: LoginInput,
-  ): Promise<TokenPairResponse> {
-    return toTokenPairResponse(
-      await this.auth.login(body.email, body.password),
-    );
-  }
-
-  @Public()
-  @Post('refresh')
-  @HttpCode(200)
-  @ApiOkResponse({
-    description: 'A new pair; the refresh token sent is spent.',
-    standardSchema: tokenPairResponseSchema,
-  })
-  async refresh(
-    @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
-  ): Promise<TokenPairResponse> {
-    return toTokenPairResponse(await this.auth.refresh(body.refreshToken));
+  ): Promise<UserResponse> {
+    return toUserResponse(await this.auth.login(body.email, body.password));
   }
 
   @Post('logout')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @Can.Anyone()
   @HttpCode(204)
-  @ApiNoContentResponse({ description: 'The refresh token was revoked.' })
-  logout(
-    @Body({ schema: refreshTokenSchema }) body: RefreshTokenInput,
-  ): Promise<void> {
-    return this.auth.logout(body.refreshToken);
+  @ApiNoContentResponse({
+    description: 'The session ended; `Set-Cookie` clears its cookie.',
+  })
+  logout(): Promise<void> {
+    return this.auth.logout();
   }
 
   // A POST, never a GET: mail scanners and link previews follow the links of
@@ -118,7 +99,7 @@ export class AuthController {
   }
 
   @Post('email/verification')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @Can.Anyone()
   // Each call sends an email.
   @Throttle({ default: { limit: 3, ttl: 10 * 60_000 } })
@@ -152,7 +133,7 @@ export class AuthController {
   @HttpCode(200)
   @ApiOkResponse({
     description:
-      'The password was changed, and the refresh tokens of the account revoked.',
+      'The password was changed, and every session of the account ended.',
     standardSchema: passwordResetResponseSchema,
   })
   async resetPassword(

@@ -30,7 +30,7 @@ Como dar a uma rota um limite mais apertado que o padrão de 100 requisições p
    ```ts
    const res = await http()
      .post('/api/v1/reports/export')
-     .auth(accessToken, { type: 'bearer' })
+     .set('Cookie', cookie)
      .expect(201);
 
    expect(res.headers['x-ratelimit-limit']).toBe('5');

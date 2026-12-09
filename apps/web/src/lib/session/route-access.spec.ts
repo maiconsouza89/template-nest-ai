@@ -16,7 +16,7 @@ describe('decideRouteAccess', () => {
       '/login',
       '/register',
       '/register/invitation',
-      '/session/refresh',
+      '/session/end',
       '/verify-email',
       '/forgot-password',
       '/reset-password',
@@ -95,16 +95,25 @@ describe('decideRouteAccess', () => {
       },
     );
 
-    it('shows the login when the API refused the session', () => {
+    it('sends the login to its next, a path of the web', () => {
       expect(
         decideRouteAccess(
           request({
             pathname: '/login',
-            search: '?next=%2Faccount&reauth=1',
+            search: '?next=%2Ftasks%3Fpage%3D2',
             session: 'valid',
           }),
         ),
-      ).toEqual({ clearCookie: false });
+      ).toEqual({ redirectTo: '/tasks?page=2', clearCookie: false });
+      expect(
+        decideRouteAccess(
+          request({
+            pathname: '/login',
+            search: '?next=https%3A%2F%2Fevil.example.com',
+            session: 'valid',
+          }),
+        ),
+      ).toEqual({ redirectTo: '/account', clearCookie: false });
     });
 
     it.each(['/login', '/register'])(
@@ -119,7 +128,7 @@ describe('decideRouteAccess', () => {
     );
   });
 
-  describe('with a cookie that does not decrypt or has expired', () => {
+  describe('with a cookie that is not the token of a session', () => {
     it('drops the cookie and sends a closed route to the login', () => {
       expect(
         decideRouteAccess(

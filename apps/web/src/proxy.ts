@@ -1,14 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { loadEnv } from './lib/env';
 import {
   EXPIRED_SESSION_COOKIE,
   SESSION_COOKIE,
-  unsealSession,
+  sessionStateOf,
 } from './lib/session/cookie';
-import {
-  decideRouteAccess,
-  type SessionState,
-} from './lib/session/route-access';
+import { decideRouteAccess } from './lib/session/route-access';
 
 /**
  * The optimistic check: runs before every route, reads only the cookie and
@@ -16,13 +12,13 @@ import {
  * API: the real check is `getCurrentUser()`, in the page or the Server
  * Action.
  */
-export async function proxy(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const { redirectTo, clearCookie } = decideRouteAccess({
     method: request.method,
     pathname,
     search,
-    session: await readSessionState(request),
+    session: sessionStateOf(request.cookies.get(SESSION_COOKIE)?.value),
   });
 
   const response = redirectTo
@@ -30,13 +26,6 @@ export async function proxy(request: NextRequest) {
     : NextResponse.next();
   if (clearCookie) response.cookies.set(...EXPIRED_SESSION_COOKIE);
   return response;
-}
-
-async function readSessionState(request: NextRequest): Promise<SessionState> {
-  const value = request.cookies.get(SESSION_COOKIE)?.value;
-  if (value === undefined) return 'none';
-  const session = await unsealSession(value, loadEnv().SESSION_SECRET);
-  return session ? 'valid' : 'invalid';
 }
 
 export const config = {

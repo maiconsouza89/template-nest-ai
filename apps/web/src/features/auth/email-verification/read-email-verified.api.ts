@@ -6,8 +6,7 @@ const TIMEOUT_MS = 10_000;
 
 /**
  * Whether the email of the account of `api` is verified, asked to the API
- * now. `null` when the API does not take the access token or does not
- * answer.
+ * now. `null` when the API does not take the session or does not answer.
  */
 export async function readEmailVerified(
   api: ApiClient,

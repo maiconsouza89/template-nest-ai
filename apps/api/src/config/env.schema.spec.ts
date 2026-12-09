@@ -5,7 +5,6 @@ const required = {
   DATABASE_URL: 'postgres://app:app@localhost:5432/app',
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'App <no-reply@example.com>',
-  JWT_SECRET: 'a'.repeat(32),
   EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
   PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
   ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
@@ -44,14 +43,6 @@ describe('envSchema', () => {
     ).toEqual(expected);
   });
 
-  it('measures JWT_SECRET in bytes, not characters', () => {
-    // 16 characters of 2 bytes each.
-    const secret = 'é'.repeat(16);
-    expect(
-      envSchema.parse({ ...required, JWT_SECRET: secret }).JWT_SECRET,
-    ).toBe(secret);
-  });
-
   it('coerces PORT to a number', () => {
     expect(envSchema.parse({ ...required, PORT: '8080' }).PORT).toBe(8080);
   });
@@ -80,14 +71,12 @@ describe('envSchema', () => {
     ['SMTP_URL', { SMTP_URL: 'http://localhost:1025' }],
     ['SMTP_URL', { SMTP_URL: 'smtp:localhost:1025' }],
     ['MAIL_FROM', { MAIL_FROM: undefined }],
-    ['JWT_SECRET', { JWT_SECRET: undefined }],
     ['PASSWORD_RESET_URL', { PASSWORD_RESET_URL: undefined }],
     ['PASSWORD_RESET_URL', { PASSWORD_RESET_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: undefined }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'ftp://example.com' }],
     ['ORGANIZATION_INVITATION_URL', { ORGANIZATION_INVITATION_URL: undefined }],
-    ['JWT_SECRET', { JWT_SECRET: 'a'.repeat(31) }],
     ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });

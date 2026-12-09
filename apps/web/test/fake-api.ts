@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   createServer,
   type IncomingHttpHeaders,
@@ -15,10 +15,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               the verification email of it; or, with an
 //                               invitation token, a member of Acme, its
 //                               email verified, and no email;
-//   POST /api/v1/auth/login     a new token pair, of a new family;
-//   POST /api/v1/auth/refresh   exchanges a refresh token, once: one that
-//                               comes back revokes its family;
-//   POST /api/v1/auth/logout    revokes the family of the refresh token;
+//   POST /api/v1/auth/login     the account, and the cookie of a new session
+//                               in `Set-Cookie`; the session of the request
+//                               ends;
+//   POST /api/v1/auth/logout    ends the session of the cookie;
 //   POST /api/v1/auth/email/verify        verifies the email of the account
 //                               of a token of an email, once;
 //   POST /api/v1/auth/email/verification  another verification email, which
@@ -26,9 +26,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST /api/v1/auth/password/forgot  a reset email, to an account that
 //                               exists: 5 links, then 429;
 //   POST /api/v1/auth/password/reset   sets the password of the account of a
-//                               token of an email, once, revokes its families
+//                               token of an email, once, ends its sessions
 //                               and sends the email that tells it;
-//   GET  /api/v1/users/me       the account of the access token;
+//   GET  /api/v1/users/me       the account of the session of the cookie;
 //   POST /api/v1/organizations/invitations/preview  the invitation of a
 //                               token, without spending it;
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
@@ -36,8 +36,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               becomes a member, its email verified;
 //   GET  /api/v1/organizations      the organizations of the account;
 //   GET  /api/v1/organizations/:id  an organization the account is a member of.
-// The authentication has state: accounts are created, tokens are issued,
-// expire and are revoked, and emails are sent. So do the invitations.
+// The authentication has state: accounts are created, sessions open and end,
+// and emails are sent. So do the invitations. As the API, a POST that a
+// browser sends from another site (`Origin` or `Sec-Fetch-Site`) is a 403:
+// the web must not pass those headers on.
 //
 // The tests drive it through the routes under `/__`:
 //   POST   /__state  { "state" }      what the whole API answers:
@@ -45,9 +47,8 @@ import type { components, operations } from '../src/lib/api/schema';
 //            database-down  `/ready` answers the 503 problem of the API;
 //            offline        the socket closes with no response, as when the
 //                           API is down.
-//   POST   /__auth   { "expiresIn" }  seconds an access token lasts, from now on;
 //   POST   /__auth   { "refuseNextLogin": true }  the next login answers 429;
-//   POST   /__auth/revoke             revokes every family, as a password reset;
+//   POST   /__auth/revoke             ends every session, as a password reset;
 //   POST   /__auth/unverify { "email" }  the email of the account is no
 //                                     longer verified;
 //   POST   /__invitations { "email" }  ana, owner of Acme, invites `email`
@@ -55,15 +56,14 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__invitations/cancel      cancels every invitation;
 //   POST   /__invitations/limit       the preview answers 429, until the
 //                                     next DELETE /__auth;
-//   GET    /__auth                    the families, the emails sent, the
+//   GET    /__auth                    the sessions, the emails sent, the
 //                                     memberships and the requests received;
-//   DELETE /__auth                    forgets tokens, families, emails,
+//   DELETE /__auth                    forgets sessions, emails,
 //                                     invitations, memberships, requests and
 //                                     the accounts created.
 
 type Schemas = components['schemas'];
 type User = Schemas['UserResponse'];
-type TokenPair = Schemas['TokenPairResponse'];
 type Problem = Schemas['ProblemDetails'];
 type OrganizationPage =
   operations['OrganizationsController_list_api_v1']['responses'][200]['content']['application/json'];
@@ -72,11 +72,17 @@ export type FakeApiState = 'ok' | 'database-down' | 'offline';
 
 const STATES: readonly string[] = ['ok', 'database-down', 'offline'];
 
-/** A refresh token family: one login. */
-export interface FakeFamily {
+/** A session: one login. */
+export interface FakeSession {
   email: string;
-  revoked: boolean;
+  ended: boolean;
 }
+
+/** The cookie of the session, as the API names it. */
+const SESSION_COOKIE = '__Host-sid';
+
+/** The lifetime of a session, in seconds: the absolute one of the API. */
+export const FAKE_SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 
 /** A request the API received, as the tests see it. */
 export interface FakeRequest {
@@ -102,7 +108,7 @@ export interface FakeMembership {
 
 /** What `GET /__auth` answers. */
 export interface FakeAuthReport {
-  families: FakeFamily[];
+  sessions: FakeSession[];
   emails: FakeEmail[];
   memberships: FakeMembership[];
   requests: FakeRequest[];
@@ -128,8 +134,6 @@ export const FAKE_ACCOUNTS = {
   'ana@example.com': 'senha-da-ana-123',
   'bia@example.com': 'senha-da-bia-123',
 } as const satisfies Record<string, string>;
-
-const DEFAULT_EXPIRES_IN = 900;
 
 // The limit of `POST /auth/email/verification`. In the API, each 10 minutes.
 const VERIFICATION_EMAILS_LIMIT = 3;
@@ -231,10 +235,8 @@ export async function startFakeApi(
   host = '127.0.0.1',
 ): Promise<FakeApi> {
   let state: FakeApiState = 'ok';
-  let expiresIn = DEFAULT_EXPIRES_IN;
   let refuseNextLogin = false;
   let accounts = initialAccounts();
-  let families: FakeFamily[] = [];
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
   let memberships = initialMemberships();
@@ -273,31 +275,19 @@ export async function startFakeApi(
   };
   // By the token of a reset email that still works: whose it is.
   const resetTokens = new Map<string, string>();
-  // By access token: whose it is and when it expires, in ms since 1970.
-  const accessTokens = new Map<string, { email: string; expiresAt: number }>();
-  // By refresh token: its family, and whether it was already exchanged.
-  const refreshTokens = new Map<
-    string,
-    { family: FakeFamily; spent: boolean }
-  >();
-  /** What the API knows of the `refreshToken` of a body, if anything. */
-  const findRefreshToken = ({ refreshToken }: Record<string, unknown>) =>
-    typeof refreshToken === 'string'
-      ? refreshTokens.get(refreshToken)
-      : undefined;
-  /** A new token pair of `family`, with the lifetime of the moment. */
-  const issue = (family: FakeFamily): TokenPair => {
-    const pair: TokenPair = {
-      accessToken: randomUUID(),
-      expiresIn,
-      refreshToken: randomUUID(),
-    };
-    accessTokens.set(pair.accessToken, {
-      email: family.email,
-      expiresAt: Date.now() + expiresIn * 1000,
-    });
-    refreshTokens.set(pair.refreshToken, { family, spent: false });
-    return pair;
+  // By the token of its cookie: whose it is, and whether it ended.
+  const sessions = new Map<string, FakeSession>();
+  /** Opens a session of `email`, and gives back the token of its cookie. */
+  const openSession = (email: string): string => {
+    const token = randomBytes(32).toString('base64url');
+    sessions.set(token, { email, ended: false });
+    return token;
+  };
+  /** Ends every session of the account of `email`. */
+  const endSessionsOf = (email: string) => {
+    for (const session of sessions.values()) {
+      if (session.email === email) session.ended = true;
+    }
   };
 
   const server: Server = createServer(async (req, res) => {
@@ -332,8 +322,9 @@ export async function startFakeApi(
         'The request is invalid.',
         fields.map((field) => ({ path: field, message: 'Invalid input' })),
       );
+    // As the API: a missing, unknown or ended session is no credentials.
     const unauthorized = () =>
-      problem(401, 'unauthorized', 'The access token is invalid.');
+      problem(401, 'missing_credentials', 'Authentication is required.');
     const tooManyRequests = () =>
       problem(429, 'too_many_requests', 'Too many requests.');
     /** The 422 of a token of an invitation that is not pending. */
@@ -364,12 +355,18 @@ export async function startFakeApi(
       invitations.delete(token as string);
       return invitation;
     };
-    /** The account of the access token of the request, if still valid. */
+    /** The token of the session cookie of the request, if any. */
+    const sessionToken = (): string | undefined =>
+      req.headers.cookie
+        ?.split(';')
+        .map((pair) => pair.trim().split('='))
+        .find(([name]) => name === SESSION_COOKIE)?.[1];
+    /** The account of the session of the request, if it goes on. */
     const authenticate = (): Account | undefined => {
-      const token = req.headers.authorization?.replace(/^Bearer /, '');
-      const access = token ? accessTokens.get(token) : undefined;
-      return access && access.expiresAt > Date.now()
-        ? accounts.get(access.email)
+      const token = sessionToken();
+      const session = token ? sessions.get(token) : undefined;
+      return session && !session.ended
+        ? accounts.get(session.email)
         : undefined;
     };
 
@@ -383,8 +380,8 @@ export async function startFakeApi(
       return json(200, { state });
     }
     if (path === '/__auth/revoke' && method === 'POST') {
-      for (const family of families) family.revoked = true;
-      return json(200, { families });
+      for (const session of sessions.values()) session.ended = true;
+      return json(200, { sessions: [...sessions.values()] });
     }
     if (path === '/__auth/unverify' && method === 'POST') {
       const { email } = await readJson(req);
@@ -419,29 +416,25 @@ export async function startFakeApi(
     if (path === '/__auth') {
       if (method === 'POST') {
         const body = await readJson(req);
-        if (typeof body.expiresIn === 'number') expiresIn = body.expiresIn;
-        else if (body.refuseNextLogin === true) refuseNextLogin = true;
+        if (body.refuseNextLogin === true) refuseNextLogin = true;
         else return json(400, { error: `Unknown: ${JSON.stringify(body)}` });
-        return json(200, { expiresIn, refuseNextLogin });
+        return json(200, { refuseNextLogin });
       }
       if (method === 'DELETE') {
-        expiresIn = DEFAULT_EXPIRES_IN;
         refuseNextLogin = false;
         accounts = initialAccounts();
-        families = [];
         emails = [];
         requests = [];
         memberships = initialMemberships();
         limitPreviews = false;
         invitations.clear();
         resetRequests = 0;
-        accessTokens.clear();
-        refreshTokens.clear();
+        sessions.clear();
         verificationTokens.clear();
         resetTokens.clear();
       }
       const report: FakeAuthReport = {
-        families,
+        sessions: [...sessions.values()],
         emails,
         memberships,
         requests,
@@ -452,6 +445,14 @@ export async function startFakeApi(
     // ── The API ───────────────────────────────────────────────────────────
     if (state === 'offline') return void req.socket.destroy();
     requests.push({ method, path, headers: req.headers });
+
+    // As `app.enableCsrfProtection()`: the server of the web sends neither.
+    const fromBrowser =
+      req.headers.origin !== undefined ||
+      req.headers['sec-fetch-site'] !== undefined;
+    if (method === 'POST' && fromBrowser) {
+      return problem(403, 'forbidden', 'Cross-origin request refused.');
+    }
 
     if (path === '/health') return json(200, LIVE);
     if (path === '/ready') {
@@ -510,27 +511,23 @@ export async function startFakeApi(
       ) {
         return problem(401, 'invalid_credentials', 'Invalid credentials.');
       }
-      const family: FakeFamily = { email, revoked: false };
-      families.push(family);
-      return json(200, issue(family));
-    }
-
-    if (path === '/api/v1/auth/refresh' && method === 'POST') {
-      const token = findRefreshToken(await readJson(req));
-      // A spent token that comes back: two parties hold it.
-      if (token?.spent) token.family.revoked = true;
-      if (!token || token.spent || token.family.revoked) {
-        return problem(401, 'invalid_refresh_token', 'Invalid refresh token.');
-      }
-      token.spent = true;
-      return json(200, issue(token.family));
+      // As the API, against session fixation: the session of the request ends.
+      const replaced = sessions.get(sessionToken() ?? '');
+      if (replaced) replaced.ended = true;
+      const token = openSession(email);
+      res.setHeader(
+        'Set-Cookie',
+        `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      );
+      return json(200, accounts.get(email)!.user);
     }
 
     if (path === '/api/v1/auth/logout' && method === 'POST') {
       if (!authenticate()) return unauthorized();
-      const token = findRefreshToken(await readJson(req));
-      if (token) token.family.revoked = true;
-      res.writeHead(204);
+      sessions.get(sessionToken()!)!.ended = true;
+      res.writeHead(204, {
+        'Set-Cookie': `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      });
       return void res.end();
     }
 
@@ -604,9 +601,7 @@ export async function startFakeApi(
       owner.password = password as string;
       // The link reached the address.
       owner.user = { ...owner.user, emailVerified: true };
-      for (const family of families) {
-        if (family.email === email) family.revoked = true;
-      }
+      endSessionsOf(email);
       emails.push({ kind: 'password-changed', to: email });
       const body: Schemas['PasswordResetResponse'] = { passwordReset: true };
       return json(200, body);

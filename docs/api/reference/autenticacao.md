@@ -1,6 +1,6 @@
 # Autenticação
 
-Referência do cadastro, do login, do access token, do refresh token, do logout, da verificação de email, da redefinição de senha e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`: o `TokenService` para os tokens, o `EmailVerificationService` para a verificação de email e o `PasswordResetService` para a redefinição de senha. O porquê está no [ADR 0009](../../adr/0009-autenticar-com-os-pacotes-do-nest-jwt-bearer-e-refresh-rotativo-no-banco.md).
+Referência do cadastro, do login, da sessão, do logout, da verificação de email, da redefinição de senha e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`: o `SignInService` e o `SessionCookieProvider` para a sessão, o `EmailVerificationService` para a verificação de email e o `PasswordResetService` para a redefinição de senha. O porquê está no [ADR 0023](../../adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md).
 
 ## Rotas
 
@@ -9,9 +9,8 @@ Ficam sob `/api/v1`.
 | Rota | Acesso | Body | Resposta | Erros |
 |---|---|---|---|---|
 | `POST /auth/register` | Pública | `{ email, password, organizationName }` ou `{ email, password, invitationToken }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests`; com `invitationToken`, também 403 `invitation_email_mismatch` e 422 `invalid_invitation_token` |
-| `POST /auth/login` | Pública | `{ email, password }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_credentials`, 429 `too_many_requests` |
-| `POST /auth/refresh` | Pública | `{ refreshToken }` | 200 com `{ accessToken, expiresIn, refreshToken }` | 400 `validation_error`, 401 `invalid_refresh_token` |
-| `POST /auth/logout` | Qualquer usuário autenticado | `{ refreshToken }` | 204, sem corpo | 400 `validation_error`, 401 `missing_credentials` ou `unauthorized` |
+| `POST /auth/login` | Pública | `{ email, password }` | 200 com a conta, no formato de `GET /users/me`, e o cookie da sessão em `Set-Cookie` | 400 `validation_error`, 401 `invalid_credentials`, 403 de outra origem, 429 `too_many_requests` |
+| `POST /auth/logout` | Qualquer usuário autenticado | nenhum | 204, sem corpo, com o `Set-Cookie` que apaga o cookie | 401 `missing_credentials`, 403 de outra origem |
 | `POST /auth/email/verify` | Pública | `{ token }` | 200 com `{ "emailVerified": true }` | 400 `validation_error`, 422 `invalid_email_verification_token` |
 | `POST /auth/email/verification` | Qualquer usuário autenticado | nenhum | 202, sem corpo | 401, 429 `too_many_requests` |
 | `POST /auth/password/forgot` | Pública | `{ email }` | 202, sem corpo | 400 `validation_error`, 429 `too_many_requests` |
@@ -23,12 +22,11 @@ Toda rota declara a sua resposta de sucesso no [OpenAPI](pipeline-http.md#o-que-
 
 | Schema | Componente | Rotas |
 |---|---|---|
-| `userResponseSchema`, de `users` | `UserResponse` | `register` |
-| `tokenPairResponseSchema` | `TokenPairResponse` | `login`, `refresh` |
+| `userResponseSchema`, de `users` | `UserResponse` | `register`, `login` |
 | `emailVerifiedResponseSchema` | `EmailVerifiedResponse` | `email/verify` |
 | `passwordResetResponseSchema` | `PasswordResetResponse` | `password/reset` |
 
-O login e o refresh passam o `TokenPair` do pacote por `toTokenPairResponse`, que lista os três campos: um campo que o pacote acrescente só aparece na resposta depois de listado. As rotas sem corpo declaram o status: `logout` com `@ApiNoContentResponse`, `email/verification` e `password/forgot` com `@ApiAcceptedResponse`.
+O login responde a conta, e a sessão vai só no `Set-Cookie`. As rotas sem corpo declaram o status: `logout` com `@ApiNoContentResponse`, `email/verification` e `password/forgot` com `@ApiAcceptedResponse`.
 
 ### Cadastro
 
@@ -66,8 +64,10 @@ Com `invitationToken`, o cadastro aceita o convite junto: quem foi convidado e n
 - As regras de senha do cadastro não valem aqui: uma senha fora delas recebe o mesmo 401 de uma senha errada, e não um 400. O único teto é de 1024 caracteres; acima dele, 400 `validation_error`.
 - O `email` segue o formato do cadastro (`z.email()`, até 254 caracteres), depois de tirados os espaços das pontas: um texto que não é endereço, ou que traz o caractere NUL, responde 400 `validation_error`. Ao atualizar o Zod, confira se o formato de email mudou: um formato mais restrito recusaria no login contas cadastradas antes.
 - Email inexistente e senha errada recebem a mesma resposta, 401 `invalid_credentials`, no mesmo tempo: sem conta, a senha é conferida contra um hash fictício.
-- `expiresIn` é a validade do access token em segundos.
-- Cada login começa uma família de refresh tokens. Dois logins da mesma conta, em dois aparelhos, são duas famílias independentes.
+- Com a senha certa, o `AuthService` lê a conta e só então abre a sessão, pelo `SignInService.signIn()`. O pacote grava a sessão no banco e põe o cookie na resposta; veja [Sessão](#sessão).
+- **A sessão que a requisição trazia termina.** Um login com o cookie de outra sessão, da mesma conta ou de outra, apaga aquela sessão e abre uma nova, contra fixação de sessão. Um login recusado não mexe nela.
+- Cada login abre uma sessão. Dois logins da mesma conta, em dois navegadores, são duas sessões independentes.
+- Um login que chega de outra origem (com `Origin` ou `Sec-Fetch-Site` de outro site) recebe 403, e nenhuma sessão é aberta; veja [Outra origem](#outra-origem).
 - O login não refaz o hash. Uma mudança no custo do `PasswordHasher` vale só para senhas novas ou redefinidas; as contas antigas seguem com o hash que têm.
 - Uma conta com o email não verificado faz login; veja [Verificação de email](#verificação-de-email).
 
@@ -80,58 +80,56 @@ Content-Type: application/json
 
 ```http
 HTTP/1.1 200 OK
+Set-Cookie: __Host-sid=ZDAJLsyVBFLs9NJBYeKgqcyue0x1bC64z1gvvKVKvFo; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax
 
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-  "expiresIn": 900,
-  "refreshToken": "kJ8mQ2..."
+  "id": "0198c0de-0000-7000-8000-000000000000",
+  "email": "ana@example.com",
+  "emailVerified": true,
+  "role": "user",
+  "createdAt": "2026-12-01T12:00:00.000Z",
+  "updatedAt": "2026-12-01T12:00:00.000Z"
 }
 ```
 
-### Refresh
-
-Troca um refresh token por um par novo: outro access token e outro refresh token. O refresh token enviado fica gasto.
-
-- O cliente guarda o refresh token novo e descarta o anterior.
-- Token desconhecido, vencido, revogado ou já gasto recebe a mesma resposta, 401 `invalid_refresh_token`. O cliente faz login de novo.
-- Um token gasto que volta revoga a família inteira; veja [Refresh token](#refresh-token).
-- `refreshToken` tem de 1 a 512 caracteres; fora disso, 400.
-
 ### Logout
 
-Revoga a família do refresh token enviado: aquele login deixa de poder renovar o access token. Os outros logins da conta continuam valendo.
+Termina a sessão do cookie: ela é apagada do banco, e o cookie seguinte com o mesmo token recebe 401. As outras sessões da conta continuam valendo.
 
-- A rota é fechada: exige um access token válido. Com o access token vencido, o cliente troca o refresh token primeiro e sai com o par novo.
-- Responde 204 também para um token desconhecido ou já revogado, para não revelar quais tokens existem.
-- Vale para qualquer token da família, inclusive um já gasto.
-- O access token já emitido continua valendo até vencer.
+- A rota é fechada: exige uma sessão válida. Sem ela, 401 `missing_credentials`.
+- A resposta traz `Set-Cookie: __Host-sid=; Max-Age=0`, que apaga o cookie de quem o guarda.
 
-## Access token
+## Sessão
 
-- JWT assinado com HS256 e o segredo de `JWT_SECRET`; veja [Configuração](#configuração).
-- Vale 15 minutos.
-- Só identifica o usuário, na claim `sub`. Não carrega papel nem email.
-- Não pode ser revogado antes de vencer, nem pelo logout nem pela redefinição de senha. Trocar `JWT_SECRET` invalida todos os access tokens já emitidos.
-- Quando vence, o cliente pede outro em `POST /auth/refresh`.
+- O cookie é `__Host-sid`, o nome de `SESSION_COOKIE_NAME`, em `apps/api/src/config/auth.config.ts`. Ele é `HttpOnly`, `Secure`, `SameSite=Lax`, com `Path=/` e sem `Domain`, os padrões do pacote. O `Max-Age` é o prazo absoluto da sessão, 7 dias.
+- O valor é um token opaco, de 32 bytes aleatórios em base64url. O banco guarda só o SHA-256 dele, na tabela [`sessions`](#tabela-sessions): o token existe só no cookie.
+- **Dois prazos.** A sessão termina depois de 1 dia sem requisição (`idleTtl`) ou 7 dias depois do login, por mais que seja usada (`absoluteTtl`). Depois disso o usuário faz login de novo.
+- **A atividade é gravada no máximo uma vez por minuto** (`touchInterval`): uma requisição que chega até 1 minuto depois da última gravação não escreve no banco.
+- **Revogar é apagar.** O logout, a [redefinição de senha](#o-que-a-redefinição-faz) e uma conta apagada terminam a sessão na requisição seguinte: não há token que siga valendo até vencer.
+- O cookie não muda enquanto a sessão dura: o pacote não o regrava a cada requisição.
 
-O cliente o envia em toda requisição a uma rota fechada:
+O cliente devolve o cookie em toda requisição a uma rota fechada:
 
 ```http
 GET /api/v1/users/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+Cookie: __Host-sid=ZDAJLsyVBFLs9NJBYeKgqcyue0x1bC64z1gvvKVKvFo
 ```
 
-## Refresh token
+O cliente da API é o [servidor do web](../../web/reference/sessao.md), que guarda o token no seu próprio cookie e o reenvia nesse header. O navegador não fala com a API.
 
-- Texto opaco, sem significado para o cliente. O banco guarda só o SHA-256 dele.
-- De uso único: cada troca em `POST /auth/refresh` gasta o token e emite o sucessor, na mesma família.
-- Vale 30 dias, contados da emissão. Cada troca recomeça a contagem.
-- Uma família dura no máximo 90 dias a partir do login, por mais que seja renovada. Depois disso o usuário faz login de novo.
-- **Reuso revoga a família.** Um token gasto que volta significa que duas partes o têm: a aplicação revoga a família inteira, inclusive o token mais novo, e as duas fazem login de novo. O `AuthService` registra um aviso no log. Duas trocas simultâneas do mesmo token contam como reuso: uma recebe o par novo, que já nasce revogado.
-- Trocar `JWT_SECRET` não invalida os refresh tokens.
-- A [redefinição de senha](#o-que-a-redefinição-faz) revoga todas as famílias da conta.
+### Outra origem
 
-O cliente deve fazer uma troca por vez e esperar a resposta: repetir a requisição com o mesmo token (um retry depois de um timeout, duas abas) revoga a família.
+`app.enableCsrfProtection()`, em `apps/api/src/configure-app.ts`, recusa com 403 toda escrita (`POST`, `PUT`, `PATCH`, `DELETE`) que um navegador manda de outra origem, com ou sem sessão. A decisão vem dos headers `Sec-Fetch-Site`, `Origin` e `Host`.
+
+| Requisição | Resultado |
+|---|---|
+| Sem `Sec-Fetch-Site` nem `Origin`: o servidor do web, `curl`, um script | Passa. |
+| `Sec-Fetch-Site: same-origin` ou `none`, ou `Origin` igual ao `Host` | Passa. |
+| `Origin` de uma origem de `CORS_ORIGINS` | Passa nas rotas públicas. Um login dessa origem ainda recebe 403, do pacote: o `session.trustedOrigins` fica vazio. |
+| Qualquer outra, com `Origin` ou `Sec-Fetch-Site` de outro site | 403, no [formato de erro](pipeline-http.md#erros). |
+
+- `GET`, `HEAD` e `OPTIONS` sempre passam.
+- O servidor do web não repassa o `Origin` nem o `Sec-Fetch-Site` do navegador. Se repassasse, a API recusaria as escritas dele.
 
 ## Links por email
 
@@ -177,7 +175,7 @@ A [redefinição de senha](#o-que-a-redefinição-faz) também marca o email com
 
 - Token desconhecido, já usado, vencido ou enviado para um endereço que não é mais o da conta recebe 422 `invalid_email_verification_token`. Veja [Token](#token).
 - Uma confirmação bem-sucedida apaga os outros links de verificação pendentes da conta.
-- A rota não exige access token: quem abre o link pode não estar logado naquele aparelho.
+- A rota não exige sessão: quem abre o link pode não estar logado naquele aparelho.
 
 ### Reenviar
 
@@ -202,7 +200,7 @@ Como quem esqueceu a senha define outra.
 2. Se o email tem conta, ela recebe um email com um link.
 3. O link abre a página de `PASSWORD_RESET_URL`, com o token.
 4. A página pede a senha nova e manda as duas coisas em `POST /auth/password/reset`.
-5. A API troca a senha, derruba os logins da conta e avisa a conta por email.
+5. A API troca a senha, termina as sessões da conta e avisa a conta por email.
 
 ### Pedir o link
 
@@ -229,12 +227,11 @@ Como quem esqueceu a senha define outra.
 | Efeito | Detalhe |
 |---|---|
 | Troca a senha | Grava o hash da senha nova, feito pelo `PasswordHasher`. |
-| Revoga os refresh tokens | Todas as famílias da conta. Quem conhecia a senha antiga faz login de novo, em todos os aparelhos. |
+| Termina as sessões | Todas as sessões da conta, pelo `reset()` do pacote. Quem conhecia a senha antiga faz login de novo, em todos os aparelhos, já na requisição seguinte. |
 | Invalida os outros links | Os links de redefinição pendentes da conta são apagados. |
 | Marca o email como verificado | O link chegou ao endereço, e isso prova que ele é da conta. Veja [Verificação de email](#verificação-de-email). |
 | Avisa a conta | Um email "Sua senha foi alterada" para o endereço da conta, sem link: diz quando, que os outros aparelhos foram desconectados e, se não foi a pessoa, que peça outra redefinição. Veja [O aviso de senha alterada](#o-aviso-de-senha-alterada). |
 
-- Os access tokens já emitidos continuam valendo até vencer, no máximo 15 minutos; veja [Access token](#access-token).
 - A redefinição não faz login: o cliente chama `POST /auth/login` com a senha nova.
 
 ### O aviso de senha alterada
@@ -247,28 +244,34 @@ O `PasswordChangedNotifier`, de `apps/api/src/auth/password-changed.notifier.ts`
 
 ## Armazenamento
 
-Cada store se registra no pacote com `AuthenticationStorage.registerSource`, e só os services do pacote o chamam. Os tokens ficam no PostgreSQL.
+Cada store se registra no pacote com `AuthenticationStorage.registerSource`, e só os services do pacote o chamam. As sessões e os tokens de email ficam no PostgreSQL.
 
 | Store | Arquivo | Registro | Guarda |
 |---|---|---|---|
-| `DrizzleRefreshTokenStore` | `apps/api/src/auth/refresh-token.store.ts` | `{ refreshTokens: this }` | Os refresh tokens. |
+| `DrizzleSessionStore` | `apps/api/src/auth/session.store.ts` | `{ sessions: this }` | As sessões. |
 | `DrizzleEmailTokenStore` | `apps/api/src/auth/email-token.store.ts` | `{ emailTokens: this }` | Os tokens de email, das duas finalidades. |
-| `EmptySessionStore` | `apps/api/src/auth/session.store.ts` | `{ sessions: this }` | Nada; veja [Store de sessões](#store-de-sessões). |
 
-- Com `NODE_ENV=production`, a aplicação não sobe se os refresh tokens, os tokens de email ou as sessões fossem ficar em memória, isto é, sem o store registrado.
-- `user_id` não tem chave estrangeira para `users`, nas duas tabelas. Os tokens de uma conta apagada ficam até vencer e não servem para nada: o access token de uma conta que não existe é recusado, e um token de email dela não confirma nem troca nada.
+- Com `NODE_ENV=production`, a aplicação não sobe se as sessões ou os tokens de email fossem ficar em memória, isto é, sem o store registrado.
+- `user_id` não tem chave estrangeira para `users`, nas duas tabelas. As sessões e os tokens de uma conta apagada ficam até vencer e não servem para nada: a sessão de uma conta que não existe é apagada na requisição que a traz, e um token de email dela não confirma nem troca nada.
 - Os vencidos saem pelo [job de limpeza](#job-de-limpeza).
 
-### Tabelas dos refresh tokens
+### Tabela `sessions`
 
-Declaradas em `apps/api/src/auth/refresh-tokens.table.ts`.
+Declarada em `apps/api/src/auth/sessions.table.ts`, criada pela migration `20261209010909_replace_refresh_tokens_with_sessions`, que também apaga as tabelas dos refresh tokens.
 
-| Tabela | Conteúdo |
+| Coluna | Conteúdo |
 |---|---|
-| `refresh_tokens` | Um token por linha, gasto ou não: o hash, a família, o usuário, as datas e, quando gasto, `used_at`. |
-| `revoked_refresh_token_families` | As famílias revogadas. Uma tabela à parte, para que um token gravado depois da revogação também esteja revogado. |
+| `id` | SHA-256 do token do cookie. Chave primária. |
+| `user_id` | A conta. |
+| `created_at` | O login. |
+| `expires_at` | O prazo absoluto, 7 dias depois do login. A atividade não o move. |
+| `last_active_at` | A última atividade gravada, de onde conta o prazo de inatividade. |
+| `mfa` | O segundo fator: `pending`, `verified` ou nulo (`sessions_mfa_check`). O template não usa segundo fator, e a coluna fica nula. |
+| `metadata` | Dados da sessão, como o navegador. O template não grava nenhum, e a coluna fica nula. |
 
-O store não apaga nada ao gravar: os tokens de famílias vencidas e as revogações vencidas só saem pelo job de limpeza.
+- O store grava campos nomeados, e o pacote confere o vencimento ao ler: uma sessão vencida pode continuar na tabela até o job de limpeza.
+- A gravação da atividade é um `UPDATE` condicional: só move `last_active_at` para a frente, e só numa sessão que ainda existe. Uma sessão apagada por um logout continua apagada.
+- O apagamento diz se foi esta chamada que apagou a linha: de um logout e de outra operação sobre a mesma sessão, só um vence.
 
 ### Tabela `email_tokens`
 
@@ -287,20 +290,13 @@ Declarada em `apps/api/src/auth/email-tokens.table.ts`.
 - A cada token gravado, o store apaga antes os tokens já vencidos, das duas finalidades: é o que o contrato do `EmailTokenStore` do pacote pede. Uma falha nesse `DELETE` falha a gravação, e nenhum token fica guardado sem ter sido enviado.
 - Não há teto de tokens pendentes. O que limita o crescimento da tabela é o [limite de requisições](#limite-de-requisições) das rotas que enviam email.
 
-### Store de sessões
-
-A aplicação não tem sessões: o login devolve tokens, e nada cria uma sessão. Mesmo assim, a redefinição do pacote encerra as sessões da conta e, com `NODE_ENV=production`, a aplicação não sobe sem um store de sessões registrado. O `EmptySessionStore` cumpre esse papel: é o store em memória do pacote, registrado de propósito, e fica sempre vazio.
-
-Uma aplicação que passe a usar sessões em cookie troca esse store por um no banco.
-
 ### Job de limpeza
 
 O `ExpiredTokensJob`, de `apps/api/src/auth/expired-tokens.job.ts`, apaga a cada hora cheia o que venceu, haja ou não gravações. É um `@Cron(CronExpression.EVERY_HOUR)` do `@nestjs/schedule`, registrado com `ScheduleModule.forRoot()` no `AppModule`. O job só chama o `deleteExpired(now)` de cada store e o `deleteExpiredInvitations(now)` do `OrganizationsService`, com o relógio do processo; as queries ficam nos stores e no repositório.
 
 | Tabela | O que sai |
 |---|---|
-| `refresh_tokens` | Os tokens de famílias que passaram do vencimento absoluto (`family_expires_at`). |
-| `revoked_refresh_token_families` | As revogações de famílias vencidas. |
+| `sessions` | As sessões que passaram do prazo absoluto (`expires_at`). Uma sessão que venceu por inatividade é recusada desde então, e sai quando chega a esse prazo. |
 | `email_tokens` | Os tokens vencidos, das duas finalidades. |
 | `organization_invitations` | Os convites vencidos. Veja [Convites](organizacoes.md#vencimento). |
 
@@ -312,37 +308,37 @@ O `ExpiredTokensJob`, de `apps/api/src/auth/expired-tokens.job.ts`, apaga a cada
 
 | Variável | Descrição |
 |---|---|
-| `JWT_SECRET` | Segredo que assina os access tokens. Precisa ter 32 bytes ou mais; com um menor a aplicação não sobe. Gere um por ambiente com `openssl rand -base64 32`. |
 | `EMAIL_VERIFICATION_URL` | Página do front end que o link de verificação abre: `https://app.example.com/verify-email`; no ambiente local, `http://localhost:3000/verify-email`. Obrigatória; uma URL `http://` ou `https://`. |
 | `PASSWORD_RESET_URL` | Página do front end que o link de redefinição abre: `https://app.example.com/reset-password`; no ambiente local, `http://localhost:3000/reset-password`. Obrigatória; uma URL `http://` ou `https://`. |
 
-Ficam no namespace `auth` (`jwtSecret`, `emailVerificationUrl`, `passwordResetUrl`). O token é acrescentado às URLs como `?token=`; uma query string que a URL já tenha é mantida. Veja [Configuração](configuracao.md).
+Ficam no namespace `auth` (`emailVerificationUrl`, `passwordResetUrl`). O token é acrescentado às URLs como `?token=`; uma query string que a URL já tenha é mantida. Veja [Configuração](configuracao.md).
 
-As validades não são variáveis de ambiente. São constantes de `apps/api/src/config/auth.config.ts`, e mudar uma delas é editar a constante:
+A sessão não tem variável de ambiente nem segredo: o token é aleatório, e o banco guarda o hash dele. Os prazos são constantes de `apps/api/src/config/auth.config.ts`, e mudar um deles é editar a constante:
 
 | Constante | Valor | Validade de |
 |---|---|---|
-| `ACCESS_TOKEN_TTL` | `15m` | Access token. |
-| `REFRESH_TOKEN_TTL` | `30d` | Refresh token, contada de cada emissão. |
-| `REFRESH_TOKEN_FAMILY_TTL` | `90d` | Família de refresh tokens, contada do login. |
+| `SESSION_COOKIE_NAME` | `__Host-sid` | O nome do cookie da sessão, que o documento OpenAPI também declara. |
+| `SESSION_IDLE_TTL` | `1d` | Sessão sem requisição. |
+| `SESSION_ABSOLUTE_TTL` | `7d` | Sessão, contada do login, por mais que seja usada. É também o `Max-Age` do cookie. |
+| `SESSION_TOUCH_INTERVAL` | `1m` | Intervalo mínimo entre duas gravações da atividade de uma sessão. |
 | `EMAIL_VERIFICATION_TTL_HOURS` | `24` | Link de verificação de email. |
 | `PASSWORD_RESET_TTL_HOURS` | `1` | Link de redefinição de senha. |
 
-O `AppModule` passa os valores ao `AuthenticationModule`.
+Os três prazos da sessão são os padrões do `@nestjs/authentication`. O OWASP sugere de 15 a 30 minutos de inatividade para aplicações de baixo risco; um projeto ajusta `SESSION_IDLE_TTL` ao risco dele. O `AppModule` passa os valores ao `AuthenticationModule`.
 
 ## Rotas fechadas por padrão
 
-O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige um access token válido, inclusive as que vierem a ser criadas. Só atende sem token a rota marcada com `@Public()`, no método ou no controller. A rota fechada leva também `@ApiBearerAuth()`, para o [documento OpenAPI](pipeline-http.md#autenticação-no-documento) pedir o token nela.
+O `AuthenticationModule`, registrado no `AppModule`, instala um guard global. Toda rota exige uma sessão válida, inclusive as que vierem a ser criadas. Só atende sem sessão a rota marcada com `@Public()`, no método ou no controller. A rota fechada leva também `@ApiCookieAuth()`, para o [documento OpenAPI](pipeline-http.md#autenticação-no-documento) pedir o cookie nela.
 
-Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health` e `GET /ready`. `/docs` e `/docs-json` não passam pelo guard.
+Rotas públicas hoje: `POST /auth/register`, `POST /auth/login`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `GET /health` e `GET /ready`. `/docs` e `/docs-json` não passam pelo guard.
 
-O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem token, recebe 401, e não 400.
+O guard roda antes da validação de entrada: um body inválido numa rota fechada, sem sessão, recebe 401, e não 400.
 
-Um token válido não basta: a rota também declara quem pode chamá-la, com `@Can.Anyone()` ou `@Can()`, ou responde 403. Veja [Autorização](autorizacao.md).
+Uma sessão válida não basta: a rota também declara quem pode chamá-la, com `@Can.Anyone()` ou `@Can()`, ou responde 403. Veja [Autorização](autorizacao.md).
 
 ## Usuário autenticado
 
-A cada requisição, o `JwtAuthProvider` confere o token e carrega a conta do banco pelo `sub`. Por isso uma mudança de papel vale na requisição seguinte, e o token de uma conta apagada deixa de funcionar.
+A cada requisição, o `SessionAuthProvider` recebe do pacote a sessão do cookie, já conferidos os dois prazos, e carrega a conta do banco pelo `user_id` dela. Por isso uma mudança de papel vale na requisição seguinte, e a sessão de uma conta apagada é apagada também. Um `user_id` que não é um UUID não chega à tabela `users`: vale como conta inexistente.
 
 O usuário autenticado é do tipo `UserAccount`, exportado por `apps/api/src/users/users.service.ts`: a linha da tabela sem o hash da senha.
 
@@ -355,14 +351,14 @@ Numa rota pública, `@CurrentUser()` entrega `null`.
 
 ## Respostas 401
 
-Todas seguem o formato de [Erros](pipeline-http.md#erros).
+Todas seguem o formato de [Erros](pipeline-http.md#erros), sem o header `WWW-Authenticate`.
 
-| Situação | `type` | `WWW-Authenticate` |
-|---|---|---|
-| Rota fechada, requisição sem token | `/problems/missing_credentials` | `Bearer realm="api"` |
-| Token malformado, com assinatura errada, vencido, com um `sub` que não é ID de usuário ou de conta que não existe mais | `/problems/unauthorized` | `Bearer` com `error="invalid_token"`, o sinal para o cliente fazer login de novo |
-| Login com email ou senha errados | `/problems/invalid_credentials` | ausente |
-| Refresh com token desconhecido, vencido, revogado ou já gasto | `/problems/invalid_refresh_token` | ausente |
+| Situação | `type` |
+|---|---|
+| Rota fechada, requisição sem cookie, com um token desconhecido, de uma sessão vencida ou terminada, ou de uma conta que não existe mais | `/problems/missing_credentials` |
+| Login com email ou senha errados | `/problems/invalid_credentials` |
+
+Um cookie que não vale conta como "sem credenciais", e não como erro: os navegadores continuam mandando cookies velhos, e uma rota com `@Authenticate({ optional: true })` segue atendendo.
 
 ## Limite de requisições
 
@@ -371,10 +367,10 @@ O cadastro, o login, o reenvio do email de verificação e o pedido de redefini�
 ## Nos testes
 
 - `createTestApp` troca o `PasswordHasher` por um de custo mínimo (`logN: 10`). Com o custo real, cada hash leva cerca de 0,3 s e 128 MiB.
-- Para autenticar um usuário de teste sem passar pelo login: `signIn(app, email)`, de `apps/api/test/create-test-app.ts`, cria a conta e devolve `{ accessToken, expiresIn, refreshToken }`, emitidos por `TokenService.issue`. O email fica verificado, salvo com `{ verified: false }`.
-- Os dois stores rodam a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`, com as corridas (`concurrent: true`): em `apps/api/src/auth/refresh-token.store.int-spec.ts` e `apps/api/src/auth/email-token.store.int-spec.ts`. O vencimento dos tokens de email é provado por essa suíte, não por um e2e.
-- `apps/api/src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas quatro tabelas, chama o método do job e confere que só as vencidas saíram.
-- `apps/api/test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. As respostas do cadastro e do login passam nos schemas, e o documento OpenAPI traz o schema e o exemplo do par de tokens. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar tokens em memória.
+- Para autenticar um usuário de teste sem passar pelo login: `signIn(app, email)`, de `apps/api/test/create-test-app.ts`, cria a conta, abre uma sessão por `SessionService.create` e devolve `{ cookie, userId }`. O `cookie` é o header como o web o manda, `__Host-sid=<token>`: `.set('Cookie', cookie)`. O email fica verificado, salvo com `{ verified: false }`. Para uma conta que já existe, `sessionCookie(app, userId)` devolve só o cookie.
+- Os dois stores rodam a suíte de contrato do pacote, `authenticationStoreContract` de `@nestjs/authentication/testing`, com as corridas (`concurrent: true`): em `apps/api/src/auth/session.store.int-spec.ts` e `apps/api/src/auth/email-token.store.int-spec.ts`. O vencimento dos tokens de email é provado por essa suíte, não por um e2e.
+- `apps/api/src/auth/expired-tokens.job.int-spec.ts` grava linhas vencidas e válidas nas três tabelas, chama o método do job e confere que só as vencidas saíram.
+- `apps/api/test/auth.e2e-spec.ts` cobre as rotas de `/auth`, cada uma com o caminho feliz e o erro principal. As respostas do cadastro e do login passam nos schemas. Cobre os atributos do cookie do login, o fim da sessão anterior no login e no logout, o 403 de uma escrita e de um login de outra origem, e o cookie de uma conta apagada. Mantém um teste que entra pelo login real e chama uma rota fechada, e outro que sobe a aplicação com `NODE_ENV=production`, em que o pacote recusa guardar sessões em memória.
 - O e2e lê os links na [caixa de teste](email.md#nos-testes): `mailbox(app).assertSent({ to }).link('/verify-email')`, ou `link('/reset-password')`, e o token em `searchParams.get('token')`.
 - O email de redefinição sai depois da resposta, então o teste espera os pedidos em andamento antes de ler a caixa: `await app.get(PasswordResetService).onModuleDestroy()`. Depois disso, `mailbox(app).assertSent({ to })` acha o email, ou a caixa está vazia de fato. O aviso de senha alterada também: `await app.get(PasswordChangedNotifier).onModuleDestroy()`. As regras do aviso (o envio, a conta apagada, a falha no log) estão em `apps/api/src/auth/password-changed.notifier.spec.ts`, com um `Subject` no lugar de `AuthenticationEvents.events$`.
 - O Vitest fixa `EMAIL_VERIFICATION_URL` em `https://app.example.com/verify-email` e `PASSWORD_RESET_URL` em `https://app.example.com/reset-password`.
@@ -385,25 +381,25 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 
 | Arquivo | Papel |
 |---|---|
-| `apps/api/src/app.module.ts` | Registra o `AuthenticationModule`, com o segredo, as validades e as URLs do namespace `auth`, e o `ScheduleModule`. |
+| `apps/api/src/app.module.ts` | Registra o `AuthenticationModule`, com o cookie, os prazos e as URLs do namespace `auth`, e o `ScheduleModule`. |
+| `apps/api/src/configure-app.ts` | Liga o `app.enableCsrfProtection()`; veja [Outra origem](#outra-origem). |
 | `apps/api/src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider, os stores, os handlers de email e o job de limpeza. |
 | `apps/api/src/auth/auth.controller.ts` | As rotas de `/auth`. |
-| `apps/api/src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash e cria a conta com a organização dela, por `OrganizationsService.createWithOwner`, e envia o link, ou a partir do convite, por `OrganizationsService.createFromInvitation`; confere a senha e emite os tokens no login; troca e revoga refresh tokens; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
+| `apps/api/src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash e cria a conta com a organização dela, por `OrganizationsService.createWithOwner`, e envia o link, ou a partir do convite, por `OrganizationsService.createFromInvitation`; confere a senha e abre a sessão no login; termina a sessão no logout; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
 | `apps/api/src/auth/auth.schemas.ts` | Schemas Zod dos bodies; o do cadastro é um `z.xor` das duas formas. |
-| `apps/api/src/auth/auth.mapper.ts` | Os schemas das respostas, com exemplo, e `toTokenPairResponse`. |
+| `apps/api/src/auth/auth.mapper.ts` | Os schemas das respostas, com exemplo. |
 | `apps/api/src/auth/auth.errors.ts` | `InvalidEmailVerificationTokenError` e `InvalidPasswordResetTokenError`. |
-| `apps/api/src/auth/jwt-auth.provider.ts` | `JwtAuthProvider`: autentica o `Authorization: Bearer` e carrega o usuário. Declara o tipo do usuário para o pacote. |
+| `apps/api/src/auth/session-auth.provider.ts` | `SessionAuthProvider`: autentica o cookie da sessão e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `apps/api/src/auth/email-verification.handler.ts` | `MailEmailVerificationHandler`: envia o email de verificação e pede ao `UsersService` para marcar a conta. |
 | `apps/api/src/auth/password-reset.handler.ts` | `MailPasswordResetHandler`: acha a conta do email, envia o link e grava o hash novo. |
 | `apps/api/src/auth/password-changed.notifier.ts` | `PasswordChangedNotifier`: envia o aviso de senha alterada no evento `password-reset`. |
-| `apps/api/src/auth/refresh-token.store.ts` | `DrizzleRefreshTokenStore`. |
-| `apps/api/src/auth/refresh-tokens.table.ts` | Tabelas `refresh_tokens` e `revoked_refresh_token_families`. |
+| `apps/api/src/auth/session.store.ts` | `DrizzleSessionStore`. |
+| `apps/api/src/auth/sessions.table.ts` | Tabela `sessions`. |
 | `apps/api/src/auth/email-token.store.ts` | `DrizzleEmailTokenStore`. |
 | `apps/api/src/auth/email-tokens.table.ts` | Tabela `email_tokens`. |
-| `apps/api/src/auth/session.store.ts` | `EmptySessionStore`. |
 | `apps/api/src/auth/expired-tokens.job.ts` | `ExpiredTokensJob`: o [job de limpeza](#job-de-limpeza). |
 | `apps/api/src/users/users.service.ts` | `markEmailVerified` e `setPasswordHash`; veja [Usuários](usuarios.md#usersservice). |
-| `apps/api/src/config/auth.config.ts` | Namespace `auth` e as constantes das validades. |
+| `apps/api/src/config/auth.config.ts` | Namespace `auth`, o nome do cookie e as constantes das validades. |
 | `apps/api/src/mail/templates/email-verification.html` | O corpo do email de verificação. |
 | `apps/api/src/mail/templates/password-reset.html` | O corpo do email de redefinição. |
 | `apps/api/src/mail/templates/password-changed.html` | O corpo do aviso de senha alterada. |

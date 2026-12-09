@@ -1,6 +1,6 @@
 # Páginas de conta
 
-Referência das páginas da autenticação e do convite no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a renovação estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
+Referência das páginas da autenticação e do convite no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a sessão recusada estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
 
 | Página | Caminho | Acesso | Server Action |
 |---|---|---|---|
@@ -35,14 +35,14 @@ O que a ação `register` faz:
 
 | Situação | Resultado |
 |---|---|
-| A API cria a conta (201) e aceita o login em seguida | Revoga a sessão que o navegador já tinha, grava o cookie novo e vai para `/account`. |
-| A API cria a conta e o login falha (429, ou a API caiu no meio) | Revoga a sessão anterior, apaga o cookie e vai para `/login?notice=registered`, que mostra "Conta criada. Entre com sua senha". |
+| A API cria a conta (201) e aceita o login em seguida | Grava o cookie da sessão nova, cujo login encerrou na API a que o navegador já tinha, e vai para `/account`. |
+| A API cria a conta e o login falha (429, ou a API caiu no meio) | Encerra a sessão anterior na API, apaga o cookie e vai para `/login?notice=registered`, que mostra "Conta criada. Entre com sua senha". |
 | 409 `email_already_registered` | Alerta "Já existe uma conta com este email", com os links **Entrar**, para `/login`, e **Esqueci a senha**, para `/forgot-password`. Email e nome da organização continuam preenchidos; a senha, não. |
 | 400 `validation_error` | Erro no campo de cada `errors[].path`, e uma linha no alerta do topo com link para o campo. |
 | 429 `too_many_requests` | Alerta "Muitas tentativas. Aguarde um minuto e tente de novo." |
 | A API não responde | Alerta "Algo deu errado. Tente de novo." |
 
-- **O login automático** é um `POST /auth/login` com as mesmas credenciais: o cadastro da API não devolve tokens.
+- **O login automático** é o `signIn()` da [sessão](sessao.md#login-e-logout), com as mesmas credenciais: o cadastro da API não abre sessão.
 - **A ação espera até 30 s pelo cadastro**, e não os 10 s das outras chamadas. A API só responde depois de tentar enviar o email, o que passa de 15 s com o servidor SMTP lento; desistir antes mostraria um erro para uma conta que foi criada.
 - **O 409 revela que o email tem conta.** É um desvio consciente da OWASP; veja [Autenticação](../../api/reference/autenticacao.md#cadastro).
 
@@ -64,7 +64,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 
 | Situação | Resultado |
 |---|---|
-| A API cria a conta (201) e aceita o login em seguida | Revoga a sessão anterior, grava o cookie novo e vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| A API cria a conta (201) e aceita o login em seguida | Grava o cookie da sessão nova, cujo login encerrou a anterior, e vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
 | A API cria a conta e o login falha | Como no cadastro: `/login?notice=registered`. |
 | 409 `email_already_registered` | Alerta "Já existe uma conta com este email.", com o link **Entrar**, para `/login?next=/accept-invitation?token=…&email=<email do convite>`: o login volta para o convite. |
 | 422 `invalid_invitation_token`, ou o 400 de um token vazio ou malformado | Alerta "Este convite não vale mais. Peça um novo a quem convidou.", para um convite cancelado enquanto a pessoa preenchia o formulário. |
@@ -73,7 +73,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 
 - **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link do cabeçalho: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
 - **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `register/actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
-- **O id da organização do alerta** vem de `GET /organizations`, com o access token novo: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
+- **O id da organização do alerta** vem de `GET /organizations`, com a sessão nova: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
 - **A resposta traz `Referrer-Policy: no-referrer`**, por uma regra de `headers` com `has` de query no `apps/web/next.config.ts`, só quando há `invitation`, e pela lista `TOKEN_PAGES`, que inclui `/register/invitation`, para quem abre a página pelo caminho dela. O `/register` comum não recebe o header: com `no-referrer`, o navegador envia o formulário sem JavaScript com `Origin: null`, e o Next recusa a Server Action.
 - **A página precisa de JavaScript,** como `/accept-invitation`: o formulário depende do preview. Sem JavaScript, aparece um aviso para ligá-lo.
 
@@ -94,7 +94,6 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 | Outro erro, ou a API não responde | Alerta "Não foi possível confirmar o email", com o botão ainda na página. |
 
 - **A ação pergunta à API pela conta da sessão**, antes e depois de confirmar (`GET /users/me`): a resposta de `POST /auth/email/verify` não diz de quem era o link. O link era da conta da sessão quando o email dela passou de não verificado a verificado. A segunda pergunta só acontece nesse caso.
-- **A ação renova a sessão**, se está na hora: sem isso, `/account` redirecionaria para `/session/refresh`, que perde o `?notice=`.
 - **O formulário precisa de JavaScript.** O servidor lê o token da URL e só então entrega o botão, por streaming: assim o botão nunca aparece sem o token que envia. Sem JavaScript, a página mostra um aviso para ligá-lo. O `Referer`, que o login usa nesse caso, não existe aqui, por causa do `no-referrer`.
 
 ## Esqueci a senha
@@ -133,13 +132,13 @@ O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e 
 
 | Situação | O que aparece |
 |---|---|
-| 200 | Revoga a sessão deste navegador, se houver, e apaga o cookie, e vai para `/login?notice=password-reset`, com o alerta "Senha alterada. Entre com a senha nova". Não faz login. |
+| 200 | Encerra a sessão deste navegador na API, se houver, apaga o cookie e vai para `/login?notice=password-reset`, com o alerta "Senha alterada. Entre com a senha nova". Não faz login. |
 | As senhas não conferem | "As senhas não conferem" abaixo de "Confirme a senha nova", sem chamar a API. |
 | 400 `validation_error` em `password` | Erro no campo "Senha nova", e o link continua valendo. |
 | 422 `invalid_password_reset_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", no lugar do formulário, com o link **Pedir outro link**, para `/forgot-password`. Sem token, aparece direto, sem chamar a API. |
 | Outro erro, ou a API não responde | Alerta "Não foi possível trocar a senha", com o formulário ainda na página. |
 
-- **A troca desloga todos os aparelhos.** A API revoga todas as famílias da conta: os outros navegadores voltam ao login quando o access token deles vence, em até 15 minutos. Este navegador perde o cookie na hora. Se a sessão dele era de outra conta, a ação também a revoga na API, como no logout: senão, ela continuaria valendo lá.
+- **A troca desloga todos os aparelhos na hora.** A API encerra todas as sessões da conta: os outros navegadores voltam ao login na próxima página fechada que abrirem. Este navegador perde o cookie na hora. Se a sessão dele era de outra conta, a ação também a encerra na API, como no logout: senão, ela continuaria valendo lá.
 - **A API avisa por email.** Depois da troca, a conta recebe "Sua senha foi alterada"; veja [Autenticação](../../api/reference/autenticacao.md#o-aviso-de-senha-alterada).
 - **A resposta traz `Referrer-Policy: no-referrer`**, pela lista `TOKEN_PAGES` do `apps/web/next.config.ts`.
 - **O formulário precisa de JavaScript,** como o de `/verify-email`: o servidor lê o token da URL e só então entrega o formulário, por streaming. Sem JavaScript, a página mostra um aviso para ligá-lo.
@@ -148,7 +147,7 @@ O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e 
 
 `/accept-invitation?token=` é a página que o link do email de convite abre; o endereço dela é a `ORGANIZATION_INVITATION_URL` da API. O que ela mostra fica em `apps/web/src/features/invitations/`.
 
-A cada requisição, a página pede à API o preview do convite (`POST /organizations/invitations/preview`, sem access token) e decide pelo resultado e pela sessão:
+A cada requisição, a página pede à API o preview do convite (`POST /organizations/invitations/preview`, sem a sessão) e decide pelo resultado e pela sessão:
 
 | Estado | O que aparece |
 |---|---|
@@ -162,19 +161,19 @@ A cada requisição, a página pede à API o preview do convite (`POST /organiza
 O papel aparece como no email do convite: `admin` como "administrador", `member` como "membro".
 
 - **Abrir a página não aceita nada.** O preview não gasta o convite; quem aceita é o clique em **Aceitar convite**, que dispara a ação `acceptInvitation`.
-- **Com sessão, a página chama `getCurrentUser()`**: com o access token vencido ela renova a sessão por `/session/refresh`, e com a sessão recusada vai ao login; os dois voltam a ela.
-- **Sair e continuar** é a ação `signOutAndContinue`: revoga a sessão na API, apaga o cookie, como o logout, e volta para a página do convite, agora sem sessão.
+- **Com sessão, a página chama `getCurrentUser()`**: com a sessão recusada pela API, ela passa por `/session/end` e vai ao login, que volta a ela.
+- **Sair e continuar** é a ação `signOutAndContinue`: encerra a sessão na API, apaga o cookie, como o logout, e volta para a página do convite, agora sem sessão.
 - **A resposta traz `Referrer-Policy: no-referrer`**, pela lista `TOKEN_PAGES` do `apps/web/next.config.ts`.
 - **A página precisa de JavaScript,** como `/verify-email`: o que ela mostra depende da API e da sessão, e chega por streaming. Sem JavaScript, aparece um aviso para ligá-lo.
 
-O que a ação `acceptInvitation` faz, depois de renovar a sessão, se está na hora:
+O que a ação `acceptInvitation` faz:
 
 | Situação | Resultado |
 |---|---|
 | 200 | Vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
 | 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` ou o 400 de um token malformado | Volta para a página do convite, que mostra o estado de agora: outro email ou convite que não vale mais. |
 | Sem sessão | Vai para o login, que volta à página do convite. |
-| 401 | Como numa página: `/session/refresh`, ou o login com `reauth=1`; veja [Sessão](sessao.md#onde-a-renovação-roda). |
+| 401 | Apaga o cookie e vai para o login, que volta à página do convite; veja [Sessão recusada](sessao.md#sessão-recusada). |
 | Outro erro, ou a API não responde | Alerta "Não foi possível aceitar o convite", com o botão ainda na página. |
 
 ### O email do convite no login
@@ -197,7 +196,7 @@ Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra 
 
 ## Reenviar o link
 
-A ação `resendEmailVerification` é a do botão **Reenviar**, em `/account` e em `/verify-email`. É uma ação fechada: renova a sessão, se está na hora, e chama `POST /auth/email/verification` com o access token. Ela não chama `getCurrentUser()`: a única coisa que faz é essa chamada, e o 401 dela é a checagem real.
+A ação `resendEmailVerification` é a do botão **Reenviar**, em `/account` e em `/verify-email`. É uma ação fechada: chama `POST /auth/email/verification` com a sessão. Ela não chama `getCurrentUser()`: a única coisa que faz é essa chamada, e o 401 dela é a checagem real.
 
 O botão só aparece para uma conta com o email não verificado: para uma verificada, a API responde 202 e não envia nada.
 
@@ -206,7 +205,7 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 | 202 | "Enviamos um novo link para o seu email." Os links enviados antes deixam de valer. |
 | 429 `too_many_requests` | "Aguarde alguns minutos para pedir outro link." O limite da API é de 3 pedidos a cada 10 minutos. |
 | Sem sessão | Vai para `/login?next=%2Faccount`. |
-| 401 | Como numa página: `/session/refresh`, ou o login com `reauth=1`; veja [Sessão](sessao.md#onde-a-renovação-roda). |
+| 401 | Apaga o cookie e vai para `/login?next=%2Faccount`; veja [Sessão recusada](sessao.md#sessão-recusada). |
 | A API não responde | "Algo deu errado. Tente de novo." |
 
 ## Avisos entre páginas

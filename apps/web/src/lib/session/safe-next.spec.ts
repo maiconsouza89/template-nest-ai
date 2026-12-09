@@ -1,9 +1,9 @@
-import { loginPath, refreshPath, safeNext } from './safe-next';
+import { endSessionPath, loginPath, safeNext } from './safe-next';
 
-describe('refreshPath', () => {
+describe('endSessionPath', () => {
   it('carries the path and the query string to come back to', () => {
-    expect(refreshPath('/tasks?page=2')).toBe(
-      '/session/refresh?next=%2Ftasks%3Fpage%3D2',
+    expect(endSessionPath('/tasks?page=2')).toBe(
+      '/session/end?next=%2Ftasks%3Fpage%3D2',
     );
   });
 });
@@ -11,12 +11,6 @@ describe('refreshPath', () => {
 describe('loginPath', () => {
   it('encodes where the login comes back to', () => {
     expect(loginPath('/tasks?page=2')).toBe('/login?next=%2Ftasks%3Fpage%3D2');
-  });
-
-  it('marks a login the API asked for', () => {
-    expect(loginPath('/account', { reauth: true })).toBe(
-      '/login?next=%2Faccount&reauth=1',
-    );
   });
 
   it('fills the email of the login', () => {

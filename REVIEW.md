@@ -41,12 +41,11 @@ O que olhar no diff de uma mudança. A lista traz só o que nenhuma ferramenta v
 
 Não reporte estes casos enquanto o código for o descrito; o motivo de cada um está em [Casos aceitos](docs/api/reference/arquitetura.md#casos-aceitos).
 
-- `values(record)` em `saveEmailToken` (`apps/api/src/auth/email-token.store.ts`) e `saveRefreshToken` (`apps/api/src/auth/refresh-token.store.ts`), enquanto o record vier do pacote.
+- `values(record)` em `saveEmailToken` (`apps/api/src/auth/email-token.store.ts`), enquanto o record vier do pacote.
 - `resendEmailVerification` (`apps/api/src/auth/auth.service.ts`) apaga e depois envia, enquanto o limite de 3 pedidos a cada 10 minutos ficar.
 - `setPasswordHash` sem condição (`apps/api/src/users/users.repository.ts`), enquanto só o `updatePassword` de `apps/api/src/auth/password-reset.handler.ts` o chamar.
-- `logout` (`apps/api/src/auth/auth.service.ts`) revoga o refresh token recebido sem conferir a conta, enquanto só revogar a família.
 - `findById` e `findCredentialsByEmail` de `apps/api/src/users/users.service.ts` devolvem `undefined`, enquanto nenhum controller os chamar.
-- `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `JwtAuthProvider`, `EmptySessionStore` e `ValidationPipe` estendem classes dos pacotes; herança entre classes do projeto continua sendo reportada.
+- `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `SessionAuthProvider` e `ValidationPipe` estendem classes dos pacotes; herança entre classes do projeto continua sendo reportada.
 - `new ValidationPipe()` e `new ProblemDetailsFilter()` em `apps/api/src/configure-app.ts` e `new Pool()` em `apps/api/src/database/migrate.cli.ts`, enquanto não injetarem providers.
 - `console` em `apps/api/src/users/users.cli.ts`, `apps/api/src/database/migrate.cli.ts` e `apps/api/src/openapi.cli.ts`, enquanto rodarem fora da API.
 - `CREDENTIALS_RATE_LIMIT` (`apps/api/src/auth/auth.controller.ts`) limita o login só por endereço, enquanto houver um proxy que limite o volume.

@@ -248,9 +248,9 @@ Estes antipatterns aparecem nas fontes, mas não se aplicam ao stack atual. Volt
 
 Código que parece cair num antipattern acima, ou contrariar uma recomendação das fontes oficiais do [`AGENTS.md`](../../../AGENTS.md#fontes-de-consulta), mas foi avaliado e fica como está. Não reporte um caso desta lista enquanto o código for o que **Onde** descreve; reporte quando o código mudar ou quando a condição de **Volta a ser problema se** acontecer. Um caso novo entra aqui com os mesmos quatro campos, e sai quando o código for corrigido.
 
-### Stores de token gravam o record do pacote inteiro
+### Store de tokens de email grava o record do pacote inteiro
 
-- **Onde:** `saveEmailToken` em `apps/api/src/auth/email-token.store.ts` e `saveRefreshToken` em `apps/api/src/auth/refresh-token.store.ts`, com `values(record)`.
+- **Onde:** `saveEmailToken` em `apps/api/src/auth/email-token.store.ts`, com `values(record)`.
 - **Antipattern:** gravar o objeto recebido inteiro.
 - **Por que é aceito:** o record vem do `@nestjs/authentication`, não da requisição, e tem a forma da tabela. O Drizzle monta o insert pelas colunas da tabela e ignora as outras chaves. A suíte de contrato do pacote confere o que o store grava e devolve.
 - **Volta a ser problema se:** o store receber um objeto de outra origem, ou a tabela ganhar uma coluna que o record do pacote também tenha e que não deva vir dele.
@@ -269,13 +269,6 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 - **Por que é aceito:** o `updatePassword(userId, passwordHash)` é o contrato do `@nestjs/authentication`. O pacote confere a conta e o fingerprint do hash atual antes de chamá-lo, mas não passa ao handler o hash que leu, e sem ele não há condição a gravar. O que sobra são duas redefinições ao mesmo tempo, com links que só o dono da conta recebeu: vence a última.
 - **Volta a ser problema se:** outro código chamar `setPasswordHash`, ou uma versão do pacote passar o hash lido ao `updatePassword`. Nesse caso, grave com um `UPDATE` condicional ao hash lido.
 
-### Logout revoga o refresh token que receber
-
-- **Onde:** `logout` em `apps/api/src/auth/auth.controller.ts` e `apps/api/src/auth/auth.service.ts`.
-- **Antipattern:** query de recurso com dono sem filtrar por `ownerId`.
-- **Por que é aceito:** o `TokenService.revoke()` do pacote recebe só o token. Quem tem o refresh token de outra conta já pode trocá-lo por um par de tokens; revogar a família dá menos do que isso.
-- **Volta a ser problema se:** o logout passar a fazer mais do que revogar a família do token.
-
 ### Participação conferida sem trava nas tarefas
 
 - **Onde:** todo método de `TasksService`, em `apps/api/src/tasks/tasks.service.ts`: confere a participação com `OrganizationsService.membership()` e depois lê ou grava, fora de uma transação.
@@ -287,14 +280,14 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 
 - **Onde:** `findById` e `findCredentialsByEmail` em `apps/api/src/users/users.service.ts`.
 - **Antipattern:** service que devolve `null` para o controller traduzir.
-- **Por que é aceito:** nenhum controller os chama. O `JwtAuthProvider` recusa o token de uma conta apagada quando não recebe conta. O login e o `findUser` do handler de redefinição precisam seguir sem conta, para conferir a senha contra o hash fictício e para não revelar quais emails existem.
+- **Por que é aceito:** nenhum controller os chama. O `SessionAuthProvider` recusa a sessão de uma conta apagada quando não recebe conta. O login e o `findUser` do handler de redefinição precisam seguir sem conta, para conferir a senha contra o hash fictício e para não revelar quais emails existem.
 - **Volta a ser problema se:** um controller chamar um deles e traduzir o `undefined` numa resposta.
 
 ### Classes que estendem as bases dos pacotes
 
-- **Onde:** `MailEmailVerificationHandler`, `MailPasswordResetHandler`, `JwtAuthProvider` e `EmptySessionStore` em `apps/api/src/auth/`, e `ValidationPipe` em `apps/api/src/http/validation.pipe.ts`.
+- **Onde:** `MailEmailVerificationHandler`, `MailPasswordResetHandler` e `SessionAuthProvider` em `apps/api/src/auth/`, e `ValidationPipe` em `apps/api/src/http/validation.pipe.ts`.
 - **Antipattern:** herança entre services ou controllers.
-- **Por que é aceito:** estender a classe base é a API do `@nestjs/authentication` (`EmailVerificationHandler`, `PasswordResetHandler`, `JwtBearerProvider`, `InMemorySessionStore`) e do `StandardSchemaValidationPipe` do `@nestjs/common`. A regra vale para herança entre classes do projeto.
+- **Por que é aceito:** estender a classe base é a API do `@nestjs/authentication` (`EmailVerificationHandler`, `PasswordResetHandler`, `SessionCookieProvider`) e do `StandardSchemaValidationPipe` do `@nestjs/common`. A regra vale para herança entre classes do projeto.
 - **Volta a ser problema se:** uma classe do projeto estender outra classe do projeto.
 
 ### Instâncias criadas com `new` fora da injeção

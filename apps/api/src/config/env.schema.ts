@@ -22,11 +22,6 @@ export const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
   SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }),
   MAIL_FROM: z.string(),
-  // HS256 needs a key of 32 bytes or more; never hash or pad one to fit.
-  JWT_SECRET: z.string().refine((secret) => Buffer.byteLength(secret) >= 32, {
-    error:
-      'expected a secret of at least 32 bytes, such as the output of "openssl rand -base64 32"',
-  }),
   EMAIL_VERIFICATION_URL: pageUrl,
   PASSWORD_RESET_URL: pageUrl,
   ORGANIZATION_INVITATION_URL: pageUrl,

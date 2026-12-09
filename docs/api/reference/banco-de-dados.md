@@ -98,7 +98,7 @@ Dentro de um método transacional:
 - Todas as queries usam a mesma conexão, uma depois da outra. Não dispare duas com `Promise.all`.
 - Nada de chamada HTTP, envio de email ou fila: a conexão e os locks ficam presos enquanto o serviço externo não responde.
 - Um erro do banco encerra a transação. Depois de uma query que falhou (inclusive uma violação de unicidade convertida em erro de domínio, como `EmailAlreadyRegisteredError`), o PostgreSQL recusa as seguintes e desfaz tudo no fim, mesmo que o método capture o erro e retorne. Deixe o erro subir.
-- As operações de token do `@nestjs/authentication` (`tokens.refresh`, `tokens.revoke`, a redefinição de senha e a verificação de email) ficam de fora: os stores entram na transação, e o token gasto ou a família revogada antes de um erro seriam desfeitos com ela.
+- As operações do `@nestjs/authentication` (abrir e terminar uma sessão, a redefinição de senha e a verificação de email) ficam de fora: os stores entram na transação, e a sessão apagada ou o token gasto antes de um erro seriam desfeitos com ela.
 
 Para usar, veja [Gravar por duas features numa transação](../how-to/gravar-por-duas-features-numa-transacao.md). O motivo da escolha está no [ADR 0014](../../adr/0014-propagar-transacoes-com-nestjs-cls.md).
 
@@ -109,7 +109,7 @@ Cada feature declara as suas tabelas em `apps/api/src/<feature>/<feature>.table.
 | Tabela | Arquivo | Documento |
 |---|---|---|
 | `users` | `apps/api/src/users/users.table.ts` | [Usuários](usuarios.md) |
-| `refresh_tokens`, `revoked_refresh_token_families` | `apps/api/src/auth/refresh-tokens.table.ts` | [Autenticação](autenticacao.md#tabelas-dos-refresh-tokens) |
+| `sessions` | `apps/api/src/auth/sessions.table.ts` | [Autenticação](autenticacao.md#tabela-sessions) |
 | `email_tokens` | `apps/api/src/auth/email-tokens.table.ts` | [Autenticação](autenticacao.md#tabela-email_tokens) |
 | `tasks` | `apps/api/src/tasks/tasks.table.ts` | [Tarefas](tarefas.md#tabela-tasks) |
 | `organizations`, `organization_members`, `organization_invitations` | `apps/api/src/organizations/organizations.table.ts` | [Organizações](organizacoes.md#tabelas) |

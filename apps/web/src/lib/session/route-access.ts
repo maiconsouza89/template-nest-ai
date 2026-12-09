@@ -1,12 +1,12 @@
-import { DEFAULT_NEXT, loginPath, REAUTH_PARAM } from './safe-next';
+import { loginPath, safeNext } from './safe-next';
 
 /** What the cookie of the request says, with no call to the API. */
 export type SessionState =
   /** No cookie. */
   | 'none'
-  /** A cookie that decrypts and has not expired. */
+  /** A cookie with the token of a session, which the API may still refuse. */
   | 'valid'
-  /** A cookie that does not decrypt or has expired. */
+  /** A cookie that is not the token of a session. */
   | 'invalid';
 
 export interface RouteAccessInput {
@@ -25,8 +25,8 @@ export interface RouteAccess {
 }
 
 // Closed by default: a route is public only when it is listed here.
-// `/session/refresh` decides by itself: it renews the session or goes to the
-// login. `/verify-email` and `/reset-password` are the pages of the links of
+// `/session/end` decides by itself: it drops a session the API refused and
+// goes to the login. `/verify-email` and `/reset-password` are the pages of the links of
 // emails, opened with or without a session; `/forgot-password` asks for the
 // second, which forgetting the password does not need a sign-out for.
 // `/accept-invitation` decides by itself, from the invitation and the
@@ -34,7 +34,7 @@ export interface RouteAccess {
 const PUBLIC_ROUTES: readonly string[] = [
   '/',
   '/health',
-  '/session/refresh',
+  '/session/end',
   '/verify-email',
   '/forgot-password',
   '/reset-password',
@@ -65,13 +65,13 @@ export function decideRouteAccess({
   if (session === 'valid') {
     // Only a navigation: the POST of the login or sign-up form of a tab
     // opened before the session existed still reaches its Server Action,
-    // which revokes the session it replaces.
+    // whose login ends, in the API, the session it replaces.
     const isNavigation = method === 'GET' || method === 'HEAD';
-    // Nor a login the API asked for: the cookie decrypts, but its token was
-    // refused, and sending it back to the account would never end.
-    const isReauth = new URLSearchParams(search).has(REAUTH_PARAM);
-    return isGuestRoute && isNavigation && !isReauth
-      ? { redirectTo: DEFAULT_NEXT, clearCookie }
+    // Where the login would have gone: if the API refused the session, that
+    // page sends to `/session/end`, and back to the login with it.
+    const next = safeNext(new URLSearchParams(search).get('next'));
+    return isGuestRoute && isNavigation
+      ? { redirectTo: next, clearCookie }
       : { clearCookie };
   }
   if (isGuestRoute || PUBLIC_ROUTES.includes(pathname)) return { clearCookie };

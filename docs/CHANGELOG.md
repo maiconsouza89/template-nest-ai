@@ -2,16 +2,29 @@
 
 ## Não lançado
 
+### 2026-12-08 — A sessão do navegador fica no banco da API
+
+**Mudança incompatível.** A API deixa o JWT bearer e o refresh rotativo e passa a autenticar o navegador por uma sessão opaca guardada no PostgreSQL, com o `SessionCookieProvider` do `@nestjs/authentication`. O web só guarda o token da sessão e o repassa à API. A decisão está no [ADR 0023](adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md), que substitui os ADRs 0009 e 0021; a análise e o spike estão na [issue 76](https://github.com/maiconsouza89/template-nest-ai/issues/76).
+
+- **Contrato da API v1.** `POST /auth/login` responde 200 com a conta (`UserResponse`) e o cookie `__Host-sid` em `Set-Cookie`, e encerra a sessão que a requisição trazia. `POST /auth/logout` não recebe corpo, encerra a sessão do cookie e o apaga. `POST /auth/refresh` e `Authorization: Bearer` saem; as rotas fechadas pedem o cookie, e o documento OpenAPI declara o esquema `cookie`. Um cliente que lia `accessToken` precisa mudar.
+- **Sessão.** Tabela `sessions` (migration `replace_refresh_tokens_with_sessions`, que apaga `refresh_tokens` e `revoked_refresh_token_families`) e `DrizzleSessionStore`, com a suíte de contrato do pacote. Termina depois de 1 dia sem uso, 7 dias depois do login, no logout ou na redefinição de senha; a atividade é gravada no máximo uma vez por minuto. O job de limpeza apaga as sessões vencidas.
+- **Outra origem.** A API liga `app.enableCsrfProtection()`: uma escrita com `Origin` ou `Sec-Fetch-Site` de outro site recebe 403. O servidor do web não manda nenhum dos dois e passa.
+- **Web.** O cookie `__Host-Http-session` guarda só o token, sem criptografia. Saem a renovação, o single-flight, `/session/refresh`, o `SessionRenewer`, o `reauth` e o `jose`. Entra `/session/end`, para onde uma página vai quando a API recusa a sessão: confere com a API e só então apaga o cookie. Com várias instâncias, o load balancer não precisa mais de sticky session, e a #74 deixa de existir.
+- **Ambiente.** Saem `JWT_SECRET`, da API, e `SESSION_SECRET`, do web. Apague as duas do seu `.env` e do `.env.local`. Toda sessão aberta antes termina: faça login de novo depois de rodar `pnpm db:migrate`.
+- **Testes.** A API falsa do web passa a ter sessões e recusa `POST` com `Origin`; os e2e da sessão cobrem o cookie repassado, a sessão encerrada na API e `/session/end`. Na API, um e2e confere o 403 de outra origem e o login sem `Origin`.
+
+Documentos: [Autenticação](api/reference/autenticacao.md) · [Pipeline HTTP](api/reference/pipeline-http.md) · [Configuração da API](api/reference/configuracao.md) · [Sessão do web](web/reference/sessao.md) · [Por que a sessão fica no banco da API](web/explanation/por-que-a-sessao-fica-no-banco-da-api.md) · [Configuração do web](web/reference/configuracao.md) · [Testes do web](web/reference/testes.md) · [Rodar a imagem de produção do web](web/how-to/rodar-a-imagem-de-producao.md) · [Glossário](glossario.md) · [ADR 0023](adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md)
+
 ### 2026-12-08 — Specs da autenticação e da estrutura do web saem do repositório
 
 Só documentação: nenhum código muda. A spec da autenticação no web, com as seis fatias e a pesquisa que a precedeu, e a spec da estrutura do web, com os quatro passos, já foram entregues e saem de `docs/product/`. O estado atual continua em `docs/api/`, `docs/web/` e nos ADRs 0020 a 0022, que já traziam as fontes de cada decisão.
 
-- **Pendências.** As que continuam abertas passam para o documento do assunto: a janela de tolerância de reuso, em [Sessão](web/reference/sessao.md) e em [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md); a resposta genérica no cadastro, em [Autenticação](api/reference/autenticacao.md); dois segredos de sessão ao mesmo tempo, em [Sessão](web/reference/sessao.md#cookie); o suporte à Vercel, em [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md); e os testes de jornada, em [Testes do web](web/reference/testes.md). A da estrutura já tinha sido fechada no passo 3.
+- **Pendências.** As que continuam abertas passam para o documento do assunto: a janela de tolerância de reuso, em [Sessão](web/reference/sessao.md) e em [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md); a resposta genérica no cadastro, em [Autenticação](api/reference/autenticacao.md); dois segredos de sessão ao mesmo tempo, em [Sessão](web/reference/sessao.md#cookie); o suporte à Vercel, em [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md); e os testes de jornada, em [Testes do web](web/reference/testes.md). A da estrutura já tinha sido fechada no passo 3.
 - **Fontes.** A explicação da renovação passa a citar direto o RFC 9700, o RFC 10017, a Auth0, a Okta e o Auth.js, que antes estavam na pesquisa.
 - **Links.** O glossário e as entradas antigas deste changelog deixam de apontar para as specs.
 - A convenção do `AGENTS.md` continua: uma mudança grande nova ainda começa com pesquisa e spec em `docs/product/`.
 
-Documentos: [Sessão](web/reference/sessao.md) · [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md) · [Autenticação](api/reference/autenticacao.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md) · [Testes do web](web/reference/testes.md) · [Glossário](glossario.md)
+Documentos: [Sessão](web/reference/sessao.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Autenticação](api/reference/autenticacao.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md) · [Testes do web](web/reference/testes.md) · [Glossário](glossario.md)
 
 ### 2026-12-08 — Estrutura do web: o route group `(auth)`
 
@@ -156,7 +169,7 @@ A fatia 2 da spec da autenticação no web: a sessão passa a durar o mesmo que 
 - **Testes.** A API falsa ganha `POST /auth/refresh`, de uso único e com reuso que revoga a família, e `POST /__auth/revoke`. Os e2e da renovação ficam em `apps/web/test/e2e/session.e2e-spec.ts`, e os auxiliares do login vão para `test/e2e/support.ts`.
 - **Glossário:** entram **Renovação** e **Single-flight**; **Sessão** ganha a duração.
 
-Documentos: [Sessão](web/reference/sessao.md#renovação) · [Por que a sessão renova uma troca por vez](web/explanation/por-que-a-sessao-renova-uma-troca-por-vez.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md#em-produção) · [Testes](web/reference/testes.md) · [Cliente da API](web/reference/cliente-da-api.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
+Documentos: [Sessão](web/reference/sessao.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Proteger uma página](web/how-to/proteger-uma-pagina.md) · [Chamar uma rota da API](web/how-to/chamar-uma-rota-da-api.md) · [Rodar a imagem de produção](web/how-to/rodar-a-imagem-de-producao.md#em-produção) · [Testes](web/reference/testes.md) · [Cliente da API](web/reference/cliente-da-api.md) · [ADR 0021](adr/0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) · [Glossário](glossario.md)
 
 ### 2026-12-07 — Entrar e sair no web
 

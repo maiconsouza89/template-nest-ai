@@ -149,7 +149,7 @@ test('signs out', async ({ page, context }) => {
     header(page).getByRole('link', { name: 'Entrar' }),
   ).toBeVisible();
   expect(await sessionCookie(context)).toBeUndefined();
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: true }]);
+  expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: true }]);
 
   await page.goto('/account');
 
@@ -200,28 +200,27 @@ test('a wrong password over another session leaves it as it was', async ({
   await fillLogin(page, BIA, 'senha-errada-000');
 
   await expect(formAlert(page)).toContainText('Email ou senha incorretos');
-  expect((await readAuth()).families).toEqual([{ email: ANA, revoked: false }]);
+  expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: false }]);
 });
 
 test('a session the API refuses shows the login, not an endless redirect', async ({
   page,
+  context,
 }) => {
   await signIn(page);
-  // The API forgets the tokens: the cookie still decrypts.
+  // The API forgets the session: the cookie still holds its token.
   await resetAuth();
 
   await page.goto('/account');
 
-  await expect(page).toHaveURL('/login?next=%2Faccount&reauth=1');
+  await expect(page).toHaveURL('/login?next=%2Faccount');
+  expect(await sessionCookie(context)).toBeUndefined();
   await fillLogin(page, ANA);
   await expect(page).toHaveURL('/account');
   await expect(header(page)).toContainText(ANA);
 });
 
-test('signing in over another session revokes it', async ({
-  page,
-  context,
-}) => {
+test('signing in over another session ends it', async ({ page, context }) => {
   // The form of a tab opened before the session existed: with a session,
   // the proxy takes a navigation to /login away to /account.
   await page.goto('/login');
@@ -232,9 +231,9 @@ test('signing in over another session revokes it', async ({
 
   await expect(page).toHaveURL('/account');
   await expect(header(page)).toContainText(BIA);
-  expect((await readAuth()).families).toEqual([
-    { email: ANA, revoked: true },
-    { email: BIA, revoked: false },
+  expect((await readAuth()).sessions).toEqual([
+    { email: ANA, ended: true },
+    { email: BIA, ended: false },
   ]);
 });
 

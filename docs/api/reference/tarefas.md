@@ -4,7 +4,7 @@ Referência da feature `tasks`: as rotas, os campos, a tabela, os erros e o que 
 
 ## Rotas
 
-Ficam sob `/api/v1/organizations/:organizationId`. Todas exigem o access token de uma conta com o email verificado que seja membro da organização do caminho, e só alcançam as tarefas dessa organização.
+Ficam sob `/api/v1/organizations/:organizationId`. Todas exigem a sessão de uma conta com o email verificado que seja membro da organização do caminho, e só alcançam as tarefas dessa organização.
 
 | Rota | Entrada | Resposta | Erros |
 |---|---|---|---|

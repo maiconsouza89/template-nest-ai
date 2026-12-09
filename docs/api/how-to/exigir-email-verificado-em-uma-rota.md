@@ -25,23 +25,23 @@ Por padrão, uma conta com o email não verificado usa a API normalmente; veja [
 2. Teste a rota num teste e2e, com uma conta verificada e uma não verificada:
 
    ```ts
-   // De `apps/api/test/create-test-app.ts`: cria a conta e emite os tokens, sem o login.
+   // De `apps/api/test/create-test-app.ts`: cria a conta e abre uma sessão, sem o login.
    const unverified = await signIn(app, 'new@example.com', { verified: false });
    const verified = await signIn(app, 'ana@example.com');
 
    const res = await request(app.getHttpServer())
      .get('/api/v1/orders')
-     .auth(unverified.accessToken, { type: 'bearer' })
+     .set('Cookie', unverified.cookie)
      .expect(403);
    expect(res.body.type).toBe('/problems/email_unverified');
 
    await request(app.getHttpServer())
      .get('/api/v1/orders')
-     .auth(verified.accessToken, { type: 'bearer' })
+     .set('Cookie', verified.cookie)
      .expect(200);
    ```
 
-   Um token emitido antes da verificação passa a servir depois dela: a conta é lida do banco a cada requisição.
+   Uma sessão aberta antes da verificação passa a servir depois dela: a conta é lida do banco a cada requisição.
 
 ## O que a conta não verificada recebe
 

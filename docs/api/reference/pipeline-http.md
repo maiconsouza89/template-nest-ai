@@ -81,6 +81,7 @@ O que a função aplica, nesta ordem:
 | `keepAliveTimeout` e `headersTimeout` do servidor | Conexões ociosas abertas por 65 segundos. Veja [Saúde e encerramento](saude.md#conexões-ociosas). |
 | `requestIdMiddleware` | [Request ID](#request-id) em toda resposta. |
 | `helmet` | [Headers de segurança](#headers-de-segurança) em toda resposta. |
+| `app.enableCsrfProtection()` | Recusa com 403 a escrita que um navegador manda de outra origem. Veja [Proteção contra CSRF](#proteção-contra-csrf). |
 | CORS, quando `CORS_ORIGINS` lista alguma origem | Libera as origens listadas. Veja [CORS](#cors). |
 | `ValidationPipe` global | [Validação de entrada](#validação-de-entrada) dos parâmetros que declaram `schema`. |
 | `ProblemDetailsFilter` global | [Erros](#erros) em `application/problem+json`. |
@@ -168,6 +169,23 @@ Com CORS ligado, `Access-Control-Expose-Headers` permite que o código do navega
 Formato de cada origem: esquema `http` ou `https`, host e, se houver, porta, sem barra final nem caminho (`https://app.example.com`, `http://localhost:5173`). A comparação é exata, por texto, e o formato não é conferido no boot: um item com barra final, com caminho ou com curinga (`*`, `https://*.example.com`) é aceito e não casa com nenhuma origem. O CORS só restringe navegadores; clientes como `curl` não são afetados.
 
 Para liberar uma origem, veja [Liberar uma origem no CORS](../how-to/liberar-origem-no-cors.md).
+
+Uma origem de `CORS_ORIGINS` também passa pela [proteção contra CSRF](#proteção-contra-csrf), mas não faz login: a sessão é um cookie que só o servidor do web guarda. Veja [Outra origem](autenticacao.md#outra-origem).
+
+### Proteção contra CSRF
+
+`app.enableCsrfProtection({ trustedOrigins: corsOrigins })`, do `@nestjs/common`, roda antes de todo middleware, guard e handler. Ela recusa com 403, no [formato de erro](#erros), um `POST`, `PUT`, `PATCH` ou `DELETE` que o navegador declara vindo de outra origem, numa rota pública ou fechada.
+
+| Requisição | Resultado |
+|---|---|
+| `GET`, `HEAD` ou `OPTIONS` | Passa. |
+| Sem `Sec-Fetch-Site` nem `Origin`: o servidor do web, `curl`, um script | Passa. |
+| `Sec-Fetch-Site: same-origin` ou `none`, ou `Origin` igual ao `Host` | Passa. |
+| `Origin` listado em `CORS_ORIGINS` | Passa. |
+| Outra, com `Sec-Fetch-Site` ou `Origin` de outro site | 403 `forbidden`. |
+
+- É o que impede uma página de outro site de usar o cookie da sessão. O pacote de autenticação também ignora o cookie numa escrita de outra origem; veja [Outra origem](autenticacao.md#outra-origem).
+- Um navegador só manda `Sec-Fetch-Site` para origens seguras (HTTPS ou `localhost`). Sem ele, o `Origin` é comparado com o `Host` que a API recebe, e não com o `X-Forwarded-Host`: atrás de um proxy que reescreve o `Host`, preserve o header ou liste a origem pública em `CORS_ORIGINS`. O servidor do web não é afetado, porque não manda nenhum dos dois.
 
 ### Limite do corpo
 
@@ -283,7 +301,7 @@ Para um limite que valha entre instâncias, passe um armazenamento compartilhado
 ### O que o limite não cobre
 
 - Tentativas de senha contra uma mesma conta a partir de muitos endereços: o limite do login é por endereço. Não há bloqueio de conta por tentativas.
-- `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/email/verify` e `POST /auth/password/reset` só têm o limite padrão.
+- `POST /auth/logout`, `POST /auth/email/verify` e `POST /auth/password/reset` só têm o limite padrão.
 - Um cliente que espalha as chamadas por muitas rotas: não há um total por cliente para a API inteira.
 - Um cliente IPv6 que troca de endereço dentro da própria sub-rede: cada endereço tem um contador.
 
@@ -415,11 +433,9 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 |---|---|---|
 | `/problems/validation_error` | 400 | Body, query ou parâmetro de rota não passa no schema, inclusive um `:id` que não é um UUID. Traz `errors`. |
 | `/problems/bad_request` | 400 | Requisição mal formada, como um JSON que não fecha. |
-| `/problems/missing_credentials` | 401 | A rota exige autenticação e a requisição veio sem token. Veja [Autenticação](autenticacao.md#respostas-401). |
-| `/problems/unauthorized` | 401 | O token é inválido, venceu ou é de uma conta que não existe mais. |
+| `/problems/missing_credentials` | 401 | A rota exige autenticação e a requisição veio sem sessão válida: sem cookie, com um token desconhecido, de uma sessão vencida ou terminada, ou de uma conta que não existe mais. Veja [Autenticação](autenticacao.md#respostas-401). |
 | `/problems/invalid_credentials` | 401 | Login com email ou senha errados. |
-| `/problems/invalid_refresh_token` | 401 | Refresh com token desconhecido, vencido, revogado ou já gasto. O cliente faz login de novo. |
-| `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota. Veja [Autorização](autorizacao.md#respostas). |
+| `/problems/forbidden` | 403 | O usuário autenticado não pode chamar a rota (veja [Autorização](autorizacao.md#respostas)), ou um navegador mandou uma escrita de outra origem (veja [Proteção contra CSRF](#proteção-contra-csrf)). |
 | `/problems/invitation_email_mismatch` | 403 | O convite é para outro email que o da conta logada; ele não é gasto. Veja [Aceitar](organizacoes.md#aceitar). |
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
@@ -570,7 +586,7 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 | Corpo, query e parâmetros de rota | O schema Zod de `@Body/@Query/@Param({ schema })`, o mesmo que valida a requisição. |
 | Respostas de erro | Toda operação tem a resposta `default` em `application/problem+json`, com o schema `ProblemDetails`. |
 | `operationId` | `<Controller>_<método>_api_v<versão>`, como `TasksController_create_api_v1`. |
-| Autenticação | O esquema `bearer`, exigido nas operações marcadas com `@ApiBearerAuth()`. Veja [Autenticação no documento](#autenticação-no-documento). |
+| Autenticação | O esquema `cookie`, o cookie `__Host-sid`, exigido nas operações marcadas com `@ApiCookieAuth()`. Veja [Autenticação no documento](#autenticação-no-documento). |
 
 - Um parâmetro sem `schema` não tem o formato descrito.
 - Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
@@ -604,11 +620,11 @@ O mesmo documento fica gravado em `apps/api/openapi.json`, versionado no git. É
 
 ### Autenticação no documento
 
-O documento declara o esquema `bearer` (HTTP, `bearerFormat: JWT`), com `addBearerAuth()` em `apps/api/src/http/openapi.ts`. Por isso o Swagger UI mostra o botão **Authorize**. Cole nele o `accessToken` de `POST /api/v1/auth/login`, sem o prefixo `Bearer`, e as chamadas feitas pela página passam a levar `Authorization: Bearer <token>`. O token vale 15 minutos.
+O documento declara o esquema `cookie` (`apiKey` em cookie, de nome `__Host-sid`), com `addCookieAuth(SESSION_COOKIE_NAME)` em `apps/api/src/http/openapi.ts`. O Swagger UI é servido pela própria API, na mesma origem: depois de um `POST /api/v1/auth/login` feito pela página, o navegador guarda o cookie e o manda nas chamadas seguintes, sem o botão **Authorize**. O cookie é `Secure`, então isso vale em `http://localhost` ou por HTTPS.
 
-O Swagger não lê o [guard global](autenticacao.md#rotas-fechadas-por-padrão). Uma rota fechada pede o token no documento com `@ApiBearerAuth()`, do `@nestjs/swagger`, no controller ou no método: a operação ganha `security: [{ bearer: [] }]`, e o Swagger UI mostra o cadeado nela. Num controller só de rotas fechadas, marque o controller, como em `tasks`, `users` e `organizations`. Num controller com rotas dos dois tipos, marque método por método, como em `auth` (`logout` e `email/verification`). Uma rota `@Public()` não leva o decorator.
+O Swagger não lê o [guard global](autenticacao.md#rotas-fechadas-por-padrão). Uma rota fechada pede o cookie no documento com `@ApiCookieAuth()`, do `@nestjs/swagger`, no controller ou no método: a operação ganha `security: [{ cookie: [] }]`, e o Swagger UI mostra o cadeado nela. Num controller só de rotas fechadas, marque o controller, como em `tasks`, `users` e `organizations`. Num controller com rotas dos dois tipos, marque método por método, como em `auth` (`logout` e `email/verification`). Uma rota `@Public()` não leva o decorator.
 
-O `apps/api/test/openapi.e2e-spec.ts` chama cada operação do documento sem token e confere que as que pedem o token são exatamente as que o guard recusa, com o 401 `missing_credentials`. Uma rota fechada sem `@ApiBearerAuth()`, ou uma pública com ele, faz o teste falhar.
+O `apps/api/test/openapi.e2e-spec.ts` chama cada operação do documento sem sessão e confere que as que pedem o cookie são exatamente as que o guard recusa, com o 401 `missing_credentials`. Uma rota fechada sem `@ApiCookieAuth()`, ou uma pública com ele, faz o teste falhar.
 
 ### Schema `ProblemDetails`
 

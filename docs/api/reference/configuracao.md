@@ -11,7 +11,6 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `DATABASE_URL` | URL `postgres://` ou `postgresql://`, com host | obrigatória | Conexão com o PostgreSQL. Veja [Banco de dados](banco-de-dados.md). |
 | `SMTP_URL` | URL `smtp://` ou `smtps://`, com host | obrigatória | Servidor SMTP. Veja [Email](email.md). |
 | `MAIL_FROM` | texto | obrigatória | Remetente dos emails: `endereço` ou `Nome <endereço>`. |
-| `JWT_SECRET` | texto de 32 bytes ou mais | obrigatória | Segredo que assina os access tokens. Veja [Autenticação](autenticacao.md#access-token). |
 | `EMAIL_VERIFICATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de verificação de email abre. No `.env.example`, a do web: `http://localhost:3000/verify-email`. Veja [Autenticação](autenticacao.md#configuração). |
 | `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. No `.env.example`, `http://localhost:3000/reset-password`. Veja [Autenticação](autenticacao.md#configuração). |
 | `ORGANIZATION_INVITATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de convite para uma organização abre, com `?token=`. No `.env.example`, `http://localhost:3000/accept-invitation`. Veja [Convites](organizacoes.md#convites). |
@@ -62,8 +61,10 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 |---|---|---|---|---|
 | `app` | `apps/api/src/config/app.config.ts` | `nodeEnv` | `'development' \| 'production' \| 'test'` | `NODE_ENV` |
 | `app` | `apps/api/src/config/app.config.ts` | `port` | `number` | `PORT` |
-| `auth` | `apps/api/src/config/auth.config.ts` | `jwtSecret` | `string` | `JWT_SECRET` |
-| `auth` | `apps/api/src/config/auth.config.ts` | `accessTokenTtl` | `Duration` (`'15m'`, `'1h'`) | `auth` | `apps/api/src/config/auth.config.ts` | `refreshTokenTtl` | `Duration` (`'30d'`) | `auth` | `apps/api/src/config/auth.config.ts` | `refreshTokenFamilyTtl` | `Duration` (`'90d'`) | nenhuma: é fixo |
+| `auth` | `apps/api/src/config/auth.config.ts` | `sessionCookieName` | `string` (`'__Host-sid'`) | nenhuma: é fixo |
+| `auth` | `apps/api/src/config/auth.config.ts` | `sessionIdleTtl` | `Duration` (`'1d'`) | nenhuma: é fixo |
+| `auth` | `apps/api/src/config/auth.config.ts` | `sessionAbsoluteTtl` | `Duration` (`'7d'`) | nenhuma: é fixo |
+| `auth` | `apps/api/src/config/auth.config.ts` | `sessionTouchInterval` | `Duration` (`'1m'`) | nenhuma: é fixo |
 | `auth` | `apps/api/src/config/auth.config.ts` | `emailVerificationUrl` | `string` | `EMAIL_VERIFICATION_URL` |
 | `auth` | `apps/api/src/config/auth.config.ts` | `emailVerificationTtlHours` | `number` (`24`) | nenhuma: é fixo |
 | `auth` | `apps/api/src/config/auth.config.ts` | `passwordResetUrl` | `string` | `PASSWORD_RESET_URL` |
@@ -106,7 +107,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `JWT_SECRET`, `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL` e `ORGANIZATION_INVITATION_URL` (`https://app.example.com/accept-invitation`) com valores fixos, no campo `env` de `apps/api/vitest.config.ts`, que vencem os do shell e os do `apps/api/.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `apps/api/.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
+O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL` e `ORGANIZATION_INVITATION_URL` (`https://app.example.com/accept-invitation`) com valores fixos, no campo `env` de `apps/api/vitest.config.ts`, que vencem os do shell e os do `apps/api/.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `apps/api/.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

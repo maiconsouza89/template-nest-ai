@@ -4,9 +4,7 @@ import {
   EmailVerificationService,
   PasswordHasher,
   PasswordResetService,
-  RefreshTokenError,
-  type TokenPair,
-  TokenService,
+  SignInService,
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -34,25 +32,21 @@ const created = {
     updatedAt: new Date('2026-01-01T00:00:00Z'),
   },
 } as const;
-const pair: TokenPair = {
-  accessToken: 'jwt',
-  expiresIn: 900,
-  refreshToken: 'opaque',
-};
 
 describe('AuthService', () => {
   // The cheapest cost: the default takes ~0.3 s per hash.
   const passwordHasher = new PasswordHasher({ logN: 10 });
   const users = {
     findCredentialsByEmail: vi.fn<UsersService['findCredentialsByEmail']>(),
+    findById: vi.fn<UsersService['findById']>(),
   };
   const organizations = {
     createWithOwner: vi.fn<OrganizationsService['createWithOwner']>(),
     createFromInvitation: vi.fn<OrganizationsService['createFromInvitation']>(),
   };
-  const tokens = {
-    issue: vi.fn<TokenService['issue']>(),
-    refresh: vi.fn<TokenService['refresh']>(),
+  const signInService = {
+    signIn: vi.fn<SignInService['signIn']>(),
+    signOut: vi.fn<SignInService['signOut']>(),
   };
   const emailVerification = {
     send: vi.fn<EmailVerificationService['send']>(),
@@ -69,7 +63,7 @@ describe('AuthService', () => {
         { provide: UsersService, useValue: users },
         { provide: OrganizationsService, useValue: organizations },
         { provide: PasswordHasher, useValue: passwordHasher },
-        { provide: TokenService, useValue: tokens },
+        { provide: SignInService, useValue: signInService },
         { provide: EmailVerificationService, useValue: emailVerification },
         { provide: AuthenticationStorage, useValue: { emailTokens } },
         { provide: PasswordResetService, useValue: passwordReset },
@@ -176,18 +170,18 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('issues the tokens of the user', async () => {
+    it('opens a session of the user, and resolves the account', async () => {
       users.findCredentialsByEmail.mockResolvedValue({
         id: account.id,
         email: account.email,
         passwordHash: await passwordHasher.hash(PASSWORD),
       });
-      tokens.issue.mockResolvedValue(pair);
+      users.findById.mockResolvedValue(account);
 
-      await expect(service.login(account.email, PASSWORD)).resolves.toEqual(
-        pair,
+      await expect(service.login(account.email, PASSWORD)).resolves.toBe(
+        account,
       );
-      expect(tokens.issue).toHaveBeenCalledWith(account.id, {
+      expect(signInService.signIn).toHaveBeenCalledWith(account.id, {
         method: 'password',
       });
     });
@@ -213,46 +207,17 @@ describe('AuthService', () => {
       // With no user the hasher still runs, against its dummy hash, so the
       // answer takes as long.
       expect(verify).toHaveBeenLastCalledWith(PASSWORD, undefined);
-      expect(tokens.issue).not.toHaveBeenCalled();
+      expect(signInService.signIn).not.toHaveBeenCalled();
     });
   });
 
-  describe('refresh', () => {
-    it.each(['invalid', 'expired', 'reused'] as const)(
-      'rejects an %s token the same way, keeping the reason as the cause',
-      async (reason) => {
-        vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
-        const refused = new RefreshTokenError(reason);
-        tokens.refresh.mockRejectedValue(refused);
+  describe('logout', () => {
+    it('ends the session of the request', async () => {
+      signInService.signOut.mockResolvedValue(true);
 
-        const error = await service
-          .refresh('opaque')
-          .catch((thrown: unknown) => thrown);
+      await service.logout();
 
-        expect(error).toBeInstanceOf(AuthenticationError);
-        expect(error).toMatchObject({
-          message: 'Invalid refresh token.',
-          code: 'invalid_refresh_token',
-          cause: refused,
-        });
-      },
-    );
-
-    it('logs a reuse, the sign of a stolen token, without the token', async () => {
-      const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
-      tokens.refresh.mockRejectedValue(new RefreshTokenError('reused'));
-
-      await service.refresh('opaque').catch(() => undefined);
-
-      expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn.mock.calls[0].join(' ')).not.toContain('opaque');
-    });
-
-    it('lets other failures through', async () => {
-      const outage = new Error('connection refused');
-      tokens.refresh.mockRejectedValue(outage);
-
-      await expect(service.refresh('opaque')).rejects.toBe(outage);
+      expect(signInService.signOut).toHaveBeenCalledTimes(1);
     });
   });
 

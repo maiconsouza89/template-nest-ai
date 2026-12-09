@@ -30,13 +30,6 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
-// The token is opaque: `TokenService` decides whether it is one. The limit
-// only bounds the work of a request.
-export const refreshTokenSchema = z.object({
-  refreshToken: z.string().min(1).max(512),
-});
-export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
-
 // The token is opaque: `EmailVerificationService` decides whether it is one.
 // The limit only bounds the work of a request.
 export const verifyEmailSchema = z.object({

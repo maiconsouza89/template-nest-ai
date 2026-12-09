@@ -14,11 +14,7 @@ Ao terminar, você terá visto, funcionando, o caminho que toda página do web s
    cp apps/web/.env.example apps/web/.env.local
    ```
 
-   Ele tem duas variáveis. `API_URL=http://localhost:4000` diz ao servidor do web onde está a API. `SESSION_SECRET` vem vazia: é a chave do cookie de login. Preencha-a com a saída de:
-
-   ```bash
-   openssl rand -base64 32
-   ```
+   Ele tem uma variável só, já preenchida: `API_URL=http://localhost:4000` diz ao servidor do web onde está a API.
 
 2. Suba o PostgreSQL e o Mailpit, e depois os dois apps:
 
