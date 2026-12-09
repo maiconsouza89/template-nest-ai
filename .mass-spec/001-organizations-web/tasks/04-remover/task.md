@@ -2,7 +2,7 @@
 
 ## Entrega
 
-`owner` e `admin` removem um membro, depois de confirmar num passo que funciona sem JavaScript. O passo de confirmação é desta task e as outras ações destrutivas o reusam.
+`owner` e `admin` removem um membro, depois de confirmar num passo da página. O passo de confirmação é desta task e as outras ações destrutivas o reusam.
 
 ## Cenários
 
@@ -31,16 +31,6 @@ Dado que ana@example.com está na confirmação "Remover bia@example.com da Acme
 Quando ela clica em "Voltar"
 Então a página volta a /organizations/<id da Acme> sem alerta
 E bia@example.com continua na lista de membros
-```
-
-### CA-30: Funciona sem JavaScript
-
-```gherkin
-Dado que o navegador está com o JavaScript desligado
-E ana@example.com é proprietária da Acme e bia@example.com é membro
-Quando ana clica em "Remover" na linha de bia@example.com e depois em "Remover" na confirmação
-Então bia@example.com não está mais na lista de membros
-E a página mostra o alerta "bia@example.com foi removido da organização"
 ```
 
 ## Dependências

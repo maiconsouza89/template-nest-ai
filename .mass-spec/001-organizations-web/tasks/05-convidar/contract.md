@@ -7,10 +7,14 @@
 `<OrganizationInvitations organization searchParams />`, na feature `organizations` (fluxo `invite/`). Só para `owner` e `admin` (`canManageInvitations`). Lê `?invitationsCursor=` para `GET /api/v1/organizations/:organizationId/invitations?limit=20&cursor=`. Cada linha: email, `roleLabel(role)` e "vence em dd/mm/aaaa", e uma coluna de ações para `08-cancelar-convite`:
 
 ```tsx
-<InvitationRow invitation={invitation}>
-  {/* 08-cancelar-convite: <CancelInvitationButton ... /> */}
-</InvitationRow>
+<OrganizationInvitations
+  organization={organization}
+  searchParams={searchParams}
+  invitationActions={(invitation) => null /* 08-cancelar-convite: <CancelInvitationAction ... /> */}
+/>
 ```
+
+`invitationActions?: (invitation: Invitation) => React.ReactNode` vira o `children` de cada `InvitationRow`, como `memberActions` de `04-remover`.
 
 O formulário tem Email e Papel (só os de `invitableRoles(role)`), e o botão "Convidar". Sucesso: "Convite enviado para carla@example.com".
 

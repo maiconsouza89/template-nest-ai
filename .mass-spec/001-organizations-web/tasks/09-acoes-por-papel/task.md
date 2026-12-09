@@ -43,6 +43,15 @@ Então a página mostra o alerta "bia@example.com não está mais na organizaç�
 E a lista de membros não tem bia@example.com
 ```
 
+### CA-30: Pedir JavaScript
+
+```gherkin
+Dado que o navegador está com o JavaScript desligado
+E ana@example.com é proprietária da Acme
+Quando ela abre /organizations e depois /organizations/<id da Acme>
+Então cada página mostra "Para ver e gerir as organizações, ligue o JavaScript do navegador."
+```
+
 ## Dependências
 
 - `03-renomear`, `05-convidar`, `06-papeis`, `07-sair` e `08-cancelar-convite`, por `merge`: os cenários atravessam todas as ações.

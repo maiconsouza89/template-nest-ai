@@ -2,27 +2,42 @@
 
 ## Expõe
 
+### Ações por membro: `memberActions`
+
+`OrganizationMembers` e `OrganizationMembersView` (de `02-detalhe`) ganham a prop opcional `memberActions?: (member: Member) => React.ReactNode`, que vira o `children` de cada `MemberRow`. A página a monta, porque um fluxo não importa outro (Q-02-001):
+
+```tsx
+<OrganizationMembers
+  organization={organization}
+  searchParams={searchParams}
+  memberActions={(member) => (
+    <RemoveMemberAction organization={organization} member={member} searchParams={searchParams} />
+    /* 06-papeis acrescenta aqui: <ChangeRoleAction ... /> */
+  )}
+/>
+```
+
 ### Passo de confirmação: `ConfirmCard`
 
-Em `apps/web/src/components/confirm/confirm-card.tsx`, sem domínio. A confirmação é um estado na URL da página: o botão que a abre é um link (GET) que acrescenta um parâmetro; a página, vendo o parâmetro, mostra o `ConfirmCard` no topo. Funciona sem JavaScript.
+Em `apps/web/src/components/confirm/confirm-card.tsx`, sem domínio. A confirmação é um estado da URL: o botão que a abre é um link (GET) que acrescenta um parâmetro, mantendo os cursores da página; quem vê o parâmetro mostra o `ConfirmCard` **no lugar do item**, com o texto montado dos dados que a API devolveu, nunca da query (um link forjado não mostra um membro e remove outro).
 
 ```tsx
 <ConfirmCard
   question="Remover bia@example.com da Acme?"
-  action={removeMember}                       // Server Action
-  hidden={{ organizationId, userId }}         // vão em <input type="hidden">
+  action={removeMember}                         // Server Action do formulário
+  hidden={{ organizationId, userId, email }}    // <input type="hidden">
   confirmLabel="Remover"
-  backHref={`/organizations/${organizationId}`} // "Voltar": link, não muda nada
+  backHref={organizationPath(organizationId, { membersCursor })} // "Voltar": link, não muda nada
 />
 ```
 
 Parâmetros de confirmação da página de detalhe, um por ação:
 
 ```
-?remove=<userId>            04-remover
-?changeRole=<userId>&role=<role>   06-papeis (só quando quem vê deixa de ser proprietário)
-?leave=1                    07-sair
-?cancelInvitation=<invitationId>   08-cancelar-convite
+?remove=<userId>                    04-remover, na linha do membro
+?changeRole=<userId>&role=<role>    06-papeis, na linha de quem vê
+?leave=1                            07-sair, na seção de saída
+?cancelInvitation=<invitationId>    08-cancelar-convite, na linha do convite
 ```
 
 ### Aviso de sucesso depois de uma confirmação

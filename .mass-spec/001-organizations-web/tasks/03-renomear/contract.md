@@ -18,6 +18,15 @@ type OrganizationActionState<Field extends string, Values> =
 
 `unverified: true` faz o `FormAlert` mostrar também o link "Ir para a conta", para `/account`.
 
+Uma ação que fica na página chama `refresh()`, de `next/cache`, depois do sucesso, para a página mostrar o estado novo; a que sai dela redireciona. O formulário é um componente do navegador com `useActionState` e `useFieldChecks`, como `register-form.tsx`.
+
+### Seção `RenameOrganization`
+
+```tsx
+// no children de <OrganizationDetail>, logo depois de <OrganizationHeader>
+{canRename(organization.role) && <RenameOrganization organization={organization} />}
+```
+
 ### Mapa de problemas: `organization-problems.ts`
 
 Em `apps/web/src/features/organizations/organization-problems.ts`, para `problemMessage()` de `src/lib/api/problems.ts`. Cada task acrescenta os códigos dela; os comuns são desta.

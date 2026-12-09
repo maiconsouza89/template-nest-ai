@@ -13,7 +13,7 @@ Quem usa o web logado e é membro de uma ou mais organizações, com o papel na 
 - Toda rota da API de organizações que exige sessão tem uma ação no web; o preview e o aceite de convite, que já têm, continuam como estão.
 - Cada papel vê só as ações que a `OrganizationsPolicy` lhe permite.
 - Cada erro de domínio dessas rotas aparece com uma mensagem em pt-BR, nunca com o `detail` da API.
-- As ações funcionam sem JavaScript, inclusive o passo de confirmação.
+- Sem JavaScript, as páginas de organizações mostram o aviso para ligá-lo, como `/verify-email`; o passo de confirmação é um estado da URL, sem diálogo (Q-014).
 
 ## Fora do escopo
 
@@ -27,11 +27,11 @@ Quem usa o web logado e é membro de uma ou mais organizações, com o papel na 
 - A API de organizações está completa e é a fonte das regras: rotas, papéis, erros e a ordem das respostas em [Organizações](../../docs/api/reference/organizacoes.md).
 - As páginas são `/organizations` (a lista) e `/organizations/[organizationId]` (o detalhe, com os membros e os convites), com o link **Organizações** no cabeçalho (Q-006).
 - Ações que o papel não permite ficam escondidas; a API continua decidindo (Q-007).
-- Remover membro, sair, cancelar convite e rebaixar a si mesmo passam por um passo de confirmação que funciona sem JavaScript (Q-008).
+- Remover membro, sair, cancelar convite e rebaixar a si mesmo passam por um passo de confirmação, um estado da URL da página, sem diálogo (Q-008). As páginas precisam de JavaScript: o que depende da API chega por streaming dentro de `<Suspense>` e, sem JavaScript, fica escondido ([Testes do web](../../docs/web/reference/testes.md#e2e); Q-014).
 - As regras do web valem como estão: a API só se chama do servidor, por `*.api.ts` de `src/features/<feature>/`; toda página nasce fechada; formulário fora de `<Suspense>`; erros como em [Componentes](../../docs/web/reference/componentes.md#erros-de-formulário) (`apps/web/AGENTS.md`, [Arquitetura do web](../../docs/web/reference/arquitetura.md)).
 - Os papéis aparecem como no convite, `admin` como "administrador" e `member` como "membro" (`apps/web/src/features/invitations/invitation.ts`); `owner`, que o web ainda não nomeia, aparece como "proprietário".
 - As datas aparecem como em `/account`, com `Intl.DateTimeFormat('pt-BR')` (`apps/web/src/features/account/account-details-view.tsx`).
-- As listas usam a paginação por cursor da API, de 20 itens ([Paginação](../../docs/api/reference/banco-de-dados.md#paginação)); a página seguinte é um link com `?cursor=` na URL, que funciona sem JavaScript.
+- As listas usam a paginação por cursor da API, de 20 itens ([Paginação](../../docs/api/reference/banco-de-dados.md#paginação)); a página seguinte é um link comum, com `?cursor=` na URL.
 - O e2e do web roda contra a API falsa, `apps/web/test/fake-api.ts`, que já tem a Acme (`FAKE_ORGANIZATION`, de que `ana@example.com` é dona) e as contas dos cenários ([Testes do web](../../docs/web/reference/testes.md)); as rotas novas entram nela.
 - Conflito com o repositório registrado em Q-003/Q-004: o `AGENTS.md` guarda specs de mudança grande em `docs/product/specs/`; por decisão do usuário, esta spec fica só em `.mass-spec/`. O fluxo de entrega do `AGENTS.md` (`/simplify`, `/code-review`, `/documentation-writer` e os checks) vale para cada task.
 
@@ -52,7 +52,7 @@ Quem usa o web logado e é membro de uma ou mais organizações, com o papel na 
 ## Limites
 
 - ✅ Sempre: cada página nova chama `getCurrentUser()` ou usa `getAuthenticatedApi()` com o tratamento do 401 ([Sessão](../../docs/web/reference/sessao.md)); o e2e roda o axe em cada página nova, com e sem erro, sem violação; `pnpm generate` não muda nada (a API não muda).
-- ⚠️ Pergunte antes: mudar uma rota, um schema ou uma resposta da API; mudar uma página ou um fluxo que já existe no web (cadastro, aceite de convite, `/account`), além de acrescentar o link no cabeçalho; adicionar uma dependência ou um componente shadcn novo que exija JavaScript para funcionar.
+- ⚠️ Pergunte antes: mudar uma rota, um schema ou uma resposta da API; mudar uma página ou um fluxo que já existe no web (cadastro, aceite de convite, `/account`), além de acrescentar o link no cabeçalho; adicionar uma dependência ou um componente shadcn novo.
 - 🚫 Nunca: chamar a API do navegador; mostrar o `detail` em inglês de um problema; decidir uma permissão só no web sem a API decidir também.
 
 ## Cenários
@@ -313,12 +313,11 @@ Então a página mostra o alerta "bia@example.com não está mais na organizaç�
 E a lista de membros não tem bia@example.com
 ```
 
-### CA-30: Funciona sem JavaScript
+### CA-30: Pedir JavaScript
 
 ```gherkin
 Dado que o navegador está com o JavaScript desligado
-E ana@example.com é proprietária da Acme e bia@example.com é membro
-Quando ana clica em "Remover" na linha de bia@example.com e depois em "Remover" na confirmação
-Então bia@example.com não está mais na lista de membros
-E a página mostra o alerta "bia@example.com foi removido da organização"
+E ana@example.com é proprietária da Acme
+Quando ela abre /organizations e depois /organizations/<id da Acme>
+Então cada página mostra "Para ver e gerir as organizações, ligue o JavaScript do navegador."
 ```

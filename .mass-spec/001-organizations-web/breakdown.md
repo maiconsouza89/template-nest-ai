@@ -8,12 +8,12 @@
 | `01-lista` | CA-01, CA-02, CA-03, CA-04 | — | 1 | 1 | apps/web/src/app/organizations/page.tsx, apps/web/src/features/organizations/list/, apps/web/src/features/auth/user-menu/user-menu.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organizations-list.e2e-spec.ts |
 | `02-detalhe` | CA-05, CA-06, CA-07, CA-08 | 01-lista (contract) | 1 | 1 | apps/web/src/app/organizations/[organizationId]/, apps/web/src/features/organizations/detail/, apps/web/src/features/organizations/organization.ts, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-detail.e2e-spec.ts |
 | `03-renomear` | CA-09, CA-10, CA-27 | 02-detalhe (merge) | 2 | 1 | apps/web/src/features/organizations/rename/, apps/web/src/features/organizations/organization-problems.ts, apps/web/src/app/organizations/[organizationId]/page.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-rename.e2e-spec.ts |
-| `04-remover` | CA-16, CA-17, CA-18, CA-30 | 02-detalhe (merge), 03-renomear (contract) | 2 | 1 | apps/web/src/features/organizations/remove-member/, apps/web/src/components/confirm/, apps/web/src/features/organizations/organization-problems.ts, apps/web/src/app/organizations/[organizationId]/page.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-members.e2e-spec.ts |
+| `04-remover` | CA-16, CA-17, CA-18 | 02-detalhe (merge), 03-renomear (contract) | 2 | 1 | apps/web/src/features/organizations/remove-member/, apps/web/src/components/confirm/, apps/web/src/features/organizations/organization-problems.ts, apps/web/src/app/organizations/[organizationId]/page.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-members.e2e-spec.ts |
 | `05-convidar` | CA-21, CA-22, CA-23, CA-24, CA-25 | 02-detalhe (merge), 03-renomear (contract) | 2 | 1 | apps/web/src/features/organizations/invite/, apps/web/src/features/organizations/organization-problems.ts, apps/web/src/app/organizations/[organizationId]/page.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-invitations.e2e-spec.ts |
 | `06-papeis` | CA-13, CA-14, CA-15 | 04-remover (merge), 03-renomear (merge) | 3 | 1 | apps/web/src/features/organizations/change-role/, apps/web/src/features/organizations/detail/, apps/web/src/features/organizations/organization-problems.ts, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-members.e2e-spec.ts |
 | `07-sair` | CA-19, CA-20 | 01-lista (merge), 04-remover (merge) | 3 | 1 | apps/web/src/features/organizations/leave/, apps/web/src/features/organizations/list/, apps/web/src/lib/navigation.ts, apps/web/src/app/organizations/[organizationId]/page.tsx, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-leave.e2e-spec.ts |
 | `08-cancelar-convite` | CA-26 | 04-remover (merge), 05-convidar (merge) | 3 | 1 | apps/web/src/features/organizations/invite/, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-invitations.e2e-spec.ts |
-| `09-acoes-por-papel` | CA-11, CA-12, CA-28, CA-29 | 03-renomear (merge), 05-convidar (merge), 06-papeis (merge), 07-sair (merge), 08-cancelar-convite (merge) | 4 | 1 | apps/web/src/features/organizations/, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-roles.e2e-spec.ts |
+| `09-acoes-por-papel` | CA-11, CA-12, CA-28, CA-29, CA-30 | 03-renomear (merge), 05-convidar (merge), 06-papeis (merge), 07-sair (merge), 08-cancelar-convite (merge) | 4 | 1 | apps/web/src/features/organizations/, apps/web/test/fake-api.ts, apps/web/test/e2e/organization-roles.e2e-spec.ts, apps/web/src/app/organizations/ |
 
 Ordem dos merges: `01-lista` → `02-detalhe` → `03-renomear` → `04-remover` → `05-convidar` → `06-papeis` → `07-sair` → `08-cancelar-convite` → `09-acoes-por-papel`
 <!-- mass-spec:graph:end -->
@@ -87,6 +87,6 @@ Ordem dos merges: `01-lista` → `02-detalhe` → `03-renomear` → `04-remover`
 | CA-27 | e2e: `POST /__auth/unverify`, o alerta e o link |
 | CA-28 | e2e: o papel mudado por fora antes do envio, o alerta e a página |
 | CA-29 | e2e: o membro removido por fora antes do envio, o alerta e a lista |
-| CA-30 | e2e com `javaScriptEnabled: false` |
+| CA-30 | e2e com `javaScriptEnabled: false`: o aviso nas duas páginas |
 
 Toda página nova passa também no axe (`@axe-core/playwright`), com e sem erro, como pede `docs/web/reference/testes.md`. Os arquivos de dados (`*.api.ts`) têm teste no Vitest contra a API falsa.

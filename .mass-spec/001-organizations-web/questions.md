@@ -102,3 +102,27 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Resposta:** A: branch da spec, criada a partir da branch atual
 - **Respondida em:** 2026-12-09T05:15:14Z
 - **Impacto:** state.json destination
+
+## Q-014 · pergunta · plan
+- **Quando:** 2026-12-09T05:41:26Z
+- **Texto:** CA-30 e o critério 'as ações funcionam sem JavaScript' não são possíveis: com Cache Components, o que depende da API (papel, membros, convites) chega por streaming dentro de <Suspense>, e sem JavaScript fica escondido (docs/web/reference/testes.md, e2e: 'Sem JavaScript, o que chega por streaming fica escondido'; apps/web/AGENTS.md: componente dinâmico dentro de <Suspense>). /verify-email e /accept-invitation já resolvem com um aviso para ligar o JavaScript. Proposta: a página de organização precisa de JavaScript e, sem ele, mostra o aviso, como essas; a confirmação continua um passo na URL, sem diálogo; CA-30 passa a 'Sem JavaScript, /organizations/<id> mostra o aviso para ligar o JavaScript'; o critério de sucesso e a premissa de Q-008 perdem 'sem JavaScript'.
+- **Opções:** páginas pedem JavaScript, com aviso | manter o requisito (exigiria mudar as regras do web)
+- **Recomendada:** páginas pedem JavaScript, com aviso
+- **Resposta:** páginas pedem JavaScript, com aviso, como /verify-email; a confirmação continua um passo na URL
+- **Respondida em:** 2026-12-09T12:55:06Z
+- **Impacto:** spec.md CA-30, Critérios de sucesso, Premissas
+
+## Q-015 · decisao · plan
+- **Quando:** 2026-12-09T12:55:06Z
+- **Texto:** Com Q-014, CA-30 deixa de ser de 04-remover (remover sem JavaScript) e passa a 09-acoes-por-papel (o aviso de JavaScript em /organizations e /organizations/<id>), que fecha as páginas; 04-remover fica com CA-16 a CA-18 e 09 com 5 cenários, no teto.
+
+## Q-016 · gate · plan
+- **Quando:** 2026-12-09T12:56:42Z
+- **Texto:** Aprovar contratos e planos da onda 2: 03-renomear, 04-remover (confirmação na linha, memberActions), 05-convidar.
+- **Gate:** wave-2
+- **Resposta:** sim
+- **Respondida em:** 2026-12-09T12:58:04Z
+
+## Q-017 · instrucao · plan
+- **Quando:** 2026-12-09T12:58:04Z
+- **Texto:** O usuário aprovou a onda 2 e pediu para não implementar ainda: não criar worktree, não disparar implementador nem fazer transition --to implement até ele pedir.

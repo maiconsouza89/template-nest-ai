@@ -7,7 +7,7 @@
 
 | Spec | Fase |
 |---|---|
-| `001-organizations-web` | implement |
+| `001-organizations-web` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta

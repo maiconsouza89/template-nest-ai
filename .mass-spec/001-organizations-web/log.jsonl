@@ -44,3 +44,12 @@
 {"ts": "2026-12-09T05:37:24Z", "event": "return", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "d49815a0280d9e90397f304a27fde37b7819f02e", "detail": "verify accepted"}
 {"ts": "2026-12-09T05:38:36Z", "event": "decision", "spec": "001-organizations-web", "task": "02-detalhe", "detail": "Q-02-003 (decisao)"}
 {"ts": "2026-12-09T05:40:58Z", "event": "merge", "spec": "001-organizations-web", "task": "02-detalhe", "commit": "d89ff6e8dacfcec2d3d9e1f39a6c65ac152f60fb", "detail": "task/001-organizations-web/02-detalhe → spec/001-organizations-web"}
+{"ts": "2026-12-09T05:41:02Z", "event": "worktree", "spec": "001-organizations-web", "task": "02-detalhe", "detail": "remove"}
+{"ts": "2026-12-09T05:41:04Z", "event": "transition", "spec": "001-organizations-web", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-09T05:41:26Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-014 (pergunta)"}
+{"ts": "2026-12-09T12:55:06Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-014"}
+{"ts": "2026-12-09T12:55:06Z", "event": "decision", "spec": "001-organizations-web", "detail": "Q-015 (decisao)"}
+{"ts": "2026-12-09T12:56:42Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-016 (gate)"}
+{"ts": "2026-12-09T12:58:04Z", "event": "approve", "spec": "001-organizations-web", "detail": "wave-2"}
+{"ts": "2026-12-09T12:58:04Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-016"}
+{"ts": "2026-12-09T12:58:04Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-017 (instrucao)"}
