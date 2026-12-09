@@ -1,7 +1,10 @@
 {
   "task": "01-lista",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "f1d65235824b66f0bb4e33872a1a70821297545e"
+  },
+  "proposals": [],
+  "last_return": "Commit f1d6523: /organizations (20 por página, ?cursor=, lista vazia), link no cabeçalho, API falsa com várias organizações e POST /__organizations, createOrganization em support.ts. Checks e e2e passam. Desvios: .mass-spec/ no .prettierignore (o breakdown.json quebrava o pnpm lint); 400 para cursor inválido; página além do fim mostra 'Não há mais organizações.'"
 }

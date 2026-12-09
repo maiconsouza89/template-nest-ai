@@ -6,8 +6,9 @@ import { getSessionToken } from '@/lib/session/session';
 import { logout } from './actions';
 
 /**
- * What the header shows about the session. With one: the email, a link to
- * the account and the button to sign out. Without one: the links to sign in and to sign up.
+ * What the header shows about the session. With one: the email, the links
+ * to the organizations and to the account, and the button to sign out.
+ * Without one: the links to sign in and to sign up.
  */
 export async function UserMenu() {
   await connection();
@@ -35,6 +36,12 @@ export async function UserMenu() {
   return (
     <nav aria-label="Conta" className="flex items-center gap-3 text-sm">
       {user && <span className="text-muted-foreground">{user.email}</span>}
+      <Link
+        href="/organizations"
+        className="underline-offset-4 hover:underline"
+      >
+        Organizações
+      </Link>
       <Link href="/account" className="underline-offset-4 hover:underline">
         Conta
       </Link>
