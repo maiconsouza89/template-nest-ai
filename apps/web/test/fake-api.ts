@@ -55,7 +55,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               `/__invitations/fail-next`;
 //   GET  /api/v1/organizations/:id/invitations  (05-convidar) its pending
 //                               invitations that did not expire, a page of
-//                               them, in the order of their ids.
+//                               them, in the order of their ids;
+//   DELETE /api/v1/organizations/:id/membership  (07-sair) the account
+//                               leaves it, its email verified or not; 409
+//                               for the last owner.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -1099,6 +1102,31 @@ export async function startFakeApi(
         201,
         toInvitationResponse(storeInvitation(fields).invitation),
       );
+    }
+
+    // 07-sair. In the order of the API: the session, the id, the
+    // membership, then the last owner. No verified email needed.
+    const membership = /^\/api\/v1\/organizations\/([^/]+)\/membership$/.exec(
+      path,
+    );
+    if (membership && method === 'DELETE') {
+      const leaving = authenticate();
+      if (!leaving) return unauthorized();
+      const read = readOrganization(membership[1]);
+      if (!read) return;
+      const owners = read.found.members.filter((each) => each.role === 'owner');
+      if (read.viewed.role === 'owner' && owners.length === 1) {
+        return problem(
+          409,
+          'last_owner',
+          'The organization must keep at least one owner.',
+        );
+      }
+      read.found.members = read.found.members.filter(
+        ({ email }) => email !== leaving.user.email,
+      );
+      res.writeHead(204);
+      return void res.end();
     }
 
     json(404, { error: 'Not found' });
