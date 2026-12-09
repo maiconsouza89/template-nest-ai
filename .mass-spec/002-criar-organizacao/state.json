@@ -30,16 +30,7 @@
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "01-api",
-      "round": 1,
-      "head": "01b2b6c51ab6ec3c0a6c3fa7076f5a78cd50b2ef",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/002-criar-organizacao/tasks/01-api/briefings/implement-round-01.md",
-      "at": "2026-12-09T17:25:08Z"
-    }
-  ],
+  "in_flight": [],
   "start": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
   "baseline": {
     "head": "c4b8747163d7d3def06c6f68f5620c2750caf24b",
@@ -48,7 +39,7 @@
   "next": [
     {
       "task": "01-api",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 01-api verifying --summary \"...\""
+      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 01-api merged"
     }
   ]
 }
