@@ -44,6 +44,12 @@
       "branch": "task/001-organizations-web/03-renomear",
       "base": "bb1ad925fdab9c41c281a45d86c4290ad23a1fab",
       "merged": false
+    },
+    "04-remover": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/04-remover",
+      "branch": "task/001-organizations-web/04-remover",
+      "base": "29f2381d94c07e1ce081ca2331c48f23ca824b0b",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -59,7 +65,7 @@
     },
     {
       "task": "04-remover",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-remover"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 04-remover --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "05-convidar",
