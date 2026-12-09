@@ -27,3 +27,16 @@
 {"ts": "2026-12-09T05:15:03Z", "event": "question", "spec": "001-organizations-web", "detail": "Q-013 (pergunta)"}
 {"ts": "2026-12-09T05:15:14Z", "event": "answer", "spec": "001-organizations-web", "detail": "Q-013 set destination=A"}
 {"ts": "2026-12-09T05:15:16Z", "event": "worktree", "spec": "001-organizations-web", "task": "01-lista", "commit": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/01-lista (task/001-organizations-web/01-lista)"}
+{"ts": "2026-12-09T05:15:16Z", "event": "worktree", "spec": "001-organizations-web", "task": "02-detalhe", "commit": "7daa7781154d022af0f830d5cef8051a9156828b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/02-detalhe (task/001-organizations-web/02-detalhe)"}
+{"ts": "2026-12-09T05:15:19Z", "event": "dispatch", "spec": "001-organizations-web", "task": "01-lista", "round": 1, "commit": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35", "detail": "implement"}
+{"ts": "2026-12-09T05:15:19Z", "event": "dispatch", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "7daa7781154d022af0f830d5cef8051a9156828b", "detail": "implement"}
+{"ts": "2026-12-09T05:24:17Z", "event": "return", "spec": "001-organizations-web", "task": "01-lista", "round": 1, "commit": "f1d65235824b66f0bb4e33872a1a70821297545e", "detail": "implement"}
+{"ts": "2026-12-09T05:24:17Z", "event": "decision", "spec": "001-organizations-web", "task": "01-lista", "detail": "Q-01-001 (decisao)"}
+{"ts": "2026-12-09T05:24:17Z", "event": "dispatch", "spec": "001-organizations-web", "task": "01-lista", "round": 1, "commit": "f1d65235824b66f0bb4e33872a1a70821297545e", "detail": "verify"}
+{"ts": "2026-12-09T05:29:55Z", "event": "return", "spec": "001-organizations-web", "task": "01-lista", "round": 1, "commit": "f1d65235824b66f0bb4e33872a1a70821297545e", "detail": "verify accepted"}
+{"ts": "2026-12-09T05:32:08Z", "event": "return", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "d49815a0280d9e90397f304a27fde37b7819f02e", "detail": "implement"}
+{"ts": "2026-12-09T05:32:08Z", "event": "decision", "spec": "001-organizations-web", "task": "02-detalhe", "detail": "Q-02-001 (decisao)"}
+{"ts": "2026-12-09T05:32:08Z", "event": "decision", "spec": "001-organizations-web", "task": "02-detalhe", "detail": "Q-02-002 (decisao)"}
+{"ts": "2026-12-09T05:32:08Z", "event": "dispatch", "spec": "001-organizations-web", "task": "02-detalhe", "round": 1, "commit": "d49815a0280d9e90397f304a27fde37b7819f02e", "detail": "verify"}
+{"ts": "2026-12-09T05:36:14Z", "event": "decision", "spec": "001-organizations-web", "task": "01-lista", "detail": "Q-01-002 (decisao)"}
+{"ts": "2026-12-09T05:36:14Z", "event": "merge", "spec": "001-organizations-web", "task": "01-lista", "commit": "b05f458cbf15c699fcaa3be736a577bd83527b3b", "detail": "task/001-organizations-web/01-lista → spec/001-organizations-web"}

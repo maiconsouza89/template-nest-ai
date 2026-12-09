@@ -27,10 +27,25 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/01-lista",
       "branch": "task/001-organizations-web/01-lista",
       "base": "20871635def0dfc0a3b43b2c85ee12a34d6bfb35",
+      "merged": true
+    },
+    "02-detalhe": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/02-detalhe",
+      "branch": "task/001-organizations-web/02-detalhe",
+      "base": "7daa7781154d022af0f830d5cef8051a9156828b",
       "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "verify",
+      "task": "02-detalhe",
+      "round": 1,
+      "head": "d49815a0280d9e90397f304a27fde37b7819f02e",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-organizations-web/02-detalhe/.mass-spec/001-organizations-web/tasks/02-detalhe/briefings/verify-round-01.md",
+      "at": "2026-12-09T05:32:08Z"
+    }
+  ],
   "start": "083936555d662e60065b28ab7bc25ace800d27d5",
   "baseline": {
     "head": "083936555d662e60065b28ab7bc25ace800d27d5",
@@ -38,12 +53,8 @@
   },
   "next": [
     {
-      "task": "01-lista",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-lista --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "02-detalhe",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-detalhe"
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-detalhe verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-detalhe fixing"
     }
   ]
 }
