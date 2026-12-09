@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page } from '@playwright/test';
+import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
   FAKE_ORGANIZATION,
@@ -8,6 +9,8 @@ import {
   type FakeEmail,
   type FakeMember,
 } from '../fake-api';
+
+type Member = components['schemas']['MemberResponse'];
 
 export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
@@ -202,15 +205,15 @@ export const invitationRegisterPath = (link: string) =>
 
 /** Whether `account` signs in with its password: whether it exists. */
 export async function hasAccount(account: string): Promise<boolean> {
-  const response = await fetch(
-    `${process.env.FAKE_API_URL}/api/v1/auth/login`,
-    {
-      method: 'POST',
-      body: JSON.stringify({ email: account, password: PASSWORDS[account] }),
-    },
-  );
-  return response.ok;
+  return (await loginToApi(account)).ok;
 }
+
+/** A login of `account` with its password, straight to the fake API. */
+const loginToApi = (account: string) =>
+  fetch(`${process.env.FAKE_API_URL}/api/v1/auth/login`, {
+    method: 'POST',
+    body: JSON.stringify({ email: account, password: PASSWORDS[account] }),
+  });
 
 /** Cancels every invitation, as the owner of the organization would. */
 export async function cancelInvitations(): Promise<void> {
@@ -229,15 +232,35 @@ export const membersOfAcme = async () =>
     .map((member) => member.email);
 
 /**
- * Creates an organization with `members`, the accounts of their emails, in
- * the fake API. Returns its id: the ids grow in the order of creation.
+ * Creates an organization with `members`, each from `joinedAt`, by default
+ * 2026-12-01. Returns its id: they grow in the order of creation.
  */
 export async function createOrganization(
   name: string,
-  members: Pick<FakeMember, 'email' | 'role'>[],
+  members: (Omit<FakeMember, 'joinedAt'> & { joinedAt?: string })[],
 ): Promise<string> {
-  const response = await fakeApi('/__organizations', 'POST', { name, members });
+  const response = await fakeApi('/__organizations', 'POST', {
+    name,
+    members,
+  });
   return ((await response.json()) as { id: string }).id;
+}
+
+/**
+ * The members of the organization of `organizationId`, all of them, in the
+ * order of the API: what ana, a member of it, reads.
+ */
+export async function membersOf(organizationId: string): Promise<Member[]> {
+  const login = await loginToApi(ANA);
+  expect(login.ok).toBe(true);
+  // `__Host-sid=<token>`, the first pair of the `Set-Cookie`.
+  const [cookie] = login.headers.get('set-cookie')!.split(';');
+  const response = await fetch(
+    `${process.env.FAKE_API_URL}/api/v1/organizations/${organizationId}/members?limit=100`,
+    { headers: { cookie } },
+  );
+  expect(response.ok).toBe(true);
+  return ((await response.json()) as { items: Member[] }).items;
 }
 
 /** Makes the preview of an invitation answer the 429 of its limit. */

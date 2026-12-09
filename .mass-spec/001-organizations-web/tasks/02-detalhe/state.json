@@ -1,7 +1,10 @@
 {
   "task": "02-detalhe",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "d49815a0280d9e90397f304a27fde37b7819f02e"
+  },
+  "proposals": [],
+  "last_return": "Commit d49815a: /organizations/[organizationId] com not-found.tsx, fluxo detail/ (dois arquivos de dados, header, membros com Suspense próprio, MemberRow), organization.ts (roleLabel, formatDate, organizationPath) e organization-abilities.ts; API falsa com GET /:id e /members. Checks e e2e passam. Desvios: OrganizationDetail recebe children como função da organização (as seções das outras tasks entram no page.tsx); sem getCurrentUser (getAuthenticatedApi + 401); h1 'Organização' no estado de erro; prettier no breakdown.json."
 }

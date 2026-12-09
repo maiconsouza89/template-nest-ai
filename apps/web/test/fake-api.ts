@@ -37,7 +37,11 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations      a page of the organizations of the
 //                               account, by `?limit=&cursor=`, in the order
 //                               of their ids, as the API;
-//   GET  /api/v1/organizations/:id  an organization the account is a member of.
+//   GET  /api/v1/organizations/:id  an organization the account is a member
+//                               of: 404 for any other, 400 for an id that
+//                               is not a UUID;
+//   GET  /api/v1/organizations/:id/members  its members, a page of them, in
+//                               the order of their `userId`.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -76,6 +80,8 @@ type User = Schemas['UserResponse'];
 type Problem = Schemas['ProblemDetails'];
 type OrganizationPage =
   operations['OrganizationsController_list_api_v1']['responses'][200]['content']['application/json'];
+type MemberPage =
+  operations['OrganizationsController_listMembers_api_v1']['responses'][200]['content']['application/json'];
 
 export type FakeApiState = 'ok' | 'database-down' | 'offline';
 
@@ -171,7 +177,18 @@ const initialOrganizations = (): FakeOrganization[] => [
 const createdOrganizationId = (index: number) =>
   `0198c0de-0000-7000-8000-${(0xa1 + index).toString(16).padStart(12, '0')}`;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// As the `z.uuid()` of the API: the ids of its routes and its cursors.
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** The `limit` of a list route of the API: 20 by default, up to 100. */
+const pageLimit = (value: string | null): number | undefined => {
+  if (value === null) return 20;
+  const limit = Number(value);
+  return Number.isInteger(limit) && limit >= 1 && limit <= 100
+    ? limit
+    : undefined;
+};
 
 interface Invitation {
   email: string;
@@ -289,6 +306,16 @@ export async function startFakeApi(
   let emails: FakeEmail[] = [];
   let requests: FakeRequest[] = [];
   let organizations = initialOrganizations();
+  // By the email of a member with no account: the `userId` of it.
+  const memberIds = new Map<string, string>();
+  /** The `userId` of the member of `email`: the id of its account, if any. */
+  const userIdOf = (email: string): string => {
+    const id = accounts.get(email)?.user.id ?? memberIds.get(email);
+    if (id) return id;
+    const generated = randomUUID();
+    memberIds.set(email, generated);
+    return generated;
+  };
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
   let resetRequests = 0;
@@ -501,6 +528,7 @@ export async function startFakeApi(
         emails = [];
         requests = [];
         organizations = initialOrganizations();
+        memberIds.clear();
         limitPreviews = false;
         invitations.clear();
         resetRequests = 0;
@@ -749,17 +777,58 @@ export async function startFakeApi(
       return json(200, body);
     }
 
+    /**
+     * The organization of `id` and the role in it of the account of the
+     * session, after the checks of the API: the session, then the id. When
+     * either fails, or the account is not a member, answers why: `undefined`.
+     */
+    const readOrganization = (id: string) => {
+      const reading = authenticate();
+      if (!reading) return void unauthorized();
+      if (!UUID.test(id)) return void invalid('organizationId');
+      const found = organizations.find((one) => one.id === id);
+      const viewed = asSeenBy(found, reading.user.email);
+      // Whether it does not exist or the account is not a member: the same.
+      if (!found || !viewed) {
+        return void problem(
+          404,
+          'organization_not_found',
+          'Organization not found.',
+        );
+      }
+      return { found, viewed };
+    };
+
     const organization = /^\/api\/v1\/organizations\/([^/]+)$/.exec(path);
     if (organization && method === 'GET') {
-      const reading = authenticate();
-      if (!reading) return unauthorized();
-      const found = asSeenBy(
-        organizations.find(({ id }) => id === organization[1]),
-        reading.user.email,
-      );
-      return found
-        ? json(200, found)
-        : problem(404, 'organization_not_found', 'Organization not found.');
+      const read = readOrganization(organization[1]);
+      return read && json(200, read.viewed);
+    }
+
+    const members = /^\/api\/v1\/organizations\/([^/]+)\/members$/.exec(path);
+    if (members && method === 'GET') {
+      const read = readOrganization(members[1]);
+      if (!read) return;
+      const cursor = query.get('cursor');
+      const limit = pageLimit(query.get('limit'));
+      if (limit === undefined) return invalid('limit');
+      if (cursor !== null && !UUID.test(cursor)) return invalid('cursor');
+      // In the order of their `userId`, after the one of the cursor.
+      const after = read.found.members
+        .map(({ email, role, joinedAt }) => ({
+          userId: userIdOf(email),
+          email,
+          role,
+          joinedAt,
+        }))
+        .sort((a, b) => (a.userId < b.userId ? -1 : 1))
+        .filter(({ userId }) => cursor === null || userId > cursor);
+      const items = after.slice(0, limit);
+      const body: MemberPage = {
+        items,
+        nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
+      };
+      return json(200, body);
     }
 
     json(404, { error: 'Not found' });
