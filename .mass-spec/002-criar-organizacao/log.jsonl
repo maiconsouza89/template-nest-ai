@@ -1,0 +1,23 @@
+{"ts": "2026-12-09T16:56:18Z", "event": "init", "spec": "002-criar-organizacao", "detail": "criar-organizacao"}
+{"ts": "2026-12-09T16:56:21Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-002 (instrucao)"}
+{"ts": "2026-12-09T16:56:31Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec discover → specify"}
+{"ts": "2026-12-09T16:57:27Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-003 (pergunta)"}
+{"ts": "2026-12-09T16:57:27Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-004 (pergunta)"}
+{"ts": "2026-12-09T16:57:27Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-005 (pergunta)"}
+{"ts": "2026-12-09T16:57:27Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-006 (pergunta)"}
+{"ts": "2026-12-09T16:57:27Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-003"}
+{"ts": "2026-12-09T16:57:27Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-004"}
+{"ts": "2026-12-09T16:57:27Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-005"}
+{"ts": "2026-12-09T16:57:27Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-006 set lean=false"}
+{"ts": "2026-12-09T16:58:23Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-007 (gate)"}
+{"ts": "2026-12-09T17:01:08Z", "event": "approve", "spec": "002-criar-organizacao", "detail": "spec"}
+{"ts": "2026-12-09T17:01:08Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-007"}
+{"ts": "2026-12-09T17:01:08Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-09T17:02:17Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-008 (gate)"}
+{"ts": "2026-12-09T17:02:48Z", "event": "approve", "spec": "002-criar-organizacao", "detail": "breakdown"}
+{"ts": "2026-12-09T17:02:48Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-008"}
+{"ts": "2026-12-09T17:02:48Z", "event": "transition", "spec": "002-criar-organizacao", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-09T17:03:37Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-009 (gate)"}
+{"ts": "2026-12-09T17:10:01Z", "event": "approve", "spec": "002-criar-organizacao", "detail": "wave-1"}
+{"ts": "2026-12-09T17:10:01Z", "event": "answer", "spec": "002-criar-organizacao", "detail": "Q-009"}
+{"ts": "2026-12-09T17:10:01Z", "event": "question", "spec": "002-criar-organizacao", "detail": "Q-010 (instrucao)"}

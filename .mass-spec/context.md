@@ -3,11 +3,12 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `001-organizations-web`
+**Spec ativa:** `002-criar-organizacao`
 
 | Spec | Fase |
 |---|---|
 | `001-organizations-web` | done |
+| `002-criar-organizacao` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -38,6 +39,22 @@
 - Inferido: o e2e do web usa portas fixas 3901/4901 com `reuseExistingServer` fora do CI (`apps/web/playwright.config.ts`); worktrees paralelas colidem.
 - Inferido: a API falsa só conhece a Acme, com `memberships` (`apps/web/test/fake-api.ts`).
 - Fluxo de git: merge por squash, Conventional Commits com escopo `web/<feature>` (`CONTRIBUTING.md`).
+
+### discover (002-criar-organizacao) · commit `c4b8747`
+
+- Sem mudança desde `0839365` em `AGENTS.md`, `apps/api/AGENTS.md`, `apps/web/AGENTS.md`, `CONTRIBUTING.md` e `docs/product/` (`git diff --stat 0839365 HEAD`): idioma, documentação de agente e fluxo de spec próprio seguem os da descoberta acima.
+- Esta spec continua a `001-organizations-web`, que deixou fora do escopo "criar organização depois do cadastro" por não existir na API (`.mass-spec/001-organizations-web/spec.md`, Fora do escopo; Q-005 dela). Diferente da 001, toca a API: valem também `apps/api/AGENTS.md` e as skills `nestjs-*` e `drizzle`.
+
+### specify (002-criar-organizacao) · commit `c4b8747`
+
+- Rotas, formatos, limites e transações de organizações: `docs/api/reference/organizacoes.md`, `docs/api/reference/pipeline-http.md#limites`.
+- Inferido: criação de organização já existe no repositório e no cadastro (`OrganizationsRepository.create`, `OrganizationsService.createWithOwner`), sem rota própria (`apps/api/src/organizations/`).
+- Inferido: mensagens do nome e erros das ações de organização no web em `apps/web/src/features/organizations/rename/rename-form-state.ts` e `organization-problems.ts`; lista em `apps/web/src/app/organizations/page.tsx` e `features/organizations/list/`.
+
+### plan (002-criar-organizacao, onda 1) · commit `c4b8747`
+
+- API: receitas em `docs/api/how-to/` (exigir email verificado, limitar requisições, gravar numa transação, testar com banco); `@Throttle` por rota e o teste de limite com o guard ligado em `apps/api/test/http-pipeline.e2e-spec.ts` (`describe('rate limit')`); os outros e2e desligam o `ThrottlerGuard` (`apps/api/test/create-test-app.ts`).
+- Inferido: e2e de organizações em `apps/api/test/organizations.e2e-spec.ts`, com helpers `account({ verified })`, `join`, `http`; integração do service em `organizations.service.int-spec.ts`.
 
 ## Checks
 
