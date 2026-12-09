@@ -41,7 +41,15 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               of: 404 for any other, 400 for an id that
 //                               is not a UUID;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
-//                               the order of their `userId`.
+//                               the order of their `userId`;
+//   POST /api/v1/organizations/:id/invitations  (05-convidar) invites an
+//                               email as `admin` or `member`, in place of its
+//                               pending invitation: the invitation email of
+//                               it; 409 for a member, 503 after
+//                               `/__invitations/fail-next`;
+//   GET  /api/v1/organizations/:id/invitations  (05-convidar) its pending
+//                               invitations that did not expire, a page of
+//                               them, in the order of their ids.
 // The authentication has state: accounts are created, sessions open and end,
 // and emails are sent. So do the invitations and the organizations: Acme,
 // of which ana is the owner, from the start, and the ones of the tests. As the API, a POST that a
@@ -58,8 +66,13 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__auth/revoke             ends every session, as a password reset;
 //   POST   /__auth/unverify { "email" }  the email of the account is no
 //                                     longer verified;
-//   POST   /__invitations { "email" }  ana, owner of Acme, invites `email`
-//                                     as a member: the invitation email of it;
+//   POST   /__invitations { "email", "organizationId"?, "role"?,
+//            "expiresAt"? }           ana invites `email`, by default to Acme,
+//                                     as a member, for 7 days: the invitation
+//                                     email of it; 201 { "id", "token" };
+//   POST   /__invitations/fail-next   (05-convidar) the email of the next
+//                                     invitation fails: 503, and no
+//                                     invitation stays;
 //   POST   /__invitations/cancel      cancels every invitation;
 //   POST   /__invitations/limit       the preview answers 429, until the
 //                                     next DELETE /__auth;
@@ -82,6 +95,8 @@ type OrganizationPage =
   operations['OrganizationsController_list_api_v1']['responses'][200]['content']['application/json'];
 type MemberPage =
   operations['OrganizationsController_listMembers_api_v1']['responses'][200]['content']['application/json'];
+type InvitationPage =
+  operations['OrganizationsController_listInvitations_api_v1']['responses'][200]['content']['application/json'];
 
 export type FakeApiState = 'ok' | 'database-down' | 'offline';
 
@@ -190,10 +205,41 @@ const pageLimit = (value: string | null): number | undefined => {
     : undefined;
 };
 
-interface Invitation {
-  email: string;
-  role: Schemas['InvitationPreviewResponse']['role'];
-}
+/** A pending invitation, as the API keeps it, but for the hash of its token. */
+type Invitation = Schemas['InvitationResponse'] & { organizationId: string };
+
+// From one week after now: an invitation the scenarios do not date.
+const INVITATION_LIFETIME_MS = 7 * 86_400_000;
+
+/**
+ * The id of the `index`th invitation, from 0: growing, as the `uuidv7()` of
+ * the API, so that the order of the ids is the order of creation.
+ */
+const invitationId = (index: number) =>
+  `0198c0de-0000-7000-9000-${(0x100 + index).toString(16).padStart(12, '0')}`;
+
+/** Whether the invitation did not expire. */
+const isPending = (invitation: Invitation) =>
+  Date.parse(invitation.expiresAt) > Date.now();
+
+/** The invitation, as the API answers it. */
+const toInvitationResponse = ({
+  id,
+  email,
+  role,
+  invitedBy,
+  expiresAt,
+}: Invitation): Schemas['InvitationResponse'] => ({
+  id,
+  email,
+  role,
+  invitedBy,
+  expiresAt,
+});
+
+/** The roles `role` may invite as, as the `invite` ability of the API. */
+const invitableRoles = (role: Role): Invitation['role'][] =>
+  role === 'owner' ? ['admin', 'member'] : role === 'admin' ? ['member'] : [];
 
 /** The accounts that exist from the start: the ones of the scenarios of the specs. */
 export const FAKE_ACCOUNTS = {
@@ -321,6 +367,36 @@ export async function startFakeApi(
   let resetRequests = 0;
   // By the token of an invitation still pending: who it is for.
   const invitations = new Map<string, Invitation>();
+  // The invitations created so far: the ids keep growing across resets.
+  let invitationsCreated = 0;
+  // The email of the next invitation fails, until the next reset.
+  let failNextInvitation = false;
+  /** Deletes the pending invitation of `email` to the organization, if any. */
+  const dropInvitation = (organizationId: string, email: string) => {
+    for (const [token, invitation] of invitations) {
+      if (
+        invitation.organizationId === organizationId &&
+        invitation.email === email
+      ) {
+        invitations.delete(token);
+      }
+    }
+  };
+  /**
+   * Invites `email` to the organization of `organizationId` as `role`, in
+   * place of its pending invitation there, as the API: a new id and token,
+   * and the invitation email. Gives back the invitation and the token.
+   */
+  const storeInvitation = (
+    fields: Omit<Invitation, 'id'>,
+  ): { invitation: Invitation; token: string } => {
+    dropInvitation(fields.organizationId, fields.email);
+    const invitation = { id: invitationId(invitationsCreated++), ...fields };
+    const token = randomUUID();
+    invitations.set(token, invitation);
+    emails.push({ kind: 'invitation', to: fields.email, token });
+    return { invitation, token };
+  };
   /** `organization` as the API answers it to `email`, when a member. */
   const asSeenBy = (
     organization: FakeOrganization | undefined,
@@ -331,17 +407,25 @@ export async function startFakeApi(
     const member = members.find((each) => each.email === email);
     return member && { ...seen, role: member.role };
   };
-  // The organization of the invitations: always there.
-  const acme = () =>
-    organizations.find(({ id }) => id === FAKE_ORGANIZATION.id)!;
-  /** Acme, with the role of `email` in it, when a member. */
-  const organizationOf = (email: string) => asSeenBy(acme(), email);
-  /** `email` joins Acme as `role`. */
-  const joinAcme = (email: string, role: Role) =>
-    acme().members.push({ email, role, joinedAt: new Date().toISOString() });
-  /** The pending invitation of `token`, if any. */
-  const findInvitation = (token: unknown) =>
-    typeof token === 'string' ? invitations.get(token) : undefined;
+  /** The organization of `id`, if it exists. */
+  const organizationById = (id: string) =>
+    organizations.find((one) => one.id === id);
+  /** The organization of an invitation, with the role of `email` in it. */
+  const organizationOf = (invitation: Invitation, email: string) =>
+    asSeenBy(organizationById(invitation.organizationId), email);
+  /** `email` joins the organization of the invitation, as its role. */
+  const join = ({ organizationId, role }: Invitation, email: string) =>
+    organizationById(organizationId)?.members.push({
+      email,
+      role,
+      joinedAt: new Date().toISOString(),
+    });
+  /** The pending invitation of `token`, if any and not expired. */
+  const findInvitation = (token: unknown) => {
+    const invitation =
+      typeof token === 'string' ? invitations.get(token) : undefined;
+    return invitation && isPending(invitation) ? invitation : undefined;
+  };
   // By the token of a verification email that still works: whose it is.
   const verificationTokens = new Map<string, string>();
   /** Sends a verification email to `to`: the ones before stop working. */
@@ -473,18 +557,28 @@ export async function startFakeApi(
       return json(200, unverified.user);
     }
     if (path === '/__invitations' && method === 'POST') {
-      const { email } = await readJson(req);
+      const {
+        email,
+        organizationId = FAKE_ORGANIZATION.id,
+        role = 'member',
+        expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+      } = await readJson(req);
       if (typeof email !== 'string') {
         return json(400, { error: 'Invite with an email.' });
       }
       // As the API: inviting again replaces the invitation.
-      for (const [token, invitation] of invitations) {
-        if (invitation.email === email) invitations.delete(token);
-      }
-      const token = randomUUID();
-      invitations.set(token, { email, role: 'member' });
-      emails.push({ kind: 'invitation', to: email, token });
-      return json(201, { token });
+      const { invitation, token } = storeInvitation({
+        organizationId: organizationId as string,
+        email,
+        role: role as Invitation['role'],
+        invitedBy: accounts.get('ana@example.com')!.user.id,
+        expiresAt: expiresAt as string,
+      });
+      return json(201, { id: invitation.id, token });
+    }
+    if (path === '/__invitations/fail-next' && method === 'POST') {
+      failNextInvitation = true;
+      return json(200, {});
     }
     if (path === '/__invitations/limit' && method === 'POST') {
       limitPreviews = true;
@@ -531,6 +625,7 @@ export async function startFakeApi(
         memberIds.clear();
         limitPreviews = false;
         invitations.clear();
+        failNextInvitation = false;
         resetRequests = 0;
         sessions.clear();
         verificationTokens.clear();
@@ -600,7 +695,7 @@ export async function startFakeApi(
       );
       accounts.set(email, created);
       if (invitation) {
-        joinAcme(email, invitation.role);
+        join(invitation, email);
       } else {
         sendVerificationEmail(email);
       }
@@ -729,10 +824,10 @@ export async function startFakeApi(
       const invitation = findInvitation((await readJson(req)).token);
       if (!invitation) return invalidInvitationToken();
       const body: Schemas['InvitationPreviewResponse'] = {
-        organizationName: FAKE_ORGANIZATION.name,
+        organizationName: organizationById(invitation.organizationId)!.name,
         email: invitation.email,
         role: invitation.role,
-        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        expiresAt: invitation.expiresAt,
       };
       return json(200, body);
     }
@@ -747,10 +842,10 @@ export async function startFakeApi(
       const invitation = consumeInvitation((await readJson(req)).token, email);
       if (!invitation) return;
       // As the API: a member keeps their role.
-      if (!organizationOf(email)) joinAcme(email, invitation.role);
+      if (!organizationOf(invitation, email)) join(invitation, email);
       // The invitation proves the email.
       accepting.user = { ...accepting.user, emailVerified: true };
-      return json(200, organizationOf(email));
+      return json(200, organizationOf(invitation, email));
     }
 
     if (path === '/api/v1/organizations' && method === 'GET') {
@@ -786,7 +881,7 @@ export async function startFakeApi(
       const reading = authenticate();
       if (!reading) return void unauthorized();
       if (!UUID.test(id)) return void invalid('organizationId');
-      const found = organizations.find((one) => one.id === id);
+      const found = organizationById(id);
       const viewed = asSeenBy(found, reading.user.email);
       // Whether it does not exist or the account is not a member: the same.
       if (!found || !viewed) {
@@ -829,6 +924,96 @@ export async function startFakeApi(
         nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
       };
       return json(200, body);
+    }
+
+    // 05-convidar
+    const invitationsOf =
+      /^\/api\/v1\/organizations\/([^/]+)\/invitations$/.exec(path);
+    if (invitationsOf && method === 'GET') {
+      const read = readOrganization(invitationsOf[1]);
+      if (!read) return;
+      const cursor = query.get('cursor');
+      const limit = pageLimit(query.get('limit'));
+      if (limit === undefined) return invalid('limit');
+      if (cursor !== null && !UUID.test(cursor)) return invalid('cursor');
+      // As the `manageInvitations` ability of the API.
+      if (invitableRoles(read.viewed.role).length === 0) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      // The pending ones that did not expire, in the order of their ids.
+      const after = [...invitations.values()]
+        .filter(
+          (invitation) =>
+            invitation.organizationId === read.found.id &&
+            isPending(invitation) &&
+            (cursor === null || invitation.id > cursor),
+        )
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .map(toInvitationResponse);
+      const items = after.slice(0, limit);
+      const body: InvitationPage = {
+        items,
+        nextCursor: after.length > items.length ? items.at(-1)!.id : null,
+      };
+      return json(200, body);
+    }
+    if (invitationsOf && method === 'POST') {
+      const inviting = authenticate();
+      if (!inviting) return unauthorized();
+      // As `@Authenticate({ verifiedEmail: true })`: before the body.
+      if (!inviting.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Verify your email first.');
+      }
+      const { email, role } = await readJson(req);
+      const refused: string[] = [];
+      if (!UUID.test(invitationsOf[1])) refused.push('organizationId');
+      if (
+        typeof email !== 'string' ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ) {
+        refused.push('email');
+      }
+      if (role !== 'admin' && role !== 'member') refused.push('role');
+      if (refused.length > 0) return invalid(...refused);
+      const read = readOrganization(invitationsOf[1]);
+      if (!read) return;
+      if (
+        !invitableRoles(read.viewed.role).includes(role as Invitation['role'])
+      ) {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      // Kept in lower case, as the API.
+      const invited = (email as string).toLowerCase();
+      if (read.found.members.some((member) => member.email === invited)) {
+        return problem(
+          409,
+          'already_member',
+          'The email already belongs to a member.',
+        );
+      }
+      const fields = {
+        organizationId: read.found.id,
+        email: invited,
+        role: role as Invitation['role'],
+        invitedBy: inviting.user.id,
+        expiresAt: new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+      };
+      if (failNextInvitation) {
+        // As the API: the invitation before was replaced, and the new one
+        // is deleted. None stays.
+        failNextInvitation = false;
+        dropInvitation(fields.organizationId, fields.email);
+        return problem(
+          503,
+          'email_delivery_failed',
+          'The invitation email could not be sent.',
+        );
+      }
+      return json(
+        201,
+        toInvitationResponse(storeInvitation(fields).invitation),
+      );
     }
 
     json(404, { error: 'Not found' });

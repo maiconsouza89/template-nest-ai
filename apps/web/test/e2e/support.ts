@@ -11,6 +11,7 @@ import {
 } from '../fake-api';
 
 type Member = components['schemas']['MemberResponse'];
+type Invitation = components['schemas']['InvitationResponse'];
 
 export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
@@ -189,14 +190,33 @@ export async function resetLink(to: string = ANA): Promise<string> {
   return `/reset-password?token=${last.token}`;
 }
 
+/** What `invite()` may change of the invitation of ana to Acme as a member. */
+export interface InviteOptions {
+  organizationId?: string;
+  role?: Invitation['role'];
+  /** By default, one week after now. */
+  expiresAt?: string;
+}
+
 /**
  * Has ana, owner of Acme, invite `to` as a member, as the API does: an
  * invitation email with the token of the link. Returns the page of it.
  */
-export async function invite(to: string = BIA): Promise<string> {
-  const response = await fakeApi('/__invitations', 'POST', { email: to });
+export async function invite(
+  to: string = BIA,
+  options: InviteOptions = {},
+): Promise<string> {
+  const response = await fakeApi('/__invitations', 'POST', {
+    email: to,
+    ...options,
+  });
   const { token } = (await response.json()) as { token: string };
   return `/accept-invitation?token=${token}`;
+}
+
+/** Makes the email of the next invitation fail: the API answers 503. */
+export async function failNextInvitation(): Promise<void> {
+  await fakeApi('/__invitations/fail-next', 'POST');
 }
 
 /** The sign-up from the invitation of the page of its link. */
@@ -250,17 +270,27 @@ export async function createOrganization(
  * The members of the organization of `organizationId`, all of them, in the
  * order of the API: what ana, a member of it, reads.
  */
-export async function membersOf(organizationId: string): Promise<Member[]> {
+export const membersOf = (organizationId: string) =>
+  listAsAna<Member>(`/api/v1/organizations/${organizationId}/members`);
+
+/**
+ * The pending invitations of the organization of `organizationId`, all of
+ * them, in the order of the API: what ana, its owner, reads.
+ */
+export const invitationsOf = (organizationId: string) =>
+  listAsAna<Invitation>(`/api/v1/organizations/${organizationId}/invitations`);
+
+/** The items of the list route of `path`, up to 100, read by ana. */
+async function listAsAna<Item>(path: string): Promise<Item[]> {
   const login = await loginToApi(ANA);
   expect(login.ok).toBe(true);
   // `__Host-sid=<token>`, the first pair of the `Set-Cookie`.
   const [cookie] = login.headers.get('set-cookie')!.split(';');
-  const response = await fetch(
-    `${process.env.FAKE_API_URL}/api/v1/organizations/${organizationId}/members?limit=100`,
-    { headers: { cookie } },
-  );
+  const response = await fetch(`${process.env.FAKE_API_URL}${path}?limit=100`, {
+    headers: { cookie },
+  });
   expect(response.ok).toBe(true);
-  return ((await response.json()) as { items: Member[] }).items;
+  return ((await response.json()) as { items: Item[] }).items;
 }
 
 /** Makes the preview of an invitation answer the 429 of its limit. */

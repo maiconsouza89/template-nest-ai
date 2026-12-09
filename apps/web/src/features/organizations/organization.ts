@@ -9,6 +9,9 @@ export type OrganizationRole = Organization['role'];
 /** A member of an organization. */
 export type Member = components['schemas']['MemberResponse'];
 
+/** A pending invitation to an organization. */
+export type Invitation = components['schemas']['InvitationResponse'];
+
 /** The page of the organization of `id`, with the query of `params`. */
 export const organizationPath = (id: string, params?: Record<string, string>) =>
   `/organizations/${encodeURIComponent(id)}${params ? `?${new URLSearchParams(params)}` : ''}` as Route;
