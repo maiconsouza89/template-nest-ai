@@ -1,7 +1,10 @@
 {
   "task": "04-filtrar-e-paginar",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "bf4667684801ae260e67dac5bd7e7b251b7a5ace"
+  },
+  "proposals": [],
+  "last_return": "Commit bf46676: /tasks lê status e cursor da URL (task-list-query.ts novo; filtro em nav, mensagens da lista vazia, Próxima página). e2e novo com CA-16/17/18/19/21 e unitários; os cinco checks passam. Desvios: o caminho de volta do login leva só o status, sem o cursor (o plano dizia a query inteira), com e2e extra; filtro como links diretos no nav, sem ul/li. Pendência para a 08-trocar-organizacao: trocar a organização ativa em /tasks?cursor=... deixa a lista começar no meio."
 }
