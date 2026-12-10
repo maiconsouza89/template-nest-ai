@@ -2,10 +2,12 @@ import {
   LEFT_ORGANIZATION_NOTICE,
   leftOrganizationPath,
   TASK_ACTION_REFUSED_NOTICE,
+  TASK_CREATED_NOTICE,
   TASK_DELETED_NOTICE,
   TASK_GONE_NOTICE,
   TASK_GONE_PATH,
   taskActionRefusedPath,
+  taskCreatedPath,
   taskDeletedPath,
 } from './navigation';
 
@@ -71,5 +73,22 @@ describe('taskActionRefusedPath', () => {
 
     expect(path.startsWith('/tasks/a%2Fb%3Fc?')).toBe(true);
     expect(queryOf(path).get('problem')).toBe('x&y #1?');
+  });
+});
+
+describe('taskCreatedPath', () => {
+  it('carries the notice and the title of the task', () => {
+    expect(taskCreatedPath('0198c0de', 'Relatório')).toBe(
+      `/tasks/0198c0de?notice=${TASK_CREATED_NOTICE}&title=Relat%C3%B3rio`,
+    );
+  });
+
+  it('encodes a title that is not a plain word', () => {
+    const query = new URLSearchParams(
+      taskCreatedPath('0198c0de', 'A&B #1?').split('?').slice(1).join('?'),
+    );
+
+    expect(query.get('notice')).toBe(TASK_CREATED_NOTICE);
+    expect(query.get('title')).toBe('A&B #1?');
   });
 });

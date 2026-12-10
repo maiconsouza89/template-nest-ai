@@ -2,14 +2,9 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import {
-  problemCode,
-  problemFieldErrors,
-  problemMessage,
-  type Problem,
-} from '@/lib/api/problems';
+import { problemMessage } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
-import { type FieldErrors, refusedMessages } from '@/lib/form/form-state';
+import type { FieldErrors } from '@/lib/form/form-state';
 import { readActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
@@ -19,37 +14,14 @@ import { loginPath } from '@/lib/session/safe-next';
 import { findTask } from '../find-task.api';
 import { taskPath, type TaskStatus } from '../task';
 import {
-  TASK_FIELDS,
   TASK_MESSAGES,
   type TaskField,
   type TaskValues,
-  TITLE_TAKEN,
   toDueAt,
 } from '../task-fields';
-import { TASK_PROBLEMS } from '../task-problems';
+import { refusedState } from '../task-problems';
 import { type EditFormState, SAVED, valuesOf } from './edit-form-state';
 import { updateTask } from './update-task.api';
-
-/** What the form shows of a refusal of the API. */
-function refusedState(
-  problem: Problem | undefined,
-  values: TaskValues,
-): EditFormState {
-  const code = problemCode(problem);
-  if (code === 'task_title_taken') {
-    return { values, fieldErrors: { title: TITLE_TAKEN } };
-  }
-  const fieldErrors = problemFieldErrors(
-    problem,
-    refusedMessages(TASK_MESSAGES),
-    TASK_FIELDS,
-  );
-  if (fieldErrors) return { values, fieldErrors };
-  const formError = problemMessage(problem, TASK_PROBLEMS);
-  return code === 'email_unverified'
-    ? { values, formError, unverified: true }
-    : { values, formError };
-}
 
 /**
  * Saves the task of the form, of the active organization, and shows the

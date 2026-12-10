@@ -107,3 +107,18 @@
 {"ts": "2026-12-10T23:14:48Z", "event": "answer", "spec": "001-tasks", "detail": "Q-034"}
 {"ts": "2026-12-10T23:14:48Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-10T23:14:51Z", "event": "worktree", "spec": "001-tasks", "task": "05-criar-tarefa", "commit": "236112e755ad8d7432bb048ce896c0e4d617642d", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/05-criar-tarefa (task/001-tasks/05-criar-tarefa)"}
+{"ts": "2026-12-10T23:14:51Z", "event": "worktree", "spec": "001-tasks", "task": "07-excluir-tarefa", "commit": "95117d4d33ce2d2f8384c43890c352402547ef41", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/07-excluir-tarefa (task/001-tasks/07-excluir-tarefa)"}
+{"ts": "2026-12-10T23:14:51Z", "event": "worktree", "spec": "001-tasks", "task": "08-trocar-organizacao", "commit": "967922deb41277942b875276efb7c9cd2651fb34", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/08-trocar-organizacao (task/001-tasks/08-trocar-organizacao)"}
+{"ts": "2026-12-10T23:14:53Z", "event": "dispatch", "spec": "001-tasks", "task": "05-criar-tarefa", "round": 1, "commit": "236112e755ad8d7432bb048ce896c0e4d617642d", "detail": "implement"}
+{"ts": "2026-12-10T23:14:54Z", "event": "dispatch", "spec": "001-tasks", "task": "07-excluir-tarefa", "round": 1, "commit": "95117d4d33ce2d2f8384c43890c352402547ef41", "detail": "implement"}
+{"ts": "2026-12-10T23:14:54Z", "event": "dispatch", "spec": "001-tasks", "task": "08-trocar-organizacao", "round": 1, "commit": "967922deb41277942b875276efb7c9cd2651fb34", "detail": "implement"}
+{"ts": "2026-12-10T23:26:14Z", "event": "return", "spec": "001-tasks", "task": "05-criar-tarefa", "round": 1, "commit": "ca2ecd7782c07506b8edb80e3fd3b87164fe76e3", "detail": "implement"}
+{"ts": "2026-12-10T23:26:14Z", "event": "dispatch", "spec": "001-tasks", "task": "05-criar-tarefa", "round": 1, "commit": "ca2ecd7782c07506b8edb80e3fd3b87164fe76e3", "detail": "verify"}
+{"ts": "2026-12-10T23:27:29Z", "event": "return", "spec": "001-tasks", "task": "07-excluir-tarefa", "round": 1, "commit": "21bcb17a3bbfb64b4e667d6714c72c00a8facaa7", "detail": "implement"}
+{"ts": "2026-12-10T23:27:30Z", "event": "dispatch", "spec": "001-tasks", "task": "07-excluir-tarefa", "round": 1, "commit": "21bcb17a3bbfb64b4e667d6714c72c00a8facaa7", "detail": "verify"}
+{"ts": "2026-12-10T23:28:02Z", "event": "decision", "spec": "001-tasks", "task": "07-excluir-tarefa", "detail": "Q-07-001 (decisao)"}
+{"ts": "2026-12-10T23:29:04Z", "event": "return", "spec": "001-tasks", "task": "08-trocar-organizacao", "round": 1, "commit": "5b15fabc6647f920a8a3c7519391835ae9fcdc4f", "detail": "implement"}
+{"ts": "2026-12-10T23:29:04Z", "event": "dispatch", "spec": "001-tasks", "task": "08-trocar-organizacao", "round": 1, "commit": "5b15fabc6647f920a8a3c7519391835ae9fcdc4f", "detail": "verify"}
+{"ts": "2026-12-10T23:34:56Z", "event": "return", "spec": "001-tasks", "task": "05-criar-tarefa", "round": 1, "commit": "ca2ecd7782c07506b8edb80e3fd3b87164fe76e3", "detail": "verify accepted"}
+{"ts": "2026-12-10T23:35:32Z", "event": "return", "spec": "001-tasks", "task": "07-excluir-tarefa", "round": 1, "commit": "21bcb17a3bbfb64b4e667d6714c72c00a8facaa7", "detail": "verify accepted"}
+{"ts": "2026-12-10T23:38:54Z", "event": "merge", "spec": "001-tasks", "task": "05-criar-tarefa", "commit": "89598780d5d3268c02cbd1c7f109a7e833f36793", "detail": "task/001-tasks/05-criar-tarefa → spec/001-tasks"}

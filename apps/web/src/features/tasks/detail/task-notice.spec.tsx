@@ -12,6 +12,16 @@ describe('noticeOf', () => {
   it('tells nothing of a notice that comes many times', () => {
     expect(noticeOf({ notice: ['a', 'b'] })).toBeNull();
   });
+
+  it('tells the task of the title was created', () => {
+    expect(
+      noticeOf({ notice: 'task-created', title: 'Escrever o relatório' }),
+    ).toBe('Tarefa Escrever o relatório criada');
+  });
+
+  it('tells nothing of a creation without the title', () => {
+    expect(noticeOf({ notice: 'task-created' })).toBeNull();
+  });
 });
 
 describe('refusalOf', () => {

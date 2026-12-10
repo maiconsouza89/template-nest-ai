@@ -1,7 +1,10 @@
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
-import { TASK_ACTION_REFUSED_NOTICE } from '@/lib/navigation';
+import {
+  TASK_ACTION_REFUSED_NOTICE,
+  TASK_CREATED_NOTICE,
+} from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 import { TASK_PROBLEMS } from '../task-problems';
 
@@ -14,7 +17,11 @@ type Query = Awaited<SearchParams>;
  * of each are in `@/lib/navigation`, in the group of this page; a new one
  * goes at the end.
  */
-const NOTICES: Record<string, (query: Query) => string | null> = {};
+const NOTICES: Record<string, (query: Query) => string | null> = {
+  // The title is of the query: only text.
+  [TASK_CREATED_NOTICE]: ({ title }) =>
+    typeof title === 'string' && title ? `Tarefa ${title} criada` : null,
+};
 
 /** The text of the notice of the query of the page, if any. */
 export function noticeOf(query: Query): string | null {

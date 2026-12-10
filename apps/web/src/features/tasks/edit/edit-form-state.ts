@@ -1,13 +1,11 @@
-import type { FormState } from '@/lib/form/form-state';
 import type { Task } from '../task';
-import { type TaskField, type TaskValues, toLocalInput } from '../task-fields';
+import { type TaskValues, toLocalInput } from '../task-fields';
+import type { TaskRefusedState } from '../task-problems';
 
 /** What the Server Action of the form that edits a task gives back to it. */
-export type EditFormState = FormState<TaskField, TaskValues> & {
+export type EditFormState = TaskRefusedState & {
   /** The text of the alert of success: the action stays on the page. */
   success?: string;
-  /** The email of the account is not verified: the alert links to it. */
-  unverified?: boolean;
 };
 
 export const SAVED = 'Tarefa salva';
