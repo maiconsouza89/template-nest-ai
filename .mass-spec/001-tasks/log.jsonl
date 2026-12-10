@@ -97,3 +97,6 @@
 {"ts": "2026-12-10T15:57:25Z", "event": "merge", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "50443a9ad03ac1dba4bf74df1b4c4819ac257a15", "detail": "task/001-tasks/02-acompanhar-mudancas → spec/001-tasks"}
 {"ts": "2026-12-10T15:57:32Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "detail": "remove"}
 {"ts": "2026-12-10T16:00:38Z", "event": "merge", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "commit": "76cf8ada6e0af5828bf3c8e057724bbfb0bd0f70", "detail": "task/001-tasks/04-filtrar-e-paginar → spec/001-tasks"}
+{"ts": "2026-12-10T16:00:39Z", "event": "worktree", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "detail": "remove"}
+{"ts": "2026-12-10T16:00:50Z", "event": "decision", "spec": "001-tasks", "task": "06-ver-e-editar", "detail": "Q-06-001 (decisao)"}
+{"ts": "2026-12-10T16:04:11Z", "event": "merge", "spec": "001-tasks", "task": "06-ver-e-editar", "commit": "e3040d8e370c32e53b271bf1f2d20818f7c5fb05", "detail": "task/001-tasks/06-ver-e-editar → spec/001-tasks"}

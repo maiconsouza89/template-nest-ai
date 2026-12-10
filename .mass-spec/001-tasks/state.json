@@ -55,7 +55,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar",
       "branch": "task/001-tasks/06-ver-e-editar",
       "base": "0c09da7a65adead2f213e1fd8884cef1a8a15b00",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -68,8 +68,7 @@
   },
   "next": [
     {
-      "task": "06-ver-e-editar",
-      "do": "Fazer o merge de task/001-tasks/06-ver-e-editar em spec/001-tasks seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-ver-e-editar merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
