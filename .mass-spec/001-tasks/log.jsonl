@@ -103,3 +103,6 @@
 {"ts": "2026-12-10T16:04:12Z", "event": "worktree", "spec": "001-tasks", "task": "06-ver-e-editar", "detail": "remove"}
 {"ts": "2026-12-10T16:04:16Z", "event": "transition", "spec": "001-tasks", "detail": "spec implement → plan (onda 3)"}
 {"ts": "2026-12-10T16:07:45Z", "event": "question", "spec": "001-tasks", "detail": "Q-034 (gate)"}
+{"ts": "2026-12-10T23:14:48Z", "event": "approve", "spec": "001-tasks", "detail": "wave-3"}
+{"ts": "2026-12-10T23:14:48Z", "event": "answer", "spec": "001-tasks", "detail": "Q-034"}
+{"ts": "2026-12-10T23:14:48Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 3)"}

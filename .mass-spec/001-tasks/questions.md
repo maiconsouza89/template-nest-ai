@@ -243,4 +243,5 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-10T16:07:45Z
 - **Texto:** Aprovar a onda 3: planos de 05-criar-tarefa, 07-excluir-tarefa e 08-trocar-organizacao; as áreas novas da 05 e da 07 no breakdown.json (refusedState() vai de edit/actions.ts para task-problems.ts; navigation.spec.ts); /tasks/new com o formulário fora do Suspense, mostrando mensagem e formulário juntos sem organização ativa; a troca de organização em /tasks leva a /tasks só com o status, sem o cursor; e a ação ⚠️ da 08 (componente shadcn dropdown-menu)
 - **Gate:** wave-3
-- **Resposta:** _pendente_
+- **Resposta:** sim
+- **Respondida em:** 2026-12-10T23:14:48Z
