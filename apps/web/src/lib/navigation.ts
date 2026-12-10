@@ -119,6 +119,11 @@ export const invitationCancelledPath = (
     email,
   });
 
+// ── /tasks ─────────────────────────────────────────────────────────────────
+
+// The notices of the pages of the tasks go here, each at the end of the
+// group. None yet: a plain link to a task is `taskPath()`, of the feature.
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */
