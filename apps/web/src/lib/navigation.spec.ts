@@ -1,4 +1,13 @@
-import { LEFT_ORGANIZATION_NOTICE, leftOrganizationPath } from './navigation';
+import {
+  LEFT_ORGANIZATION_NOTICE,
+  leftOrganizationPath,
+  TASK_ACTION_REFUSED_NOTICE,
+  TASK_DELETED_NOTICE,
+  TASK_GONE_NOTICE,
+  TASK_GONE_PATH,
+  taskActionRefusedPath,
+  taskDeletedPath,
+} from './navigation';
 
 describe('leftOrganizationPath', () => {
   it('carries the notice and the name of the organization', () => {
@@ -14,5 +23,53 @@ describe('leftOrganizationPath', () => {
 
     expect(query.get('notice')).toBe(LEFT_ORGANIZATION_NOTICE);
     expect(query.get('name')).toBe('A&B #1?');
+  });
+});
+
+/** The query of `path`, decoded. */
+const queryOf = (path: string) =>
+  new URLSearchParams(path.split('?').slice(1).join('?'));
+
+const TASK_ID = '0198c0de-0000-7000-8000-0000000000b1';
+
+describe('taskDeletedPath', () => {
+  it('carries the notice and the title of the task', () => {
+    expect(taskDeletedPath('Relatório')).toBe(
+      `/tasks?notice=${TASK_DELETED_NOTICE}&title=Relat%C3%B3rio`,
+    );
+  });
+
+  it('encodes a title that is not a plain word', () => {
+    const query = queryOf(taskDeletedPath('A&B #1?'));
+
+    expect(query.get('notice')).toBe(TASK_DELETED_NOTICE);
+    expect(query.get('title')).toBe('A&B #1?');
+  });
+});
+
+describe('TASK_GONE_PATH', () => {
+  it('is the list, with the notice', () => {
+    expect(TASK_GONE_PATH).toBe(`/tasks?notice=${TASK_GONE_NOTICE}`);
+  });
+});
+
+describe('taskActionRefusedPath', () => {
+  it('carries the notice and the code of the problem, to the task', () => {
+    expect(taskActionRefusedPath(TASK_ID, 'email_unverified')).toBe(
+      `/tasks/${TASK_ID}?notice=${TASK_ACTION_REFUSED_NOTICE}&problem=email_unverified`,
+    );
+  });
+
+  it('leaves the code out without one', () => {
+    expect(taskActionRefusedPath(TASK_ID, undefined)).toBe(
+      `/tasks/${TASK_ID}?notice=${TASK_ACTION_REFUSED_NOTICE}`,
+    );
+  });
+
+  it('encodes the id and the code', () => {
+    const path = taskActionRefusedPath('a/b?c', 'x&y #1?');
+
+    expect(path.startsWith('/tasks/a%2Fb%3Fc?')).toBe(true);
+    expect(queryOf(path).get('problem')).toBe('x&y #1?');
   });
 });

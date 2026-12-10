@@ -1,8 +1,11 @@
 import type { Route } from 'next';
 import Link from 'next/link';
+import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { formatDateTime, statusLabel, TASK_STATUSES, taskPath } from '../task';
 import type { TaskPage } from './list-tasks.api';
+import type { TaskListNotice } from './task-list-notice';
 import { type TaskListQuery, taskListPath } from './task-list-query';
 
 const LINK = 'underline-offset-4 hover:underline';
@@ -33,25 +36,44 @@ function Empty({ status, cursor }: TaskListQuery) {
   );
 }
 
+/** The alert of the list after a confirmed action redirected to it. */
+function Notice({ variant, text }: TaskListNotice) {
+  return variant === 'success' ? (
+    <Alert role="status">
+      <CircleCheckIcon />
+      <AlertTitle>{text}</AlertTitle>
+    </Alert>
+  ) : (
+    <Alert variant="destructive">
+      <CircleAlertIcon />
+      <AlertTitle>{text}</AlertTitle>
+    </Alert>
+  );
+}
+
 /**
  * A page of the tasks of the organization of `organizationName`: each a
  * link to its page, with the status and, when it has one, the due date.
  * The filter shows the tasks in `status`, every one without it, and goes
  * back to the first page; the link to the next page, after `cursor`, keeps
- * it. Links to the creation of a task, empty or not.
+ * it. Links to the creation of a task, empty or not. Shows the `notice` of
+ * a confirmed action, when given: the links of the page leave it out.
  */
 export function TaskListView({
   organizationName,
   page: { items, nextCursor },
   status,
   cursor,
+  notice,
 }: {
   organizationName: string;
   page: TaskPage;
+  notice?: TaskListNotice | null;
 } & TaskListQuery) {
   return (
     <>
       <h1 className="text-2xl font-semibold">Tarefas da {organizationName}</h1>
+      {notice && <Notice {...notice} />}
       {/* The creation of a task is not a route yet. */}
       <Link
         href={'/tasks/new' as Route}

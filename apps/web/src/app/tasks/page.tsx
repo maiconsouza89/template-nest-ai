@@ -11,6 +11,9 @@ export default function TasksPage({ searchParams }: PageProps<'/tasks'>) {
       <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
         <TaskList searchParams={searchParams} />
       </Suspense>
+      <noscript>
+        <p>Para ver e gerir as tarefas, ligue o JavaScript do navegador.</p>
+      </noscript>
     </div>
   );
 }

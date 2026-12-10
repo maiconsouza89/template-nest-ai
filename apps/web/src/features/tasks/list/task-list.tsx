@@ -10,6 +10,7 @@ import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { listTasks } from './list-tasks.api';
 import { NoOrganization } from '../no-organization';
+import { taskListNoticeOf } from './task-list-notice';
 import { taskListPath, taskListQueryOf } from './task-list-query';
 import { TaskListView } from './task-list-view';
 
@@ -44,7 +45,8 @@ export async function TaskList({
   searchParams: SearchParams;
 }) {
   await connection();
-  const query = taskListQueryOf(await searchParams);
+  const params = await searchParams;
+  const query = taskListQueryOf(params);
   // Where the login comes back to: the filter, on its first page. The
   // cursor is a task of the organization active now, and a login may end in
   // another one.
@@ -78,6 +80,7 @@ export async function TaskList({
       <TaskListView
         organizationName={organization.name}
         page={answer.data}
+        notice={taskListNoticeOf(params)}
         {...query}
       />
     );
