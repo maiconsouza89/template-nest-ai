@@ -33,7 +33,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/03-listar-tarefas",
       "branch": "task/001-tasks/03-listar-tarefas",
       "base": "d42a3723b98dda1f7ea156d24208255c2c415ff9",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -44,8 +44,7 @@
   },
   "next": [
     {
-      "task": "03-listar-tarefas",
-      "do": "Fazer o merge de task/001-tasks/03-listar-tarefas em spec/001-tasks seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-listar-tarefas merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
