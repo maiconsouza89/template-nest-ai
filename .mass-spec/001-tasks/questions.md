@@ -230,3 +230,11 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-032 · instrucao · implement
 - **Quando:** 2026-12-10T15:13:13Z
 - **Texto:** mas nao implemente ainda (dita logo depois de aprovar a onda 2: os implementadores não foram disparados; as worktrees e os briefings da rodada 1 já estavam criados)
+
+## Q-033 · pergunta · implement
+- **Quando:** 2026-12-10T15:23:08Z
+- **Texto:** A instrução Q-032 ('mas nao implemente ainda') segue valendo, ou os implementadores da onda 2 (02-acompanhar-mudancas, 04-filtrar-e-paginar, 06-ver-e-editar) podem ser disparados agora?
+- **Opções:** disparar os três implementadores agora | manter a espera
+- **Recomendada:** disparar: a onda 2 está aprovada (Q-031) e as worktrees e os briefings da rodada 1 já existem
+- **Resposta:** Disparar agora: liberado o disparo dos três implementadores da onda 2
+- **Respondida em:** 2026-12-10T15:24:50Z
