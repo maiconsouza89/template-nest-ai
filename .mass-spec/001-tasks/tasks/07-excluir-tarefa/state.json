@@ -1,7 +1,10 @@
 {
   "task": "07-excluir-tarefa",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "21bcb17a3bbfb64b4e667d6714c72c00a8facaa7"
+  },
+  "proposals": [],
+  "last_return": "Commit 21bcb17: seção Excluir tarefa na página da tarefa com confirmação ?delete=1 (ConfirmCard), fluxo delete/ (api, action, delete-task.tsx), taskDeletedPath, TASK_GONE_PATH e taskActionRefusedPath em navigation.ts, aviso da lista por list/task-list-notice.ts, action-refused no TaskNotice, noscript em /tasks. e2e novo com CA-32/33/34 e quatro casos extras; os cinco checks passam. Desvios: o 403 email_unverified na exclusão não mostra o aviso do plano, porque toda rota de tarefas exige email verificado e a página já mostra 'Confirme seu email para ver as tarefas.' com Ir para a conta (o e2e confere isso; action-refused ficou sem o link da conta); a recusa é um refusalOf() separado, fora do mapa NOTICES; conflito esperado com a 05 em navigation.ts e navigation.spec.ts (manter os dois lados). /simplify e /code-review sem correções aplicadas."
 }
