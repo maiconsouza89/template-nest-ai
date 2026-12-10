@@ -38,9 +38,52 @@
       "branch": "task/001-tasks/03-listar-tarefas",
       "base": "d42a3723b98dda1f7ea156d24208255c2c415ff9",
       "merged": true
+    },
+    "02-acompanhar-mudancas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas",
+      "branch": "task/001-tasks/02-acompanhar-mudancas",
+      "base": "505c92409c9a1edfedc1580b392ebfab8e23f3c1",
+      "merged": false
+    },
+    "04-filtrar-e-paginar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar",
+      "branch": "task/001-tasks/04-filtrar-e-paginar",
+      "base": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8",
+      "merged": false
+    },
+    "06-ver-e-editar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar",
+      "branch": "task/001-tasks/06-ver-e-editar",
+      "base": "0c09da7a65adead2f213e1fd8884cef1a8a15b00",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "02-acompanhar-mudancas",
+      "round": 1,
+      "head": "505c92409c9a1edfedc1580b392ebfab8e23f3c1",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas/.mass-spec/001-tasks/tasks/02-acompanhar-mudancas/briefings/implement-round-01.md",
+      "at": "2026-12-10T15:13:08Z"
+    },
+    {
+      "type": "implement",
+      "task": "04-filtrar-e-paginar",
+      "round": 1,
+      "head": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar/.mass-spec/001-tasks/tasks/04-filtrar-e-paginar/briefings/implement-round-01.md",
+      "at": "2026-12-10T15:13:08Z"
+    },
+    {
+      "type": "implement",
+      "task": "06-ver-e-editar",
+      "round": 1,
+      "head": "0c09da7a65adead2f213e1fd8884cef1a8a15b00",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar/.mass-spec/001-tasks/tasks/06-ver-e-editar/briefings/implement-round-01.md",
+      "at": "2026-12-10T15:13:09Z"
+    }
+  ],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
   "baseline": {
     "head": "acc9649213e4f98deb5fb2afcadf104dae8f9425",
@@ -51,15 +94,15 @@
   "next": [
     {
       "task": "02-acompanhar-mudancas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-acompanhar-mudancas"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-acompanhar-mudancas verifying --summary \"...\""
     },
     {
       "task": "04-filtrar-e-paginar",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-filtrar-e-paginar"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-filtrar-e-paginar verifying --summary \"...\""
     },
     {
       "task": "06-ver-e-editar",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-ver-e-editar"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-ver-e-editar verifying --summary \"...\""
     }
   ]
 }
