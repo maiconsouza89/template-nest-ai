@@ -128,3 +128,5 @@
 {"ts": "2026-12-10T23:43:31Z", "event": "worktree", "spec": "001-tasks", "task": "07-excluir-tarefa", "detail": "remove"}
 {"ts": "2026-12-10T23:47:00Z", "event": "return", "spec": "001-tasks", "task": "08-trocar-organizacao", "round": 1, "commit": "5b15fabc6647f920a8a3c7519391835ae9fcdc4f", "detail": "verify accepted"}
 {"ts": "2026-12-10T23:50:28Z", "event": "merge", "spec": "001-tasks", "task": "08-trocar-organizacao", "commit": "d87c61bb54936cdfce3c137ea55000a23e24f3d2", "detail": "task/001-tasks/08-trocar-organizacao → spec/001-tasks"}
+{"ts": "2026-12-10T23:50:29Z", "event": "worktree", "spec": "001-tasks", "task": "08-trocar-organizacao", "detail": "remove"}
+{"ts": "2026-12-10T23:50:33Z", "event": "transition", "spec": "001-tasks", "detail": "spec implement → integrate"}

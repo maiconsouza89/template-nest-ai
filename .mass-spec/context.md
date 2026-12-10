@@ -7,7 +7,7 @@
 
 | Spec | Fase |
 |---|---|
-| `001-tasks` | implement |
+| `001-tasks` | integrate |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta

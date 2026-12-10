@@ -1,7 +1,7 @@
 {
   "spec": "001-tasks",
   "title": "Módulo de tasks",
-  "phase": "implement",
+  "phase": "integrate",
   "wave": 3,
   "lean": false,
   "destination": "A",
@@ -88,7 +88,12 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
+      "do": "Rodar documentação e changelog do fluxo de entrega do repositório na integração e commitar; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task integration --type verify e disparar o verificador de integração."
     }
-  ]
+  ],
+  "integration": {
+    "status": "pending",
+    "round": 0,
+    "commits": {}
+  }
 }
