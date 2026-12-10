@@ -44,6 +44,12 @@
       "branch": "task/001-tasks/02-acompanhar-mudancas",
       "base": "505c92409c9a1edfedc1580b392ebfab8e23f3c1",
       "merged": false
+    },
+    "04-filtrar-e-paginar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar",
+      "branch": "task/001-tasks/04-filtrar-e-paginar",
+      "base": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -61,7 +67,7 @@
     },
     {
       "task": "04-filtrar-e-paginar",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-filtrar-e-paginar"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 04-filtrar-e-paginar --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "06-ver-e-editar",
