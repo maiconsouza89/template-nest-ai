@@ -56,3 +56,13 @@
 {"ts": "2026-12-10T14:12:25Z", "event": "question", "spec": "001-tasks", "detail": "Q-029 (pergunta)"}
 {"ts": "2026-12-10T14:12:56Z", "event": "answer", "spec": "001-tasks", "detail": "Q-029 set destination=A"}
 {"ts": "2026-12-10T14:12:58Z", "event": "worktree", "spec": "001-tasks", "task": "01-organizacao-ativa", "commit": "cc0d6ec3b30d2522e2e778122a2fdae5db94cd0f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/01-organizacao-ativa (task/001-tasks/01-organizacao-ativa)"}
+{"ts": "2026-12-10T14:12:58Z", "event": "worktree", "spec": "001-tasks", "task": "03-listar-tarefas", "commit": "d42a3723b98dda1f7ea156d24208255c2c415ff9", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/03-listar-tarefas (task/001-tasks/03-listar-tarefas)"}
+{"ts": "2026-12-10T14:13:02Z", "event": "dispatch", "spec": "001-tasks", "task": "01-organizacao-ativa", "round": 1, "commit": "cc0d6ec3b30d2522e2e778122a2fdae5db94cd0f", "detail": "implement"}
+{"ts": "2026-12-10T14:13:02Z", "event": "dispatch", "spec": "001-tasks", "task": "03-listar-tarefas", "round": 1, "commit": "d42a3723b98dda1f7ea156d24208255c2c415ff9", "detail": "implement"}
+{"ts": "2026-12-10T14:28:41Z", "event": "return", "spec": "001-tasks", "task": "03-listar-tarefas", "round": 1, "commit": "4e874327684fe47c4d359ff9185ffa7ba1b40ab1", "detail": "implement"}
+{"ts": "2026-12-10T14:28:41Z", "event": "dispatch", "spec": "001-tasks", "task": "03-listar-tarefas", "round": 1, "commit": "4e874327684fe47c4d359ff9185ffa7ba1b40ab1", "detail": "verify"}
+{"ts": "2026-12-10T14:36:55Z", "event": "return", "spec": "001-tasks", "task": "03-listar-tarefas", "round": 1, "commit": "4e874327684fe47c4d359ff9185ffa7ba1b40ab1", "detail": "verify accepted"}
+{"ts": "2026-12-10T14:42:33Z", "event": "return", "spec": "001-tasks", "task": "01-organizacao-ativa", "round": 1, "commit": "27ccb2ada79ff1073affac35f6f0173ab07ffb28", "detail": "implement"}
+{"ts": "2026-12-10T14:42:33Z", "event": "dispatch", "spec": "001-tasks", "task": "01-organizacao-ativa", "round": 1, "commit": "27ccb2ada79ff1073affac35f6f0173ab07ffb28", "detail": "verify"}
+{"ts": "2026-12-10T14:58:21Z", "event": "return", "spec": "001-tasks", "task": "01-organizacao-ativa", "round": 1, "commit": "27ccb2ada79ff1073affac35f6f0173ab07ffb28", "detail": "verify accepted"}
+{"ts": "2026-12-10T15:03:15Z", "event": "merge", "spec": "001-tasks", "task": "01-organizacao-ativa", "commit": "089535dde4025b2c4cf7758df377d77f44f144f8", "detail": "task/001-tasks/01-organizacao-ativa → spec/001-tasks"}
