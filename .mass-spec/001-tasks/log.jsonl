@@ -76,3 +76,4 @@
 {"ts": "2026-12-10T15:13:04Z", "event": "approve", "spec": "001-tasks", "detail": "wave-2"}
 {"ts": "2026-12-10T15:13:04Z", "event": "answer", "spec": "001-tasks", "detail": "Q-031"}
 {"ts": "2026-12-10T15:13:05Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 2)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "505c92409c9a1edfedc1580b392ebfab8e23f3c1", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas (task/001-tasks/02-acompanhar-mudancas)"}

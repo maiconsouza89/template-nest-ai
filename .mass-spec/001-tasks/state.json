@@ -38,6 +38,12 @@
       "branch": "task/001-tasks/03-listar-tarefas",
       "base": "d42a3723b98dda1f7ea156d24208255c2c415ff9",
       "merged": true
+    },
+    "02-acompanhar-mudancas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas",
+      "branch": "task/001-tasks/02-acompanhar-mudancas",
+      "base": "505c92409c9a1edfedc1580b392ebfab8e23f3c1",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -51,7 +57,7 @@
   "next": [
     {
       "task": "02-acompanhar-mudancas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-acompanhar-mudancas"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-acompanhar-mudancas --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "04-filtrar-e-paginar",
