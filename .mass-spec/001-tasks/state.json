@@ -1,8 +1,8 @@
 {
   "spec": "001-tasks",
   "title": "Módulo de tasks",
-  "phase": "implement",
-  "wave": 2,
+  "phase": "plan",
+  "wave": 3,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/001-tasks",
@@ -61,14 +61,12 @@
   "in_flight": [],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
   "baseline": {
-    "head": "acc9649213e4f98deb5fb2afcadf104dae8f9425",
-    "files": {
-      ".vscode/settings.json": "04dd82632fce822fc746d60dba7fa9270fb95e6a"
-    }
+    "head": "43c13e2455529efbf1cf66934f4011437f934ee2",
+    "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "do": "Obter do usuário a resposta de Q-034 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-034 --answer \"...\""
     }
   ]
 }

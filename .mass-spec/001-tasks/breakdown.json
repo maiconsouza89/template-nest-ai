@@ -126,7 +126,11 @@
         "apps/web/src/features/tasks/detail/",
         "apps/web/src/app/tasks/new/",
         "apps/web/src/lib/navigation.ts",
-        "apps/web/test/e2e/task-create.e2e-spec.ts"
+        "apps/web/test/e2e/task-create.e2e-spec.ts",
+        "apps/web/src/features/tasks/task-problems.ts",
+        "apps/web/src/features/tasks/task-problems.spec.ts",
+        "apps/web/src/features/tasks/edit/actions.ts",
+        "apps/web/src/lib/navigation.spec.ts"
       ]
     },
     {
@@ -179,7 +183,8 @@
         "apps/web/src/features/tasks/list/",
         "apps/web/src/app/tasks/",
         "apps/web/src/lib/navigation.ts",
-        "apps/web/test/e2e/task-delete.e2e-spec.ts"
+        "apps/web/test/e2e/task-delete.e2e-spec.ts",
+        "apps/web/src/lib/navigation.spec.ts"
       ]
     },
     {
