@@ -226,3 +226,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** aprovado
 - **Respondida em:** 2026-12-10T15:13:04Z
+
+## Q-032 · instrucao · implement
+- **Quando:** 2026-12-10T15:13:13Z
+- **Texto:** mas nao implemente ainda (dita logo depois de aprovar a onda 2: os implementadores não foram disparados; as worktrees e os briefings da rodada 1 já estavam criados)
