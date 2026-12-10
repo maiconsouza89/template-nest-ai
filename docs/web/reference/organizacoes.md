@@ -8,7 +8,7 @@ Referência das três páginas de organizações do web: o que cada uma mostra, 
 | Criar organização | `/organizations/new` | exige sessão | `createOrganizationAction` |
 | Organização | `/organizations/<id>` | exige sessão | `renameOrganizationAction`, `changeRoleAction`, `removeMemberAction`, `inviteAction`, `cancelInvitationAction` e `leaveOrganizationAction` |
 
-O cabeçalho mostra o link **Organizações**, para `/organizations`, a quem tem sessão.
+O cabeçalho mostra o link **Organizações**, para `/organizations`, a quem tem sessão. O nome da [organização ativa](organizacao-ativa.md) e o menu que a troca também ficam nele; as páginas daqui não dependem dela e mostram todas as organizações da conta.
 
 O código fica na feature `apps/web/src/features/organizations/`, com um [fluxo](arquitetura.md#fluxos-de-uma-feature) por pasta. As páginas, em `apps/web/src/app/organizations/`, só compõem o que os fluxos exportam.
 
@@ -75,6 +75,7 @@ O campo é o do [rename](#renomear), de `organization-name.ts`. A Server Action 
 
 - **O título do alerta** é "Não foi possível criar a organização"; com erro de campo, "Corrija o campo para criar a organização".
 - **O nome do aviso é o que a API devolveu**, já sem os espaços das pontas.
+- **A organização nova vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda):** a ação chama `syncActiveOrganization()` com o id dela antes de redirecionar, e o cabeçalho já mostra o nome novo.
 - **O nome não é único:** enviar duas vezes o mesmo nome cria duas organizações.
 - **A sessão é conferida por um componente à parte**, o `CreateOrganizationSession`, de `create/create-organization-session.tsx`, dentro de um `<Suspense>`: ele chama `GET /users/me` e não mostra nada. O formulário fica fora do `<Suspense>`; veja [Sem JavaScript](#sem-javascript).
 
@@ -209,6 +210,8 @@ Todo papel vê a seção. O link **Sair da organização** leva a `?leave=1`, e 
 
 Sair não exige o email verificado.
 
+No 204 e no 404, a ação chama `syncActiveOrganization()` antes de redirecionar: se a organização era a [ativa](organizacao-ativa.md#quando-a-organização-ativa-muda), a única que restou vira a ativa, e com várias a página seguinte abre o modal de escolha.
+
 ## Confirmação
 
 Remover um membro, cancelar um convite, sair e deixar de ser proprietário passam por um passo de confirmação. O passo é um estado da URL, sem diálogo: a página renderiza de novo com um parâmetro, e o [`ConfirmCard`](componentes.md#confirmação) aparece no lugar da ação.
@@ -294,7 +297,7 @@ A lista e a página de uma organização precisam de JavaScript: tudo o que most
 | O que cada papel vê | `organization-abilities.spec.ts` |
 | Os cursores, quem vê a página, as mensagens (com o mapa de `problems`) e os avisos | `organization-cursors.spec.ts`, `organization-viewer.spec.ts`, `organization-problems.spec.ts`, `detail/organization-notice.spec.tsx` e `list/left-notice.spec.ts` |
 | O link **Criar organização** na view da lista | `list/organization-list-view.spec.tsx` |
-| As Server Actions de criar, renomear, convidar e sair, com o `redirect` e o cliente trocados por mocks | `create/actions.spec.ts`, `rename/actions.spec.ts`, `invite/actions.spec.ts` e `leave/actions.spec.ts` |
+| As Server Actions de criar, renomear, convidar e sair, com o `redirect`, o cliente e a sincronização da organização ativa trocados por mocks | `create/actions.spec.ts`, `rename/actions.spec.ts`, `invite/actions.spec.ts` e `leave/actions.spec.ts` |
 | A lista no navegador | `test/e2e/organizations-list.e2e-spec.ts` |
 | Criar: o link na lista vazia, o sucesso com o aviso, o nome de espaços, o email não verificado, o limite e a ida ao login e a volta | `test/e2e/organization-create.e2e-spec.ts` |
 | A organização, a lista de membros e a não encontrada | `test/e2e/organization-detail.e2e-spec.ts` |

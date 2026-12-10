@@ -1,20 +1,20 @@
 # Arquitetura do web
 
-Referência de como o código do web é organizado: as pastas de `apps/web/src/`, o sentido dos imports, o que o lint verifica, o que só roda no servidor e as regras de Cache Components. A sessão e o proxy têm referência própria, em [Sessão](sessao.md), os componentes, em [Componentes](componentes.md), as páginas da autenticação, em [Páginas de conta](paginas-de-conta.md), e as de organizações, em [Organizações](organizacoes.md). O porquê de o web chamar a API só do servidor está no [ADR 0018](../../adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md).
+Referência de como o código do web é organizado: as pastas de `apps/web/src/`, o sentido dos imports, o que o lint verifica, o que só roda no servidor e as regras de Cache Components. A sessão e o proxy têm referência própria, em [Sessão](sessao.md), os componentes, em [Componentes](componentes.md), as páginas da autenticação, em [Páginas de conta](paginas-de-conta.md), as de organizações, em [Organizações](organizacoes.md), as de tarefas, em [Tarefas](tarefas.md), e a organização ativa, em [Organização ativa](organizacao-ativa.md). O porquê de o web chamar a API só do servidor está no [ADR 0018](../../adr/0018-usar-nextjs-self-hosted-como-web-chamando-a-api-so-do-servidor.md).
 
 ## Pastas
 
 | Pasta | O que fica | Importa de |
 |---|---|---|
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. As [páginas de conta](paginas-de-conta.md) ficam no route group `(auth)/`, cujo `layout.tsx` dá a coluna estreita; o grupo não entra na URL. Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/end/route.ts`, que é o `dropRefusedSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
-| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há cinco: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho, cada um num [fluxo](#fluxos-de-uma-feature)), `account` (o conteúdo de `/account`), `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite) e `organizations` (a lista, a criação e a página de uma [organização](organizacoes.md), também em fluxos). | `components`, `lib` |
-| `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-alert.tsx` e `next-input.tsx`, e em `confirm/`, o [`ConfirmCard`](componentes.md#confirmação), o passo que pergunta antes de uma ação destrutiva. | `lib` (menos `lib/api`) |
+| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há sete: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu do cabeçalho, cada um num [fluxo](#fluxos-de-uma-feature)), `account` (o conteúdo de `/account`), `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite) `organizations` (a lista, a criação e a página de uma [organização](organizacoes.md), também em fluxos), `active-organization` (o nome no cabeçalho, o menu de troca e o modal de escolha da [organização ativa](organizacao-ativa.md)) e `tasks` (a lista, a criação e a página de uma [tarefa](tarefas.md), em fluxos). | `components`, `lib` |
+| `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-textarea.tsx`, `form-select.tsx`, `field-frame.tsx`, `form-alert.tsx` e `next-input.tsx`, e em `confirm/`, o [`ConfirmCard`](componentes.md#confirmação), o passo que pergunta antes de uma ação destrutiva. | `lib` (menos `lib/api`) |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`) e o que não conhece o domínio: a query string de uma página (`search-params.ts`), o estado de um formulário (`form/`: `form-state.ts`, `use-field-checks.ts` e `form-data.ts`) e os [caminhos com aviso ou com token](#caminhos-com-aviso-ou-com-token) (`navigation.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
 | `src/proxy.ts` | Roda antes de toda rota: a checagem otimista da sessão. Veja [Sessão](sessao.md#proxy). | `lib/session` |
 | `test/` | A API falsa, o substituto do `server-only`, o `problem()` dos testes das mensagens e os e2e. | qualquer pasta |
 
-`src/lib/session/` é a única pasta de `lib/` que chama a API, além de `lib/api/`: a sessão é usada por várias features, que não podem importar umas às outras.
+`src/lib/session/` é a única pasta de `lib/` que chama a API, além de `lib/api/`: a sessão é usada por várias features, que não podem importar umas às outras. Pelo mesmo motivo a leitura e a escrita da [organização ativa](organizacao-ativa.md) ficam nela: `auth`, `organizations`, `invitations`, `tasks` e `active-organization` as usam.
 
 - Os imports vão num sentido só: `app` → `features` → `components` e `lib`.
 - Uma feature não importa outra. O que duas features dividem vai para `components/` ou `lib/`, ou a página compõe as duas. Quando o que uma mostra depende de um dado da outra, a página passa uma função como `children`: em `/register/invitation`, o `PreviewedInvitation`, de `invitations`, pede o preview e chama `children` com ele, que desenha o `InvitationRegisterForm`, de `auth`. A página compõe do mesmo jeito os fluxos de uma feature, que também não se importam: em `/organizations/[organizationId]`, o `OrganizationDetail`, do fluxo `detail`, chama `children` com a organização, e a lista de membros recebe em `memberActions` as ações de `remove-member` e `change-role` de cada linha.
@@ -45,7 +45,7 @@ O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-domi
 
 ## Fluxos de uma feature
 
-Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpasta para cada fluxo. Hoje `auth` e `organizations` têm. Os de `auth`:
+Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpasta para cada fluxo. Hoje `auth`, `organizations` e `tasks` têm. Os de `auth`:
 
 | Pasta | O fluxo |
 |---|---|
@@ -55,7 +55,7 @@ Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpast
 | `features/auth/password-reset/` | O pedido do link e a troca da senha. Ações: `requestPasswordReset` e `resetPassword`. |
 | `features/auth/user-menu/` | O menu do cabeçalho. Ação: `logout`. |
 
-Os de `organizations` (`list/`, `create/`, `detail/`, `rename/`, `change-role/`, `remove-member/`, `invite/` e `leave/`) e os arquivos da raiz dela estão em [Organizações](organizacoes.md).
+Os de `organizations` (`list/`, `create/`, `detail/`, `rename/`, `change-role/`, `remove-member/`, `invite/` e `leave/`) e os arquivos da raiz dela estão em [Organizações](organizacoes.md). Os de `tasks` (`list/`, `create/`, `detail/`, `edit/` e `delete/`) e os arquivos da raiz dela, em [Tarefas](tarefas.md).
 
 - Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os arquivos de dados, os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
 - Um fluxo não importa outro. O que dois fluxos dividem fica num arquivo na raiz da feature, sem pasta `shared/`, e esse arquivo não importa de um fluxo. Em `auth`, a raiz tem:
@@ -67,7 +67,7 @@ Os de `organizations` (`list/`, `create/`, `detail/`, `rename/`, `change-role/`,
 
   O `POST /auth/login`, do login e do login logo depois do cadastro, fica em `src/lib/session/sign-in.ts`: ele grava o cookie da sessão, o que um arquivo de dados não faz.
 - Os arquivos têm o nome completo, como `login/login-form.tsx`. Só o `actions.ts` fica curto.
-- Uma feature com um fluxo só, como `invitations`, fica plana.
+- Uma feature com um fluxo só, como `invitations`, ou com uma Server Action só, como `active-organization`, fica plana.
 
 O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md).
 
@@ -83,8 +83,10 @@ Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fic
 | `/organizations` | `leftOrganizationPath(name)`, com o nome do aviso |
 | `/organizations/[organizationId]` | `organizationCreatedPath(organizationId, name)`, `memberRemovedPath()`, `roleChangedPath()`, `invitationCancelledPath()` e `actionRefusedPath(organizationId, problemCode, email?)`, com os nomes dos avisos |
 | `/register` | `invitationRegisterPath(token)` |
+| `/tasks` | `taskDeletedPath(title)` e `TASK_GONE_PATH`, com os nomes dos avisos |
+| `/tasks/[taskId]` | `taskCreatedPath(taskId, title)` e `taskActionRefusedPath(taskId, problemCode)`, com os nomes dos avisos |
 
-Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login/login-notice.tsx`; na página de uma organização, no `noticeOf()` de `features/organizations/detail/organization-notice.tsx`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas) e [Avisos da página](organizacoes.md#avisos-da-página).
+Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login/login-notice.tsx`; na página de uma organização, no `noticeOf()` de `features/organizations/detail/organization-notice.tsx`; na página de uma tarefa, no `NOTICES` de `features/tasks/detail/task-notice.tsx`; na lista de tarefas, no `taskListNoticeOf()` de `features/tasks/list/task-list-notice.ts`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas), [Avisos da página](organizacoes.md#avisos-da-página) e [Avisos](tarefas.md#avisos), das tarefas. O link simples para uma tarefa é o `taskPath()`, da feature.
 
 ## Regras do dependency-cruiser
 
@@ -147,5 +149,5 @@ Um `AbortSignal.timeout()` antes do `fetch` não quebra a pré-renderização. `
 | Lógica, dados ou componentes próprios em `src/app/` | Numa feature; a página só compõe. |
 | `fetch` direto para a API | O cliente tipado, `getRequestApi()`. |
 | Proteger uma página só com o proxy | `getCurrentUser()` na página e em cada Server Action fechada. Veja [Proteger uma página](../how-to/proteger-uma-pagina.md). |
-| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email), [`/reset-password`](paginas-de-conta.md#redefinir-a-senha), [`/accept-invitation`](paginas-de-conta.md#aceitar-convite) e [`/register?invitation=`](paginas-de-conta.md#cadastro-a-convite), cujos formulários dependem do token da URL, e a lista e a página de uma [organização](organizacoes.md#sem-javascript), cujos formulários dependem da organização que a API devolve; o de `/organizations/new` fica fora do `<Suspense>`. |
+| Um formulário dentro de `<Suspense>` | O formulário no HTML pré-renderizado, para funcionar sem JavaScript; só o pedaço que lê a URL fica no `<Suspense>`. Veja [Componentes](componentes.md#erros-de-formulário). As exceções são [`/verify-email`](paginas-de-conta.md#verificar-o-email), [`/reset-password`](paginas-de-conta.md#redefinir-a-senha), [`/accept-invitation`](paginas-de-conta.md#aceitar-convite) e [`/register?invitation=`](paginas-de-conta.md#cadastro-a-convite), cujos formulários dependem do token da URL, e a lista e a página de uma [organização](organizacoes.md#sem-javascript), cujos formulários dependem da organização que a API devolve, e a página de uma [tarefa](tarefas.md#sem-javascript), cujos formulários dependem da tarefa; os de `/organizations/new` e de `/tasks/new` ficam fora do `<Suspense>`. |
 | Validar em runtime a resposta da API | Os tipos gerados já são o contrato, e o CI falha quando ficam para trás do documento OpenAPI. |

@@ -28,7 +28,7 @@ Referência das variáveis de ambiente, da porta, das opções do `next.config.t
 | `pnpm dev`, `pnpm web:dev` (`next dev`) | `3000` |
 | `pnpm --filter web start` (`next start`) | `3000` |
 | Imagem de produção | `3000` no container; o teste de fumaça a publica na `3900` do host |
-| Testes e2e | `3901` o web e `4901` a API falsa |
+| Testes e2e | `3901` o web e `4901` a API falsa, ou as de `E2E_WEB_PORT` e `E2E_FAKE_API_PORT`; veja [Testes](testes.md#e2e) |
 
 Para mudar: `pnpm --filter web dev --port 3001`, ou a variável `PORT`. A convenção de portas do repositório está em [Monorepo](../../reference/monorepo.md#portas).
 
