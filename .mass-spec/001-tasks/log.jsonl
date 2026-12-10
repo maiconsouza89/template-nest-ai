@@ -55,3 +55,4 @@
 {"ts": "2026-12-10T14:12:10Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 1)"}
 {"ts": "2026-12-10T14:12:25Z", "event": "question", "spec": "001-tasks", "detail": "Q-029 (pergunta)"}
 {"ts": "2026-12-10T14:12:56Z", "event": "answer", "spec": "001-tasks", "detail": "Q-029 set destination=A"}
+{"ts": "2026-12-10T14:12:58Z", "event": "worktree", "spec": "001-tasks", "task": "01-organizacao-ativa", "commit": "cc0d6ec3b30d2522e2e778122a2fdae5db94cd0f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/01-organizacao-ativa (task/001-tasks/01-organizacao-ativa)"}

@@ -23,7 +23,12 @@
     }
   },
   "tasks": {
-    "01-organizacao-ativa": {}
+    "01-organizacao-ativa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/01-organizacao-ativa",
+      "branch": "task/001-tasks/01-organizacao-ativa",
+      "base": "cc0d6ec3b30d2522e2e778122a2fdae5db94cd0f",
+      "merged": false
+    }
   },
   "in_flight": [],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
@@ -34,7 +39,7 @@
   "next": [
     {
       "task": "01-organizacao-ativa",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-organizacao-ativa"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-organizacao-ativa --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "03-listar-tarefas",
