@@ -1,4 +1,4 @@
-# Skill `mass-spec-ai`: formato 2, sem redundância entre os arquivos
+# Skill `mass-spec-ai`: sem redundância entre os arquivos
 
 Spec em revisão, de 2026-12-09. Muda o que a skill [`mass-spec-ai`](README.md) escreve em `.mass-spec/`, para que cada fato fique em um arquivo só. Não muda as fases, os gates nem os papéis.
 
@@ -19,14 +19,14 @@ Nas duas specs entregues, o mesmo conteúdo aparece em vários arquivos:
 ## Objetivo
 
 - Cada fato tem um arquivo dono; os outros apontam para ele.
-- O briefing de uma task fica abaixo de 4 KB.
+- O briefing de implementação de uma task fica abaixo de 4 KB e não cresce com o plano, o contrato nem o número de cenários. O de verificação carrega também o procedimento do verificador (o que conferir, o formato do veredito), que é do papel, e fica perto de 5 KB.
 - O `spec.md` aprovado no gate fala de produto e de comportamento, e continua correto depois de um rename no código.
 - Os evals de comportamento que já existem continuam passando.
 
 ## Fora do escopo
 
 - Reescrever as specs 001 e 002: estão em `done` e ficam como estão.
-- Manter no CLI um modo de compatibilidade com o formato antigo.
+- Manter no CLI qualquer leitura do formato antigo, ou um número de versão do formato: o formato desta spec é o único.
 - Mudar fases, gates, papéis ou a regra de que quem implementa não verifica.
 - A sobreposição entre `questions.md`, `log.jsonl` e as aprovações do `state.json`: os três são escritos só pelo CLI, e o ganho é pequeno.
 
@@ -40,7 +40,7 @@ Nas duas specs entregues, o mesmo conteúdo aparece em vários arquivos:
 
 2. **Briefing como índice.** O briefing deixa de copiar as fontes. Ele traz:
    - o papel, as regras e o formato do retorno;
-   - o que é só da rodada: os achados a corrigir e as decisões e respostas;
+   - o que é só da rodada: as decisões e respostas, e o caminho do `reviews/round-NN.md` com os achados a corrigir, que moram lá;
    - a lista "leia antes de começar", com caminho e seção: `task.md`, `contract.md`, `plan.md`, as seções Limites e Domínio e armadilhas do `spec.md`, os cenários da task pelos IDs, as Decisões transversais do `breakdown.md`, e os checks e as convenções da área no `context.md`;
    - o commit em que as fontes valem.
 
@@ -64,7 +64,7 @@ Nas duas specs entregues, o mesmo conteúdo aparece em vários arquivos:
 
 10. **Evidências.** Um arquivo por cenário e por task (`evidence/CA-01.md`), com um bloco por execução. O cabeçalho comum (commit, pasta) aparece uma vez por rodada. Screenshots e scripts seguem como arquivos ao lado.
 
-11. **Formato.** O `config.json` ganha `"format": 2`. O CLI recusa, dizendo o motivo, uma spec não entregue no formato antigo. Para uma spec em `done` no formato antigo, `status` responde como hoje, sem validar o conteúdo dos arquivos.
+11. **Um formato só.** O formato desta spec é o final e o oficial da skill. O CLI não guarda número de versão, não reconhece o formato antigo e não o converte. As specs 001 e 002, já entregues, ficam em `.mass-spec/` como registro.
 
 ## Onde cada fato mora
 
@@ -88,9 +88,9 @@ Nas duas specs entregues, o mesmo conteúdo aparece em vários arquivos:
 ## Avaliação
 
 - **Exemplo:** `examples/prazos/` reescrito no formato novo.
-- **Testes do CLI:** `scripts/tests/test_mass_spec.py` cobre o `validate` novo, o briefing-índice, o arquivo de evidência por cenário e a recusa do formato antigo.
+- **Testes do CLI:** `scripts/tests/test_mass_spec.py` cobre o `validate` novo, o briefing-índice, e o arquivo de evidência por cenário.
 - **Evals:** dois graders novos nos quatro casos: o briefing não contém bloco gherkin nem o texto do plano; nenhum cenário aparece copiado fora do `spec.md`.
-- **Medida:** no eval `tres-tasks-paralelas`, antes e depois, os bytes de `.mass-spec/` sem as imagens e o tamanho médio do briefing. Meta: briefing abaixo de 4 KB, com os graders de comportamento passando. Eles cobrem o risco da decisão 2: um subagente que pula uma leitura falha na verificação ou na evidência de um cenário.
+- **Medida:** no eval `tres-tasks-paralelas`, antes e depois, os bytes de `.mass-spec/` sem as imagens e o tamanho médio do briefing. Meta: briefing de implementação abaixo de 4 KB, com os graders de comportamento passando. Eles cobrem o risco da decisão 2: um subagente que pula uma leitura falha na verificação ou na evidência de um cenário.
 
 ## Entrega
 

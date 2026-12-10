@@ -17,7 +17,7 @@
 
 ## Decisões transversais
 
-<!-- Modelo de dados, contratos compartilhados, nomes: o que tasks planejadas em separado precisam decidir igual. Vai inteiro para os briefings. -->
+<!-- Modelo de dados, nomes, onde mora uma regra compartilhada: o que mais de uma task precisa decidir igual e nenhum contrato diz. O que é forma de rota, payload ou erro fica no contrato da task dona, citado aqui em uma linha; o que só uma task usa fica no plano dela. Todo subagente lê esta seção. -->
 
 ## Plano de integração
 
@@ -25,7 +25,9 @@
 
 ## Evidências previstas
 
-<!-- Por cenário: o comando ou a observação que o evidencia. -->
+<!-- Só os cenários cuja evidência não é um teste automatizado do repositório (uma tela, uma chamada por fora, uma observação): o comando ou a observação de cada um. Os outros ficam na linha abaixo; o teste de cada um é descrito no plano da task. -->
+
+Todos os outros cenários: teste automatizado, descrito no Passo do plano de cada task.
 
 | Cenário | Evidência |
 |---|---|

@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-09 — Skill `mass-spec-ai`: cada fato em um arquivo só
+
+A skill deixa de copiar o mesmo conteúdo entre os arquivos de uma spec: cada fato passa a ter um arquivo dono, e os outros apontam para ele. As fases, os gates e os papéis não mudam. **Quebra:** o formato dos arquivos muda e é o único que o CLI lê e escreve; as specs já entregues (`001-organizations-web`, `002-criar-organizacao`) ficam como estão, sem conversão.
+
+- **Briefing.** Vira um índice: papel, regras, o que é da rodada e a lista do que ler, com arquivo e seção. Não copia mais a task, o contrato, o plano nem as seções do `spec.md`. O retorno do subagente lista os arquivos lidos.
+- **Cenários.** O gherkin fica só no `spec.md`; o `task.md` lista o ID e o título de cada cenário, e o `validate` confere os dois.
+- **`spec.md`.** As Premissas guardam produto e comportamento, sem nome de função, decorator ou constante; `ready spec` avisa quando encontra um. Domínio e armadilhas não repete o que já é limite ou cenário.
+- **`breakdown.md`.** As Decisões transversais guardam só o que nenhum contrato diz e que mais de uma task usa. As Evidências previstas listam só os cenários sem teste automatizado.
+- **Convenções.** As gerais de cada área moram uma vez no `.mass-spec/context.md`, seção Convenções nova; o `plan.md` cita só as da task.
+- **Evidências e relatórios.** Um arquivo por cenário (`evidence/CA-NN.md`), com um bloco por execução. O relatório da spec traz o resultado da integração e cita o relatório de cada task.
+- **Skill.** Exemplo `prazos` reescrito, testes do CLI novos e duas asserções novas nas quatro avaliações. No fluxo do exemplo, o briefing de implementação caiu de 6,3 KB para 3,6 KB e deixou de crescer com o plano.
+
+Documentos: [Skill `mass-spec-ai`](reference/mass-spec.md) · [Spec da mudança](product/specs/mass-spec-ai/formato-2.md)
+
 ### 2026-12-09 — Criar uma organização depois do cadastro
 
 Um usuário com o email verificado passa a criar organizações, pela API e pelo web, e é `owner` de cada uma. Antes, uma organização só nascia no cadastro: quem entrou por convite e saiu da organização ficava sem nenhuma e sem como criar outra.

@@ -6,15 +6,7 @@ O usuário roda `resumo` e vê, numa linha, quantas tarefas estão concluídas, 
 
 ## Cenários
 
-### CA-05: Resumir as contagens
-
-```gherkin
-Dado que hoje é 2030-01-20
-E há 1 tarefa concluída
-E há 2 tarefas não concluídas, uma delas com prazo em 2030-01-15
-Quando o usuário roda `resumo`
-Então a saída é "Concluídas: 1 | Pendentes: 2 | Atrasadas: 1"
-```
+- CA-05: Resumir as contagens
 
 ## Dependências
 

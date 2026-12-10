@@ -14,7 +14,7 @@
 
 ## Convenções
 
-<!-- As regras do repositório que valem para esta task, cada uma com o arquivo onde está escrita (documentação de agente, skills, docs). O verificador confere estas. -->
+<!-- Só as regras do repositório que valem para esta task em particular, cada uma com o arquivo onde está escrita. As gerais da área moram no context.md, seção Convenções, e não se repetem aqui. O verificador confere as duas listas. "Nenhuma além das da área." quando for o caso. -->
 
 ## Ações ⚠️ previstas
 

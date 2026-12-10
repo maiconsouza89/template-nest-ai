@@ -56,6 +56,10 @@
 - API: receitas em `docs/api/how-to/` (exigir email verificado, limitar requisições, gravar numa transação, testar com banco); `@Throttle` por rota e o teste de limite com o guard ligado em `apps/api/test/http-pipeline.e2e-spec.ts` (`describe('rate limit')`); os outros e2e desligam o `ThrottlerGuard` (`apps/api/test/create-test-app.ts`).
 - Inferido: e2e de organizações em `apps/api/test/organizations.e2e-spec.ts`, com helpers `account({ verified })`, `join`, `http`; integração do service em `organizations.service.int-spec.ts`.
 
+## Convenções
+
+<!-- As regras gerais de cada área do repositório, uma subseção "### <área>" por área (um app, um pacote, a raiz), cada regra com o arquivo onde está escrita. Escritas na fase plan da primeira spec que toca a área, aprovadas no gate da onda e reaproveitadas pelas specs seguintes. Implementador e verificador leem as áreas que a task toca. -->
+
 ## Checks
 
 <!-- Os comandos de verificação de uma entrega (lint, build, testes), um por linha, como o repositório os define. Preenchido ao iniciar a implementação. Vai inteiro para os briefings. -->
