@@ -66,6 +66,12 @@
       "branch": "task/001-tasks/05-criar-tarefa",
       "base": "236112e755ad8d7432bb048ce896c0e4d617642d",
       "merged": false
+    },
+    "07-excluir-tarefa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/07-excluir-tarefa",
+      "branch": "task/001-tasks/07-excluir-tarefa",
+      "base": "95117d4d33ce2d2f8384c43890c352402547ef41",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -81,7 +87,7 @@
     },
     {
       "task": "07-excluir-tarefa",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-excluir-tarefa"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 07-excluir-tarefa --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "08-trocar-organizacao",
