@@ -1,7 +1,10 @@
 {
   "task": "08-trocar-organizacao",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "5b15fabc6647f920a8a3c7519391835ae9fcdc4f"
+  },
+  "proposals": [],
+  "last_return": "Commit 5b15fab: o nome da organização no cabeçalho abre um menu (shadcn dropdown-menu, itens de rádio, a ativa marcada); escolher outra chama chooseOrganizationAction sem mudança, com redirectTo de switchDestination(); escolher a ativa só fecha; botão desabilitado durante a troca. Novos: switch-destination.ts e spec, organization-switcher.tsx, e2e active-organization-switch com CA-06/07 e cinco casos extras; os cinco checks passam. Desvios: DropdownMenuContent ganhou um passthrough container e o menu é portado para dentro do header, porque o axe reprovava a regra region com o popup no body (registrar em docs/web/reference/componentes.md na integração); o switcher lê location na escolha, em vez de usePathname/useSearchParams do plano. Não aplicado: retorno de erro da action falha (fica com o error boundary), taskListPath em lib, locators em support.ts."
 }
