@@ -1,0 +1,37 @@
+{
+  "spec": "001-tasks",
+  "title": "Módulo de tasks",
+  "phase": "plan",
+  "wave": 1,
+  "lean": false,
+  "destination": null,
+  "integration_branch": null,
+  "execution": "subagents",
+  "single_worktree": null,
+  "approvals": {
+    "spec": {
+      "question": "Q-017",
+      "at": "2026-12-10T13:22:56Z"
+    },
+    "breakdown": {
+      "question": "Q-018",
+      "at": "2026-12-10T13:44:59Z"
+    },
+    "wave-1": {
+      "question": "Q-027",
+      "at": "2026-12-10T14:11:31Z"
+    }
+  },
+  "tasks": {},
+  "in_flight": [],
+  "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
+  "baseline": {
+    "head": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+    }
+  ]
+}

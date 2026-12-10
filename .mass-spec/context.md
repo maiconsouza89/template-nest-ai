@@ -1,0 +1,74 @@
+# Contexto do repositório
+
+<!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
+
+<!-- mass-spec:specs:start -->
+**Spec ativa:** `001-tasks`
+
+| Spec | Fase |
+|---|---|
+| `001-tasks` | plan |
+<!-- mass-spec:specs:end -->
+
+## Descoberta
+
+<!-- Só links para o que o repositório documenta e inferências do código, cada uma com o arquivo de onde saiu. Abra com o commit em que foi feita. Cada fase acrescenta aqui o que descobriu. -->
+
+### `discover` · commit `a2231bf`
+
+- Idioma: documentação e specs em pt-BR; código, commits e mensagens de log em inglês. A interface do web fica em pt-BR (`AGENTS.md`, `apps/web/AGENTS.md`, `CONTRIBUTING.md`).
+- Documentação de agente: `AGENTS.md` na raiz (fluxo de entrega, documentação, commits); `apps/api/AGENTS.md` e `apps/web/AGENTS.md` por app; skills em `.claude/skills/` (`nestjs-*` para a API; `next-*` e `shadcn` para o web; `drizzle`, `turborepo`).
+- Fluxo de spec próprio: não há outro fluxo de spec além desta skill, documentada em `docs/reference/mass-spec.md`. O repositório tem regras que se somam a ela: o Fluxo de entrega (`/simplify`, `/code-review`, `/documentation-writer` e os checks, em `AGENTS.md`, seção Fluxo de entrega) e a documentação em Diátaxis com `docs/CHANGELOG.md` e `docs/glossario.md` (`AGENTS.md`, seção Documentação). `docs/product/specs/` guarda specs de mudanças grandes feitas antes de implementar (`AGENTS.md`); as entregues são removidas (commits `b55f8c3`, `9652873`).
+- Fato relevante ao brief: a API já tem a feature `tasks` completa, que é a feature de referência (`apps/api/src/tasks/`, `docs/api/reference/tarefas.md`, `docs/glossario.md`, termo **Tarefa**). O web não tem feature de tarefas (`apps/web/src/features/`: `account`, `auth`, `health`, `invitations`, `organizations`).
+- Glossário: **Tarefa** é o registro da feature `tasks`; **Task** é um script do Turborepo (`docs/glossario.md`). Nesta spec, as tasks do breakdown seguem o vocabulário da skill.
+
+### `specify` · commit `a2231bf`
+
+- Contrato da feature de tarefas na API: `docs/api/reference/tarefas.md` (rotas, campos, quem pode chamar, erros `task_not_found` e `task_title_taken`).
+- Padrões de produto do web para páginas de uma organização (listas, paginação por cursor, confirmação na URL, avisos na query string, mensagens dos erros, sem JavaScript): `docs/web/reference/organizacoes.md`.
+- Sessão e ida ao login com `next`: `docs/web/reference/sessao.md`. Erros de formulário e confirmação: `docs/web/reference/componentes.md`.
+- O cliente gerado do web já tem as rotas de tarefas: inferido de `apps/web/src/lib/api/schema.d.ts` (`/api/v1/organizations/{organizationId}/tasks`).
+- ADRs que valem para o web: 0018 (API só do servidor), 0019 (cliente gerado), 0020 (shadcn com Base UI), 0021 e 0023 (sessão), 0022 (web por feature com fluxos isolados), em `docs/adr/`.
+- Não há specs anteriores no formato atual em `.mass-spec/` nem lições registradas.
+
+### `breakdown` · commit `a2231bf`
+
+- Estrutura do web: `app` → `features` → `components` e `lib`; uma feature não importa outra, um fluxo não importa outro; só `features/` e `lib/session/` chamam a API (`docs/web/reference/arquitetura.md`, regras em `apps/web/.dependency-cruiser.cjs`).
+- Testes do web: Vitest (`src/**/*.spec.ts(x)`) e Playwright (`test/e2e/*.e2e-spec.ts`) contra a API falsa `apps/web/test/fake-api.ts`, sem banco nem Docker (`docs/web/reference/testes.md`). A API falsa ainda não tem as rotas de tarefas (inferido de `apps/web/test/fake-api.ts`, comentário do topo).
+- Os e2e usam as portas fixas 3901 e 4901 e reaproveitam um servidor que já esteja nelas fora do CI (`apps/web/playwright.config.ts`).
+- O web tem um cookie só hoje, o da sessão (`apps/web/src/lib/session/cookie.ts`); cookie só se grava em Server Action ou Route Handler (mesmo arquivo, `session.ts`).
+- Os componentes shadcn instalados não incluem diálogo nem menu (`apps/web/src/components/ui/`).
+- Fluxo de git: a `main` só recebe pull request com squash, título em Conventional Commits (`CONTRIBUTING.md`, seção Pull requests).
+
+## Convenções
+
+<!-- As regras gerais de cada área do repositório, uma subseção "### <área>" por área (um app, um pacote, a raiz), cada regra com o arquivo onde está escrita. Escritas na fase plan da primeira spec que toca a área, aprovadas no gate da onda e reaproveitadas pelas specs seguintes. Implementador e verificador leem as áreas que a task toca. -->
+
+### `apps/web` · commit `a2231bf`
+
+- Antes de escrever código Next, consultar a documentação empacotada em `apps/web/node_modules/next/dist/docs/`; depois as skills do Next, a `shadcn` (componente de `src/components/ui/` ou formulário), o Context7 e a web, nessa ordem (`apps/web/AGENTS.md`, Fontes de consulta).
+- Interface em pt-BR, código em inglês (`apps/web/AGENTS.md`, Projeto).
+- A API só se chama do servidor, por um arquivo de dados `*.api.ts` de uma feature, que recebe o cliente e devolve um resultado simples (`ApiAnswer`), sem React nem Next, ou por `src/lib/session/`. Quem cria o cliente é a Server Action ou o Server Component (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, A divisão dentro de uma feature).
+- Toda página nasce fechada: a página e cada Server Action fechada chamam `getCurrentUser()`, ou usam `getAuthenticatedApi()` e, num 401, `endRefusedSession()` (`apps/web/AGENTS.md`, Regras do app).
+- Formulário fora de `<Suspense>`, com os erros do padrão de `docs/web/reference/componentes.md`, seção Erros de formulário (`apps/web/AGENTS.md`, Regras do app).
+- Componente que lê a API chama `await connection()` antes; componente dinâmico dentro de `<Suspense>`; nada que dependa de cookie ou da API em `'use cache'`; nada no topo de um módulo lê o ambiente; o cliente não usa `client.use()` (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Cache Components).
+- `src/app/` só tem os arquivos especiais do Next, e a página compõe o que as features exportam. Imports num sentido só, `app` → `features` → `components` e `lib`; uma feature não importa outra; um fluxo não importa outro, e o que dois dividem fica na raiz da feature (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Pastas e Fluxos de uma feature). O `pnpm lint` confere pelo dependency-cruiser.
+- Todo caminho com aviso (`?notice=`) fica em `src/lib/navigation.ts`, no grupo da página de destino (`docs/web/reference/arquitetura.md`, Caminhos com aviso ou com token).
+- Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
+- Testes: o arquivo de dados é testado no Vitest contra a API falsa (`useFakeApi()`), em cada resposta que quem o usa distingue; o componente síncrono (view) com o Testing Library; o assíncrono, a Server Action e o que lê cookie, só no e2e (`docs/web/reference/testes.md`, Unidade).
+- Rota da API que o web passa a chamar ganha a resposta na API falsa, tipada pelo `schema.d.ts`, e uma linha no comentário do topo de `apps/web/test/fake-api.ts`; o arquivo só importa tipos do `schema.d.ts` (`docs/web/reference/testes.md`, API falsa).
+- O e2e roda o `@axe-core/playwright` em cada página de formulário e nas páginas com alerta ou confirmação, e falha com qualquer violação (`docs/web/reference/testes.md`, Acessibilidade).
+- Componente shadcn entra pelo CLI (`pnpm dlx shadcn@latest add <nome>`, de `apps/web/`), seguido de `pnpm format`, e só quando uma tela o usa; texto visível e `aria-label` em pt-BR (`docs/web/reference/componentes.md`, Adicionar um componente).
+- Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
+
+## Checks
+
+<!-- Os comandos de verificação de uma entrega (lint, build, testes), um por linha, como o repositório os define. Preenchido ao iniciar a implementação. Implementador e verificador leem esta seção. -->
+
+## Passos de qualidade
+
+<!-- As revisões por agente que o fluxo de entrega do repositório pede, por task (por exemplo /simplify e /code-review), e onde caem documentação e changelog. O implementador lê esta seção. -->
+
+## Lições
+
+<!-- O que valeu de specs anteriores para este repositório. Entra aqui com a aprovação do usuário no gate final. -->

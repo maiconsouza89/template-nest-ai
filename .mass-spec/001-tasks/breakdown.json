@@ -1,0 +1,202 @@
+{
+  "tasks": [
+    {
+      "id": "01-organizacao-ativa",
+      "title": "Organização ativa no cabeçalho, com o modal de escolha",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-05",
+        "CA-12"
+      ],
+      "depends_on": [],
+      "areas": [
+        "apps/web/src/lib/session/active-organization.ts",
+        "apps/web/src/features/active-organization/",
+        "apps/web/src/features/auth/user-menu/",
+        "apps/web/src/app/layout.tsx",
+        "apps/web/src/components/ui/",
+        "apps/web/package.json",
+        "pnpm-lock.yaml",
+        "apps/web/test/e2e/active-organization.e2e-spec.ts",
+        "apps/web/playwright.config.ts"
+      ]
+    },
+    {
+      "id": "02-acompanhar-mudancas",
+      "title": "A organização ativa acompanha login, criação, convite, saída e remoção",
+      "scenarios": [
+        "CA-04",
+        "CA-08",
+        "CA-09",
+        "CA-10",
+        "CA-11"
+      ],
+      "depends_on": [
+        {
+          "task": "01-organizacao-ativa",
+          "type": "merge"
+        },
+        {
+          "task": "03-listar-tarefas",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/auth/login/",
+        "apps/web/src/features/organizations/create/",
+        "apps/web/src/features/organizations/leave/",
+        "apps/web/src/features/invitations/",
+        "apps/web/test/e2e/active-organization-changes.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "03-listar-tarefas",
+      "title": "Lista das tarefas da organização ativa em /tasks",
+      "scenarios": [
+        "CA-13",
+        "CA-14",
+        "CA-15",
+        "CA-20",
+        "CA-22"
+      ],
+      "depends_on": [
+        {
+          "task": "01-organizacao-ativa",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/task.ts",
+        "apps/web/src/features/tasks/list/",
+        "apps/web/src/app/tasks/page.tsx",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/support.ts",
+        "apps/web/test/e2e/tasks-list.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "04-filtrar-e-paginar",
+      "title": "Filtro por status e paginação da lista de tarefas",
+      "scenarios": [
+        "CA-16",
+        "CA-17",
+        "CA-18",
+        "CA-19",
+        "CA-21"
+      ],
+      "depends_on": [
+        {
+          "task": "03-listar-tarefas",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/list/",
+        "apps/web/src/app/tasks/page.tsx",
+        "apps/web/test/e2e/tasks-filter.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "05-criar-tarefa",
+      "title": "Criar uma tarefa em /tasks/new",
+      "scenarios": [
+        "CA-23",
+        "CA-24",
+        "CA-25",
+        "CA-26"
+      ],
+      "depends_on": [
+        {
+          "task": "03-listar-tarefas",
+          "type": "merge"
+        },
+        {
+          "task": "06-ver-e-editar",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/create/",
+        "apps/web/src/features/tasks/detail/",
+        "apps/web/src/app/tasks/new/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/e2e/task-create.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "06-ver-e-editar",
+      "title": "Ver e editar uma tarefa em /tasks/<id>",
+      "scenarios": [
+        "CA-27",
+        "CA-28",
+        "CA-29",
+        "CA-30",
+        "CA-31"
+      ],
+      "depends_on": [
+        {
+          "task": "03-listar-tarefas",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/detail/",
+        "apps/web/src/features/tasks/edit/",
+        "apps/web/src/features/tasks/task-fields.ts",
+        "apps/web/src/app/tasks/[taskId]/",
+        "apps/web/test/e2e/task-edit.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "07-excluir-tarefa",
+      "title": "Excluir uma tarefa com confirmação, e as páginas sem JavaScript",
+      "scenarios": [
+        "CA-32",
+        "CA-33",
+        "CA-34"
+      ],
+      "depends_on": [
+        {
+          "task": "06-ver-e-editar",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/delete/",
+        "apps/web/src/features/tasks/detail/",
+        "apps/web/src/features/tasks/list/",
+        "apps/web/src/app/tasks/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/e2e/task-delete.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "08-trocar-organizacao",
+      "title": "Trocar a organização ativa pelo cabeçalho",
+      "scenarios": [
+        "CA-06",
+        "CA-07"
+      ],
+      "depends_on": [
+        {
+          "task": "01-organizacao-ativa",
+          "type": "merge"
+        },
+        {
+          "task": "06-ver-e-editar",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/active-organization/",
+        "apps/web/src/components/ui/",
+        "apps/web/package.json",
+        "pnpm-lock.yaml",
+        "apps/web/test/e2e/active-organization-switch.e2e-spec.ts"
+      ]
+    }
+  ]
+}

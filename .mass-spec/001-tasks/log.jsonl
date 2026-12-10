@@ -1,0 +1,54 @@
+{"ts": "2026-12-10T12:53:30Z", "event": "init", "spec": "001-tasks", "detail": "tasks"}
+{"ts": "2026-12-10T12:54:06Z", "event": "transition", "spec": "001-tasks", "detail": "spec discover → specify"}
+{"ts": "2026-12-10T12:54:30Z", "event": "question", "spec": "001-tasks", "detail": "Q-003 (pergunta)"}
+{"ts": "2026-12-10T12:54:30Z", "event": "question", "spec": "001-tasks", "detail": "Q-004 (pergunta)"}
+{"ts": "2026-12-10T12:54:30Z", "event": "question", "spec": "001-tasks", "detail": "Q-005 (pergunta)"}
+{"ts": "2026-12-10T12:54:30Z", "event": "question", "spec": "001-tasks", "detail": "Q-006 (pergunta)"}
+{"ts": "2026-12-10T12:55:37Z", "event": "answer", "spec": "001-tasks", "detail": "Q-003"}
+{"ts": "2026-12-10T12:55:37Z", "event": "answer", "spec": "001-tasks", "detail": "Q-004"}
+{"ts": "2026-12-10T12:55:37Z", "event": "answer", "spec": "001-tasks", "detail": "Q-005"}
+{"ts": "2026-12-10T12:55:37Z", "event": "answer", "spec": "001-tasks", "detail": "Q-006"}
+{"ts": "2026-12-10T12:57:07Z", "event": "question", "spec": "001-tasks", "detail": "Q-007 (gate)"}
+{"ts": "2026-12-10T13:01:14Z", "event": "answer", "spec": "001-tasks", "detail": "Q-007"}
+{"ts": "2026-12-10T13:01:14Z", "event": "question", "spec": "001-tasks", "detail": "Q-008 (instrucao)"}
+{"ts": "2026-12-10T13:01:14Z", "event": "question", "spec": "001-tasks", "detail": "Q-009 (pergunta)"}
+{"ts": "2026-12-10T13:01:14Z", "event": "question", "spec": "001-tasks", "detail": "Q-010 (pergunta)"}
+{"ts": "2026-12-10T13:11:10Z", "event": "answer", "spec": "001-tasks", "detail": "Q-009"}
+{"ts": "2026-12-10T13:11:10Z", "event": "answer", "spec": "001-tasks", "detail": "Q-010"}
+{"ts": "2026-12-10T13:11:40Z", "event": "question", "spec": "001-tasks", "detail": "Q-011 (gate)"}
+{"ts": "2026-12-10T13:12:54Z", "event": "answer", "spec": "001-tasks", "detail": "Q-011"}
+{"ts": "2026-12-10T13:12:54Z", "event": "question", "spec": "001-tasks", "detail": "Q-012 (instrucao)"}
+{"ts": "2026-12-10T13:12:54Z", "event": "question", "spec": "001-tasks", "detail": "Q-013 (pergunta)"}
+{"ts": "2026-12-10T13:12:54Z", "event": "question", "spec": "001-tasks", "detail": "Q-014 (pergunta)"}
+{"ts": "2026-12-10T13:12:54Z", "event": "question", "spec": "001-tasks", "detail": "Q-015 (pergunta)"}
+{"ts": "2026-12-10T13:12:54Z", "event": "question", "spec": "001-tasks", "detail": "Q-016 (pergunta)"}
+{"ts": "2026-12-10T13:13:57Z", "event": "answer", "spec": "001-tasks", "detail": "Q-013"}
+{"ts": "2026-12-10T13:13:57Z", "event": "answer", "spec": "001-tasks", "detail": "Q-014"}
+{"ts": "2026-12-10T13:13:58Z", "event": "answer", "spec": "001-tasks", "detail": "Q-015"}
+{"ts": "2026-12-10T13:13:58Z", "event": "answer", "spec": "001-tasks", "detail": "Q-016"}
+{"ts": "2026-12-10T13:15:09Z", "event": "question", "spec": "001-tasks", "detail": "Q-017 (gate)"}
+{"ts": "2026-12-10T13:22:56Z", "event": "approve", "spec": "001-tasks", "detail": "spec"}
+{"ts": "2026-12-10T13:22:56Z", "event": "answer", "spec": "001-tasks", "detail": "Q-017"}
+{"ts": "2026-12-10T13:22:57Z", "event": "transition", "spec": "001-tasks", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-10T13:26:36Z", "event": "question", "spec": "001-tasks", "detail": "Q-018 (gate)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-019 (instrucao)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-020 (pergunta)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-021 (pergunta)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-022 (pergunta)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-023 (pergunta)"}
+{"ts": "2026-12-10T13:39:57Z", "event": "question", "spec": "001-tasks", "detail": "Q-024 (pergunta)"}
+{"ts": "2026-12-10T13:41:13Z", "event": "answer", "spec": "001-tasks", "detail": "Q-020"}
+{"ts": "2026-12-10T13:42:07Z", "event": "answer", "spec": "001-tasks", "detail": "Q-021"}
+{"ts": "2026-12-10T13:42:36Z", "event": "answer", "spec": "001-tasks", "detail": "Q-022"}
+{"ts": "2026-12-10T13:43:33Z", "event": "answer", "spec": "001-tasks", "detail": "Q-023"}
+{"ts": "2026-12-10T13:44:08Z", "event": "answer", "spec": "001-tasks", "detail": "Q-024"}
+{"ts": "2026-12-10T13:44:59Z", "event": "approve", "spec": "001-tasks", "detail": "breakdown"}
+{"ts": "2026-12-10T13:44:59Z", "event": "answer", "spec": "001-tasks", "detail": "Q-018"}
+{"ts": "2026-12-10T13:44:59Z", "event": "transition", "spec": "001-tasks", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-10T13:46:01Z", "event": "decision", "spec": "001-tasks", "detail": "Q-025 (decisao)"}
+{"ts": "2026-12-10T13:47:16Z", "event": "question", "spec": "001-tasks", "detail": "Q-026 (pergunta)"}
+{"ts": "2026-12-10T14:05:22Z", "event": "answer", "spec": "001-tasks", "detail": "Q-026"}
+{"ts": "2026-12-10T14:05:22Z", "event": "question", "spec": "001-tasks", "detail": "Q-027 (gate)"}
+{"ts": "2026-12-10T14:11:31Z", "event": "approve", "spec": "001-tasks", "detail": "wave-1"}
+{"ts": "2026-12-10T14:11:31Z", "event": "answer", "spec": "001-tasks", "detail": "Q-027"}
+{"ts": "2026-12-10T14:11:31Z", "event": "question", "spec": "001-tasks", "detail": "Q-028 (instrucao)"}
