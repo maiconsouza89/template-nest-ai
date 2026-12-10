@@ -206,3 +206,12 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-028 · instrucao · plan
 - **Quando:** 2026-12-10T14:11:31Z
 - **Texto:** sim, mas ainda nao implemente.
+
+## Q-029 · pergunta · implement
+- **Quando:** 2026-12-10T14:12:25Z
+- **Texto:** Destino dos merges da spec 001-tasks?
+- **Opções:** A: branch da spec (spec/001-tasks), que vira um PR para a main | B: direto na branch atual
+- **Recomendada:** A: a main só recebe pull request com squash (CONTRIBUTING.md, Pull requests)
+- **Define:** destination=A
+- **Resposta:** A: branch da spec; liberado o disparo dos implementadores
+- **Respondida em:** 2026-12-10T14:12:56Z

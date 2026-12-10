@@ -2,7 +2,7 @@
   "versioned": true,
   "lang": "pt",
   "active": "001-tasks",
-  "last_destination": null,
+  "last_destination": "A",
   "spec_branch": "spec/{spec}",
   "task_branch": "task/{spec}/{task}",
   "worktree_dir": "../{repo}.worktrees/{spec}/{task}",

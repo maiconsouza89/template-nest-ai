@@ -1,11 +1,11 @@
 {
   "spec": "001-tasks",
   "title": "Módulo de tasks",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 1,
   "lean": false,
-  "destination": null,
-  "integration_branch": null,
+  "destination": "A",
+  "integration_branch": "spec/001-tasks",
   "execution": "subagents",
   "single_worktree": null,
   "approvals": {
@@ -22,7 +22,9 @@
       "at": "2026-12-10T14:11:31Z"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "01-organizacao-ativa": {}
+  },
   "in_flight": [],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
   "baseline": {
@@ -31,7 +33,12 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+      "task": "01-organizacao-ativa",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-organizacao-ativa"
+    },
+    {
+      "task": "03-listar-tarefas",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-listar-tarefas"
     }
   ]
 }

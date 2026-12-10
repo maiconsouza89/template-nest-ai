@@ -52,3 +52,6 @@
 {"ts": "2026-12-10T14:11:31Z", "event": "approve", "spec": "001-tasks", "detail": "wave-1"}
 {"ts": "2026-12-10T14:11:31Z", "event": "answer", "spec": "001-tasks", "detail": "Q-027"}
 {"ts": "2026-12-10T14:11:31Z", "event": "question", "spec": "001-tasks", "detail": "Q-028 (instrucao)"}
+{"ts": "2026-12-10T14:12:10Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-10T14:12:25Z", "event": "question", "spec": "001-tasks", "detail": "Q-029 (pergunta)"}
+{"ts": "2026-12-10T14:12:56Z", "event": "answer", "spec": "001-tasks", "detail": "Q-029 set destination=A"}

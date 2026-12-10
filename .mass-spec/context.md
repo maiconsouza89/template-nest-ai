@@ -7,7 +7,7 @@
 
 | Spec | Fase |
 |---|---|
-| `001-tasks` | plan |
+| `001-tasks` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -65,9 +65,30 @@
 
 <!-- Os comandos de verificação de uma entrega (lint, build, testes), um por linha, como o repositório os define. Preenchido ao iniciar a implementação. Implementador e verificador leem esta seção. -->
 
+Rodam da raiz do repositório (na worktree da task, da raiz dela), todos, e a entrega só fecha com todos passando (`AGENTS.md`, Comandos e Fluxo de entrega):
+
+```bash
+pnpm lint        # oxlint, tsc, regras de arquitetura e formatação
+pnpm build
+pnpm test        # unitários
+pnpm test:int    # integração da API (PostgreSQL em container; precisa de Docker)
+pnpm test:e2e    # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
+```
+
+- Um check que não puder rodar no ambiente (por exemplo, sem Docker) não se pula: diga qual e por quê, e a entrega não é reportada como pronta (`AGENTS.md`, Fluxo de entrega).
+- Depois de mudar uma rota da API, `pnpm generate` antes dos checks (`AGENTS.md`, Comandos).
+
 ## Passos de qualidade
 
 <!-- As revisões por agente que o fluxo de entrega do repositório pede, por task (por exemplo /simplify e /code-review), e onde caem documentação e changelog. O implementador lê esta seção. -->
+
+Por task, antes de devolver, nesta ordem (`AGENTS.md`, Fluxo de entrega):
+
+1. `/simplify` sobre as mudanças da task.
+2. `/code-review` sobre as mudanças da task.
+3. Os checks da seção Checks, todos de novo depois de qualquer correção.
+
+Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/glossario.md` não são da task: caem uma vez na fase `integrate`, conforme o `breakdown.md` da spec.
 
 ## Lições
 
