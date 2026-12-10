@@ -122,3 +122,6 @@
 {"ts": "2026-12-10T23:34:56Z", "event": "return", "spec": "001-tasks", "task": "05-criar-tarefa", "round": 1, "commit": "ca2ecd7782c07506b8edb80e3fd3b87164fe76e3", "detail": "verify accepted"}
 {"ts": "2026-12-10T23:35:32Z", "event": "return", "spec": "001-tasks", "task": "07-excluir-tarefa", "round": 1, "commit": "21bcb17a3bbfb64b4e667d6714c72c00a8facaa7", "detail": "verify accepted"}
 {"ts": "2026-12-10T23:38:54Z", "event": "merge", "spec": "001-tasks", "task": "05-criar-tarefa", "commit": "89598780d5d3268c02cbd1c7f109a7e833f36793", "detail": "task/001-tasks/05-criar-tarefa → spec/001-tasks"}
+{"ts": "2026-12-10T23:38:56Z", "event": "worktree", "spec": "001-tasks", "task": "05-criar-tarefa", "detail": "remove"}
+{"ts": "2026-12-10T23:39:24Z", "event": "decision", "spec": "001-tasks", "task": "07-excluir-tarefa", "detail": "Q-07-002 (decisao)"}
+{"ts": "2026-12-10T23:43:29Z", "event": "merge", "spec": "001-tasks", "task": "07-excluir-tarefa", "commit": "a5e30bddfd28f3c385dbc3838c64af10f4c936e6", "detail": "task/001-tasks/07-excluir-tarefa → spec/001-tasks"}

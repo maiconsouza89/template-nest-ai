@@ -71,7 +71,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/07-excluir-tarefa",
       "branch": "task/001-tasks/07-excluir-tarefa",
       "base": "95117d4d33ce2d2f8384c43890c352402547ef41",
-      "merged": false
+      "merged": true
     },
     "08-trocar-organizacao": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/08-trocar-organizacao",
@@ -96,10 +96,6 @@
     "files": {}
   },
   "next": [
-    {
-      "task": "07-excluir-tarefa",
-      "do": "Fazer o merge de task/001-tasks/07-excluir-tarefa em spec/001-tasks seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-excluir-tarefa merged"
-    },
     {
       "task": "08-trocar-organizacao",
       "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-trocar-organizacao verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-trocar-organizacao fixing"
