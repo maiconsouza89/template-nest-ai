@@ -100,12 +100,24 @@ export async function fillLogin(
   await submit(page).click();
 }
 
-/** Signs in through the form, from the page the browser is on or `/login`. */
+/**
+ * Signs in through the form, from the page the browser is on or `/login`.
+ * An account of several organizations gets the dialog that asks for the
+ * active one, over every page: it chooses the first, the oldest.
+ */
 export async function signIn(page: Page, account: string = ANA) {
   if (!new URL(page.url(), 'http://x').pathname.startsWith('/login')) {
     await page.goto('/login');
   }
+  const { memberships } = await readAuth();
   await fillLogin(page, account);
+  if (memberships.filter(({ email }) => email === account).length > 1) {
+    await page
+      .getByRole('dialog', { name: 'Escolha a organização' })
+      .getByRole('button')
+      .first()
+      .click();
+  }
   await expect(header(page)).toContainText(account);
 }
 
