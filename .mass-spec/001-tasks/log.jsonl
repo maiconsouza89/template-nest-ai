@@ -77,3 +77,9 @@
 {"ts": "2026-12-10T15:13:04Z", "event": "answer", "spec": "001-tasks", "detail": "Q-031"}
 {"ts": "2026-12-10T15:13:05Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 2)"}
 {"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "505c92409c9a1edfedc1580b392ebfab8e23f3c1", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas (task/001-tasks/02-acompanhar-mudancas)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "commit": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar (task/001-tasks/04-filtrar-e-paginar)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "06-ver-e-editar", "commit": "0c09da7a65adead2f213e1fd8884cef1a8a15b00", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar (task/001-tasks/06-ver-e-editar)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "dispatch", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "round": 1, "commit": "505c92409c9a1edfedc1580b392ebfab8e23f3c1", "detail": "implement"}
+{"ts": "2026-12-10T15:13:08Z", "event": "dispatch", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8", "detail": "implement"}
+{"ts": "2026-12-10T15:13:09Z", "event": "dispatch", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "0c09da7a65adead2f213e1fd8884cef1a8a15b00", "detail": "implement"}
+{"ts": "2026-12-10T15:13:13Z", "event": "question", "spec": "001-tasks", "detail": "Q-032 (instrucao)"}
