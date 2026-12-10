@@ -44,12 +44,20 @@ await readActiveOrganization();
 
 ### `syncActiveOrganization(preferredId?)`, do mesmo arquivo
 
-Só numa Server Action ou num Route Handler. Grava o cookie sempre que há uma organização a gravar, como pede a decisão do breakdown: lê `GET /api/v1/organizations` e grava `preferredId`, se a conta é membro dela; senão, a ativa atual, se ainda vale; senão, a única organização; senão (várias ou nenhuma), apaga o cookie. Devolve o estado de `readActiveOrganization()` depois da escrita. É o que o login, a criação, o aceite e a saída chamam (`02-acompanhar-mudancas`).
+Só numa Server Action ou num Route Handler. Grava o cookie sempre que há uma organização a gravar, como pede a decisão do breakdown: lê `GET /api/v1/organizations` e grava `preferredId`, se a conta é membro dela; senão, a ativa atual, se ainda vale; senão, a única organização; senão (várias ou nenhuma), apaga o cookie. Devolve o estado de `readActiveOrganization()` depois da escrita. É o que a criação, o aceite e a saída chamam (`02-acompanhar-mudancas`).
 
 ```ts
-await syncActiveOrganization();            // depois do login: com uma só, grava a única; com várias, apaga (o modal abre)
 await syncActiveOrganization('…00a1');     // depois de criar ou aceitar: grava a nova
 await syncActiveOrganization();            // depois de sair da ativa: com uma restante, grava; com várias, apaga
+await syncActiveOrganization();            // depois de sair de outra que não a ativa: a ativa continua
+```
+
+### `resetActiveOrganization()`, do mesmo arquivo
+
+Acrescentada pela `02-acompanhar-mudancas` (onda 2). Só numa Server Action ou num Route Handler. Refaz a escolha sem olhar o cookie que havia, que pode ser de outra sessão: lê `GET /api/v1/organizations`; com uma organização só, grava-a; com várias ou nenhuma, apaga o cookie. Devolve o estado depois da escrita. Quando a API não responde, o cookie fica como estava. É o que o login chama: a organização ativa é trocada a cada login (`spec.md`, Premissas, Organização ativa).
+
+```ts
+await resetActiveOrganization();           // depois do login: com uma só, grava a única; com várias, apaga (o modal abre)
 ```
 
 ### `writeActiveOrganization(id)` e `deleteActiveOrganization()`, do mesmo arquivo

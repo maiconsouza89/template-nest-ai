@@ -215,3 +215,14 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** destination=A
 - **Resposta:** A: branch da spec; liberado o disparo dos implementadores
 - **Respondida em:** 2026-12-10T14:12:56Z
+
+## Q-030 · decisao · plan
+- **Quando:** 2026-12-10T15:10:24Z
+- **Texto:** O contrato de 01-organizacao-ativa se contradizia: o texto de syncActiveOrganization() mantinha a ativa atual, e o exemplo do login dizia que, com várias, apagava. Corrigido no contrato: syncActiveOrganization() mantém a ativa atual (criação, aceite, saída) e o login chama resetActiveOrganization(), nova, que ignora o cookie que havia, como a premissa 'trocado a cada login' do spec.md pede. A 02-acompanhar-mudancas a implementa; as áreas dela e as da 06-ver-e-editar (textarea e select do formulário) cresceram no breakdown.json.
+
+## Q-031 · gate · plan
+- **Quando:** 2026-12-10T15:10:24Z
+- **Texto:** Aprovar a onda 2: planos de 02-acompanhar-mudancas, 04-filtrar-e-paginar e 06-ver-e-editar; a correção do contrato de 01-organizacao-ativa (resetActiveOrganization() no login); e as duas ações ⚠️ da 06 (componentes shadcn textarea e native-select; mudar components/form e use-field-checks.ts para textarea e select)
+- **Gate:** wave-2
+- **Resposta:** aprovado
+- **Respondida em:** 2026-12-10T15:13:04Z

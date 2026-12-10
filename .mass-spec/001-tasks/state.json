@@ -2,7 +2,7 @@
   "spec": "001-tasks",
   "title": "Módulo de tasks",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/001-tasks",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-027",
       "at": "2026-12-10T14:11:31Z"
+    },
+    "wave-2": {
+      "question": "Q-031",
+      "at": "2026-12-10T15:13:04Z"
     }
   },
   "tasks": {
@@ -39,12 +43,23 @@
   "in_flight": [],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
   "baseline": {
-    "head": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
-    "files": {}
+    "head": "acc9649213e4f98deb5fb2afcadf104dae8f9425",
+    "files": {
+      ".vscode/settings.json": "04dd82632fce822fc746d60dba7fa9270fb95e6a"
+    }
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "02-acompanhar-mudancas",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-acompanhar-mudancas"
+    },
+    {
+      "task": "04-filtrar-e-paginar",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-filtrar-e-paginar"
+    },
+    {
+      "task": "06-ver-e-editar",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-ver-e-editar"
     }
   ]
 }

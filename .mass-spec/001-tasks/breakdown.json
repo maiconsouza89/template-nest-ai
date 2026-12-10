@@ -48,7 +48,10 @@
         "apps/web/src/features/organizations/create/",
         "apps/web/src/features/organizations/leave/",
         "apps/web/src/features/invitations/",
-        "apps/web/test/e2e/active-organization-changes.e2e-spec.ts"
+        "apps/web/test/e2e/active-organization-changes.e2e-spec.ts",
+        "apps/web/src/lib/session/active-organization.ts",
+        "apps/web/src/lib/session/active-organization-choice.ts",
+        "apps/web/src/lib/session/active-organization-choice.spec.ts"
       ]
     },
     {
@@ -147,7 +150,13 @@
         "apps/web/src/features/tasks/edit/",
         "apps/web/src/features/tasks/task-fields.ts",
         "apps/web/src/app/tasks/[taskId]/",
-        "apps/web/test/e2e/task-edit.e2e-spec.ts"
+        "apps/web/test/e2e/task-edit.e2e-spec.ts",
+        "apps/web/src/features/tasks/task-problems.ts",
+        "apps/web/src/features/tasks/no-organization.tsx",
+        "apps/web/src/features/tasks/list/task-list.tsx",
+        "apps/web/src/components/form/",
+        "apps/web/src/components/ui/",
+        "apps/web/src/lib/form/use-field-checks.ts"
       ]
     },
     {
