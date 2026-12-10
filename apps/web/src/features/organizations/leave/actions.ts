@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { problemCode } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
 import { actionRefusedPath, leftOrganizationPath } from '@/lib/navigation';
+import { syncActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
   getAuthenticatedApi,
@@ -31,9 +32,10 @@ export async function leaveOrganizationAction(
   const code = answer.ok ? undefined : problemCode(answer.problem);
   // Not a member: it left already, as from another tab. Its page would only
   // be "not found" now.
-  redirect(
-    answer.ok || code === 'organization_not_found'
-      ? leftOrganizationPath(name)
-      : actionRefusedPath(organizationId, code),
-  );
+  if (answer.ok || code === 'organization_not_found') {
+    // It may have been the active one.
+    await syncActiveOrganization();
+    redirect(leftOrganizationPath(name));
+  }
+  redirect(actionRefusedPath(organizationId, code));
 }

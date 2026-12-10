@@ -89,5 +89,6 @@ describe('organizationToKeep', () => {
 
   it('keeps none without an organization', () => {
     expect(organizationToKeep([], ACME.id, ACME.id)).toBe(undefined);
+    expect(organizationToKeep([], undefined, undefined)).toBe(undefined);
   });
 });
