@@ -65,16 +65,31 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/05-criar-tarefa",
       "branch": "task/001-tasks/05-criar-tarefa",
       "base": "236112e755ad8d7432bb048ce896c0e4d617642d",
-      "merged": false
+      "merged": true
     },
     "07-excluir-tarefa": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/07-excluir-tarefa",
       "branch": "task/001-tasks/07-excluir-tarefa",
       "base": "95117d4d33ce2d2f8384c43890c352402547ef41",
+      "merged": true
+    },
+    "08-trocar-organizacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/08-trocar-organizacao",
+      "branch": "task/001-tasks/08-trocar-organizacao",
+      "base": "967922deb41277942b875276efb7c9cd2651fb34",
       "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "verify",
+      "task": "08-trocar-organizacao",
+      "round": 1,
+      "head": "5b15fabc6647f920a8a3c7519391835ae9fcdc4f",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/08-trocar-organizacao/.mass-spec/001-tasks/tasks/08-trocar-organizacao/briefings/verify-round-01.md",
+      "at": "2026-12-10T23:29:04Z"
+    }
+  ],
   "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
   "baseline": {
     "head": "43c13e2455529efbf1cf66934f4011437f934ee2",
@@ -82,16 +97,8 @@
   },
   "next": [
     {
-      "task": "05-criar-tarefa",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-criar-tarefa --type implement e disparar o implementador com o briefing."
-    },
-    {
-      "task": "07-excluir-tarefa",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 07-excluir-tarefa --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "08-trocar-organizacao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-trocar-organizacao"
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-trocar-organizacao verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-trocar-organizacao fixing"
     }
   ]
 }

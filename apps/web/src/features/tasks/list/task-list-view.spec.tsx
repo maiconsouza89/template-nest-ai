@@ -229,4 +229,46 @@ describe('TaskListView', () => {
 
     expect(nextPage()).toBeNull();
   });
+
+  it('has no alert without a notice', () => {
+    render(
+      <TaskListView
+        organizationName="Acme"
+        page={{ items: [REPORT], nextCursor: null }}
+      />,
+    );
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('tells a success as a status', () => {
+    render(
+      <TaskListView
+        organizationName="Acme"
+        page={{ items: [CONTRACT], nextCursor: null }}
+        notice={{ variant: 'success', text: 'Tarefa <b>x</b> excluída' }}
+      />,
+    );
+
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toBe('Tarefa <b>x</b> excluída');
+    expect(notice.querySelector('b')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('tells an error as an alert', () => {
+    render(
+      <TaskListView
+        organizationName="Acme"
+        page={{ items: [CONTRACT], nextCursor: null }}
+        notice={{ variant: 'error', text: 'A tarefa não existe mais.' }}
+      />,
+    );
+
+    expect(screen.getByRole('alert').textContent).toBe(
+      'A tarefa não existe mais.',
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+  });
 });

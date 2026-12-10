@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { DeleteTask } from '@/features/tasks/delete/delete-task';
 import { TaskDetail } from '@/features/tasks/detail/task-detail';
 import { TaskHeader } from '@/features/tasks/detail/task-header';
 import { TaskNotice } from '@/features/tasks/detail/task-notice';
@@ -13,8 +14,9 @@ export default function TaskPage({
 }: PageProps<'/tasks/[taskId]'>) {
   return (
     <>
-      {/* Streamed, with the API: it needs JavaScript to show. The form is
-          inside: it has nothing to edit without the task. */}
+      {/* Streamed, with the API: it needs JavaScript to show. The form and
+          the deletion are inside: they have nothing to act on without the
+          task. */}
       <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
         <TaskDetail params={params}>
           {(task) => (
@@ -22,6 +24,7 @@ export default function TaskPage({
               <TaskHeader task={task} />
               <TaskNotice searchParams={searchParams} />
               <EditTaskForm task={task} />
+              <DeleteTask task={task} searchParams={searchParams} />
             </div>
           )}
         </TaskDetail>
