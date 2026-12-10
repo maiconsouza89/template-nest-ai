@@ -1,6 +1,6 @@
 {
   "task": "04-filtrar-e-paginar",
-  "status": "verified",
+  "status": "merged",
   "round": 1,
   "commits": {
     "1": "bf4667684801ae260e67dac5bd7e7b251b7a5ace"

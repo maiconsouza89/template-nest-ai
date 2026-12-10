@@ -95,3 +95,5 @@
 {"ts": "2026-12-10T15:51:10Z", "event": "return", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "bf4667684801ae260e67dac5bd7e7b251b7a5ace", "detail": "verify accepted"}
 {"ts": "2026-12-10T15:52:39Z", "event": "return", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "bd661ef87cdd2aa5c41dcb31eabadcb6a7a1132c", "detail": "verify accepted"}
 {"ts": "2026-12-10T15:57:25Z", "event": "merge", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "50443a9ad03ac1dba4bf74df1b4c4819ac257a15", "detail": "task/001-tasks/02-acompanhar-mudancas → spec/001-tasks"}
+{"ts": "2026-12-10T15:57:32Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "detail": "remove"}
+{"ts": "2026-12-10T16:00:38Z", "event": "merge", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "commit": "76cf8ada6e0af5828bf3c8e057724bbfb0bd0f70", "detail": "task/001-tasks/04-filtrar-e-paginar → spec/001-tasks"}

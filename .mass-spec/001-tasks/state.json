@@ -49,7 +49,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar",
       "branch": "task/001-tasks/04-filtrar-e-paginar",
       "base": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8",
-      "merged": false
+      "merged": true
     },
     "06-ver-e-editar": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar",
@@ -68,12 +68,8 @@
   },
   "next": [
     {
-      "task": "04-filtrar-e-paginar",
-      "do": "Fazer o merge de task/001-tasks/04-filtrar-e-paginar em spec/001-tasks seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-filtrar-e-paginar merged"
-    },
-    {
       "task": "06-ver-e-editar",
-      "do": "Verificada; o merge espera 04-filtrar-e-paginar (ordem dos merges)."
+      "do": "Fazer o merge de task/001-tasks/06-ver-e-editar em spec/001-tasks seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-ver-e-editar merged"
     }
   ]
 }
