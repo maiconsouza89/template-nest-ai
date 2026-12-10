@@ -8,7 +8,7 @@ import { readActiveOrganization } from '@/lib/session/active-organization';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { listTasks } from './list-tasks.api';
-import { NoOrganization } from './no-organization';
+import { NoOrganization } from '../no-organization';
 import { TaskListView } from './task-list-view';
 
 const PATH = '/tasks';

@@ -1,4 +1,3 @@
-import type { Route } from 'next';
 import type { components } from '@/lib/api/schema';
 
 /** A task of an organization. */
@@ -41,4 +40,4 @@ export function formatDateTime(iso: string): string {
 
 /** The page of the task of `id`. */
 export const taskPath = (id: string) =>
-  `/tasks/${encodeURIComponent(id)}` as Route;
+  `/tasks/${encodeURIComponent(id)}` as const;
