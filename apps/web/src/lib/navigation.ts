@@ -122,7 +122,15 @@ export const invitationCancelledPath = (
 // ── /tasks ─────────────────────────────────────────────────────────────────
 
 // The notices of the pages of the tasks go here, each at the end of the
-// group. None yet: a plain link to a task is `taskPath()`, of the feature.
+// group. A plain link to a task is `taskPath()`, of the feature.
+
+// The title of the task created goes with the notice, and the page shows it
+// only as text.
+export const TASK_CREATED_NOTICE = 'task-created';
+
+/** The task of `taskId`, telling it was created as `title`. */
+export const taskCreatedPath = (taskId: string, title: string) =>
+  `/tasks/${encodeURIComponent(taskId)}?${new URLSearchParams({ notice: TASK_CREATED_NOTICE, title })}` as Route;
 
 // ── /register ──────────────────────────────────────────────────────────────
 

@@ -1,7 +1,10 @@
 {
   "task": "05-criar-tarefa",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "ca2ecd7782c07506b8edb80e3fd3b87164fe76e3"
+  },
+  "proposals": [],
+  "last_return": "Commit ca2ecd7: página /tasks/new e fluxo create/ (api, estado, action, formulário, gate); refusedState() e o tipo TaskRefusedState em task-problems.ts, edit/actions.ts importa; TASK_CREATED_NOTICE e taskCreatedPath() em navigation.ts; aviso task-created em task-notice.tsx. e2e novo com CA-23 a CA-26 e unitários; os cinco checks passam. Desvios: edit/edit-form-state.ts passa a usar o tipo compartilhado (arquivo da 06); comentário do grupo /tasks em navigation.ts mudou (conflito esperado com a 07 no merge); os testes não foram vistos falhando antes da implementação. Não aplicado do /simplify: parsing e campos comuns entre create e edit, gate de organização comum, locators e2e em support.ts."
 }

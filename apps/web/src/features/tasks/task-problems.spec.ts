@@ -1,6 +1,6 @@
 import { GENERIC_ERROR, problemMessage } from '@/lib/api/problems';
 import { problem } from '../../../test/problem';
-import { TASK_PROBLEMS } from './task-problems';
+import { refusedState, TASK_PROBLEMS } from './task-problems';
 
 describe('TASK_PROBLEMS', () => {
   it.each([
@@ -18,5 +18,60 @@ describe('TASK_PROBLEMS', () => {
 
   it('tells the generic error when the API does not answer', () => {
     expect(problemMessage(undefined, TASK_PROBLEMS)).toBe(GENERIC_ERROR);
+  });
+});
+
+describe('refusedState', () => {
+  const values = {
+    title: 'Escrever o relatório',
+    description: 'Para a diretoria',
+    status: 'doing',
+    dueAt: '2026-12-24T09:00',
+  };
+
+  it('tells the title taken under its field', () => {
+    expect(refusedState(problem('task_title_taken'), values)).toEqual({
+      values,
+      fieldErrors: {
+        title: 'Já existe uma tarefa com este título na organização',
+      },
+    });
+  });
+
+  it('gives the errors of the fields of a validation_error', () => {
+    const refused = problem('validation_error', [
+      { path: 'title', message: 'Too big' },
+      { path: 'dueAt', message: 'Invalid' },
+    ]);
+
+    expect(refusedState(refused, values)).toEqual({
+      values,
+      fieldErrors: {
+        title: 'Use um título de 1 a 200 caracteres',
+        dueAt: 'Informe um prazo válido',
+      },
+    });
+  });
+
+  it('asks for a verified email, with the link to the account', () => {
+    expect(refusedState(problem('email_unverified'), values)).toEqual({
+      values,
+      formError: 'Confirme seu email para mudar as tarefas.',
+      unverified: true,
+    });
+  });
+
+  it('tells the other problems in the form', () => {
+    expect(refusedState(problem('task_not_found'), values)).toEqual({
+      values,
+      formError: 'A tarefa não existe mais.',
+    });
+  });
+
+  it('tells the generic error when the API does not answer', () => {
+    expect(refusedState(undefined, values)).toEqual({
+      values,
+      formError: GENERIC_ERROR,
+    });
   });
 });
