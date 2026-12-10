@@ -106,3 +106,4 @@
 {"ts": "2026-12-10T23:14:48Z", "event": "approve", "spec": "001-tasks", "detail": "wave-3"}
 {"ts": "2026-12-10T23:14:48Z", "event": "answer", "spec": "001-tasks", "detail": "Q-034"}
 {"ts": "2026-12-10T23:14:48Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 3)"}
+{"ts": "2026-12-10T23:14:51Z", "event": "worktree", "spec": "001-tasks", "task": "05-criar-tarefa", "commit": "236112e755ad8d7432bb048ce896c0e4d617642d", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/05-criar-tarefa (task/001-tasks/05-criar-tarefa)"}

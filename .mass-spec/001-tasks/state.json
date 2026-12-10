@@ -60,6 +60,12 @@
       "branch": "task/001-tasks/06-ver-e-editar",
       "base": "0c09da7a65adead2f213e1fd8884cef1a8a15b00",
       "merged": true
+    },
+    "05-criar-tarefa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/05-criar-tarefa",
+      "branch": "task/001-tasks/05-criar-tarefa",
+      "base": "236112e755ad8d7432bb048ce896c0e4d617642d",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -71,7 +77,7 @@
   "next": [
     {
       "task": "05-criar-tarefa",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-criar-tarefa"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-criar-tarefa --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "07-excluir-tarefa",
