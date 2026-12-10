@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { textOf } from '@/lib/form/form-data';
 import { organizationCreatedPath } from '@/lib/navigation';
+import { syncActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
   getAuthenticatedApi,
@@ -17,7 +18,8 @@ const PAGE = '/organizations/new';
 
 /**
  * Creates an organization of the name of the form, with the account as its
- * owner, and goes to its page, telling it was created.
+ * owner, makes it the active one and goes to its page, telling it was
+ * created.
  */
 export async function createOrganizationAction(
   _previous: CreateFormState,
@@ -44,5 +46,6 @@ export async function createOrganizationAction(
       CREATE_PROBLEMS,
     );
   }
+  await syncActiveOrganization(answer.data.id);
   redirect(organizationCreatedPath(answer.data.id, answer.data.name));
 }

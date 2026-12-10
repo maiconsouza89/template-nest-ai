@@ -86,20 +86,39 @@ export async function deleteActiveOrganization(): Promise<void> {
 
 /**
  * Brings the cookie up to date after something changed the organizations
- * of the account, a login included: keeps `preferredId`, the one just
- * created or joined; else the active one, while it still is of the account;
- * else its only one; and drops the cookie with several or none. Gives back
- * the state after that. Asks the API again, not the answer of the request:
- * the list may have just changed. When the API does not answer, the cookie
- * stays as it was. Only in a Server Action or a Route Handler.
+ * of the account: keeps `preferredId`, the one just created or joined; else
+ * the active one, while it still is of the account; else its only one; and
+ * drops the cookie with several or none. Gives back the state after that.
+ * Asks the API again, not the answer of the request: the list may have just
+ * changed. When the API does not answer, the cookie stays as it was. Only
+ * in a Server Action or a Route Handler.
  */
 export async function syncActiveOrganization(
   preferredId?: string,
 ): Promise<ActiveOrganizationState> {
+  return keepActiveOrganization(preferredId, await readCookie());
+}
+
+/**
+ * Chooses the active organization again after a login, whatever the cookie
+ * says: it may be of another session. Keeps the only organization of the
+ * account, and drops the cookie with several or none. Gives back the state
+ * after that. When the API does not answer, the cookie stays as it was.
+ * Only in a Server Action or a Route Handler.
+ */
+export async function resetActiveOrganization(): Promise<ActiveOrganizationState> {
+  return keepActiveOrganization(undefined, undefined);
+}
+
+/** Writes the cookie `organizationToKeep()` decides, or drops it. */
+async function keepActiveOrganization(
+  preferredId: string | undefined,
+  currentId: string | undefined,
+): Promise<ActiveOrganizationState> {
   const organizations = await fetchOrganizations();
   if (!Array.isArray(organizations)) return organizations;
 
-  const id = organizationToKeep(organizations, preferredId, await readCookie());
+  const id = organizationToKeep(organizations, preferredId, currentId);
   if (id) await writeActiveOrganization(id);
   else await deleteActiveOrganization();
   return activeOrganizationOf(organizations, id);

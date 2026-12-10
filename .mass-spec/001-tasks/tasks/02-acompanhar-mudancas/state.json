@@ -1,7 +1,10 @@
 {
   "task": "02-acompanhar-mudancas",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "d68b582267e05ec6d077a64de96d9b745d7ac625"
+  },
+  "proposals": [],
+  "last_return": "Commit d68b582: resetActiveOrganization() no login; criar e aceitar convite chamam syncActiveOrganization(id); sair chama syncActiveOrganization(). e2e novo com CA-04/08/09/10/11 e o caso da sessão encerrada por fora; os cinco checks passam. Code-review corrigiu create/leave actions.spec.ts (simulam e afirmam a chamada nova). Não corrigidos, por seguirem contrato e plano: se GET /organizations falha no login, o cookie de outra sessão fica e o modal não abre; criar/aceitar dependem de nova listagem (20 primeiras), então com falha ou mais de 20 organizações a nova não vira ativa. Desvios: CA-10 falhava antes já no cabeçalho; login e aceite só com e2e."
 }

@@ -1,11 +1,15 @@
 import { redirect } from 'next/navigation';
 import { actionRefusedPath, leftOrganizationPath } from '@/lib/navigation';
+import { syncActiveOrganization } from '@/lib/session/active-organization';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
 import { leaveOrganizationAction } from './actions';
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
+vi.mock('@/lib/session/active-organization', () => ({
+  syncActiveOrganization: vi.fn(),
+}));
 vi.mock('@/lib/session/current-user', () => ({
   getAuthenticatedApi: vi.fn(),
   endRefusedSession: vi.fn(),
@@ -25,6 +29,7 @@ describe('leaveOrganizationAction', () => {
   const fake = useFakeApi();
 
   beforeEach(() => {
+    vi.mocked(syncActiveOrganization).mockReset();
     vi.mocked(redirect)
       .mockReset()
       .mockImplementation(() => {
@@ -39,6 +44,8 @@ describe('leaveOrganizationAction', () => {
 
     await expect(leaveOrganizationAction(leaveForm())).rejects.toBe(REDIRECTED);
 
+    // It may have been the active one.
+    expect(syncActiveOrganization).toHaveBeenCalledWith();
     expect(redirect).toHaveBeenCalledWith(leftOrganizationPath('Acme'));
   });
 
@@ -48,6 +55,7 @@ describe('leaveOrganizationAction', () => {
 
     await expect(leaveOrganizationAction(leaveForm())).rejects.toBe(REDIRECTED);
 
+    expect(syncActiveOrganization).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith(
       actionRefusedPath(FAKE_ORGANIZATION.id, 'last_owner'),
     );

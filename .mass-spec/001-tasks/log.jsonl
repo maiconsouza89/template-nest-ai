@@ -78,3 +78,22 @@
 {"ts": "2026-12-10T15:13:05Z", "event": "transition", "spec": "001-tasks", "detail": "spec plan → implement (onda 2)"}
 {"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "505c92409c9a1edfedc1580b392ebfab8e23f3c1", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas (task/001-tasks/02-acompanhar-mudancas)"}
 {"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "commit": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar (task/001-tasks/04-filtrar-e-paginar)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "worktree", "spec": "001-tasks", "task": "06-ver-e-editar", "commit": "0c09da7a65adead2f213e1fd8884cef1a8a15b00", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar (task/001-tasks/06-ver-e-editar)"}
+{"ts": "2026-12-10T15:13:08Z", "event": "dispatch", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "round": 1, "commit": "505c92409c9a1edfedc1580b392ebfab8e23f3c1", "detail": "implement"}
+{"ts": "2026-12-10T15:13:08Z", "event": "dispatch", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8", "detail": "implement"}
+{"ts": "2026-12-10T15:13:09Z", "event": "dispatch", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "0c09da7a65adead2f213e1fd8884cef1a8a15b00", "detail": "implement"}
+{"ts": "2026-12-10T15:13:13Z", "event": "question", "spec": "001-tasks", "detail": "Q-032 (instrucao)"}
+{"ts": "2026-12-10T15:23:08Z", "event": "question", "spec": "001-tasks", "detail": "Q-033 (pergunta)"}
+{"ts": "2026-12-10T15:24:50Z", "event": "answer", "spec": "001-tasks", "detail": "Q-033"}
+{"ts": "2026-12-10T15:42:14Z", "event": "return", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "round": 1, "commit": "d68b582267e05ec6d077a64de96d9b745d7ac625", "detail": "implement"}
+{"ts": "2026-12-10T15:42:14Z", "event": "dispatch", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "round": 1, "commit": "d68b582267e05ec6d077a64de96d9b745d7ac625", "detail": "verify"}
+{"ts": "2026-12-10T15:42:23Z", "event": "return", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "bf4667684801ae260e67dac5bd7e7b251b7a5ace", "detail": "implement"}
+{"ts": "2026-12-10T15:42:23Z", "event": "dispatch", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "bf4667684801ae260e67dac5bd7e7b251b7a5ace", "detail": "verify"}
+{"ts": "2026-12-10T15:44:20Z", "event": "return", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "bd661ef87cdd2aa5c41dcb31eabadcb6a7a1132c", "detail": "implement"}
+{"ts": "2026-12-10T15:44:20Z", "event": "dispatch", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "bd661ef87cdd2aa5c41dcb31eabadcb6a7a1132c", "detail": "verify"}
+{"ts": "2026-12-10T15:50:52Z", "event": "return", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "round": 1, "commit": "d68b582267e05ec6d077a64de96d9b745d7ac625", "detail": "verify accepted"}
+{"ts": "2026-12-10T15:51:10Z", "event": "return", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "round": 1, "commit": "bf4667684801ae260e67dac5bd7e7b251b7a5ace", "detail": "verify accepted"}
+{"ts": "2026-12-10T15:52:39Z", "event": "return", "spec": "001-tasks", "task": "06-ver-e-editar", "round": 1, "commit": "bd661ef87cdd2aa5c41dcb31eabadcb6a7a1132c", "detail": "verify accepted"}
+{"ts": "2026-12-10T15:57:25Z", "event": "merge", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "commit": "50443a9ad03ac1dba4bf74df1b4c4819ac257a15", "detail": "task/001-tasks/02-acompanhar-mudancas → spec/001-tasks"}
+{"ts": "2026-12-10T15:57:32Z", "event": "worktree", "spec": "001-tasks", "task": "02-acompanhar-mudancas", "detail": "remove"}
+{"ts": "2026-12-10T16:00:38Z", "event": "merge", "spec": "001-tasks", "task": "04-filtrar-e-paginar", "commit": "76cf8ada6e0af5828bf3c8e057724bbfb0bd0f70", "detail": "task/001-tasks/04-filtrar-e-paginar → spec/001-tasks"}

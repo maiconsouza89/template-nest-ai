@@ -4,14 +4,14 @@ import { connection } from 'next/server';
 import { CircleAlertIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { problemCode } from '@/lib/api/problems';
+import type { SearchParams } from '@/lib/search-params';
 import { readActiveOrganization } from '@/lib/session/active-organization';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { listTasks } from './list-tasks.api';
 import { NoOrganization } from '../no-organization';
+import { taskListPath, taskListQueryOf } from './task-list-query';
 import { TaskListView } from './task-list-view';
-
-const PATH = '/tasks';
 
 /** The page when there is no list to show: its title, and why. */
 function WithoutList({ children }: { children?: React.ReactNode }) {
@@ -34,19 +34,29 @@ const UNAVAILABLE = (
 );
 
 /**
- * The first page of the tasks of the active organization, asked to the API
- * on every request.
+ * The page of the tasks of the active organization of `?cursor=`, the first
+ * without it, only the ones in `?status=` when it is a status, asked to the
+ * API on every request.
  */
-export async function TaskList() {
+export async function TaskList({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   await connection();
+  const query = taskListQueryOf(await searchParams);
+  // Where the login comes back to: the filter, on its first page. The
+  // cursor is a task of the organization active now, and a login may end in
+  // another one.
+  const path = taskListPath({ status: query.status });
   // The calls are the real check of the page: without a session, or with
   // one the API refused (401), it goes to the login.
   const api = await getAuthenticatedApi();
-  if (!api) redirect(loginPath(PATH));
+  if (!api) redirect(loginPath(path));
   const active = await readActiveOrganization();
   switch (active.status) {
     case 'signed-out':
-      redirect(endSessionPath(PATH));
+      redirect(endSessionPath(path));
     case 'none':
       return (
         <WithoutList>
@@ -61,11 +71,15 @@ export async function TaskList() {
   }
 
   const { organization } = active;
-  const answer = await listTasks(api, organization.id);
-  if (answer.status === 401) redirect(endSessionPath(PATH));
+  const answer = await listTasks(api, organization.id, query);
+  if (answer.status === 401) redirect(endSessionPath(path));
   if (answer.ok) {
     return (
-      <TaskListView organizationName={organization.name} page={answer.data} />
+      <TaskListView
+        organizationName={organization.name}
+        page={answer.data}
+        {...query}
+      />
     );
   }
   if (
