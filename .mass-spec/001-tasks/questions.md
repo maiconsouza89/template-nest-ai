@@ -245,3 +245,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** sim
 - **Respondida em:** 2026-12-10T23:14:48Z
+
+## Q-035 · decisao · integrate
+- **Quando:** 2026-12-10T23:56:45Z
+- **Texto:** Ao escrever a documentação na integração (agente à parte, só docs/), ficaram anotados comportamentos do código para o usuário avaliar no gate final, sem correção: (1) o cadastro (register, que chama signIn()) não chama resetActiveOrganization(), e o signOutAndContinue do convite não apaga o cookie da organização ativa, contra 'apagado no logout e trocado a cada login' do spec.md; (2) chooseOrganizationAction não grava nada quando o id não está entre as 20 primeiras organizações ou a API não responde, e mesmo assim redireciona ou dá refresh(); (3) com mais de 20 organizações, um cookie de uma além das 20 não vale e a conta cai no modal a cada página (fora do escopo no spec.md); (4) comentários e casts velhos: user-menu.tsx (TASKS_PATH as Route) e task-list-view.tsx ('/tasks/new' as Route) tratam as rotas como inexistentes, e test/fake-api.ts cita ids de task da spec; (5) /tasks/new sempre mostra o formulário, e sem organização ativa o envio responde só o erro genérico (decisão aprovada no gate da onda 3); (6) 404 organization_not_found em corrida só é tratado na exclusão; (7) a recusa da exclusão (action-refused) não tem o link Ir para a conta. apps/web/AGENTS.md (linha 64) lista as referências do web e não cita organizacoes.md, tarefas.md nem organizacao-ativa.md; não foi mudado, porque o AGENTS.md só muda quando o fluxo muda.

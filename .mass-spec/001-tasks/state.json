@@ -88,12 +88,14 @@
   },
   "next": [
     {
-      "do": "Rodar documentação e changelog do fluxo de entrega do repositório na integração e commitar; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task integration --type verify e disparar o verificador de integração."
+      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
     }
   ],
   "integration": {
-    "status": "pending",
-    "round": 0,
-    "commits": {}
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "de8df4a9e88f6c85e6338984cff2409179016f4c"
+    }
   }
 }
