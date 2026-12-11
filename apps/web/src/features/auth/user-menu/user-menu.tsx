@@ -1,14 +1,9 @@
-import type { Route } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { fetchUser } from '@/lib/session/current-user';
 import { getSessionToken } from '@/lib/session/session';
 import { logout } from './actions';
-
-// The page of the tasks comes in another delivery of the same spec
-// (03-listar-tarefas): until then, the typed routes do not know the path.
-const TASKS_PATH = '/tasks' as Route;
 
 /**
  * What the header shows about the session. With one: the email, the links
@@ -47,7 +42,7 @@ export async function UserMenu() {
       >
         Organizações
       </Link>
-      <Link href={TASKS_PATH} className="underline-offset-4 hover:underline">
+      <Link href="/tasks" className="underline-offset-4 hover:underline">
         Tarefas
       </Link>
       <Link href="/account" className="underline-offset-4 hover:underline">

@@ -1,4 +1,3 @@
-import type { Route } from 'next';
 import Link from 'next/link';
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
@@ -74,11 +73,7 @@ export function TaskListView({
     <>
       <h1 className="text-2xl font-semibold">Tarefas da {organizationName}</h1>
       {notice && <Notice {...notice} />}
-      {/* The creation of a task is not a route yet. */}
-      <Link
-        href={'/tasks/new' as Route}
-        className={`self-start ${buttonVariants()}`}
-      >
+      <Link href="/tasks/new" className={`self-start ${buttonVariants()}`}>
         Nova tarefa
       </Link>
       {/* Plain links, and no list: the only list of the page is the tasks. */}
