@@ -133,3 +133,31 @@
 {"ts": "2026-12-10T23:56:45Z", "event": "decision", "spec": "001-tasks", "detail": "Q-035 (decisao)"}
 {"ts": "2026-12-10T23:56:45Z", "event": "dispatch", "spec": "001-tasks", "task": "integration", "round": 1, "commit": "de8df4a9e88f6c85e6338984cff2409179016f4c", "detail": "verify"}
 {"ts": "2026-12-11T00:11:52Z", "event": "return", "spec": "001-tasks", "task": "integration", "round": 1, "commit": "de8df4a9e88f6c85e6338984cff2409179016f4c", "detail": "verify accepted"}
+{"ts": "2026-12-11T00:11:56Z", "event": "question", "spec": "001-tasks", "detail": "Q-036 (gate)"}
+{"ts": "2026-12-11T17:38:43Z", "event": "answer", "spec": "001-tasks", "detail": "Q-036"}
+{"ts": "2026-12-11T17:38:48Z", "event": "question", "spec": "001-tasks", "detail": "Q-037 (pergunta)"}
+{"ts": "2026-12-11T17:41:35Z", "event": "answer", "spec": "001-tasks", "detail": "Q-037"}
+{"ts": "2026-12-11T17:41:35Z", "event": "question", "spec": "001-tasks", "detail": "Q-038 (pergunta)"}
+{"ts": "2026-12-11T17:42:23Z", "event": "answer", "spec": "001-tasks", "detail": "Q-038"}
+{"ts": "2026-12-11T17:42:23Z", "event": "question", "spec": "001-tasks", "detail": "Q-039 (pergunta)"}
+{"ts": "2026-12-11T17:43:03Z", "event": "answer", "spec": "001-tasks", "detail": "Q-039"}
+{"ts": "2026-12-11T17:43:03Z", "event": "question", "spec": "001-tasks", "detail": "Q-040 (pergunta)"}
+{"ts": "2026-12-11T17:44:01Z", "event": "answer", "spec": "001-tasks", "detail": "Q-040"}
+{"ts": "2026-12-11T17:44:01Z", "event": "question", "spec": "001-tasks", "detail": "Q-041 (pergunta)"}
+{"ts": "2026-12-11T17:44:43Z", "event": "answer", "spec": "001-tasks", "detail": "Q-041"}
+{"ts": "2026-12-11T17:44:43Z", "event": "question", "spec": "001-tasks", "detail": "Q-042 (pergunta)"}
+{"ts": "2026-12-11T17:45:24Z", "event": "answer", "spec": "001-tasks", "detail": "Q-042"}
+{"ts": "2026-12-11T17:45:24Z", "event": "question", "spec": "001-tasks", "detail": "Q-043 (pergunta)"}
+{"ts": "2026-12-11T17:46:42Z", "event": "answer", "spec": "001-tasks", "detail": "Q-043"}
+{"ts": "2026-12-11T17:46:42Z", "event": "question", "spec": "001-tasks", "detail": "Q-044 (pergunta)"}
+{"ts": "2026-12-11T17:47:11Z", "event": "answer", "spec": "001-tasks", "detail": "Q-044"}
+{"ts": "2026-12-11T17:47:11Z", "event": "question", "spec": "001-tasks", "detail": "Q-045 (pergunta)"}
+{"ts": "2026-12-11T17:47:26Z", "event": "answer", "spec": "001-tasks", "detail": "Q-045"}
+{"ts": "2026-12-11T17:47:26Z", "event": "question", "spec": "001-tasks", "detail": "Q-046 (pergunta)"}
+{"ts": "2026-12-11T17:47:50Z", "event": "answer", "spec": "001-tasks", "detail": "Q-046"}
+{"ts": "2026-12-11T17:48:38Z", "event": "question", "spec": "001-tasks", "detail": "Q-047 (instrucao)"}
+{"ts": "2026-12-11T17:53:11Z", "event": "decision", "spec": "001-tasks", "detail": "Q-048 (decisao)"}
+{"ts": "2026-12-11T17:53:11Z", "event": "question", "spec": "001-tasks", "detail": "Q-049 (gate)"}
+{"ts": "2026-12-11T19:59:21Z", "event": "approve", "spec": "001-tasks", "detail": "final"}
+{"ts": "2026-12-11T19:59:21Z", "event": "answer", "spec": "001-tasks", "detail": "Q-049"}
+{"ts": "2026-12-11T19:59:21Z", "event": "transition", "spec": "001-tasks", "detail": "spec integrate → done"}

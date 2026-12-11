@@ -7,7 +7,7 @@
 
 | Spec | Fase |
 |---|---|
-| `001-tasks` | integrate |
+| `001-tasks` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -93,3 +93,7 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 ## Lições
 
 <!-- O que valeu de specs anteriores para este repositório. Entra aqui com a aprovação do usuário no gate final. -->
+
+- **`pnpm lint --force` não força o Turborepo** (spec `001-tasks`). O script é `turbo run … && prettier --check .`, e o `--force` vai para o Prettier, com as tasks do Turborepo vindo do cache. Para rodar o lint sem cache: `pnpm exec turbo run lint check-types lint:arch --force` e `pnpm exec prettier --check .`.
+- **Exercitar os cenários também contra a pilha real** (spec `001-tasks`). Os e2e do web rodam contra a API falsa; o verificador de integração roda os cenários também contra a API NestJS com PostgreSQL e Mailpit e o web do build de produção, como em `.mass-spec/001-tasks/evidence/support/exercise.mjs`. O limite de 10 logins e 10 cadastros por minuto por IP da API real exige espaçar as execuções.
+- **O comentário "a rota ainda não existe" sai no merge da task que cria a rota** (spec `001-tasks`). O cast `as Route` e o comentário que o explica ficam velhos quando a task seguinte cria a rota; tirá-los é passo do merge dela, e não do fim da spec.

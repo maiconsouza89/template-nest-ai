@@ -1,7 +1,7 @@
 {
   "spec": "001-tasks",
   "title": "Módulo de tasks",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 3,
   "lean": false,
   "destination": "A",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-034",
       "at": "2026-12-10T23:14:48Z"
+    },
+    "final": {
+      "question": "Q-049",
+      "at": "2026-12-11T19:59:21Z"
     }
   },
   "tasks": {
@@ -88,7 +92,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {

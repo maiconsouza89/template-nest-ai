@@ -249,3 +249,85 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-035 · decisao · integrate
 - **Quando:** 2026-12-10T23:56:45Z
 - **Texto:** Ao escrever a documentação na integração (agente à parte, só docs/), ficaram anotados comportamentos do código para o usuário avaliar no gate final, sem correção: (1) o cadastro (register, que chama signIn()) não chama resetActiveOrganization(), e o signOutAndContinue do convite não apaga o cookie da organização ativa, contra 'apagado no logout e trocado a cada login' do spec.md; (2) chooseOrganizationAction não grava nada quando o id não está entre as 20 primeiras organizações ou a API não responde, e mesmo assim redireciona ou dá refresh(); (3) com mais de 20 organizações, um cookie de uma além das 20 não vale e a conta cai no modal a cada página (fora do escopo no spec.md); (4) comentários e casts velhos: user-menu.tsx (TASKS_PATH as Route) e task-list-view.tsx ('/tasks/new' as Route) tratam as rotas como inexistentes, e test/fake-api.ts cita ids de task da spec; (5) /tasks/new sempre mostra o formulário, e sem organização ativa o envio responde só o erro genérico (decisão aprovada no gate da onda 3); (6) 404 organization_not_found em corrida só é tratado na exclusão; (7) a recusa da exclusão (action-refused) não tem o link Ir para a conta. apps/web/AGENTS.md (linha 64) lista as referências do web e não cita organizacoes.md, tarefas.md nem organizacao-ativa.md; não foi mudado, porque o AGENTS.md só muda quando o fluxo muda.
+
+## Q-036 · gate · integrate
+- **Quando:** 2026-12-11T00:11:56Z
+- **Texto:** Aprovar a entrega final da spec 001-tasks: os 34 cenários (CA-01 a CA-34) atendidos na integração (report.md), com as decisões do orquestrador Q-025, Q-030, Q-035 e Q-07-001 em O que revisar; e dizer quais das lições do report.md sobem ao context.md
+- **Gate:** final
+- **Resposta:** questione uma a uma para decidirmos. (não aprova: as decisões do gate final serão perguntadas uma a uma antes de um novo gate)
+- **Respondida em:** 2026-12-11T17:38:43Z
+
+## Q-037 · pergunta · integrate
+- **Quando:** 2026-12-11T17:38:48Z
+- **Texto:** Gate final, decisão 1 (Q-07-001): o título dos avisos 'Tarefa <título> criada/excluída' vem da query string, e um link montado por terceiros mostra um aviso com texto arbitrário (sem HTML). Manter o padrão do repositório nesta entrega (recomendado), limitar o tamanho do título, ou trocar por cookie de vida curta (muda também os avisos de organizações)?
+- **Resposta:** Manter: fica como está nesta entrega, no padrão do repositório; a troca, se houver, é outra entrega que cobre tarefas e organizações.
+- **Respondida em:** 2026-12-11T17:41:35Z
+
+## Q-038 · pergunta · integrate
+- **Quando:** 2026-12-11T17:41:35Z
+- **Texto:** Gate final, decisão 2 (Q-035 item 1): o cadastro (register, que entra na conta) não reescolhe a organização ativa, e a saída feita pelo fluxo do convite (signOutAndContinue) não apaga o cookie da organização ativa; o spec.md diz 'apagado no logout e trocado a cada login'. Corrigir agora (rodada de correção na integração e nova verificação), ou aceitar como está (recomendado: foi escolha do plano da 02 e o verificador de integração não viu efeito visível)?
+- **Resposta:** Aceitar: fica como está; o desvio do texto do spec.md fica registrado como aceito.
+- **Respondida em:** 2026-12-11T17:42:23Z
+
+## Q-039 · pergunta · integrate
+- **Quando:** 2026-12-11T17:42:23Z
+- **Texto:** Gate final, decisão 3 (Q-035 item 2): chooseOrganizationAction não grava nada quando o id escolhido não está entre as 20 primeiras organizações da conta ou a API não responde, e mesmo assim redireciona ou dá refresh(), sem mensagem. Aceitar como está (recomendado: o modal volta a abrir ou o cabeçalho mantém a anterior, e o caso de mais de 20 está fora do escopo no spec.md), ou corrigir agora para mostrar um erro?
+- **Resposta:** Aceitar: fica como está.
+- **Respondida em:** 2026-12-11T17:43:03Z
+
+## Q-040 · pergunta · integrate
+- **Quando:** 2026-12-11T17:43:03Z
+- **Texto:** Gate final, decisão 4 (Q-035 item 3): com mais de 20 organizações, um cookie com o id de uma além das 20 primeiras não vale, e a conta cai no modal a cada página; o spec.md põe o caso fora do escopo. Aceitar como está (recomendado) ou registrar como pendência para uma spec futura?
+- **Resposta:** Aceitar: fica como está, fora do escopo como o spec.md decidiu.
+- **Respondida em:** 2026-12-11T17:44:01Z
+
+## Q-041 · pergunta · integrate
+- **Quando:** 2026-12-11T17:44:01Z
+- **Texto:** Gate final, decisão 5 (Q-035 item 4): comentários e casts velhos (user-menu.tsx com TASKS_PATH as Route e 'comes in another delivery'; task-list-view.tsx com '/tasks/new' as Route e 'is not a route yet') tratam rotas que já existem como inexistentes, e test/fake-api.ts cita ids de task da spec. Limpar agora (recomendado; rodada de correção pequena na integração e nova verificação) ou deixar como está?
+- **Resposta:** Limpar os dois: tirar os casts as Route e os comentários velhos de user-menu.tsx e task-list-view.tsx, numa rodada de correção na integração com nova verificação; a API falsa fica como está.
+- **Respondida em:** 2026-12-11T17:44:43Z
+
+## Q-042 · pergunta · integrate
+- **Quando:** 2026-12-11T17:44:43Z
+- **Texto:** Gate final, decisão 6 (Q-035 item 6): quando a conta é removida da organização entre a leitura da ativa e a chamada (404 organization_not_found em corrida), só a exclusão trata o código, indo para /tasks; a lista mostra 'Não foi possível carregar as tarefas', a página da tarefa 'Tarefa não encontrada' e a edição o erro genérico. Aceitar como está (recomendado: a página seguinte já reescolhe a organização, CA-10) ou corrigir na mesma rodada de correção?
+- **Resposta:** Aceitar: fica como está.
+- **Respondida em:** 2026-12-11T17:45:24Z
+
+## Q-043 · pergunta · integrate
+- **Quando:** 2026-12-11T17:45:24Z
+- **Texto:** Gate final, decisão 7 (Q-035 item 7): o aviso action-refused da exclusão não traz o link Ir para a conta no email_unverified, que o plano da 07 pedia; hoje o aviso não chega à tela nesse caso, porque a página da tarefa recebe o 403 antes e mostra o erro dela com o link. Aceitar como está (recomendado) ou acrescentar o link na rodada de correção?
+- **Resposta:** Aceitar: fica como está; o desvio do plano fica registrado como aceito.
+- **Respondida em:** 2026-12-11T17:46:42Z
+
+## Q-044 · pergunta · integrate
+- **Quando:** 2026-12-11T17:46:42Z
+- **Texto:** Gate final, decisão 8: apps/web/AGENTS.md lista as referências do web (linha 64) e não cita organizacoes.md, tarefas.md nem organizacao-ativa.md. Acrescentar as três à lista (recomendado, na rodada de correção), ou deixar, já que o AGENTS.md só muda quando o fluxo muda?
+- **Resposta:** Acrescentar as três: organizacoes.md, tarefas.md e organizacao-ativa.md entram na lista de docs/web/reference/ de apps/web/AGENTS.md, na rodada de correção.
+- **Respondida em:** 2026-12-11T17:47:11Z
+
+## Q-045 · pergunta · integrate
+- **Quando:** 2026-12-11T17:47:11Z
+- **Texto:** Gate final, decisão 9: o commit 53442e2 (chore: add the VS Code workspace settings, do usuário, 10/12) acrescenta .vscode/settings.json à branch spec/001-tasks e não é de nenhuma task. Vai no pull request da spec como está (recomendado), ou sai da branch?
+- **Resposta:** Vai no PR da spec: o commit 53442e2 fica na branch como está.
+- **Respondida em:** 2026-12-11T17:47:26Z
+
+## Q-046 · pergunta · integrate
+- **Quando:** 2026-12-11T17:47:26Z
+- **Texto:** Gate final, decisão 10: quais lições do report.md sobem à seção Lições do context.md? (a) pnpm lint --force não força o Turborepo: o --force vai para o Prettier; (b) exercitar os cenários também contra a pilha real, espaçando as execuções pelo limite de 10 logins e 10 cadastros por minuto da API; (c) tirar o comentário 'a rota ainda não existe' no merge da task que cria a rota. Recomendado: as três.
+- **Resposta:** recomende (o usuário pediu a recomendação e ela vale: sobem as três lições, a, b e c)
+- **Respondida em:** 2026-12-11T17:47:50Z
+
+## Q-047 · instrucao · integrate
+- **Quando:** 2026-12-11T17:48:38Z
+- **Texto:** Caminho 1 para a limpeza das decisões Q-041 e Q-044: o CLI recusa verified → fixing na integração, então a limpeza corre fora do loop, com os mesmos papéis: um implementador novo a faz na spec/001-tasks, o orquestrador roda os cinco checks e um verificador novo confere o diff; tudo registrado como decisão do orquestrador. O state.json não é editado à mão e segue apontando o commit verificado de8df4a.
+
+## Q-048 · decisao · integrate
+- **Quando:** 2026-12-11T17:53:11Z
+- **Texto:** Limpeza pós-verificação da integração (Q-041, Q-044, pelo caminho de Q-047), fora do loop do CLI: commit b30ba00 (refactor(web): drop the casts of routes that now exist), de um implementador novo, tira o cast as Route e o comentário velho de user-menu.tsx e de task-list-view.tsx e acrescenta organizacoes.md, organizacao-ativa.md e tarefas.md à lista de docs/web/reference/ de apps/web/AGENTS.md. Um verificador novo aceitou o diff sem achados (só os três arquivos; links sem mudança; tsc passa com typedRoutes; lint:docs passa). O orquestrador rodou os cinco checks em b30ba00, todos com saída 0: lint, build --force depois de apagar .next, test (API 97, web 488), test:int (61), test:e2e (API 172, web 235). O commit verificado da integração no state.json segue de8df4a; os 34 cenários não foram rodados de novo um a um na pilha real depois de b30ba00. As três lições aprovadas em Q-046 entraram na seção Lições do context.md.
+
+## Q-049 · gate · integrate
+- **Quando:** 2026-12-11T17:53:11Z
+- **Texto:** Aprovar a entrega final da spec 001-tasks: os 34 cenários atendidos na integração (report.md, commit de8df4a), as decisões Q-037 a Q-046 do usuário, e a limpeza b30ba00 feita depois da verificação (Q-047 e a decisão seguinte), com os cinco checks passando em b30ba00
+- **Gate:** final
+- **Resposta:** sim
+- **Respondida em:** 2026-12-11T19:59:21Z
