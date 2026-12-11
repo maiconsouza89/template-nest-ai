@@ -119,6 +119,47 @@ export const invitationCancelledPath = (
     email,
   });
 
+// ── /tasks ─────────────────────────────────────────────────────────────────
+
+// The notices of the pages of the tasks go here, each at the end of the
+// group. A plain link to a task is `taskPath()`, of the feature.
+
+// The title of the task created goes with the notice, and the page shows it
+// only as text.
+export const TASK_CREATED_NOTICE = 'task-created';
+
+/** The task of `taskId`, telling it was created as `title`. */
+export const taskCreatedPath = (taskId: string, title: string) =>
+  `/tasks/${encodeURIComponent(taskId)}?${new URLSearchParams({ notice: TASK_CREATED_NOTICE, title })}` as Route;
+
+// The title of the task deleted goes with the notice: the task is gone, so
+// the page cannot ask the API for it, and shows it only as text.
+export const TASK_DELETED_NOTICE = 'task-deleted';
+
+/** The tasks, telling the task of `title` was deleted. */
+export const taskDeletedPath = (title: string) =>
+  `/tasks?${new URLSearchParams({ notice: TASK_DELETED_NOTICE, title })}` as Route;
+
+export const TASK_GONE_NOTICE = 'task-gone';
+
+/** The tasks, telling the task of a confirmed action no longer exists. */
+export const TASK_GONE_PATH = `/tasks?notice=${TASK_GONE_NOTICE}` as Route;
+
+export const TASK_ACTION_REFUSED_NOTICE = 'action-refused';
+
+/**
+ * The task of `taskId`, telling the API refused a confirmed action with the
+ * problem of `problemCode`.
+ */
+export const taskActionRefusedPath = (
+  taskId: string,
+  problemCode: string | undefined,
+) =>
+  `/tasks/${encodeURIComponent(taskId)}?${new URLSearchParams({
+    notice: TASK_ACTION_REFUSED_NOTICE,
+    ...(problemCode && { problem: problemCode }),
+  })}` as Route;
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */

@@ -15,13 +15,15 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `Badge`, `Button`, `Card`, `Field`, `Input`, `Label`, `Separator` e `Spinner`. O `Label` e o `Separator` entraram como dependências do `Field`.
+Os que existem hoje: `Alert`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Field`, `Input`, `Label`, `NativeSelect`, `Separator`, `Spinner` e `Textarea`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` e o `DropdownMenu` são o modal e o menu da [organização ativa](organizacao-ativa.md); o `NativeSelect` e o `Textarea`, os controles do `FormSelect` e do `FormTextarea`.
 
 O que o template mudou no que a CLI gerou:
 
 - **Sem fonte do Google.** A CLI acrescenta a Geist por `next/font/google`, que baixa a fonte no build. O template a tirou: o build não depende de rede, e a fonte é a `font-sans` padrão do Tailwind.
 - **`--destructive` mais escuro** que o do preset. O texto vermelho sobre branco do preset fica em 4,49:1, abaixo dos 4,5:1 do WCAG AA.
 - **`Spinner`** com `aria-label="Carregando"`.
+- **`Dialog`** com o botão de fechar em pt-BR, "Fechar".
+- **`DropdownMenuContent`** com a prop `container`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre. Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O menu da organização ativa passa um elemento do cabeçalho, e o menu abre dentro do `banner`. Ao atualizar o componente com `--overwrite`, a prop precisa voltar.
 
 ## Adicionar um componente
 
@@ -44,8 +46,11 @@ Os formulários de login e de cadastro, `login/login-form.tsx` e `register/regis
 
 | Arquivo | O que tem |
 |---|---|
-| `src/lib/form/use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. |
-| `src/components/form/form-field.tsx` | `FormField`: o rótulo, o input, a descrição e o erro de um campo, com o `aria-invalid` e o `aria-describedby`. |
+| `src/lib/form/use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. Confere `<input>`, `<textarea>` e `<select>`. Todo campo é `required`, menos os da opção `optional`, que o formulário pode enviar vazios. |
+| `src/components/form/field-frame.tsx` | `FieldFrame`: o que todo campo tem em volta do controle, qualquer que ele seja: o rótulo, a descrição e o erro, e o `id`, o `aria-invalid` e o `aria-describedby` que o controle recebe. |
+| `src/components/form/form-field.tsx` | `FormField`: um campo com um `<input>`, sobre o `FieldFrame`. |
+| `src/components/form/form-textarea.tsx` | `FormTextarea`: um campo com um `<textarea>`, o `Textarea` do shadcn/ui. |
+| `src/components/form/form-select.tsx` | `FormSelect`: um campo com o `<select>` do navegador, o `NativeSelect` do shadcn/ui, e as escolhas em `options` (`{ value, label }`). |
 | `src/components/form/form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
 | `src/lib/form/form-state.ts` | `FormState`, o que a Server Action devolve, `FieldMessages`, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
 | `src/lib/form/form-data.ts` | `textOf()`, o texto de um campo do `FormData` na Server Action. |
@@ -66,6 +71,9 @@ Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-fo
 - **Foco:** depois de um envio com erro, o foco vai para o `Alert`.
 - **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`.
 - **Toast nunca mostra erro.**
+- **`<select>`:** o `FormSelect` monta um `<select>` novo a cada `defaultValue` (`key`). O React só lê o `defaultValue` quando o `<select>` monta, e o reset do formulário depois de uma Server Action o deixaria na primeira opção.
+- **Um controle novo** entra como o `FormTextarea`: o controle dentro do `FieldFrame`, recebendo as props que ele passa. As props de `fieldProps()` servem a qualquer um deles.
+- **Campo opcional:** o formulário passa os nomes em `optional` ao `useFieldChecks()`, como os de [tarefas](tarefas.md#nova-tarefa) com a descrição e o prazo.
 
 De onde vêm as regras:
 
@@ -97,7 +105,7 @@ O `ConfirmCard`, de `apps/web/src/components/confirm/confirm-card.tsx`, é o pas
 | `confirmLabel` | O texto do botão que confirma, na variante `destructive`. |
 | `backHref` | Para onde o link **Voltar** leva: a página sem o passo. |
 
-Quem o usa hoje são as [páginas de organizações](organizacoes.md#confirmação).
+Quem o usa hoje são as [páginas de organizações](organizacoes.md#confirmação) e a [exclusão de uma tarefa](tarefas.md#excluir).
 
 ## Acessibilidade
 

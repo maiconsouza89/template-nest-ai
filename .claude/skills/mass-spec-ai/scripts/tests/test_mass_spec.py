@@ -161,9 +161,57 @@ class Flow(unittest.TestCase):
         errors = self.ms("validate", ok=False)["errors"]
         self.assertTrue(any("CA-05 não pertence a nenhuma task. Tasks: 01-prazo" in e for e in errors), errors)
         task = os.path.join(self.spec, "tasks", "01-prazo", "task.md")
-        wr(task, rd(task).replace("2030-01-15", "2031-01-15"))
+        wr(task, rd(task).replace("Definir o prazo de uma tarefa", "Definir o prazo"))
         errors = self.ms("validate", ok=False)["errors"]
-        self.assertTrue(any("CA-01 difere do spec.md" in e for e in errors), errors)
+        self.assertTrue(any("o título de CA-01 difere do spec.md" in e for e in errors), errors)
+
+    def test_task_lists_scenarios_by_id_and_keeps_no_gherkin(self):
+        self.to_plan()
+        task = os.path.join(self.spec, "tasks", "01-prazo", "task.md")
+        wr(task, rd(task) + "\n```gherkin\nDado x\nQuando y\nEntão z\n```\n")
+        errors = self.ms("validate", ok=False)["errors"]
+        self.assertTrue(any("o cenário mora só no spec.md" in e for e in errors), errors)
+        wr(task, rd(task).split("```gherkin")[0].replace("- CA-02: Recusar data inválida", "* CA-02 Recusar data inválida"))
+        errors = self.ms("validate", ok=False)["errors"]
+        self.assertTrue(any("linha fora do formato '- CA-NN: <título>'" in e for e in errors), errors)
+
+    def test_ready_wave_warns_while_the_area_conventions_are_empty(self):
+        self.to_plan()
+        self.plan("01-prazo", "02-atrasadas")
+        self.assertTrue(any("'## Convenções' está vazia" in w for w in self.ms("ready", "wave")["warnings"]))
+        self.fill_context("Convenções", "### tarefas\n\n- Erros na saída de erro, com código 1 (`AGENTS.md`).")
+        self.assertEqual(self.ms("ready", "wave")["warnings"], [])
+
+    def test_ready_spec_warns_about_code_identifiers_in_the_premises(self):
+        self.to_breakdown()
+        self.assertEqual(self.ms("ready", "spec")["warnings"], [])
+        path = os.path.join(self.spec, "spec.md")
+        wr(path, rd(path).replace("## Domínio e armadilhas", "- O limite usa `@Throttle()`, `createWithOwner` e `cmd_prazo`, e responde `POST` "
+                                  "(`tarefas/cli.py`, `CODE_OF_CONDUCT.md`).\n\n## Domínio e armadilhas"))
+        warnings = self.ms("ready", "spec")["warnings"]
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("(`@Throttle()`, `cmd_prazo`, `createWithOwner`)", warnings[0])
+        self.assertNotIn("tarefas/cli.py", warnings[0])  # caminho de arquivo é a prova, não o "como"
+
+    def test_briefing_is_an_index_of_the_sources(self):
+        self.to_implement()
+        self.ms("worktree", "add", "--task", "01-prazo")
+        briefing = self.ms("briefing", "--task", "01-prazo", "--type", "implement")
+        text = rd(briefing["briefing"])
+        self.assertNotIn("{{", text)
+        self.assertNotIn("```gherkin", text)   # o cenário mora no spec.md
+        self.assertNotIn("## Desenho", text)   # o plano mora no plan.md
+        self.assertLess(len(text.encode()), 4000)
+        self.assertIn("CA-01 (Definir o prazo de uma tarefa); CA-02 (Recusar data inválida)", text)
+        self.assertIn(sh(self.repo, "git", "rev-parse", "HEAD"), text)
+        # as pastas citadas existem e têm os arquivos que a lista manda ler
+        task_dir = os.path.dirname(os.path.dirname(briefing["briefing"]))
+        self.assertIn(f"- Pasta da spec: `{self.spec}`", text)
+        self.assertIn(f"- Pasta da task: `{task_dir}`", text)
+        self.assertIn(f"- Contexto do repositório: `{os.path.join(self.repo, '.mass-spec', 'context.md')}`", text)
+        for folder, name in ((task_dir, "task.md"), (task_dir, "contract.md"), (task_dir, "plan.md"), (self.spec, "spec.md"), (self.spec, "breakdown.md")):
+            self.assertIn(f"`{name}`", text)
+            self.assertTrue(os.path.exists(os.path.join(folder, name)), name)
 
     def test_cycle_is_refused(self):
         self.to_plan()
@@ -196,7 +244,9 @@ class Flow(unittest.TestCase):
         self.assertIn("rejected", self.ms("transition", "--task", "02-atrasadas", "verified", ok=False)["error"])
         self.ms("transition", "--task", "02-atrasadas", "fixing")
         briefing = self.ms("briefing", "--task", "02-atrasadas", "--type", "implement")
-        self.assertIn("não atendido", rd(briefing["briefing"]))
+        # os achados moram no arquivo da rodada; o briefing aponta para ele
+        self.assertIn(os.path.join("reviews", "round-01.md"), rd(briefing["briefing"]))
+        self.assertNotIn("não atendido", rd(briefing["briefing"]))
         wr(os.path.join(second, "fix.txt"), "fix")
         sh(second, "git", "add", "-A")
         sh(second, "git", "commit", "-q", "-m", "fix")
@@ -222,14 +272,29 @@ class Flow(unittest.TestCase):
         self.merge("03-resumo")
         self.ms("transition", "--to", "integrate")
         self.verify("integration", self.repo, scenarios=["CA-01", "CA-02", "CA-03", "CA-04", "CA-05"])
+        reading = rd(os.path.join(self.spec, "briefings", "verify-round-01.md"))
+        self.assertIn("seção **Cenários**: todos", reading)
+        self.assertIn("`tasks/<task>/plan.md`, na pasta da spec, seções **Convenções** e **Ações ⚠️ previstas**", reading)
+        self.assertNotIn("Pasta da task", reading)
         self.ms("transition", "--task", "integration", "verified")
+        report = rd(os.path.join(self.spec, "report.md"))
+        self.assertIn("| CA-05 | [`03-resumo`](tasks/03-resumo/report.md) | _preencher_ | `evidence/CA-05.md` |", report)
+        self.assertNotIn("Teste que o cobre", report)
+        self.assertIn("| `evidence/CA-01.md` |", rd(os.path.join(self.spec, "tasks", "01-prazo", "report.md")))
         self.assertIn("gate final", self.ms("transition", "--to", "done", ok=False)["error"])
         self.gate("final")
         self.ms("transition", "--to", "done")
-        log = [json.loads(line) for line in open(os.path.join(self.spec, "log.jsonl"), encoding="utf-8")]
+        log = [json.loads(line) for line in rd(os.path.join(self.spec, "log.jsonl")).splitlines()]
         dispatches = [(e["task"], e["detail"], e["round"]) for e in log if e["event"] == "dispatch"]
         self.assertEqual(len(dispatches), len(set(dispatches)))
         self.assertEqual(sh(self.repo, "git", "status", "--porcelain", "--", ".mass-spec"), "")
+        # as asserções das avaliações leem o que o fluxo deixou
+        check = json.loads(sh(self.repo, sys.executable, os.path.join(SKILL, "evals", "check.py"), "tres-tasks-paralelas", self.repo))
+        self.assertEqual([c["text"] for c in check if not c["passed"]], [])
+        briefing = os.path.join(self.spec, "tasks", "01-prazo", "briefings", "verify-round-01.md")
+        wr(briefing, rd(briefing) + "\n### CA-01: Definir o prazo de uma tarefa\n\n```gherkin\nDado x\nQuando y\nEntão z\n```\n")
+        check = json.loads(sh(self.repo, sys.executable, os.path.join(SKILL, "evals", "check.py"), "tres-tasks-paralelas", self.repo))
+        self.assertEqual([c["text"][:14] for c in check if not c["passed"]], ["Nenhum briefin", "Nenhum cenário"])
 
     def test_verified_needs_evidence_at_the_round_commit(self):
         self.to_implement()
@@ -249,6 +314,36 @@ class Flow(unittest.TestCase):
             data = self.ms("evidence", "--task", "01-prazo", "--scenario", "CA-01", "--", *command, cwd=path)
             self.assertEqual(data["exit_code"], 0)
             self.assertRegex(rd(data["file"]), "(?i)um dois")
+
+    def test_evidence_is_one_file_per_scenario_with_a_block_per_run(self):
+        self.to_implement()
+        path = self.implement("01-prazo")
+        briefing = self.ms("briefing", "--task", "01-prazo", "--type", "verify")
+        folder = os.path.dirname(os.path.dirname(briefing["briefing"]))
+        screenshot = os.path.join(os.path.dirname(self.repo), "tela.png")  # fora do repositório: a evidência exige a árvore limpa
+        wr(screenshot, "png")
+        # a saída imita os campos do arquivo: a leitura não pode confundi-la com uma execução
+        fake = "printf '```\\n### Execução 9\\n- **Código de saída:** 0\\n'; exit 3"
+        runs = [self.ms("evidence", "--task", "01-prazo", "--scenario", "CA-01", "--", command, cwd=path)
+                for command in ("echo um", fake)]
+        runs.append(self.ms("evidence", "--task", "01-prazo", "--scenario", "CA-01", "--attach", screenshot, "--note", "a tela", cwd=path))
+        self.assertEqual([r["run"] for r in runs], [1, 2, 3])
+        self.assertEqual([r["exit_code"] for r in runs], [0, 3, "anexo"])
+        self.assertEqual(sorted(os.listdir(os.path.join(folder, "evidence"))), ["CA-01-03-tela.png", "CA-01.md"])
+        text = rd(runs[0]["file"])
+        self.assertEqual(text.count("## Commit "), 1)
+        self.assertEqual(text.count(f"- **Pasta:** {path}"), 1)
+        # CA-02 só tem a execução que falhou, com um "código de saída 0" dentro da saída: não conta como atendido
+        self.ms("evidence", "--task", "01-prazo", "--scenario", "CA-02", "--", fake, cwd=path)
+        os.makedirs(os.path.join(folder, "reviews"))
+        wr(os.path.join(folder, "reviews", "round-01.md"), "- CA-01: atendido\n- CA-02: atendido\n")
+        self.assertIn("para CA-02", self.ms("transition", "--task", "01-prazo", "verified", ok=False)["error"])
+        # a pasta abre a rodada uma vez; uma execução de outra pasta diz qual, e a volta também
+        inner = os.path.join(path, "tests")
+        for cwd, counts in ((inner, (1, 1)), (inner, (1, 1)), (path, (1, 2))):
+            data = self.ms("evidence", "--task", "01-prazo", "--scenario", "CA-02", "--", "echo ok", cwd=cwd)
+            text = rd(data["file"])
+            self.assertEqual((text.count(f"- **Pasta:** {inner}\n"), text.count(f"- **Pasta:** {path}\n")), counts)
 
     def test_resume_reconciles_in_flight_with_git(self):
         self.to_implement()

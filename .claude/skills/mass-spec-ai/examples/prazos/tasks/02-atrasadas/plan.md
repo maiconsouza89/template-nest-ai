@@ -19,10 +19,7 @@
 
 ## Convenções
 
-- Um arquivo `tests/test_<comando>.py` por comando; os testes chamam `cli.main` com `--arquivo` temporário, pela classe `CasoCli` (`AGENTS.md`, Estrutura e Convenções; `tests/base.py`).
-- Resultado na saída padrão; erro na saída de erro com código 1 (`AGENTS.md`, Convenções).
-- Mensagens ao usuário em português (`AGENTS.md`, Convenções).
-- Comando novo entra no `README.md`, na seção Comandos (`AGENTS.md`, Convenções).
+Nenhuma além das da área: `context.md`, seção Convenções, `tarefas`.
 
 ## Ações ⚠️ previstas
 

@@ -1,0 +1,10 @@
+{
+  "task": "03-listar-tarefas",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "4e874327684fe47c4d359ff9185ffa7ba1b40ab1"
+  },
+  "proposals": [],
+  "last_return": "Commit 4e87432: página /tasks, rotas de tarefas e controles na API falsa, stub de active-organization. CA-13/14/15/20/22 passam no e2e; os cinco checks passam (test:int passou na 2ª execução, falha de ambiente na 1ª). Desvios: 400 antes do 404 para organizationId não-UUID na API falsa; rótulo 'Prazo:' na linha; h1 nos estados sem lista. Rotas POST/GET :id/PATCH/DELETE da API falsa sem teste automatizado."
+}

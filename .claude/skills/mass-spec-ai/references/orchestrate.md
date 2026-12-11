@@ -38,9 +38,10 @@ Dispare as tasks do lote em paralelo; `briefing` recusa passar de `max_parallel`
 
 ## Disparar um subagente
 
-A instrução inteira do subagente é: **"Leia e execute `<caminho do briefing>`"**, com o modelo que `briefing` devolve em `model`, se houver. O briefing já diz a pasta de trabalho e é completo sozinho; qualquer frase sua a mais leva ao verificador as conclusões de quem implementou.
+A instrução inteira do subagente é: **"Leia e execute `<caminho do briefing>`"**, com o modelo que `briefing` devolve em `model`, se houver. O briefing diz a pasta de trabalho e lista, com caminho e seção, o que o subagente lê antes de começar; qualquer frase sua a mais leva ao verificador as conclusões de quem implementou.
 
 - Um verificador é sempre um subagente novo. Nunca reaproveite o implementador nem um verificador de rodada anterior.
+- O retorno de um subagente lista os arquivos que ele leu. Compare com a lista **Leia antes de começar** do briefing: se faltar um, dispare de novo com o mesmo briefing antes de registrar o retorno.
 - Ao receber o retorno do implementador: `transition --task <id> verifying --summary "<o resumo dele, curto>"`. O detalhe fica nos arquivos; mantenha o seu contexto enxuto.
 - Ao receber o retorno do verificador, leia o `reviews/round-NN.md` (o `status` dá o resultado em `round_file`): aceito, `transition --task <id> verified`; rejeitado, veja **Quando a verificação rejeita**.
 
@@ -62,9 +63,9 @@ Antes de mandar corrigir, confira as três saídas do loop. Qualquer uma leva os
 - **Achado repetido**: o mesmo achado nesta rodada e na anterior (compare os dois `round-NN.md`). Duas correções que não o resolveram indicam plano ou cenário errado, não código.
 - **Achado contra o `spec.md`**: o verificador mostra que o cenário, como escrito, é impossível, contraditório ou errado.
 
-Ao usuário, ofereça: seguir corrigindo (`transition ... fixing --decision <id da resposta>`), mudar o cenário (volta à fase `specify` só para ele: aprove, edite `spec.md` e a cópia no `task.md`, `validate`, e então `fixing`), ou aceitar como está (`transition ... verified --accepted <id da resposta>`).
+Ao usuário, ofereça: seguir corrigindo (`transition ... fixing --decision <id da resposta>`), mudar o cenário (volta à fase `specify` só para ele: aprove, edite o `spec.md`, `validate`, e então `fixing`), ou aceitar como está (`transition ... verified --accepted <id da resposta>`).
 
-Sem nenhuma das três: `transition --task <id> fixing` e `briefing --task <id> --type implement`, que já leva os achados da rodada.
+Sem nenhuma das três: `transition --task <id> fixing` e `briefing --task <id> --type implement`, que aponta o arquivo da rodada com os achados.
 
 ## Merges
 
@@ -90,7 +91,7 @@ A onda roda em sequência, na worktree principal. Para cada task: `briefing --ty
 Fora do modo enxuto:
 
 1. Rode os passos de documentação e changelog do fluxo de entrega do repositório, uma vez, na integração, e commite.
-2. `briefing --task integration --type verify` e dispare o verificador de integração. Ele roda todos os cenários de novo no código integrado e escreve o `report.md` da spec; a matriz não é cópia dos relatórios das tasks.
+2. `briefing --task integration --type verify` e dispare o verificador de integração. Ele roda todos os cenários de novo no código integrado e escreve o `report.md` da spec: a matriz traz o resultado e a evidência da integração e cita o relatório de cada task, onde ficam o teste que cobre o cenário e a rodada dela.
 3. Aceito: `transition --task integration verified`. Rejeitado: o mesmo loop, com `--task integration` (`fixing`, `briefing --type implement` para a correção na integração, `verifying`).
 
 No modo enxuto não há este verificador: o da task já rodou na branch final, depois da documentação, e gerou o `report.md` da spec.

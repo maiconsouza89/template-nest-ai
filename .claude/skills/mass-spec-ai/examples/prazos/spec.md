@@ -23,14 +23,14 @@ Quem usa a lista de tarefas pela linha de comando.
 ## Premissas
 
 - As tarefas ficam num arquivo JSON, uma lista de objetos (`tarefas/store.py`).
-- Cada comando é uma função `cmd_<nome>` registrada em `COMANDOS` (`tarefas/cli.py`, `AGENTS.md`).
+- Cada comando do usuário é um subcomando da linha de comando (`tarefas/cli.py`, `AGENTS.md`).
 - Erros vão para a saída de erro com código de saída 1 (`AGENTS.md`, Convenções).
 
 ## Domínio e armadilhas
 
 - Uma tarefa **atrasada** tem prazo anterior a hoje e não está concluída. Prazo igual a hoje não é atraso.
-- Tarefas gravadas antes desta mudança não têm o campo `prazo`: a ausência do campo significa sem prazo.
-- "Hoje" precisa ser injetável nos testes; um teste que lê o relógio quebra com o passar dos dias.
+- Há tarefas gravadas antes desta mudança, sem prazo nenhum.
+- Um teste que lê o relógio quebra com o passar dos dias: o "hoje" dos cenários é fixo.
 - No `resumo`, uma tarefa atrasada também é pendente: as contagens se sobrepõem.
 
 ## Limites

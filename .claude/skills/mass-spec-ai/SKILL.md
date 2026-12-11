@@ -42,7 +42,7 @@ Todo passo, em qualquer fase, é o mesmo:
 | `discover` | `context.md`, seção Descoberta | `references/discovery.md` | `templates/context.md` (o `init` já o copia) | — |
 | `specify` | `spec.md` | `references/specify.md` | `templates/spec.md` | `examples/prazos/spec.md` |
 | `breakdown` | `breakdown.json`, `breakdown.md`; por task, `task.md` e `contract.md` | `references/breakdown.md`, `references/state.md` | `templates/breakdown.md`, `task.md`, `contract.md` | `examples/prazos/` (comece por `brief.md`) |
-| `plan` | `plan.md` de cada task da onda | `references/plan.md` | `templates/plan.md` | `examples/prazos/tasks/02-atrasadas/plan.md` |
+| `plan` | `plan.md` de cada task da onda; as convenções da área no `context.md` | `references/plan.md` | `templates/plan.md` | `examples/prazos/tasks/02-atrasadas/plan.md`, `examples/prazos/context.md` |
 | `implement` | disparos, respostas a bloqueios, merges | `references/orchestrate.md` | os briefings saem de `ms briefing` | — |
 | `integrate` | documentação, verificação da integração, gate final | `references/orchestrate.md` | — | — |
 
@@ -50,11 +50,12 @@ Os caminhos são relativos a `${CLAUDE_SKILL_DIR}`. Leia só a linha da fase atu
 
 ## Regras de todas as fases
 
+- **Cada fato tem uma casa só.** Um cenário, uma decisão ou uma regra mora num arquivo; os outros apontam para ele pelo caminho e pela seção, sem copiar. Antes de escrever algo, veja se já está escrito: se está, cite. Vale também para o briefing, que é um índice.
 - **Os arquivos são a memória.** Resposta, aprovação, instrução dada fora de uma pergunta e retorno de subagente vão para o disco, pelo CLI, antes do passo que depende deles.
 - **Planejar só escreve em `.mass-spec/`.** De `discover` até `plan`, o resto do repositório é só leitura; `status` lista em `planning_violations` o que mudou.
 - **Referenciar, depois inferir, depois perguntar.** O que o repositório documenta entra como link; o que o código mostra, como premissa com o arquivo de origem; só o resto vira pergunta.
 - **Perguntas em lote**: uma rodada por fase, cada pergunta com uma opção recomendada. `ms question add` antes de perguntar, `ms question answer` ao receber. Pergunta já respondida não volta: `ms question list`.
-- **Quem implementa não verifica.** Cada verificação é de um agente novo, que recebe só o briefing. Sem subagentes na ferramenta, a verificação é de uma sessão nova aberta pelo usuário, nunca sua.
+- **Quem implementa não verifica.** Cada verificação é de um agente novo, que recebe só o briefing e lê os arquivos que ele cita. Sem subagentes na ferramenta, a verificação é de uma sessão nova aberta pelo usuário, nunca sua.
 - **O repositório prevalece.** Se ele tem fluxo de spec próprio ou regra que conflita com esta skill, valem os dele; registre o conflito nas Premissas do `spec.md`.
 - **Proporcional.** Spec de uma task só: proponha o modo enxuto na fase `specify`.
 
