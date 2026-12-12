@@ -254,9 +254,13 @@ class Ctx:
             return self.main
         return self.state.get("tasks", {}).get(task, {}).get("worktree") or self.main
 
+    def spec_scenarios(self):
+        """Os cenários do spec.md, na ordem: [{id, title, gherkin}]."""
+        return parse_scenarios(read(os.path.join(self.spec_dir, "spec.md"), ""))[0]
+
     def scenarios_of(self, task):
         if task == INTEGRATION:
-            return [s["id"] for s in parse_scenarios(read(os.path.join(self.spec_dir, "spec.md"), ""))[0]]
+            return [s["id"] for s in self.spec_scenarios()]
         for entry in self.breakdown()["tasks"]:
             if entry["id"] == task:
                 return list(entry.get("scenarios", []))
@@ -340,6 +344,37 @@ def parse_scenarios(text):
         scenarios.append({"id": match.group(1), "title": match.group(2), "gherkin": body})
         index = end + 1
     return scenarios, errors
+
+
+def parse_task_scenarios(text):
+    """Os cenários de um task.md: linhas '- CA-NN: título' na seção Cenários. O gherkin mora no spec.md."""
+    found, errors = [], []
+    body = section(text, "Cenários")
+    if body is None:
+        return found, ["falta a seção '## Cenários'."]
+    for line in content(body).split("\n"):
+        if not line.strip():
+            continue
+        match = re.match(r"^- (CA-\d+)\s*:\s*(.+?)\s*$", line)
+        if match:
+            found.append({"id": match.group(1), "title": match.group(2)})
+        else:
+            errors.append(f"linha fora do formato '- CA-NN: <título>' na seção Cenários: {line.strip()!r}")
+    if "```gherkin" in text:
+        errors.append("tem bloco gherkin: o cenário mora só no spec.md; aqui ficam o ID e o título.")
+    return found, errors
+
+
+# Decorator, chamada, camelCase, PascalCase de duas partes, CONSTANTE_COM_SUBLINHADO e snake_case. Uma palavra só
+# (`POST`, `owner`) fica de fora: é quase sempre um valor que o usuário observa.
+CODE_IDENTIFIER = re.compile(r"@\w+|\w+\(|\b[a-z][a-z0-9]*[A-Z]\w*|\b[A-Z][a-z0-9]+[A-Z]\w*|\b[A-Za-z][A-Za-z0-9]*_\w")
+FILE_NAME = re.compile(r"^[\w.-]+\.[A-Za-z0-9]{1,5}$")
+
+
+def code_identifiers(text):
+    """Trechos entre crases que parecem nome de função, classe, decorator ou constante; caminho e nome de arquivo não contam."""
+    spans = re.findall(r"`([^`\n]+)`", content(text or ""))
+    return sorted({span for span in spans if "/" not in span and not FILE_NAME.match(span) and CODE_IDENTIFIER.search(span)})
 
 
 def section(text, title):
@@ -432,22 +467,47 @@ def round_result(ctx, task, number):
     return ("accepted" if all(verdicts[s] == "atendido" for s in wanted) else "rejected"), verdicts
 
 
-def evidence_files(ctx, task):
-    folder = os.path.join(ctx.task_dir(task), "evidence")
+def parse_evidence(text):
+    """As execuções de um arquivo de evidência, na ordem: [{commit, folder, exit_code}]. Pula a saída dos comandos.
+
+    Uma linha Pasta vale dali em diante, até a próxima: a que abre o commit vale para as execuções dele.
+    """
+    runs, commit, folder, fence = [], None, None, None
+    for line in (text or "").split("\n"):
+        if fence:
+            if line.strip() == fence:
+                fence = None
+        elif match := re.match(r"^(`{3,})text\s*$", line):
+            fence = match.group(1)
+        elif match := re.match(r"^## Commit (\w+)\s*$", line):
+            commit = match.group(1)
+        elif re.match(r"^### Execução \d+\s*$", line):
+            runs.append({"commit": commit, "folder": folder, "exit_code": None})
+        elif match := re.match(r"^- \*\*Pasta:\*\* (.+)$", line):
+            folder = match.group(1)
+            if runs and runs[-1]["commit"] == commit:
+                runs[-1]["folder"] = folder
+        elif runs and (match := re.match(r"^- \*\*Código de saída:\*\* (\S+)", line)):
+            runs[-1]["exit_code"] = match.group(1)
+    return runs
+
+
+def evidence_in(folder):
+    """Por cenário, as execuções gravadas em <folder>/CA-NN.md."""
     found = {}
-    if not os.path.isdir(folder):
-        return found
-    for name in sorted(os.listdir(folder)):
-        match = re.match(r"^(CA-\d+)-\d+\.md$", name)
-        if not match:
-            continue
-        text = read(os.path.join(folder, name))
-        commit = re.search(r"^- \*\*Commit:\*\* (\w+)", text, re.M)
-        code = re.search(r"^- \*\*Código de saída:\*\* (\S+)", text, re.M)
-        found.setdefault(match.group(1), []).append({
-            "file": name, "commit": commit.group(1) if commit else None,
-            "exit_code": code.group(1) if code else None})
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        match = re.match(r"^(CA-\d+)\.md$", name)
+        if match:
+            found[match.group(1)] = parse_evidence(read(os.path.join(folder, name)))
     return found
+
+
+def evidence_files(ctx, task):
+    return evidence_in(os.path.join(ctx.task_dir(task), "evidence"))
+
+
+def evidence_link(scenario, runs, prefix="evidence/"):
+    return f"`{prefix}{scenario}.md`" if runs else "—"
 
 
 # ---------------------------------------------------------------- grafo
@@ -544,6 +604,11 @@ def validate(ctx, scope):
         errors.append(f"spec.md: {dup} aparece mais de uma vez.")
     if not scenarios:
         errors.append("spec.md: nenhum cenário no formato '### CA-NN: <título>' + bloco ```gherkin.")
+    names = code_identifiers(section(spec_text, "Premissas"))
+    if names:
+        warnings.append("spec.md, Premissas: cita identificador de código (" + ", ".join(f"`{n}`" for n in names) + "). "
+                        "A premissa descreve o comportamento e cita o arquivo de origem; o nome da peça vai para as "
+                        "Decisões transversais ou para o plano. Se for um nome que o usuário observa (um campo ou um código de erro da resposta), mantenha.")
     if scope == "spec":
         return errors, warnings
 
@@ -579,15 +644,15 @@ def validate(ctx, scope):
         if task_text is None:
             errors.append(f"{task}: falta task.md.")
         else:
-            copies, problems = parse_scenarios(task_text)
+            listed, problems = parse_task_scenarios(task_text)
             errors += [f"{task}/task.md: {p}" for p in problems]
-            copied = {s["id"]: s for s in copies}
-            if sorted(copied) != sorted(entry.get("scenarios", [])):
-                errors.append(f"{task}/task.md: cenários {sorted(copied)} diferem dos do breakdown.json {sorted(entry.get('scenarios', []))}.")
-            for scenario, copy in copied.items():
+            titles = {s["id"]: s["title"] for s in listed}
+            if sorted(titles) != sorted(entry.get("scenarios", [])):
+                errors.append(f"{task}/task.md: cenários {sorted(titles)} diferem dos do breakdown.json {sorted(entry.get('scenarios', []))}.")
+            for scenario, title in titles.items():
                 source = by_id.get(scenario)
-                if source and (source["title"], source["gherkin"]) != (copy["title"], copy["gherkin"]):
-                    errors.append(f"{task}/task.md: {scenario} difere do spec.md; a cópia precisa ser idêntica.")
+                if source and source["title"] != title:
+                    errors.append(f"{task}/task.md: o título de {scenario} difere do spec.md ({source['title']!r}).")
         contract = read(os.path.join(folder, "contract.md"))
         if contract is None:
             errors.append(f"{task}: falta contract.md (sempre presente; use 'Sem contrato: <motivo>' quando for o caso).")
@@ -1059,6 +1124,10 @@ def run_ready(ctx, what):
             for title in ("Decisões transversais", "Plano de integração", "Evidências previstas"):
                 if text is not None and section(text, title) is None:
                     problems.append(f"breakdown.md: falta a seção '## {title}'.")
+    context = read(os.path.join(ctx.main, MS, "context.md"), "")
+    if what in ("wave", "dispatch") and not content(section(context, "Convenções")):
+        warnings.append("context.md: a seção '## Convenções' está vazia ou não existe: as convenções gerais de cada área "
+                        "moram lá, uma vez; o plan.md cita só as da task.")
     if what in ("wave", "dispatch") and not problems:
         tasks, _ = wave_tasks(ctx, max(state.get("wave", 1), 1))
         for task in tasks:
@@ -1069,13 +1138,13 @@ def run_ready(ctx, what):
                 for title in ("Passos", "Convenções", "Ações ⚠️ previstas"):
                     if section(plan, title) is None:
                         problems.append(f"{task}/plan.md: falta a seção '## {title}'.")
+
     if what == "dispatch" and not problems:
         gate = wave_gate(ctx)
         if not approved(ctx, gate):
             problems.append(f"o gate {gate} não está aprovado.")
         if not state.get("destination"):
             problems.append("o destino dos merges não está definido (--set destination=A|B).")
-        context = read(os.path.join(ctx.main, MS, "context.md"), "")
         if not content(section(context, "Checks")):
             problems.append("context.md: a seção '## Checks' está vazia: descubra os checks do repositório antes de disparar.")
     if what == "final":
@@ -1405,6 +1474,32 @@ def cmd_worktree(args):
     out({"ok": True, **info, "integration_branch": state["integration_branch"], "next": state["next"]})
 
 
+def reading_list(ctx, task, kind, scenarios):
+    """O que o subagente lê antes de começar: as pastas, e depois arquivo e seção de cada fonte. O briefing aponta, não copia."""
+    verify = kind == "verify"
+    folders = [f"- Pasta da spec: `{ctx.spec_dir}`", f"- Contexto do repositório: `{os.path.join(ctx.main, MS, 'context.md')}`"]
+    shared = ["`spec.md`, seção **Limites**" + ("." if verify else " e seção **Domínio e armadilhas**."),
+              "`breakdown.md`, seção **Decisões transversais**.",
+              "`context.md`: seção **Checks**" + ("" if verify else ", seção **Passos de qualidade**") +
+              " e, na seção **Convenções**, as áreas que a unidade toca."]
+    if task == INTEGRATION:
+        items = ["`spec.md`, seção **Cenários**: todos. A unidade é a integração inteira.",
+                 "`tasks/<task>/contract.md`, na pasta da spec: os contratos que os cenários exercitam.",
+                 "`tasks/<task>/plan.md`, na pasta da spec, seções **Convenções** e **Ações ⚠️ previstas** de cada task. "
+                 "A integração não tem plano próprio" + ("." if verify else ": a correção segue os achados.")]
+    else:
+        folders.insert(1, f"- Pasta da task: `{ctx.task_dir(task)}`")
+        titles = {s["id"]: s["title"] for s in ctx.spec_scenarios()}
+        named = "; ".join(f"{s} ({titles.get(s, '?')})" for s in scenarios)
+        items = ["`task.md`, na pasta da task: a entrega, as dependências e os limites.",
+                 f"`spec.md`, seção **Cenários**, só os desta task: {named}.",
+                 "`contract.md`, na pasta da task: o que ela expõe e consome. O contrato de outra task citado ali "
+                 "está em `tasks/<task>/contract.md`, na pasta da spec.",
+                 "`plan.md`, na pasta da task" + (": seções **Convenções** e **Ações ⚠️ previstas**." if verify else ", inteiro.")]
+    numbered = [f"{n}. {item}" for n, item in enumerate(items + shared, 1)]
+    return "\n".join(folders + ["", "`spec.md` e `breakdown.md` ficam na pasta da spec.", ""] + numbered)
+
+
 def fill(template, values):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(values.get(m.group(1), "")), template)
 
@@ -1449,41 +1544,23 @@ def cmd_briefing(args):
         ctx.log("redispatch", task=task, round=rnd, detail=kind)
         out({"ok": True, "existing": True, "briefing": path, "cwd": cwd, "model": ctx.config["model"].get("implementer" if kind == "implement" else "verifier"),
              "note": "mesma rodada: o briefing não muda; dispare de novo com ele."})
-    spec_text = read(os.path.join(ctx.spec_dir, "spec.md"), "")
-    breakdown_md = read(os.path.join(ctx.spec_dir, "breakdown.md"), "")
-    context = read(os.path.join(ctx.main, MS, "context.md"), "")
-    plan = read(os.path.join(folder, "plan.md"), "") if not integration else ""
     commit = data.get("commits", {}).get(str(rnd))
     base = state["tasks"][task]["base"] if not integration else state.get("start")
-    findings = ""
-    if kind == "implement" and rnd > 1:
-        findings = read(round_file(ctx, task, rnd - 1), "")
-    if integration and kind == "implement":
-        findings = read(round_file(ctx, task, rnd - 1), "")
     decisions = [q for q in load_questions(questions_path(ctx)) + ([] if integration else load_questions(questions_path(ctx, task)))
                  if q["kind"] in ("decisao", "instrucao") or (q.get("answer") not in (None, PENDING) and q["kind"] == "pergunta" and q["phase"] in ("implement", "integrate"))]
     lean = bool(state.get("lean"))
+    scenarios = ctx.scenarios_of(task)
     values = {
         "spec": ctx.spec, "task": task, "round": f"{rnd:02d}", "cwd": cwd, "task_dir": folder,
         "cli": f"python3 {SELF}", "commit": commit or "", "base": base or "",
-        "task_md": read(os.path.join(folder, "task.md"), "") if not integration else
-                   "Unidade: a integração inteira. Cenários: todos os do spec.md, abaixo.\n\n" + (section(spec_text, "Cenários") or ""),
-        "contract_md": read(os.path.join(folder, "contract.md"), "") if not integration else
-                       "Os contratos de cada task estão em `tasks/<task>/contract.md`, nesta pasta de spec; confira os que os cenários exercitam.",
-        "plan_md": plan,
-        "limits": section(spec_text, "Limites") or "Não se aplica.",
-        "pitfalls": section(spec_text, "Domínio e armadilhas") or "Não se aplica.",
-        "cross_decisions": section(breakdown_md, "Decisões transversais") or "Não se aplica.",
-        "conventions": section(plan, "Convenções") or "Não se aplica.",
-        "warn_actions": section(plan, "Ações ⚠️ previstas") or "Nenhuma.",
-        "checks": section(context, "Checks") or "",
-        "quality_steps": section(context, "Passos de qualidade") or "Nenhum.",
-        "findings": findings or "Primeira rodada: não há achados.",
+        "reading": reading_list(ctx, task, kind, scenarios),
+        "sources_commit": git("rev-parse", "HEAD", cwd=ctx.main),
+        "findings": (f"Leia `{round_file(ctx, task, rnd - 1)}`: a seção **Achados** é o que esta rodada corrige."
+                     if kind == "implement" and (rnd > 1 or integration) else "Primeira rodada: não há achados."),
         "decisions": "\n".join(f"- {q['id']} ({q['kind']}): {q.get('text', '')}" + (f" → {q['answer']}" if q.get("answer") else "") for q in decisions) or "Nenhuma.",
-        "scenarios": ", ".join(ctx.scenarios_of(task)),
-        "verdict_lines": "\n".join(f"- {s}: atendido | não atendido | parcial" for s in ctx.scenarios_of(task)),
+        "scenarios": ", ".join(scenarios),
+        "verdict_lines": "\n".join(f"- {s}: atendido | não atendido | parcial" for s in scenarios),
         "round_file": round_file(ctx, task, rnd),
-        "report_file": os.path.join(folder, "report.md"),
         "docs_rule": ("Rode também os passos de documentação e changelog do fluxo de entrega do repositório, nesta rodada."
                       if lean else "Deixe documentação geral e changelog como estão: rodam uma vez, depois dos merges."),
         "report_cmd": f"python3 {SELF} report" + ("" if integration else f" --task {task}"),
@@ -1527,15 +1604,25 @@ def cmd_evidence(args):
     commit = git("rev-parse", "HEAD")
     folder = os.path.join(ctx.task_dir(task), "evidence")
     os.makedirs(folder, exist_ok=True)
-    number = 1 + sum(1 for n in os.listdir(folder) if re.match(rf"^{args.scenario}-\d+\.md$", n))
-    name = f"{args.scenario}-{number:02d}.md"
-    lines = [f"# Evidência {args.scenario}", "", f"- **Commit:** {commit}", f"- **Data:** {now()}", f"- **Pasta:** {cwd}"]
+    path = os.path.join(folder, f"{args.scenario}.md")
+    text = read(path) or f"# Evidência {args.scenario}\n"
+    runs = parse_evidence(text)
+    number = len(runs) + 1
+    lines = []
+    # Commit e pasta abrem a rodada uma vez; cada execução do mesmo commit entra embaixo.
+    new_round = not runs or runs[-1]["commit"] != commit
+    if new_round:
+        lines += ["", f"## Commit {commit}", "", f"- **Pasta:** {cwd}"]
+    lines += ["", f"### Execução {number}", "", f"- **Data:** {now()}"]
+    if not new_round and runs[-1]["folder"] != cwd:
+        lines.append(f"- **Pasta:** {cwd}")
+    output = []
     if args.attach:
         if not os.path.isfile(args.attach):
             raise Refusal(f"arquivo {args.attach} não existe.")
         copied = f"{args.scenario}-{number:02d}-{os.path.basename(args.attach)}"
         shutil.copyfile(args.attach, os.path.join(folder, copied))
-        lines += [f"- **Anexo:** {copied}", "- **Código de saída:** anexo", "", "## Nota", "", args.note or ""]
+        lines += [f"- **Anexo:** {copied}", "- **Código de saída:** anexo"]
         code = "anexo"
     else:
         if not args.cmdline:
@@ -1543,15 +1630,19 @@ def cmd_evidence(args):
         # Um argumento só é uma linha de shell; vários são um comando já separado, e as aspas de cada um se preservam.
         command = args.cmdline[0] if len(args.cmdline) == 1 else shlex.join(args.cmdline)
         proc = subprocess.run(command, shell=True, capture_output=True, text=True, cwd=cwd)
-        output = (proc.stdout + proc.stderr)
-        if len(output) > EVIDENCE_MAX_CHARS:
-            output = output[:EVIDENCE_MAX_CHARS] + "\n[saída cortada]"
+        printed = (proc.stdout + proc.stderr)
+        if len(printed) > EVIDENCE_MAX_CHARS:
+            printed = printed[:EVIDENCE_MAX_CHARS] + "\n[saída cortada]"
         code = proc.returncode
-        lines += [f"- **Comando:** `{command}`", f"- **Código de saída:** {code}", "", "## Saída", "", "```text", output.rstrip(), "```"]
-        if args.note:
-            lines += ["", "## Nota", "", args.note]
-    write(os.path.join(folder, name), "\n".join(lines) + "\n")
-    out({"ok": True, "file": os.path.join(folder, name), "commit": commit, "exit_code": code,
+        # A cerca é mais longa que qualquer sequência de crases da saída: a leitura do arquivo não confunde saída com campo.
+        fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", printed)), default=0))
+        lines += [f"- **Comando:** `{command}`", f"- **Código de saída:** {code}"]
+        output = ["", f"{fence}text", printed.rstrip(), fence]
+    if args.note:
+        lines.append(f"- **Nota:** {one_line(args.note)}")
+    lines += output
+    write(path, text.rstrip("\n") + "\n" + "\n".join(lines) + "\n")
+    out({"ok": True, "file": path, "run": number, "commit": commit, "exit_code": code,
          "passed": code in (0, "anexo")})
 
 
@@ -1560,10 +1651,10 @@ def write_report(ctx, task):
     rnd = data.get("round", 0)
     _, verdicts = round_result(ctx, task, rnd)
     evidence = evidence_files(ctx, task)
-    spec_scenarios = {s["id"]: s for s in parse_scenarios(read(os.path.join(ctx.spec_dir, "spec.md"), ""))[0]}
+    spec_scenarios = {s["id"]: s for s in ctx.spec_scenarios()}
     rows = ["| Cenário | Título | Teste que o cobre | Resultado | Evidência |", "|---|---|---|---|---|"]
     for scenario in ctx.scenarios_of(task):
-        files = ", ".join(f"`evidence/{e['file']}`" for e in evidence.get(scenario, [])) or "—"
+        files = evidence_link(scenario, evidence.get(scenario))
         result = verdicts.get(scenario, "—")
         if data.get("accepted_by") and result != "atendido":
             result += f" (aceito pelo usuário, {data['accepted_by']})"
@@ -1594,15 +1685,19 @@ def cmd_report(args):
     owner = {s: t["id"] for t in ctx.breakdown()["tasks"] for s in t.get("scenarios", [])}
     lean = ctx.state.get("lean")
     spec_evidence = evidence_files(ctx, INTEGRATION)
-    titles = {s["id"]: s["title"] for s in parse_scenarios(read(os.path.join(ctx.spec_dir, "spec.md"), ""))[0]}
-    rows = ["| Cenário | Título | Task | Teste que o cobre | Resultado | Evidência |", "|---|---|---|---|---|---|"]
+    # O teste que cobre o cenário e a rodada da task moram no relatório da task; aqui fica o resultado na integração.
+    rows = ["| Cenário | Task | Resultado | Evidência |", "|---|---|---|---|"]
+    task_evidence = {}
     for scenario in ctx.scenarios_of(INTEGRATION):
-        task = owner.get(scenario, "—")
-        if lean and task != "—":
-            files = ", ".join(f"`tasks/{task}/evidence/{e['file']}`" for e in evidence_files(ctx, task).get(scenario, [])) or "—"
+        task = owner.get(scenario)
+        if lean and task:
+            if task not in task_evidence:
+                task_evidence[task] = evidence_files(ctx, task)
+            files = evidence_link(scenario, task_evidence[task].get(scenario), f"tasks/{task}/evidence/")
         else:
-            files = ", ".join(f"`evidence/{e['file']}`" for e in spec_evidence.get(scenario, [])) or "—"
-        rows.append(f"| {scenario} | {titles.get(scenario, '')} | `{task}` | _preencher_ | _preencher_ | {files} |")
+            files = evidence_link(scenario, spec_evidence.get(scenario))
+        link = f"[`{task}`](tasks/{task}/report.md)" if task else "—"
+        rows.append(f"| {scenario} | {link} | _preencher_ | {files} |")
     questions = load_questions(questions_path(ctx))
     for task in graph["merge_order"]:
         questions += [dict(q, task=task) for q in load_questions(questions_path(ctx, task))]
@@ -1623,7 +1718,7 @@ def cmd_report(args):
                                 "decisions": "\n".join(decisions) or "Nenhuma decisão do orquestrador.",
                                 "accepted": "\n".join(accepted) or "Nenhum desvio aceito.",
                                 "lessons": "\n".join(lessons) or "_Nenhum bloqueio, rodada extra ou mudança de cenário no log._"}))
-    out({"ok": True, "report": path, "fill": ["Teste que o cobre", "Resultado", "O que revisar: caminhos críticos", "Lições"]})
+    out({"ok": True, "report": path, "fill": ["Resultado", "O que revisar: caminhos críticos", "Lições"]})
 
 
 # ---------------------------------------------------------------- argumentos
@@ -1640,6 +1735,9 @@ Arquivos escritos por este CLI (não edite à mão):
   <spec>/tasks/<id>/state.json   status, round, commits{rodada: sha}, last_return, blocked_from, accepted_by
   <spec>/log.jsonl               uma linha por evento: ts, event, spec, task, round, commit, detail
   <spec>/questions.md            '## Q-NNN · tipo · fase' + campos '- **Campo:** valor'
+  <spec>/[tasks/<id>/]evidence/CA-NN.md   um arquivo por cenário: '## Commit <sha>' abre cada rodada,
+                                 '### Execução N' cada comando rodado, com data, comando, código de saída e saída
+  <spec>/[tasks/<id>/]briefings/ um índice por disparo: papel, regras, o que ler (caminho e seção) e o da rodada
 O agente escreve o breakdown.json; o formato está em references/state.md.
 """
 

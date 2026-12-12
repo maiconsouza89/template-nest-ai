@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { organizationCreatedPath } from '@/lib/navigation';
+import { syncActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
   getAuthenticatedApi,
@@ -13,6 +14,9 @@ import { createOrganizationAction } from './actions';
 import { initialCreateState } from './create-form-state';
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
+vi.mock('@/lib/session/active-organization', () => ({
+  syncActiveOrganization: vi.fn(),
+}));
 vi.mock('@/lib/session/current-user', () => ({
   getAuthenticatedApi: vi.fn(),
   endRefusedSession: vi.fn(),
@@ -34,6 +38,7 @@ describe('createOrganizationAction', () => {
   beforeEach(() => {
     vi.mocked(getAuthenticatedApi).mockReset();
     vi.mocked(endRefusedSession).mockReset();
+    vi.mocked(syncActiveOrganization).mockReset();
     vi.mocked(redirect)
       .mockReset()
       .mockImplementation(() => {
@@ -54,7 +59,7 @@ describe('createOrganizationAction', () => {
     expect(getAuthenticatedApi).not.toHaveBeenCalled();
   });
 
-  it('goes to the organization created, telling it was', async () => {
+  it('goes to the organization created, the active one now, telling it was', async () => {
     vi.mocked(getAuthenticatedApi).mockResolvedValue(
       fake.client(await fake.signIn(ANA)),
     );
@@ -69,6 +74,9 @@ describe('createOrganizationAction', () => {
     )) as FakeAuthReport;
     const created = memberships.find(
       (member) => member.organizationId !== FAKE_ORGANIZATION.id,
+    );
+    expect(syncActiveOrganization).toHaveBeenCalledWith(
+      created!.organizationId,
     );
     expect(redirect).toHaveBeenCalledWith(
       organizationCreatedPath(created!.organizationId, 'Globex'),
@@ -91,6 +99,7 @@ describe('createOrganizationAction', () => {
       formError: 'Confirme seu email para criar uma organização.',
       unverified: true,
     });
+    expect(syncActiveOrganization).not.toHaveBeenCalled();
     expect(redirect).not.toHaveBeenCalled();
   });
 

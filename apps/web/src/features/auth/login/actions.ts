@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { problemFieldErrors, problemMessage } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
 import { issueFieldErrors, refusedMessages } from '@/lib/form/form-state';
+import { resetActiveOrganization } from '@/lib/session/active-organization';
 import { safeNext } from '@/lib/session/safe-next';
 import { signIn } from '@/lib/session/sign-in';
 import { emailSchema } from '../account-schemas';
@@ -26,8 +27,8 @@ const loginSchema = z.object({
 });
 
 /**
- * Signs in: checks the form, asks the API for a session, writes its cookie
- * and goes to `next`.
+ * Signs in: checks the form, asks the API for a session, writes its cookie,
+ * chooses the active organization again and goes to `next`.
  */
 export async function login(
   _previous: LoginFormState,
@@ -55,6 +56,8 @@ export async function login(
       : { values, formError: problemMessage(answer.problem, LOGIN_PROBLEMS) };
   }
 
+  // The cookie of the active organization may be of another session.
+  await resetActiveOrganization();
   redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
 }
 

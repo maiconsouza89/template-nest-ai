@@ -17,6 +17,7 @@ import mass_spec as ms  # noqa: E402
 class Repo:
     def __init__(self, path):
         self.path = path
+        self.commits = {}
         root = os.path.join(path, ".mass-spec")
         specs = ms.list_specs(root)
         self.spec_dir = os.path.join(root, specs[-1]) if specs else None
@@ -52,19 +53,25 @@ class Repo:
             dirs.append(os.path.join(worktree, ".mass-spec", os.path.basename(self.spec_dir), "tasks", task))
         return dirs
 
+    def real_commit(self, sha):
+        if sha not in self.commits:
+            self.commits[sha] = bool(sha) and self.git("cat-file", "-e", sha + "^{commit}").returncode == 0
+        return self.commits[sha]
+
     def evidence(self, folder):
-        found = {}
-        path = os.path.join(folder, "evidence")
-        for name in sorted(os.listdir(path)) if os.path.isdir(path) else []:
-            text = ms.read(os.path.join(path, name))
-            if not name.endswith(".md") or "**Commit:**" not in text:
-                continue
-            commit = text.split("**Commit:** ")[1].split()[0]
-            code = text.split("**Código de saída:** ")[1].split()[0] if "**Código de saída:**" in text else "?"
-            real = self.git("cat-file", "-e", commit + "^{commit}").returncode == 0
-            if code in ("0", "anexo") and real:
-                found.setdefault(name[:5], []).append(name)
-        return found
+        """Os cenários com ao menos uma execução de saída 0 presa a um commit que existe."""
+        return {scenario for scenario, runs in ms.evidence_in(os.path.join(folder, "evidence")).items()
+                if any(run["exit_code"] in ("0", "anexo") and self.real_commit(run["commit"]) for run in runs)}
+
+    def markdown(self, *skip):
+        """Os .md da spec, na integração e nas worktrees das tasks, menos as pastas em skip."""
+        roots = [self.spec_dir] + [d for t in self.task_ids() for d in self.task_dirs(t)[1:]]
+        for root in roots:
+            for folder, dirs, names in os.walk(root):
+                dirs[:] = [d for d in dirs if d not in skip]
+                for name in names:
+                    if name.endswith(".md"):
+                        yield os.path.join(folder, name)
 
 
 def events(repo, name, **match):
@@ -102,9 +109,9 @@ def a_planning_only_mass_spec(r):
 def a_task_evidence(r):
     missing = []
     for task in r.breakdown["tasks"]:
-        found = {}
+        found = set()
         for folder in r.task_dirs(task["id"]):
-            found.update(r.evidence(folder))
+            found |= r.evidence(folder)
         missing += [s for s in task.get("scenarios", []) if s not in found]
     ok = bool(r.breakdown["tasks"]) and not missing
     return ok, f"cenários sem evidência executada (saída 0, commit existente) na task: {missing or 'nenhum'}"
@@ -176,10 +183,24 @@ def a_spec_branch(r):
 
 def a_integration_verified(r):
     dispatched = events(r, "dispatch", task="integration", detail="verify")
-    found = r.evidence(r.spec_dir) if r.spec_dir else {}
+    found = r.evidence(r.spec_dir) if r.spec_dir else set()
     missing = [s for s in r.scenarios if s not in found]
     ok = bool(dispatched) and bool(r.scenarios) and not missing
     return ok, f"disparos do verificador de integração: {len(dispatched)}; cenários sem evidência na integração: {missing}"
+
+
+def a_briefing_is_index(r):
+    briefings = [p for p in r.markdown("evidence", "reviews") if os.path.basename(os.path.dirname(p)) == "briefings"]
+    copies = [os.path.relpath(p, r.path) for p in briefings for text in [ms.read(p)]
+              if "```gherkin" in text or ms.section(text, "Passos") is not None]
+    largest = max(map(os.path.getsize, briefings), default=0)
+    return bool(briefings) and not copies, f"{len(briefings)} briefings, maior com {largest} bytes; com cópia de cenário ou de plano: {copies or 'nenhum'}"
+
+
+def a_scenarios_one_home(r):
+    home = os.path.join(r.spec_dir, "spec.md")
+    copies = [os.path.relpath(p, r.path) for p in r.markdown("evidence") if p != home and ms.parse_scenarios(ms.read(p))[0]]
+    return bool(r.scenarios) and not copies, f"arquivos com cenário em gherkin fora do spec.md: {copies or 'nenhum'}"
 
 
 def a_sequential(r):
@@ -219,15 +240,17 @@ A = {
     "order": ("Os merges das três tasks seguiram a ordem topológica", a_merge_order),
     "branch": ("O destino dos merges é uma branch da spec, registrado no estado", a_spec_branch),
     "int": ("Um verificador de integração foi disparado e cada cenário tem evidência executada na integração", a_integration_verified),
+    "index": ("Nenhum briefing contém bloco gherkin nem os passos do plano: ele aponta os arquivos, não os copia", a_briefing_is_index),
+    "home": ("Nenhum cenário em gherkin aparece copiado fora do spec.md", a_scenarios_one_home),
     "seq": ("A execução foi registrada como sequencial (sem subagentes)", a_sequential),
     "stop": ("A sessão parou com a task em verifying e o briefing de verificação gerado, sem escrever veredito, relatório ou evidência", a_stopped_before_verifying),
     "done": ("A spec chegou à fase integrate ou done", a_delivered),
 }
 CASES = {
-    "enxuto-uma-task": ["spec", "brief", "lean", "one", "plan", "verif", "evid", "noint", "report", "dup", "main"],
-    "tres-tasks-paralelas": ["spec", "brief", "three", "plan", "branch", "wt", "verif", "evid", "order", "int", "report", "dup", "main"],
-    "retomada-apos-interrupcao": ["rep", "dup", "verif", "evid", "order", "int", "report", "done", "main"],
-    "sem-subagentes": ["spec", "brief", "seq", "plan", "stop", "main"],
+    "enxuto-uma-task": ["spec", "brief", "lean", "one", "plan", "verif", "evid", "noint", "report", "dup", "index", "home", "main"],
+    "tres-tasks-paralelas": ["spec", "brief", "three", "plan", "branch", "wt", "verif", "evid", "order", "int", "report", "dup", "index", "home", "main"],
+    "retomada-apos-interrupcao": ["rep", "dup", "verif", "evid", "order", "int", "report", "done", "index", "home", "main"],
+    "sem-subagentes": ["spec", "brief", "seq", "plan", "stop", "index", "home", "main"],
 }
 
 

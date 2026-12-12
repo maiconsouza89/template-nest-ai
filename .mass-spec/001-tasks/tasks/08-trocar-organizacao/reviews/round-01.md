@@ -1,0 +1,25 @@
+# Rodada 01 de 08-trocar-organizacao
+
+## Veredito
+
+- CA-06: atendido
+- CA-07: atendido
+
+## Achados
+
+Nenhum. O que foi conferido no commit `5b15fab`:
+
+- **CA-06.** `apps/web/test/e2e/active-organization-switch.e2e-spec.ts:72` exercita o cenário inteiro: ana na Acme e na Globex, uma tarefa em cada, Acme ativa, em `/tasks`; clica em "Organização ativa: Acme" no `banner`; o `menu` tem os itens "Acme" (`aria-checked="true"`) e "Globex" (`aria-checked="false"`), nessa ordem; o axe roda com o menu aberto; escolhe "Globex": URL `/tasks`, cabeçalho "Globex", título "Tarefas da Globex", a tarefa da Globex presente e a da Acme ausente. Passa (`evidence/CA-06.md`, execução 1). Por fora do teste, um script Playwright contra o build standalone e a API falsa, sem o runner de testes, fez o mesmo e passou (`evidence/CA-06.md`, execução 2, e as capturas 3 e 4).
+- **CA-07.** `active-organization-switch.e2e-spec.ts:97` parte de `/tasks/<id>` de uma tarefa da Acme (confere o título no formulário), troca para "Globex" pelo cabeçalho e confere `/tasks`, o cabeçalho "Globex" e a lista só com a tarefa da Globex. Passa (`evidence/CA-07.md`, execução 1). Por fora do teste: o mesmo script, partindo da página da tarefa "Relatório da Acme", termina em `/tasks` com a lista da Globex (`evidence/CA-07.md`, execução 2, e as capturas 3 e 4).
+- **Contrato.** A task não expõe contrato. Consome `chooseOrganizationAction` de `01-organizacao-ativa` como está (`actions.ts` não mudou), com `organizationId` e, nas páginas de tarefas, `redirectTo`; o botão do cabeçalho mantém o nome acessível "Organização ativa: <nome>" e o texto `<nome>`, e os e2e de `active-organization.e2e-spec.ts` e `active-organization-changes.e2e-spec.ts` passam sem mudança.
+- **Limites.** Nenhum teste existente foi alterado ou removido: o diff só acrescenta `active-organization-switch.e2e-spec.ts` e `switch-destination.spec.ts`. A única ação ⚠️, o `dropdown-menu` do shadcn, está em **Ações ⚠️ previstas** e em Q-025; `apps/web/package.json` e `pnpm-lock.yaml` não mudaram. O nome da organização é renderizado como texto. Nenhuma chamada à API do navegador: o menu só chama a Server Action. `layout.tsx` não mudou.
+- **Checks**, rodados da raiz da worktree: `pnpm lint` passou; `pnpm build --force` (depois de apagar `apps/web/.next`) passou; `pnpm test` passou (API 97, web 444, com os 7 de `switch-destination.spec.ts`); `pnpm test:int` passou (61); `pnpm test:e2e` com `E2E_WEB_PORT=3918 E2E_FAKE_API_PORT=4918` passou na terceira execução (API 172, web 219). As duas primeiras falharam por causas fora da unidade, descritas nas observações.
+
+## Observações de convenção
+
+- **E2e instável anterior à unidade (`document-title` no axe).** Na primeira execução completa de `pnpm test:e2e`, três testes de organização falharam no axe só com `document-title` (o `<title>` ainda não chegou depois da navegação no cliente): `organization-invitations.e2e-spec.ts:203` (CA-26), `organization-members.e2e-spec.ts:68` (CA-17) e `organization-roles.e2e-spec.ts:182` (CA-29). É o mesmo defeito já registrado na rodada 01 de `01-organizacao-ativa`. Comparação feita aqui, com os três arquivos e `--repeat-each=4`: no commit base `967922d`, numa cópia isolada (`git archive` + `pnpm install --offline`), 1 falha em 108; no `HEAD`, 0 em 108 (e 1 em 52 numa rodada anterior com `--repeat-each=2`). Não há sinal de que a unidade piorou a taxa. Não reprova, mas pode derrubar o `pnpm test:e2e` da integração; vale esperar o título antes do axe em outra entrega.
+- **Segunda execução do `pnpm test:e2e` caiu por ambiente.** O `api:test:e2e` falhou com "Failed to connect to Reaper" do testcontainers (outros agentes usavam o Docker ao mesmo tempo), e o Turborepo interrompeu o web no meio. A terceira execução passou inteira.
+- **Desvio do plano sem efeito no comportamento.** O plano pedia `usePathname()` e `useSearchParams()`; o `organization-switcher.tsx` lê `location.pathname` e `location.search` no momento da escolha, com o motivo num comentário. O destino é o mesmo, coberto pelo e2e (`/tasks/new`, `/tasks?status=doing&cursor=…` → `/tasks?status=doing`, `/organizations` fica).
+- **`dropdown-menu.tsx` mudado depois do CLI.** O `DropdownMenuContent` ganhou a prop `container`, repassada ao `Portal`, para o menu abrir dentro do `banner` (no `body`, o axe acusaria conteúdo fora de landmark). `docs/web/reference/componentes.md` manda revisar o diff como código próprio e lista "o que o template mudou no que a CLI gerou": a mudança deve entrar nessa lista na fase `integrate`, junto do `Dropdown Menu` na lista de componentes existentes.
+- **Comentário impreciso no e2e.** Em `signInToAcmeAndGlobex`, "With several organizations, the login chooses the first: Acme" descreve o `signIn()` de `support.ts`, que escolhe a primeira no modal; o login em si abre o modal.
+- **Sem teste da conta com uma organização só.** O plano diz que, com uma organização, o menu abre com ela marcada; nenhum teste abre o menu nesse caso. Fora dos cenários desta task.

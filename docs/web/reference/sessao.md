@@ -6,7 +6,7 @@ A sessão é da API: ela a guarda no banco e decide se ainda vale. O web só gua
 
 ## Cookie
 
-O web guarda um cookie só, `__Host-Http-session`.
+O cookie da sessão é o `__Host-Http-session`. O web guarda mais um, o `__Host-Http-organization`, com a organização ativa, que não diz nada sobre a sessão; veja [Organização ativa](organizacao-ativa.md#cookie).
 
 | Atributo | Valor | Por quê |
 |---|---|---|
@@ -41,7 +41,7 @@ Todos os arquivos que leem cookie ou chamam a API são `server-only`.
 
 | Arquivo | O que exporta |
 |---|---|
-| `cookie.ts` | O nome e os atributos do cookie, `EXPIRED_SESSION_COOKIE` e `sessionStateOf()`, a leitura do proxy. Não conhece o Next. |
+| `cookie.ts` | O nome e os atributos do cookie, `EXPIRED_SESSION_COOKIE` e `sessionStateOf()`, a leitura do proxy; e o nome, a validade e o `EXPIRED_ORGANIZATION_COOKIE` do cookie da organização ativa. Não conhece o Next. |
 | `session.ts` | `getSessionToken()`, `writeSession()` e `deleteSession()`, sobre o `cookies()` do Next. |
 | `current-user.ts` | `getAuthenticatedApi()`, `fetchUser()`, `getCurrentUser()` e `endRefusedSession()`. |
 | `end-session.ts` | `dropRefusedSession()`, de `/session/end`. |
@@ -49,6 +49,8 @@ Todos os arquivos que leem cookie ou chamam a API são `server-only`.
 | `sign-out.ts` | `signOut()`. |
 | `safe-next.ts` | `safeNext()`, `loginPath()`, `endSessionPath()` e o destino padrão do login. Funções puras. |
 | `route-access.ts` | `decideRouteAccess()`, a decisão do proxy. Função pura. |
+| `active-organization.ts` | `readActiveOrganization()`, `writeActiveOrganization()`, `deleteActiveOrganization()`, `syncActiveOrganization()` e `resetActiveOrganization()`; veja [Organização ativa](organizacao-ativa.md). |
+| `active-organization-choice.ts` | `activeOrganizationOf()` e `organizationToKeep()`, a decisão da organização ativa. Funções puras. |
 
 | Função | O que faz | Chama a API |
 |---|---|---|
@@ -121,11 +123,12 @@ O login fica em `apps/web/src/features/auth/login/actions.ts`, e o logout, em `a
 
 | Ação | Passos |
 |---|---|
-| `login` | Confere a forma dos campos com Zod. Chama `signIn()`. Se a API aceitar, redireciona para o `next`. |
-| `logout` | Chama `signOut()` e redireciona para `/`. |
+| `login` | Confere a forma dos campos com Zod. Chama `signIn()`. Se a API aceitar, escolhe de novo a organização ativa, com `resetActiveOrganization()`, e redireciona para o `next`. |
+| `logout` | Chama `signOut()`, apaga o cookie da organização ativa, com `deleteActiveOrganization()`, e redireciona para `/`. |
 
 - **Contra fixação de sessão**, o login leva à API o cookie da sessão que o navegador já tinha: a API a encerra ao abrir a nova, e o web grava o cookie novo. Um login recusado não mexe na sessão que o navegador tinha.
 - O cadastro, que entra em seguida, faz o mesmo pelo `signIn()`; veja [Páginas de conta](paginas-de-conta.md#cadastro).
+- **O login não confia no cookie da organização ativa que o navegador já tinha:** ele pode ser de outra sessão. Com uma organização só, ela vira a ativa; com várias, a página de destino abre o modal de escolha. Veja [Quando a organização ativa muda](organizacao-ativa.md#quando-a-organização-ativa-muda).
 - Com a API travada, o logout espera até 3 s antes de apagar o cookie. A sessão que ficou na API termina quando vencer.
 - Os erros do formulário seguem o [padrão de erros](componentes.md#erros-de-formulário).
 

@@ -1,18 +1,7 @@
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { FieldFrame, type FieldFrameProps } from './field-frame';
 
-interface FormFieldProps extends React.ComponentProps<typeof Input> {
-  id: string;
-  label: string;
-  /** What the field asks for, shown under it. */
-  description?: string;
-  error?: string;
-}
+type FormFieldProps = React.ComponentProps<typeof Input> & FieldFrameProps;
 
 /** A labelled input of a form, with its error under it. */
 export function FormField({
@@ -22,23 +11,9 @@ export function FormField({
   error,
   ...input
 }: FormFieldProps) {
-  const descriptionId = description ? `${id}-description` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
   return (
-    <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        {...input}
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={
-          [descriptionId, errorId].filter(Boolean).join(' ') || undefined
-        }
-      />
-      {description && (
-        <FieldDescription id={descriptionId}>{description}</FieldDescription>
-      )}
-      {error && <FieldError id={errorId}>{error}</FieldError>}
-    </Field>
+    <FieldFrame id={id} label={label} description={description} error={error}>
+      {(control) => <Input {...input} {...control} />}
+    </FieldFrame>
   );
 }

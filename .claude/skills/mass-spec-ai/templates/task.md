@@ -1,6 +1,6 @@
 # <NN-slug>: <o que a task entrega>
 
-<!-- Rígido: a seção Cenários, com cada cenário copiado do spec.md sem mudar um caractere (título e bloco gherkin); `validate` compara. O resto é livre. -->
+<!-- Rígido: a seção Cenários, com uma linha "- CA-NN: <título>" por cenário, o título igual ao do spec.md; `validate` compara. O gherkin mora só no spec.md. O resto é livre. -->
 
 ## Entrega
 
@@ -8,11 +8,7 @@
 
 ## Cenários
 
-### CA-01: <título, igual ao do spec.md>
-
-```gherkin
-<igual ao do spec.md>
-```
+- CA-01: <título, igual ao do spec.md>
 
 ## Dependências
 

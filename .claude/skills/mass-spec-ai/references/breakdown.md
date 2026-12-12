@@ -5,6 +5,7 @@
 - Passos
 - Recortar as tasks
 - Dependências: `contract` ou `merge`
+- O `task.md`
 - Contratos
 - O `breakdown.md`
 - Fim da fase
@@ -35,6 +36,10 @@ Pergunte, para cada dependência: a task precisa do **código** da outra rodando
 
 Prefira `contract`: é ele que dá o paralelismo. Use `merge` quando um stub mentiria, isto é, quando o comportamento da outra task, e não só o formato, decide os cenários desta.
 
+## O `task.md`
+
+A seção Cenários lista só o ID e o título de cada cenário, uma linha por cenário (`- CA-01: Definir o prazo de uma tarefa`). O gherkin mora no `spec.md`; `validate` confere que cada ID existe lá e que o título é o mesmo.
+
 ## Contratos
 
 Toda task tem `contract.md`. Cada item exposto leva ao menos um exemplo concreto, com valores reais: requisição e resposta, payload, chamada. Se o repositório tem o contrato em formato de máquina (OpenAPI, schema, tipo), aponte o arquivo e o trecho; o verificador compara com o gerado. Um contrato compartilhado mora na primeira task que o implementa; as outras o referenciam pelo id da task, entre crases. Uma task que não expõe nada a outra tem o arquivo com a linha `Sem contrato: <motivo>`.
@@ -43,9 +48,12 @@ Toda task tem `contract.md`. Cada item exposto leva ao menos um exemplo concreto
 
 - **Pontos de conflito**: os arquivos que várias tasks vão tocar (migrations, registros de rotas ou módulos, arquivos gerados, lockfile, config). Cada um sai com uma decisão: serializar as tasks (vira dependência `merge`), eleger uma dona, ou uma regra de regeneração no merge.
 - **Recursos isolados**: portas e bancos por worktree, quando os testes de duas tasks colidiriam.
-- **Decisões transversais**: o que tasks planejadas em separado precisam decidir igual (modelo de dados, nomes, onde mora uma regra compartilhada). Esta seção vai inteira para todos os briefings. Uma decisão que vale para o projeto inteiro vira ADR, se o repositório usa ADRs.
+- **Decisões transversais**: o que mais de uma task precisa decidir igual e nenhum contrato diz (modelo de dados, nomes, onde mora uma regra compartilhada). Todo subagente lê a seção inteira, então ela não repete outro arquivo:
+  - forma de rota, payload ou erro fica no contrato da task dona; aqui, uma linha que o cita ("Rota de criação: contrato de `01-api`");
+  - uma decisão que só uma task usa fica no plano dela;
+  - uma decisão que vale para o projeto inteiro vira ADR, se o repositório usa ADRs.
 - **Plano de integração**: o que fazer a cada merge (atualizar com a base, regenerar gerados, renumerar migrations, trocar stubs pela implementação real, rodar os cenários da task e os das já integradas, rodar os checks) e onde cai cada passo do fluxo de entrega do repositório: passos de qualidade, por task; documentação e changelog, uma vez, na fase `integrate` (no modo enxuto, no fim da task).
-- **Evidências previstas**: por cenário, o comando ou a observação que o evidencia. O que o repositório não tem como evidenciar é pergunta desta fase.
+- **Evidências previstas**: responda, para cada cenário, "o repositório consegue evidenciar isto?". O teste automatizado de um cenário é descrito no plano da task, não aqui: a tabela lista só os cenários cuja evidência é outra coisa (uma tela, uma chamada por fora, uma observação), com o comando ou a observação. O que o repositório não tem como evidenciar é pergunta desta fase.
 
 ## Fim da fase
 

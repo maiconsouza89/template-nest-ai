@@ -1,0 +1,105 @@
+{
+  "spec": "001-tasks",
+  "title": "Módulo de tasks",
+  "phase": "done",
+  "wave": 3,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/001-tasks",
+  "execution": "subagents",
+  "single_worktree": null,
+  "approvals": {
+    "spec": {
+      "question": "Q-017",
+      "at": "2026-12-10T13:22:56Z"
+    },
+    "breakdown": {
+      "question": "Q-018",
+      "at": "2026-12-10T13:44:59Z"
+    },
+    "wave-1": {
+      "question": "Q-027",
+      "at": "2026-12-10T14:11:31Z"
+    },
+    "wave-2": {
+      "question": "Q-031",
+      "at": "2026-12-10T15:13:04Z"
+    },
+    "wave-3": {
+      "question": "Q-034",
+      "at": "2026-12-10T23:14:48Z"
+    },
+    "final": {
+      "question": "Q-049",
+      "at": "2026-12-11T19:59:21Z"
+    }
+  },
+  "tasks": {
+    "01-organizacao-ativa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/01-organizacao-ativa",
+      "branch": "task/001-tasks/01-organizacao-ativa",
+      "base": "cc0d6ec3b30d2522e2e778122a2fdae5db94cd0f",
+      "merged": true
+    },
+    "03-listar-tarefas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/03-listar-tarefas",
+      "branch": "task/001-tasks/03-listar-tarefas",
+      "base": "d42a3723b98dda1f7ea156d24208255c2c415ff9",
+      "merged": true
+    },
+    "02-acompanhar-mudancas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/02-acompanhar-mudancas",
+      "branch": "task/001-tasks/02-acompanhar-mudancas",
+      "base": "505c92409c9a1edfedc1580b392ebfab8e23f3c1",
+      "merged": true
+    },
+    "04-filtrar-e-paginar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/04-filtrar-e-paginar",
+      "branch": "task/001-tasks/04-filtrar-e-paginar",
+      "base": "b39d71f5722577a4e3f38738bd63f04ec0c84fa8",
+      "merged": true
+    },
+    "06-ver-e-editar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/06-ver-e-editar",
+      "branch": "task/001-tasks/06-ver-e-editar",
+      "base": "0c09da7a65adead2f213e1fd8884cef1a8a15b00",
+      "merged": true
+    },
+    "05-criar-tarefa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/05-criar-tarefa",
+      "branch": "task/001-tasks/05-criar-tarefa",
+      "base": "236112e755ad8d7432bb048ce896c0e4d617642d",
+      "merged": true
+    },
+    "07-excluir-tarefa": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/07-excluir-tarefa",
+      "branch": "task/001-tasks/07-excluir-tarefa",
+      "base": "95117d4d33ce2d2f8384c43890c352402547ef41",
+      "merged": true
+    },
+    "08-trocar-organizacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/001-tasks/08-trocar-organizacao",
+      "branch": "task/001-tasks/08-trocar-organizacao",
+      "base": "967922deb41277942b875276efb7c9cd2651fb34",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "a2231bf9b1bb4634681a0877677d02c177ddc5bf",
+  "baseline": {
+    "head": "43c13e2455529efbf1cf66934f4011437f934ee2",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "de8df4a9e88f6c85e6338984cff2409179016f4c"
+    }
+  }
+}

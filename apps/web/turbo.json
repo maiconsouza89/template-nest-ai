@@ -12,7 +12,7 @@
     },
     "test:e2e": {
       "dependsOn": ["build"],
-      "passThroughEnv": ["$TURBO_EXTENDS$", "PLAYWRIGHT_*"]
+      "passThroughEnv": ["$TURBO_EXTENDS$", "PLAYWRIGHT_*", "E2E_*"]
     }
   }
 }

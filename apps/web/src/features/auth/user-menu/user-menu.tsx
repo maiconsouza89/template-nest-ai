@@ -7,7 +7,7 @@ import { logout } from './actions';
 
 /**
  * What the header shows about the session. With one: the email, the links
- * to the organizations and to the account, and the button to sign out.
+ * to the organizations, to the tasks and to the account, and the button to sign out.
  * Without one: the links to sign in and to sign up.
  */
 export async function UserMenu() {
@@ -41,6 +41,9 @@ export async function UserMenu() {
         className="underline-offset-4 hover:underline"
       >
         Organizações
+      </Link>
+      <Link href="/tasks" className="underline-offset-4 hover:underline">
+        Tarefas
       </Link>
       <Link href="/account" className="underline-offset-4 hover:underline">
         Conta

@@ -1,0 +1,10 @@
+{
+  "task": "06-ver-e-editar",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "bd661ef87cdd2aa5c41dcb31eabadcb6a7a1132c"
+  },
+  "proposals": [],
+  "last_return": "Commit bd661ef: página /tasks/<id> com not-found, formulário de edição, task-fields.ts, task-problems.ts, FormTextarea e FormSelect, useFieldChecks com textarea e select, shadcn textarea e native-select, no-organization.tsx na raiz da feature. e2e novo com CA-27 a CA-31; os cinco checks passam. Desvios: find-task.api.ts na raiz da feature, fora das áreas do breakdown.json (lint flow-not-to-flow); useFieldChecks com opção optional e TASK_OPTIONAL_FIELDS, que a 05-criar-tarefa deve passar; toLocalInput mantém segundos; edit/actions.spec.ts além do plano. Não aplicado, fora das áreas: duplicação entre task-detail.tsx e task-list.tsx; refusedState repetido. A conferir: o PATCH sempre leva título e status e sobrescreve status mudado por outra pessoa. Contratos de 03 e 01 lidos depois, sem divergência."
+}

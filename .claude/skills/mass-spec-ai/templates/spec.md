@@ -14,11 +14,11 @@
 
 ## Premissas
 
-<!-- O que foi inferido do código, com o arquivo de onde saiu. O que o repositório documenta entra como link, não como cópia. -->
+<!-- Decisões de produto e de comportamento observável. O que foi inferido do código descreve o comportamento e cita o arquivo de onde saiu, sem o nome da função, do decorator ou da constante: o "como" fica para o breakdown e os planos. O que o repositório documenta entra como link, não como cópia. -->
 
 ## Domínio e armadilhas
 
-<!-- Relações que não são óbvias, bibliotecas com comportamento traiçoeiro, casos de borda conhecidos. -->
+<!-- O porquê que o código não mostra: relações que não são óbvias, comportamento traiçoeiro, casos de borda. O que já é um limite ou um cenário fica só lá, sem repetir aqui. -->
 
 ## Limites
 

@@ -2,6 +2,35 @@
 
 ## Não lançado
 
+### 2026-12-10 — Organização ativa e tarefas no web
+
+O web passa a ter uma organização ativa, escolhida depois do login e mostrada no cabeçalho, e as páginas de tarefas dela: listar com filtro por status, criar, ver, editar e excluir. A API não muda, e `pnpm generate` não altera nada.
+
+- **Organização ativa.** Fica no cookie `__Host-Http-organization`, do web, só como preferência: a API confere a participação a cada chamada. `readActiveOrganization()`, de `src/lib/session/active-organization.ts`, decide pelo cookie e pelas organizações da conta: com uma, ela é a ativa, sem perguntar; com várias e sem escolha válida, o modal **Escolha a organização** abre sobre qualquer página e só fecha com uma escolha; com nenhuma, não há ativa. O modal e o menu mostram as 20 primeiras organizações.
+- **Cabeçalho.** Mostra o nome da organização ativa, que abre um menu com as organizações da conta, a ativa marcada. Trocar renderiza a página de novo; nas páginas de tarefas, leva a `/tasks`, com o filtro e sem o cursor (`switch-destination.ts`). Ganha também o link **Tarefas**.
+- **Quando ela muda.** O login escolhe de novo, sem confiar no cookie que havia, e o logout o apaga. Criar uma organização e aceitar um convite tornam essa organização a ativa; sair de uma organização põe o cookie em dia (`syncActiveOrganization()`). Quem é removido por outra conta escolhe de novo na página seguinte.
+- **Páginas de tarefas.** `/tasks` lista as tarefas da organização ativa, 20 por página, com o filtro por status e o cursor na URL; `/tasks/new` cria; `/tasks/<id>` mostra a tarefa, com o formulário de edição, em que o status muda, e a exclusão, com a confirmação em `?delete=1`. A tarefa de outra organização aparece como não encontrada. O prazo é lido e mostrado no horário de Brasília. A lista e a página de uma tarefa precisam de JavaScript e mostram um aviso sem ele; o formulário de `/tasks/new` funciona sem.
+- **Erros e avisos.** O título repetido (409 `task_title_taken`) vira erro no campo; o email não verificado tem os textos "Confirme seu email para ver as tarefas." e "Confirme seu email para mudar as tarefas."; apagar uma descrição ou um prazo gravados, o que a API não faz, vira erro no campo, sem chamar o `PATCH`. Os avisos de criação e de exclusão vão pela query string, no grupo `/tasks` de `src/lib/navigation.ts`.
+- **Estrutura.** Duas features novas, `active-organization` e `tasks`, esta com os fluxos `list/`, `create/`, `detail/`, `edit/` e `delete/`. A leitura e a escrita da organização ativa ficam em `src/lib/session/`, porque cinco features as usam.
+- **Componentes.** Entram do shadcn/ui o `Dialog`, o `DropdownMenu`, o `NativeSelect` e o `Textarea`, e em `src/components/form/`, o `FieldFrame`, o `FormSelect` e o `FormTextarea`; o `FormField` passa a usar o `FieldFrame`. O `useFieldChecks()` confere também `<textarea>` e `<select>` e ganha a opção `optional`. O `DropdownMenuContent` ganha a prop `container`, para o menu abrir dentro do cabeçalho, e não no `<body>`, fora de todo landmark.
+- **Testes.** A API falsa responde as cinco rotas de tarefas e ganha os controles `POST /__tasks`, `DELETE /__tasks/:id` e `GET /__tasks`, com os helpers `createTask()`, `deleteTaskBehind()` e `readTasks()`; o `signIn()` dos e2e escolhe a primeira organização no modal. Oito e2e novos: `active-organization`, `active-organization-changes`, `active-organization-switch`, `tasks-list`, `tasks-filter`, `task-create`, `task-edit` e `task-delete`, com o axe nas páginas, no modal e no menu. As portas dos e2e passam a aceitar `E2E_WEB_PORT` e `E2E_FAKE_API_PORT`, para duas worktrees rodarem ao mesmo tempo.
+
+Documentos: [Tarefas no web](web/reference/tarefas.md) · [Organização ativa](web/reference/organizacao-ativa.md) · [Sessão do web](web/reference/sessao.md#login-e-logout) · [Arquitetura do web](web/reference/arquitetura.md) · [Organizações no web](web/reference/organizacoes.md) · [Páginas de conta](web/reference/paginas-de-conta.md#aceitar-convite) · [Componentes](web/reference/componentes.md) · [Testes do web](web/reference/testes.md) · [Configuração do web](web/reference/configuracao.md#porta) · [Glossário](glossario.md)
+
+### 2026-12-09 — Skill `mass-spec-ai`: cada fato em um arquivo só
+
+A skill deixa de copiar o mesmo conteúdo entre os arquivos de uma spec: cada fato passa a ter um arquivo dono, e os outros apontam para ele. As fases, os gates e os papéis não mudam. **Quebra:** o formato dos arquivos muda e é o único que o CLI lê e escreve; as specs já entregues (`001-organizations-web`, `002-criar-organizacao`) ficam como estão, sem conversão.
+
+- **Briefing.** Vira um índice: papel, regras, o que é da rodada e a lista do que ler, com arquivo e seção. Não copia mais a task, o contrato, o plano nem as seções do `spec.md`. O retorno do subagente lista os arquivos lidos.
+- **Cenários.** O gherkin fica só no `spec.md`; o `task.md` lista o ID e o título de cada cenário, e o `validate` confere os dois.
+- **`spec.md`.** As Premissas guardam produto e comportamento, sem nome de função, decorator ou constante; `ready spec` avisa quando encontra um. Domínio e armadilhas não repete o que já é limite ou cenário.
+- **`breakdown.md`.** As Decisões transversais guardam só o que nenhum contrato diz e que mais de uma task usa. As Evidências previstas listam só os cenários sem teste automatizado.
+- **Convenções.** As gerais de cada área moram uma vez no `.mass-spec/context.md`, seção Convenções nova; o `plan.md` cita só as da task.
+- **Evidências e relatórios.** Um arquivo por cenário (`evidence/CA-NN.md`), com um bloco por execução. O relatório da spec traz o resultado da integração e cita o relatório de cada task.
+- **Skill.** Exemplo `prazos` reescrito, testes do CLI novos e duas asserções novas nas quatro avaliações. No fluxo do exemplo, o briefing de implementação caiu de 6,3 KB para 3,6 KB e deixou de crescer com o plano.
+
+Documentos: [Skill `mass-spec-ai`](reference/mass-spec.md) · [Spec da mudança](product/specs/mass-spec-ai/formato-2.md)
+
 ### 2026-12-09 — Criar uma organização depois do cadastro
 
 Um usuário com o email verificado passa a criar organizações, pela API e pelo web, e é `owner` de cada uma. Antes, uma organização só nascia no cadastro: quem entrou por convite e saiu da organização ficava sem nenhuma e sem como criar outra.

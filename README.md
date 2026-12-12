@@ -88,7 +88,7 @@ pnpm test:e2e      # e2e (API: PostgreSQL em container, precisa de Docker; web: 
 | [`docs/api/reference/`](docs/api/reference/) | Um documento por módulo ou assunto da API: rotas, configuração, erros, banco, testes |
 | [`docs/api/explanation/`](docs/api/explanation/) | Por que a API tem essa forma: arquitetura modular, estratégia de testes |
 | [`docs/web/`](docs/web/) | O web, nas mesmas quatro pastas: [Conhecer o web](docs/web/tutorials/conhecer-o-web.md), guias, referência e [por que o web só chama a API do servidor](docs/web/explanation/por-que-o-web-so-chama-a-api-do-servidor.md) |
-| [`docs/how-to/`](docs/how-to/), [`docs/reference/`](docs/reference/) e [`docs/explanation/`](docs/explanation/) | O que vale para o repositório inteiro: começar um projeto, configurar o GitHub, o monorepo, a entrega e o desenvolvimento com IA |
+| [`docs/how-to/`](docs/how-to/), [`docs/reference/`](docs/reference/) e [`docs/explanation/`](docs/explanation/) | O que vale para o repositório inteiro: começar um projeto, configurar o GitHub, o monorepo, a entrega, a skill `mass-spec-ai` e o desenvolvimento com IA |
 | [`docs/adr/`](docs/adr/index.md) | O porquê das decisões de arquitetura e tecnologia |
 | [`docs/glossario.md`](docs/glossario.md) | Os termos do projeto |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | O que mudou em cada versão |

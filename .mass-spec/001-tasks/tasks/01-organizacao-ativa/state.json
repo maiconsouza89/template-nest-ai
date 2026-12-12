@@ -1,0 +1,10 @@
+{
+  "task": "01-organizacao-ativa",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "27ccb2ada79ff1073affac35f6f0173ab07ffb28"
+  },
+  "proposals": [],
+  "last_return": "Commit 27ccb2a: cookie e funções de active-organization, feature active-organization (cabeçalho, gate, diálogo, action), link Tarefas, logout apaga o cookie, portas e2e por variável. CA-01/02/03/05/12 com e2e; cinco checks passam, com um e2e antigo instável (falhou 1x em 2 execuções, não repetiu). Desvios: signIn() em test/e2e/support.ts (arquivo da 03), E2E_* no passThroughEnv de apps/web/turbo.json, cast '/tasks' as Route, diálogo com open fixo sem onOpenChange. Code-review apontou: cookie não apagado nos outros signOut/endRefusedSession; contrato contraditório sobre 'com várias, apaga'."
+}

@@ -1,9 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Test ports, in the ranges of docs/reference/monorepo.md: front 3xxx, back
-// 4xxx. `test/e2e/` reaches the fake API through FAKE_API_URL.
-const WEB_URL = 'http://localhost:3901';
-const FAKE_API_URL = 'http://127.0.0.1:4901';
+// 4xxx. Another pair, for two worktrees to run at the same time, comes from
+// E2E_WEB_PORT and E2E_FAKE_API_PORT. `test/e2e/` reaches the fake API
+// through FAKE_API_URL.
+const WEB_PORT = process.env.E2E_WEB_PORT ?? '3901';
+const FAKE_API_PORT = process.env.E2E_FAKE_API_PORT ?? '4901';
+const WEB_URL = `http://localhost:${WEB_PORT}`;
+const FAKE_API_URL = `http://127.0.0.1:${FAKE_API_PORT}`;
 process.env.FAKE_API_URL = FAKE_API_URL;
 
 export default defineConfig({
@@ -23,7 +27,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node test/fake-api.ts',
-      env: { PORT: '4901' },
+      env: { PORT: FAKE_API_PORT },
       url: `${FAKE_API_URL}/health`,
       reuseExistingServer: !process.env.CI,
     },
@@ -34,7 +38,7 @@ export default defineConfig({
         'pnpm run prepare:standalone && node .next/standalone/apps/web/server.js',
       env: {
         API_URL: FAKE_API_URL,
-        PORT: '3901',
+        PORT: WEB_PORT,
         HOSTNAME: 'localhost',
       },
       url: WEB_URL,

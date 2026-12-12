@@ -170,7 +170,7 @@ O que a ação `acceptInvitation` faz:
 
 | Situação | Resultado |
 |---|---|
-| 200 | Vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| 200 | A organização do convite vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda), e a ação vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
 | 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` ou o 400 de um token malformado | Volta para a página do convite, que mostra o estado de agora: outro email ou convite que não vale mais. |
 | Sem sessão | Vai para o login, que volta à página do convite. |
 | 401 | Apaga o cookie e vai para o login, que volta à página do convite; veja [Sessão recusada](sessao.md#sessão-recusada). |

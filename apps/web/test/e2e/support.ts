@@ -8,6 +8,7 @@ import {
   type FakeAuthReport,
   type FakeEmail,
   type FakeMember,
+  type FakeTask,
 } from '../fake-api';
 
 type Member = components['schemas']['MemberResponse'];
@@ -100,12 +101,24 @@ export async function fillLogin(
   await submit(page).click();
 }
 
-/** Signs in through the form, from the page the browser is on or `/login`. */
+/**
+ * Signs in through the form, from the page the browser is on or `/login`.
+ * An account of several organizations gets the dialog that asks for the
+ * active one, over every page: it chooses the first, the oldest.
+ */
 export async function signIn(page: Page, account: string = ANA) {
   if (!new URL(page.url(), 'http://x').pathname.startsWith('/login')) {
     await page.goto('/login');
   }
+  const { memberships } = await readAuth();
   await fillLogin(page, account);
+  if (memberships.filter(({ email }) => email === account).length > 1) {
+    await page
+      .getByRole('dialog', { name: 'Escolha a organização' })
+      .getByRole('button')
+      .first()
+      .click();
+  }
   await expect(header(page)).toContainText(account);
 }
 
@@ -342,4 +355,41 @@ export async function dropMember(
 /** Makes the API answer the next creation of an organization with 429. */
 export async function limitNextOrganizationCreation(): Promise<void> {
   await fakeApi('/__organizations/limit', 'POST');
+}
+
+/** What `createTask()` sets of a task: the title, and what else the test needs. */
+export interface CreateTaskOptions {
+  title: string;
+  /** By default, Acme. */
+  organizationId?: string;
+  description?: string;
+  /** By default, `todo`. */
+  status?: FakeTask['status'];
+  dueAt?: string;
+  /** By default, 2026-12-01. */
+  createdAt?: string;
+}
+
+/**
+ * Creates a task, of Acme by default, without the page. Returns its id:
+ * they grow in the order of creation, which is the order of the list.
+ */
+export async function createTask(
+  task: CreateTaskOptions,
+): Promise<{ id: string }> {
+  const response = await fakeApi('/__tasks', 'POST', task);
+  return (await response.json()) as { id: string };
+}
+
+/**
+ * Deletes the task of `id`, as another page would: what the page in sight
+ * does not know.
+ */
+export async function deleteTaskBehind(id: string): Promise<void> {
+  await fakeApi(`/__tasks/${id}`, 'DELETE');
+}
+
+/** The tasks of every organization, as the fake API keeps them. */
+export async function readTasks(): Promise<FakeTask[]> {
+  return (await fakeApi('/__tasks', 'GET')).json() as Promise<FakeTask[]>;
 }

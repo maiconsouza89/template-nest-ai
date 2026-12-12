@@ -23,9 +23,8 @@ Não se aplica: os testes usam um arquivo temporário cada um; não há porta ne
 
 ## Decisões transversais
 
-- O prazo é o campo `prazo` da tarefa, uma string `AAAA-MM-DD`. Sem prazo, o campo não existe; nenhum código grava `null`.
-- A regra de atraso mora numa função só, `esta_atrasada(tarefa, hoje)`, em `tarefas/prazos.py`, criada por `02-atrasadas` e usada por `03-resumo`.
-- "Hoje" entra por uma função `hoje()` em `tarefas/prazos.py`, que os testes substituem.
+- Formato do prazo no arquivo de tarefas: contrato de `01-prazo`. Nenhuma task grava o prazo de outro jeito.
+- A regra de atraso e o "hoje" que os testes substituem: contrato de `02-atrasadas`. `03-resumo` usa os dois, sem reimplementar a regra.
 
 ## Plano de integração
 
@@ -36,10 +35,4 @@ Não se aplica: os testes usam um arquivo temporário cada um; não há porta ne
 
 ## Evidências previstas
 
-| Cenário | Evidência |
-|---|---|
-| CA-01 | o teste do cenário; `prazo 1 2030-01-15` num arquivo temporário, seguido da leitura do arquivo |
-| CA-02 | o teste do cenário; `prazo 1 2030-02-30`, com o código de saída |
-| CA-03 | o teste do cenário, com "hoje" fixado |
-| CA-04 | o teste do cenário; `atrasadas` num arquivo sem prazos |
-| CA-05 | o teste do cenário, com "hoje" fixado |
+Todos os cenários: teste automatizado, descrito no Passo do plano de cada task. O repositório roda os comandos num arquivo temporário e substitui o "hoje"; nenhum cenário depende de observação manual.

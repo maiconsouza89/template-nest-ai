@@ -1,0 +1,1 @@
+Sem contrato: muda as Server Actions de login, de criar organização, de aceitar convite e de sair para chamar `syncActiveOrganization()`, do contrato de `01-organizacao-ativa`; nenhuma task usa o que esta muda.
