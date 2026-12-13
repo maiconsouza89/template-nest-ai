@@ -3,11 +3,12 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `001-tasks`
+**Spec ativa:** `002-redesign-saas`
 
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
+| `002-redesign-saas` | specify |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -39,6 +40,13 @@
 - O web tem um cookie só hoje, o da sessão (`apps/web/src/lib/session/cookie.ts`); cookie só se grava em Server Action ou Route Handler (mesmo arquivo, `session.ts`).
 - Os componentes shadcn instalados não incluem diálogo nem menu (`apps/web/src/components/ui/`).
 - Fluxo de git: a `main` só recebe pull request com squash, título em Conventional Commits (`CONTRIBUTING.md`, seção Pull requests).
+
+### `discover` · commit `9baeba8` (spec `002-redesign-saas`)
+
+- Desde `a2231bf`, a documentação de agente só mudou numa linha de `apps/web/AGENTS.md`; idioma, documentação de agente e fluxo de spec seguem os da descoberta acima (`git diff --stat a2231bf HEAD`). As skills de todos os apps ficam em `.claude/skills/`, na raiz (`AGENTS.md`, Fontes de consulta; commit `c74c082`).
+- Fato relevante ao brief: parte do trabalho desta spec não é código, e sim o arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), editado pelo MCP do Figma (`plugin:figma`), com as skills `figma:figma-use`, `figma:figma-generate-library` e `figma:figma-generate-design`. Páginas atuais: Capa, Marca, Fundamentos, Componentes, Telas no computador, Telas no celular, E-mails (lidas pelo `get_metadata` nesta conversa).
+- Fato relevante ao brief: a API já tem organizações, membros, convites e tarefas; as rotas atuais estão em `apps/api/openapi.json`. A lista de tarefas filtra só por `status` e pagina por cursor; não há busca, ordenação, contagem nem responsável; a conta só tem `GET /api/v1/users/me` (inferido de `apps/api/openapi.json`).
+- Fato relevante ao brief: os e-mails que a API envia hoje são verificação, redefinição de senha, senha alterada e convite (inferido de `apps/api/src/auth/*.handler.ts`, `apps/api/src/auth/password-changed.notifier.ts`, `apps/api/src/organizations/organization-invitation.mailer.ts`).
 
 ## Convenções
 
