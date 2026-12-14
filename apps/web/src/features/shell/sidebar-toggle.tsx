@@ -7,17 +7,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-  COLLAPSE_LABEL,
-  OPEN_LABEL,
-  SidebarStateScript,
-} from './sidebar-state';
+import { COLLAPSE_LABEL, OPEN_LABEL, ToggleLabelScript } from './sidebar-state';
 
 /**
  * The button of the top bar that collapses or opens the sidebar, on the
  * computer, or opens the panel of the menu, on the phone. Its name says
- * what a click does. Followed by the script that sets the state of the
- * sidebar before the first paint.
+ * what a click does. Followed by the script that names it before the
+ * first paint.
  */
 export function SidebarToggle() {
   const { open, isMobile } = useSidebar();
@@ -41,7 +37,7 @@ export function SidebarToggle() {
           {label}
         </TooltipContent>
       </Tooltip>
-      <SidebarStateScript />
+      <ToggleLabelScript />
     </span>
   );
 }

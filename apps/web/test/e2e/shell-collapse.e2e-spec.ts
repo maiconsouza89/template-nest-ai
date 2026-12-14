@@ -21,6 +21,9 @@ test.beforeEach(async ({ page }) => {
 // The width of the sidebar in each state: collapsed, the strip of icons.
 const WIDTHS = { collapsed: 48, expanded: 256 };
 type State = keyof typeof WIDTHS;
+// What one frame showed of the sidebar, recorded in the page for CA-12.
+type Frame = { state: string | null; width: number };
+type Recorded = { sidebarFrames: Frame[] };
 
 // The sidebar itself, the element the shadcn component marks with its state.
 const sidebarState = (page: Page) =>
@@ -87,23 +90,31 @@ test.describe('collapsing the sidebar', () => {
     await expectState(page, 'expanded');
   });
 
-  test('CA-12 the collapsed sidebar is remembered', async ({ page }) => {
+  test('CA-12 the collapsed sidebar is remembered', async ({
+    page,
+    context,
+  }) => {
     await page.goto('/');
     await until(page, 'collapsed', () => toggle(page, 'Recolher menu').click());
     await expectState(page, 'collapsed');
 
-    // What the first frame of the sidebar shows, before React hydrates.
+    // Every frame with the sidebar, before and after React hydrates: the
+    // callbacks of requestAnimationFrame run before each paint.
     await page.addInitScript(() => {
+      const frames: Frame[] = [];
+      (window as unknown as Recorded).sidebarFrames = frames;
       const record = () => {
         const element = document.querySelector('[data-slot="sidebar"]');
         const container = document.querySelector(
           '[data-slot="sidebar-container"]',
         );
-        if (!element || !container) return requestAnimationFrame(record);
-        (window as unknown as Record<string, unknown>).firstFrame = {
-          state: element.getAttribute('data-state'),
-          width: container.getBoundingClientRect().width,
-        };
+        if (element && container) {
+          frames.push({
+            state: element.getAttribute('data-state'),
+            width: container.getBoundingClientRect().width,
+          });
+        }
+        if (frames.length < 120) requestAnimationFrame(record);
       };
       requestAnimationFrame(record);
     });
@@ -114,19 +125,35 @@ test.describe('collapsing the sidebar', () => {
       }
     });
     page.on('pageerror', (error) => messages.push(error.message));
+    // A slow network, near the "Slow 3G" of Chrome: the HTML arrives in
+    // pieces, and the browser paints between them.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 150,
+      downloadThroughput: (400 * 1024) / 8,
+      uploadThroughput: (400 * 1024) / 8,
+    });
 
-    await page.reload();
-
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () => (window as unknown as Record<string, unknown>).firstFrame,
+    for (let load = 0; load < 3; load++) {
+      await page.reload();
+      await expect(toggle(page, 'Abrir menu')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      const frames = await page.evaluate(
+        () => (window as unknown as Recorded).sidebarFrames,
+      );
+      expect(frames.length).toBeGreaterThan(0);
+      // No frame shows it open, nor on its way from open.
+      expect(
+        frames.filter(
+          ({ state, width }) =>
+            state !== 'collapsed' || width !== WIDTHS.collapsed,
         ),
-      )
-      .toEqual({ state: 'collapsed', width: WIDTHS.collapsed });
+      ).toEqual([]);
+    }
+
     // Still collapsed once React took the page over.
-    await page.waitForLoadState('networkidle');
-    await expect(toggle(page, 'Abrir menu')).toBeVisible();
     await expectState(page, 'collapsed');
     // And the button works from the state it read: one click opens it.
     await toggle(page, 'Abrir menu').click();

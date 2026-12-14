@@ -22,7 +22,10 @@ import {
   OrganizationSwitcherSkeleton,
   UserMenuSkeleton,
 } from '@/features/shell/sidebar-skeletons';
-import { ShellSidebarProvider } from '@/features/shell/sidebar-state';
+import {
+  ShellSidebarProvider,
+  SidebarStateScript,
+} from '@/features/shell/sidebar-state';
 import { SidebarToggle } from '@/features/shell/sidebar-toggle';
 
 // The pages of the app, in the shell: the sidebar, with the active
@@ -34,7 +37,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
     <>
       <ShellSidebarProvider>
         <aside aria-label="Menu lateral">
-          <Sidebar collapsible="icon">
+          <Sidebar collapsible="icon" stateScript={<SidebarStateScript />}>
             {/* Read the session on every request: the rest is prerendered. */}
             <SidebarHeader>
               <SidebarMenu>

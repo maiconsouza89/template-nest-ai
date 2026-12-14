@@ -1,7 +1,10 @@
 {
   "task": "04-recolher-e-celular",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "a41b2f25162f43b44b1c3edb375d5f428e987e01"
+  },
+  "proposals": [],
+  "last_return": "Commit a41b2f2: Sidebar collapsible=icon, SidebarToggle, tooltips, ShellSidebarProvider (defaultOpen do cookie sidebar_state), script inline antes da primeira pintura, MobileOrganizationName, painel fecha ao navegar; CA-10 a CA-14 e checks passam (web e2e 246). Desvios do plano: script renderizado pelo SidebarToggle, provider com defaultOpen em vez de open/onOpenChange, CloseMenuOnNavigation extra, MOBILE_QUERY exportada. Edições à mão em ui/: sidebar.tsx (cookie 1 ano, SameSite=Lax, suppressHydrationWarning) e tooltip.tsx (prop container). Não listou os frames 342:2534 e 343:1126 entre os lidos. Recolhido, seletor e menu antigos transbordam até 02 e 03 entrarem."
 }

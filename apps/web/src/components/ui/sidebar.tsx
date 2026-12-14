@@ -159,11 +159,16 @@ function Sidebar({
   className,
   children,
   dir,
+  stateScript,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
+  // Added by hand: an inline script that runs as the first child of the
+  // sidebar of the computer, before its content is parsed or painted
+  // (src/features/shell/sidebar-state.tsx).
+  stateScript?: React.ReactNode;
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -221,6 +226,7 @@ function Sidebar({
       data-side={side}
       data-slot="sidebar"
     >
+      {stateScript}
       {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot="sidebar-gap"
