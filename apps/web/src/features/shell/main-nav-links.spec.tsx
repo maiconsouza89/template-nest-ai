@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -20,10 +20,14 @@ beforeAll(() => {
 
 const ACME = '/organizations/0198c0de-0000-7000-8000-000000000010' as Route;
 
-function renderAt(pathname: string, organizationHref: Route = ACME) {
+function renderAt(
+  pathname: string,
+  organizationHref: Route = ACME,
+  { open = true } = {},
+) {
   vi.mocked(usePathname).mockReturnValue(pathname);
   render(
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={open}>
       <MainNavLinks organizationHref={organizationHref} />
     </SidebarProvider>,
   );
@@ -78,4 +82,20 @@ describe('MainNavLinks', () => {
 
     expect(current()).toEqual([]);
   });
+
+  it.each(['Início', 'Tarefas', 'Organização'])(
+    'with the sidebar collapsed, shows %s in a tooltip on focus',
+    async (name) => {
+      renderAt('/', ACME, { open: false });
+
+      act(() => screen.getByRole('link', { name }).focus());
+
+      // The popup of Base UI has no role of its own.
+      await waitFor(() =>
+        expect(
+          document.querySelector('[data-slot="tooltip-content"]')?.textContent,
+        ).toBe(name),
+      );
+    },
+  );
 });

@@ -30,15 +30,19 @@ function TooltipContent({
   sideOffset = 4,
   align = 'center',
   alignOffset = 0,
+  container,
   children,
   ...props
 }: TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset'
-  >) {
+  > &
+  // Added by hand, not by the CLI, as in dropdown-menu.tsx: an element inside
+  // a landmark, for the tooltip not to open outside every landmark.
+  Pick<TooltipPrimitive.Portal.Props, 'container'>) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

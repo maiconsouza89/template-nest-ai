@@ -1,7 +1,8 @@
 import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
-const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
+// Also read by the inline script of src/features/shell/sidebar-state.tsx.
+export const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 
 // The window read as an external store, not set in an effect: the rule
 // react-hooks/set-state-in-effect of the lint refuses the version of the CLI.

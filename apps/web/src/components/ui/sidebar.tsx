@@ -26,7 +26,9 @@ import {
 import { PanelLeftIcon } from 'lucide-react';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+// Changed by hand, not by the CLI: one year instead of 7 days, a preference
+// of the browser kept between visits (src/features/shell/sidebar-state.tsx).
+const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';
 const SIDEBAR_WIDTH_ICON = '3rem';
@@ -83,7 +85,8 @@ function SidebarProvider({
       }
 
       // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+      // SameSite=Lax added by hand, as the guide of Next does for a preference.
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax`;
     },
     [setOpenProp, open],
   );
@@ -206,7 +209,11 @@ function Sidebar({
   }
 
   return (
+    // suppressHydrationWarning added by hand: before React hydrates, the
+    // inline script of src/features/shell/sidebar-state.tsx sets data-state
+    // and data-collapsible from the cookie, and the DOM wins.
     <div
+      suppressHydrationWarning
       className="group peer hidden text-sidebar-foreground md:block"
       data-state={state}
       data-collapsible={state === 'collapsed' ? collapsible : ''}
