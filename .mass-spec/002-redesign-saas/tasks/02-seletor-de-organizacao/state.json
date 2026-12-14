@@ -1,10 +1,11 @@
 {
   "task": "02-seletor-de-organizacao",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "a2faf8ab59b3c7b2ebd95bf1d34de37dcc8c09dd"
+    "1": "a2faf8ab59b3c7b2ebd95bf1d34de37dcc8c09dd",
+    "2": "456db222c8ce569861e85b135cecafa55f7565fc"
   },
   "proposals": [],
-  "last_return": "Commit a2faf8a: seletor com avatar, menu com rótulo, lista e atalhos; estado 'none'; organization-initials; e2e CA-04/05/06; checks passam (web e2e 244). Desvio do contrato: nome acessível vem do conteúdo (prefixo sr-only), sem aria-label, por causa do axe label-content-name-mismatch; nomes iguais aos do contrato. Q-02-001 aberta, não bloqueante: 'nenhuma' x WCAG 2.5.3. Itens do menu com 28px (frame 32px)."
+  "last_return": "Commit 456db22: itens do menu com 32px (h-8), sem destaque no botão com o menu aberto; Q-02-001 (B): nome 'Organização ativa: Sem organização'; e2e de CA-04 e CA-06 conferem a altura de 32px; checks passam (web e2e 244). Não comparou de novo com os frames pelo MCP. Não listou a seção Convenções do context.md entre os lidos."
 }
