@@ -1,0 +1,176 @@
+{
+  "tasks": [
+    {
+      "id": "01-shell",
+      "title": "Abrir as páginas com sessão dentro do shell com sidebar",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-07",
+        "CA-20"
+      ],
+      "depends_on": [],
+      "areas": [
+        "apps/web/src/app/layout.tsx",
+        "apps/web/src/app/(app)/",
+        "apps/web/src/app/(auth)/layout.tsx",
+        "apps/web/src/app/page.tsx",
+        "apps/web/src/app/tasks/",
+        "apps/web/src/app/organizations/",
+        "apps/web/src/app/account/",
+        "apps/web/src/app/health/page.tsx",
+        "apps/web/src/app/not-found.tsx",
+        "apps/web/src/app/error.tsx",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/features/shell/",
+        "apps/web/src/components/ui/",
+        "apps/web/package.json",
+        "pnpm-lock.yaml",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "02-seletor-de-organizacao",
+      "title": "Trocar e gerenciar a organização pelo topo do sidebar",
+      "scenarios": [
+        "CA-04",
+        "CA-05",
+        "CA-06"
+      ],
+      "depends_on": [
+        {
+          "task": "01-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/active-organization/",
+        "apps/web/test/e2e/active-organization-switch.e2e-spec.ts",
+        "apps/web/test/e2e/active-organization.e2e-spec.ts",
+        "apps/web/test/e2e/active-organization-changes.e2e-spec.ts",
+        "apps/web/test/e2e/organization-switcher.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "03-conta-e-inicio",
+      "title": "Sair pelo menu da conta e ver o Início",
+      "scenarios": [
+        "CA-09",
+        "CA-18",
+        "CA-19"
+      ],
+      "depends_on": [
+        {
+          "task": "01-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/auth/user-menu/",
+        "apps/web/src/features/home/",
+        "apps/web/src/app/(app)/page.tsx",
+        "apps/web/src/lib/session/route-access.ts",
+        "apps/web/src/lib/session/route-access.spec.ts",
+        "apps/web/test/e2e/auth.e2e-spec.ts",
+        "apps/web/test/e2e/sign-up.e2e-spec.ts",
+        "apps/web/test/e2e/organization-leave.e2e-spec.ts",
+        "apps/web/test/e2e/health.e2e-spec.ts",
+        "apps/web/test/e2e/home.e2e-spec.ts",
+        "apps/web/test/e2e/support.ts"
+      ]
+    },
+    {
+      "id": "04-recolher-e-celular",
+      "title": "Recolher o sidebar no computador e abrir o menu no celular",
+      "scenarios": [
+        "CA-10",
+        "CA-11",
+        "CA-12",
+        "CA-13",
+        "CA-14"
+      ],
+      "depends_on": [
+        {
+          "task": "01-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/shell/",
+        "apps/web/src/app/(app)/layout.tsx",
+        "apps/web/src/components/ui/",
+        "apps/web/test/e2e/shell-collapse.e2e-spec.ts",
+        "apps/web/test/e2e/shell-mobile.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "06-paginas-de-autenticacao",
+      "title": "Páginas de autenticação no visual aprovado, com os links entre login e cadastro",
+      "scenarios": [
+        "CA-22"
+      ],
+      "depends_on": [
+        {
+          "task": "01-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(auth)/login/page.tsx",
+        "apps/web/src/app/(auth)/register/page.tsx",
+        "apps/web/src/app/(auth)/register/invitation/page.tsx",
+        "apps/web/src/app/(auth)/forgot-password/page.tsx",
+        "apps/web/src/app/(auth)/reset-password/page.tsx",
+        "apps/web/src/app/(auth)/verify-email/page.tsx",
+        "apps/web/src/app/(auth)/accept-invitation/page.tsx",
+        "apps/web/src/features/auth/login/",
+        "apps/web/src/features/auth/register/",
+        "apps/web/src/features/auth/password-reset/",
+        "apps/web/src/features/auth/email-verification/",
+        "apps/web/test/e2e/auth-links.e2e-spec.ts",
+        "apps/web/test/e2e/password-reset.e2e-spec.ts",
+        "apps/web/test/e2e/sign-up-from-invitation.e2e-spec.ts",
+        "apps/web/test/e2e/invitations.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "05-tema",
+      "title": "Escolher o tema claro, escuro ou do sistema",
+      "scenarios": [
+        "CA-08",
+        "CA-15",
+        "CA-16",
+        "CA-17",
+        "CA-21"
+      ],
+      "depends_on": [
+        {
+          "task": "02-seletor-de-organizacao",
+          "type": "merge"
+        },
+        {
+          "task": "03-conta-e-inicio",
+          "type": "merge"
+        },
+        {
+          "task": "04-recolher-e-celular",
+          "type": "merge"
+        },
+        {
+          "task": "06-paginas-de-autenticacao",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/lib/theme/",
+        "apps/web/src/components/theme/",
+        "apps/web/src/app/layout.tsx",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/features/auth/user-menu/",
+        "apps/web/test/e2e/theme.e2e-spec.ts",
+        "apps/web/test/e2e/shell-a11y.e2e-spec.ts"
+      ]
+    }
+  ]
+}

@@ -17,3 +17,28 @@
 {"ts": "2026-12-13T19:08:09Z", "event": "approve", "spec": "002-redesign-saas", "detail": "spec"}
 {"ts": "2026-12-13T19:08:09Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-009"}
 {"ts": "2026-12-13T19:08:09Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-13T19:09:50Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-010 (pergunta)"}
+{"ts": "2026-12-13T19:28:52Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-010"}
+{"ts": "2026-12-13T19:31:58Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-011 (gate)"}
+{"ts": "2026-12-13T19:34:56Z", "event": "approve", "spec": "002-redesign-saas", "detail": "breakdown"}
+{"ts": "2026-12-13T19:34:56Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-011"}
+{"ts": "2026-12-13T19:34:56Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-13T23:21:35Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-012 (instrucao)"}
+{"ts": "2026-12-13T23:22:36Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-013 (pergunta)"}
+{"ts": "2026-12-14T12:26:56Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-013"}
+{"ts": "2026-12-14T12:28:59Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-014 (gate)"}
+{"ts": "2026-12-14T12:28:59Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-015 (gate)"}
+{"ts": "2026-12-14T12:39:26Z", "event": "approve", "spec": "002-redesign-saas", "detail": "spec"}
+{"ts": "2026-12-14T12:39:26Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-014"}
+{"ts": "2026-12-14T12:39:26Z", "event": "approve", "spec": "002-redesign-saas", "detail": "breakdown"}
+{"ts": "2026-12-14T12:39:26Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-015"}
+{"ts": "2026-12-14T12:41:48Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-016 (pergunta)"}
+{"ts": "2026-12-14T12:45:19Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-016"}
+{"ts": "2026-12-14T12:48:39Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-017 (gate)"}
+{"ts": "2026-12-14T12:48:39Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-018 (gate)"}
+{"ts": "2026-12-14T13:14:11Z", "event": "approve", "spec": "002-redesign-saas", "detail": "breakdown"}
+{"ts": "2026-12-14T13:14:11Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-017"}
+{"ts": "2026-12-14T13:14:11Z", "event": "approve", "spec": "002-redesign-saas", "detail": "wave-1"}
+{"ts": "2026-12-14T13:14:11Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-018"}
+{"ts": "2026-12-14T13:14:11Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-14T13:14:21Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-019 (pergunta)"}

@@ -53,10 +53,17 @@ Começar o redesign do template para um SaaS B2B pronto. O arquivo Figma `andaim
 - O menu da conta mostra a inicial do email no avatar e o email ao lado, e abre com **Conta** (`/account`), **Tema** e **Sair** (Q-008). Sair faz o mesmo logout de hoje.
 - O cabeçalho de hoje, com os links Organizações, Tarefas e Conta, deixa de existir.
 
+### Páginas de autenticação
+
+- O conteúdo das páginas de autenticação segue os frames aprovados na etapa 4 (Q-012, Q-013): título, descrição e formulário numa coluna, sem cartão, e os links abaixo do botão principal.
+- O login ganha o link **Criar conta** ("Não tem conta? Criar conta"), e **Esqueci a senha** fica abaixo do botão **Entrar**. O cadastro ganha o link **Entrar** ("Já tem conta? Entrar"). Esses links substituem os de **Entrar** e **Criar conta** do cabeçalho de hoje, que deixa de existir.
+- Em verificar o email com o link vencido, o botão **Reenviar** fica abaixo do aviso.
+- Os textos, os campos, as mensagens e o comportamento dos formulários não mudam. O erro de formulário continua no aviso do topo, nunca num toast ([Erros de formulário](../../docs/web/reference/componentes.md#erros-de-formulário)).
+
 ### Sidebar recolhido
 
 - No computador, o sidebar recolhe para uma faixa só com os ícones, pelo botão **Recolher menu** ou pelo atalho Ctrl+B (Cmd+B no Mac). O nome de cada item aparece num tooltip (Q-007).
-- O estado recolhido ou aberto é lembrado entre visitas, já no HTML que o servidor entrega.
+- O estado recolhido ou aberto é lembrado entre visitas, e a página já aparece nele desde o primeiro quadro, sem animar a partir do outro (Q-010).
 
 ### Celular
 
@@ -66,7 +73,8 @@ Começar o redesign do template para um SaaS B2B pronto. O arquivo Figma `andaim
 ### Tema
 
 - **Tema** abre as opções Claro, Escuro e Sistema. Sistema, que é o padrão, segue a preferência do sistema operacional (Q-004).
-- A escolha é lembrada entre visitas, e o HTML que o servidor entrega já vem no tema escolhido, sem piscar o outro.
+- A escolha é lembrada entre visitas, e a página aparece no tema escolhido desde o primeiro quadro, sem piscar o outro. O HTML continua pré-renderizado, sem depender da escolha ([Preventing Flash](../../apps/web/node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md#themes), Q-010).
+- Sem JavaScript, a página segue o tema do sistema operacional.
 - O tema vale também nas páginas fora do shell.
 
 ### Início
@@ -88,8 +96,8 @@ Começar o redesign do template para um SaaS B2B pronto. O arquivo Figma `andaim
 - ✅ Sempre: os itens do sidebar são links de verdade, que funcionam sem JavaScript no computador.
 - ✅ Sempre: os componentes de sidebar, painel lateral e tooltip entram pelo CLI do shadcn ([Componentes](../../docs/web/reference/componentes.md#adicionar-um-componente)).
 - ✅ Sempre: texto visível e rótulo acessível em pt-BR.
-- ⚠️ Pergunte antes: adicionar ao web uma dependência que não seja um componente shadcn, inclusive uma biblioteca de tema.
-- ⚠️ Pergunte antes: mudar o conteúdo ou o comportamento de uma página de tarefas, organizações, conta ou autenticação além de colocá-la no shell ou no layout novo.
+- ⚠️ Pergunte antes: adicionar ao web uma dependência que não seja um componente shadcn. O tema não usa biblioteca (Q-010).
+- ⚠️ Pergunte antes: mudar o conteúdo ou o comportamento de uma página de tarefas, organizações, conta ou autenticação além de colocá-la no shell ou no layout novo e, nas de autenticação, do que está em Premissas, Páginas de autenticação.
 - ⚠️ Pergunte antes: mudar Fundamentos ou Marca no Figma.
 - 🚫 Nunca: mudar a API ou o `openapi.json`.
 - 🚫 Nunca: editar o Figma sem a versão nomeada "andaime original" salva antes.
@@ -199,7 +207,7 @@ E apertar Ctrl+B de novo abre o sidebar
 ```gherkin
 Dado uma conta com sessão que recolheu o sidebar
 Quando ela recarrega a página
-Então o HTML que o servidor entrega já traz o sidebar recolhido
+Então o sidebar aparece recolhido desde o primeiro quadro, sem passar pelo aberto
 ```
 
 ### CA-13: Barra do celular
@@ -233,7 +241,7 @@ Então a página passa ao tema escuro, sem recarregar
 ```gherkin
 Dado uma conta que escolheu o tema Escuro
 Quando ela abre "/login" numa visita seguinte
-Então o HTML que o servidor entrega já vem no tema escuro
+Então a página aparece no tema escuro desde o primeiro quadro, sem passar pelo claro
 ```
 
 ### CA-17: Tema Sistema segue o sistema operacional
@@ -275,4 +283,13 @@ Então a página não tem a navegação "Navegação principal" nem o menu da co
 Dado uma conta com sessão
 Quando o axe roda em "/", com o sidebar aberto e recolhido, a 1440px e a 390px com o painel aberto, nos temas Claro e Escuro
 Então o axe não aponta nenhuma violação
+```
+
+### CA-22: O login e o cadastro levam um ao outro
+
+```gherkin
+Dado um visitante sem sessão em "/login"
+Quando ele clica em "Criar conta"
+Então o navegador vai para "/register"
+E o link "Entrar" da página leva de volta a "/login"
 ```

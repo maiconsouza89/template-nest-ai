@@ -1,8 +1,8 @@
 {
   "spec": "002-redesign-saas",
   "title": "Redesign no Figma e evolução gradual do template para SaaS pronto",
-  "phase": "breakdown",
-  "wave": 0,
+  "phase": "implement",
+  "wave": 1,
   "lean": false,
   "destination": null,
   "integration_branch": null,
@@ -10,8 +10,16 @@
   "single_worktree": null,
   "approvals": {
     "spec": {
-      "question": "Q-009",
-      "at": "2026-12-13T19:08:09Z"
+      "question": "Q-014",
+      "at": "2026-12-14T12:39:26Z"
+    },
+    "breakdown": {
+      "question": "Q-017",
+      "at": "2026-12-14T13:14:11Z"
+    },
+    "wave-1": {
+      "question": "Q-018",
+      "at": "2026-12-14T13:14:11Z"
     }
   },
   "tasks": {},
@@ -23,7 +31,7 @@
   },
   "next": [
     {
-      "do": "Escrever breakdown.json, breakdown.md e, por task, task.md e contract.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py waves"
+      "do": "Obter do usuário a resposta de Q-019 e registrar: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py question answer Q-019 --answer \"...\""
     }
   ]
 }

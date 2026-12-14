@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
-| `002-redesign-saas` | specify |
+| `002-redesign-saas` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -52,7 +52,7 @@
 
 <!-- As regras gerais de cada área do repositório, uma subseção "### <área>" por área (um app, um pacote, a raiz), cada regra com o arquivo onde está escrita. Escritas na fase plan da primeira spec que toca a área, aprovadas no gate da onda e reaproveitadas pelas specs seguintes. Implementador e verificador leem as áreas que a task toca. -->
 
-### `apps/web` · commit `a2231bf`
+### `apps/web` · commit `a2231bf`, revisto em `9baeba8` (spec `002-redesign-saas`)
 
 - Antes de escrever código Next, consultar a documentação empacotada em `apps/web/node_modules/next/dist/docs/`; depois as skills do Next, a `shadcn` (componente de `src/components/ui/` ou formulário), o Context7 e a web, nessa ordem (`apps/web/AGENTS.md`, Fontes de consulta).
 - Interface em pt-BR, código em inglês (`apps/web/AGENTS.md`, Projeto).
@@ -65,7 +65,9 @@
 - Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
 - Testes: o arquivo de dados é testado no Vitest contra a API falsa (`useFakeApi()`), em cada resposta que quem o usa distingue; o componente síncrono (view) com o Testing Library; o assíncrono, a Server Action e o que lê cookie, só no e2e (`docs/web/reference/testes.md`, Unidade).
 - Rota da API que o web passa a chamar ganha a resposta na API falsa, tipada pelo `schema.d.ts`, e uma linha no comentário do topo de `apps/web/test/fake-api.ts`; o arquivo só importa tipos do `schema.d.ts` (`docs/web/reference/testes.md`, API falsa).
-- O e2e roda o `@axe-core/playwright` em cada página de formulário e nas páginas com alerta ou confirmação, e falha com qualquer violação (`docs/web/reference/testes.md`, Acessibilidade).
+- O e2e roda o `@axe-core/playwright` em cada página de formulário e nas páginas com alerta ou confirmação, e também com um modal ou um menu aberto, e falha com qualquer violação (`docs/web/reference/testes.md`, Acessibilidade).
+- O e2e lê as portas de `E2E_WEB_PORT` e `E2E_FAKE_API_PORT`; duas worktrees ao mesmo tempo usam pares diferentes (`docs/web/reference/testes.md`, e2e, item Portas).
+- `DropdownMenuContent` recebe a prop `container`, um elemento dentro de um landmark, para o menu não abrir fora de todo landmark; ao atualizar o componente com `--overwrite`, a prop volta (`docs/web/reference/componentes.md`, shadcn/ui).
 - Componente shadcn entra pelo CLI (`pnpm dlx shadcn@latest add <nome>`, de `apps/web/`), seguido de `pnpm format`, e só quando uma tela o usa; texto visível e `aria-label` em pt-BR (`docs/web/reference/componentes.md`, Adicionar um componente).
 - Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
 

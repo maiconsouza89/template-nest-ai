@@ -71,3 +71,76 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** spec
 - **Resposta:** sim
 - **Respondida em:** 2026-12-13T19:08:09Z
+
+## Q-010 · pergunta · breakdown
+- **Quando:** 2026-12-13T19:09:50Z
+- **Texto:** Conflito técnico: o web usa Cache Components (apps/web/next.config.ts, cacheComponents: true) e pré-renderiza o HTML sem ler cookies; ler o cookie do tema ou do sidebar no layout raiz tornaria todas as páginas dinâmicas e tiraria os formulários do HTML pré-renderizado (regra de apps/web/AGENTS.md). Proposta: (1) CA-12 e CA-16 deixam de exigir que 'o HTML que o servidor entrega' já venha no estado, e passam a exigir que a página apareça no estado lembrado desde o primeiro quadro, sem passar pelo outro; (2) o tema usa a biblioteca next-themes, a que a skill shadcn recomenda para Next (customization.md, Dark Mode), que guarda a escolha no navegador e aplica a classe por um script inline antes da primeira pintura; (3) o sidebar recolhido usa o mesmo princípio, com um script inline próprio.
+- **Opções:** (a) aceitar os três pontos | (b) aceitar (1) e (3), mas escrever o script do tema à mão, sem next-themes | (c) manter os cenários e deixar as páginas com sessão dinâmicas
+- **Recomendada:** (a)
+- **Resposta:** (b): CA-12 e CA-16 passam a exigir o estado lembrado desde o primeiro quadro; tema por script inline escrito à mão, seguindo o guia oficial do Next (app/guides/preventing-flash-before-hydration.md), sem next-themes; sidebar pelo mesmo princípio. Padrão Sistema por CSS (prefers-color-scheme), que vale também sem JavaScript.
+- **Respondida em:** 2026-12-13T19:28:52Z
+- **Impacto:** spec.md CA-12, spec.md CA-16
+
+## Q-011 · gate · breakdown
+- **Quando:** 2026-12-13T19:31:58Z
+- **Texto:** Aprovar o breakdown da spec 002: 5 tasks em 3 ondas (onda 1: 01-shell, 02-seletor-de-organizacao, 03-conta-e-inicio; onda 2: 04-recolher-e-celular; onda 3: 05-tema), os contratos de 01, 02 e 03, e a regra de que o código só começa depois das quatro etapas de design aprovadas no Figma.
+- **Gate:** breakdown
+- **Resposta:** Sim
+- **Respondida em:** 2026-12-13T19:34:56Z
+
+## Q-012 · instrucao · plan
+- **Quando:** 2026-12-13T23:21:35Z
+- **Texto:** Etapa 4 do Figma aprovada pelo usuário ('Sim'), com os links novos do login. Decisões que valem para o código das páginas fora do shell: (1) o login ganha o link 'Não tem conta? Criar conta' e o 'Esqueci a senha' fica abaixo do botão Entrar, nos AuthLinks; (2) no verify-email com link vencido, o botão 'Reenviar' fica abaixo do Alert; (3) o layout de fora do app (autenticação, 404, erro) tem só a Logo no canto superior esquerdo, sem botão de tema; (4) erro de formulário é o Alert destructive do topo, nunca Toast; (5) a 404 e o erro ficam fora do shell, com texto centralizado. Quadros nas Sections 'Autenticação · …' e 'Shell · menu lateral, Início, 404 e erro' das páginas Telas no computador (22:5) e Telas no celular (22:6).
+
+## Q-013 · pergunta · plan
+- **Quando:** 2026-12-13T23:22:36Z
+- **Texto:** Onde entra o redesenho do conteúdo das páginas de autenticação aprovado na etapa 4 (coluna sem Card, AuthLinks, link 'Não tem conta? Criar conta' no login, 'Reenviar' abaixo do Alert)? O breakdown só dá à 01-shell o layout com a marca, e nenhum cenário cobre o link novo.
+- **Opções:** a) cenário novo CA-22 (o login leva ao cadastro) e task nova 06-paginas-de-autenticacao na onda 2, depois do merge da 01, em paralelo com a 04; reaprova spec e breakdown | b) dentro da 01-shell, que ganha as páginas de autenticação nas áreas e o CA-22 | c) só o layout com a Logo nesta spec; o conteúdo das páginas de autenticação fica para uma spec própria
+- **Recomendada:** a
+- **Resposta:** a: CA-22 (o login leva ao cadastro) e task nova 06-paginas-de-autenticacao na onda 2, depois do merge da 01, em paralelo com a 04; spec e breakdown reaprovados
+- **Respondida em:** 2026-12-14T12:26:56Z
+- **Impacto:** spec.md, breakdown.json
+
+## Q-014 · gate · plan
+- **Quando:** 2026-12-14T12:28:59Z
+- **Texto:** Reaprovar spec.md com a Q-013: premissa nova 'Páginas de autenticação' (coluna sem cartão, Criar conta no login, Entrar no cadastro, Reenviar abaixo do aviso; formulários sem mudança), Limites ajustados e cenário CA-22 (o login e o cadastro levam um ao outro).
+- **Gate:** spec
+- **Resposta:** sim
+- **Respondida em:** 2026-12-14T12:39:26Z
+
+## Q-015 · gate · plan
+- **Quando:** 2026-12-14T12:28:59Z
+- **Texto:** Reaprovar o breakdown com a task nova 06-paginas-de-autenticacao (CA-22, onda 2, merge depois da 01, em paralelo com a 04, sem contrato); a 05-tema passa a depender também do merge da 06; ordem dos merges 01 → 02 → 03 → 04 → 06 → 05.
+- **Gate:** breakdown
+- **Resposta:** sim
+- **Respondida em:** 2026-12-14T12:39:26Z
+
+## Q-016 · pergunta · plan
+- **Quando:** 2026-12-14T12:41:48Z
+- **Texto:** Descoberta do plano: ao tirar o cabeçalho, a 01-shell quebra e2e de 10 arquivos que usam header(page) para o link 'Entrar' de quem saiu, os links 'Organizações'/'Conta' do cabeçalho e 'Criar conta' (session, password-reset, auth, sign-up, active-organization, active-organization-changes, organizations-list, entre outros). Vários são da 02 e da 03, que rodam em paralelo com a 01 e testariam primeiro no cabeçalho e depois reescreveriam no merge. Proposta: a 02 e a 03 passam a depender do merge da 01 (não só do contrato); onda 1 só com a 01, que corrige toda linha de e2e que a mudança dela quebra; onda 2 com 02, 03, 04 e 06; onda 3 com a 05.
+- **Opções:** a) serializar: 02 e 03 dependem do merge da 01; onda 1 = 01; onda 2 = 02, 03, 04, 06; onda 3 = 05 | b) manter as três em paralelo; a 01 corrige as linhas que quebra em qualquer arquivo e os conflitos com 02 e 03 se resolvem no merge | c) manter em paralelo; 02 e 03 também corrigem, cada uma no seu arquivo, as linhas que a 01 quebra
+- **Recomendada:** a
+- **Resposta:** a: 02 e 03 dependem do merge da 01; onda 1 = 01, que corrige toda linha de e2e que a mudança dela quebra; onda 2 = 02, 03, 04, 06; onda 3 = 05
+- **Respondida em:** 2026-12-14T12:45:19Z
+- **Impacto:** breakdown.json, tasks/02 e 03 (task.md, contract.md)
+
+## Q-017 · gate · plan
+- **Quando:** 2026-12-14T12:48:39Z
+- **Texto:** Reaprovar o breakdown com a Q-016: 02 e 03 dependem do merge da 01; onda 1 = 01-shell, que corrige toda linha de e2e que a saída do cabeçalho quebra (área apps/web/test/e2e/); onda 2 = 02, 03, 04 (lote 1) e 06 (lote 2); onda 3 = 05; a 03 ganha test/e2e/support.ts para reescrever signOut().
+- **Gate:** breakdown
+- **Resposta:** sim aprovado
+- **Respondida em:** 2026-12-14T13:14:11Z
+
+## Q-018 · gate · plan
+- **Quando:** 2026-12-14T12:48:39Z
+- **Texto:** Aprovar a onda 1: contrato e plano da 01-shell (tasks/01-shell/plan.md), as regras novas da área apps/web no context.md (axe com modal ou menu aberto, portas E2E_*, container do DropdownMenu), design/tokens.md, e os modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-1
+- **Resposta:** sim aprovado (modelos confirmados)
+- **Respondida em:** 2026-12-14T13:14:11Z
+
+## Q-019 · pergunta · implement
+- **Quando:** 2026-12-14T13:14:21Z
+- **Texto:** Destino dos merges da spec 002: A) branch da spec (spec/002-redesign-saas), que vira um pull request para a main; B) direto na main.
+- **Opções:** A) branch da spec, PR para a main | B) direto na main
+- **Recomendada:** A
+- **Resposta:** _pendente_
