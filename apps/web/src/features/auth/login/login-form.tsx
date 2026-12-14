@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { Suspense, useActionState } from 'react';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
@@ -10,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { AUTH_ACTION_CLASS } from '../auth-page';
 import { login } from './actions';
 import { EmailFromQuery } from './email-from-query';
 import {
@@ -65,14 +65,7 @@ export function LoginForm() {
           autoComplete="current-password"
           maxLength={1024}
         />
-        <Link
-          href="/forgot-password"
-          className="text-sm underline underline-offset-4"
-        >
-          Esqueci a senha
-        </Link>
-
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
           {pending && <Spinner />}
           Entrar
         </Button>

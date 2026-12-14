@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { AUTH_ACTION_CLASS } from '../auth-page';
 import { register } from './actions';
 import {
   INITIAL_REGISTER_STATE,
@@ -77,7 +78,7 @@ export function RegisterForm() {
           defaultValue={state.values.organizationName}
         />
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
           {pending && <Spinner />}
           Criar conta
         </Button>

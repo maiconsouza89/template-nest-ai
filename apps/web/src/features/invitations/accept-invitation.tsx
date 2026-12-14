@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { getCurrentUser } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import { getSessionToken } from '@/lib/session/session';
 import { AcceptInvitationForm } from './accept-invitation-form';
+import { ACTION_CLASS, ACTIONS_CLASS } from './action-class';
 import { signOutAndContinue } from './actions';
 import { roleLabel } from './invitation';
 import { InvitationUnavailable } from './invitation-unavailable';
@@ -51,42 +53,42 @@ export async function AcceptInvitation({
     // The login comes back here, with the email of the invitation in place.
     const login = loginPath(page, { email: preview.email });
     return (
-      <div className="flex flex-col gap-5">
+      <div className={ACTIONS_CLASS}>
         {invited}
-        <p className="text-muted-foreground">
-          Entre ou crie uma conta com {preview.email} para aceitar.
-        </p>
-        <Link href={login} className={buttonVariants()}>
-          Entrar
-        </Link>
-        {/* Not a `<Link>`: the router of the browser would show the shell of
+        <p>Entre ou crie uma conta com {preview.email} para aceitar.</p>
+        <div className="flex flex-col items-center gap-3">
+          <Link href={login} className={cn(buttonVariants(), ACTION_CLASS)}>
+            Entrar
+          </Link>
+          {/* Not a `<Link>`: the router of the browser would show the shell of
             `/register` it prefetched, not knowing the rewrite that serves
             `?invitation=` with another page. A document load gets it. */}
-        <a
-          href={invitationRegisterPath(token)}
-          className={buttonVariants({ variant: 'outline' })}
-        >
-          Criar conta
-        </a>
+          <a
+            href={invitationRegisterPath(token)}
+            className={cn(buttonVariants({ variant: 'outline' }), ACTION_CLASS)}
+          >
+            Criar conta
+          </a>
+        </div>
       </div>
     );
   }
 
   if (user.email !== preview.email) {
     return (
-      <form action={signOutAndContinue} className="flex flex-col gap-5">
+      <form action={signOutAndContinue} className={ACTIONS_CLASS}>
         <p>
           Este convite é para {preview.email}, e você entrou como {user.email}.
         </p>
         <input type="hidden" name="token" value={token} />
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" className={ACTION_CLASS}>
           Sair e continuar
         </Button>
       </form>
     );
   }
   return (
-    <div className="flex flex-col gap-5">
+    <div className={ACTIONS_CLASS}>
       {invited}
       <AcceptInvitationForm token={token} />
     </div>

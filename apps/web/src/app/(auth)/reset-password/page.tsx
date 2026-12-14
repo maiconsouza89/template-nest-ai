@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { AuthPage } from '@/features/auth/auth-page';
 import { ResetPassword } from '@/features/auth/password-reset/reset-password';
 
 export const metadata: Metadata = { title: 'Redefinir a senha' };
@@ -15,28 +9,20 @@ export default function ResetPasswordPage({
   searchParams,
 }: PageProps<'/reset-password'>) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1>Crie uma senha nova</h1>
-        </CardTitle>
-        <CardDescription>
-          A troca desconecta a sua conta de todos os aparelhos. Depois, entre
-          com a senha nova.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {/* Streamed, with the token of the URL: it needs JavaScript to show. */}
-        <Suspense fallback={null}>
-          <ResetPassword searchParams={searchParams} />
-        </Suspense>
-        <noscript>
-          <p>
-            Para trocar a senha, ligue o JavaScript do navegador e abra o link
-            de novo.
-          </p>
-        </noscript>
-      </CardContent>
-    </Card>
+    <AuthPage
+      title="Crie uma senha nova"
+      description="A troca desconecta a sua conta de todos os aparelhos. Depois, entre com a senha nova."
+    >
+      {/* Streamed, with the token of the URL: it needs JavaScript to show. */}
+      <Suspense fallback={null}>
+        <ResetPassword searchParams={searchParams} />
+      </Suspense>
+      <noscript>
+        <p>
+          Para trocar a senha, ligue o JavaScript do navegador e abra o link de
+          novo.
+        </p>
+      </noscript>
+    </AuthPage>
   );
 }

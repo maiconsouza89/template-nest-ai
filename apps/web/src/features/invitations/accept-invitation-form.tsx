@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { AcceptInvitationState } from './accept-invitation-state';
+import { ACTION_CLASS } from './action-class';
 import { acceptInvitation } from './actions';
 
 const INITIAL_STATE: AcceptInvitationState = { status: 'idle' };
@@ -20,7 +21,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-6">
       {state.status === 'failed' && (
         <Alert variant="destructive">
           <AlertTitle>Não foi possível aceitar o convite</AlertTitle>
@@ -28,7 +29,7 @@ export function AcceptInvitationForm({ token }: { token: string }) {
         </Alert>
       )}
       <input type="hidden" name="token" value={token} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" className={ACTION_CLASS} disabled={pending}>
         {pending && <Spinner />}
         Aceitar convite
       </Button>

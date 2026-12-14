@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
 import { invitationPath } from '@/lib/navigation';
 import { loginPath } from '@/lib/session/safe-next';
+import { AUTH_ACTION_CLASS } from '../auth-page';
 import { registerFromInvitation } from './actions';
 import {
   INITIAL_INVITATION_REGISTER_STATE,
@@ -52,7 +53,7 @@ export function InvitationRegisterForm({
   return (
     <form action={formAction} onSubmit={handleSubmit} noValidate>
       <FieldGroup>
-        <p>
+        <p className="text-center text-sm text-muted-foreground">
           Crie sua conta para entrar na <strong>{organizationName}</strong>
         </p>
         <FormAlert
@@ -97,7 +98,7 @@ export function InvitationRegisterForm({
           description="De 12 a 128 caracteres."
         />
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
           {pending && <Spinner />}
           Criar conta
         </Button>
