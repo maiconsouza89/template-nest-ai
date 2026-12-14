@@ -96,3 +96,6 @@
 {"ts": "2026-12-14T17:07:26Z", "event": "return", "spec": "002-redesign-saas", "task": "04-recolher-e-celular", "round": 2, "commit": "6a1342553b372fdd34cfcfa59ceabf51e2e2f38c", "detail": "implement"}
 {"ts": "2026-12-14T17:07:27Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "04-recolher-e-celular", "round": 2, "commit": "6a1342553b372fdd34cfcfa59ceabf51e2e2f38c", "detail": "verify"}
 {"ts": "2026-12-14T17:09:52Z", "event": "merge", "spec": "002-redesign-saas", "task": "02-seletor-de-organizacao", "commit": "012592db98adcf41ec35f186f2ddf90d16d08134", "detail": "task/002-redesign-saas/02-seletor-de-organizacao → spec/002-redesign-saas"}
+{"ts": "2026-12-14T17:09:55Z", "event": "worktree", "spec": "002-redesign-saas", "task": "02-seletor-de-organizacao", "detail": "remove"}
+{"ts": "2026-12-14T17:14:48Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-026 (decisao)"}
+{"ts": "2026-12-14T17:14:48Z", "event": "merge", "spec": "002-redesign-saas", "task": "03-conta-e-inicio", "commit": "9787e27a66bed3e1e1a08a0857d48dd274e779e9", "detail": "task/002-redesign-saas/03-conta-e-inicio → spec/002-redesign-saas"}
