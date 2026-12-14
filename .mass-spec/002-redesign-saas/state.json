@@ -38,6 +38,12 @@
       "branch": "task/002-redesign-saas/02-seletor-de-organizacao",
       "base": "1bf8c264f25d62c09bdb24a115dec883317c08a0",
       "merged": false
+    },
+    "03-conta-e-inicio": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/03-conta-e-inicio",
+      "branch": "task/002-redesign-saas/03-conta-e-inicio",
+      "base": "4e7329793af4d463692a3f59afb3b86aa4429550",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -53,7 +59,7 @@
     },
     {
       "task": "03-conta-e-inicio",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-conta-e-inicio"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 03-conta-e-inicio --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "04-recolher-e-celular",
