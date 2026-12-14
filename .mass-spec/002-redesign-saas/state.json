@@ -1,7 +1,7 @@
 {
   "spec": "002-redesign-saas",
   "title": "Redesign no Figma e evolução gradual do template para SaaS pronto",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 3,
   "lean": false,
   "destination": "A",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-028",
       "at": "2026-12-14T19:04:16Z"
+    },
+    "final": {
+      "question": "Q-031",
+      "at": "2026-12-14T23:29:56Z"
     }
   },
   "tasks": {
@@ -76,7 +80,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {

@@ -217,3 +217,34 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-030 · decisao · integrate
 - **Quando:** 2026-12-14T20:35:50Z
 - **Texto:** Fase integrate, documentação: escrita por um subagente com a skill documentation-writer, só em docs/ (quatro documentos novos em docs/web: reference/shell.md, reference/tema.md, how-to/adicionar-um-item-a-navegacao.md, explanation/por-que-o-tema-e-o-menu-lateral-nao-sao-lidos-no-servidor.md; CHANGELOG, glossário e os documentos do web afetados). O orquestrador acrescentou os quatro documentos ao índice de apps/web/AGENTS.md e corrigiu a linha do web no README.md ('/' pede login). Sem ADR: a decisão de tema e sidebar só no cliente é barata de reverter (fica na explanation). Correção da hipótese de Q-026: apps/web/turbo.json já repassa E2E_* (passThroughEnv), então pnpm test:e2e da raiz repassa as portas; a causa confirmada das falhas é o .next restaurado do cache sobre outro build (Q-06-002), registrada em docs/web/reference/testes.md.
+
+## Q-031 · gate · integrate
+- **Quando:** 2026-12-14T20:49:49Z
+- **Texto:** Aprovar a entrega final da spec 002-redesign-saas: report.md (CA-01 a CA-22 atendidos na integração, com a API falsa e com a pilha real; cinco checks passam), O que revisar e Lições. Decisões pedidas: quais lições sobem ao context.md; o que fazer com as três pendências pequenas da rodada de integração; se o link 'Criar conta' do login deve repassar o next.
+- **Gate:** final
+- **Resposta:** Aprovar e fechar a spec. Decisões dadas uma a uma: link 'Criar conta' fica como está (Q-032); as três pendências corrigidas agora (Q-033; commit a7f6b27, aceito em reviews/fix-01.md); as duas lições sobem ao context.md (Q-034).
+- **Respondida em:** 2026-12-14T23:29:56Z
+
+## Q-032 · instrucao · integrate
+- **Quando:** 2026-12-14T23:15:39Z
+- **Texto:** Gate final, decisão do usuário (1): o link 'Criar conta' do login fica como está, sem repassar o next (Q-06-001 (2)).
+
+## Q-033 · instrucao · integrate
+- **Quando:** 2026-12-14T23:16:00Z
+- **Texto:** Gate final, decisão do usuário (2): corrigir agora as três pendências da rodada de integração (reviews/round-01.md, Observações de convenção): comentário velho em sign-up.e2e-spec.ts, ordem alfabética de 'Menu da conta' e 'Menu lateral' no glossário, comentário nas traduções pt-BR de sheet.tsx e sidebar.tsx. Implementador de correção na integração, checks e verificador novo.
+
+## Q-034 · instrucao · integrate
+- **Quando:** 2026-12-14T23:16:21Z
+- **Texto:** Gate final, decisão do usuário (3): as duas lições marcadas (Repositório) no report.md sobem para a seção Lições do .mass-spec/context.md: (A) e2e do web com .next apagado, build forçado, portas livres e código de saída de cada check à parte; (B) regra nova escrita na documentação na fase integrate é conferida contra o código que já existe.
+
+## Q-035 · decisao · integrate
+- **Quando:** 2026-12-14T23:16:36Z
+- **Texto:** O CLI não reabre a integração de verified para fixing. Seguindo o precedente da Q-01-001 e a instrução do usuário (Q-033), disparo um implementador de correção na integração, fora do loop de rodadas, para as três pendências, e depois um verificador novo, só para essa correção; os checks rodam de novo antes do gate final.
+
+## Q-036 · decisao · integrate
+- **Quando:** 2026-12-14T23:21:54Z
+- **Texto:** Retorno do implementador de correção da integração: commit a7f6b27 (comentário velho de sign-up.e2e-spec.ts removido; glossário com Membro antes de Menu da conta e Menu lateral; comentário 'Changed by hand' nas traduções de sheet.tsx e sidebar.tsx e, além do pedido, em dialog.tsx, spinner.tsx e na prop container de dropdown-menu.tsx). Checks com saída 0 (e2e: API 172, web 265). Ficaram duas entradas do glossário fora de ordem, anteriores à spec (Pool/Página, Token de email/Teste de contrato). Verificador novo disparado; veredito em reviews/fix-01.md.
+
+## Q-037 · decisao · integrate
+- **Quando:** 2026-12-14T23:27:59Z
+- **Texto:** Verificador novo da correção da integração: aceito (reviews/fix-01.md). O commit a7f6b27 resolve as três observações e só muda comentários e a posição de uma entrada do glossário; checks com saída 0, lint sem cache, e2e com .next apagado e build forçado (API 172, web 265). Achado que não reprova: seis inversões alfabéticas no glossário anteriores à spec, já na main.

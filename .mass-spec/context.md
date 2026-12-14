@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
-| `002-redesign-saas` | integrate |
+| `002-redesign-saas` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -107,3 +107,5 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **`pnpm lint --force` não força o Turborepo** (spec `001-tasks`). O script é `turbo run … && prettier --check .`, e o `--force` vai para o Prettier, com as tasks do Turborepo vindo do cache. Para rodar o lint sem cache: `pnpm exec turbo run lint check-types lint:arch --force` e `pnpm exec prettier --check .`.
 - **Exercitar os cenários também contra a pilha real** (spec `001-tasks`). Os e2e do web rodam contra a API falsa; o verificador de integração roda os cenários também contra a API NestJS com PostgreSQL e Mailpit e o web do build de produção, como em `.mass-spec/001-tasks/evidence/support/exercise.mjs`. O limite de 10 logins e 10 cadastros por minuto por IP da API real exige espaçar as execuções.
 - **O comentário "a rota ainda não existe" sai no merge da task que cria a rota** (spec `001-tasks`). O cast `as Route` e o comentário que o explica ficam velhos quando a task seguinte cria a rota; tirá-los é passo do merge dela, e não do fim da spec.
+- **Os e2e do web exigem o build do commit e as portas livres** (spec `002-redesign-saas`). Antes de rodar os e2e do web depois de um merge ou de trocar de branch, apague `apps/web/.next` e force o build (`pnpm exec turbo run build --force`): um `.next` restaurado do cache do Turborepo sobre o de outro build mistura arquivos e derruba os testes. Confira que nada escuta em 3901/4901, porque o Playwright reaproveita, fora do CI, um servidor que já esteja nas portas. Grave o código de saída de cada check à parte: um `| tail` no fim do comando esconde a falha.
+- **Regra nova escrita na documentação vale para o código que já existe** (spec `002-redesign-saas`). Ao escrever, na fase `integrate`, uma regra num documento de `docs/`, confira o código que ela já cobre e corrija o que não a cumpre, ou ponha a regra nas Convenções deste arquivo, para valer a partir da spec seguinte.

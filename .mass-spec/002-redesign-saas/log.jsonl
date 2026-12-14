@@ -136,3 +136,13 @@
 {"ts": "2026-12-14T20:35:50Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-030 (decisao)"}
 {"ts": "2026-12-14T20:35:50Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "integration", "round": 1, "commit": "239b995d4249e255610f76a8834d2b3e7fda8554", "detail": "verify"}
 {"ts": "2026-12-14T20:49:49Z", "event": "return", "spec": "002-redesign-saas", "task": "integration", "round": 1, "commit": "239b995d4249e255610f76a8834d2b3e7fda8554", "detail": "verify accepted"}
+{"ts": "2026-12-14T20:49:49Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-031 (gate)"}
+{"ts": "2026-12-14T23:15:39Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-032 (instrucao)"}
+{"ts": "2026-12-14T23:16:00Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-033 (instrucao)"}
+{"ts": "2026-12-14T23:16:21Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-034 (instrucao)"}
+{"ts": "2026-12-14T23:16:36Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-035 (decisao)"}
+{"ts": "2026-12-14T23:21:54Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-036 (decisao)"}
+{"ts": "2026-12-14T23:27:59Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-037 (decisao)"}
+{"ts": "2026-12-14T23:29:56Z", "event": "approve", "spec": "002-redesign-saas", "detail": "final"}
+{"ts": "2026-12-14T23:29:56Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-031"}
+{"ts": "2026-12-14T23:29:56Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec integrate → done"}
