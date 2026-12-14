@@ -1,7 +1,11 @@
 {
   "task": "04-recolher-e-celular",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 2,
+  "commits": {
+    "1": "a41b2f25162f43b44b1c3edb375d5f428e987e01",
+    "2": "6a1342553b372fdd34cfcfa59ceabf51e2e2f38c"
+  },
+  "proposals": [],
+  "last_return": "Commit 6a13425: o script que recolhe o sidebar passa a ser o primeiro filho de [data-slot=sidebar] (prop stateScript em ui/sidebar.tsx); segundo script só para o nome do botão; e2e do CA-12 com rede a 400 kbps, todo quadro de 3 recargas recolhido a 48px (falha no código antigo); checks passam (web e2e 246). Desvio do plano: script dentro do sidebar, dividido em dois. Não listou Convenções do context.md como seção lida à parte."
 }
