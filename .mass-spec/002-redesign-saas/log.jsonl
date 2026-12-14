@@ -70,3 +70,4 @@
 {"ts": "2026-12-14T16:18:44Z", "event": "approve", "spec": "002-redesign-saas", "detail": "wave-2"}
 {"ts": "2026-12-14T16:18:44Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-025"}
 {"ts": "2026-12-14T16:18:44Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec plan → implement (onda 2)"}
+{"ts": "2026-12-14T16:18:48Z", "event": "worktree", "spec": "002-redesign-saas", "task": "02-seletor-de-organizacao", "commit": "1bf8c264f25d62c09bdb24a115dec883317c08a0", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/02-seletor-de-organizacao (task/002-redesign-saas/02-seletor-de-organizacao)"}

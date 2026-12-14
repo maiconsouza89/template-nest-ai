@@ -32,6 +32,12 @@
       "branch": "spec/002-redesign-saas",
       "base": "ddd01136d17dccdf61cb8009e16bbd3170bad516",
       "merged": true
+    },
+    "02-seletor-de-organizacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/02-seletor-de-organizacao",
+      "branch": "task/002-redesign-saas/02-seletor-de-organizacao",
+      "base": "1bf8c264f25d62c09bdb24a115dec883317c08a0",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -43,7 +49,7 @@
   "next": [
     {
       "task": "02-seletor-de-organizacao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-seletor-de-organizacao"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-seletor-de-organizacao --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "03-conta-e-inicio",
