@@ -2,7 +2,7 @@
   "spec": "002-redesign-saas",
   "title": "Redesign no Figma e evolução gradual do template para SaaS pronto",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/002-redesign-saas",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-018",
       "at": "2026-12-14T13:14:11Z"
+    },
+    "wave-2": {
+      "question": "Q-025",
+      "at": "2026-12-14T16:18:44Z"
     }
   },
   "tasks": {
@@ -33,12 +37,21 @@
   "in_flight": [],
   "start": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
   "baseline": {
-    "head": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
+    "head": "dc709ac9b507e069e0be6873d04998d63ceb7371",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "02-seletor-de-organizacao",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-seletor-de-organizacao"
+    },
+    {
+      "task": "03-conta-e-inicio",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-conta-e-inicio"
+    },
+    {
+      "task": "04-recolher-e-celular",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-recolher-e-celular"
     }
   ]
 }

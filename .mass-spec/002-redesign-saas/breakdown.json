@@ -77,7 +77,9 @@
         "apps/web/test/e2e/organization-leave.e2e-spec.ts",
         "apps/web/test/e2e/health.e2e-spec.ts",
         "apps/web/test/e2e/home.e2e-spec.ts",
-        "apps/web/test/e2e/support.ts"
+        "apps/web/test/e2e/support.ts",
+        "apps/web/test/e2e/organizations-list.e2e-spec.ts",
+        "apps/web/test/e2e/session.e2e-spec.ts"
       ]
     },
     {
@@ -131,7 +133,10 @@
         "apps/web/test/e2e/auth-links.e2e-spec.ts",
         "apps/web/test/e2e/password-reset.e2e-spec.ts",
         "apps/web/test/e2e/sign-up-from-invitation.e2e-spec.ts",
-        "apps/web/test/e2e/invitations.e2e-spec.ts"
+        "apps/web/test/e2e/invitations.e2e-spec.ts",
+        "apps/web/src/features/auth/auth-page.tsx",
+        "apps/web/src/features/auth/auth-links.tsx",
+        "apps/web/src/features/invitations/"
       ]
     },
     {

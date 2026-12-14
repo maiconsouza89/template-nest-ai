@@ -2,7 +2,7 @@
 
 ## Entrega
 
-O topo do sidebar vira o seletor de organização do Figma: avatar com a inicial e o nome da organização ativa; o menu lista as organizações da conta, com a ativa marcada, e ganha **Criar organização** e **Gerenciar organizações**. A conta sem organização vê "Sem organização" e os dois atalhos. A troca mantém os destinos de hoje.
+O topo do sidebar vira o seletor de organização do Figma: avatar com as duas primeiras letras do nome e o nome da organização ativa (Q-021); o menu lista as organizações da conta, com a ativa marcada, e ganha **Criar organização** e **Gerenciar organizações**. A conta sem organização vê "Sem organização" e os dois atalhos. A troca mantém os destinos de hoje.
 
 ## Cenários
 

@@ -155,3 +155,42 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** Worktree principal
 - **Respondida em:** 2026-12-14T13:18:09Z
+
+## Q-021 · pergunta · plan
+- **Quando:** 2026-12-14T15:13:53Z
+- **Texto:** Avatar do seletor de organização: os frames aprovados (home / 1440, 170:56; home / organization-menu / 1440, 342:2914; home / no-organization / 1440, 342:3028) mostram as duas primeiras letras do nome ('AC' para Acme) e um traço '—' sem organização; o task.md e o contract.md da 02 dizem 'a inicial' ('A'). Qual vale?
+- **Opções:** A) seguir o Figma: duas primeiras letras em maiúsculas, '—' sem organização, e atualizar task.md e contract.md da 02 | B) manter o contrato: só a inicial, e o Figma fica diferente do código
+- **Recomendada:** A
+- **Resposta:** A) Seguir o Figma: duas primeiras letras em maiúsculas, '—' sem organização; atualizar task.md e contract.md da 02.
+- **Respondida em:** 2026-12-14T15:48:21Z
+- **Impacto:** tasks/02-seletor-de-organizacao/contract.md, tasks/02-seletor-de-organizacao/task.md
+
+## Q-022 · pergunta · plan
+- **Quando:** 2026-12-14T15:13:53Z
+- **Texto:** Início com a API fora do ar: hoje '/' é estática e abre com a API fora do ar (o e2e 'with the API down, the header shows no organization and no dialog' depende disso). Com a saudação lendo o email, a 03 precisa decidir. A convenção (apps/web/AGENTS.md, Regras do app) manda a página fechada chamar getCurrentUser(), que lança com a API fora do ar e leva à página de erro, fora do shell.
+- **Opções:** A) o Início tolera a API fora do ar, como o menu da conta já faz (getSessionToken + fetchUser com catch): mostra 'Olá!' sem o email, o shell continua de pé; sem sessão ou com sessão recusada, vai ao login como getCurrentUser() | B) o Início chama getCurrentUser() como as outras páginas: com a API fora do ar, página de erro; o e2e do shell com a API fora do ar deixa de ter página onde rodar e sai
+- **Recomendada:** A
+- **Resposta:** A) Tolerar a API fora do ar: 'Olá!' sem o email, shell de pé, como o menu da conta (getSessionToken + fetchUser com catch); sem sessão ou com sessão recusada, vai ao login.
+- **Respondida em:** 2026-12-14T15:48:21Z
+- **Impacto:** tasks/03-conta-e-inicio/plan.md
+
+## Q-023 · pergunta · plan
+- **Quando:** 2026-12-14T15:13:53Z
+- **Texto:** A etapa 4 do Figma não tem frame de 'cadastro a convite' (/register?invitation=) nem de 'aceitar convite' (/accept-invitation), no computador nem no celular; a 06 muda as duas páginas. Como a 06 as trata?
+- **Opções:** A) aplica o mesmo padrão dos frames aprovados de register e verify-email (coluna sem cartão, título e descrição centralizados, botão principal centralizado), sem frame novo; você confere pelas capturas de tela da verificação | B) antes de a 06 começar, eu desenho os dois frames no Figma (1440 e 390) e você aprova | C) as duas páginas saem da 06 e ficam com o cartão de hoje até a fatia de organização
+- **Recomendada:** A
+- **Resposta:** B) Desenhar os frames antes: o orquestrador desenha 'cadastro a convite' e 'aceitar convite' no Figma (1440 e 390) e o usuário aprova antes de a 06 começar.
+- **Respondida em:** 2026-12-14T15:48:21Z
+- **Impacto:** tasks/06-paginas-de-autenticacao/plan.md
+
+## Q-024 · decisao · plan
+- **Quando:** 2026-12-14T15:53:41Z
+- **Texto:** Planos da onda 2, decisões do orquestrador que vão ao gate: (1) Q-023: desenhei no Figma a seção 'Autenticação · convite' nas páginas Telas no computador (357:1036) e Telas no celular (357:1796), com register-invitation e accept-invitation (signed-out, com a conta do convite, other-account, invalid), clonados dos frames aprovados de register e verify-email; (2) áreas do breakdown: a 03 ganha organizations-list.e2e-spec.ts e session.e2e-spec.ts; a 06 ganha src/features/auth/auth-page.tsx, auth-links.tsx e src/features/invitations/ (só visual); (3) 04: o estado do sidebar fica no cookie sidebar_state que o componente do shadcn já grava, lido só por script inline, com validade de 1 ano em vez de 7 dias; (4) 03: o logout não muda e, com '/' fechada, a URL depois de Sair é /login?next=%2F; o teste do link Organizações do menu antigo sai, coberto pelo CA-04 da 02; a descrição 'Mostra se a API está no ar e responde.' do link do Início vem do frame 170:56.
+- **Impacto:** breakdown.json, breakdown.md, tasks/*/plan.md
+
+## Q-025 · gate · plan
+- **Quando:** 2026-12-14T15:53:46Z
+- **Texto:** Aprovar a onda 2: planos de 02-seletor-de-organizacao, 03-conta-e-inicio, 04-recolher-e-celular e 06-paginas-de-autenticacao (tasks/*/plan.md); contrato da 02 com o avatar de duas letras (Q-021); os dez frames novos de convite no Figma, seção 'Autenticação · convite' (Q-023); as áreas novas da 03 e da 06 no breakdown e as demais decisões da Q-024. Nenhuma regra nova em context.md, Convenções. Modelos sem mudança: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-2
+- **Resposta:** Sim
+- **Respondida em:** 2026-12-14T16:18:44Z

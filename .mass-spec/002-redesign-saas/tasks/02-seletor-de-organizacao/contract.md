@@ -8,13 +8,13 @@ Mesmo nome e mesmo arquivo de hoje, que o layout da `01-shell` encaixa no topo d
 
 | Estado de `readActiveOrganization()` | Botão | Itens do menu |
 |---|---|---|
-| `active` | avatar com a inicial e o nome; rótulo acessível "Organização ativa: Acme" | as organizações (rádio, a ativa marcada), separador, **Criar organização**, **Gerenciar organizações** |
-| `none` | "Sem organização"; rótulo acessível "Organização ativa: nenhuma" | **Criar organização**, **Gerenciar organizações** |
+| `active` | avatar com as duas primeiras letras do nome, em maiúsculas, e o nome (Q-021); rótulo acessível "Organização ativa: Acme" | as organizações (rádio, a ativa marcada), separador, **Criar organização**, **Gerenciar organizações** |
+| `none` | avatar com "—" e "Sem organização"; rótulo acessível "Organização ativa: nenhuma" | **Criar organização**, **Gerenciar organizações** |
 | `choose`, `unavailable`, `signed-out` | nada | — |
 
 ```html
 <!-- active -->
-<button aria-label="Organização ativa: Acme"><span>A</span>Acme</button>
+<button aria-label="Organização ativa: Acme"><span aria-hidden="true">AC</span>Acme</button>
 <div role="menu">
   <div role="menuitemradio" aria-checked="true">Acme</div>
   <div role="menuitemradio" aria-checked="false">Beta</div>
