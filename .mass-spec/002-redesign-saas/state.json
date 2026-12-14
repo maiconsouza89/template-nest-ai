@@ -49,19 +49,10 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/04-recolher-e-celular",
       "branch": "task/002-redesign-saas/04-recolher-e-celular",
       "base": "b8b113d4d44d41f5b25fc2663e1c9e289d87a438",
-      "merged": false
+      "merged": true
     }
   },
-  "in_flight": [
-    {
-      "type": "verify",
-      "task": "04-recolher-e-celular",
-      "round": 2,
-      "head": "6a1342553b372fdd34cfcfa59ceabf51e2e2f38c",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/04-recolher-e-celular/.mass-spec/002-redesign-saas/tasks/04-recolher-e-celular/briefings/verify-round-02.md",
-      "at": "2026-12-14T17:07:27Z"
-    }
-  ],
+  "in_flight": [],
   "start": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
   "baseline": {
     "head": "dc709ac9b507e069e0be6873d04998d63ceb7371",
@@ -69,8 +60,7 @@
   },
   "next": [
     {
-      "task": "04-recolher-e-celular",
-      "do": "Verificador da rodada 2 disparado. Com o round-02.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-recolher-e-celular verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-recolher-e-celular fixing"
+      "do": "Nenhum passo deduzido: confira o status das tasks da onda."
     }
   ]
 }
