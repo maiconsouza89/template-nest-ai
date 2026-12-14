@@ -6,6 +6,7 @@ function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
     <Loader2Icon
       data-slot="spinner"
       role="status"
+      // Changed by hand, not by the CLI: the text in pt-BR.
       aria-label="Carregando"
       className={cn('size-4 animate-spin', className)}
       {...props}

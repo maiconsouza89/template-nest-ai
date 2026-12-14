@@ -71,6 +71,7 @@ function SheetContent({
             }
           >
             <XIcon />
+            {/* Changed by hand, not by the CLI: the text in pt-BR. */}
             <span className="sr-only">Fechar</span>
           </SheetPrimitive.Close>
         )}

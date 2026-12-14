@@ -66,7 +66,6 @@ test.describe('signing up', () => {
   });
 
   test('has its page', async ({ page }) => {
-    // Until the login links to it again: the header that did is gone.
     await page.goto('/register');
 
     await expect(page).toHaveURL('/register');

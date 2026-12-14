@@ -203,6 +203,7 @@ function Sidebar({
           }
           side={side}
         >
+          {/* Changed by hand, not by the CLI: the text in pt-BR. */}
           <SheetHeader className="sr-only">
             <SheetTitle>Menu lateral</SheetTitle>
             <SheetDescription>A navegação do app.</SheetDescription>
@@ -285,6 +286,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
+      {/* Changed by hand, not by the CLI: the text in pt-BR. */}
       <span className="sr-only">Recolher ou abrir o menu lateral</span>
     </Button>
   );
@@ -297,6 +299,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
+      // Changed by hand, not by the CLI: the label and the title in pt-BR.
       aria-label="Recolher ou abrir o menu lateral"
       tabIndex={-1}
       onClick={toggleSidebar}

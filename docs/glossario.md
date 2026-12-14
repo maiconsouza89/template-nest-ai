@@ -41,9 +41,9 @@ Termos do template, em ordem alfabética.
 - **Linha de requisição**: linha de log escrita ao fim de cada requisição respondida, com a requisição (método, URL, headers), o status, a duração e o request ID. As probes de health e a documentação da API não a escrevem. Veja [Pipeline HTTP](api/reference/pipeline-http.md#linha-por-requisição).
 - **Mailpit**: servidor SMTP do ambiente local, que recebe os emails da API e os mostra numa caixa de entrada web, sem entregá-los.
 - **Mascaramento**: troca por `[Redacted]` dos headers de credencial (`authorization`, `cookie`, `set-cookie`) na linha de requisição. Veja [Pipeline HTTP](api/reference/pipeline-http.md#mascaramento).
+- **Membro**: usuário que faz parte de uma organização. Um usuário pode ser membro de várias organizações. Veja [Organizações](api/reference/organizacoes.md).
 - **Menu da conta**: no web, o menu do rodapé do menu lateral, com o email da conta e os itens **Conta**, **Tema** e **Sair**. Veja [Shell](web/reference/shell.md#menu-da-conta).
 - **Menu lateral**: no web, a coluna à esquerda do shell, com o seletor de organização, a navegação principal e o menu da conta. No computador, recolhe para uma faixa de ícones; no celular, abre num painel. No código e no Figma, _sidebar_. Veja [Shell](web/reference/shell.md).
-- **Membro**: usuário que faz parte de uma organização. Um usuário pode ser membro de várias organizações. Veja [Organizações](api/reference/organizacoes.md).
 - **Migration**: pasta de `apps/api/drizzle/` com o SQL de uma mudança no esquema do banco, gerada por `pnpm db:generate` e aplicada por `pnpm db:migrate` ou, em produção, pelo passo de release. Veja [Banco de dados](api/reference/banco-de-dados.md).
 - **Monorepo**: este repositório, com seus apps e pacotes num só git e num só lockfile, e as tasks rodadas pelo Turborepo. Veja o [ADR 0017](adr/0017-organizar-o-repositorio-como-monorepo-com-turborepo.md).
 - **Módulo de infraestrutura**: pasta de `apps/api/src/` que serve às features sem conhecê-las: `config`, `database`, `http`, `mail` e `health`.

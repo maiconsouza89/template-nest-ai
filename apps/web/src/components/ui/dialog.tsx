@@ -71,6 +71,7 @@ function DialogContent({
             }
           >
             <XIcon />
+            {/* Changed by hand, not by the CLI: the text in pt-BR. */}
             <span className="sr-only">Fechar</span>
           </DialogPrimitive.Close>
         )}
@@ -109,6 +110,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
+          {/* Changed by hand, not by the CLI: the text in pt-BR. */}
           Fechar
         </DialogPrimitive.Close>
       )}

@@ -22,6 +22,8 @@ function DropdownMenuContent({
   alignOffset = 0,
   side = 'bottom',
   sideOffset = 4,
+  // Added by hand, not by the CLI: an element inside a landmark, for the
+  // menu not to open in <body>, outside every landmark.
   container,
   className,
   ...props
