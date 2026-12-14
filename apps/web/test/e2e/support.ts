@@ -75,16 +75,27 @@ export const visibleText = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 
 // The sidebar of the shell: the active organization at the top, the
-// account at the bottom. `header` is the name the tests had for it.
-export const sidebar = (page: Page) => page.locator('[data-sidebar="sidebar"]');
+// account at the bottom. `header` is the name the tests had for it. By its
+// role: while the dialog that asks for the active organization is open,
+// the shell is hidden from the roles and this finds nothing, which is what
+// `signIn()` waits on.
+export const sidebar = (page: Page) =>
+  page.getByRole('complementary', { name: 'Menu lateral' });
 export const header = sidebar;
 export const mainNav = (page: Page) =>
   page.getByRole('navigation', { name: 'Navegação principal' });
 export const main = (page: Page) => page.getByRole('main');
 
-/** What axe finds wrong in the page, for the tests of accessibility. */
-export const violationsOf = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations;
+/**
+ * What axe finds wrong in the page, for the tests of accessibility. After a
+ * navigation in the browser, Next streams the `<title>` in a boundary of its
+ * own, which may show after the content of the page: waits for it, and a
+ * page with no title still fails here.
+ */
+export async function violationsOf(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  return (await new AxeBuilder({ page }).analyze()).violations;
+}
 
 // A field of the form in sight, by its label: the login and the sign-up
 // forms share some.
