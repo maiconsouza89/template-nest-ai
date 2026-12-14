@@ -209,3 +209,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** aprovado, commit e nao implemente ainda
 - **Respondida em:** 2026-12-14T19:04:16Z
+
+## Q-029 · instrucao · plan
+- **Quando:** 2026-12-14T19:05:52Z
+- **Texto:** Instrução do usuário para a spec ativa: 'implemente a proxima onda' (onda 3, 05-tema).
