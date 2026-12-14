@@ -49,7 +49,7 @@ async function signInToAcmeAndGlobex(page: Page) {
   });
   // With several organizations, the login chooses the first: Acme.
   await signIn(page);
-  await expect(activeOrganization(page, 'Acme')).toHaveText('Acme');
+  await expect(activeOrganization(page, 'Acme')).toContainText('Acme');
   return { acmeTask: acmeTask.id, globexTask: globexTask.id };
 }
 
@@ -62,7 +62,7 @@ async function switchTo(page: Page, name: string) {
 /** The list of the tasks, of Globex now: the header and the list say so. */
 async function expectGlobexList(page: Page) {
   await expect(page).toHaveURL('/tasks');
-  await expect(activeOrganization(page, 'Globex')).toHaveText('Globex');
+  await expect(activeOrganization(page, 'Globex')).toContainText('Globex');
   await expect(listHeading(page, 'Globex')).toBeVisible();
   await expect(taskLink(page, 'Tarefa da Globex')).toBeVisible();
   await expect(taskLink(page, 'Tarefa da Acme')).toHaveCount(0);
@@ -137,7 +137,7 @@ test.describe('switching the active organization', () => {
 
     await switchTo(page, 'Globex');
 
-    await expect(activeOrganization(page, 'Globex')).toHaveText('Globex');
+    await expect(activeOrganization(page, 'Globex')).toContainText('Globex');
     await expect(page).toHaveURL('/organizations');
   });
 
@@ -152,7 +152,7 @@ test.describe('switching the active organization', () => {
     await switchTo(page, 'Acme');
 
     await expect(menu(page)).toHaveCount(0);
-    await expect(activeOrganization(page, 'Acme')).toHaveText('Acme');
+    await expect(activeOrganization(page, 'Acme')).toContainText('Acme');
     expect(posts).toEqual([]);
   });
 
@@ -168,6 +168,6 @@ test.describe('switching the active organization', () => {
     await expect(option(page, 'Globex')).toBeFocused();
     await page.keyboard.press('Enter');
 
-    await expect(activeOrganization(page, 'Globex')).toHaveText('Globex');
+    await expect(activeOrganization(page, 'Globex')).toContainText('Globex');
   });
 });

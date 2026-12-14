@@ -8,13 +8,14 @@ Mesmo nome e mesmo arquivo de hoje, que o layout da `01-shell` encaixa no topo d
 
 | Estado de `readActiveOrganization()` | Botão | Itens do menu |
 |---|---|---|
-| `active` | avatar com as duas primeiras letras do nome, em maiúsculas, e o nome (Q-021); rótulo acessível "Organização ativa: Acme" | as organizações (rádio, a ativa marcada), separador, **Criar organização**, **Gerenciar organizações** |
-| `none` | avatar com "—" e "Sem organização"; rótulo acessível "Organização ativa: nenhuma" | **Criar organização**, **Gerenciar organizações** |
+| `active` | avatar com as duas primeiras letras do nome, em maiúsculas, e o nome (Q-021); nome acessível "Organização ativa: Acme" | as organizações (rádio, a ativa marcada), separador, **Criar organização**, **Gerenciar organizações** |
+| `none` | avatar com "—" e "Sem organização"; nome acessível "Organização ativa: Sem organização" (Q-02-001) | **Criar organização**, **Gerenciar organizações** |
 | `choose`, `unavailable`, `signed-out` | nada | — |
 
 ```html
 <!-- active -->
-<button aria-label="Organização ativa: Acme"><span aria-hidden="true">AC</span>Acme</button>
+<!-- o nome acessível vem do conteúdo, e não de aria-label: o axe reprova o aria-label com as letras do avatar visíveis -->
+<button><span class="sr-only">Organização ativa: </span><span aria-hidden="true">AC</span>Acme</button>
 <div role="menu">
   <div role="menuitemradio" aria-checked="true">Acme</div>
   <div role="menuitemradio" aria-checked="false">Beta</div>
