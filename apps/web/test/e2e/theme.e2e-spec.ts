@@ -100,8 +100,9 @@ test.describe('the theme', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await openHome(page);
     await chooseTheme(page, 'Escuro');
-
-    // A visit after: a new page of the same browser.
+    // A visit after: a new page of the same browser, without the session
+    // (with it, /login sends to /account). The choice stays in localStorage.
+    await context.clearCookies();
     const visit = await context.newPage();
     await visit.emulateMedia({ colorScheme: 'light' });
     // Every frame, before and after React hydrates: the callbacks of
@@ -139,6 +140,8 @@ test.describe('the theme', () => {
     });
 
     await visit.goto('/login', { waitUntil: 'commit' });
+    // The page measured is the login, and not a page it sends to.
+    expect(new URL(visit.url()).pathname).toBe('/login');
     // The first paint, for the evidence.
     await visit.waitForFunction(() => document.body !== null);
     await testInfo.attach('CA-16 first paint of /login', {
@@ -148,6 +151,9 @@ test.describe('the theme', () => {
     for (let load = 0; load < 3; load++) {
       if (load > 0) await visit.reload();
       await visit.waitForLoadState('networkidle');
+      await expect(
+        visit.getByRole('heading', { name: 'Entrar' }),
+      ).toBeVisible();
       const frames = await visit.evaluate(
         () => (window as unknown as Recorded).themeFrames,
       );

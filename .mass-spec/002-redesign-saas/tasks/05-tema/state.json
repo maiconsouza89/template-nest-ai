@@ -1,7 +1,10 @@
 {
   "task": "05-tema",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "acd24e687b2c7ac913122b54300c455f5b78a5cb"
+  },
+  "proposals": [],
+  "last_return": "Commit acd24e6: submenu Tema (Claro, Escuro, Sistema) no menu da conta, src/lib/theme (funções, script inline no head, useTheme/useThemeSync), tema Sistema por CSS; e2e theme e shell-a11y (CA-08/15/16/17/21) e checks passam (API 172, web 265). Desvios: dropdown-menu.tsx sem edição (container já repassado); re-aplicação e listener storage em useThemeSync chamado pelo ThemeScript; captura do CA-16 como anexo do Playwright; home.e2e-spec espera Conta/Tema/Sair; violationsOf em support.ts espera o fim das animações; submenu min-w-40."
 }

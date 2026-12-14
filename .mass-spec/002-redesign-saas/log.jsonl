@@ -123,3 +123,7 @@
 {"ts": "2026-12-14T19:05:52Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-14T19:05:55Z", "event": "worktree", "spec": "002-redesign-saas", "task": "05-tema", "commit": "a4a0f70218154fcbd93cc60d712508e0ce818153", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/002-redesign-saas)"}
 {"ts": "2026-12-14T19:05:55Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "05-tema", "round": 1, "commit": "a4a0f70218154fcbd93cc60d712508e0ce818153", "detail": "implement"}
+{"ts": "2026-12-14T19:24:54Z", "event": "return", "spec": "002-redesign-saas", "task": "05-tema", "round": 1, "commit": "acd24e687b2c7ac913122b54300c455f5b78a5cb", "detail": "implement"}
+{"ts": "2026-12-14T19:24:54Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "05-tema", "round": 1, "commit": "acd24e687b2c7ac913122b54300c455f5b78a5cb", "detail": "verify"}
+{"ts": "2026-12-14T19:33:22Z", "event": "return", "spec": "002-redesign-saas", "task": "05-tema", "round": 1, "commit": "acd24e687b2c7ac913122b54300c455f5b78a5cb", "detail": "verify rejected: CA-16"}
+{"ts": "2026-12-14T19:33:22Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "05-tema", "round": 2, "commit": "acd24e687b2c7ac913122b54300c455f5b78a5cb", "detail": "implement"}
