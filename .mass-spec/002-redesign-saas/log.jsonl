@@ -47,3 +47,7 @@
 {"ts": "2026-12-14T13:18:09Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-020 set single_worktree=main"}
 {"ts": "2026-12-14T13:18:09Z", "event": "worktree", "spec": "002-redesign-saas", "task": "01-shell", "commit": "ddd01136d17dccdf61cb8009e16bbd3170bad516", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/002-redesign-saas)"}
 {"ts": "2026-12-14T13:18:10Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "01-shell", "round": 1, "commit": "ddd01136d17dccdf61cb8009e16bbd3170bad516", "detail": "implement"}
+{"ts": "2026-12-14T13:36:12Z", "event": "return", "spec": "002-redesign-saas", "task": "01-shell", "round": 1, "commit": "2714318dbdb5f3b93850131d7bd0ddc33d633b0e", "detail": "implement"}
+{"ts": "2026-12-14T13:36:12Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "01-shell", "round": 1, "commit": "2714318dbdb5f3b93850131d7bd0ddc33d633b0e", "detail": "verify"}
+{"ts": "2026-12-14T13:44:55Z", "event": "return", "spec": "002-redesign-saas", "task": "01-shell", "round": 1, "commit": "2714318dbdb5f3b93850131d7bd0ddc33d633b0e", "detail": "verify rejected: CA-01"}
+{"ts": "2026-12-14T13:44:55Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "01-shell", "round": 2, "commit": "2714318dbdb5f3b93850131d7bd0ddc33d633b0e", "detail": "implement"}

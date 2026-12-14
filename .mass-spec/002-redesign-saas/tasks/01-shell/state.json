@@ -1,7 +1,10 @@
 {
   "task": "01-shell",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "2714318dbdb5f3b93850131d7bd0ddc33d633b0e"
+  },
+  "proposals": [],
+  "last_return": "Commit 2714318: paginas com sessao em (app)/ com shell de sidebar, features/shell, OutsideAppLayout, tokens e fontes; checks e e2e passam. Desvios: sem SidebarTrigger (04), use-mobile reescrito, textos pt-BR, 404 axe com sessao, teste de header removido em organizations-list, CA-12 de active-organization ajustado, invitations e2e ajustado; vermelho do e2e nao observado."
 }
