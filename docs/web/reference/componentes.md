@@ -10,20 +10,32 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 |---|---|
 | Componentes | `apps/web/src/components/ui/` |
 | Configuração da CLI | `apps/web/components.json`: estilo `base-nova`, cor base `neutral`, ícones do `lucide-react` |
-| Tokens de cor e raio | `apps/web/src/app/globals.css`, em variáveis CSS (`--primary`, `--destructive`, `--radius`) |
+| Tokens de cor, raio e fonte | `apps/web/src/app/globals.css`, em variáveis CSS (`--primary`, `--destructive`, `--radius`, `--font-sans`), com os valores do Figma; veja [Tema](tema.md#tokens-e-o-figma) |
+| Hooks que a CLI instala | `apps/web/src/hooks/`: hoje só o `use-mobile.ts`, que veio com o `Sidebar` |
 | Junção de classes | `cn()`, do pacote `cn`, importado direto pelos componentes |
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Field`, `Input`, `Label`, `NativeSelect`, `Separator`, `Spinner` e `Textarea`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` e o `DropdownMenu` são o modal e o menu da [organização ativa](organizacao-ativa.md); o `NativeSelect` e o `Textarea`, os controles do `FormSelect` e do `FormTextarea`.
+Os que existem hoje: `Alert`, `Avatar`, `Badge`, `Button`, `Card`, `Dialog`, `DropdownMenu`, `Field`, `Input`, `Label`, `NativeSelect`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md), e o `DropdownMenu`, o seletor de organização e o menu da conta. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial da conta. O `NativeSelect` e o `Textarea` são os controles do `FormSelect` e do `FormTextarea`.
 
-O que o template mudou no que a CLI gerou:
+### O que o template mudou
 
-- **Sem fonte do Google.** A CLI acrescenta a Geist por `next/font/google`, que baixa a fonte no build. O template a tirou: o build não depende de rede, e a fonte é a `font-sans` padrão do Tailwind.
-- **`--destructive` mais escuro** que o do preset. O texto vermelho sobre branco do preset fica em 4,49:1, abaixo dos 4,5:1 do WCAG AA.
-- **`Spinner`** com `aria-label="Carregando"`.
-- **`Dialog`** com o botão de fechar em pt-BR, "Fechar".
-- **`DropdownMenuContent`** com a prop `container`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre. Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O menu da organização ativa passa um elemento do cabeçalho, e o menu abre dentro do `banner`. Ao atualizar o componente com `--overwrite`, a prop precisa voltar.
+Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nesta lista. Ao atualizar um destes, refaça a mudança e revise o diff. As mudanças nos arquivos de `ui/` têm um comentário que diz o porquê.
+
+| Arquivo | Mudança | Por quê |
+|---|---|---|
+| `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
+| `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
+| `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
+| `dialog.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
+| `dropdown-menu.tsx` | A prop `container` no `DropdownMenuContent`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre | Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O seletor de organização e o menu da conta passam um elemento do menu lateral, e o submenu **Tema** recebe o mesmo, pelo `DropdownMenuSubContent`, que repassa as props ao `DropdownMenuContent`. |
+| `tooltip.tsx` | A prop `container` no `TooltipContent`, repassada ao `Portal` | O mesmo motivo. Os tooltips da navegação abrem dentro da `nav`, e o do botão da barra do topo, dentro da barra. |
+| `sheet.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
+| `sidebar.tsx` | Os textos em pt-BR: o título do painel do celular, "Menu lateral", a descrição, "A navegação do app.", e o nome do `SidebarTrigger` e do `SidebarRail`, "Recolher ou abrir o menu lateral" | Texto em pt-BR. |
+| `sidebar.tsx` | O cookie `sidebar_state` com validade de 1 ano, e não de 7 dias, e com `SameSite=Lax` | O estado recolhido é uma preferência lembrada entre visitas; veja [Shell](shell.md#o-estado-lembrado). |
+| `sidebar.tsx` | `suppressHydrationWarning` no elemento `[data-slot="sidebar"]` do computador | O script inline muda os atributos dele antes de o React hidratar. |
+| `sidebar.tsx` | A prop `stateScript` do `Sidebar`, renderizada como primeiro filho do menu do computador | O script que recolhe o menu precisa rodar antes de o navegador analisar o conteúdo dele. Sem a prop, uma rede lenta pinta o menu aberto e anima até recolhido. |
+| `hooks/use-mobile.ts` | A janela lida com `useSyncExternalStore`, e não num efeito, e a media query exportada em `MOBILE_QUERY` | A regra `react-hooks/set-state-in-effect` do lint reprova a versão da CLI; o script inline do menu lateral lê a mesma media query. |
 
 ## Adicionar um componente
 

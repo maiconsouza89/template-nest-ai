@@ -133,3 +133,4 @@
 {"ts": "2026-12-14T19:46:21Z", "event": "decision", "spec": "002-redesign-saas", "task": "05-tema", "detail": "Q-05-001 (decisao)"}
 {"ts": "2026-12-14T19:46:21Z", "event": "merge", "spec": "002-redesign-saas", "task": "05-tema", "commit": "bec1ffd8d410fc94e4a9071394f457344efa1372", "detail": "spec/002-redesign-saas → spec/002-redesign-saas"}
 {"ts": "2026-12-14T20:24:14Z", "event": "transition", "spec": "002-redesign-saas", "detail": "spec implement → integrate"}
+{"ts": "2026-12-14T20:35:50Z", "event": "decision", "spec": "002-redesign-saas", "detail": "Q-030 (decisao)"}

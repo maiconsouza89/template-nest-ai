@@ -53,7 +53,7 @@ Com os dois no ar:
 
 | Endereço | O que é |
 |---|---|
-| http://localhost:3000 | O web: página inicial e página de saúde da API |
+| http://localhost:3000 | O web: o Início, que pede login, e a página de saúde da API, em `/health` |
 | http://localhost:4000/api/v1 | Rotas da API |
 | http://localhost:4000/docs | Swagger UI, com todas as rotas |
 | http://localhost:4000/health | Verificação de saúde |

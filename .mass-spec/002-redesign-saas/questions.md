@@ -213,3 +213,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-029 · instrucao · plan
 - **Quando:** 2026-12-14T19:05:52Z
 - **Texto:** Instrução do usuário para a spec ativa: 'implemente a proxima onda' (onda 3, 05-tema).
+
+## Q-030 · decisao · integrate
+- **Quando:** 2026-12-14T20:35:50Z
+- **Texto:** Fase integrate, documentação: escrita por um subagente com a skill documentation-writer, só em docs/ (quatro documentos novos em docs/web: reference/shell.md, reference/tema.md, how-to/adicionar-um-item-a-navegacao.md, explanation/por-que-o-tema-e-o-menu-lateral-nao-sao-lidos-no-servidor.md; CHANGELOG, glossário e os documentos do web afetados). O orquestrador acrescentou os quatro documentos ao índice de apps/web/AGENTS.md e corrigiu a linha do web no README.md ('/' pede login). Sem ADR: a decisão de tema e sidebar só no cliente é barata de reverter (fica na explanation). Correção da hipótese de Q-026: apps/web/turbo.json já repassa E2E_* (passThroughEnv), então pnpm test:e2e da raiz repassa as portas; a causa confirmada das falhas é o .next restaurado do cache sobre outro build (Q-06-002), registrada em docs/web/reference/testes.md.

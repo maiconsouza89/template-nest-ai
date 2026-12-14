@@ -8,7 +8,7 @@ Referência das três páginas de tarefas do web: o que cada uma mostra, os form
 | Nova tarefa | `/tasks/new` | exige sessão | `createTaskAction` |
 | Tarefa | `/tasks/<id>` | exige sessão | `updateTaskAction` e `deleteTaskAction` |
 
-O cabeçalho mostra o link **Tarefas**, para `/tasks`, a quem tem sessão, ao lado de **Organizações**.
+A [navegação principal](shell.md#navegação-principal) do menu lateral tem o link **Tarefas**, para `/tasks`, marcado em `/tasks` e nas páginas abaixo dele. As páginas de tarefas abrem dentro do [shell](shell.md).
 
 O código fica na feature `apps/web/src/features/tasks/`, com um [fluxo](arquitetura.md#fluxos-de-uma-feature) por pasta. As páginas, em `apps/web/src/app/tasks/`, só compõem o que os fluxos exportam.
 
