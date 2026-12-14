@@ -130,3 +130,5 @@
 {"ts": "2026-12-14T19:39:35Z", "event": "return", "spec": "002-redesign-saas", "task": "05-tema", "round": 2, "commit": "f221198445a5a349dc952bef4ced89ccabd8e2a1", "detail": "implement"}
 {"ts": "2026-12-14T19:39:35Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "05-tema", "round": 2, "commit": "f221198445a5a349dc952bef4ced89ccabd8e2a1", "detail": "verify"}
 {"ts": "2026-12-14T19:46:21Z", "event": "return", "spec": "002-redesign-saas", "task": "05-tema", "round": 2, "commit": "f221198445a5a349dc952bef4ced89ccabd8e2a1", "detail": "verify accepted"}
+{"ts": "2026-12-14T19:46:21Z", "event": "decision", "spec": "002-redesign-saas", "task": "05-tema", "detail": "Q-05-001 (decisao)"}
+{"ts": "2026-12-14T19:46:21Z", "event": "merge", "spec": "002-redesign-saas", "task": "05-tema", "commit": "bec1ffd8d410fc94e4a9071394f457344efa1372", "detail": "spec/002-redesign-saas → spec/002-redesign-saas"}
