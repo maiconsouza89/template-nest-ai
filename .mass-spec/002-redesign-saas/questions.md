@@ -202,3 +202,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-027 · instrucao · implement
 - **Quando:** 2026-12-14T17:45:14Z
 - **Texto:** Exceção autorizada pelo usuário: a 06-paginas-de-autenticacao ficou em 'pending' (criada depois do gate do breakdown; o CLI só promove pending → contracted nas transições de fase, já passadas, e recusa o briefing). O usuário mandou trocar à mão o status para 'planned' em tasks/06-paginas-de-autenticacao/state.json, na pasta principal e na worktree da task. Contrato e plano da 06 foram aprovados no gate wave-2 (Q-025). Defeito do script a corrigir na skill.
+
+## Q-028 · gate · plan
+- **Quando:** 2026-12-14T18:19:37Z
+- **Texto:** Aprovar a onda 3: plano da 05-tema (tasks/05-tema/plan.md): escolha no localStorage (chave theme; sem a chave, Sistema), classe dark ou light no <html> por script inline no <head>, tema Sistema por CSS (prefers-color-scheme), submenu Tema em src/components/theme, prop container no DropdownMenuSubContent do shadcn; áreas novas da 05 no breakdown (src/components/ui/dropdown-menu.tsx e test/e2e/support.ts). Sem contrato e sem regra nova em context.md. Modelos sem mudança.
+- **Gate:** wave-3
+- **Resposta:** aprovado, commit e nao implemente ainda
+- **Respondida em:** 2026-12-14T19:04:16Z

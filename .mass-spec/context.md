@@ -8,7 +8,7 @@
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
-| `002-redesign-saas` | implement |
+| `002-redesign-saas` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta

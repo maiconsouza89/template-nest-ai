@@ -174,7 +174,9 @@
         "apps/web/src/app/globals.css",
         "apps/web/src/features/auth/user-menu/",
         "apps/web/test/e2e/theme.e2e-spec.ts",
-        "apps/web/test/e2e/shell-a11y.e2e-spec.ts"
+        "apps/web/test/e2e/shell-a11y.e2e-spec.ts",
+        "apps/web/src/components/ui/dropdown-menu.tsx",
+        "apps/web/test/e2e/support.ts"
       ]
     }
   ]

@@ -1,8 +1,8 @@
 {
   "spec": "002-redesign-saas",
   "title": "Redesign no Figma e evolução gradual do template para SaaS pronto",
-  "phase": "implement",
-  "wave": 2,
+  "phase": "plan",
+  "wave": 3,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/002-redesign-saas",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-025",
       "at": "2026-12-14T16:18:44Z"
+    },
+    "wave-3": {
+      "question": "Q-028",
+      "at": "2026-12-14T19:04:16Z"
     }
   },
   "tasks": {
@@ -61,12 +65,12 @@
   "in_flight": [],
   "start": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
   "baseline": {
-    "head": "dc709ac9b507e069e0be6873d04998d63ceb7371",
+    "head": "2dd740500748a6f4f54884613c68e046ba73d4b5",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
     }
   ]
 }
