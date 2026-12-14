@@ -1,10 +1,11 @@
 {
   "task": "05-tema",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "acd24e687b2c7ac913122b54300c455f5b78a5cb"
+    "1": "acd24e687b2c7ac913122b54300c455f5b78a5cb",
+    "2": "f221198445a5a349dc952bef4ced89ccabd8e2a1"
   },
   "proposals": [],
-  "last_return": "Commit acd24e6: submenu Tema (Claro, Escuro, Sistema) no menu da conta, src/lib/theme (funções, script inline no head, useTheme/useThemeSync), tema Sistema por CSS; e2e theme e shell-a11y (CA-08/15/16/17/21) e checks passam (API 172, web 265). Desvios: dropdown-menu.tsx sem edição (container já repassado); re-aplicação e listener storage em useThemeSync chamado pelo ThemeScript; captura do CA-16 como anexo do Playwright; home.e2e-spec espera Conta/Tema/Sair; violationsOf em support.ts espera o fim das animações; submenu min-w-40."
+  "last_return": "Commit f221198: só o teste do CA-16 mudou (theme.e2e-spec.ts): context.clearCookies() antes de abrir /login numa página nova, confere o caminho /login e o título Entrar em cada carga; sem clearCookies o teste falha (/account). Checks passam (API 172, web 265). Sem desvios. Lista de leitura completa só após retomada do implementador."
 }
