@@ -1,7 +1,10 @@
 {
   "task": "02-seletor-de-organizacao",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "a2faf8ab59b3c7b2ebd95bf1d34de37dcc8c09dd"
+  },
+  "proposals": [],
+  "last_return": "Commit a2faf8a: seletor com avatar, menu com rótulo, lista e atalhos; estado 'none'; organization-initials; e2e CA-04/05/06; checks passam (web e2e 244). Desvio do contrato: nome acessível vem do conteúdo (prefixo sr-only), sem aria-label, por causa do axe label-content-name-mismatch; nomes iguais aos do contrato. Q-02-001 aberta, não bloqueante: 'nenhuma' x WCAG 2.5.3. Itens do menu com 28px (frame 32px)."
 }

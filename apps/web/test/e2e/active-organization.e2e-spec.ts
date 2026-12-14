@@ -139,7 +139,7 @@ test.describe('the active organization', () => {
     await expect(tasksLink(page)).toBeVisible();
     // The switcher says there is none: no organization is the active one.
     await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: nenhuma',
+      'Organização ativa: Sem organização',
     );
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });

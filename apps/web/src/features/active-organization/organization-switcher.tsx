@@ -21,6 +21,9 @@ import { chooseOrganizationAction } from './actions';
 import { organizationInitials } from './organization-initials';
 import { switchDestination } from './switch-destination';
 
+/** The items of the menu are 32px high, as in the frames of the design. */
+const ITEM = 'h-8';
+
 /**
  * The active organization, at the top of the sidebar, as the button of a
  * menu with the organizations of the account, the active one checked, and
@@ -61,31 +64,18 @@ export function OrganizationSwitcher({
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={switching}
-          render={
-            <SidebarMenuButton
-              size="lg"
-              className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
-            />
-          }
+          render={<SidebarMenuButton size="lg" />}
         >
           {/* The name of the button comes from its content: the prefix,
               only for the screen readers, then the name in sight. The
               letters of the avatar repeat the name, so they are left out. */}
-          <span className="sr-only">
-            {organization
-              ? 'Organização ativa: '
-              : 'Organização ativa: nenhuma'}
-          </span>
+          <span className="sr-only">Organização ativa: </span>
           <Avatar aria-hidden="true" className="rounded-lg after:rounded-lg">
             <AvatarFallback className="rounded-lg">
               {organization ? organizationInitials(organization.name) : '—'}
             </AvatarFallback>
           </Avatar>
-          {/* Without one, the name says "nenhuma" (contract of the task). */}
-          <span
-            aria-hidden={organization ? undefined : true}
-            className="min-w-0 flex-1 truncate font-medium"
-          >
+          <span className="min-w-0 flex-1 truncate font-medium">
             {organization?.name ?? 'Sem organização'}
           </span>
           <ChevronsUpDown className="ml-auto" />
@@ -100,7 +90,12 @@ export function OrganizationSwitcher({
                   onValueChange={choose}
                 >
                   {organizations.map(({ id, name }) => (
-                    <DropdownMenuRadioItem key={id} value={id} closeOnClick>
+                    <DropdownMenuRadioItem
+                      key={id}
+                      value={id}
+                      closeOnClick
+                      className={ITEM}
+                    >
                       <span className="truncate">{name}</span>
                     </DropdownMenuRadioItem>
                   ))}
@@ -109,11 +104,17 @@ export function OrganizationSwitcher({
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuItem render={<Link href="/organizations/new" />}>
+          <DropdownMenuItem
+            className={ITEM}
+            render={<Link href="/organizations/new" />}
+          >
             <Plus />
             Criar organização
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/organizations" />}>
+          <DropdownMenuItem
+            className={ITEM}
+            render={<Link href="/organizations" />}
+          >
             <Settings />
             Gerenciar organizações
           </DropdownMenuItem>
