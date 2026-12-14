@@ -198,3 +198,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-026 · decisao · implement
 - **Quando:** 2026-12-14T17:14:48Z
 - **Texto:** Regressão dos merges da 02 e da 03: a primeira execução de pnpm test:e2e depois do merge da 02 falhou no web (24 falharam, 6 passaram: o primeiro teste de 24 arquivos falhou no login, e o resto de cada arquivo foi pulado). O orquestrador não viu a falha (o comando terminava em tail e devolveu 0), marcou a 02 como merged, removeu a worktree e integrou a 03. Refeita com 02 e 03 integradas, com o código de saída gravado à parte: pnpm lint, build, test e test:int passam; pnpm test:e2e passa (API 172, web 247). Causa da primeira falha não confirmada; hipótese: outra execução usando a API falsa das portas padrão 3901/4901 ao mesmo tempo (o turbo.json em modo estrito não repassa E2E_WEB_PORT/E2E_FAKE_API_PORT a pnpm test:e2e da raiz, como o verificador da 03 observou). O verificador de integração roda tudo de novo.
+
+## Q-027 · instrucao · implement
+- **Quando:** 2026-12-14T17:45:14Z
+- **Texto:** Exceção autorizada pelo usuário: a 06-paginas-de-autenticacao ficou em 'pending' (criada depois do gate do breakdown; o CLI só promove pending → contracted nas transições de fase, já passadas, e recusa o briefing). O usuário mandou trocar à mão o status para 'planned' em tasks/06-paginas-de-autenticacao/state.json, na pasta principal e na worktree da task. Contrato e plano da 06 foram aprovados no gate wave-2 (Q-025). Defeito do script a corrigir na skill.

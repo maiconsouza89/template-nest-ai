@@ -50,6 +50,12 @@
       "branch": "task/002-redesign-saas/04-recolher-e-celular",
       "base": "b8b113d4d44d41f5b25fc2663e1c9e289d87a438",
       "merged": true
+    },
+    "06-paginas-de-autenticacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/06-paginas-de-autenticacao",
+      "branch": "task/002-redesign-saas/06-paginas-de-autenticacao",
+      "base": "5b5a2f6f7510b63f4981c3ac531f05929a3479bf",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -60,7 +66,7 @@
   },
   "next": [
     {
-      "do": "Nenhum passo deduzido: confira o status das tasks da onda."
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
