@@ -32,7 +32,6 @@ export interface RouteAccess {
 // `/accept-invitation` decides by itself, from the invitation and the
 // session.
 const PUBLIC_ROUTES: readonly string[] = [
-  '/',
   '/health',
   '/session/end',
   '/verify-email',

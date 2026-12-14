@@ -82,7 +82,7 @@ test('a session the API ended sends a closed page to the login, and drops the co
   await expect(page).toHaveURL('/account');
 });
 
-test('a public page shows a session the API ended as signed out', async ({
+test('the home sends a session the API ended to the login', async ({
   page,
 }) => {
   await signIn(page);
@@ -90,6 +90,7 @@ test('a public page shows a session the API ended as signed out', async ({
 
   await page.goto('/');
 
+  await expect(page).toHaveURL('/login?next=%2F');
   await expect(signedOutView(page)).toBeVisible();
 });
 

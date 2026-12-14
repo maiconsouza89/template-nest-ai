@@ -106,9 +106,10 @@ export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
   page.getByRole('button', { name: 'Entrar' });
 
-/** Signs out through the page: the "Sair" of the sidebar. */
+/** Signs out through the page: the "Sair" of the account menu. */
 export async function signOut(page: Page) {
-  await sidebar(page).getByRole('button', { name: 'Sair' }).click();
+  await accountMenu(page).click();
+  await page.getByRole('menuitem', { name: 'Sair' }).click();
 }
 
 /**
@@ -421,3 +422,7 @@ export async function deleteTaskBehind(id: string): Promise<void> {
 export async function readTasks(): Promise<FakeTask[]> {
   return (await fakeApi('/__tasks', 'GET')).json() as Promise<FakeTask[]>;
 }
+
+/** The button of the account menu, at the bottom of the sidebar. */
+export const accountMenu = (page: Page) =>
+  sidebar(page).getByRole('button', { name: /^Menu da conta/ });
