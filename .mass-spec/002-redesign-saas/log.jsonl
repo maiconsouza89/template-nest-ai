@@ -45,3 +45,5 @@
 {"ts": "2026-12-14T13:17:04Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-019 set destination=A"}
 {"ts": "2026-12-14T13:17:22Z", "event": "question", "spec": "002-redesign-saas", "detail": "Q-020 (pergunta)"}
 {"ts": "2026-12-14T13:18:09Z", "event": "answer", "spec": "002-redesign-saas", "detail": "Q-020 set single_worktree=main"}
+{"ts": "2026-12-14T13:18:09Z", "event": "worktree", "spec": "002-redesign-saas", "task": "01-shell", "commit": "ddd01136d17dccdf61cb8009e16bbd3170bad516", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/002-redesign-saas)"}
+{"ts": "2026-12-14T13:18:10Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "01-shell", "round": 1, "commit": "ddd01136d17dccdf61cb8009e16bbd3170bad516", "detail": "implement"}

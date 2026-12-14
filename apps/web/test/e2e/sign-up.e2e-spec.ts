@@ -20,7 +20,9 @@ import {
   resetAuth,
   sessionCookie,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   signUp,
   signUpSubmit,
   verificationLink,
@@ -43,11 +45,9 @@ const unverifiedBadge = (page: Page) =>
 const confirm = (page: Page) =>
   page.getByRole('button', { name: 'Confirmar email' });
 const resend = (page: Page) => page.getByRole('button', { name: 'Reenviar' });
-async function signOut(page: Page) {
-  await header(page).getByRole('button', { name: 'Sair' }).click();
-  await expect(
-    header(page).getByRole('link', { name: 'Entrar' }),
-  ).toBeVisible();
+async function signOutOfPage(page: Page) {
+  await signOut(page);
+  await expect(signedOutView(page)).toBeVisible();
 }
 
 const verifications = () => requestsTo('/api/v1/auth/email/verify');
@@ -65,10 +65,9 @@ test.describe('signing up', () => {
     expect(await emailsTo(CARLA, 'email-verification')).toHaveLength(1);
   });
 
-  test('the header leads to it', async ({ page }) => {
-    await page.goto('/');
-
-    await header(page).getByRole('link', { name: 'Criar conta' }).click();
+  test('has its page', async ({ page }) => {
+    // Until the login links to it again: the header that did is gone.
+    await page.goto('/register');
 
     await expect(page).toHaveURL('/register');
     await expect(
@@ -251,7 +250,7 @@ test.describe('confirming the email', () => {
     page,
   }) => {
     await signUp(page);
-    await signOut(page);
+    await signOutOfPage(page);
     await page.goto(await verificationLink());
 
     await confirm(page).click();
@@ -290,7 +289,7 @@ test.describe('confirming the email', () => {
   }) => {
     await signUp(page);
     const link = await verificationLink();
-    await signOut(page);
+    await signOutOfPage(page);
     await signIn(page, ANA);
 
     await page.goto(link);

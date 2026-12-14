@@ -74,7 +74,12 @@ export async function readAuth(): Promise<FakeAuthReport> {
 export const visibleText = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 
-export const header = (page: Page) => page.getByRole('banner');
+// The sidebar of the shell: the active organization at the top, the
+// account at the bottom. `header` is the name the tests had for it.
+export const sidebar = (page: Page) => page.locator('[data-sidebar="sidebar"]');
+export const header = sidebar;
+export const mainNav = (page: Page) =>
+  page.getByRole('navigation', { name: 'Navegação principal' });
 export const main = (page: Page) => page.getByRole('main');
 
 /** What axe finds wrong in the page, for the tests of accessibility. */
@@ -89,6 +94,18 @@ export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
   page.getByRole('button', { name: 'Entrar' });
+
+/** Signs out through the page: the "Sair" of the sidebar. */
+export async function signOut(page: Page) {
+  await sidebar(page).getByRole('button', { name: 'Sair' }).click();
+}
+
+/**
+ * What the page shows to whom has no session: the "Entrar" link of the
+ * account menu, or the button of the login form.
+ */
+export const signedOutView = (page: Page) =>
+  page.getByRole('link', { name: 'Entrar' }).or(submit(page));
 
 /** Fills the login form of the page the browser is on, and submits it. */
 export async function fillLogin(

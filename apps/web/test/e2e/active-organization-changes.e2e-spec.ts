@@ -1,8 +1,8 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
-  ANA,
   addMember,
+  ANA,
   BIA,
   createOrganization,
   dropMember,
@@ -14,7 +14,9 @@ import {
   main,
   resetAuth,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   violationsOf,
   visibleText,
 } from './support';
@@ -62,10 +64,8 @@ test.describe('the active organization follows what changes', () => {
   }) => {
     await join('Globex');
     await signInChoosing(page, 'Globex');
-    await header(page).getByRole('button', { name: 'Sair' }).click();
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await signOut(page);
+    await expect(signedOutView(page)).toBeVisible();
 
     await page.goto('/login');
     await fillLogin(page, ANA);

@@ -3,7 +3,6 @@ import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
   createOrganization,
-  header,
   main,
   resetAuth,
   setApiState,
@@ -46,16 +45,6 @@ async function joinOrganizations(count: number): Promise<string[]> {
 }
 
 test.describe('the list of the organizations', () => {
-  test('CA-01: the header links to the organizations', async ({ page }) => {
-    await signIn(page);
-
-    await page.goto('/');
-
-    await expect(
-      header(page).getByRole('link', { name: 'Organizações' }),
-    ).toHaveAttribute('href', '/organizations');
-  });
-
   test('CA-02: lists the organizations with the role', async ({ page }) => {
     const globex = await createOrganization('Globex', [
       { email: ANA, role: 'member' },

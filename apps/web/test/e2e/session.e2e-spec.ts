@@ -10,6 +10,7 @@ import {
   resetAuth,
   sessionCookie,
   setApiState,
+  signedOutView,
   signIn,
 } from './support';
 
@@ -89,9 +90,7 @@ test('a public page shows a session the API ended as signed out', async ({
 
   await page.goto('/');
 
-  await expect(
-    header(page).getByRole('link', { name: 'Entrar' }),
-  ).toBeVisible();
+  await expect(signedOutView(page)).toBeVisible();
 });
 
 test('the login of a session the API ended comes back to its next', async ({

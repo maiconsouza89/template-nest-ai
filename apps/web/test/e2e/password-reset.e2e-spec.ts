@@ -8,7 +8,6 @@ import {
   fillLogin,
   fillSignUp,
   formAlert,
-  header,
   main,
   readAuth,
   requestResetLink,
@@ -17,6 +16,7 @@ import {
   resetLink,
   sessionCookie,
   setApiState,
+  signedOutView,
   signIn,
   violationsOf,
   visibleText,
@@ -202,9 +202,7 @@ test.describe('setting the new password', () => {
     await changePassword(page);
 
     expect(await sessionCookie(context)).toBeUndefined();
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await expect(signedOutView(page)).toBeVisible();
     await otherPage.goto('/account');
     await expect(otherPage).toHaveURL('/login?next=%2Faccount');
     await other.close();

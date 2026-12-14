@@ -6,9 +6,12 @@ import {
   fillLogin,
   header,
   main,
+  mainNav,
   resetAuth,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   signUp,
   violationsOf,
 } from './support';
@@ -35,7 +38,7 @@ const activeOrganization = (page: Page) =>
 const chooser = (page: Page) =>
   page.getByRole('dialog', { name: 'Escolha a organização' });
 const tasksLink = (page: Page) =>
-  header(page).getByRole('link', { name: 'Tarefas' });
+  mainNav(page).getByRole('link', { name: 'Tarefas' });
 
 /** Makes ana, the owner of Acme, a member of a new Globex too; its id. */
 const joinGlobex = () =>
@@ -145,18 +148,21 @@ test.describe('the active organization', () => {
       await page.goto(path);
       await expect(tasksLink(page)).toHaveAttribute('href', '/tasks');
     }
-    // Beside "Organizações": between it and "Conta".
-    await expect(
-      header(page).getByRole('navigation', { name: 'Conta' }).getByRole('link'),
-    ).toHaveText(['Organizações', 'Tarefas', 'Conta']);
+    // Between the home and the organization.
+    await expect(mainNav(page).getByRole('link')).toHaveText([
+      'Início',
+      'Tarefas',
+      'Organização',
+    ]);
 
-    await header(page).getByRole('button', { name: 'Sair' }).click();
+    await signOut(page);
 
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
-    await expect(tasksLink(page)).toHaveCount(0);
+    await expect(signedOutView(page)).toBeVisible();
     await expect(activeOrganization(page)).toHaveCount(0);
+    // The tasks are closed again: their page sends to the login.
+    await page.goto('/tasks');
+    await expect(page).toHaveURL('/login?next=%2Ftasks');
+    await expect(tasksLink(page)).toHaveCount(0);
   });
 
   test('the organization of the cookie the account is no longer a member of is not the active one', async ({
@@ -188,11 +194,9 @@ test.describe('the active organization', () => {
     await chooser(page).getByRole('button', { name: 'Globex' }).click();
     await expect(activeOrganization(page)).toHaveText('Globex');
 
-    await header(page).getByRole('button', { name: 'Sair' }).click();
+    await signOut(page);
 
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await expect(signedOutView(page)).toBeVisible();
     expect(await organizationCookie(context)).toBeUndefined();
   });
 

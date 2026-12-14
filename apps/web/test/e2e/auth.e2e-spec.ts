@@ -17,7 +17,9 @@ import {
   SESSION_COOKIE,
   sessionCookie,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   submit,
 } from './support';
 
@@ -142,12 +144,10 @@ test('who is signed in does not see the login', async ({ page }) => {
 test('signs out', async ({ page, context }) => {
   await signIn(page);
 
-  await header(page).getByRole('button', { name: 'Sair' }).click();
+  await signOut(page);
 
   await expect(page).toHaveURL('/');
-  await expect(
-    header(page).getByRole('link', { name: 'Entrar' }),
-  ).toBeVisible();
+  await expect(signedOutView(page)).toBeVisible();
   expect(await sessionCookie(context)).toBeUndefined();
   expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: true }]);
 
@@ -160,7 +160,7 @@ test('signs out even with the API down', async ({ page, context }) => {
   await signIn(page);
   await setApiState('offline');
 
-  await header(page).getByRole('button', { name: 'Sair' }).click();
+  await signOut(page);
 
   await expect(page).toHaveURL('/');
   expect(await sessionCookie(context)).toBeUndefined();
