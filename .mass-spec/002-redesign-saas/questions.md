@@ -143,4 +143,15 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Texto:** Destino dos merges da spec 002: A) branch da spec (spec/002-redesign-saas), que vira um pull request para a main; B) direto na main.
 - **Opções:** A) branch da spec, PR para a main | B) direto na main
 - **Recomendada:** A
-- **Resposta:** _pendente_
+- **Define:** destination=A
+- **Resposta:** A) Branch da spec (spec/002-redesign-saas), que vira um pull request para a main
+- **Respondida em:** 2026-12-14T13:17:04Z
+
+## Q-020 · pergunta · implement
+- **Quando:** 2026-12-14T13:17:22Z
+- **Texto:** A onda 1 tem uma task só (01-shell): ela roda na worktree principal, direto na branch da spec, ou numa worktree própria?
+- **Opções:** main) worktree principal | own) worktree própria
+- **Recomendada:** main
+- **Define:** single_worktree=main
+- **Resposta:** Worktree principal
+- **Respondida em:** 2026-12-14T13:18:09Z
