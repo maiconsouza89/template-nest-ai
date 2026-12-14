@@ -90,10 +90,23 @@ export const main = (page: Page) => page.getByRole('main');
  * What axe finds wrong in the page, for the tests of accessibility. After a
  * navigation in the browser, Next streams the `<title>` in a boundary of its
  * own, which may show after the content of the page: waits for it, and a
- * page with no title still fails here.
+ * page with no title still fails here. Also waits for the animations to
+ * end: a panel or a menu fades in, and axe would read its colors halfway.
  */
 export async function violationsOf(page: Page) {
   await expect(page).toHaveTitle(/\S/);
+  // An animation cut short rejects; one that loops never ends.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map(({ finished }) => finished),
+    ),
+  );
   return (await new AxeBuilder({ page }).analyze()).violations;
 }
 
@@ -426,3 +439,40 @@ export async function readTasks(): Promise<FakeTask[]> {
 /** The button of the account menu, at the bottom of the sidebar. */
 export const accountMenu = (page: Page) =>
   sidebar(page).getByRole('button', { name: /^Menu da conta/ });
+
+/**
+ * Opens the account menu. Before React takes the page over, a click does
+ * nothing: clicks again.
+ */
+export async function openAccountMenu(page: Page) {
+  await expect(async () => {
+    await accountMenu(page).click();
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
+// An item of the account menu, and an option of its submenu "Tema".
+export const menuItem = (page: Page, name: string) =>
+  page.getByRole('menuitem', { name, exact: true });
+export const themeOption = (page: Page, name: string) =>
+  page.getByRole('menuitemradio', { name, exact: true });
+
+/** Opens the account menu and its submenu "Tema". */
+export async function openThemeMenu(page: Page) {
+  await openAccountMenu(page);
+  await menuItem(page, 'Tema').click();
+  await expect(themeOption(page, 'Sistema')).toBeVisible();
+}
+
+/**
+ * Has the browser keep `theme`, as the submenu "Tema" keeps it, with the
+ * operating system in the other one: the page shows the choice, not the
+ * system.
+ */
+export async function storeTheme(page: Page, theme: 'light' | 'dark') {
+  await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
+  await page.addInitScript(
+    (value) => localStorage.setItem('theme', value),
+    theme,
+  );
+}

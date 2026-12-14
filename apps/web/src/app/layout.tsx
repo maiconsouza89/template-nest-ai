@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { ThemeScript } from '@/lib/theme/theme-script';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -16,13 +17,18 @@ const geistMono = Geist_Mono({
 });
 
 // Only the document: the shell is the layout of `(app)`, and the pages
-// outside it have the logo of `OutsideAppLayout`.
+// outside it have the logo of `OutsideAppLayout`. The script of the theme
+// changes the class of `<html>` before React hydrates it.
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="pt-BR"
       className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );

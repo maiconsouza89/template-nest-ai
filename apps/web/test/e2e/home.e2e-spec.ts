@@ -44,7 +44,7 @@ test.describe('the home', () => {
     await expect(page).toHaveURL('/login?next=%2F');
   });
 
-  test('the account menu has the account and the sign-out, and no violations', async ({
+  test('the account menu has the account, the theme and the sign-out, and no violations', async ({
     page,
   }) => {
     await signIn(page);
@@ -60,7 +60,11 @@ test.describe('the home', () => {
     await accountMenu(page).click();
 
     const menu = page.getByRole('menu');
-    await expect(menu.getByRole('menuitem')).toHaveText(['Conta', 'Sair']);
+    await expect(menu.getByRole('menuitem')).toHaveText([
+      'Conta',
+      'Tema',
+      'Sair',
+    ]);
     await expect(menu.getByRole('menuitem', { name: 'Conta' })).toHaveAttribute(
       'href',
       '/account',

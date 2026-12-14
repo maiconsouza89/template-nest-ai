@@ -3,6 +3,7 @@
 import { ChevronsUpDown, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
+import { ThemeMenu } from '@/components/theme/theme-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -17,7 +18,7 @@ import { logout } from './actions';
 /**
  * The button of the account menu, at the bottom of the sidebar: the avatar,
  * with the initial of the email, and the email. It opens the menu with the
- * account and the sign-out. Without the email, when the API did not answer,
+ * account, the theme and the sign-out. Without the email, when the API did not answer,
  * the avatar is an icon, and signing out still works.
  */
 export function UserMenuButton({ email }: { email?: string }) {
@@ -51,7 +52,7 @@ export function UserMenuButton({ email }: { email?: string }) {
             <User />
             Conta
           </DropdownMenuItem>
-          {/* 05-tema: item "Tema" aqui */}
+          <ThemeMenu container={container} />
           <DropdownMenuSeparator />
           <form action={logout}>
             <DropdownMenuItem

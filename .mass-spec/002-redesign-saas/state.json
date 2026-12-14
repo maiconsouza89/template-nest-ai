@@ -60,9 +60,24 @@
       "branch": "task/002-redesign-saas/06-paginas-de-autenticacao",
       "base": "5b5a2f6f7510b63f4981c3ac531f05929a3479bf",
       "merged": true
+    },
+    "05-tema": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-redesign-saas",
+      "base": "a4a0f70218154fcbd93cc60d712508e0ce818153",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "05-tema",
+      "round": 1,
+      "head": "a4a0f70218154fcbd93cc60d712508e0ce818153",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/002-redesign-saas/tasks/05-tema/briefings/implement-round-01.md",
+      "at": "2026-12-14T19:05:55Z"
+    }
+  ],
   "start": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
   "baseline": {
     "head": "2dd740500748a6f4f54884613c68e046ba73d4b5",
@@ -71,7 +86,7 @@
   "next": [
     {
       "task": "05-tema",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-tema"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-tema verifying --summary \"...\""
     }
   ]
 }
