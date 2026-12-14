@@ -141,12 +141,13 @@ test('who is signed in does not see the login', async ({ page }) => {
   await expect(page).toHaveURL('/account');
 });
 
-test('signs out', async ({ page, context }) => {
+test('CA-09 signs out by the account menu', async ({ page, context }) => {
   await signIn(page);
 
   await signOut(page);
 
-  await expect(page).toHaveURL('/');
+  // `/` goes on to the login, which comes back to it.
+  await expect(page).toHaveURL('/login?next=%2F');
   await expect(signedOutView(page)).toBeVisible();
   expect(await sessionCookie(context)).toBeUndefined();
   expect((await readAuth()).sessions).toEqual([{ email: ANA, ended: true }]);
@@ -162,7 +163,7 @@ test('signs out even with the API down', async ({ page, context }) => {
 
   await signOut(page);
 
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/login?next=%2F');
   expect(await sessionCookie(context)).toBeUndefined();
 });
 

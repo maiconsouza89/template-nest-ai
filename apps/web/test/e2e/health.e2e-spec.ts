@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setApiState, visibleText } from './support';
+import { resetAuth, setApiState, signIn, visibleText } from './support';
 
 // The tests share the fake API, so they run one after the other.
 test.describe.configure({ mode: 'serial' });
@@ -8,9 +8,11 @@ test.afterAll(() => setApiState('ok'));
 
 test('the home page links to the health page', async ({ page }) => {
   await setApiState('ok');
+  await resetAuth();
+  await signIn(page);
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Template Nest AI' }),
+    page.getByRole('heading', { level: 1, name: 'Olá!' }),
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Ver a saúde da API' }).click();
