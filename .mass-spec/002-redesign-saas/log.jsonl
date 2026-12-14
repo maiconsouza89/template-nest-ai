@@ -54,3 +54,7 @@
 {"ts": "2026-12-14T13:53:32Z", "event": "return", "spec": "002-redesign-saas", "task": "01-shell", "round": 2, "commit": "9727acb6699887f16ea7958a8d0e220d08b88259", "detail": "implement"}
 {"ts": "2026-12-14T13:53:32Z", "event": "dispatch", "spec": "002-redesign-saas", "task": "01-shell", "round": 2, "commit": "9727acb6699887f16ea7958a8d0e220d08b88259", "detail": "verify"}
 {"ts": "2026-12-14T14:00:23Z", "event": "return", "spec": "002-redesign-saas", "task": "01-shell", "round": 2, "commit": "9727acb6699887f16ea7958a8d0e220d08b88259", "detail": "verify accepted"}
+{"ts": "2026-12-14T14:06:11Z", "event": "decision", "spec": "002-redesign-saas", "task": "01-shell", "detail": "Q-01-001 (decisao)"}
+{"ts": "2026-12-14T14:38:22Z", "event": "question", "spec": "002-redesign-saas", "task": "01-shell", "detail": "Q-01-002 (pergunta)"}
+{"ts": "2026-12-14T14:59:53Z", "event": "answer", "spec": "002-redesign-saas", "task": "01-shell", "detail": "Q-01-002"}
+{"ts": "2026-12-14T14:59:53Z", "event": "merge", "spec": "002-redesign-saas", "task": "01-shell", "commit": "cc99ba88a4e4ccfcfcad2a2631c06ab5f60c4adf", "detail": "spec/002-redesign-saas → spec/002-redesign-saas"}

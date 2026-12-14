@@ -71,7 +71,7 @@ import { SidebarMenuButton } from '@/components/ui/sidebar';
 Em `apps/web/test/e2e/support.ts`, o `header(page)` deixa de apontar para o `banner`, que some. Passa a apontar para o sidebar, onde ficam o seletor de organização e o menu da conta, e os e2e que já existem continuam a usá-lo. Novos helpers:
 
 ```ts
-export const sidebar = (page: Page) => page.locator('[data-sidebar="sidebar"]');
+export const sidebar = (page: Page) => page.getByRole('complementary', { name: 'Menu lateral' }); // pelo papel: some enquanto o diálogo da organização ativa está aberto (Q-01-002)
 export const header = sidebar;                               // compatibilidade com os e2e existentes
 export const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Navegação principal' });
 ```
