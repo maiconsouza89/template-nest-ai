@@ -19,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { mapPage, type Page } from '../database/page.js';
+import { ValidationException } from '../http/validation.pipe.js';
 import {
   type PageQuery,
   pageQuerySchema,
@@ -50,6 +51,8 @@ import {
   organizationIdSchema,
   type RenameOrganizationInput,
   renameOrganizationSchema,
+  type TransferOwnershipInput,
+  transferOwnershipSchema,
 } from './organizations.schemas.js';
 import { OrganizationsService } from './organizations.service.js';
 
@@ -80,7 +83,7 @@ export class OrganizationsController {
 
   @Post()
   @Authenticate({ verifiedEmail: true })
-  // Nothing deletes an organization yet: bounds what one account piles up.
+  // Bounds what one account piles up.
   @Throttle({ default: { limit: 10, ttl: 10 * 60_000 } })
   @ApiCreatedResponse({
     description: 'The organization created, with the caller as its owner.',
@@ -124,6 +127,53 @@ export class OrganizationsController {
   ): Promise<OrganizationResponse> {
     return toOrganizationResponse(
       await this.organizations.rename(user, organizationId, body.name),
+    );
+  }
+
+  @Delete(':organizationId')
+  @Authenticate({ verifiedEmail: true })
+  @HttpCode(204)
+  @ApiNoContentResponse({
+    description:
+      'The organization was deleted, with its members, tasks and invitations.',
+  })
+  delete(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+  ): Promise<void> {
+    return this.organizations.delete(user, organizationId);
+  }
+
+  @Post(':organizationId/transfer')
+  @Authenticate({ verifiedEmail: true })
+  @HttpCode(200)
+  @ApiOkResponse({
+    description:
+      "The organization, with the caller's new role: admin. The member is now an owner.",
+    standardSchema: organizationResponseSchema,
+  })
+  async transferOwnership(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @Body({ schema: transferOwnershipSchema }) body: TransferOwnershipInput,
+  ): Promise<OrganizationResponse> {
+    // Of the request, against the session: the service never sees it.
+    if (body.userId === user.id) {
+      throw new ValidationException([
+        {
+          path: 'userId',
+          message: 'The ownership goes to another member.',
+        },
+      ]);
+    }
+    return toOrganizationResponse(
+      await this.organizations.transferOwnership(
+        user,
+        organizationId,
+        body.userId,
+      ),
     );
   }
 

@@ -25,6 +25,12 @@ export const changeMemberRoleSchema = z.object({
 });
 export type ChangeMemberRoleInput = z.infer<typeof changeMemberRoleSchema>;
 
+// The controller rejects the caller's own id: it is a check against the session.
+export const transferOwnershipSchema = z.object({
+  userId: z.uuid(),
+});
+export type TransferOwnershipInput = z.infer<typeof transferOwnershipSchema>;
+
 export const invitationRoleSchema = z.enum(INVITATION_ROLES);
 
 // `owner` is not a role of an invitation: 400, whoever invites.

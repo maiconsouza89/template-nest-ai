@@ -46,6 +46,19 @@ describe('OrganizationsPolicy', () => {
     });
   });
 
+  describe.each(['transferOwnership', 'delete'] as const)('%s', (ability) => {
+    it('allows an owner', () => {
+      expect(policy[ability](user, as('owner'))).toBe(true);
+    });
+
+    it('denies an admin and a member, even an admin of the system', () => {
+      expect(policy[ability](user, as('admin'))).toBe(false);
+      expect(policy[ability]({ ...user, role: 'admin' }, as('member'))).toBe(
+        false,
+      );
+    });
+  });
+
   describe('invite', () => {
     it('lets an owner invite an admin or a member', () => {
       expect(policy.invite(user, as('owner'), 'admin')).toBe(true);

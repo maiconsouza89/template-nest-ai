@@ -229,6 +229,15 @@ export class OrganizationsRepository {
     return updated.length === 1;
   }
 
+  /** The members, tasks and invitations go with it: the foreign keys cascade. */
+  async delete(organizationId: string): Promise<boolean> {
+    const deleted = await this.txHost.tx
+      .delete(organizations)
+      .where(eq(organizations.id, organizationId))
+      .returning({ id: organizations.id });
+    return deleted.length === 1;
+  }
+
   async removeMember(organizationId: string, userId: string): Promise<boolean> {
     const deleted = await this.txHost.tx
       .delete(organizationMembers)

@@ -9,6 +9,7 @@ import {
   organizationMembers,
   organizations,
 } from '../organizations/organizations.table.js';
+import { OrganizationNotFoundError } from '../organizations/organizations.errors.js';
 import { users } from '../users/users.table.js';
 import { decodeTaskCursor, type TaskSort } from './tasks.cursor.js';
 import { AssigneeNotMemberError, TaskTitleTakenError } from './tasks.errors.js';
@@ -170,9 +171,15 @@ describe('TasksRepository', () => {
       ).resolves.toMatchObject({ organizationId: globex });
     });
 
-    it('lets other database errors through', async () => {
+    it('rejects with OrganizationNotFoundError for an organization deleted meanwhile', async () => {
       await expect(
         repository.create(NO_SUCH_ID, ana, { title: 'Write the report' }),
+      ).rejects.toThrow(OrganizationNotFoundError);
+    });
+
+    it('lets other database errors through', async () => {
+      await expect(
+        repository.create(acme, NO_SUCH_ID, { title: 'Write the report' }),
       ).rejects.toMatchObject({ cause: { code: '23503' } });
     });
   });

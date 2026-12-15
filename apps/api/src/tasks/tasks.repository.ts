@@ -20,6 +20,7 @@ import { isForeignKeyViolation } from '../database/foreign-key-violation.js';
 import { containsPattern } from '../database/like.js';
 import { type Page, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
+import { OrganizationNotFoundError } from '../organizations/organizations.errors.js';
 import { users } from '../users/users.table.js';
 import {
   encodeTaskCursor,
@@ -29,6 +30,7 @@ import {
 import { AssigneeNotMemberError, TaskTitleTakenError } from './tasks.errors.js';
 import {
   TASKS_ASSIGNEE_MEMBERSHIP_FKEY,
+  TASKS_ORGANIZATION_FKEY,
   TASKS_ORGANIZATION_TITLE_UNIQUE,
   tasks,
   type Task,
@@ -265,6 +267,10 @@ export class TasksRepository {
       }
       if (isForeignKeyViolation(error, TASKS_ASSIGNEE_MEMBERSHIP_FKEY)) {
         throw new AssigneeNotMemberError(error);
+      }
+      // The membership was checked, then the organization was deleted.
+      if (isForeignKeyViolation(error, TASKS_ORGANIZATION_FKEY)) {
+        throw new OrganizationNotFoundError(error);
       }
       throw error;
     }

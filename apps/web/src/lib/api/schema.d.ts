@@ -206,10 +206,26 @@ export interface paths {
         get: operations["OrganizationsController_findOne_api_v1"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["OrganizationsController_delete_api_v1"];
         options?: never;
         head?: never;
         patch: operations["OrganizationsController_rename_api_v1"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{organizationId}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationsController_transferOwnership_api_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/organizations/{organizationId}/members": {
@@ -1126,6 +1142,35 @@ export interface operations {
             };
         };
     };
+    OrganizationsController_delete_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization was deleted, with its members, tasks and invitations. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OrganizationsController_rename_api_v1: {
         parameters: {
             query?: never;
@@ -1144,6 +1189,44 @@ export interface operations {
         };
         responses: {
             /** @description The renamed organization. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OrganizationsController_transferOwnership_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The organization, with the caller's new role: admin. The member is now an owner. */
             200: {
                 headers: {
                     [name: string]: unknown;
