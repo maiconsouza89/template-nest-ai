@@ -76,3 +76,5 @@
 {"ts": "2026-12-15T22:40:09Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "05-web-area", "round": 1, "commit": "a46774cd98274e3ecbd8bd08453a8a8fedbb87a6", "detail": "verify"}
 {"ts": "2026-12-15T22:49:47Z", "event": "return", "spec": "004-organizacao-redesign", "task": "05-web-area", "round": 1, "commit": "a46774cd98274e3ecbd8bd08453a8a8fedbb87a6", "detail": "verify accepted"}
 {"ts": "2026-12-15T22:56:05Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "05-web-area", "commit": "a6592cf8c807cf928011bb1dd9fb1b9e64eb7f2c", "detail": "task/004-organizacao-redesign/05-web-area → spec/004-organizacao-redesign"}
+{"ts": "2026-12-15T22:56:09Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "05-web-area", "detail": "remove"}
+{"ts": "2026-12-15T23:05:35Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "06-web-organizacoes", "commit": "0cd4fe1ef2f6d8d4ad56bf34e7b913f30c2c4d1b", "detail": "task/004-organizacao-redesign/06-web-organizacoes → spec/004-organizacao-redesign"}
