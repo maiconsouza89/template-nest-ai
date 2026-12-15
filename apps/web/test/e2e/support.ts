@@ -540,3 +540,32 @@ export async function openDeleteDialog(page: Page, title: string) {
 /** One day before now: a due date that passed. */
 export const yesterday = () =>
   new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+// ── 08-web-zona-de-perigo ──────────────────────────────────────────────────
+
+/** The name of the active organization, in the sidebar. */
+export const activeOrganization = (page: Page) =>
+  sidebar(page).getByRole('button', { name: /^Organização ativa: / });
+
+/** A card of the tab Danger zone, by its title. */
+export const dangerCard = (page: Page, title: string) =>
+  main(page).getByRole('region', { name: title }).filter({ visible: true });
+
+/**
+ * Opens the dialog of `name`, an alert dialog or not, from the button of
+ * `title` of the card of the same title, in the tab Danger zone. The
+ * dialog.
+ */
+export async function openDangerDialog(
+  page: Page,
+  title: string,
+  name: string,
+  role: 'dialog' | 'alertdialog' = 'dialog',
+) {
+  const dialog = page.getByRole(role, { name });
+  await clickUntilVisible(
+    dangerCard(page, title).getByRole('button', { name: title }),
+    dialog,
+  );
+  return dialog;
+}

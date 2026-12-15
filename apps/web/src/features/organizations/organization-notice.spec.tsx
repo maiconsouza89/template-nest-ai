@@ -113,6 +113,32 @@ describe('noticeOf', () => {
     });
   });
 
+  it('CA-27: tells to whom the ownership was transferred', () => {
+    expect(noticeOf({ notice: 'ownership-transferred', email: CARLA })).toEqual(
+      {
+        variant: 'success',
+        text: `A propriedade foi transferida para ${CARLA}`,
+      },
+    );
+  });
+
+  it('tells nothing of a transfer without the email', () => {
+    expect(noticeOf({ notice: 'ownership-transferred' })).toBeNull();
+  });
+
+  it('tells the member is already an owner', () => {
+    expect(
+      noticeOf({
+        notice: 'action-refused',
+        problem: 'already_owner',
+        email: BIA,
+      }),
+    ).toMatchObject({
+      variant: 'error',
+      text: 'Este membro já é proprietário da organização.',
+    });
+  });
+
   it('tells nothing without a notice it knows', () => {
     expect(noticeOf({})).toBeNull();
     expect(noticeOf({ notice: 'other' })).toBeNull();

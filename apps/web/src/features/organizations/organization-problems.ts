@@ -28,6 +28,7 @@ export const ORGANIZATION_PROBLEMS = {
   already_member: 'Este email já é de um membro da organização',
   email_delivery_failed: 'Não foi possível enviar o convite. Tente de novo.',
   invitation_not_found: 'O convite não existe mais.',
+  already_owner: 'Este membro já é proprietário da organização.',
 };
 
 /** What the Server Action of an action of the page of an organization gives back. */
