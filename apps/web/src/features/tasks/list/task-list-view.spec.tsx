@@ -1,6 +1,16 @@
 import { render, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import type { Task } from '../task';
 import { TaskListView } from './task-list-view';
+
+const ANA = {
+  id: '0198c0de-0000-7000-8000-000000000001',
+  email: 'ana@example.com',
+};
+const BIA = {
+  id: '0198c0de-0000-7000-8000-000000000003',
+  email: 'bia@example.com',
+};
 
 const task = (id: string, fields: Partial<Task>): Task => ({
   id,
@@ -8,10 +18,7 @@ const task = (id: string, fields: Partial<Task>): Task => ({
   description: null,
   status: 'todo',
   dueAt: null,
-  author: {
-    id: '0198c0de-0000-7000-8000-000000000001',
-    email: 'ana@example.com',
-  },
+  author: ANA,
   assignee: null,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
@@ -20,59 +27,92 @@ const task = (id: string, fields: Partial<Task>): Task => ({
 
 const REPORT = task('0198c0de-0000-7000-8000-0000000000b1', {
   title: 'Escrever o relatório',
-  dueAt: '2026-12-24T12:00:00.000Z',
+  assignee: BIA,
+  // 23:59 in Brasília.
+  dueAt: '2026-12-25T02:59:00.000Z',
 });
 const CONTRACT = task('0198c0de-0000-7000-8000-0000000000b2', {
   title: 'Revisar contrato',
   status: 'done',
+  author: null,
+});
+const MEETING = task('0198c0de-0000-7000-8000-0000000000b3', {
+  title: 'Agendar a reunião',
+  status: 'doing',
+  dueAt: '2026-12-24T12:00:00.000Z',
 });
 
-const newTask = () => screen.getByRole('link', { name: 'Nova tarefa' });
-const filterLinks = () =>
-  within(
-    screen.getByRole('navigation', { name: 'Filtrar por status' }),
-  ).getAllByRole('link');
+const COUNTS = { all: 3, todo: 1, doing: 1, done: 1 };
+
+/** The view, with Acme, its counts, the newest first and no task by default. */
+const renderView = (props: Partial<ComponentProps<typeof TaskListView>> = {}) =>
+  render(
+    <TaskListView
+      organizationName="Acme"
+      page={{ items: [], nextCursor: null }}
+      counts={COUNTS}
+      sort="newest"
+      {...props}
+    />,
+  );
+
+const page = (...items: Task[]) => ({ items, nextCursor: null });
+const newTask = () => screen.getAllByRole('link', { name: 'Nova tarefa' });
+const tabs = () => screen.getAllByRole('tab');
+const search = () => screen.getByRole('searchbox', { name: 'Buscar tarefas' });
 const nextPage = () => screen.queryByRole('link', { name: 'Próxima página' });
+const hidden = (name: string) =>
+  screen
+    .getByRole('search')
+    .querySelector<HTMLInputElement>(`input[type=hidden][name=${name}]`);
 
 describe('TaskListView', () => {
-  it('titles the page with the name of the organization', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [], nextCursor: null }}
-      />,
-    );
-
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Tarefas da Acme',
-    );
-  });
-
-  it('shows the name of the organization as text', () => {
-    render(
-      <TaskListView
-        organizationName="<b>Acme</b>"
-        page={{ items: [], nextCursor: null }}
-      />,
-    );
+  it('titles the page with the name of the organization, as text', () => {
+    renderView({ organizationName: '<b>Acme</b>', page: page(REPORT) });
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       'Tarefas da <b>Acme</b>',
     );
   });
 
-  it('lists each task, a link to it, with the status and the due date', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT, CONTRACT], nextCursor: null }}
-      />,
-    );
+  it('shows the tasks in a table of five columns', () => {
+    renderView({ page: page(REPORT, CONTRACT, MEETING) });
 
-    const items = screen.getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual([
-      'Escrever o relatórioA fazerPrazo: 24/12/2026 09:00',
-      'Revisar contratoConcluída',
+    const table = screen.getByRole('table');
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((head) => head.textContent),
+    ).toEqual(['Título', 'Status', 'Responsável', 'Prazo', 'Autor']);
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      rows.map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual([
+      [
+        'Escrever o relatório',
+        'A fazer',
+        'Bbia@example.com',
+        '24/12/2026',
+        'Aana@example.com',
+      ],
+      [
+        'Revisar contrato',
+        'Concluída',
+        'Sem responsável',
+        '—',
+        'Conta excluída',
+      ],
+      [
+        'Agendar a reunião',
+        'Em andamento',
+        'Sem responsável',
+        '24/12/2026 09:00',
+        'Aana@example.com',
+      ],
     ]);
     expect(
       screen
@@ -80,180 +120,181 @@ describe('TaskListView', () => {
         .getAttribute('href'),
     ).toBe(`/tasks/${REPORT.id}`);
     expect(
-      screen
-        .getByRole('link', { name: 'Revisar contrato' })
-        .getAttribute('href'),
-    ).toBe(`/tasks/${CONTRACT.id}`);
-    expect(newTask().getAttribute('href')).toBe('/tasks/new');
-    expect(screen.queryByText('Nenhuma tarefa nesta organização.')).toBeNull();
-  });
-
-  it('tells when the organization has no task', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [], nextCursor: null }}
-      />,
-    );
-
-    expect(screen.getByText('Nenhuma tarefa nesta organização.')).toBeDefined();
-    expect(screen.queryByRole('list')).toBeNull();
-    expect(newTask().getAttribute('href')).toBe('/tasks/new');
-  });
-
-  it('filters by status, with every task chosen without a status', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT], nextCursor: null }}
-      />,
-    );
-
-    expect(
-      filterLinks().map((link) => [
-        link.textContent,
-        link.getAttribute('href'),
-        link.getAttribute('aria-current'),
-      ]),
-    ).toEqual([
-      ['Todas', '/tasks', 'page'],
-      ['A fazer', '/tasks?status=todo', null],
-      ['Em andamento', '/tasks?status=doing', null],
-      ['Concluída', '/tasks?status=done', null],
+      within(rows[0]).getByText('24/12/2026').getAttribute('dateTime'),
+    ).toBe(REPORT.dueAt);
+    expect(rows[1].querySelector('time')).toBeNull();
+    expect(newTask().map((link) => link.getAttribute('href'))).toEqual([
+      '/tasks/new',
     ]);
   });
 
-  it('marks the status of the filter, and leaves the cursor out of it', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [CONTRACT], nextCursor: null }}
-        status="done"
-        cursor={REPORT.id}
-      />,
-    );
+  it('marks each status with its badge', () => {
+    renderView({ page: page(REPORT, MEETING, CONTRACT) });
 
     expect(
-      filterLinks().map((link) => [
-        link.getAttribute('href'),
-        link.getAttribute('aria-current'),
+      ['A fazer', 'Em andamento', 'Concluída'].map((label) =>
+        screen
+          .getByText(label, { selector: '[data-slot=badge]' })
+          .getAttribute('data-variant'),
+      ),
+    ).toEqual(['outline', 'secondary', 'default']);
+  });
+
+  it('has a tab for each status, with its count, every task chosen without a status', () => {
+    renderView({ page: page(REPORT) });
+
+    expect(
+      tabs().map((tab) => [
+        tab.textContent,
+        tab.getAttribute('href'),
+        tab.getAttribute('aria-selected'),
       ]),
     ).toEqual([
-      ['/tasks', null],
-      ['/tasks?status=todo', null],
-      ['/tasks?status=doing', null],
-      ['/tasks?status=done', 'page'],
+      ['Todas 3', '/tasks', 'true'],
+      ['A fazer 1', '/tasks?status=todo', 'false'],
+      ['Em andamento 1', '/tasks?status=doing', 'false'],
+      ['Concluída 1', '/tasks?status=done', 'false'],
     ]);
   });
 
-  it('tells when no task has the status of the filter', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [], nextCursor: null }}
-        status="done"
-      />,
-    );
+  it('chooses the tab of the status, and keeps the search and the order in the tabs, not the cursor', () => {
+    renderView({
+      page: page(CONTRACT),
+      status: 'done',
+      q: 'relat',
+      sort: 'due',
+      cursor: REPORT.id,
+    });
 
     expect(
-      screen.getByText('Nenhuma tarefa com o status Concluída.'),
+      tabs().map((tab) => [
+        tab.getAttribute('href'),
+        tab.getAttribute('aria-selected'),
+      ]),
+    ).toEqual([
+      ['/tasks?q=relat&sort=due', 'false'],
+      ['/tasks?status=todo&q=relat&sort=due', 'false'],
+      ['/tasks?status=doing&q=relat&sort=due', 'false'],
+      ['/tasks?status=done&q=relat&sort=due', 'true'],
+    ]);
+  });
+
+  it('has the tabs without the counts when they did not come', () => {
+    renderView({ page: page(REPORT), counts: null });
+
+    expect(tabs().map((tab) => tab.textContent)).toEqual([
+      'Todas',
+      'A fazer',
+      'Em andamento',
+      'Concluída',
+    ]);
+  });
+
+  it('searches the tasks, from the search of the URL', () => {
+    renderView({ page: page(REPORT), q: 'relat' });
+
+    expect(search().getAttribute('name')).toBe('q');
+    expect(search().getAttribute('type')).toBe('search');
+    expect(search().getAttribute('maxLength')).toBe('200');
+    expect(search().getAttribute('placeholder')).toBe('Buscar tarefas');
+    expect((search() as HTMLInputElement).value).toBe('relat');
+    expect(screen.getByRole('button', { name: 'Buscar' })).toBeDefined();
+    expect(screen.getByRole('search').getAttribute('action')).toBe('/tasks');
+    expect(hidden('status')).toBeNull();
+    expect(hidden('sort')).toBeNull();
+  });
+
+  it('keeps the tab and the order in the search', () => {
+    renderView({ page: page(REPORT), status: 'todo', sort: 'due' });
+
+    expect((search() as HTMLInputElement).value).toBe('');
+    expect(hidden('status')?.value).toBe('todo');
+    expect(hidden('sort')?.value).toBe('due');
+  });
+
+  it('invites to create the first task when the organization has none', () => {
+    renderView();
+
+    expect(screen.getByText('Nenhuma tarefa ainda')).toBeDefined();
+    expect(
+      screen.getByText(
+        'Crie a primeira tarefa da organização. Todos os membros veem e alteram as tarefas.',
+      ),
     ).toBeDefined();
-    expect(screen.queryByText('Nenhuma tarefa nesta organização.')).toBeNull();
-    expect(filterLinks()).toHaveLength(4);
+    expect(newTask().map((link) => link.getAttribute('href'))).toEqual([
+      '/tasks/new',
+    ]);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByRole('search')).toBeNull();
+  });
+
+  it('tells no task was found in the tab, without clearing a search', () => {
+    renderView({ status: 'done' });
+
+    expect(screen.getByText('Nenhuma tarefa encontrada')).toBeDefined();
+    expect(screen.queryByText('Nenhuma tarefa ainda')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Limpar busca' })).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(tabs()).toHaveLength(4);
+    expect(newTask()).toHaveLength(1);
+  });
+
+  it('tells the search found nothing, and clears it, keeping the tab and the order', () => {
+    renderView({ status: 'todo', q: '<b>relatório</b>', sort: 'due' });
+
+    expect(screen.getByText('Nenhuma tarefa encontrada')).toBeDefined();
+    expect(
+      screen.getByText('Nenhuma tarefa tem “<b>relatório</b>” no título.'),
+    ).toBeDefined();
+    expect(
+      screen.getByRole('link', { name: 'Limpar busca' }).getAttribute('href'),
+    ).toBe('/tasks?status=todo&sort=due');
   });
 
   it('tells when there is no task after the cursor, and links back', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [], nextCursor: null }}
-        status="todo"
-        cursor={REPORT.id}
-      />,
-    );
+    renderView({ status: 'todo', q: 'relat', cursor: REPORT.id });
 
     expect(screen.getByText(/Não há mais tarefas\./)).toBeDefined();
     expect(
       screen
         .getByRole('link', { name: 'Voltar à primeira página' })
         .getAttribute('href'),
-    ).toBe('/tasks?status=todo');
+    ).toBe('/tasks?status=todo&q=relat');
     expect(screen.queryByText(/Nenhuma tarefa/)).toBeNull();
   });
 
-  it('links back to the first page of every task without a filter', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [], nextCursor: null }}
-        cursor={REPORT.id}
-      />,
-    );
-
-    expect(
-      screen
-        .getByRole('link', { name: 'Voltar à primeira página' })
-        .getAttribute('href'),
-    ).toBe('/tasks');
-  });
-
-  it('links to the next page when there is one', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT], nextCursor: REPORT.id }}
-      />,
-    );
-
-    expect(nextPage()?.getAttribute('href')).toBe(`/tasks?cursor=${REPORT.id}`);
-  });
-
-  it('keeps the filter in the link to the next page', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT], nextCursor: REPORT.id }}
-        status="todo"
-      />,
-    );
+  it('links to the next page, with the tab, the search and the order', () => {
+    renderView({
+      page: { items: [REPORT], nextCursor: REPORT.id },
+      status: 'todo',
+      q: 'relat',
+      sort: 'oldest',
+    });
 
     expect(nextPage()?.getAttribute('href')).toBe(
-      `/tasks?status=todo&cursor=${REPORT.id}`,
+      `/tasks?status=todo&q=relat&sort=oldest&cursor=${REPORT.id}`,
     );
   });
 
   it('has no link to the next page on the last one', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT], nextCursor: null }}
-        status="todo"
-      />,
-    );
+    renderView({ page: page(REPORT) });
 
     expect(nextPage()).toBeNull();
   });
 
   it('has no alert without a notice', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [REPORT], nextCursor: null }}
-      />,
-    );
+    renderView({ page: page(REPORT) });
 
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('tells a success as a status', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [CONTRACT], nextCursor: null }}
-        notice={{ variant: 'success', text: 'Tarefa <b>x</b> excluída' }}
-      />,
-    );
+    renderView({
+      page: page(CONTRACT),
+      notice: { variant: 'success', text: 'Tarefa <b>x</b> excluída' },
+    });
 
     const notice = screen.getByRole('status');
     expect(notice.textContent).toBe('Tarefa <b>x</b> excluída');
@@ -261,14 +302,10 @@ describe('TaskListView', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('tells an error as an alert', () => {
-    render(
-      <TaskListView
-        organizationName="Acme"
-        page={{ items: [CONTRACT], nextCursor: null }}
-        notice={{ variant: 'error', text: 'A tarefa não existe mais.' }}
-      />,
-    );
+  it('tells an error as an alert, also with no task', () => {
+    renderView({
+      notice: { variant: 'error', text: 'A tarefa não existe mais.' },
+    });
 
     expect(screen.getByRole('alert').textContent).toBe(
       'A tarefa não existe mais.',

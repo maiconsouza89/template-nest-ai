@@ -410,11 +410,14 @@ export interface CreateTaskOptions {
   dueAt?: string;
   /** By default, 2026-12-01. */
   createdAt?: string;
+  /** The email of a member of the organization; by default, none. */
+  assignee?: string;
 }
 
 /**
- * Creates a task, of Acme by default, without the page. Returns its id:
- * they grow in the order of creation, which is the order of the list.
+ * Creates a task, of Acme by default, by ana, without the page. Returns its
+ * id: they grow in the order of creation, and the list shows the newest
+ * first.
  */
 export async function createTask(
   task: CreateTaskOptions,
