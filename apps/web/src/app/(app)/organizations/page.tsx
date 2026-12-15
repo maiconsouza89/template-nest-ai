@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { OrganizationList } from '@/features/organizations/list/organization-list';
+import { OrganizationListSkeleton } from '@/features/organizations/list/organization-list-skeleton';
 
 export const metadata: Metadata = { title: 'Organizações' };
 
@@ -9,9 +10,8 @@ export default function OrganizationsPage({
 }: PageProps<'/organizations'>) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Organizações</h1>
       {/* Streamed, with the API: it needs JavaScript to show. */}
-      <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
+      <Suspense fallback={<OrganizationListSkeleton />}>
         <OrganizationList searchParams={searchParams} />
       </Suspense>
       <noscript>

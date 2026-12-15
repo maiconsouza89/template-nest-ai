@@ -106,7 +106,7 @@ test.describe('the active organization follows what changes', () => {
     await page.goto('/organizations/new');
     await field(page, 'Nome').fill('Initech');
     await main(page)
-      .getByRole('button', { name: 'Criar organização' })
+      .getByRole('button', { name: 'Criar', exact: true })
       .filter({ visible: true })
       .click();
 
