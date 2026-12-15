@@ -43,6 +43,12 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/03-web-lista",
       "branch": "task/003-tarefas-redesign/03-web-lista",
       "base": "d7f5a865fefb936f649e62844bbf285d86df7111",
+      "merged": true
+    },
+    "04-web-criar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/04-web-criar",
+      "branch": "task/003-tarefas-redesign/04-web-criar",
+      "base": "476968e1230e155eb869ccb18a51dbcd7611d4f5",
       "merged": false
     }
   },
@@ -54,12 +60,8 @@
   },
   "next": [
     {
-      "task": "03-web-lista",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 03-web-lista --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "04-web-criar",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-web-criar"
+      "do": "Fazer o merge de task/003-tarefas-redesign/04-web-criar em spec/003-tarefas-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-web-criar merged"
     }
   ]
 }
