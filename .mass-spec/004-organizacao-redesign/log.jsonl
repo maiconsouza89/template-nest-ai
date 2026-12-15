@@ -84,3 +84,4 @@
 {"ts": "2026-12-15T23:24:41Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-014 (gate)"}
 {"ts": "2026-12-15T23:25:17Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-3"}
 {"ts": "2026-12-15T23:25:17Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-014"}
+{"ts": "2026-12-15T23:25:59Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec plan → implement (onda 3)"}
