@@ -32,6 +32,7 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
   - `09-web-convites`: `invite/`.
 
   A `05` move as seções de hoje para as abas sem mudá-las; as tasks seguintes as redesenham.
+- **`apps/web/src/app/(app)/organizations/not-found.tsx`**: da `05-web-area`, que traz para lá a página "Organização não encontrada" (contrato da `05`, Rotas das abas). A `06-web-organizacoes` não o toca.
 - **Peças comuns da onda 2.** A `05` e a `06` rodam em paralelo e as duas mostram o avatar da organização e o papel em badge. As duas criam o arquivo e o trecho abaixo, iguais, sem mudar nada neles; o que uma tela precisar a mais fica em quem usa a peça. Os testes das duas peças são só da `05`. No merge da `06`, os dois têm de chegar iguais aos da integração; se diferirem, vale o da integração.
 
   `apps/web/src/components/identity/organization-avatar.tsx`:
@@ -88,6 +89,8 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
   ```
 
   A `05` troca o `organization-initials.ts` da `active-organization` pela peça nova e move o teste dele; a `06` não toca a `active-organization`.
+
+  Nos quadros do Figma o avatar da organização aparece redondo no cabeçalho da área e na lista. Vale a peça acima, quadrada com cantos arredondados, em todo lugar: é uma diferença aceita (`questions.md`, Q-011).
 - **`apps/web/src/components/identity/person.tsx`**: dono da `07-web-membros`, que move o `TaskPerson` para lá; a `09-web-convites` só importa.
 - **`apps/web/src/lib/navigation.ts`**: cada task acrescenta os seus avisos no grupo da página de destino, em linhas próprias. A `05` muda o grupo da área (caminhos das abas e `organization-saved`); a `06` acrescenta `organization-deleted` no grupo de `/organizations`; a `07`, a `08` e a `09` acrescentam os delas depois do merge da `05`.
 - **`apps/web/test/e2e/`**: cada task muda só os e2e das páginas dela.
@@ -119,11 +122,12 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
 
 - Formas de rota, payload e erro: contratos da `02-api-listas` (listas, contagens, `invitedBy`) e da `03-api-propriedade` (transferir, excluir, e-mails).
 - Os frames que o web segue: contrato da `01-design`, com os node ids no `report.md` dela. As tasks do web leem os frames pelo MCP do Figma antes de escrever a tela, e um desvio do frame volta ao orquestrador (`spec.md`, Limites).
-- Rotas das abas, quem vê cada aba, o papel em badge e o aviso sem JavaScript: contrato da `05-web-area`.
+- Rotas das abas, quem vê cada aba, o papel em badge, o aviso sem JavaScript, o `OrganizationTab` que toda página de aba compõe e a leitura da organização: contrato da `05-web-area`.
+- **A área da organização é uma rota bloqueante,** sem `<Suspense>`, e as tasks das ondas 3 e 4 mantêm isso na primeira página das listas (`.mass-spec/context.md`, Convenções, `apps/web`).
 - **Pessoas e organizações em `src/components/identity/`.** O avatar da organização e a pessoa (avatar e email com tooltip) passam a ser peças de `components/`, porque a feature `organizations` não importa `tasks` nem `active-organization`. As duas features passam a importar as peças de lá.
 - **O padrão dos diálogos.** Cada diálogo é um Client Component com uma Server Action por `useActionState`.
   - Na recusa, o diálogo continua aberto e mostra a mensagem que `organization-problems.ts` dá ao código, sem texto novo para o mesmo erro.
-  - No sucesso, a ação redireciona para a aba com `?notice=`, e o aviso aparece no topo da página.
+  - No sucesso, a ação redireciona para a aba com `?notice=`, pelo `organizationTabPath`, e o aviso aparece entre as abas e o conteúdo. Uma ação que muda o nome ou o papel de quem vê chama `refresh()` antes.
   - As mensagens de hoje continuam ([Organizações no web](../../docs/web/reference/organizacoes.md)).
 - **Listas com Carregar mais.** Membros, convites e organizações seguem o padrão da lista de tarefas ([Tarefas no web](../../docs/web/reference/tarefas.md)): o cursor fica fora da URL, cada página traz 20 itens, o botão some na última página, e um `?cursor=` antigo abre a primeira página.
 - **Datas** em `dd/mm/aaaa` pelo `formatDate` da feature. **Papéis** em badge e no Select por `roleBadgeLabel`; nas frases, por `roleLabel`.
@@ -131,7 +135,7 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
 
 ## Plano de integração
 
-- **Destino dos merges:** a definir ao iniciar a implementação.
+- **Destino dos merges:** A, a branch `spec/004-organizacao-redesign`, que vira um PR para a `main` (`questions.md`, Q-008).
 - **Antes da onda 2:** a `01-design` verificada e o gate da onda 2 aprovado por você no arquivo Figma (convenção "design no Figma", `.mass-spec/context.md`). A `04-web-convite-indisponivel` não depende do design e entra na integração na onda 1.
 - **A cada merge:**
   1. Atualizar a branch da task com a integração.

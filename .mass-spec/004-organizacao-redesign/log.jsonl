@@ -54,3 +54,14 @@
 {"ts": "2026-12-15T21:14:57Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "03-api-propriedade", "commit": "1458a98b4a310686bc327f3a10987557e01e46a1", "detail": "task/004-organizacao-redesign/03-api-propriedade → spec/004-organizacao-redesign"}
 {"ts": "2026-12-15T21:14:59Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "03-api-propriedade", "detail": "remove"}
 {"ts": "2026-12-15T21:20:18Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "commit": "3ecdc97c0a888f797ae09f28d92699dd4c6d9524", "detail": "task/004-organizacao-redesign/04-web-convite-indisponivel → spec/004-organizacao-redesign"}
+{"ts": "2026-12-15T21:20:19Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "detail": "remove"}
+{"ts": "2026-12-15T21:23:18Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-009 (instrucao)"}
+{"ts": "2026-12-15T21:23:18Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-15T21:35:06Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-010 (pergunta)"}
+{"ts": "2026-12-15T21:35:06Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-011 (pergunta)"}
+{"ts": "2026-12-15T21:35:37Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-012 (gate)"}
+{"ts": "2026-12-15T22:07:55Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-010"}
+{"ts": "2026-12-15T22:07:55Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-011"}
+{"ts": "2026-12-15T22:07:55Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-2"}
+{"ts": "2026-12-15T22:07:55Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-012"}
+{"ts": "2026-12-15T22:07:55Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec plan → implement (onda 2)"}

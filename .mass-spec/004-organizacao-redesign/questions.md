@@ -58,3 +58,32 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Resposta:** A: branch da spec
 - **Respondida em:** 2026-12-15T19:43:37Z
 - **Impacto:** breakdown.md Plano de integração, Destino dos merges
+
+## Q-009 · instrucao · implement
+- **Quando:** 2026-12-15T21:23:18Z
+- **Texto:** Resposta 'sim' ao fim da onda 1, à frase 'O próximo passo é planejar a onda 2 (05-web-area e 06-web-organizacoes) e abrir o gate dela, que inclui o design': seguir para o planejamento da onda 2. Não é a aprovação do design nem do gate da onda 2, que são perguntados à parte.
+
+## Q-010 · pergunta · plan
+- **Quando:** 2026-12-15T21:35:06Z
+- **Texto:** A área da organização sem JavaScript (CA-32, O9, O12). Hoje tudo o que depende da API chega por streaming, dentro de <Suspense>, e não aparece sem JavaScript; a regra do web é 'um componente dinâmico fica dentro de <Suspense>' (apps/web/AGENTS.md), e a documentação do Next recomenda o <Suspense> sempre que der (messages/blocking-prerender-dynamic.md). Para o cabeçalho, o formulário do nome e as listas aparecerem sem JavaScript, a área tem de ser uma rota bloqueante: instant = false no layout e nas abas, sem <Suspense>. Um protótipo no Next 16.5.1 confirmou os dois comportamentos.
+- **Opções:** A: rota bloqueante só na área da organização: atende o CA-32 e o quadro do Figma como aprovados; custo: abrir a área ou trocar de aba espera a API sem Skeleton, e a área vira a exceção documentada à regra do <Suspense>. B: streaming como as outras páginas: mantém a regra e o Skeleton; custo: sem JavaScript só aparece o aviso, o CA-32 e as premissas O9 e O12 mudam no spec.md, e o quadro organization-members / no-javascript deixa de valer
+- **Recomendada:** A: é o que o spec.md e o design aprovados pedem, o protótipo mostrou que funciona, e a exceção fica restrita às quatro abas
+- **Resposta:** A: rota bloqueante só na área da organização
+- **Respondida em:** 2026-12-15T22:07:55Z
+- **Impacto:** tasks/05-web-area/contract.md e plan.md; .mass-spec/context.md, Convenções apps/web; spec.md CA-32 se for B
+
+## Q-011 · pergunta · plan
+- **Quando:** 2026-12-15T21:35:06Z
+- **Texto:** Forma do avatar da organização. Nos quadros do Figma ele é redondo no cabeçalho da área e na lista de organizações, e quadrado com cantos arredondados no seletor do menu lateral, como o web já faz. A peça comum aprovada no breakdown (OrganizationAvatar) é quadrada com cantos arredondados em todo lugar.
+- **Opções:** A: quadrado com cantos arredondados em todo lugar, como a peça do breakdown e o seletor de hoje; os quadros do cabeçalho e da lista ficam como diferença aceita, a acertar no Figma na próxima fatia de design. B: como nos quadros: redondo no cabeçalho e na lista, quadrado no seletor; a peça do breakdown muda para aceitar as duas formas
+- **Recomendada:** A: a mesma organização com a mesma forma em todas as telas, e a forma que o seletor já usa
+- **Resposta:** A: quadrado com cantos arredondados em todo lugar; os quadros do cabeçalho e da lista ficam como diferença aceita, a acertar no Figma na próxima fatia de design
+- **Respondida em:** 2026-12-15T22:07:55Z
+- **Impacto:** breakdown.md, Pontos de conflito, Peças comuns da onda 2; planos da 05 e da 06
+
+## Q-012 · gate · plan
+- **Quando:** 2026-12-15T21:35:37Z
+- **Texto:** Aprovar a onda 2 da 004-organizacao-redesign: (1) o design da 01-design no arquivo Figma andaime-ai (36 quadros de 1440, 8 de 390 e os dois e-mails; report.md da task), com as pendências dela: Convidar e os menus '⋯' visíveis no quadro sem JavaScript (Q-01-001), o aviso sem JavaScript como parágrafo simples, os textos novos sem fonte no repositório, Cancelar nos diálogos e Voltar no de cancelar convite, 'Zona de perigo' encostada na borda das abas no celular, o cartão sem botão com pouco respiro, as páginas no modo Dark e as versões nomeadas a conferir no histórico; (2) o contrato corrigido da 05-web-area (rota bloqueante, OrganizationTab, readOrganization, organizationTabPath, not-found um nível acima, aviso lido pela página) e os planos da 05-web-area e da 06-web-organizacoes, com as Ações ⚠️ previstas do plano da 05; (3) a regra nova de apps/web nas Convenções do context.md (a área da organização como rota bloqueante); (4) a lista vazia sem o botão do título, como no quadro e nas tarefas, e não 'no topo em toda página' da O13; modelos: implementador 'claude opus 5.5 medium effort' e verificador 'claude opus 5.5 high effort'.
+- **Gate:** wave-2
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-15T22:07:55Z

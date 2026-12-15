@@ -2,7 +2,7 @@
   "spec": "004-organizacao-redesign",
   "title": "Fatia Organização do redesign: área com abas, transferir e excluir a organização, e-mails e o bug #79",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/004-organizacao-redesign",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-006",
       "at": "2026-12-15T19:39:23Z"
+    },
+    "wave-2": {
+      "question": "Q-012",
+      "at": "2026-12-15T22:07:55Z"
     }
   },
   "tasks": {
@@ -51,12 +55,17 @@
   "in_flight": [],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
-    "head": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
+    "head": "06bee901bcff1889de74165486f0bd9e50539803",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "05-web-area",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-web-area"
+    },
+    {
+      "task": "06-web-organizacoes",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-organizacoes"
     }
   ]
 }

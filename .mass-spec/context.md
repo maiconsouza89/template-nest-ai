@@ -82,6 +82,15 @@
 - `readActiveOrganization()` é memorizada por pedido (`cache()`), e `getAuthenticatedApi()` só lê o cookie, sem chamar a API; um segundo componente da mesma página pode chamar as duas (`apps/web/src/lib/session/`).
 - O `ConfirmCard` (`apps/web/src/components/confirm/`) é usado pelas organizações; a página da tarefa deixa de usá-lo, e ele continua.
 
+### `plan`, onda 2 · commit `06bee90` (spec `004-organizacao-redesign`)
+
+- O que chega por streaming, dentro de `<Suspense>`, não aparece sem JavaScript: o HTML traz o `fallback`, e um script troca o conteúdo depois. Numa rota que exporta `instant = false`, o conteúdo dinâmico fora de `<Suspense>` sai no HTML e aparece sem JavaScript (`apps/web/node_modules/next/dist/docs/app/api-reference/file-conventions/route-segment-config/instant.md`; protótipo no Next 16.5.1, numa cópia descartável do repositório, em 2026-12-15).
+- O `notFound()` de um layout não é pego pelo `not-found.tsx` da pasta dele. Numa pasta sem `not-found.tsx`, o `notFound()` da página sobe para o `not-found.tsx` da pasta de cima, que troca o layout e a página (`layout.md` e `not-found.md`, na mesma documentação; o mesmo protótipo).
+- Numa rota bloqueante, a página do `notFound()` só aparece com JavaScript: sem ele, o corpo da resposta sai vazio (o mesmo protótipo).
+- Um layout não recebe a query string e não é renderizado de novo numa navegação entre as páginas dele; `useSelectedLayoutSegment()`, num Client Component, dá o segmento da página também no HTML do servidor (`layout.md`, Query params e Pathname; o mesmo protótipo).
+- A API falsa cria toda organização em 01/12/2026 (`CREATED_AT`, em `apps/web/test/fake-api.ts`), e `POST /__organizations` não aceita outra data.
+- A lista de tarefas esconde o botão do título quando a organização não tem tarefa, e os frames da lista de organizações fazem o mesmo (`docs/web/reference/tarefas.md`, Lista; frame `385:4709`).
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -122,6 +131,7 @@
 - Toda página nasce fechada: a página e cada Server Action fechada chamam `getCurrentUser()`, ou usam `getAuthenticatedApi()` e, num 401, `endRefusedSession()` (`apps/web/AGENTS.md`, Regras do app).
 - Formulário fora de `<Suspense>`, com os erros do padrão de `docs/web/reference/componentes.md`, seção Erros de formulário (`apps/web/AGENTS.md`, Regras do app).
 - Componente que lê a API chama `await connection()` antes; componente dinâmico dentro de `<Suspense>`; nada que dependa de cookie ou da API em `'use cache'`; nada no topo de um módulo lê o ambiente; o cliente não usa `client.use()` (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Cache Components).
+- A área da organização, `/organizations/<id>` e as abas dela, é a exceção à regra do componente dinâmico dentro de `<Suspense>`: é uma rota bloqueante. O layout e as páginas das abas exportam `instant = false`, e a organização e a primeira página de cada lista são lidas fora de `<Suspense>`, para o cabeçalho, o formulário do nome e as listas aparecerem sem JavaScript. O `connection()` continua. As outras páginas seguem a regra (`.mass-spec/004-organizacao-redesign/spec.md`, Área da organização no web e CA-32; `.mass-spec/004-organizacao-redesign/questions.md`, Q-010).
 - `src/app/` só tem os arquivos especiais do Next, e a página compõe o que as features exportam. Imports num sentido só, `app` → `features` → `components` e `lib`; uma feature não importa outra; um fluxo não importa outro, e o que dois dividem fica na raiz da feature (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Pastas e Fluxos de uma feature). O `pnpm lint` confere pelo dependency-cruiser.
 - Todo caminho com aviso (`?notice=`) fica em `src/lib/navigation.ts`, no grupo da página de destino (`docs/web/reference/arquitetura.md`, Caminhos com aviso ou com token).
 - Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
