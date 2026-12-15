@@ -6,6 +6,7 @@ describe('TASK_PROBLEMS', () => {
   it.each([
     ['task_title_taken', 'Já existe uma tarefa com este título na organização'],
     ['task_not_found', 'A tarefa não existe mais.'],
+    ['assignee_not_member', 'Escolha um membro da organização'],
     ['email_unverified', 'Confirme seu email para mudar as tarefas.'],
     [
       'too_many_requests',
@@ -35,6 +36,18 @@ describe('refusedState', () => {
       fieldErrors: {
         title: 'Já existe uma tarefa com este título na organização',
       },
+    });
+  });
+
+  it('tells the assignee that is not a member under its field', () => {
+    const sent = {
+      ...values,
+      assigneeId: '0198c0de-0000-7000-8000-0000000000ee',
+    };
+
+    expect(refusedState(problem('assignee_not_member'), sent)).toEqual({
+      values: sent,
+      fieldErrors: { assigneeId: 'Escolha um membro da organização' },
     });
   });
 
