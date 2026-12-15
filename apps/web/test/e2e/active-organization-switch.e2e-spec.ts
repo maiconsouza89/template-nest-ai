@@ -100,7 +100,7 @@ test.describe('switching the active organization', () => {
   }) => {
     const { acmeTask } = await signInToAcmeAndGlobex(page);
     await page.goto(`/tasks/${acmeTask}`);
-    await expect(main(page).getByLabel('Título', { exact: true })).toHaveValue(
+    await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(
       'Tarefa da Acme',
     );
 

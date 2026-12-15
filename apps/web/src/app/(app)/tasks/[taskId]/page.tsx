@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { DeleteTask } from '@/features/tasks/delete/delete-task';
+import { EditTaskLink } from '@/features/tasks/detail/edit-task-link';
+import { TaskActions } from '@/features/tasks/detail/task-actions';
 import { TaskDetail } from '@/features/tasks/detail/task-detail';
 import { TaskHeader } from '@/features/tasks/detail/task-header';
 import { TaskNotice } from '@/features/tasks/detail/task-notice';
-import { EditTaskForm } from '@/features/tasks/edit/edit-task-form';
+import { TaskSummary } from '@/features/tasks/detail/task-summary';
+import { EditTask } from '@/features/tasks/edit/edit-task';
 
 export const metadata: Metadata = { title: 'Tarefa' };
 
@@ -14,17 +17,25 @@ export default function TaskPage({
 }: PageProps<'/tasks/[taskId]'>) {
   return (
     <>
-      {/* Streamed, with the API: it needs JavaScript to show. The form and
-          the deletion are inside: they have nothing to act on without the
-          task. */}
+      {/* Streamed, with the API: it needs JavaScript to show. The task is
+          read, or in its form with `?edit=1`; each section reads the query
+          it needs. */}
       <Suspense fallback={<p className="text-muted-foreground">Carregando…</p>}>
         <TaskDetail params={params}>
           {(task) => (
-            <div className="flex flex-col gap-8">
-              <TaskHeader task={task} />
+            <div className="flex flex-col gap-6">
+              <TaskHeader
+                task={task}
+                actions={
+                  <TaskActions searchParams={searchParams}>
+                    <EditTaskLink taskId={task.id} />
+                    <DeleteTask task={{ id: task.id, title: task.title }} />
+                  </TaskActions>
+                }
+              />
               <TaskNotice searchParams={searchParams} />
-              <EditTaskForm task={task} />
-              <DeleteTask task={task} searchParams={searchParams} />
+              <TaskSummary task={task} searchParams={searchParams} />
+              <EditTask task={task} searchParams={searchParams} />
             </div>
           )}
         </TaskDetail>

@@ -160,6 +160,12 @@ export const taskActionRefusedPath = (
     ...(problemCode && { problem: problemCode }),
   })}` as Route;
 
+export const TASK_SAVED_NOTICE = 'task-saved';
+
+/** The task of `taskId`, to read, telling it was saved. */
+export const taskSavedPath = (taskId: string) =>
+  `/tasks/${encodeURIComponent(taskId)}?notice=${TASK_SAVED_NOTICE}` as Route;
+
 // ── /register ──────────────────────────────────────────────────────────────
 
 /** The sign-up from the invitation of `token`. */

@@ -22,13 +22,6 @@ export const TASK_OPTIONAL_FIELDS = [
 ] as const satisfies readonly TaskField[];
 
 /**
- * What the form that edits a task sends, each field as its text, the due
- * date as the value of a `datetime-local`. Leaves in 06-web-tarefa, when
- * that form takes the fields of `form/`.
- */
-export type TaskValues = Record<Exclude<TaskField, 'assigneeId'>, string>;
-
-/**
  * What the form of a task sends, each field as its text: the due date in
  * two controls, the day (`aaaa-mm-dd`) and the time (`hh:mm`), the time
  * optional. `assigneeId` is empty for no assignee.
@@ -83,7 +76,7 @@ export const TASK_MESSAGES = {
 } satisfies Record<TaskField, FieldMessages>;
 
 // The due date is typed and shown as the clock of Brasília, whatever the
-// time zone of the server: a `datetime-local` has none.
+// time zone of the server: the controls of the day and the time have none.
 const BRASILIA = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   month: '2-digit',
@@ -95,7 +88,7 @@ const BRASILIA = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Sao_Paulo',
 });
 
-// The value of a `datetime-local`, with the seconds some browsers send.
+// A day and a time, with the seconds some browsers send in the time.
 const LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
 // Up to the minutes, `2026-12-24T09:00`, and up to the seconds.
 const TO_MINUTES = 16;
@@ -141,12 +134,8 @@ function instantOf(local: string): string | undefined {
  * What the API takes as `dueAt`, read as the clock of Brasília: of the day
  * `date` (`aaaa-mm-dd`) at `time` (`hh:mm`), or at 23:59 with no time.
  * `undefined` with no day, even with a time, and for what is not a date.
- *
- * With only `local`, the value of a `datetime-local`: the form that edits
- * a task, until 06-web-tarefa, when this form leaves.
  */
-export function toDueAt(date: string, time?: string): string | undefined {
-  if (time === undefined) return instantOf(date);
+export function toDueAt(date: string, time: string): string | undefined {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
   return instantOf(`${date}T${time === '' ? END_OF_DAY : time}`);
 }
@@ -160,22 +149,13 @@ export function toDueInputs(iso: string): { date: string; time: string } {
   const instant = Date.parse(iso);
   if (Number.isNaN(instant)) return { date: '', time: '' };
   const clock = new Date(clockOf(instant)).toISOString();
-  const time = clock.slice(11, TO_MINUTES);
+  // With the seconds when it has some, for a save not to lose them.
+  const time = clock.slice(
+    11,
+    clock.endsWith(':00.000Z') ? TO_MINUTES : TO_SECONDS,
+  );
   return {
     date: clock.slice(0, 10),
     time: time === END_OF_DAY ? '' : time,
   };
-}
-
-/**
- * The value of a `datetime-local` for a date and time of the API, as the
- * clock of Brasília: up to the minutes, or to the seconds when it has
- * some, for a save not to lose them. Empty for what is not one. Of the
- * form that edits a task: leaves in 06-web-tarefa.
- */
-export function toLocalInput(iso: string): string {
-  const instant = Date.parse(iso);
-  if (Number.isNaN(instant)) return '';
-  const clock = new Date(clockOf(instant)).toISOString();
-  return clock.slice(0, clock.endsWith(':00.000Z') ? TO_MINUTES : TO_SECONDS);
 }

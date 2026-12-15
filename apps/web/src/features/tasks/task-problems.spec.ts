@@ -1,5 +1,6 @@
 import { GENERIC_ERROR, problemMessage } from '@/lib/api/problems';
 import { problem } from '../../../test/problem';
+import type { TaskFormValues } from './task-fields';
 import { refusedState, TASK_PROBLEMS } from './task-problems';
 
 describe('TASK_PROBLEMS', () => {
@@ -23,11 +24,13 @@ describe('TASK_PROBLEMS', () => {
 });
 
 describe('refusedState', () => {
-  const values = {
+  const values: TaskFormValues = {
     title: 'Escrever o relatório',
     description: 'Para a diretoria',
     status: 'doing',
-    dueAt: '2026-12-24T09:00',
+    assigneeId: '',
+    dueDate: '2026-12-24',
+    dueTime: '09:00',
   };
 
   it('tells the title taken under its field', () => {

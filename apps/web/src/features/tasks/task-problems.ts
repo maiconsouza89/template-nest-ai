@@ -10,7 +10,7 @@ import {
   NOT_A_MEMBER,
   TASK_MESSAGES,
   type TaskField,
-  type TaskValues,
+  type TaskFormValues,
   TITLE_TAKEN,
 } from './task-fields';
 
@@ -30,7 +30,7 @@ export const TASK_PROBLEMS = {
  * What the Server Action of a form of a task gives back of a refusal, with
  * what the form sent in `values`.
  */
-export type TaskRefusedState<Values = TaskValues> = FormState<
+export type TaskRefusedState<Values = TaskFormValues> = FormState<
   TaskField,
   Values
 > & {
