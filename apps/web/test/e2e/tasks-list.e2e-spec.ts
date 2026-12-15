@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
@@ -35,20 +35,57 @@ const newTask = (page: Page) =>
 /** The row of the task of `title`, in the table. */
 const rowOf = (page: Page, title: string) =>
   rows(page).filter({ has: page.getByRole('link', { name: title }) });
+/** The item of the task of `title`, in the list of the phone. */
+const itemOf = (page: Page, title: string) =>
+  main(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: title }) });
 
 /**
- * Yesterday, at 23:59 in Brasília: a due date without a time that passed.
- * Relative to today, since the server, which tells what is overdue, runs on
- * the real clock.
+ * Yesterday, at `time` in Brasília, by default 23:59, a due date without a
+ * time: one that passed. Relative to today, since the server, which tells
+ * what is overdue, runs on the real clock.
  */
-function yesterdayInBrasilia(): string {
+function yesterdayInBrasilia(time = '23:59'): string {
   // The date of today in Brasília, as `aaaa-mm-dd`.
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo',
   }).format(new Date());
-  const yesterday = new Date(`${today}T23:59:00-03:00`);
+  const yesterday = new Date(`${today}T${time}:00-03:00`);
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   return yesterday.toISOString();
+}
+
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box!;
+}
+
+/**
+ * `inner` whole within `outer`, less its padding: neither cut nor out of
+ * its place. Under a pixel of rounding.
+ */
+async function expectInside(inner: Locator, outer: Locator) {
+  const box = await boxOf(inner);
+  const padding = await outer.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      left: parseFloat(style.paddingLeft),
+      right: parseFloat(style.paddingRight),
+    };
+  });
+  const frame = await boxOf(outer);
+  expect(box.x).toBeGreaterThanOrEqual(frame.x + padding.left - 1);
+  expect(box.x + box.width).toBeLessThanOrEqual(
+    frame.x + frame.width - padding.right + 1,
+  );
+}
+
+/** `left` ends before `right` starts. */
+async function expectBefore(left: Locator, right: Locator) {
+  const [a, b] = [await boxOf(left), await boxOf(right)];
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x + 1);
 }
 
 test.describe('the list of the tasks', () => {
@@ -61,7 +98,7 @@ test.describe('the list of the tasks', () => {
       status: 'todo',
       assignee: BIA,
       // 23:59 in Brasília: only the date.
-      dueAt: '2026-12-25T02:59:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page);
@@ -83,7 +120,7 @@ test.describe('the list of the tasks', () => {
     await expect(cells.nth(1)).toHaveText('A fazer');
     await expect(cells.nth(2).locator('[data-slot=avatar]')).toHaveText('B');
     await expect(cells.nth(2)).toContainText(BIA);
-    await expect(cells.nth(3)).toHaveText('24/12/2026');
+    await expect(cells.nth(3)).toHaveText('24/12/2027');
     await expect(cells.nth(4)).toContainText(ANA);
     expect(await violationsOf(page)).toEqual([]);
 
@@ -117,6 +154,43 @@ test.describe('the list of the tasks', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 
+  test('a past due date with a time fits its place, with "Vencido", on the computer and on the phone', async ({
+    page,
+  }) => {
+    // The widest due date: a day, a time and "Vencido".
+    const { id } = await createTask({
+      title: 'Atrasada',
+      status: 'todo',
+      dueAt: yesterdayInBrasilia('08:08'),
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page);
+
+    await page.goto('/tasks');
+
+    const cells = rowOf(page, 'Atrasada').getByRole('cell');
+    const due = cells.nth(3);
+    await expect(due).toHaveText(/^\d{2}\/\d{2}\/\d{4} 08:08 Vencido$/);
+    await expectInside(due.getByText('Vencido'), due);
+    await expectInside(due.locator('time'), due);
+    // Nothing of it under the column of the author.
+    await expectBefore(due.getByText('Vencido'), cells.nth(4));
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const item = itemOf(page, 'Atrasada');
+    await expect(item).toContainText('08:08 Vencido');
+    await expectInside(item.getByText('Vencido'), item);
+    await expectInside(item.locator('time'), item);
+
+    await page.goto(`/tasks/${id}`);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const summary = main(page).locator('dd').filter({ hasText: 'Vencido' });
+      await expect(summary).toContainText('08:08 Vencido');
+      await expectInside(summary.getByText('Vencido'), summary);
+    }
+  });
+
   test('CA-16: on a phone, the list shows each task in an item, without a table', async ({
     page,
   }) => {
@@ -135,11 +209,7 @@ test.describe('the list of the tasks', () => {
     await page.goto('/tasks');
 
     await expect(main(page).getByRole('table')).toHaveCount(0);
-    const item = main(page)
-      .getByRole('listitem')
-      .filter({
-        has: page.getByRole('link', { name: 'Escrever o relatório' }),
-      });
+    const item = itemOf(page, 'Escrever o relatório');
     await expect(item).toHaveCount(1);
     await expect(
       item.getByRole('link', { name: 'Escrever o relatório' }),
@@ -163,7 +233,7 @@ test.describe('the list of the tasks', () => {
     const report = await createTask({
       title: 'Escrever o relatório',
       status: 'todo',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
     });
     const contract = await createTask({
       title: 'Revisar contrato',
@@ -186,7 +256,7 @@ test.describe('the list of the tasks', () => {
     await expect(rows(page).nth(0).locator('time')).toHaveCount(0);
     await expect(rows(page).nth(1)).toContainText('Escrever o relatório');
     await expect(rows(page).nth(1)).toContainText('A fazer');
-    await expect(rows(page).nth(1)).toContainText('24/12/2026 09:00');
+    await expect(rows(page).nth(1)).toContainText('24/12/2027 09:00');
     await expect(
       main(page).getByRole('link', { name: 'Escrever o relatório' }),
     ).toHaveAttribute('href', `/tasks/${report.id}`);

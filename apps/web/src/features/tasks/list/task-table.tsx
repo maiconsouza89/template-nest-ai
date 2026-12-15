@@ -21,7 +21,9 @@ export const TASK_COLUMNS = [
   ['Título', undefined],
   ['Status', 'w-30'],
   ['Responsável', 'w-35'],
-  ['Prazo', 'w-40'],
+  // Wider than in the design: a due date with a time that passed, with
+  // "Vencido", fits in one line.
+  ['Prazo', 'w-52'],
   ['Autor', 'w-32.5'],
 ] as const;
 
