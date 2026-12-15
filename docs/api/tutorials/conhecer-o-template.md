@@ -372,6 +372,14 @@ pnpm exec prettier --write apps/api/src/tasks apps/api/test/tasks.e2e-spec.ts
 
 ## 6. Passar pelas verificações da entrega
 
+A resposta das rotas de tarefas mudou: ganhou o `priority`. Regrave o documento OpenAPI da API e os tipos que o web gera dele:
+
+```bash
+pnpm generate
+```
+
+Você deve ver `apps/api/openapi.json` e `apps/web/src/lib/api/schema.d.ts` modificados no `git status`, com o campo `priority`.
+
 Rode as verificações que toda entrega passa, as mesmas do CI:
 
 ```bash
@@ -408,10 +416,10 @@ Uma feature só usa o que a outra exporta: o repositório de `tasks` é dela. De
 git checkout apps/api/src/users/users.service.ts
 ```
 
-Por fim, faça o commit da mudança na branch, como um pull request faria:
+Por fim, faça o commit da mudança na branch, como um pull request faria, com os dois arquivos gerados:
 
 ```bash
-git add apps/api/src apps/api/test apps/api/drizzle
+git add apps/api/src apps/api/test apps/api/drizzle apps/api/openapi.json apps/web/src/lib/api/schema.d.ts
 git commit -m "feat(tasks): add a priority to the tasks"
 ```
 
