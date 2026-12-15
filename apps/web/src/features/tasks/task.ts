@@ -27,16 +27,43 @@ const DATE_TIME = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 });
 
-/** A date and time of the API, as they are in Brazil: `dd/mm/aaaa hh:mm`. */
-export function formatDateTime(iso: string): string {
-  // By its parts: between the date and the time, the locale puts a comma.
+/** The parts of a date and time of the API, as they are in Brazil. */
+function partsOf(iso: string) {
   const parts: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
   for (const { type, value } of DATE_TIME.formatToParts(new Date(iso))) {
     parts[type] = value;
   }
-  const { day, month, year, hour, minute } = parts;
+  return parts;
+}
+
+/** A date and time of the API, as they are in Brazil: `dd/mm/aaaa hh:mm`. */
+export function formatDateTime(iso: string): string {
+  // By its parts: between the date and the time, the locale puts a comma.
+  const { day, month, year, hour, minute } = partsOf(iso);
   return `${day}/${month}/${year} ${hour}:${minute}`;
 }
+
+/**
+ * The due date of a task, as the pages show it: only `dd/mm/aaaa` at 23:59
+ * in Brasília, the due date without a time; `dd/mm/aaaa hh:mm` otherwise.
+ */
+export function formatDue(iso: string): string {
+  const { day, month, year, hour, minute } = partsOf(iso);
+  const date = `${day}/${month}/${year}`;
+  return hour === '23' && minute === '59' ? date : `${date} ${hour}:${minute}`;
+}
+
+/**
+ * Whether the due date of the task passed at `now`, the instant the server
+ * builds the page, and the task is not done. Due at `now` is not overdue.
+ */
+export const isOverdue = (
+  { dueAt, status }: Pick<Task, 'dueAt' | 'status'>,
+  now: Date,
+) =>
+  dueAt !== null &&
+  status !== 'done' &&
+  new Date(dueAt).getTime() < now.getTime();
 
 /** The page of the task of `id`. */
 export const taskPath = (id: string) =>

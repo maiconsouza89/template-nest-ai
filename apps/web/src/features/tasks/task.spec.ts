@@ -1,4 +1,11 @@
-import { TASK_STATUSES, formatDateTime, statusLabel, taskPath } from './task';
+import {
+  TASK_STATUSES,
+  formatDateTime,
+  formatDue,
+  isOverdue,
+  statusLabel,
+  taskPath,
+} from './task';
 
 describe('statusLabel', () => {
   it.each([
@@ -39,5 +46,49 @@ describe('taskPath', () => {
 
   it('encodes an id that is not a plain word', () => {
     expect(taskPath('a/b?c')).toBe('/tasks/a%2Fb%3Fc');
+  });
+});
+
+describe('formatDue', () => {
+  it('shows only the date of a due date at 23:59 in Brasília', () => {
+    expect(formatDue('2026-12-25T02:59:00.000Z')).toBe('24/12/2026');
+  });
+
+  it('shows the date and the time of any other due date', () => {
+    expect(formatDue('2026-12-24T12:00:00.000Z')).toBe('24/12/2026 09:00');
+    expect(formatDue('2026-12-25T02:58:00.000Z')).toBe('24/12/2026 23:58');
+    expect(formatDue('2026-12-25T03:00:00.000Z')).toBe('25/12/2026 00:00');
+  });
+});
+
+describe('isOverdue', () => {
+  const NOW = new Date('2026-12-20T12:00:00Z');
+
+  it('is overdue when the due date passed and the task is not done', () => {
+    expect(
+      isOverdue({ dueAt: '2026-12-19T02:59:00.000Z', status: 'todo' }, NOW),
+    ).toBe(true);
+    expect(
+      isOverdue({ dueAt: '2026-12-19T02:59:00.000Z', status: 'doing' }, NOW),
+    ).toBe(true);
+  });
+
+  it('is not overdue when the task is done', () => {
+    expect(
+      isOverdue({ dueAt: '2026-12-19T02:59:00.000Z', status: 'done' }, NOW),
+    ).toBe(false);
+  });
+
+  it('is not overdue without a due date', () => {
+    expect(isOverdue({ dueAt: null, status: 'todo' }, new Date())).toBe(false);
+  });
+
+  it('is not overdue at the instant of the due date, nor before it', () => {
+    expect(isOverdue({ dueAt: NOW.toISOString(), status: 'todo' }, NOW)).toBe(
+      false,
+    );
+    expect(
+      isOverdue({ dueAt: '2026-12-21T02:59:00.000Z', status: 'todo' }, NOW),
+    ).toBe(false);
   });
 });

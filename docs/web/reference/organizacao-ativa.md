@@ -117,7 +117,7 @@ O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar orga
 
 | Página | Destino |
 |---|---|
-| `/tasks` | `/tasks`, a primeira página da lista, com o `status` do filtro quando a URL tem um só. O `cursor` fica de fora: ele é uma tarefa da organização de antes. O aviso da lista também. |
+| `/tasks` | `/tasks`, as 20 primeiras tarefas, com a aba (`status`) e a ordenação (`sort`) quando a URL tem um só valor de cada. A busca (`q`), que procurava tarefas da organização de antes, e o aviso da lista ficam de fora. A posição na lista não está na URL: as tarefas trazidas por **Carregar mais** eram da organização de antes, e somem com a leitura nova. |
 | `/tasks/<id>` e `/tasks/new` | `/tasks`: a tarefa é da organização de antes. |
 | Qualquer outra | Nenhum: a página só renderiza de novo (`refresh()`), com o nome novo no seletor. |
 
@@ -142,7 +142,7 @@ O `redirectTo` só vale quando é um caminho do próprio web, que o [`safeNext()
 | As ações de criar e de sair chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts` e `src/features/organizations/leave/actions.spec.ts` |
 | O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas** da navegação principal, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
 | O novo login, criar uma organização, aceitar um convite, sair e ser removido | `test/e2e/active-organization-changes.e2e-spec.ts` |
-| O seletor: a troca em cada página, o filtro mantido, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
+| O seletor: a troca em cada página, a aba mantida, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
 | O seletor: a lista, a ativa marcada, os atalhos, a troca e a conta sem organização | `test/e2e/organization-switcher.e2e-spec.ts` |
 | As letras do avatar | `src/features/active-organization/organization-initials.spec.ts` |
 

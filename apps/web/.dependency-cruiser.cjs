@@ -28,12 +28,12 @@ module.exports = {
     {
       name: 'flow-not-to-flow',
       comment:
-        'A flow of a feature (a subfolder of it) does not import another: what two flows share goes to a file at the root of the feature.',
+        'A flow of a feature (a subfolder of it) does not import another: what two flows share goes to a file at the root of the feature, or to its form/, the fields its forms share, which belongs to the root.',
       severity: 'error',
       from: { path: '^src/features/([^/]+)/([^/]+)/', pathNot: TEST_CODE },
       to: {
         path: '^src/features/$1/[^/]+/',
-        pathNot: '^src/features/$1/$2/',
+        pathNot: ['^src/features/$1/$2/', '^src/features/$1/form/'],
       },
     },
     {

@@ -15,7 +15,8 @@ const TIMEOUT_MS = 5_000;
  * the account of `api`: the task created, its title trimmed, `todo` by
  * default. A 400 on each field the API refuses, a 403 `email_unverified`,
  * a 404 `organization_not_found` for who is not a member, a 409
- * `task_title_taken` when another task of the organization has the title.
+ * `task_title_taken` when another task of the organization has the title,
+ * a 422 `assignee_not_member` for an `assigneeId` that is not a member.
  */
 export const createTask = (
   api: ApiClient,

@@ -1,15 +1,21 @@
 import { expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
+  addMember,
   ANA,
+  BIA,
+  chooseOption,
+  chosenOption,
   createOrganization,
   createTask,
   type CreateTaskOptions,
   deleteTaskBehind,
+  dropMember,
   field,
   fieldError,
   formAlert,
   main,
+  openDueCalendar,
   readTasks,
   requestsTo,
   resetAuth,
@@ -18,6 +24,7 @@ import {
   unverifyEmail,
   violationsOf,
   visibleText,
+  yesterday,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -33,11 +40,25 @@ test.afterAll(() => setApiState('ok'));
 const heading = (page: Page) => main(page).getByRole('heading', { level: 1 });
 const title = (page: Page) => field(page, 'Título');
 const description = (page: Page) => field(page, 'Descrição');
-const status = (page: Page) => field(page, 'Status');
-const dueAt = (page: Page) => field(page, 'Prazo');
-const chosenStatus = (page: Page) => status(page).locator('option:checked');
+const dueDay = (page: Page) => field(page, 'Prazo');
+const dueTime = (page: Page) => field(page, 'Hora');
 const save = (page: Page) =>
-  page.getByRole('button', { name: 'Salvar tarefa' }).filter({ visible: true });
+  main(page).getByRole('button', { name: 'Salvar', exact: true });
+const cancel = (page: Page) =>
+  main(page).getByRole('link', { name: 'Cancelar', exact: true });
+const editLink = (page: Page) =>
+  main(page).getByRole('link', { name: 'Editar', exact: true });
+
+/** What the summary of the task to read shows for the term `term`. */
+const summary = (page: Page, term: string) =>
+  main(page).locator('dt', { hasText: term }).locator('+ dd');
+
+/** The task is shown to read: no field of a form in the page. */
+async function expectReading(page: Page) {
+  await expect(summary(page, 'Status')).toBeVisible();
+  await expect(main(page).getByRole('textbox')).toHaveCount(0);
+  await expect(main(page).getByRole('combobox')).toHaveCount(0);
+}
 
 /** The changes of the task of `id` the fake API received. */
 const changesOf = async (id: string) =>
@@ -50,22 +71,26 @@ const changesOf = async (id: string) =>
 const taskOf = async (id: string) =>
   (await readTasks()).find((task) => task.id === id);
 
-/** Creates the task, signs ana in and opens the page of it. Its id. */
-async function openTask(page: Page, task: CreateTaskOptions): Promise<string> {
+/** Creates the task, signs ana in and opens its form. Its id. */
+async function openForm(page: Page, task: CreateTaskOptions): Promise<string> {
   const { id } = await createTask(task);
   await signIn(page);
-  await page.goto(`/tasks/${id}`);
+  await page.goto(`/tasks/${id}?edit=1`);
   await expect(title(page)).toHaveValue(task.title);
   return id;
 }
 
 test.describe('the page of a task', () => {
-  test('CA-27: shows the task, in its form', async ({ page }) => {
+  test('CA-21: shows the task to read, with Editar and Excluir', async ({
+    page,
+  }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
     const { id } = await createTask({
       title: 'Escrever o relatório',
-      description: 'Para a diretoria',
+      description: 'Até sexta',
       status: 'doing',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      assignee: BIA,
+      dueAt: '2027-12-24T12:00:00.000Z',
       createdAt: '2026-12-01T12:00:00.000Z',
     });
     await signIn(page);
@@ -78,13 +103,18 @@ test.describe('the page of a task', () => {
 
     await expect(page).toHaveURL(`/tasks/${id}`);
     await expect(heading(page)).toHaveText('Escrever o relatório');
-    await expect(title(page)).toHaveValue('Escrever o relatório');
-    await expect(description(page)).toHaveValue('Para a diretoria');
-    await expect(status(page)).toHaveValue('doing');
-    await expect(chosenStatus(page)).toHaveText('Em andamento');
-    // 24/12/2026 09:00, in Brasília.
-    await expect(dueAt(page)).toHaveValue('2026-12-24T09:00');
-    await expect(visibleText(page, 'Criada em 01/12/2026 09:00')).toBeVisible();
+    await expectReading(page);
+    await expect(summary(page, 'Status')).toHaveText('Em andamento');
+    await expect(summary(page, 'Responsável')).toContainText(BIA);
+    // 24/12/2027 09:00, in Brasília; not overdue on a day before it.
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
+    await expect(summary(page, 'Descrição')).toHaveText('Até sexta');
+    await expect(summary(page, 'Autor')).toContainText(ANA);
+    await expect(summary(page, 'Criada em')).toHaveText('01/12/2026 09:00');
+    await expect(editLink(page)).toHaveAttribute('href', `/tasks/${id}?edit=1`);
+    await expect(
+      main(page).getByRole('button', { name: 'Excluir', exact: true }),
+    ).toBeVisible();
     await expect(
       main(page).getByRole('link', { name: 'Voltar às tarefas' }),
     ).toHaveAttribute('href', '/tasks');
@@ -94,12 +124,35 @@ test.describe('the page of a task', () => {
     await page.goto(`/tasks/${id}`);
 
     await expect(heading(page)).toHaveText('Escrever o relatório');
-    await expect(dueAt(page)).toHaveValue('2026-12-24T09:00');
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
   });
 
-  test('CA-28: does not find the task of another organization', async ({
-    page,
-  }) => {
+  test('shows what the task does not have', async ({ page }) => {
+    const { id } = await createTask({ title: 'Ligar para o cliente' });
+    await signIn(page);
+
+    await page.goto(`/tasks/${id}`);
+
+    await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
+    await expect(summary(page, 'Prazo')).toHaveText('—');
+    await expect(summary(page, 'Descrição')).toHaveText('—');
+  });
+
+  test('marks the due date that passed', async ({ page }) => {
+    // The clock of the server is the real one: a due date of yesterday.
+    const { id } = await createTask({
+      title: 'Escrever o relatório',
+      dueAt: yesterday(),
+    });
+    await signIn(page);
+
+    await page.goto(`/tasks/${id}`);
+
+    await expect(summary(page, 'Prazo')).toContainText('Vencido');
+    expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test('does not find the task of another organization', async ({ page }) => {
     const globex = await createOrganization('Globex', [
       { email: ANA, role: 'member' },
     ]);
@@ -171,34 +224,93 @@ test.describe('the page of a task', () => {
 });
 
 test.describe('the edition of a task', () => {
-  test('CA-29: saves the title and the status', async ({ page }) => {
-    const id = await openTask(page, {
+  test('CA-22: edits and saves, back to the task to read', async ({ page }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const { id } = await createTask({
       title: 'Escrever o relatório',
       status: 'todo',
     });
+    await signIn(page);
+    await page.goto(`/tasks/${id}`);
 
-    await title(page).fill('Escrever o relatório anual');
-    await status(page).selectOption({ label: 'Concluída' });
+    await editLink(page).click();
+    await expect(page).toHaveURL(`/tasks/${id}?edit=1`);
+    await expect(
+      main(page).getByRole('button', { name: 'Excluir', exact: true }),
+    ).toHaveCount(0);
+    expect(await violationsOf(page)).toEqual([]);
+    await chooseOption(page, 'Status', 'Concluída');
+    await chooseOption(page, 'Responsável', BIA);
     await save(page).click();
 
-    await expect(visibleText(page, 'Tarefa salva')).toBeVisible();
-    await expect(heading(page)).toHaveText('Escrever o relatório anual');
+    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(
+      main(page).getByRole('status').filter({ visible: true }),
+    ).toHaveText('Tarefa salva');
+    await expectReading(page);
+    await expect(summary(page, 'Status')).toHaveText('Concluída');
+    await expect(summary(page, 'Responsável')).toContainText(BIA);
     expect(await taskOf(id)).toMatchObject({
-      title: 'Escrever o relatório anual',
       status: 'done',
+      assignee: { email: BIA },
     });
-    // The form keeps what was saved.
-    await expect(title(page)).toHaveValue('Escrever o relatório anual');
-    await expect(chosenStatus(page)).toHaveText('Concluída');
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('CA-30: refuses the title of another task', async ({ page }) => {
+  test('CA-23: cancels the edition, with no change', async ({ page }) => {
+    const id = await openForm(page, { title: 'Escrever o relatório' });
+
+    await title(page).fill('Outro título');
+    await cancel(page).click();
+
+    await expect(page).toHaveURL(`/tasks/${id}`);
+    await expectReading(page);
+    await expect(heading(page)).toHaveText('Escrever o relatório');
+    expect(await changesOf(id)).toEqual([]);
+    expect(await taskOf(id)).toMatchObject({ title: 'Escrever o relatório' });
+  });
+
+  test('CA-24: takes the assignee out', async ({ page }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const id = await openForm(page, {
+      title: 'Escrever o relatório',
+      assignee: BIA,
+    });
+    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA);
+
+    await chooseOption(page, 'Responsável', 'Sem responsável');
+    await save(page).click();
+
+    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
+    expect(await taskOf(id)).toMatchObject({ assignee: null });
+  });
+
+  test('keeps the assignee when another field changes', async ({ page }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const id = await openForm(page, {
+      title: 'Escrever o relatório',
+      assignee: BIA,
+    });
+
+    // The field shows the assignee of now, and the save sends it again.
+    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA);
+    await title(page).fill('Escrever o relatório anual');
+    await save(page).click();
+
+    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    expect(await taskOf(id)).toMatchObject({
+      title: 'Escrever o relatório anual',
+      assignee: { email: BIA },
+    });
+  });
+
+  test('refuses the title of another task, in the form', async ({ page }) => {
     await createTask({ title: 'A' });
-    const id = await openTask(page, { title: 'B', description: 'Da B' });
+    const id = await openForm(page, { title: 'B', description: 'Da B' });
 
     await title(page).fill('A');
-    await status(page).selectOption({ label: 'Em andamento' });
+    await chooseOption(page, 'Status', 'Em andamento');
     await save(page).click();
 
     await expect(fieldError(page, 'Título')).toHaveText(
@@ -208,22 +320,30 @@ test.describe('the edition of a task', () => {
     // What was typed stays in the form.
     await expect(title(page)).toHaveValue('A');
     await expect(description(page)).toHaveValue('Da B');
-    await expect(chosenStatus(page)).toHaveText('Em andamento');
+    await expect(chosenOption(page, 'Status')).toHaveText('Em andamento');
     await expect(heading(page)).toHaveText('B');
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('CA-31: does not erase the description or the due date', async ({
-    page,
-  }) => {
-    const id = await openTask(page, {
+  test('does not erase the description or the due date', async ({ page }) => {
+    // At 23:59 of Brasília: a due date with no time, which the calendar
+    // alone empties.
+    const id = await openForm(page, {
       title: 'A',
       description: 'X',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
+    await expect(dueDay(page)).toHaveText('24/12/2027');
+    await expect(dueTime(page)).toHaveValue('');
 
     await description(page).fill('');
-    await dueAt(page).fill('');
+    // The day chosen, chosen again, empties the field.
+    await openDueCalendar(page);
+    await page
+      .getByRole('grid')
+      .getByRole('button', { name: /\b24 de dezembro de 2027/ })
+      .click();
+    await expect(dueDay(page)).toHaveText('Escolha uma data');
     await save(page).click();
 
     await expect(fieldError(page, 'Descrição')).toHaveText(
@@ -235,7 +355,7 @@ test.describe('the edition of a task', () => {
     expect(await changesOf(id)).toEqual([]);
     expect(await taskOf(id)).toMatchObject({
       description: 'X',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
     expect(await violationsOf(page)).toEqual([]);
   });
@@ -243,11 +363,11 @@ test.describe('the edition of a task', () => {
   test('saves a task that has no description and no due date', async ({
     page,
   }) => {
-    const id = await openTask(page, { title: 'Ligar para o cliente' });
+    const id = await openForm(page, { title: 'Ligar para o cliente' });
     await expect(description(page)).toHaveValue('');
-    await expect(dueAt(page)).toHaveValue('');
+    await expect(dueDay(page)).toHaveText('Escolha uma data');
 
-    await status(page).selectOption({ label: 'Em andamento' });
+    await chooseOption(page, 'Status', 'Em andamento');
     await save(page).click();
 
     await expect(visibleText(page, 'Tarefa salva')).toBeVisible();
@@ -259,15 +379,17 @@ test.describe('the edition of a task', () => {
     });
   });
 
-  test('saves a new description and a new due date', async ({ page }) => {
-    const id = await openTask(page, {
+  test('saves a new description and a new time', async ({ page }) => {
+    const id = await openForm(page, {
       title: 'Escrever o relatório',
       description: 'Para a diretoria',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
     });
+    await expect(dueDay(page)).toHaveText('24/12/2027');
+    await expect(dueTime(page)).toHaveValue('09:00');
 
     await description(page).fill('Para o conselho\nAté sexta');
-    await dueAt(page).fill('2026-12-26T18:30');
+    await dueTime(page).fill('18:30');
     await save(page).click();
 
     await expect(visibleText(page, 'Tarefa salva')).toBeVisible();
@@ -275,16 +397,18 @@ test.describe('the edition of a task', () => {
     expect(await taskOf(id)).toMatchObject({
       // The line break as typed, not the `\r\n` of the form.
       description: 'Para o conselho\nAté sexta',
-      dueAt: '2026-12-26T21:30:00.000Z',
+      dueAt: '2027-12-24T21:30:00.000Z',
     });
-    await expect(description(page)).toHaveValue('Para o conselho\nAté sexta');
-    await expect(dueAt(page)).toHaveValue('2026-12-26T18:30');
+    await expect(summary(page, 'Descrição')).toHaveText(
+      'Para o conselho\nAté sexta',
+    );
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 18:30');
   });
 
   test('refuses an empty title, without a call to the API', async ({
     page,
   }) => {
-    const id = await openTask(page, { title: 'Escrever o relatório' });
+    const id = await openForm(page, { title: 'Escrever o relatório' });
 
     await title(page).fill('');
     await save(page).click();
@@ -303,8 +427,25 @@ test.describe('the edition of a task', () => {
     expect(await changesOf(id)).toEqual([]);
   });
 
+  test('refuses an assignee that left the organization, on its field', async ({
+    page,
+  }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const id = await openForm(page, { title: 'Escrever o relatório' });
+    // Bia leaves after the form opened: the field still offers her.
+    await dropMember(FAKE_ORGANIZATION.id, BIA);
+
+    await chooseOption(page, 'Responsável', BIA);
+    await save(page).click();
+
+    await expect(fieldError(page, 'Responsável')).toHaveText(
+      'Escolha um membro da organização',
+    );
+    expect(await taskOf(id)).toMatchObject({ assignee: null });
+  });
+
   test('asks for a verified email to save', async ({ page }) => {
-    const id = await openTask(page, { title: 'Escrever o relatório' });
+    const id = await openForm(page, { title: 'Escrever o relatório' });
     await unverifyEmail(ANA);
 
     await title(page).fill('Escrever o relatório anual');
@@ -321,7 +462,7 @@ test.describe('the edition of a task', () => {
   });
 
   test('tells the task no longer exists', async ({ page }) => {
-    const id = await openTask(page, { title: 'Escrever o relatório' });
+    const id = await openForm(page, { title: 'Escrever o relatório' });
     await deleteTaskBehind(id);
 
     await title(page).fill('Escrever o relatório anual');

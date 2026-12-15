@@ -1,0 +1,10 @@
+{
+  "task": "06-web-tarefa",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "e36c0151a13f7c29385f82edea66638cca9b9274"
+  },
+  "proposals": [],
+  "last_return": "Commit e36c015. /tasks/<id> abre em leitura (dl com status, responsável, prazo com Vencido, autor, Criada em, descrição), Editar em ?edit=1 com os campos de form/, Salvar com aviso task-saved, Cancelar; Excluir por alert-dialog (shadcn CLI, sem dependência nova); ?delete=1 ignorado; task-status-badge.tsx e task-due.tsx iguais ao breakdown, task-page.ts novo; limpeza de task-fields.ts e task-problems.ts. CA-21..24 em task-edit.e2e-spec.ts, CA-25 em task-delete.e2e-spec.ts, CA-26 em tasks-a11y.e2e-spec.ts. Checks todos exit 0 (web 611, api 121, e2e web 286 em 3916/4916). /simplify e /code-review aplicados (prazo mantém os segundos; diálogo controlado fecha quando a ação termina, sem e2e porque o fake API não recusa só o DELETE). Desvios: ui/alert-dialog.tsx editado à mão (rodapé sem preenchimento; dark:bg-destructive/10 no destructive por contraste); active-organization-switch.e2e-spec.ts (fora da lista da 06) passa a conferir o h1; support.ts com helpers novos e import de Locator; detail/task-actions.tsx novo; testes antigos da spec 001 (CA-27..34) perderam os IDs no nome. Possível defeito anterior: hover do botão primário pode falhar contraste no tema claro. Docs no integrate: tarefas.md, componentes.md (alert-dialog), testes.md."
+}

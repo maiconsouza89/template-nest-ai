@@ -2,16 +2,24 @@ import { Test } from '@nestjs/testing';
 import { OrganizationNotFoundError } from '../organizations/organizations.errors.js';
 import { OrganizationsService } from '../organizations/organizations.service.js';
 import { TaskNotFoundError } from './tasks.errors.js';
-import { TasksRepository } from './tasks.repository.js';
+import { TasksRepository, type TaskWithPeople } from './tasks.repository.js';
 import { TasksService } from './tasks.service.js';
-import type { Task } from './tasks.table.js';
+
+// `@Transactional()` needs the plugin of a database module; the transaction
+// itself is tested in the integration tests.
+vi.mock('@nestjs-cls/transactional', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@nestjs-cls/transactional')>()),
+  Transactional: () => () => {},
+}));
 
 const ORGANIZATION_ID = '0198c0de-0000-7000-8000-000000000000';
 const USER_ID = '0198c0de-0000-7000-8000-000000000002';
-const task: Task = {
+const ASSIGNEE_ID = '0198c0de-0000-7000-8000-000000000003';
+const task: TaskWithPeople = {
   id: '0198c0de-0000-7000-8000-000000000001',
   organizationId: ORGANIZATION_ID,
-  createdBy: USER_ID,
+  author: { id: USER_ID, email: 'ana@example.com' },
+  assignee: null,
   title: 'Write the report',
   description: null,
   status: 'todo',
@@ -27,6 +35,7 @@ describe('TasksService', () => {
   const repository = {
     create: vi.fn<TasksRepository['create']>(),
     findPage: vi.fn<TasksRepository['findPage']>(),
+    countByStatus: vi.fn<TasksRepository['countByStatus']>(),
     findById: vi.fn<TasksRepository['findById']>(),
     update: vi.fn<TasksRepository['update']>(),
     delete: vi.fn<TasksRepository['delete']>(),
@@ -66,7 +75,12 @@ describe('TasksService', () => {
         'create',
         () => service.create(USER_ID, ORGANIZATION_ID, { title: 'a' }),
       ],
-      ['list', () => service.list(USER_ID, ORGANIZATION_ID, { limit: 20 })],
+      [
+        'list',
+        () =>
+          service.list(USER_ID, ORGANIZATION_ID, { limit: 20, sort: 'newest' }),
+      ],
+      ['counts', () => service.counts(USER_ID, ORGANIZATION_ID, {})],
       ['findOne', () => service.findOne(USER_ID, ORGANIZATION_ID, task.id)],
       [
         'update',
@@ -96,6 +110,20 @@ describe('TasksService', () => {
         title: task.title,
       });
     });
+
+    it('passes the assignee on', async () => {
+      repository.create.mockResolvedValue(task);
+
+      await service.create(USER_ID, ORGANIZATION_ID, {
+        title: task.title,
+        assigneeId: ASSIGNEE_ID,
+      });
+
+      expect(repository.create).toHaveBeenCalledWith(ORGANIZATION_ID, USER_ID, {
+        title: task.title,
+        assigneeId: ASSIGNEE_ID,
+      });
+    });
   });
 
   describe('list', () => {
@@ -103,11 +131,31 @@ describe('TasksService', () => {
       const page = { items: [task], nextCursor: null };
       repository.findPage.mockResolvedValue(page);
 
-      await expect(
-        service.list(USER_ID, ORGANIZATION_ID, { limit: 20 }),
-      ).resolves.toEqual(page);
-      expect(repository.findPage).toHaveBeenCalledWith(ORGANIZATION_ID, {
+      const params = {
         limit: 20,
+        status: 'todo',
+        q: 'relat',
+        sort: 'due',
+        after: { sort: 'due', id: task.id, dueAt: null },
+      } as const;
+
+      await expect(
+        service.list(USER_ID, ORGANIZATION_ID, params),
+      ).resolves.toEqual(page);
+      expect(repository.findPage).toHaveBeenCalledWith(ORGANIZATION_ID, params);
+    });
+  });
+
+  describe('counts', () => {
+    it('counts the tasks of the organization the search finds', async () => {
+      const counts = { all: 2, todo: 1, doing: 0, done: 1 };
+      repository.countByStatus.mockResolvedValue(counts);
+
+      await expect(
+        service.counts(USER_ID, ORGANIZATION_ID, { q: 'relat' }),
+      ).resolves.toEqual(counts);
+      expect(repository.countByStatus).toHaveBeenCalledWith(ORGANIZATION_ID, {
+        q: 'relat',
       });
     });
   });
@@ -142,6 +190,21 @@ describe('TasksService', () => {
         service.update(USER_ID, ORGANIZATION_ID, task.id, { status: 'done' }),
       ).resolves.toEqual({ ...task, status: 'done' });
     });
+
+    it.each([ASSIGNEE_ID, null])(
+      'passes the assignee %s on',
+      async (assigneeId) => {
+        repository.update.mockResolvedValue(task);
+
+        await service.update(USER_ID, ORGANIZATION_ID, task.id, { assigneeId });
+
+        expect(repository.update).toHaveBeenCalledWith(
+          ORGANIZATION_ID,
+          task.id,
+          { assigneeId },
+        );
+      },
+    );
 
     it('rejects when the organization has no such task', async () => {
       repository.update.mockResolvedValue(undefined);

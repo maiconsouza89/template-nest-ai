@@ -340,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{organizationId}/tasks/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_counts_api_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{organizationId}/tasks/{id}": {
         parameters: {
             query?: never;
@@ -554,14 +570,21 @@ export interface components {
         };
         /**
          * @example {
-         *       "id": "0198c0de-0000-7000-8000-000000000030",
-         *       "title": "Write the release notes",
-         *       "description": "For the 1.2 release.",
-         *       "status": "doing",
-         *       "dueAt": "2026-12-10T18:00:00.000Z",
-         *       "createdBy": "0198c0de-0000-7000-8000-000000000001",
+         *       "id": "0198c0de-0000-7000-8000-000000000002",
+         *       "title": "Escrever o relatório",
+         *       "description": null,
+         *       "status": "todo",
+         *       "dueAt": "2026-12-25T02:59:00.000Z",
+         *       "author": {
+         *         "id": "0198c0de-0000-7000-8000-000000000001",
+         *         "email": "ana@example.com"
+         *       },
+         *       "assignee": {
+         *         "id": "0198c0de-0000-7000-8000-000000000003",
+         *         "email": "bia@example.com"
+         *       },
          *       "createdAt": "2026-12-01T12:00:00.000Z",
-         *       "updatedAt": "2026-12-02T09:30:00.000Z"
+         *       "updatedAt": "2026-12-01T12:00:00.000Z"
          *     }
          */
         TaskResponse: {
@@ -573,15 +596,38 @@ export interface components {
             status: "todo" | "doing" | "done";
             /** Format: date-time */
             dueAt: string | null;
-            /**
-             * Format: uuid
-             * @description The id of its author; `null` once their account is deleted.
-             */
-            createdBy: string | null;
+            /** @description Who created it; `null` once their account is deleted. */
+            author: {
+                /** Format: uuid */
+                id: string;
+                /** Format: email */
+                email: string;
+            } | null;
+            /** @description Who does it, a member of the organization; `null` when nobody. */
+            assignee: {
+                /** Format: uuid */
+                id: string;
+                /** Format: email */
+                email: string;
+            } | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /**
+         * @example {
+         *       "all": 2,
+         *       "todo": 1,
+         *       "doing": 0,
+         *       "done": 1
+         *     }
+         */
+        TaskCountsResponse: {
+            all: number;
+            todo: number;
+            doing: number;
+            done: number;
         };
         ProblemDetails: {
             /** @description Stable identifier: /problems/<code>. */
@@ -1443,6 +1489,8 @@ export interface operations {
                 limit?: number;
                 cursor?: string;
                 status?: "todo" | "doing" | "done";
+                q?: string;
+                sort?: "newest" | "oldest" | "due";
             };
             header?: never;
             path: {
@@ -1460,10 +1508,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: components["schemas"]["TaskResponse"][];
-                        /**
-                         * Format: uuid
-                         * @description The `cursor` of the next page; `null` on the last one.
-                         */
+                        /** @description The `cursor` of the next page; `null` on the last one. */
                         nextCursor: string | null;
                     };
                 };
@@ -1500,6 +1545,8 @@ export interface operations {
                     status?: "todo" | "doing" | "done";
                     /** Format: date-time */
                     dueAt?: string;
+                    /** Format: uuid */
+                    assigneeId?: string;
                 };
             };
         };
@@ -1511,6 +1558,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    TasksController_counts_api_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many tasks the search finds, in all and in each status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCountsResponse"];
                 };
             };
             /** @description Any error, as RFC 9457 problem details. */
@@ -1605,6 +1685,8 @@ export interface operations {
                     status?: "todo" | "doing" | "done";
                     /** Format: date-time */
                     dueAt?: string;
+                    /** Format: uuid */
+                    assigneeId?: string | null;
                 };
             };
         };

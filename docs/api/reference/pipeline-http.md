@@ -440,16 +440,17 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/invitation_email_mismatch` | 403 | O convite é para outro email que o da conta logada; ele não é gasto. Veja [Aceitar](organizacoes.md#aceitar). |
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
-| `/problems/task_not_found` | 404 | A conta não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-organização). |
+| `/problems/task_not_found` | 404 | A organização não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-organização). |
 | `/problems/organization_not_found` | 404 | A conta não é membro da organização, ou ela não existe: a resposta não diz qual. Veja [Organizações](organizacoes.md#quem-pode-chamar). |
 | `/problems/member_not_found` | 404 | O usuário da rota não é membro da organização. |
 | `/problems/invitation_not_found` | 404 | A organização não tem convite pendente com o ID. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
-| `/problems/task_title_taken` | 409 | A conta já tem uma tarefa com o título. |
+| `/problems/task_title_taken` | 409 | A organização já tem uma tarefa com o título. |
 | `/problems/already_member` | 409 | O email convidado já é de um membro da organização. |
 | `/problems/last_owner` | 409 | A mudança deixaria a organização sem `owner`. Veja [Organizações](organizacoes.md#o-último-owner). |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do [limite do corpo](#limite-do-corpo). |
+| `/problems/assignee_not_member` | 422 | O responsável de uma tarefa não é membro da organização dela, ou não é conta nenhuma; nada é gravado. Veja [Tarefas](tarefas.md#responsável). |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Autenticação](autenticacao.md#confirmar). |
 | `/problems/invalid_password_reset_token` | 422 | O token de redefinição de senha é desconhecido, já foi usado, venceu ou é de uma conta que trocou de email ou de senha. Veja [Autenticação](autenticacao.md#trocar-a-senha). |
 | `/problems/invalid_invitation_token` | 422 | O token do convite é desconhecido, venceu, foi cancelado, substituído ou já usado. Veja [Aceitar](organizacoes.md#aceitar). |
@@ -592,7 +593,7 @@ Desligada, `/docs` e `/docs-json` respondem 404, como qualquer URL inexistente [
 - Um parâmetro sem `schema` não tem o formato descrito.
 - Um schema com um tipo sem equivalente em JSON Schema (`z.date()`, `z.coerce.date()`, `z.bigint()`) impede a montagem do documento, e `/docs-json` responde 500. Use em `@Body/@Query/@Param` schemas que o JSON Schema representa, como `z.iso.datetime()` para uma data.
 - As respostas de sucesso não são derivadas do código: declare-as no handler com os decorators do `@nestjs/swagger`, como `@ApiOkResponse()`. Uma resposta declarada no handler prevalece sobre a `default`.
-- Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `apps/api/src/http/pagination.ts`. Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`, ou `@ApiAcceptedResponse({ description })` num 202. Toda rota da aplicação declara a sua assim, inclusive `/health` e `/ready`; veja [Saúde](saude.md#resposta-de-sucesso).
+- Um schema Zod vira o corpo da resposta com `@ApiOkResponse({ description, standardSchema })`: o Nest o converte na variante `output`, sem configuração. O nome e o `example` vão no próprio schema, com `.meta({ id: 'OrganizationResponse', example })`: o schema vira um componente de `components.schemas`, que as rotas referenciam com `$ref`, e o exemplo aparece no Swagger UI; uma lista usa `pageResponseSchema(item)`, de `apps/api/src/http/pagination.ts`, com o schema do cursor no segundo argumento quando ele não é o `id` do último item, como na [lista de tarefas](banco-de-dados.md#lista-com-outra-ordenação). Uma resposta sem corpo leva `@ApiNoContentResponse({ description })`, ou `@ApiAcceptedResponse({ description })` num 202. Toda rota da aplicação declara a sua assim, inclusive `/health` e `/ready`; veja [Saúde](saude.md#resposta-de-sucesso).
 - O schema da resposta fica no mapper da feature (num módulo de infraestrutura, num `*.schema.ts`, como `apps/api/src/health/health-check.schema.ts`), e o tipo que o mapper devolve é o `z.infer` dele: documento e código não divergem. As datas saem como texto ISO 8601, com `toISOString()` no mapper e `z.iso.datetime()` no schema.
 - Um handler sem decorator de resposta não some do documento: o `@nestjs/swagger` põe nele um `200` (ou `201`, num `POST`) com descrição vazia e sem corpo.
 

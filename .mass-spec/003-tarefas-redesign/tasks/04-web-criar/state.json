@@ -1,0 +1,10 @@
+{
+  "task": "04-web-criar",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "684f67e39e26900c86f715abdfe900ad72f11909"
+  },
+  "proposals": [],
+  "last_return": "Commit 684f67e (feat(web)). /tasks/new com Select de status e responsável, Prazo em Popover+Calendar pt-BR e input time, Suspense, noscript; form/ novo; deps react-day-picker e date-fns. CA-17..20 em task-create.e2e-spec.ts. Checks todos exit 0 (e2e 3914/4914; web 273). /simplify e /code-review aplicados. Desvios: regra flow-not-to-flow do dependency-cruiser libera features/<f>/form/; listAssignableMembers devolve status além de problem; edições à mão em ui/select.tsx e ui/popover.tsx (prop container), aria-label no PopoverContent, data-placeholder:text-foreground; e2e move o mouse antes do axe. Sem teste para falha de membros nem estado choose (falta controle no fake API). Docs no integrate: tarefas.md, arquitetura.md, componentes.md, testes.md, exceção do dependency-cruiser."
+}

@@ -1,10 +1,11 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   ANA,
   createTask,
   deleteTaskBehind,
   fillLogin,
   main,
+  openDeleteDialog,
   readTasks,
   resetAuth,
   setApiState,
@@ -27,14 +28,8 @@ test.afterAll(() => setApiState('ok'));
 const ENABLE_JAVASCRIPT =
   'Para ver e gerir as tarefas, ligue o JavaScript do navegador.';
 
-/** The section of deleting, of the page in sight. */
-const deleteSection = (page: Page) =>
-  page
-    .getByRole('region', { name: 'Excluir tarefa' })
-    .filter({ visible: true });
-
-const confirm = (page: Page) =>
-  deleteSection(page).getByRole('button', { name: 'Excluir' });
+const confirm = (dialog: Locator) =>
+  dialog.getByRole('button', { name: 'Excluir', exact: true });
 
 /** The alert of the page in sight, of the success or of the error. */
 const visibleAlert = (page: Page, role: 'status' | 'alert') =>
@@ -45,30 +40,32 @@ const hasTask = async (id: string) =>
 
 /**
  * Creates the task of `title`, signs ana in, opens the page of it and the
- * confirmation of deleting it. Its id.
+ * dialog that confirms deleting it. Its id and the dialog.
  */
-async function askToDelete(page: Page, title: string): Promise<string> {
+async function askToDelete(page: Page, title: string) {
   const { id } = await createTask({ title });
   await signIn(page);
   await page.goto(`/tasks/${id}`);
-  await deleteSection(page)
-    .getByRole('link', { name: 'Excluir tarefa' })
-    .click();
-  await expect(visibleText(page, `Excluir a tarefa ${title}?`)).toBeVisible();
-  return id;
+  const dialog = await openDeleteDialog(page, title);
+  return { id, dialog };
 }
 
-test('CA-32: deletes the task, after the confirmation', async ({ page }) => {
-  const id = await askToDelete(page, 'Escrever o relatório');
+test('CA-25: deletes the task, from the dialog', async ({ page }) => {
+  // Every URL of the page, from the start.
+  const urls: string[] = [];
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) urls.push(frame.url());
+  });
+  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
 
-  await expect(page).toHaveURL(`/tasks/${id}?delete=1`);
-  await expect(confirm(page)).toBeVisible();
+  await expect(dialog).toContainText('Não dá para desfazer.');
   await expect(
-    deleteSection(page).getByRole('link', { name: 'Voltar' }),
-  ).toHaveAttribute('href', `/tasks/${id}`);
+    dialog.getByRole('button', { name: 'Cancelar', exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(`/tasks/${id}`);
   expect(await violationsOf(page)).toEqual([]);
 
-  await confirm(page).click();
+  await confirm(dialog).click();
 
   await expect(visibleAlert(page, 'status')).toHaveText(
     'Tarefa Escrever o relatório excluída',
@@ -78,15 +75,17 @@ test('CA-32: deletes the task, after the confirmation', async ({ page }) => {
   await expect(
     main(page).getByRole('link', { name: 'Escrever o relatório' }),
   ).toHaveCount(0);
+  urls.push(page.url());
+  expect(urls.filter((url) => url.includes('delete=1'))).toEqual([]);
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-33: tells the task no longer exists', async ({ page }) => {
-  const id = await askToDelete(page, 'A');
+test('tells the task no longer exists', async ({ page }) => {
+  const { id, dialog } = await askToDelete(page, 'A');
   // Deleted from another tab.
   await deleteTaskBehind(id);
 
-  await confirm(page).click();
+  await confirm(dialog).click();
 
   await expect(visibleAlert(page, 'alert')).toHaveText(
     'A tarefa não existe mais.',
@@ -95,26 +94,39 @@ test('CA-33: tells the task no longer exists', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('going back changes nothing', async ({ page }) => {
-  const id = await askToDelete(page, 'Escrever o relatório');
+test('cancelling in the dialog changes nothing', async ({ page }) => {
+  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
 
-  await deleteSection(page).getByRole('link', { name: 'Voltar' }).click();
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
 
+  await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(`/tasks/${id}`);
+  // The focus goes back to the button that opened the dialog.
   await expect(
-    visibleText(page, 'Excluir a tarefa Escrever o relatório?'),
-  ).toHaveCount(0);
+    main(page).getByRole('button', { name: 'Excluir', exact: true }),
+  ).toBeFocused();
+  expect(await hasTask(id)).toBe(true);
+});
+
+test('?delete=1 opens the task to read, with no dialog', async ({ page }) => {
+  const { id } = await createTask({ title: 'Escrever o relatório' });
+  await signIn(page);
+
+  await page.goto(`/tasks/${id}?delete=1`);
+
+  await expect(page).toHaveURL(`/tasks/${id}?delete=1`);
   await expect(
-    deleteSection(page).getByRole('link', { name: 'Excluir tarefa' }),
+    main(page).getByRole('button', { name: 'Excluir', exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect(await hasTask(id)).toBe(true);
 });
 
 test('asks for a verified email to delete', async ({ page }) => {
-  const id = await askToDelete(page, 'Escrever o relatório');
+  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
   await unverifyEmail(ANA);
 
-  await confirm(page).click();
+  await confirm(dialog).click();
 
   // Back to the page of the task, which asks for it too: every route of the
   // tasks does.
@@ -141,14 +153,15 @@ test('shows the title of the notice as text', async ({ page }) => {
   await expect(notice.locator('b')).toHaveCount(0);
 });
 
-test('the notice goes away on a filter', async ({ page }) => {
-  const id = await askToDelete(page, 'Escrever o relatório');
-  await confirm(page).click();
+test('the notice goes away on a tab', async ({ page }) => {
+  // Another task: without any, the list has no tabs, only the first use.
+  await createTask({ title: 'Revisar contrato' });
+  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
+  await confirm(dialog).click();
   await expect(visibleAlert(page, 'status')).toBeVisible();
 
   await main(page)
-    .getByRole('navigation', { name: 'Filtrar por status' })
-    .getByRole('link', { name: 'Concluída' })
+    .getByRole('tab', { name: /^Concluída/ })
     .click();
 
   await expect(page).toHaveURL('/tasks?status=done');
@@ -159,7 +172,7 @@ test('the notice goes away on a filter', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('CA-34: asks for JavaScript', async ({ page }) => {
+  test('asks for JavaScript', async ({ page }) => {
     const { id } = await createTask({ title: 'Escrever o relatório' });
     // Not `signIn()`: without JavaScript, what is streamed stays hidden.
     await page.goto('/login');

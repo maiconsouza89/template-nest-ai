@@ -1,6 +1,6 @@
 # Paginar uma lista
 
-Como fazer uma rota de lista devolver páginas por cursor, do repositório ao controller. O exemplo é uma lista de relatórios; `GET /users` é a implementação de referência, e `GET /organizations/:organizationId/tasks`, a de uma lista com filtro. O contrato está em [Paginação](../reference/banco-de-dados.md#paginação).
+Como fazer uma rota de lista devolver páginas por cursor, do repositório ao controller. O exemplo é uma lista de relatórios; `GET /users` é a implementação de referência, e `GET /organizations/:organizationId/tasks`, a de uma lista com filtro, busca e ordenação escolhida pelo cliente. O contrato está em [Paginação](../reference/banco-de-dados.md#paginação).
 
 A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a página é ordenada por ele.
 
@@ -52,3 +52,14 @@ A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a
 4. Teste o repositório num teste de integração: as páginas saem em ordem de criação, e a última tem `nextCursor: null`. Copie o caso de `findPage` em `apps/api/src/users/users.repository.int-spec.ts`.
 
 5. Teste a rota num teste e2e: siga o `nextCursor` até `null` e confira que `limit=0` e `limit=101` respondem 400 `validation_error`.
+
+## Lista em outra ordem
+
+Os passos acima servem a uma lista em ordem de criação, em que o cursor é o `id` do último item. Uma lista ordenada por outra coluna, ou com a ordem escolhida pelo cliente, precisa de mais:
+
+- a ordem termina no `id`, para duas linhas nunca empatarem;
+- o cursor leva o valor da coluna da última linha, além do `id`, e a ordem para a qual foi feito;
+- a condição da página seguinte compara os dois, e trata o valor nulo;
+- o `toPage` recebe em `cursorOf` a função que monta o cursor, e o `pageResponseSchema`, o schema dele.
+
+Copie de `tasks`: `apps/api/src/tasks/tasks.cursor.ts`, e `ORDER_BY` e `afterCursor()` em `tasks.repository.ts`. O que cada peça faz está em [Lista com outra ordenação](../reference/banco-de-dados.md#lista-com-outra-ordenação).

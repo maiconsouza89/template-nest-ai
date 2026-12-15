@@ -14,12 +14,16 @@ export type PageQuery = z.infer<typeof pageQuerySchema>;
 /**
  * The body of a list route, `{ items, nextCursor }`, for its OpenAPI
  * response: `@ApiOkResponse({ standardSchema: pageResponseSchema(item) })`.
+ * A list whose cursor is not the id of its last item gives the schema of its
+ * cursor.
  */
-export function pageResponseSchema<T extends z.ZodType>(item: T) {
+export function pageResponseSchema<T extends z.ZodType>(
+  item: T,
+  cursor: z.ZodType<string> = z.uuid(),
+) {
   return z.object({
     items: z.array(item),
-    nextCursor: z
-      .uuid()
+    nextCursor: cursor
       .nullable()
       .describe('The `cursor` of the next page; `null` on the last one.'),
   });

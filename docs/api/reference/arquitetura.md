@@ -271,9 +271,10 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 
 ### Participação conferida sem trava nas tarefas
 
-- **Onde:** todo método de `TasksService`, em `apps/api/src/tasks/tasks.service.ts`: confere a participação com `OrganizationsService.membership()` e depois lê ou grava, fora de uma transação.
+- **Onde:** todo método de `TasksService`, em `apps/api/src/tasks/tasks.service.ts`: confere a participação com `OrganizationsService.membership()`, sem travá-la, e depois lê ou grava. `create` e `update` abrem uma transação (`@Transactional()`), mas só para a tarefa gravada ser lida de volta pela mesma conexão: ela não trava a participação de quem chama.
 - **Antipattern:** testar uma escrita que depende de estado só com chamadas em sequência.
 - **Por que é aceito:** um membro removido no mesmo instante em que grava uma tarefa ainda conclui essa escrita, como uma requisição que tivesse começado um pouco antes da remoção. Todo membro já podia gravar qualquer tarefa da organização, e a escrita seguinte dele recebe 404. Travar a organização (o `lockedMembership` das rotas de `/organizations`) em toda escrita de tarefa enfileiraria as tarefas de cada organização atrás das mudanças de membros.
+- **O que não é aceito:** um [responsável](tarefas.md#responsável) que não é membro. Esse não depende da conferência: a chave estrangeira `tasks_assignee_membership_fkey` recusa a escrita e esvazia o responsável quando a participação acaba.
 - **Volta a ser problema se:** o acesso às tarefas passar a depender do papel na organização, ou se uma escrita de tarefa passar a valer mais do que o membro já podia fazer antes de sair.
 
 ### Métodos de `UsersService` que devolvem `undefined`

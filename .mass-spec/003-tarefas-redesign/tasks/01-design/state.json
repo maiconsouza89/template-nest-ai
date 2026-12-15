@@ -1,0 +1,11 @@
+{
+  "task": "01-design",
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "b8f268ed0b39ac8673df526d73203aaaad0be700",
+    "2": "fbc3d9986c875d069dcd2bfaa29e6b6cc3d4058d"
+  },
+  "proposals": [],
+  "last_return": "Commit fbc3d99 (só .mass-spec). Achado 1 resolvido pela mudança do contrato (Q-01-001, opção A, do usuário): abas sem contagem enquanto carrega; sem edição no Figma nesta rodada. Checks todos exit 0. /simplify e /code-review pulados (sem código). Sem desvios."
+}

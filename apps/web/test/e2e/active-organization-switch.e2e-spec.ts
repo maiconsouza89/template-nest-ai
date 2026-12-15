@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { taskCursor } from '../fake-api';
 import {
   ANA,
   createOrganization,
@@ -99,7 +100,7 @@ test.describe('switching the active organization', () => {
   }) => {
     const { acmeTask } = await signInToAcmeAndGlobex(page);
     await page.goto(`/tasks/${acmeTask}`);
-    await expect(main(page).getByLabel('Título', { exact: true })).toHaveValue(
+    await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(
       'Tarefa da Acme',
     );
 
@@ -119,15 +120,17 @@ test.describe('switching the active organization', () => {
     await expectGlobexList(page);
   });
 
-  test('switching in the list keeps the filter, and leaves the page out', async ({
+  test('switching in the list keeps the tab and the order, and leaves the search and the page out', async ({
     page,
   }) => {
     const { acmeTask } = await signInToAcmeAndGlobex(page);
-    await page.goto(`/tasks?status=doing&cursor=${acmeTask}`);
+    await page.goto(
+      `/tasks?status=doing&q=relat&sort=oldest&cursor=${taskCursor('oldest', { id: acmeTask, dueAt: null })}`,
+    );
 
     await switchTo(page, 'Globex');
 
-    await expect(page).toHaveURL('/tasks?status=doing');
+    await expect(page).toHaveURL('/tasks?status=doing&sort=oldest');
     await expect(listHeading(page, 'Globex')).toBeVisible();
   });
 

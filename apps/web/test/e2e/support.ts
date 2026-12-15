@@ -1,5 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import {
+  type BrowserContext,
+  expect,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
@@ -410,11 +415,14 @@ export interface CreateTaskOptions {
   dueAt?: string;
   /** By default, 2026-12-01. */
   createdAt?: string;
+  /** The email of a member of the organization; by default, none. */
+  assignee?: string;
 }
 
 /**
- * Creates a task, of Acme by default, without the page. Returns its id:
- * they grow in the order of creation, which is the order of the list.
+ * Creates a task, of Acme by default, by ana, without the page. Returns its
+ * id: they grow in the order of creation, and the list shows the newest
+ * first.
  */
 export async function createTask(
   task: CreateTaskOptions,
@@ -476,3 +484,52 @@ export async function storeTheme(page: Page, theme: 'light' | 'dark') {
     theme,
   );
 }
+
+/** The choice the Select of the field of `label` shows. */
+export const chosenOption = (page: Page, label: string) =>
+  field(page, label).locator('[data-slot="select-value"]');
+
+/**
+ * Clicks `trigger` until `target` shows: before React takes the page over,
+ * a click does nothing.
+ */
+async function clickUntilVisible(trigger: Locator, target: Locator) {
+  await expect(async () => {
+    await trigger.click();
+    await expect(target).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
+/** Opens the list of the Select of the field of `label`. */
+export const openSelect = (page: Page, label: string) =>
+  clickUntilVisible(field(page, label), page.getByRole('listbox'));
+
+/** Chooses `name` in the Select of the field of `label`. */
+export async function chooseOption(page: Page, label: string, name: string) {
+  await openSelect(page, label);
+  await page.getByRole('option', { name, exact: true }).click();
+  await expect(chosenOption(page, label)).toHaveText(name);
+}
+
+/** Opens the calendar of the field "Prazo". */
+export const openDueCalendar = (page: Page) =>
+  clickUntilVisible(field(page, 'Prazo'), page.getByRole('grid'));
+
+/**
+ * Opens the alert dialog that confirms deleting the task of `title`, from
+ * the button "Excluir" of its page. The dialog.
+ */
+export async function openDeleteDialog(page: Page, title: string) {
+  const dialog = page.getByRole('alertdialog', {
+    name: `Excluir a tarefa ${title}?`,
+  });
+  await clickUntilVisible(
+    main(page).getByRole('button', { name: 'Excluir' }),
+    dialog,
+  );
+  return dialog;
+}
+
+/** One day before now: a due date that passed. */
+export const yesterday = () =>
+  new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();

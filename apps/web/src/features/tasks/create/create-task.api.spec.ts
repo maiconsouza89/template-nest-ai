@@ -1,6 +1,17 @@
 import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
+import type { ApiClient } from '@/lib/api/client';
+import { listAssignableMembers } from '../form/list-assignable-members.api';
 import { createTask } from './create-task.api';
+
+/** The id of the account of the member of Acme of `email`. */
+async function memberId(api: ApiClient, email: string): Promise<string> {
+  const answer = await listAssignableMembers(api, FAKE_ORGANIZATION.id);
+  const member =
+    answer.ok && answer.members.find((each) => each.email === email);
+  if (!member) throw new Error(`No member ${email}.`);
+  return member.id;
+}
 
 describe('createTask', () => {
   const fake = useFakeApi();
@@ -43,6 +54,38 @@ describe('createTask', () => {
         status: 'doing',
         dueAt: '2026-12-24T12:00:00.000Z',
       },
+    });
+  });
+
+  it('gives back the task with the member chosen as its assignee', async () => {
+    await fake.addMember('bia@example.com', 'member');
+    const api = fake.client(await fake.signIn('ana@example.com'));
+    const bia = await memberId(api, 'bia@example.com');
+
+    const answer = await createTask(api, FAKE_ORGANIZATION.id, {
+      title: 'Escrever o relatório',
+      assigneeId: bia,
+    });
+
+    expect(answer).toMatchObject({
+      ok: true,
+      status: 201,
+      data: { assignee: { id: bia, email: 'bia@example.com' } },
+    });
+  });
+
+  it('answers 422 assignee_not_member for who is not a member', async () => {
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await createTask(api, FAKE_ORGANIZATION.id, {
+      title: 'Escrever o relatório',
+      assigneeId: '0198c0de-0000-7000-8000-0000000000ee',
+    });
+
+    expect(answer).toMatchObject({
+      ok: false,
+      status: 422,
+      problem: { type: '/problems/assignee_not_member' },
     });
   });
 

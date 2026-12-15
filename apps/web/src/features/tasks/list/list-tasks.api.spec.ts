@@ -1,4 +1,4 @@
-import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
+import { FAKE_ORGANIZATION, taskCursor } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
 import type { TaskStatus } from '../task';
 import { listTasks } from './list-tasks.api';
@@ -14,7 +14,7 @@ describe('listTasks', () => {
     organizationId?: string;
   }) => ((await fake.drive('POST', '/__tasks', task)) as { id: string }).id;
 
-  it('gives back the first page of the tasks, in the order of creation', async () => {
+  it('gives back the first page of the tasks, the newest first', async () => {
     const report = await createTask({
       title: 'Escrever o relatório',
       dueAt: '2026-12-24T09:00:00-03:00',
@@ -33,17 +33,17 @@ describe('listTasks', () => {
       data: {
         items: [
           expect.objectContaining({
+            id: contract,
+            title: 'Revisar contrato',
+            status: 'done',
+            dueAt: null,
+          }),
+          expect.objectContaining({
             id: report,
             title: 'Escrever o relatório',
             description: null,
             status: 'todo',
             dueAt: '2026-12-24T12:00:00.000Z',
-          }),
-          expect.objectContaining({
-            id: contract,
-            title: 'Revisar contrato',
-            status: 'done',
-            dueAt: null,
           }),
         ],
         nextCursor: null,
@@ -80,7 +80,10 @@ describe('listTasks', () => {
     const answer = await listTasks(api, FAKE_ORGANIZATION.id);
 
     expect(answer.ok && answer.data.items).toHaveLength(20);
-    expect(answer.ok && answer.data.nextCursor).toBe(ids[19]);
+    // The newest first: the first one created is on the next page.
+    expect(answer.ok && answer.data.nextCursor).toBe(
+      taskCursor('newest', { id: ids[1], dueAt: null }),
+    );
   });
 
   it('gives back only the tasks of the status', async () => {
@@ -101,19 +104,60 @@ describe('listTasks', () => {
     });
   });
 
-  it('gives back the page after the cursor', async () => {
+  it('gives back the page after the cursor, given apart from the query', async () => {
     const report = await createTask({ title: 'Escrever o relatório' });
     const contract = await createTask({ title: 'Revisar contrato' });
     const api = fake.client(await fake.signIn('ana@example.com'));
 
-    const answer = await listTasks(api, FAKE_ORGANIZATION.id, {
-      cursor: report,
-    });
+    const answer = await listTasks(
+      api,
+      FAKE_ORGANIZATION.id,
+      { sort: 'oldest' },
+      taskCursor('oldest', { id: report, dueAt: null }),
+    );
 
     expect(answer.ok && answer.data).toEqual({
       items: [expect.objectContaining({ id: contract })],
       nextCursor: null,
     });
+  });
+
+  it('gives back only the tasks with the search in the title', async () => {
+    const report = await createTask({ title: 'Escrever o relatório' });
+    await createTask({ title: 'Pagar contas' });
+    const review = await createTask({ title: 'Revisar Relatório' });
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await listTasks(api, FAKE_ORGANIZATION.id, { q: 'relat' });
+
+    expect(answer.ok && answer.data.items.map(({ id }) => id)).toEqual([
+      review,
+      report,
+    ]);
+  });
+
+  it.each([
+    ['oldest', ['report', 'contract', 'bills']],
+    ['due', ['contract', 'report', 'bills']],
+  ] as const)('gives back the tasks in the order %s', async (sort, order) => {
+    const ids = {
+      report: await createTask({
+        title: 'Escrever o relatório',
+        dueAt: '2026-12-24T12:00:00.000Z',
+      }),
+      contract: await createTask({
+        title: 'Revisar contrato',
+        dueAt: '2026-12-20T12:00:00.000Z',
+      }),
+      bills: await createTask({ title: 'Pagar contas' }),
+    };
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await listTasks(api, FAKE_ORGANIZATION.id, { sort });
+
+    expect(answer.ok && answer.data.items.map(({ id }) => id)).toEqual(
+      order.map((name) => ids[name]),
+    );
   });
 
   it('gives back the 401 when the API refuses the session', async () => {
