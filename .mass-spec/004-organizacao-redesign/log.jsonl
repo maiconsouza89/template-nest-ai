@@ -32,3 +32,18 @@
 {"ts": "2026-12-15T20:12:40Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "detail": "Q-04-001 (decisao)"}
 {"ts": "2026-12-15T20:12:40Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "05-web-area", "detail": "Q-05-001 (decisao)"}
 {"ts": "2026-12-15T20:24:19Z", "event": "return", "spec": "004-organizacao-redesign", "task": "03-api-propriedade", "round": 1, "commit": "8f86bb3a667e2e08ef5696f24b1dc6cfe38318b2", "detail": "verify accepted"}
+{"ts": "2026-12-15T20:24:27Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "commit": "da76dc08077b4bd2d8328b62bf6256e6489cfb25", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/04-web-convite-indisponivel (task/004-organizacao-redesign/04-web-convite-indisponivel)"}
+{"ts": "2026-12-15T20:24:27Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "round": 1, "commit": "da76dc08077b4bd2d8328b62bf6256e6489cfb25", "detail": "implement"}
+{"ts": "2026-12-15T20:24:47Z", "event": "return", "spec": "004-organizacao-redesign", "task": "02-api-listas", "round": 1, "commit": "c9e4d1170152d468bb6f4788ffd0b770dfcc7f92", "detail": "verify accepted"}
+{"ts": "2026-12-15T20:27:24Z", "event": "return", "spec": "004-organizacao-redesign", "task": "01-design", "round": 1, "commit": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f", "detail": "implement"}
+{"ts": "2026-12-15T20:27:24Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "01-design", "round": 1, "commit": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f", "detail": "verify"}
+{"ts": "2026-12-15T20:35:16Z", "event": "return", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "round": 1, "commit": "152c070bd4ddbe13b702bfbce4ee495d1eb5dff1", "detail": "implement"}
+{"ts": "2026-12-15T20:35:16Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "round": 1, "commit": "152c070bd4ddbe13b702bfbce4ee495d1eb5dff1", "detail": "verify"}
+{"ts": "2026-12-15T20:42:37Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "01-design", "detail": "Q-01-001 (decisao)"}
+{"ts": "2026-12-15T20:42:37Z", "event": "return", "spec": "004-organizacao-redesign", "task": "01-design", "round": 1, "commit": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f", "detail": "verify rejected: CA-36"}
+{"ts": "2026-12-15T20:42:37Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "01-design", "round": 2, "commit": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f", "detail": "implement"}
+{"ts": "2026-12-15T20:47:05Z", "event": "return", "spec": "004-organizacao-redesign", "task": "04-web-convite-indisponivel", "round": 1, "commit": "152c070bd4ddbe13b702bfbce4ee495d1eb5dff1", "detail": "verify accepted"}
+{"ts": "2026-12-15T20:49:16Z", "event": "return", "spec": "004-organizacao-redesign", "task": "01-design", "round": 2, "commit": "6ef4792ef05a4346233b57b796fe62c4fcdfe19e", "detail": "implement"}
+{"ts": "2026-12-15T20:49:16Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "01-design", "round": 2, "commit": "6ef4792ef05a4346233b57b796fe62c4fcdfe19e", "detail": "verify"}
+{"ts": "2026-12-15T21:02:54Z", "event": "return", "spec": "004-organizacao-redesign", "task": "01-design", "round": 2, "commit": "6ef4792ef05a4346233b57b796fe62c4fcdfe19e", "detail": "verify accepted"}
+{"ts": "2026-12-15T21:03:14Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "01-design", "commit": "c8fd6824e86ccd8a6c1782bd8967ee6ec2af50d0", "detail": "task/004-organizacao-redesign/01-design → spec/004-organizacao-redesign"}
