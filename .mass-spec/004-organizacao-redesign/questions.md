@@ -87,3 +87,15 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** Aprovo
 - **Respondida em:** 2026-12-15T22:07:55Z
+
+## Q-013 · instrucao · plan
+- **Quando:** 2026-12-15T23:20:20Z
+- **Texto:** Brief de /mass-spec-ai em 2026-12-15, com a onda 2 integrada (05-web-area e 06-web-organizacoes em merged): 'prossiga'. Instrução para a spec ativa: seguir para o planejamento da onda 3 (07-web-membros e 08-web-zona-de-perigo). Não é a aprovação do gate da onda 3, que é perguntado à parte.
+
+## Q-014 · gate · plan
+- **Quando:** 2026-12-15T23:24:41Z
+- **Texto:** Aprovar a onda 3 da 004-organizacao-redesign: os contratos e os planos da 07-web-membros e da 08-web-zona-de-perigo, com as Ações ⚠️ previstas de cada plano, e as mudanças no breakdown.md (Pontos de conflito). (1) 07: a aba Membros vira um fluxo só, members/, que junta a lista, change-role/ e remove-member/; Salvar do diálogo de papel desabilitado enquanto o papel não muda; forbidden e member_not_found continuam redirecionando para a página, as outras recusas ficam no diálogo; a remoção passa a esperar 30 s pela API, que envia o e-mail antes de responder; appendPage genérico na raiz, usado também por list/. (2) 08: três fluxos, leave/, transfer/ e delete/; o campo Novo proprietário abre com o primeiro candidato na ordem dos emails; o nome da exclusão conferido letra por letra, só no navegador; 404 na exclusão tratado como excluída; texto novo do already_owner, 'Este membro já é proprietário da organização.'. (3) Nas duas: os títulos novos dos alertas de erro dos diálogos ('Não foi possível mudar o papel', '... remover o membro', '... sair da organização', '... transferir a propriedade', '... excluir a organização'); o FieldSelect das tarefas vira peça de components/form/, movido igual pelas duas (peça comum da onda 3); e2e fora das listas do breakdown: organization-detail e organization-invitations na 07, active-organization-changes na 08. Modelos: implementador 'claude opus 5.5 medium effort' e verificador 'claude opus 5.5 high effort'.
+- **Gate:** wave-3
+- **Resposta:** aprovado, mas nao implemente ainda.
+- **Respondida em:** 2026-12-15T23:25:17Z
+- **Impacto:** tasks/07-web-membros/plan.md, tasks/08-web-zona-de-perigo/plan.md, breakdown.md Pontos de conflito, .mass-spec/context.md Descoberta

@@ -10,7 +10,7 @@
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
-| `004-organizacao-redesign` | implement |
+| `004-organizacao-redesign` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -90,6 +90,15 @@
 - Um layout não recebe a query string e não é renderizado de novo numa navegação entre as páginas dele; `useSelectedLayoutSegment()`, num Client Component, dá o segmento da página também no HTML do servidor (`layout.md`, Query params e Pathname; o mesmo protótipo).
 - A API falsa cria toda organização em 01/12/2026 (`CREATED_AT`, em `apps/web/test/fake-api.ts`), e `POST /__organizations` não aceita outra data.
 - A lista de tarefas esconde o botão do título quando a organização não tem tarefa, e os frames da lista de organizações fazem o mesmo (`docs/web/reference/tarefas.md`, Lista; frame `385:4709`).
+
+### `plan`, onda 3 · commit `78e8e5f` (spec `004-organizacao-redesign`)
+
+- Uma lista com **Carregar mais** é um Client Component, que guarda as linhas no estado; a página, no servidor, não consegue passar a ela uma função que monte as ações de cada linha, como passa hoje (`memberActions`, em `apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx`). E a regra `flow-not-to-flow` não deixa a lista de um fluxo importar o diálogo de outro (`apps/web/.dependency-cruiser.cjs`). O fluxo `invite/` já junta o formulário, a lista e o cancelamento, com duas Server Actions (`docs/web/reference/organizacoes.md`, tabela dos fluxos).
+- O `FieldSelect` das tarefas não importa nada da feature e não avisa a escolha: o `Select` dele não tem `onValueChange` (`apps/web/src/features/tasks/form/field-select.tsx`). O `Select.Root` do Base UI tem `onValueChange(value, eventDetails)` (Context7, `/websites/base-ui_react`, lido em 2026-12-15; o repositório usa `@base-ui/react` `^1.9.0`).
+- A API falsa aceita membro sem conta: `POST /__organizations` e `POST /__organizations/:id/members` dão um `userId` ao email (`userIdOf()`, em `apps/web/test/fake-api.ts`). Só `ana@example.com` e `bia@example.com` têm conta desde o início (`FAKE_ACCOUNTS`). Quem entra por essas rotas entra em 01/12/2026 (`CREATED_AT`), salvo o `joinedAt` do `POST /__organizations`.
+- Três e2e de fora das listas do `breakdown.md` usam as telas que a onda 3 troca: `organization-detail` (os testes "lists the members" e "pages the members" e o CA-32 leem a seção e a lista de hoje, e o `membersCursor`), `organization-invitations` (a seção de membros vista por um `member`) e `active-organization-changes` (sai da organização pela confirmação `?leave=1`).
+- A API espera o envio do e-mail antes de responder à remoção de um membro e à transferência (`notify()`, em `apps/api/src/organizations/organizations.service.ts`), e o SMTP pode segurar o envio por mais de 5 s (`apps/api/src/mail/mail.module.ts`, `timeouts`). O arquivo de dados do convite já espera 30 s por isso (`apps/web/src/features/organizations/invite/invite.api.ts`); o de remover espera 5 s.
+- O aviso `member-removed` tem "remove" no nome: um teste que confere que a URL "nunca teve remove" olha o parâmetro `remove`, e não o texto da URL (`apps/web/src/lib/navigation.ts`).
 
 ## Convenções
 

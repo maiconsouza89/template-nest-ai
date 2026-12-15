@@ -1,8 +1,8 @@
 {
   "spec": "004-organizacao-redesign",
   "title": "Fatia Organização do redesign: área com abas, transferir e excluir a organização, e-mails e o bug #79",
-  "phase": "implement",
-  "wave": 2,
+  "phase": "plan",
+  "wave": 3,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/004-organizacao-redesign",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-012",
       "at": "2026-12-15T22:07:55Z"
+    },
+    "wave-3": {
+      "question": "Q-014",
+      "at": "2026-12-15T23:25:17Z"
     }
   },
   "tasks": {
@@ -67,12 +71,12 @@
   "in_flight": [],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
-    "head": "06bee901bcff1889de74165486f0bd9e50539803",
+    "head": "78e8e5f5a02f13287d556866e799c63b55af303c",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
     }
   ]
 }

@@ -78,3 +78,9 @@
 {"ts": "2026-12-15T22:56:05Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "05-web-area", "commit": "a6592cf8c807cf928011bb1dd9fb1b9e64eb7f2c", "detail": "task/004-organizacao-redesign/05-web-area → spec/004-organizacao-redesign"}
 {"ts": "2026-12-15T22:56:09Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "05-web-area", "detail": "remove"}
 {"ts": "2026-12-15T23:05:35Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "06-web-organizacoes", "commit": "0cd4fe1ef2f6d8d4ad56bf34e7b913f30c2c4d1b", "detail": "task/004-organizacao-redesign/06-web-organizacoes → spec/004-organizacao-redesign"}
+{"ts": "2026-12-15T23:05:38Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "06-web-organizacoes", "detail": "remove"}
+{"ts": "2026-12-15T23:13:50Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec implement → plan (onda 3)"}
+{"ts": "2026-12-15T23:20:20Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-013 (instrucao)"}
+{"ts": "2026-12-15T23:24:41Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-014 (gate)"}
+{"ts": "2026-12-15T23:25:17Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-3"}
+{"ts": "2026-12-15T23:25:17Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-014"}

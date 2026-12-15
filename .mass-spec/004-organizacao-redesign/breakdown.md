@@ -23,12 +23,12 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
 - **API, onda 1** (`apps/api/src/organizations/`, `apps/api/test/organizations.e2e-spec.ts`): a `02-api-listas` e a `03-api-propriedade` mexem na mesma feature em paralelo. A `02` muda as listas, o mapper das respostas e o repositório das leituras; a `03` acrescenta as rotas, os métodos do service, a habilidade da policy, os erros e os mailers. Cada uma acrescenta os seus métodos e os seus testes em blocos próprios (um `describe` por rota nova no e2e), sem reordenar o que já existe. No merge da `03`, depois da `02`, o conflito que sobrar é resolvido mantendo os dois lados.
 - **Gerados** (`apps/api/openapi.json`, `apps/web/src/lib/api/schema.d.ts`): mudam só pela `02` e pela `03`, por `pnpm generate`. No merge da `03`, os dois arquivos não se resolvem à mão: `pnpm generate` na integração e commit do resultado. Uma task do web que precisar de outro formato volta ao orquestrador (`spec.md`, Limites).
 - **Migration** (`apps/api/drizzle/`): só a `02` cria uma (o índice da ordem dos membros). A `03` não cria nenhuma: a exclusão usa a cascata que existe.
-- **`apps/web/test/fake-api.ts`**: a `02` muda as respostas das organizações (contagens, `invitedBy`, `q` e a ordem dos membros); a `03` acrescenta as rotas de transferir e excluir; a `04` acrescenta um controle de teste para o preview responder 503. Cada uma escreve no seu trecho e numa linha própria do comentário do topo; no merge, entram as três, na ordem dos merges. Nas ondas 3 e 4, a `07`, a `08` e a `09` só acrescentam controles de teste (`/__…`) no fim do arquivo.
+- **`apps/web/test/fake-api.ts`**: a `02` muda as respostas das organizações (contagens, `invitedBy`, `q` e a ordem dos membros); a `03` acrescenta as rotas de transferir e excluir; a `04` acrescenta um controle de teste para o preview responder 503. Cada uma escreve no seu trecho e numa linha própria do comentário do topo; no merge, entram as três, na ordem dos merges. Nas ondas 3 e 4, a `07`, a `08` e a `09` só acrescentam controles de teste (`/__…`) no fim do arquivo; se a `07` e a `08` acrescentarem, no merge da `08` entram os dois blocos, o da `07` antes.
 - **`apps/web/src/features/organizations/`**: cada pasta tem uma task dona.
   - `05-web-area`: a raiz da feature (`organization.ts`, `organization-abilities.ts`, o layout, o cabeçalho, as abas, o aviso sem JavaScript), `detail/` e `rename/`;
   - `06-web-organizacoes`: `list/` e `create/`;
-  - `07-web-membros`: os membros (a pasta que a `05` criar para a aba, ou `detail/organization-members*` e `member-row`), `change-role/` e `remove-member/`;
-  - `08-web-zona-de-perigo`: `leave/` e as pastas novas de transferir e excluir;
+  - `07-web-membros`: `members/`, o fluxo novo da aba, que junta os membros de `detail/` (`organization-members*`, `member-row*` e `list-members.api*`), `change-role/` e `remove-member/`; as três origens saem. O porquê está no plano da `07`, Desenho. Na raiz, só o `append-page.ts`, novo, que `list/` passa a usar no lugar do `appendPage` dela;
+  - `08-web-zona-de-perigo`: `leave/` e as pastas novas `transfer/` e `delete/`. Na raiz, o `danger-card.tsx`, novo, e uma linha em `organization-problems.ts` (`already_owner`) e em `organization-notice.tsx` (`ownership-transferred`);
   - `09-web-convites`: `invite/`.
 
   A `05` move as seções de hoje para as abas sem mudá-las; as tasks seguintes as redesenham.
@@ -91,6 +91,11 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
   A `05` troca o `organization-initials.ts` da `active-organization` pela peça nova e move o teste dele; a `06` não toca a `active-organization`.
 
   Nos quadros do Figma o avatar da organização aparece redondo no cabeçalho da área e na lista. Vale a peça acima, quadrada com cantos arredondados, em todo lugar: é uma diferença aceita (`questions.md`, Q-011).
+- **Peça comum da onda 3.** A `07` e a `08` rodam em paralelo, e as duas põem um `Select` com rótulo num diálogo. O `FieldSelect` das tarefas vira peça de `components/`, e as duas fazem a mesma mudança, igual:
+  - `git mv apps/web/src/features/tasks/form/field-select.tsx apps/web/src/components/form/field-select.tsx`, sem mudar uma linha do arquivo;
+  - em `apps/web/src/features/tasks/form/assignee-select.tsx` e `status-select.tsx`, só o caminho do import muda, de `./field-select` para `@/components/form/field-select`, no mesmo lugar, formatado pelo Prettier.
+
+  A `07` acrescenta depois, só ela, a prop opcional `onValueChange`, repassada ao `Select`. No merge da `08`, o arquivo e os dois imports têm de chegar iguais aos da integração; se diferirem, vale o da integração.
 - **`apps/web/src/components/identity/person.tsx`**: dono da `07-web-membros`, que move o `TaskPerson` para lá; a `09-web-convites` só importa.
 - **`apps/web/src/lib/navigation.ts`**: cada task acrescenta os seus avisos no grupo da página de destino, em linhas próprias. A `05` muda o grupo da área (caminhos das abas e `organization-saved`); a `06` acrescenta `organization-deleted` no grupo de `/organizations`; a `07`, a `08` e a `09` acrescentam os delas depois do merge da `05`.
 - **`apps/web/test/e2e/`**: cada task muda só os e2e das páginas dela.
@@ -101,7 +106,11 @@ Ordem dos merges: `01-design` → `02-api-listas` → `03-api-propriedade` → `
   - `08-web-zona-de-perigo`: `organization-leave`;
   - `09-web-convites`: `organization-invitations` e o e2e novo de acessibilidade da área.
 
-  Os helpers novos de `support.ts` entram só no fim do arquivo.
+  Os helpers novos de `support.ts` entram só no fim do arquivo. Na onda 3, se a `07` e a `08` acrescentarem, no merge da `08` entram os dois blocos, o da `07` antes.
+
+  Fora dessas listas, na onda 3, só o que a tela nova quebra:
+  - `07-web-membros`: em `organization-detail`, os testes da lista e da paginação de membros, que vão para `organization-members`, e os seletores do CA-32; em `organization-invitations`, o seletor da seção de membros;
+  - `08-web-zona-de-perigo`: em `active-organization-changes`, a saída pela confirmação, que passa a ser pelo diálogo.
 - **`apps/web/src/components/ui/`**: o `dialog`, o `dropdown-menu`, o `alert-dialog`, o `table`, o `tabs`, o `badge`, o `avatar`, o `select`, o `input-group` e o `empty` já existem. Um componente que falte entra pelo CLI do shadcn na primeira task que o usa; se duas tasks da mesma onda o pedirem, fica com a primeira na ordem dos merges, e a outra o recebe no merge.
 
 ## Recursos isolados
