@@ -3,6 +3,12 @@ import type { ComponentProps } from 'react';
 import type { Task } from '../task';
 import { TaskListView } from './task-list-view';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+// The action of "Carregar mais" runs on the server: here, never called.
+vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
+
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
@@ -43,13 +49,20 @@ const MEETING = task('0198c0de-0000-7000-8000-0000000000b3', {
 });
 
 const COUNTS = { all: 3, todo: 1, doing: 1, done: 1 };
+// The page is read on 20/12/2026, at 09:00 in Brasília.
+const NOW = new Date('2026-12-20T12:00:00.000Z');
 
-/** The view, with Acme, its counts, the newest first and no task by default. */
+/**
+ * The view, with Acme, its counts, the newest first, read on 20/12/2026,
+ * and no task by default.
+ */
 const renderView = (props: Partial<ComponentProps<typeof TaskListView>> = {}) =>
   render(
     <TaskListView
+      organizationId="0198c0de-0000-7000-8000-00000000a001"
       organizationName="Acme"
       page={{ items: [], nextCursor: null }}
+      now={NOW}
       counts={COUNTS}
       sort="newest"
       {...props}
@@ -60,7 +73,10 @@ const page = (...items: Task[]) => ({ items, nextCursor: null });
 const newTask = () => screen.getAllByRole('link', { name: 'Nova tarefa' });
 const tabs = () => screen.getAllByRole('tab');
 const search = () => screen.getByRole('searchbox', { name: 'Buscar tarefas' });
-const nextPage = () => screen.queryByRole('link', { name: 'Próxima página' });
+const table = () => screen.getByRole('table');
+// The list of the phone: in the page next to the table, the CSS shows one.
+const phoneList = () => screen.getByRole('list');
+const loadMore = () => screen.queryByRole('button', { name: 'Carregar mais' });
 const hidden = (name: string) =>
   screen
     .getByRole('search')
@@ -78,13 +94,12 @@ describe('TaskListView', () => {
   it('shows the tasks in a table of five columns', () => {
     renderView({ page: page(REPORT, CONTRACT, MEETING) });
 
-    const table = screen.getByRole('table');
     expect(
-      within(table)
+      within(table())
         .getAllByRole('columnheader')
         .map((head) => head.textContent),
     ).toEqual(['Título', 'Status', 'Responsável', 'Prazo', 'Autor']);
-    const rows = within(table).getAllByRole('row').slice(1);
+    const rows = within(table()).getAllByRole('row').slice(1);
     expect(
       rows.map((row) =>
         within(row)
@@ -115,7 +130,7 @@ describe('TaskListView', () => {
       ],
     ]);
     expect(
-      screen
+      within(table())
         .getByRole('link', { name: 'Escrever o relatório' })
         .getAttribute('href'),
     ).toBe(`/tasks/${REPORT.id}`);
@@ -133,7 +148,7 @@ describe('TaskListView', () => {
 
     expect(
       ['A fazer', 'Em andamento', 'Concluída'].map((label) =>
-        screen
+        within(table())
           .getByText(label, { selector: '[data-slot=badge]' })
           .getAttribute('data-variant'),
       ),
@@ -157,13 +172,12 @@ describe('TaskListView', () => {
     ]);
   });
 
-  it('chooses the tab of the status, and keeps the search and the order in the tabs, not the cursor', () => {
+  it('chooses the tab of the status, and keeps the search and the order in the tabs', () => {
     renderView({
       page: page(CONTRACT),
       status: 'done',
       q: 'relat',
       sort: 'due',
-      cursor: REPORT.id,
     });
 
     expect(
@@ -252,35 +266,93 @@ describe('TaskListView', () => {
     ).toBe('/tasks?status=todo&sort=due');
   });
 
-  it('tells when there is no task after the cursor, and links back', () => {
-    renderView({ status: 'todo', q: 'relat', cursor: REPORT.id });
-
-    expect(screen.getByText(/Não há mais tarefas\./)).toBeDefined();
-    expect(
-      screen
-        .getByRole('link', { name: 'Voltar à primeira página' })
-        .getAttribute('href'),
-    ).toBe('/tasks?status=todo&q=relat');
-    expect(screen.queryByText(/Nenhuma tarefa/)).toBeNull();
-  });
-
-  it('links to the next page, with the tab, the search and the order', () => {
+  it('has none of the states of a cursor in the URL', () => {
     renderView({
       page: { items: [REPORT], nextCursor: REPORT.id },
       status: 'todo',
       q: 'relat',
-      sort: 'oldest',
     });
 
-    expect(nextPage()?.getAttribute('href')).toBe(
-      `/tasks?status=todo&q=relat&sort=oldest&cursor=${REPORT.id}`,
-    );
+    expect(screen.queryByRole('link', { name: 'Próxima página' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Voltar à primeira página' }),
+    ).toBeNull();
+    expect(screen.queryByText(/Não há mais tarefas/)).toBeNull();
+    expect(
+      screen
+        .getAllByRole('link')
+        .some((link) => link.getAttribute('href')?.includes('cursor')),
+    ).toBe(false);
   });
 
-  it('has no link to the next page on the last one', () => {
+  it('loads more tasks while there is a next page', () => {
+    renderView({ page: { items: [REPORT], nextCursor: REPORT.id } });
+
+    expect(loadMore()?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('has no "Carregar mais" on the last page', () => {
     renderView({ page: page(REPORT) });
 
-    expect(nextPage()).toBeNull();
+    expect(loadMore()).toBeNull();
+  });
+
+  it('CA-15: marks the past due date of a task not done as overdue, at the instant the page was read', () => {
+    // 19/12/2026, at 23:59 in Brasília: the due date without a time.
+    const dueAt = '2026-12-20T02:59:00.000Z';
+    const late = task('0198c0de-0000-7000-8000-0000000000c1', {
+      title: 'Atrasada',
+      status: 'todo',
+      dueAt,
+    });
+    const done = task('0198c0de-0000-7000-8000-0000000000c2', {
+      title: 'Feita',
+      status: 'done',
+      dueAt,
+    });
+    renderView({ page: page(late, done) });
+
+    const [lateRow, doneRow] = within(table()).getAllByRole('row').slice(1);
+    const dueOf = (row: HTMLElement) =>
+      within(row).getAllByRole('cell')[3].textContent;
+    expect(dueOf(lateRow)).toBe('19/12/2026 Vencido');
+    expect(
+      within(lateRow).getByText('Vencido').closest('.text-destructive'),
+    ).not.toBeNull();
+    expect(dueOf(doneRow)).toBe('19/12/2026');
+    const [lateItem, doneItem] = within(phoneList()).getAllByRole('listitem');
+    expect(lateItem.textContent).toContain('19/12/2026 Vencido');
+    expect(doneItem.textContent).not.toContain('Vencido');
+  });
+
+  it('shows each task in two lines on the phone: the title and the status, then the assignee and the due date', () => {
+    renderView({ page: page(REPORT, CONTRACT) });
+
+    const items = within(phoneList()).getAllByRole('listitem');
+    expect(
+      items.map((item) =>
+        Array.from(item.children, (line) => line.textContent),
+      ),
+    ).toEqual([
+      ['Escrever o relatórioA fazer', 'Bbia@example.com24/12/2026'],
+      ['Revisar contratoConcluída', 'Sem responsável—'],
+    ]);
+    expect(
+      within(items[0])
+        .getByRole('link', { name: 'Escrever o relatório' })
+        .getAttribute('href'),
+    ).toBe(`/tasks/${REPORT.id}`);
+    // The table is for the computer, the list for the phone.
+    expect(table().parentElement?.closest('.hidden.md\\:block')).not.toBeNull();
+    expect(phoneList().closest('.md\\:hidden')).not.toBeNull();
+  });
+
+  it('shows the order of the list, next to the search', () => {
+    renderView({ page: page(REPORT), sort: 'due' });
+
+    expect(
+      screen.getByRole('button', { name: 'Ordenação: Prazo mais próximo' }),
+    ).toBeDefined();
   });
 
   it('has no alert without a notice', () => {

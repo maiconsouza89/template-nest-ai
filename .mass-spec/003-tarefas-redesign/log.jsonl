@@ -74,3 +74,13 @@
 {"ts": "2026-12-15T14:29:58Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-014"}
 {"ts": "2026-12-15T14:30:00Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-15T14:30:06Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "commit": "73e7e73550c01e772305ed11d31ebf22b467b8d3", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/05-web-lista-ordem (task/003-tarefas-redesign/05-web-lista-ordem)"}
+{"ts": "2026-12-15T14:30:06Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "commit": "fe972a608297fd0f14239c980d461f519e43e01b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/06-web-tarefa (task/003-tarefas-redesign/06-web-tarefa)"}
+{"ts": "2026-12-15T14:30:06Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "round": 1, "commit": "73e7e73550c01e772305ed11d31ebf22b467b8d3", "detail": "implement"}
+{"ts": "2026-12-15T14:30:06Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "round": 1, "commit": "fe972a608297fd0f14239c980d461f519e43e01b", "detail": "implement"}
+{"ts": "2026-12-15T14:52:27Z", "event": "return", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "round": 1, "commit": "fc2cec8129db3e5a9bd5b5c196c6902d58fde22c", "detail": "implement"}
+{"ts": "2026-12-15T14:52:27Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "round": 1, "commit": "fc2cec8129db3e5a9bd5b5c196c6902d58fde22c", "detail": "verify"}
+{"ts": "2026-12-15T14:57:11Z", "event": "return", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "round": 1, "commit": "e36c0151a13f7c29385f82edea66638cca9b9274", "detail": "implement"}
+{"ts": "2026-12-15T14:57:11Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "round": 1, "commit": "e36c0151a13f7c29385f82edea66638cca9b9274", "detail": "verify"}
+{"ts": "2026-12-15T15:05:11Z", "event": "return", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "round": 1, "commit": "fc2cec8129db3e5a9bd5b5c196c6902d58fde22c", "detail": "verify accepted"}
+{"ts": "2026-12-15T15:06:14Z", "event": "return", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "round": 1, "commit": "e36c0151a13f7c29385f82edea66638cca9b9274", "detail": "verify accepted"}
+{"ts": "2026-12-15T15:09:58Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "commit": "a0029bd1ee40831c92e507dd296f741eb21cb7a8", "detail": "task/003-tarefas-redesign/05-web-lista-ordem → spec/003-tarefas-redesign"}

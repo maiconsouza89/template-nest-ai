@@ -21,7 +21,8 @@ export function listTasks(
   api: ApiClient,
   organizationId: string,
   // Left out of the URL when undefined: the API refuses an empty `status`.
-  { status, q, sort, cursor }: Partial<TaskListQuery> = {},
+  { status, q, sort }: Partial<TaskListQuery> = {},
+  cursor?: string,
 ): Promise<ApiAnswer<TaskPage>> {
   return answerOf(
     api.GET('/api/v1/organizations/{organizationId}/tasks', {

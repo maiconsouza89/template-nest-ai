@@ -104,15 +104,17 @@ describe('listTasks', () => {
     });
   });
 
-  it('gives back the page after the cursor', async () => {
+  it('gives back the page after the cursor, given apart from the query', async () => {
     const report = await createTask({ title: 'Escrever o relatório' });
     const contract = await createTask({ title: 'Revisar contrato' });
     const api = fake.client(await fake.signIn('ana@example.com'));
 
-    const answer = await listTasks(api, FAKE_ORGANIZATION.id, {
-      sort: 'oldest',
-      cursor: taskCursor('oldest', { id: report, dueAt: null }),
-    });
+    const answer = await listTasks(
+      api,
+      FAKE_ORGANIZATION.id,
+      { sort: 'oldest' },
+      taskCursor('oldest', { id: report, dueAt: null }),
+    );
 
     expect(answer.ok && answer.data).toEqual({
       items: [expect.objectContaining({ id: contract })],

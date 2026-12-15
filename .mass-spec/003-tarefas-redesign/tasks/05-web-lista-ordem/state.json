@@ -1,7 +1,10 @@
 {
   "task": "05-web-lista-ordem",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "fc2cec8129db3e5a9bd5b5c196c6902d58fde22c"
+  },
+  "proposals": [],
+  "last_return": "Commit fc2cec8. Menu de ordenação (task-sort.tsx), Carregar mais por loadMoreTasksAction e task-list-items.tsx, cursor fora da URL, Vencido pelas duas peças da raiz (idênticas ao breakdown), lista em duas linhas no celular (task-cards.tsx; tabela em task-table.tsx), abas rolam, skeleton com Nova tarefa e ordenação. CA-13/14 em tasks-filter.e2e-spec.ts, CA-15/16 em tasks-list.e2e-spec.ts, CA-15 também em teste de view. Checks todos exit 0 (web 627, int 77, e2e api 193, web 282 em 3915/4915). /simplify e /code-review aplicados. Desvios: loadMoreTasksAction recebe organizationId e redireciona se a organização ativa mudou; TaskListView recebe organizationId; TaskTable/TaskCards recebem linhas {task, now}; nome da ordenação é aria-label; LIST_UNAVAILABLE em task-pages.ts; actions.spec.ts novo; testes escritos junto do código, não antes. Docs no integrate: tarefas.md e CHANGELOG."
 }

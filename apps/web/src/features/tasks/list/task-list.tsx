@@ -13,6 +13,7 @@ import { countTasks } from './count-tasks.api';
 import { listTasks } from './list-tasks.api';
 import { taskListNoticeOf } from './task-list-notice';
 import { taskListPath, taskListQueryOf } from './task-list-query';
+import { LIST_UNAVAILABLE } from './task-pages';
 import { TaskListView } from './task-list-view';
 
 /** The page when there is no list to show: its title, and why. */
@@ -28,18 +29,17 @@ function WithoutList({ children }: { children?: React.ReactNode }) {
 const UNAVAILABLE = (
   <WithoutList>
     <Alert variant="destructive">
-      <AlertTitle>
-        Não foi possível carregar as tarefas. Tente de novo em instantes.
-      </AlertTitle>
+      <AlertTitle>{LIST_UNAVAILABLE}</AlertTitle>
     </Alert>
   </WithoutList>
 );
 
 /**
- * The page of the tasks of the active organization of `?cursor=`, the first
- * without it, only the ones in `?status=` when it is a status and with
- * `?q=` in the title, in the order of `?sort=`, with how many tasks each
- * status has: asked to the API on every request.
+ * The first page of the tasks of the active organization, only the ones in
+ * `?status=` when it is a status and with `?q=` in the title, in the order
+ * of `?sort=`, with how many tasks each status has: asked to the API on
+ * every request. The due dates are overdue or not at the instant the page
+ * is built.
  */
 export async function TaskList({
   searchParams,
@@ -47,12 +47,11 @@ export async function TaskList({
   searchParams: SearchParams;
 }) {
   await connection();
+  const now = new Date();
   const params = await searchParams;
   const query = taskListQueryOf(params);
-  // Where the login comes back to: the tab, the search and the order, on
-  // the first page. The cursor is a task of the organization active now,
-  // and a login may end in another one.
-  const path = taskListPath({ ...query, cursor: undefined });
+  // Where the login comes back to: the tab, the search and the order.
+  const path = taskListPath(query);
   // The calls are the real check of the page: without a session, or with
   // one the API refused (401), it goes to the login.
   const api = await getAuthenticatedApi();
@@ -85,8 +84,10 @@ export async function TaskList({
   if (answer.ok) {
     return (
       <TaskListView
+        organizationId={organization.id}
         organizationName={organization.name}
         page={answer.data}
+        now={now}
         // Without the counts, the tabs only lack the numbers.
         counts={counts.ok ? counts.data : null}
         notice={taskListNoticeOf(params)}

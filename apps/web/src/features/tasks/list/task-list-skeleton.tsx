@@ -1,26 +1,31 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { DEFAULT_TASK_SORT } from './task-list-query';
-import { TASK_COLUMNS, TaskTableHeader, TaskTabs } from './task-list-view';
-import { TaskSearch } from './task-search';
+import { NewTaskLink, TaskTabs, TaskToolbar } from './task-list-view';
+import { TASK_COLUMNS, TaskTableHeader } from './task-table';
 
 const ROWS = 6;
 
 /**
- * The list of the tasks while the API answers: the title, the tabs without
- * the count, the search and the rows of the table in Skeleton. Only a
- * picture of the page, inert: what is read is that it loads.
+ * The list of the tasks while the API answers: the title and the link to
+ * create one, the tabs without the count, the search, the order and the
+ * rows of the table in Skeleton. Only a picture of the page, inert: what is
+ * read is that it loads. The title has no organization: it comes with the
+ * list.
  */
 export function TaskListSkeleton() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Tarefas</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="flex-1 text-2xl font-semibold">Tarefas</h1>
+        <NewTaskLink />
+      </div>
       <p role="status" className="sr-only">
         Carregando…
       </p>
       <div inert className="flex flex-col gap-6">
         <TaskTabs sort={DEFAULT_TASK_SORT} counts={null} />
-        <TaskSearch sort={DEFAULT_TASK_SORT} />
+        <TaskToolbar sort={DEFAULT_TASK_SORT} />
         <Table className="table-fixed">
           <TaskTableHeader />
           <TableBody>
