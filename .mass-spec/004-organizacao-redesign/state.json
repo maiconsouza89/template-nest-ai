@@ -33,7 +33,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/02-api-listas",
       "branch": "task/004-organizacao-redesign/02-api-listas",
       "base": "5309a2b55db72dde49b5c8078c8322c19ea5eb5b",
-      "merged": false
+      "merged": true
     },
     "03-api-propriedade": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/03-api-propriedade",
@@ -56,16 +56,12 @@
   },
   "next": [
     {
-      "task": "02-api-listas",
-      "do": "Fazer o merge de task/004-organizacao-redesign/02-api-listas em spec/004-organizacao-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-api-listas merged"
-    },
-    {
       "task": "03-api-propriedade",
-      "do": "Verificada; o merge espera 02-api-listas (ordem dos merges)."
+      "do": "Fazer o merge de task/004-organizacao-redesign/03-api-propriedade em spec/004-organizacao-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-api-propriedade merged"
     },
     {
       "task": "04-web-convite-indisponivel",
-      "do": "Verificada; o merge espera 02-api-listas, 03-api-propriedade (ordem dos merges)."
+      "do": "Verificada; o merge espera 03-api-propriedade (ordem dos merges)."
     }
   ]
 }
