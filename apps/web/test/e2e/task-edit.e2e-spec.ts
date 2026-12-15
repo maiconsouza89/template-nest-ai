@@ -90,7 +90,7 @@ test.describe('the page of a task', () => {
       description: 'Até sexta',
       status: 'doing',
       assignee: BIA,
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
       createdAt: '2026-12-01T12:00:00.000Z',
     });
     await signIn(page);
@@ -106,8 +106,8 @@ test.describe('the page of a task', () => {
     await expectReading(page);
     await expect(summary(page, 'Status')).toHaveText('Em andamento');
     await expect(summary(page, 'Responsável')).toContainText(BIA);
-    // 24/12/2026 09:00, in Brasília; not overdue on a day before it.
-    await expect(summary(page, 'Prazo')).toContainText('24/12/2026 09:00');
+    // 24/12/2027 09:00, in Brasília; not overdue on a day before it.
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
     await expect(summary(page, 'Descrição')).toHaveText('Até sexta');
     await expect(summary(page, 'Autor')).toContainText(ANA);
     await expect(summary(page, 'Criada em')).toHaveText('01/12/2026 09:00');
@@ -124,7 +124,7 @@ test.describe('the page of a task', () => {
     await page.goto(`/tasks/${id}`);
 
     await expect(heading(page)).toHaveText('Escrever o relatório');
-    await expect(summary(page, 'Prazo')).toContainText('24/12/2026 09:00');
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
   });
 
   test('shows what the task does not have', async ({ page }) => {
@@ -331,9 +331,9 @@ test.describe('the edition of a task', () => {
     const id = await openForm(page, {
       title: 'A',
       description: 'X',
-      dueAt: '2026-12-25T02:59:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
-    await expect(dueDay(page)).toHaveText('24/12/2026');
+    await expect(dueDay(page)).toHaveText('24/12/2027');
     await expect(dueTime(page)).toHaveValue('');
 
     await description(page).fill('');
@@ -341,7 +341,7 @@ test.describe('the edition of a task', () => {
     await openDueCalendar(page);
     await page
       .getByRole('grid')
-      .getByRole('button', { name: /\b24 de dezembro de 2026/ })
+      .getByRole('button', { name: /\b24 de dezembro de 2027/ })
       .click();
     await expect(dueDay(page)).toHaveText('Escolha uma data');
     await save(page).click();
@@ -355,7 +355,7 @@ test.describe('the edition of a task', () => {
     expect(await changesOf(id)).toEqual([]);
     expect(await taskOf(id)).toMatchObject({
       description: 'X',
-      dueAt: '2026-12-25T02:59:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
     expect(await violationsOf(page)).toEqual([]);
   });
@@ -383,9 +383,9 @@ test.describe('the edition of a task', () => {
     const id = await openForm(page, {
       title: 'Escrever o relatório',
       description: 'Para a diretoria',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
     });
-    await expect(dueDay(page)).toHaveText('24/12/2026');
+    await expect(dueDay(page)).toHaveText('24/12/2027');
     await expect(dueTime(page)).toHaveValue('09:00');
 
     await description(page).fill('Para o conselho\nAté sexta');
@@ -397,12 +397,12 @@ test.describe('the edition of a task', () => {
     expect(await taskOf(id)).toMatchObject({
       // The line break as typed, not the `\r\n` of the form.
       description: 'Para o conselho\nAté sexta',
-      dueAt: '2026-12-24T21:30:00.000Z',
+      dueAt: '2027-12-24T21:30:00.000Z',
     });
     await expect(summary(page, 'Descrição')).toHaveText(
       'Para o conselho\nAté sexta',
     );
-    await expect(summary(page, 'Prazo')).toContainText('24/12/2026 18:30');
+    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 18:30');
   });
 
   test('refuses an empty title, without a call to the API', async ({

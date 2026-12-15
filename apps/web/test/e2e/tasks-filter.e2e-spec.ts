@@ -189,21 +189,27 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
   });
 
   test('CA-13: the order by the nearest due date', async ({ page }) => {
-    await createTask({ title: 'Sem prazo' });
-    // 10/01 and 05/01 of 2027, at 23:59 in Brasília.
-    await createTask({
-      title: 'Prazo em 10/01',
-      dueAt: '2027-01-11T02:59:00.000Z',
-    });
+    // 05/01 and 10/01 of 2027, at 23:59 in Brasília. In an order of
+    // creation that the newest first does not share with the due date.
     await createTask({
       title: 'Prazo em 05/01',
       dueAt: '2027-01-06T02:59:00.000Z',
+    });
+    await createTask({ title: 'Sem prazo' });
+    await createTask({
+      title: 'Prazo em 10/01',
+      dueAt: '2027-01-11T02:59:00.000Z',
     });
     await signIn(page);
     await page.goto('/tasks');
     await expect(sortButton(page)).toHaveAccessibleName(
       'Ordenação: Mais recentes',
     );
+    await expect(titles(page)).toHaveText([
+      'Prazo em 10/01',
+      'Sem prazo',
+      'Prazo em 05/01',
+    ]);
 
     await openSortMenu(page);
     expect(await violationsOf(page)).toEqual([]);

@@ -207,6 +207,33 @@ describe('updateTaskAction', () => {
     expect(endRefusedSession).toHaveBeenCalledWith(`/tasks/${task.id}`);
   });
 
+  it('ends the session the API refused when reading the task, with no change', async () => {
+    const task = await createTask({ title: 'A', description: 'X' });
+    vi.mocked(getAuthenticatedApi).mockResolvedValue(fake.client());
+    const form = new FormData();
+    form.set('taskId', task.id);
+    form.set('title', 'B');
+    form.set('description', 'X');
+    form.set('status', 'todo');
+    // No due date: the action reads the task, to tell an empty field from
+    // an erased one, and that call is the one refused.
+    form.set('dueDate', '');
+
+    await expect(updateTaskAction(initialEditState(task), form)).rejects.toBe(
+      REDIRECTED,
+    );
+
+    expect(endRefusedSession).toHaveBeenCalledWith(`/tasks/${task.id}`);
+    const { requests } = (await fake.drive('GET', '/__auth')) as FakeAuthReport;
+    expect(requests).toContainEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: expect.stringContaining(`/tasks/${task.id}`),
+      }),
+    );
+    expect(await changes()).toEqual([]);
+  });
+
   it.each([['none'], ['choose'], ['unavailable']] as const)(
     'changes nothing when the active organization is %s',
     async (status) => {
