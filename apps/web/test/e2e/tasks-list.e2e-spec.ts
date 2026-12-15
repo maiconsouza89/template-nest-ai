@@ -32,6 +32,24 @@ const table = (page: Page) => main(page).getByRole('table');
 const rows = (page: Page) => table(page).locator('tbody tr');
 const newTask = (page: Page) =>
   main(page).getByRole('link', { name: 'Nova tarefa' });
+/** The row of the task of `title`, in the table. */
+const rowOf = (page: Page, title: string) =>
+  rows(page).filter({ has: page.getByRole('link', { name: title }) });
+
+/**
+ * Yesterday, at 23:59 in Brasília: a due date without a time that passed.
+ * Relative to today, since the server, which tells what is overdue, runs on
+ * the real clock.
+ */
+function yesterdayInBrasilia(): string {
+  // The date of today in Brasília, as `aaaa-mm-dd`.
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date());
+  const yesterday = new Date(`${today}T23:59:00-03:00`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  return yesterday.toISOString();
+}
 
 test.describe('the list of the tasks', () => {
   test('CA-08: the table shows the title, the status, the assignee, the due date and the author', async ({
@@ -76,6 +94,66 @@ test.describe('the list of the tasks', () => {
     await expect(
       main(page).locator('[data-slot="tooltip-content"]'),
     ).toHaveText(BIA);
+    expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test('CA-15: a past due date of a task not done shows "Vencido"', async ({
+    page,
+  }) => {
+    const dueAt = yesterdayInBrasilia();
+    await createTask({ title: 'Atrasada', status: 'todo', dueAt });
+    await createTask({ title: 'Feita', status: 'done', dueAt });
+    await signIn(page);
+
+    await page.goto('/tasks');
+
+    const late = rowOf(page, 'Atrasada').getByRole('cell').nth(3);
+    await expect(late).toHaveText(/^\d{2}\/\d{2}\/\d{4} Vencido$/);
+    await expect(late.locator('.text-destructive')).toBeVisible();
+    await expect(rowOf(page, 'Feita').getByRole('cell').nth(3)).toHaveText(
+      /^\d{2}\/\d{2}\/\d{4}$/,
+    );
+    await expect(rowOf(page, 'Feita')).not.toContainText('Vencido');
+    expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test('CA-16: on a phone, the list shows each task in an item, without a table', async ({
+    page,
+  }) => {
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const report = await createTask({
+      title: 'Escrever o relatório',
+      status: 'todo',
+      assignee: BIA,
+      // 23:59 in Brasília: only the date.
+      dueAt: '2027-12-25T02:59:00.000Z',
+    });
+    await signIn(page);
+    // After the login: on a phone, the sidebar it checks is closed.
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await page.goto('/tasks');
+
+    await expect(main(page).getByRole('table')).toHaveCount(0);
+    const item = main(page)
+      .getByRole('listitem')
+      .filter({
+        has: page.getByRole('link', { name: 'Escrever o relatório' }),
+      });
+    await expect(item).toHaveCount(1);
+    await expect(
+      item.getByRole('link', { name: 'Escrever o relatório' }),
+    ).toHaveAttribute('href', `/tasks/${report.id}`);
+    await expect(item).toContainText('A fazer');
+    await expect(item).toContainText(BIA);
+    await expect(item).toContainText('24/12/2027');
+    // The tabs scroll sideways: the last one is reached.
+    await main(page)
+      .getByRole('tab', { name: /^Concluída/ })
+      .scrollIntoViewIfNeeded();
+    await expect(
+      main(page).getByRole('tab', { name: /^Concluída/ }),
+    ).toBeInViewport();
     expect(await violationsOf(page)).toEqual([]);
   });
 

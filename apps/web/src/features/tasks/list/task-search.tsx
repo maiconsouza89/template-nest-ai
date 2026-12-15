@@ -9,16 +9,15 @@ import {
 import {
   DEFAULT_TASK_SORT,
   MAX_SEARCH,
-  type TaskListFilter,
+  type TaskListQuery,
 } from './task-list-query';
 
 /**
  * The search of the list, by a part of the title: it goes to the list of
  * what was typed when sent, by Enter or by the button, and not at each key.
- * Keeps the tab and the order, and starts from the search of the URL; goes
- * back to the first page.
+ * Keeps the tab and the order, and starts from the search of the URL.
  */
-export function TaskSearch({ status, q, sort }: TaskListFilter) {
+export function TaskSearch({ status, q, sort }: TaskListQuery) {
   return (
     <Form action="/tasks" role="search" className="flex flex-1 gap-2">
       {/* Before the search: the URL keeps the order of `taskListPath()`. */}
