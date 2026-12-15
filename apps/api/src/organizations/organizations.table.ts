@@ -51,8 +51,14 @@ export const organizationMembers = pgTable(
       .defaultNow(),
   },
   (table) => [
-    // Also the index of the members of an organization, walked by user id.
+    // Also the index of a membership, and of the counts of an organization.
     primaryKey({ columns: [table.organizationId, table.userId] }),
+    // The members of an organization, walked in the order they joined.
+    index('organization_members_organization_id_created_at_user_id_index').on(
+      table.organizationId,
+      table.createdAt,
+      table.userId,
+    ),
     // The organizations of a user, walked by organization id.
     index('organization_members_user_id_organization_id_index').on(
       table.userId,

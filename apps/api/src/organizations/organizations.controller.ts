@@ -18,6 +18,7 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { z } from 'zod';
 import { mapPage, type Page } from '../database/page.js';
 import {
   type PageQuery,
@@ -46,6 +47,8 @@ import {
   createOrganizationSchema,
   createInvitationSchema,
   invitationIdSchema,
+  type ListMembersQuery,
+  listMembersQuerySchema,
   memberIdSchema,
   organizationIdSchema,
   type RenameOrganizationInput,
@@ -130,16 +133,21 @@ export class OrganizationsController {
   @Get(':organizationId/members')
   @ApiOkResponse({
     description: 'The members of the organization.',
-    standardSchema: pageResponseSchema(memberResponseSchema),
+    // The cursor is opaque: not the id of the last member.
+    standardSchema: pageResponseSchema(memberResponseSchema, z.string()),
   })
   async listMembers(
     @CurrentUser() user: UserAccount,
     @Param('organizationId', { schema: organizationIdSchema })
     organizationId: string,
-    @Query({ schema: pageQuerySchema }) query: PageQuery,
+    @Query({ schema: listMembersQuerySchema })
+    { cursor, ...query }: ListMembersQuery,
   ): Promise<Page<MemberResponse>> {
     return mapPage(
-      await this.organizations.listMembers(user, organizationId, query),
+      await this.organizations.listMembers(user, organizationId, {
+        ...query,
+        after: cursor,
+      }),
       toMemberResponse,
     );
   }

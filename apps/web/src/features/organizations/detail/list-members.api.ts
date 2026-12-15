@@ -16,7 +16,7 @@ export interface MemberPage {
 
 /**
  * A page of the members of the organization of `organizationId`, in the
- * order of their `userId`: the first, or the one after `cursor`.
+ * order they joined: the first, or the one after `cursor`.
  */
 export const listMembers = (
   api: ApiClient,

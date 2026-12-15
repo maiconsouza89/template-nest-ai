@@ -485,6 +485,8 @@ export interface components {
          *       "id": "0198c0de-0000-7000-8000-000000000010",
          *       "name": "Acme",
          *       "role": "owner",
+         *       "memberCount": 3,
+         *       "ownerCount": 2,
          *       "createdAt": "2026-12-01T12:00:00.000Z",
          *       "updatedAt": "2026-12-01T12:00:00.000Z"
          *     }
@@ -498,6 +500,10 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "member";
+            /** @description How many members it has, the caller included. */
+            memberCount: number;
+            /** @description How many of its members are owners. */
+            ownerCount: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -527,10 +533,13 @@ export interface components {
         /**
          * @example {
          *       "id": "0198c0de-0000-7000-8000-000000000020",
-         *       "email": "bia@example.com",
+         *       "email": "eva@example.com",
          *       "role": "member",
-         *       "invitedBy": "0198c0de-0000-7000-8000-000000000001",
-         *       "expiresAt": "2026-12-08T12:00:00.000Z"
+         *       "invitedBy": {
+         *         "id": "0198c0de-0000-7000-8000-000000000001",
+         *         "email": "ana@example.com"
+         *       },
+         *       "expiresAt": "2026-12-22T12:00:00.000Z"
          *     }
          */
         InvitationResponse: {
@@ -540,11 +549,13 @@ export interface components {
             email: string;
             /** @enum {string} */
             role: "admin" | "member";
-            /**
-             * Format: uuid
-             * @description The id of the member who invited.
-             */
-            invitedBy: string;
+            /** @description The member who invited. */
+            invitedBy: {
+                /** Format: uuid */
+                id: string;
+                /** Format: email */
+                email: string;
+            };
             /** Format: date-time */
             expiresAt: string;
         };
@@ -1168,6 +1179,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                q?: string;
             };
             header?: never;
             path: {
@@ -1185,10 +1197,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: components["schemas"]["MemberResponse"][];
-                        /**
-                         * Format: uuid
-                         * @description The `cursor` of the next page; `null` on the last one.
-                         */
+                        /** @description The `cursor` of the next page; `null` on the last one. */
                         nextCursor: string | null;
                     };
                 };

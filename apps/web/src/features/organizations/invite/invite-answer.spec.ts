@@ -14,7 +14,10 @@ describe('inviteAnswerState', () => {
         status: 201,
         data: {
           id: '0198c0de-0000-7000-9000-000000000100',
-          invitedBy: '0198c0de-0000-7000-8000-000000000001',
+          invitedBy: {
+            id: '0198c0de-0000-7000-8000-000000000001',
+            email: 'ana@example.com',
+          },
           expiresAt: '2026-12-16T12:00:00.000Z',
           ...CARLA,
         },

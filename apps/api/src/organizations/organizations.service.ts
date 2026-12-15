@@ -14,6 +14,7 @@ import {
 import { OrganizationInvitationMailer } from './organization-invitation.mailer.js';
 import {
   type InvitationPreview,
+  type InvitationWithInviter,
   OrganizationInvitationsRepository,
 } from './organization-invitations.repository.js';
 import {
@@ -33,6 +34,7 @@ import {
 import {
   type Member,
   type MemberOrganization,
+  type MemberPageParams,
   OrganizationsRepository,
 } from './organizations.repository.js';
 import {
@@ -83,7 +85,8 @@ export class OrganizationsService {
   async create(user: UserAccount, name: string): Promise<MemberOrganization> {
     const organization = await this.organizations.create(name);
     await this.organizations.addMember(organization.id, user.id, 'owner');
-    return { ...organization, role: 'owner' };
+    // In this transaction, the owner is its only member.
+    return { ...organization, role: 'owner', memberCount: 1, ownerCount: 1 };
   }
 
   list(user: UserAccount, page: PageParams): Promise<Page<MemberOrganization>> {
@@ -130,15 +133,15 @@ export class OrganizationsService {
       user,
       membership,
     );
+    await this.organizations.rename(organizationId, name);
     // Locked: the organization the membership was found in is still there.
-    const renamed = await this.organizations.rename(organizationId, name);
-    return { ...renamed, role: membership.role };
+    return (await this.organizations.findForMember(organizationId, user.id))!;
   }
 
   async listMembers(
     user: UserAccount,
     organizationId: string,
-    page: PageParams,
+    page: MemberPageParams,
   ): Promise<Page<Member>> {
     await this.membership(user.id, organizationId);
     return this.organizations.findMemberPage(organizationId, page);
@@ -212,7 +215,7 @@ export class OrganizationsService {
     organizationId: string,
     email: string,
     role: InvitationRole,
-  ): Promise<Invitation> {
+  ): Promise<InvitationWithInviter> {
     const token = randomBytes(32).toString('base64url');
     const { invitation, organizationName } = await this.saveInvitation(
       user,
@@ -245,7 +248,8 @@ export class OrganizationsService {
         );
       throw new EmailDeliveryFailedError(error);
     }
-    return invitation;
+    // Whoever invites is the caller.
+    return { ...invitation, inviter: { id: user.id, email: user.email } };
   }
 
   /** The pending invitations that have not expired. */
@@ -253,7 +257,7 @@ export class OrganizationsService {
     user: UserAccount,
     organizationId: string,
     page: PageParams,
-  ): Promise<Page<Invitation>> {
+  ): Promise<Page<InvitationWithInviter>> {
     const membership = await this.membership(user.id, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,

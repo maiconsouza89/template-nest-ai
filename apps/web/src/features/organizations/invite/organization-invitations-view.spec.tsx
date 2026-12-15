@@ -6,6 +6,8 @@ const ACME: Organization = {
   id: '0198c0de-0000-7000-8000-000000000010',
   name: 'Acme',
   role: 'owner',
+  memberCount: 1,
+  ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
 };
@@ -18,7 +20,10 @@ const invitation = (
   id: `0198c0de-0000-7000-9000-${String(index).padStart(12, '0')}`,
   email,
   role,
-  invitedBy: '0198c0de-0000-7000-8000-000000000001',
+  invitedBy: {
+    id: '0198c0de-0000-7000-8000-000000000001',
+    email: 'ana@example.com',
+  },
   expiresAt: '2026-12-15T12:00:00.000Z',
 });
 

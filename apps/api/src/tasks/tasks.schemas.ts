@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageQuerySchema } from '../http/pagination.js';
+import { pageQuerySchema, searchQuerySchema } from '../http/pagination.js';
 import { decodeTaskCursor, TASK_SORTS } from './tasks.cursor.js';
 import { TASK_STATUSES } from './tasks.table.js';
 
@@ -40,18 +40,10 @@ export const updateTaskSchema = z
   });
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
-// A part of the title to look for; blank is the same as none.
-const searchSchema = z
-  .string()
-  .trim()
-  .max(200)
-  .optional()
-  .transform((q) => q || undefined);
-
 export const listTasksQuerySchema = pageQuerySchema
   .extend({
     status: taskFields.status.optional(),
-    q: searchSchema,
+    q: searchQuerySchema,
     sort: z.enum(TASK_SORTS).default('newest'),
     // The `nextCursor` of the previous page, opaque to the client.
     cursor: z
@@ -74,5 +66,5 @@ export const listTasksQuerySchema = pageQuerySchema
 export type ListTasksQuery = z.infer<typeof listTasksQuerySchema>;
 
 // The status of the list, if sent, is left out: every status is counted.
-export const taskCountsQuerySchema = z.object({ q: searchSchema });
+export const taskCountsQuerySchema = z.object({ q: searchQuerySchema });
 export type TaskCountsQuery = z.infer<typeof taskCountsQuerySchema>;

@@ -10,6 +10,8 @@ const organization = (
   id,
   name,
   role,
+  memberCount: 1,
+  ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
 });

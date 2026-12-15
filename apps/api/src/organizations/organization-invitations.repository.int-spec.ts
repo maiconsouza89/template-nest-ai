@@ -72,4 +72,22 @@ describe('OrganizationInvitationsRepository', () => {
       ).resolves.toBeUndefined();
     });
   });
+  describe('findPendingPage', () => {
+    it('gives who sent each invitation, with their email', async () => {
+      const page = await repository.findPendingPage(organizationId, now, {
+        limit: 10,
+      });
+
+      expect(page).toEqual({
+        items: [
+          expect.objectContaining({
+            email: 'bia@example.com',
+            invitedBy: ana,
+            inviter: { id: ana, email: 'ana@example.com' },
+          }),
+        ],
+        nextCursor: null,
+      });
+    });
+  });
 });

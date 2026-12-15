@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { pageQuerySchema, searchQuerySchema } from '../http/pagination.js';
+import { decodeMemberCursor } from './member-cursor.js';
 import { INVITATION_ROLES, ORGANIZATION_ROLES } from './organizations.table.js';
 
 export const organizationIdSchema = z.uuid();
@@ -24,6 +26,25 @@ export const changeMemberRoleSchema = z.object({
   role: organizationRoleSchema,
 });
 export type ChangeMemberRoleInput = z.infer<typeof changeMemberRoleSchema>;
+
+export const listMembersQuerySchema = pageQuerySchema.extend({
+  // A part of the email to look for.
+  q: searchQuerySchema,
+  // The `nextCursor` of the previous page, opaque to the client.
+  cursor: z
+    .string()
+    .optional()
+    .transform((text, ctx) => {
+      if (text === undefined) return undefined;
+      const cursor = decodeMemberCursor(text);
+      if (!cursor) {
+        ctx.addIssue({ code: 'custom', message: 'invalid cursor' });
+        return z.NEVER;
+      }
+      return cursor;
+    }),
+});
+export type ListMembersQuery = z.infer<typeof listMembersQuerySchema>;
 
 export const invitationRoleSchema = z.enum(INVITATION_ROLES);
 

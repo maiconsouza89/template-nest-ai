@@ -11,6 +11,14 @@ export const pageQuerySchema = z.object({
 });
 export type PageQuery = z.infer<typeof pageQuerySchema>;
 
+/** A part of a text to look for, in `?q=`; blank is the same as none. */
+export const searchQuerySchema = z
+  .string()
+  .trim()
+  .max(200)
+  .optional()
+  .transform((q) => q || undefined);
+
 /**
  * The body of a list route, `{ items, nextCursor }`, for its OpenAPI
  * response: `@ApiOkResponse({ standardSchema: pageResponseSchema(item) })`.

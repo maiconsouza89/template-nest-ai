@@ -5,12 +5,14 @@ import { AppModule } from '../src/app.module.js';
 import {
   invitationPreviewResponseSchema,
   invitationResponseSchema,
+  type MemberResponse,
   memberResponseSchema,
   organizationResponseSchema,
 } from '../src/organizations/organizations.mapper.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import {
   organizationInvitations,
+  organizationMembers,
   type OrganizationRole,
   organizations,
 } from '../src/organizations/organizations.table.js';
@@ -108,6 +110,8 @@ describe('Organizations (e2e)', () => {
             id: organizationId,
             name: 'Acme',
             role: 'member',
+            memberCount: 3,
+            ownerCount: 1,
             createdAt: expect.any(String),
             updatedAt: expect.any(String),
           },
@@ -141,6 +145,8 @@ describe('Organizations (e2e)', () => {
         id: expect.any(String),
         name: 'Globex',
         role: 'owner',
+        memberCount: 1,
+        ownerCount: 1,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
@@ -474,7 +480,7 @@ describe('Organizations (e2e)', () => {
           id: expect.any(String),
           email: 'new@example.com',
           role: 'admin',
-          invitedBy: owner.id,
+          invitedBy: { id: owner.id, email: owner.email },
           expiresAt: expect.any(String),
         });
         invitationResponseSchema.parse(res.body);
@@ -574,7 +580,7 @@ describe('Organizations (e2e)', () => {
               id: first.id,
               email: first.invitee.email,
               role: 'member',
-              invitedBy: owner.id,
+              invitedBy: { id: owner.id, email: owner.email },
               expiresAt: expect.any(String),
             },
           ],
@@ -731,6 +737,8 @@ describe('Organizations (e2e)', () => {
           id: organizationId,
           name: 'Acme',
           role: 'admin',
+          memberCount: 4,
+          ownerCount: 1,
           createdAt: expect.any(String),
           updatedAt: expect.any(String),
         });
@@ -864,6 +872,222 @@ describe('Organizations (e2e)', () => {
         expect(res.body.type).toBe('/problems/email_already_registered');
         await accept(invitee, token).expect(200);
       });
+    });
+  });
+
+  describe('Lists of members, counts and inviters', () => {
+    // An account whose email starts with `name`, unique across the tests.
+    const named = async (name: string): Promise<Caller> => {
+      const email = `${name}.${++emails}@example.com`;
+      const { userId, cookie } = await signIn(app, email);
+      return { id: userId, email: email.toLowerCase(), token: cookie };
+    };
+    // A new organization "Acme" with `members`, joined in this order.
+    const acme = async (
+      ...members: [Caller, OrganizationRole][]
+    ): Promise<string> => {
+      const repository = app.get(OrganizationsRepository);
+      const { id } = await repository.create('Acme');
+      for (const [caller, role] of members) {
+        await repository.addMember(id, caller.id, role);
+      }
+      return id;
+    };
+    const members = (id: string, query: string, caller: Caller) =>
+      http('get', `/${id}/members${query}`, caller);
+    // Every member, following `nextCursor` a page of `limit` at a time.
+    const walkMembers = async (id: string, caller: Caller, limit: number) => {
+      const pages: MemberResponse[][] = [];
+      let cursor: string | null = null;
+      do {
+        const query: string = cursor
+          ? `?limit=${limit}&cursor=${cursor}`
+          : `?limit=${limit}`;
+        const res = await members(id, query, caller).expect(200);
+        memberResponseSchema.array().parse(res.body.items);
+        pages.push(res.body.items);
+        cursor = res.body.nextCursor;
+      } while (cursor !== null);
+      return pages;
+    };
+
+    it('CA-09: finds the members by a part of their email, whatever the case', async () => {
+      const ana = await named('ana');
+      const bianca = await named('Bianca');
+      const caio = await named('caio');
+      const id = await acme(
+        [ana, 'owner'],
+        [bianca, 'member'],
+        [caio, 'member'],
+      );
+
+      const all = await members(id, '', caio).expect(200);
+      const found = await members(id, '?q=BIA', caio).expect(200);
+
+      expect(all.body.items).toHaveLength(3);
+      expect(found.body).toEqual({
+        items: [
+          {
+            userId: bianca.id,
+            email: bianca.email,
+            role: 'member',
+            joinedAt: expect.any(String),
+          },
+        ],
+        nextCursor: null,
+      });
+    });
+
+    it('CA-10: lists the members in the order they joined, page after page, with no one repeated', async () => {
+      // Zeca's account is the newest, but he joined first: the order of the
+      // accounts is not the order of the organization.
+      const ana = await named('ana');
+      const maria = await named('maria');
+      const zeca = await named('zeca');
+      const id = await acme(
+        [zeca, 'owner'],
+        [ana, 'member'],
+        [maria, 'member'],
+      );
+
+      const pages = await walkMembers(id, ana, 2);
+
+      expect(pages.map((page) => page.map((item) => item.userId))).toEqual([
+        [zeca.id, ana.id],
+        [maria.id],
+      ]);
+    });
+
+    it('CA-11: gives the counts of members and owners, and who sent each invitation', async () => {
+      const ana = await named('ana');
+      const bia = await named('bia');
+      const caio = await named('caio');
+      const id = await acme([ana, 'owner'], [bia, 'owner'], [caio, 'member']);
+      await http('post', `/${id}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      const organization = await http('get', `/${id}`, caio).expect(200);
+      const invitations = await http('get', `/${id}/invitations`, bia).expect(
+        200,
+      );
+
+      expect(organization.body).toMatchObject({
+        id,
+        memberCount: 3,
+        ownerCount: 2,
+      });
+      organizationResponseSchema.parse(organization.body);
+      expect(invitations.body.items).toEqual([
+        expect.objectContaining({
+          email: 'eva@example.com',
+          invitedBy: { id: ana.id, email: ana.email },
+        }),
+      ]);
+      invitationResponseSchema.array().parse(invitations.body.items);
+    });
+
+    it('walks the members who joined at the same instant without repeating or skipping anyone', async () => {
+      const callers = [
+        await named('a'),
+        await named('b'),
+        await named('c'),
+        await named('d'),
+      ];
+      const { id } = await app.get(OrganizationsRepository).create('Acme');
+      // One statement: one `now()` for every row.
+      await testDatabase(app)
+        .insert(organizationMembers)
+        .values(
+          callers.map((caller) => ({
+            organizationId: id,
+            userId: caller.id,
+            role: 'owner' as const,
+          })),
+        );
+
+      const pages = await walkMembers(id, callers[0], 1);
+
+      expect(pages.flat().map((item) => item.userId)).toEqual(
+        callers.map((caller) => caller.id).sort(),
+      );
+    });
+
+    it('treats the wildcards of the search as text, and a blank search as none', async () => {
+      const percent = await named('100%sure');
+      const plain = await named('100xsure');
+      const id = await acme([percent, 'owner'], [plain, 'member']);
+
+      const wildcard = await members(id, '?q=100%25', plain).expect(200);
+      const blank = await members(id, '?q=%20%20', plain).expect(200);
+
+      expect(
+        wildcard.body.items.map((item: MemberResponse) => item.userId),
+      ).toEqual([percent.id]);
+      expect(blank.body.items).toHaveLength(2);
+    });
+
+    it('answers 400 for a search over 200 characters', async () => {
+      const res = await members(
+        organizationId,
+        `?q=${'a'.repeat(201)}`,
+        member,
+      ).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([expect.objectContaining({ path: 'q' })]);
+    });
+
+    it.each([
+      ['the id of a member, the cursor of before', () => owner.id],
+      ['text that is not a cursor', () => 'not-a-cursor'],
+    ])('answers 400 for %s as the cursor', async (_, cursor) => {
+      const res = await members(
+        organizationId,
+        `?cursor=${cursor()}`,
+        member,
+      ).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        expect.objectContaining({ path: 'cursor' }),
+      ]);
+    });
+
+    it('gives the counts in every response of an organization', async () => {
+      const created = await http('post', '', owner)
+        .send({ name: 'Globex' })
+        .expect(201);
+      const list = await http('get', '', member).expect(200);
+      const renamed = await http('patch', `/${organizationId}`, admin)
+        .send({ name: 'Acme Inc.' })
+        .expect(200);
+
+      expect(created.body).toMatchObject({ memberCount: 1, ownerCount: 1 });
+      expect(list.body.items).toEqual([
+        expect.objectContaining({
+          id: organizationId,
+          memberCount: 3,
+          ownerCount: 1,
+        }),
+      ]);
+      expect(renamed.body).toMatchObject({
+        name: 'Acme Inc.',
+        memberCount: 3,
+        ownerCount: 1,
+      });
+      for (const body of [created.body, renamed.body, ...list.body.items]) {
+        organizationResponseSchema.parse(body);
+      }
+    });
+
+    it('gives who invited, with their email, in the response of the invitation', async () => {
+      const res = await http('post', `/${organizationId}/invitations`, admin)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      expect(res.body.invitedBy).toEqual({ id: admin.id, email: admin.email });
+      invitationResponseSchema.parse(res.body);
     });
   });
 

@@ -5,8 +5,9 @@ import {
 } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
 import { users } from '../users/users.table.js';
+import { decodeMemberCursor } from './member-cursor.js';
 import { OrganizationsRepository } from './organizations.repository.js';
-import { organizations } from './organizations.table.js';
+import { organizationMembers, organizations } from './organizations.table.js';
 
 describe('OrganizationsRepository', () => {
   let module: TestingModule;
@@ -63,6 +64,8 @@ describe('OrganizationsRepository', () => {
           id: created[0],
           name: 'a',
           role: 'owner',
+          memberCount: 1,
+          ownerCount: 1,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -85,7 +88,7 @@ describe('OrganizationsRepository', () => {
       const first = await repository.findMemberPage(id, { limit: 1 });
       const second = await repository.findMemberPage(id, {
         limit: 1,
-        cursor: first.nextCursor!,
+        after: decodeMemberCursor(first.nextCursor!),
       });
 
       expect(first).toEqual({
@@ -97,12 +100,121 @@ describe('OrganizationsRepository', () => {
             joinedAt: expect.any(Date),
           },
         ],
-        nextCursor: ana,
+        nextCursor: expect.any(String),
       });
       expect(second).toEqual({
         items: [expect.objectContaining({ userId: bia, role: 'member' })],
         nextCursor: null,
       });
+    });
+  });
+  describe('the counts of an organization', () => {
+    it('counts every member and the owners among them', async () => {
+      const [{ id: caio }] = await db
+        .insert(users)
+        .values({ email: 'caio@example.com', passwordHash: 'hash' })
+        .returning({ id: users.id });
+      const { id } = await repository.create('Acme');
+      const counts = async () => {
+        const found = await repository.findForMember(id, ana);
+        const [listed] = (await repository.findPageForMember(ana, { limit: 1 }))
+          .items;
+        expect(listed).toEqual(found);
+        return { members: found!.memberCount, owners: found!.ownerCount };
+      };
+
+      await repository.addMember(id, ana, 'owner');
+      await expect(counts()).resolves.toEqual({ members: 1, owners: 1 });
+      await repository.addMember(id, bia, 'member');
+      await expect(counts()).resolves.toEqual({ members: 2, owners: 1 });
+      await repository.setRole(id, bia, 'owner');
+      await repository.addMember(id, caio, 'admin');
+      await expect(counts()).resolves.toEqual({ members: 3, owners: 2 });
+    });
+
+    it('counts only the members of that organization', async () => {
+      const { id } = await repository.create('Acme');
+      await repository.addMember(id, ana, 'owner');
+      const other = await repository.create('other');
+      await repository.addMember(other.id, ana, 'owner');
+      await repository.addMember(other.id, bia, 'owner');
+
+      await expect(repository.findForMember(id, ana)).resolves.toMatchObject({
+        memberCount: 1,
+        ownerCount: 1,
+      });
+    });
+  });
+
+  describe('findMemberPage, in the order of joining', () => {
+    // Every member of `id`, following the cursor a page of `limit` at a time.
+    const walk = async (id: string, limit: number, q?: string) => {
+      const userIds: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const page = await repository.findMemberPage(id, {
+          limit,
+          q,
+          after: cursor === null ? undefined : decodeMemberCursor(cursor),
+        });
+        userIds.push(...page.items.map((member) => member.userId));
+        cursor = page.nextCursor;
+      } while (cursor !== null);
+      return userIds;
+    };
+    const newUsers = async (...emails: string[]) =>
+      (
+        await db
+          .insert(users)
+          .values(emails.map((email) => ({ email, passwordHash: 'hash' })))
+          .returning({ id: users.id })
+      ).map((user) => user.id);
+
+    it('walks the members by when they joined, not by their account', async () => {
+      const { id } = await repository.create('Acme');
+      await repository.addMember(id, bia, 'owner');
+      await repository.addMember(id, ana, 'member');
+
+      await expect(walk(id, 1)).resolves.toEqual([bia, ana]);
+    });
+
+    it('walks the members who joined at the same instant once each, by user id', async () => {
+      const others = await newUsers('c@example.com', 'd@example.com');
+      const { id } = await repository.create('Acme');
+      await repository.addMember(id, bia, 'owner');
+      // One statement: one `now()` for every row.
+      await db.insert(organizationMembers).values(
+        [ana, ...others].map((userId) => ({
+          organizationId: id,
+          userId,
+          role: 'member' as const,
+        })),
+      );
+
+      await expect(walk(id, 1)).resolves.toEqual([
+        bia,
+        ...[ana, ...others].sort(),
+      ]);
+      await expect(walk(id, 2)).resolves.toEqual([
+        bia,
+        ...[ana, ...others].sort(),
+      ]);
+    });
+
+    it('finds the members by a part of their email, whatever the case, its wildcards as text', async () => {
+      const [percent, plain] = await newUsers(
+        '100%sure@example.com',
+        '100xsure@example.com',
+      );
+      const { id } = await repository.create('Acme');
+      for (const userId of [ana, bia, percent, plain]) {
+        await repository.addMember(id, userId, 'member');
+      }
+
+      await expect(walk(id, 10, 'BIA@')).resolves.toEqual([bia]);
+      await expect(walk(id, 10, '100%')).resolves.toEqual([percent]);
+      await expect(walk(id, 10, 'SURE')).resolves.toEqual([percent, plain]);
+      await expect(walk(id, 1, 'sure')).resolves.toEqual([percent, plain]);
     });
   });
 });

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { FAKE_ORGANIZATION } from '../fake-api';
+import { FAKE_ORGANIZATION, memberCursor } from '../fake-api';
 import {
   ANA,
   addMember,
@@ -224,7 +224,7 @@ test('the removal keeps the cursors of the page', async ({ page }) => {
   const target = members.findLast((member) => member.email !== ANA)!;
   const before = members[members.indexOf(target) - 1];
   const cursors = new URLSearchParams({
-    membersCursor: before.userId,
+    membersCursor: memberCursor(before),
     invitationsCursor: '0198c0de-0000-7000-9000-000000000100',
   });
   await signIn(page, ANA);

@@ -1,0 +1,1 @@
+CREATE INDEX "organization_members_organization_id_created_at_user_id_index" ON "organization_members" ("organization_id","created_at","user_id");

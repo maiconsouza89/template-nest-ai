@@ -45,11 +45,21 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id  an organization the account is a member
 //                               of: 404 for any other, 400 for an id that
 //                               is not a UUID;
+//                               (02-api-listas) every organization answered,
+//                               here and in the other routes, has
+//                               `memberCount` and `ownerCount`, counted from
+//                               its members;
 //   PATCH /api/v1/organizations/:id  renames it (03-renomear): 403
 //                               email_unverified for an account not
 //                               verified, 403 forbidden for a member;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
 //                               the order of their `userId`;
+//                               (02-api-listas) by `?q=&limit=&cursor=`: `q`
+//                               a part of the email, whatever the case, 400
+//                               over 200 characters; in the order they
+//                               joined, then of their `userId`; the cursor
+//                               opaque, as the API makes it
+//                               (`memberCursor()`), 400 for another one;
 //   DELETE /api/v1/organizations/:id/members/:userId  removes the member,
 //                               as an owner (anyone) or an admin (members),
 //                               and empties the assignee of the tasks of
@@ -63,6 +73,8 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id/invitations  (05-convidar) its pending
 //                               invitations that did not expire, a page of
 //                               them, in the order of their ids;
+//                               (02-api-listas) each invitation, here and in
+//                               the POST, has `invitedBy` as `{ id, email }`;
 //   PATCH /api/v1/organizations/:id/members/:userId  (06-papeis) gives the
 //                               member `{ role }`, as an owner: 409 when the
 //                               only owner would stop being one;
@@ -326,6 +338,53 @@ export function taskCursor(
 ): string {
   const json = sort === 'due' ? { s: sort, id, v: dueAt } : { s: sort, id };
   return Buffer.from(JSON.stringify(json)).toString('base64url');
+}
+
+/**
+ * The `nextCursor` of a page of members that ends on `member`, as the API
+ * makes it: base64url of `{ v, id }`, when they joined and their `userId`.
+ * For the tests that open a page after a cursor.
+ */
+export function memberCursor({
+  joinedAt,
+  userId,
+}: {
+  joinedAt: string;
+  userId: string;
+}): string {
+  return Buffer.from(JSON.stringify({ v: joinedAt, id: userId })).toString(
+    'base64url',
+  );
+}
+
+/** Where a member is in the order of joining: when, then their `userId`. */
+interface Joining {
+  joinedAt: number;
+  userId: string;
+}
+
+const joiningOf = (member: { joinedAt: string; userId: string }): Joining => ({
+  joinedAt: Date.parse(member.joinedAt),
+  userId: member.userId,
+});
+
+/** The order of the members of `GET …/members`, as the API. */
+const byJoining = (a: Joining, b: Joining) =>
+  a.joinedAt - b.joinedAt ||
+  (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0);
+
+/** Where a cursor of `memberCursor()` ends; `undefined` for another text. */
+function readMemberCursor(text: string): Joining | undefined {
+  try {
+    const { v, id } = JSON.parse(
+      Buffer.from(text, 'base64url').toString('utf8'),
+    ) as Record<string, unknown>;
+    if (typeof id !== 'string' || !UUID.test(id)) return;
+    if (typeof v !== 'string' || Number.isNaN(Date.parse(v))) return;
+    return { joinedAt: Date.parse(v), userId: id };
+  } catch {
+    return undefined;
+  }
 }
 
 /** Where a cursor of `taskCursor()` ends; `undefined` for another text. */
@@ -733,7 +792,14 @@ export async function startFakeApi(
     if (!organization) return undefined;
     const { members, ...seen } = organization;
     const member = members.find((each) => each.email === email);
-    return member && { ...seen, role: member.role };
+    return (
+      member && {
+        ...seen,
+        role: member.role,
+        memberCount: members.length,
+        ownerCount: members.filter((each) => each.role === 'owner').length,
+      }
+    );
   };
   /**
    * Creates an organization of `name` with `members`, at `at`: its id after
@@ -918,7 +984,10 @@ export async function startFakeApi(
         organizationId: organizationId as string,
         email,
         role: role as Invitation['role'],
-        invitedBy: accounts.get('ana@example.com')!.user.id,
+        invitedBy: {
+          id: accounts.get('ana@example.com')!.user.id,
+          email: 'ana@example.com',
+        },
         expiresAt: expiresAt as string,
       });
       return json(201, { id: invitation.id, token });
@@ -1374,24 +1443,35 @@ export async function startFakeApi(
     if (members && method === 'GET') {
       const read = readOrganization(members[1]);
       if (!read) return;
-      const cursor = query.get('cursor');
+      const text = query.get('cursor');
+      const cursor = text === null ? null : readMemberCursor(text);
       const limit = pageLimit(query.get('limit'));
-      if (limit === undefined) return invalid('limit');
-      if (cursor !== null && !UUID.test(cursor)) return invalid('cursor');
-      // In the order of their `userId`, after the one of the cursor.
+      // The search of the tasks has the same rules.
+      const q = taskSearch(query.get('q'));
+      const refused = [
+        ...(limit === undefined ? ['limit'] : []),
+        ...(q === false ? ['q'] : []),
+        ...(cursor === undefined ? ['cursor'] : []),
+      ];
+      if (refused.length > 0) return invalid(...refused);
+      // In the order they joined, then of their `userId`, after the cursor.
       const after = read.found.members
+        .filter(
+          ({ email }) => !q || email.toLowerCase().includes(q.toLowerCase()),
+        )
         .map(({ email, role, joinedAt }) => ({
           userId: userIdOf(email),
           email,
           role,
           joinedAt,
         }))
-        .sort((a, b) => (a.userId < b.userId ? -1 : 1))
-        .filter(({ userId }) => cursor === null || userId > cursor);
+        .sort((a, b) => byJoining(joiningOf(a), joiningOf(b)))
+        .filter((each) => !cursor || byJoining(joiningOf(each), cursor) > 0);
       const items = after.slice(0, limit);
       const body: MemberPage = {
         items,
-        nextCursor: after.length > items.length ? items.at(-1)!.userId : null,
+        nextCursor:
+          after.length > items.length ? memberCursor(items.at(-1)!) : null,
       };
       return json(200, body);
     }
@@ -1511,7 +1591,7 @@ export async function startFakeApi(
         organizationId: read.found.id,
         email: invited,
         role: role as Invitation['role'],
-        invitedBy: inviting.user.id,
+        invitedBy: { id: inviting.user.id, email: inviting.user.email },
         expiresAt: new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
       };
       if (failNextInvitation) {

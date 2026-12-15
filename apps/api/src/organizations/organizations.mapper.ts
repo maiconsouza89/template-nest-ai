@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import type { InvitationPreview } from './organization-invitations.repository.js';
+import type {
+  InvitationPreview,
+  InvitationWithInviter,
+} from './organization-invitations.repository.js';
 import type { Member, MemberOrganization } from './organizations.repository.js';
 import {
   invitationRoleSchema,
   organizationRoleSchema,
 } from './organizations.schemas.js';
-import type { Invitation } from './organizations.table.js';
 
 // The bodies of the responses, as the OpenAPI document shows them (under
 // their `id`, in `components.schemas`): the controller declares them with
@@ -16,6 +18,14 @@ export const organizationResponseSchema = z
     id: z.uuid(),
     name: z.string(),
     role: organizationRoleSchema.describe("The caller's role in it."),
+    memberCount: z
+      .int()
+      .nonnegative()
+      .describe('How many members it has, the caller included.'),
+    ownerCount: z
+      .int()
+      .nonnegative()
+      .describe('How many of its members are owners.'),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
@@ -25,6 +35,8 @@ export const organizationResponseSchema = z
       id: '0198c0de-0000-7000-8000-000000000010',
       name: 'Acme',
       role: 'owner',
+      memberCount: 3,
+      ownerCount: 2,
       createdAt: '2026-12-01T12:00:00.000Z',
       updatedAt: '2026-12-01T12:00:00.000Z',
     },
@@ -55,17 +67,22 @@ export const invitationResponseSchema = z
     id: z.uuid(),
     email: z.email(),
     role: invitationRoleSchema,
-    invitedBy: z.uuid().describe('The id of the member who invited.'),
+    invitedBy: z
+      .object({ id: z.uuid(), email: z.email() })
+      .describe('The member who invited.'),
     expiresAt: z.iso.datetime(),
   })
   .meta({
     id: 'InvitationResponse',
     example: {
       id: '0198c0de-0000-7000-8000-000000000020',
-      email: 'bia@example.com',
+      email: 'eva@example.com',
       role: 'member',
-      invitedBy: '0198c0de-0000-7000-8000-000000000001',
-      expiresAt: '2026-12-08T12:00:00.000Z',
+      invitedBy: {
+        id: '0198c0de-0000-7000-8000-000000000001',
+        email: 'ana@example.com',
+      },
+      expiresAt: '2026-12-22T12:00:00.000Z',
     },
   });
 export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
@@ -100,6 +117,8 @@ export function toOrganizationResponse(
     id: organization.id,
     name: organization.name,
     role: organization.role,
+    memberCount: organization.memberCount,
+    ownerCount: organization.ownerCount,
     createdAt: organization.createdAt.toISOString(),
     updatedAt: organization.updatedAt.toISOString(),
   };
@@ -115,13 +134,16 @@ export function toMemberResponse(member: Member): MemberResponse {
 }
 
 export function toInvitationResponse(
-  invitation: Invitation,
+  invitation: InvitationWithInviter,
 ): InvitationResponse {
   return {
     id: invitation.id,
     email: invitation.email,
     role: invitation.role,
-    invitedBy: invitation.invitedBy,
+    invitedBy: {
+      id: invitation.inviter.id,
+      email: invitation.inviter.email,
+    },
     expiresAt: invitation.expiresAt.toISOString(),
   };
 }
