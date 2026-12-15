@@ -9,7 +9,7 @@
 |---|---|
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
-| `003-tarefas-redesign` | implement |
+| `003-tarefas-redesign` | integrate |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
