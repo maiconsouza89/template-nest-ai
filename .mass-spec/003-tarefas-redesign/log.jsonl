@@ -91,3 +91,10 @@
 {"ts": "2026-12-15T15:28:38Z", "event": "decision", "spec": "003-tarefas-redesign", "detail": "Q-015 (decisao)"}
 {"ts": "2026-12-15T15:28:38Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "integration", "round": 1, "commit": "a6cea4b636fe86e7bfb731161d67ed37f797a5b5", "detail": "verify"}
 {"ts": "2026-12-15T15:45:25Z", "event": "return", "spec": "003-tarefas-redesign", "task": "integration", "round": 1, "commit": "a6cea4b636fe86e7bfb731161d67ed37f797a5b5", "detail": "verify accepted"}
+{"ts": "2026-12-15T15:45:31Z", "event": "question", "spec": "003-tarefas-redesign", "detail": "Q-016 (gate)"}
+{"ts": "2026-12-15T16:20:12Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-016"}
+{"ts": "2026-12-15T16:21:20Z", "event": "question", "spec": "003-tarefas-redesign", "detail": "Q-017 (instrucao)"}
+{"ts": "2026-12-15T16:38:19Z", "event": "question", "spec": "003-tarefas-redesign", "detail": "Q-018 (gate)"}
+{"ts": "2026-12-15T17:05:24Z", "event": "approve", "spec": "003-tarefas-redesign", "detail": "final"}
+{"ts": "2026-12-15T17:05:24Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-018"}
+{"ts": "2026-12-15T17:05:29Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec integrate → done"}
