@@ -44,3 +44,17 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-1
 - **Resposta:** sim, aprovado (com ORGANIZATION_URL e os modelos); não implementar ainda
 - **Respondida em:** 2026-12-15T19:39:23Z
+
+## Q-007 · instrucao · plan
+- **Quando:** 2026-12-15T19:40:56Z
+- **Texto:** Brief de /mass-spec-ai em 2026-12-15: 'implemente a spec 004 proxima onda'. Instrução para a spec ativa: iniciar a implementação da onda 1, cujo gate (Q-006) foi aprovado com 'não implementar ainda'.
+
+## Q-008 · pergunta · implement
+- **Quando:** 2026-12-15T19:41:07Z
+- **Texto:** Destino dos merges da 004-organizacao-redesign: (A) a branch da spec, spec/004-organizacao-redesign, que vira um PR para você aprovar; (B) direto na main.
+- **Opções:** A: branch da spec, PR para a main; B: direto na main
+- **Recomendada:** A: a escolha das três specs anteriores, e o planejamento já está commitado em spec/004-organizacao-redesign
+- **Define:** destination=A
+- **Resposta:** A: branch da spec
+- **Respondida em:** 2026-12-15T19:43:37Z
+- **Impacto:** breakdown.md Plano de integração, Destino dos merges

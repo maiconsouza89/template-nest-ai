@@ -1,11 +1,11 @@
 {
   "spec": "004-organizacao-redesign",
   "title": "Fatia Organização do redesign: área com abas, transferir e excluir a organização, e-mails e o bug #79",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 1,
   "lean": false,
-  "destination": null,
-  "integration_branch": null,
+  "destination": "A",
+  "integration_branch": "spec/004-organizacao-redesign",
   "execution": "subagents",
   "single_worktree": null,
   "approvals": {
@@ -22,7 +22,9 @@
       "at": "2026-12-15T19:39:23Z"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "01-design": {}
+  },
   "in_flight": [],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
@@ -31,7 +33,16 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+      "task": "01-design",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-design"
+    },
+    {
+      "task": "02-api-listas",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-api-listas"
+    },
+    {
+      "task": "03-api-propriedade",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-api-propriedade"
     }
   ]
 }

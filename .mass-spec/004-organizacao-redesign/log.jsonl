@@ -15,3 +15,7 @@
 {"ts": "2026-12-15T19:37:57Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-006 (gate)"}
 {"ts": "2026-12-15T19:39:23Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-1"}
 {"ts": "2026-12-15T19:39:23Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-006"}
+{"ts": "2026-12-15T19:40:56Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-007 (instrucao)"}
+{"ts": "2026-12-15T19:40:56Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-15T19:41:07Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-008 (pergunta)"}
+{"ts": "2026-12-15T19:43:37Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-008 set destination=A"}
