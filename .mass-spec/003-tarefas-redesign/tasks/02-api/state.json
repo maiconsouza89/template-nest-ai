@@ -1,7 +1,10 @@
 {
   "task": "02-api",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "60a782df659b23ae80afe7786f31e1689260c301"
+  },
+  "proposals": [],
+  "last_return": "Commit 60a782d (feat(tasks)!, BREAKING CHANGE). FK composta tasks_assignee_membership_fkey com migration editada à mão para ON DELETE SET NULL (assignee_id); helpers isForeignKeyViolation, containsPattern, cursor em pageResponseSchema; tasks.cursor.ts, author/assignee na resposta, q/sort, GET /tasks/counts; pnpm generate; fake API do web no contrato novo. CA-01 a CA-07 em apps/api/test/tasks.e2e-spec.ts. Checks todos exit 0; /simplify e /code-review aplicados. Desvios do plano: helper constraint-violation.ts; vi.mock de @Transactional em tasks.service.spec.ts; POST /__tasks do fake aceita assignee opcional. Nenhum desvio do contrato. Docs a tocar no integrate: tarefas.md, banco-de-dados.md, pipeline-http.md, arquitetura.md, testes.md."
 }
