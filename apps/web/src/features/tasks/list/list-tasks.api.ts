@@ -26,7 +26,9 @@ export function listTasks(
     api.GET('/api/v1/organizations/{organizationId}/tasks', {
       params: {
         path: { organizationId },
-        query: { limit: PAGE_SIZE, status, cursor },
+        // The order of creation, as the list showed before the API sorted
+        // by `newest` by default.
+        query: { limit: PAGE_SIZE, status, sort: 'oldest', cursor },
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     }),

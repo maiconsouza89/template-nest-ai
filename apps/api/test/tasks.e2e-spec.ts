@@ -1,14 +1,25 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
+import { z } from 'zod';
 import { AppModule } from '../src/app.module.js';
 import { pageResponseSchema } from '../src/http/pagination.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import type { OrganizationRole } from '../src/organizations/organizations.table.js';
-import { taskResponseSchema } from '../src/tasks/tasks.mapper.js';
+import {
+  type TaskResponse,
+  taskCountsResponseSchema,
+  taskResponseSchema,
+} from '../src/tasks/tasks.mapper.js';
 import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 const TASK_NOT_FOUND = { type: '/problems/task_not_found', status: 404 };
+const ASSIGNEE_NOT_MEMBER = {
+  type: '/problems/assignee_not_member',
+  title: 'Unprocessable Entity',
+  status: 422,
+  detail: 'The assignee is not a member of the organization.',
+};
 const ORGANIZATION_NOT_FOUND = {
   type: '/problems/organization_not_found',
   status: 404,
@@ -16,6 +27,7 @@ const ORGANIZATION_NOT_FOUND = {
 
 interface Caller {
   id: string;
+  email: string;
   token: string;
 }
 
@@ -42,12 +54,9 @@ describe('Tasks (e2e)', () => {
       .set('Cookie', token);
 
   const account = async (options?: { verified: boolean }): Promise<Caller> => {
-    const { userId, cookie } = await signIn(
-      app,
-      `user${++emails}@example.com`,
-      options,
-    );
-    return { id: userId, token: cookie };
+    const email = `user${++emails}@example.com`;
+    const { userId, cookie } = await signIn(app, email, options);
+    return { id: userId, email, token: cookie };
   };
 
   const join = async (
@@ -72,7 +81,25 @@ describe('Tasks (e2e)', () => {
     const res = await call('post', '', caller, organization)
       .send({ title: `Task ${++titles}`, ...body })
       .expect(201);
-    return res.body as { id: string; title: string };
+    return res.body as TaskResponse;
+  };
+
+  const person = ({ id, email }: Caller) => ({ id, email });
+
+  // Follows `nextCursor` to the end, and gives back the titles in order.
+  const walk = async (query: string) => {
+    const titles: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const path: string = cursor
+        ? `?${query}&cursor=${encodeURIComponent(cursor)}`
+        : `?${query}`;
+      const { body } = await call('get', path, member).expect(200);
+      pageResponseSchema(taskResponseSchema, z.string()).parse(body);
+      titles.push(...body.items.map((task: TaskResponse) => task.title));
+      cursor = body.nextCursor;
+    } while (cursor);
+    return titles;
   };
 
   beforeAll(async () => {
@@ -155,7 +182,8 @@ describe('Tasks (e2e)', () => {
         description: null,
         status: 'todo',
         dueAt: null,
-        createdBy: member.id,
+        author: person(member),
+        assignee: null,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
@@ -192,24 +220,35 @@ describe('Tasks (e2e)', () => {
       const last = await createTask(member, { status: 'done' });
       await createTask(outsider, { status: 'done' }, otherOrganizationId);
 
-      const page = await call('get', '?status=done&limit=1', member).expect(
-        200,
-      );
+      const page = await call(
+        'get',
+        '?status=done&sort=oldest&limit=1',
+        member,
+      ).expect(200);
       const rest = await call(
         'get',
-        `?status=done&limit=1&cursor=${page.body.nextCursor}`,
+        `?status=done&sort=oldest&limit=1&cursor=${page.body.nextCursor}`,
         member,
       ).expect(200);
 
       expect(page.body).toMatchObject({
         items: [{ id: first.id }],
-        nextCursor: first.id,
+        nextCursor: expect.any(String),
       });
       expect(rest.body).toMatchObject({
         items: [{ id: last.id }],
         nextCursor: null,
       });
-      pageResponseSchema(taskResponseSchema).parse(page.body);
+      pageResponseSchema(taskResponseSchema, z.string()).parse(page.body);
+    });
+
+    it('lists the newest first by default', async () => {
+      const first = await createTask(owner);
+      const last = await createTask(member);
+
+      const { body } = await call('get', '', member).expect(200);
+
+      expect(body.items).toEqual([last, first]);
     });
   });
 
@@ -322,6 +361,237 @@ describe('Tasks (e2e)', () => {
     });
   });
 
+  describe('the assignee', () => {
+    it('CA-01: answers 201 with the author and the assignee, a member, and no createdBy', async () => {
+      const res = await call('post', '', owner)
+        .send({ title: 'Escrever o relatório', assigneeId: member.id })
+        .expect(201);
+
+      expect(res.body).toMatchObject({
+        author: person(owner),
+        assignee: person(member),
+      });
+      expect(res.body).not.toHaveProperty('createdBy');
+      taskResponseSchema.parse(res.body);
+      await call('get', `/${res.body.id}`, member).expect(200, res.body);
+    });
+
+    it('CA-02: answers 422 assignee_not_member for an account outside the organization, or none, and writes nothing', async () => {
+      const task = await createTask(owner, { assigneeId: member.id });
+
+      for (const assigneeId of [outsider.id, NO_SUCH_ID]) {
+        const created = await call('post', '', owner)
+          .send({ title: 'Escrever o relatório', assigneeId })
+          .expect(422);
+        const changed = await call('patch', `/${task.id}`, owner)
+          .send({ assigneeId, status: 'done' })
+          .expect(422);
+
+        for (const res of [created, changed]) {
+          expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+          expect(res.body).toMatchObject(ASSIGNEE_NOT_MEMBER);
+        }
+        expect(created.body.instance).toBe(
+          `/api/v1/organizations/${organizationId}/tasks`,
+        );
+      }
+      const { body } = await call('get', '', owner).expect(200);
+      expect(body.items).toEqual([task]);
+    });
+
+    it('CA-03: answers 200 with no assignee when the change sends assigneeId null', async () => {
+      const task = await createTask(owner, { assigneeId: member.id });
+
+      const res = await call('patch', `/${task.id}`, owner)
+        .send({ assigneeId: null })
+        .expect(200);
+
+      expect(res.body).toEqual({
+        ...task,
+        assignee: null,
+        updatedAt: expect.any(String),
+      });
+    });
+
+    it('keeps the assignee when the change leaves assigneeId out', async () => {
+      const task = await createTask(owner, { assigneeId: member.id });
+
+      const res = await call('patch', `/${task.id}`, owner)
+        .send({ status: 'done' })
+        .expect(200);
+
+      expect(res.body.assignee).toEqual(person(member));
+    });
+
+    it('CA-04: leaves the tasks of a member who leaves without an assignee, and keeps them as the author', async () => {
+      const own = await createTask(member, { assigneeId: member.id });
+      const other = await createTask(owner, { assigneeId: member.id });
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/organizations/${organizationId}/membership`)
+        .set('Cookie', member.token)
+        .expect(204);
+
+      const ownNow = await call('get', `/${own.id}`, owner).expect(200);
+      const otherNow = await call('get', `/${other.id}`, owner).expect(200);
+      expect(ownNow.body).toMatchObject({
+        assignee: null,
+        author: person(member),
+      });
+      expect(otherNow.body).toMatchObject({
+        assignee: null,
+        author: person(owner),
+      });
+    });
+
+    it('leaves the tasks of a removed member without an assignee', async () => {
+      const task = await createTask(owner, { assigneeId: member.id });
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/organizations/${organizationId}/members/${member.id}`)
+        .set('Cookie', owner.token)
+        .expect(204);
+
+      const res = await call('get', `/${task.id}`, owner).expect(200);
+      expect(res.body.assignee).toBeNull();
+    });
+
+    it.each([
+      ['POST', 'post', ''],
+      ['PATCH', 'patch', '/task'],
+    ] as const)(
+      'answers 400 on %s for an assigneeId that is not a UUID',
+      async (_method, method, path) => {
+        const task = await createTask(owner);
+
+        const res = await call(method, path.replace('task', task.id), owner)
+          .send({ title: 'Escrever o relatório', assigneeId: 'abc' })
+          .expect(400);
+
+        expect(res.body.type).toBe('/problems/validation_error');
+        expect(res.body.errors[0].path).toBe('assigneeId');
+      },
+    );
+  });
+
+  describe('search, sort and cursor', () => {
+    it('CA-05: finds the tasks by a part of the title, whatever the case', async () => {
+      for (const title of [
+        'Escrever o Relatório',
+        'Revisar relatório',
+        'Pagar contas',
+      ]) {
+        await createTask(owner, { title });
+      }
+
+      const { body } = await call('get', '?q=relat', member).expect(200);
+
+      expect(body.items.map((task: TaskResponse) => task.title)).toEqual([
+        'Revisar relatório',
+        'Escrever o Relatório',
+      ]);
+    });
+
+    it('CA-06: walks the tasks by due date, nearest first and the ones without last, with no task twice nor missing', async () => {
+      for (const [title, dueAt] of [
+        ['Sem prazo 1', undefined],
+        ['Prazo 10/01 A', '2027-01-10T02:59:00.000Z'],
+        ['Prazo 05/01', '2027-01-05T02:59:00.000Z'],
+        ['Sem prazo 2', undefined],
+        ['Prazo 10/01 B', '2027-01-10T02:59:00.000Z'],
+      ]) {
+        await createTask(owner, { title, dueAt });
+      }
+
+      await expect(walk('sort=due&limit=2')).resolves.toEqual([
+        'Prazo 05/01',
+        'Prazo 10/01 A',
+        'Prazo 10/01 B',
+        'Sem prazo 1',
+        'Sem prazo 2',
+      ]);
+    });
+
+    it.each([
+      ['newest', ['c', 'b', 'a']],
+      ['oldest', ['a', 'b', 'c']],
+    ])('walks the tasks by %s, one page at a time', async (sort, expected) => {
+      for (const title of ['a', 'b', 'c']) {
+        await createTask(owner, { title });
+      }
+
+      await expect(walk(`sort=${sort}&limit=1`)).resolves.toEqual(expected);
+    });
+
+    it.each([
+      ['a q longer than 200 characters', `q=${'a'.repeat(201)}`, 'q'],
+      ['an unknown sort', 'sort=title', 'sort'],
+      ['a cursor that is not one', 'cursor=abc', 'cursor'],
+      [
+        'the cursor of a UUID, as before',
+        'cursor=0198c0de-0000-7000-8000-000000000000',
+        'cursor',
+      ],
+    ])('answers 400 for %s', async (_case, query, path) => {
+      const res = await call('get', `?${query}`, member).expect(400);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors[0].path).toBe(path);
+    });
+
+    it('answers 400 for the cursor of another sort', async () => {
+      await createTask(owner);
+      await createTask(owner);
+      const { body } = await call('get', '?sort=due&limit=1', member).expect(
+        200,
+      );
+
+      const res = await call(
+        'get',
+        `?sort=oldest&cursor=${body.nextCursor}`,
+        member,
+      ).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors[0].path).toBe('cursor');
+    });
+
+    it('treats an empty q as none', async () => {
+      const task = await createTask(owner);
+
+      const { body } = await call('get', '?q=%20%20', member).expect(200);
+
+      expect(body.items).toEqual([task]);
+    });
+  });
+
+  describe('GET /organizations/:organizationId/tasks/counts', () => {
+    it('CA-07: answers 200 with the count of each status of the tasks the search finds, whatever the status', async () => {
+      await createTask(owner, { title: 'Relatório A' });
+      await createTask(owner, { title: 'Relatório B', status: 'done' });
+      await createTask(owner, { title: 'Contas' });
+
+      const res = await call(
+        'get',
+        '/counts?q=relat&status=doing',
+        member,
+      ).expect(200);
+
+      expect(res.body).toEqual({ all: 2, todo: 1, doing: 0, done: 1 });
+      taskCountsResponseSchema.parse(res.body);
+    });
+
+    it('answers 401 without a session, and 404 to someone who is not a member', async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/organizations/${organizationId}/tasks/counts`)
+        .expect(401);
+      const res = await call('get', '/counts', outsider).expect(404);
+
+      expect(res.body).toMatchObject(ORGANIZATION_NOT_FOUND);
+    });
+  });
+
   describe('OpenAPI', () => {
     it('documents the success responses, with their schema and example', async () => {
       const { body } = await request(app.getHttpServer())
@@ -337,9 +607,13 @@ describe('Tasks (e2e)', () => {
           .items.items,
       ).toEqual({ $ref: '#/components/schemas/TaskResponse' });
       expect(body.components.schemas.TaskResponse.example).toMatchObject({
-        title: 'Write the release notes',
-        status: 'doing',
+        title: 'Escrever o relatório',
+        status: 'todo',
       });
+      expect(
+        body.paths['/api/v1/organizations/{organizationId}/tasks/counts'].get
+          .responses['200'].content['application/json'].schema,
+      ).toEqual({ $ref: '#/components/schemas/TaskCountsResponse' });
     });
   });
 });

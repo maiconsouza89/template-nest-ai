@@ -8,7 +8,11 @@ const task = (id: string, fields: Partial<Task>): Task => ({
   description: null,
   status: 'todo',
   dueAt: null,
-  createdBy: '0198c0de-0000-7000-8000-000000000001',
+  author: {
+    id: '0198c0de-0000-7000-8000-000000000001',
+    email: 'ana@example.com',
+  },
+  assignee: null,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
   ...fields,

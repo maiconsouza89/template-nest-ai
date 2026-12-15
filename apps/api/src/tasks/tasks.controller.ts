@@ -18,10 +18,14 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
+import { z } from 'zod';
 import { pageResponseSchema } from '../http/pagination.js';
 import {
+  type TaskCountsResponse,
   type TaskResponse,
+  taskCountsResponseSchema,
   taskResponseSchema,
+  toTaskCountsResponse,
   toTaskResponse,
 } from './tasks.mapper.js';
 import {
@@ -30,6 +34,8 @@ import {
   type ListTasksQuery,
   listTasksQuerySchema,
   organizationIdSchema,
+  type TaskCountsQuery,
+  taskCountsQuerySchema,
   taskIdSchema,
   type UpdateTaskInput,
   updateTaskSchema,
@@ -65,17 +71,39 @@ export class TasksController {
   @Get()
   @ApiOkResponse({
     description: 'The tasks of the organization.',
-    standardSchema: pageResponseSchema(taskResponseSchema),
+    // The cursor is opaque: not the id of the last task.
+    standardSchema: pageResponseSchema(taskResponseSchema, z.string()),
   })
   async list(
     @CurrentUser('id') userId: string,
     @Param('organizationId', { schema: organizationIdSchema })
     organizationId: string,
-    @Query({ schema: listTasksQuerySchema }) query: ListTasksQuery,
+    @Query({ schema: listTasksQuerySchema })
+    { cursor, ...query }: ListTasksQuery,
   ): Promise<Page<TaskResponse>> {
     return mapPage(
-      await this.tasks.list(userId, organizationId, query),
+      await this.tasks.list(userId, organizationId, {
+        ...query,
+        after: cursor,
+      }),
       toTaskResponse,
+    );
+  }
+
+  // Before `:id`, which would take `counts` for an id.
+  @Get('counts')
+  @ApiOkResponse({
+    description: 'How many tasks the search finds, in all and in each status.',
+    standardSchema: taskCountsResponseSchema,
+  })
+  async counts(
+    @CurrentUser('id') userId: string,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @Query({ schema: taskCountsQuerySchema }) query: TaskCountsQuery,
+  ): Promise<TaskCountsResponse> {
+    return toTaskCountsResponse(
+      await this.tasks.counts(userId, organizationId, query),
     );
   }
 
