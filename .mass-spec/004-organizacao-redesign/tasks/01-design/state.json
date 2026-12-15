@@ -1,10 +1,11 @@
 {
   "task": "01-design",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f"
+    "1": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f",
+    "2": "6ef4792ef05a4346233b57b796fe62c4fcdfe19e"
   },
   "proposals": [],
-  "last_return": "Commit f521481 (só .mass-spec). Figma andaime-ai: seção 384:4071 no computador (36 quadros) e 387:11915 no celular (8 quadros); e-mails 331:214 e 331:254 com os textos novos; versões 'antes da fatia de organização' e 'fatia de organização desenhada (01-design, rodada 01)'. Nenhum componente criado. Desvios: quadros de rota sem 'default' no nome e sem os 5 quadros '/ dark' (o Conventions manda o modo Dark da página, como na 003); aviso sem JavaScript desenhado na aba Geral (nome do contrato), e o CA-32 fala da aba Membros. Tabela quadro → node id no retorno do implementador, a gravar no report.md."
+  "last_return": "Commit 6ef4792 (só .mass-spec). Rodada 02 no Figma: quadro 385:8499 removido e 'organization-members / no-javascript / 1440' criado (396:11526), com o aviso acima da busca, Convidar e os menus mantidos (Q-01-001); 'organization / not-found / 1440' (385:8279) com 'Ver suas organizações' e o ícone building-2. Versões 'antes da rodada 02 da fatia de organização (01-design)' e 'fatia de organização, rodada 02 (01-design)'. Section 384:4071 alargada. Checks com saída 0. Sem desvios além da Q-01-001."
 }
