@@ -47,3 +47,10 @@
 {"ts": "2026-12-15T03:25:17Z", "event": "return", "spec": "003-tarefas-redesign", "task": "01-design", "round": 2, "commit": "fbc3d9986c875d069dcd2bfaa29e6b6cc3d4058d", "detail": "verify accepted"}
 {"ts": "2026-12-15T03:25:28Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "01-design", "commit": "f41e4114dfd999d25a2bc5ad8590d1090fef073a", "detail": "task/003-tarefas-redesign/01-design → spec/003-tarefas-redesign"}
 {"ts": "2026-12-15T03:30:06Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "02-api", "commit": "fdac713ec2486c17657a7853b8b19611a922821d", "detail": "task/003-tarefas-redesign/02-api → spec/003-tarefas-redesign"}
+{"ts": "2026-12-15T03:30:12Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "01-design", "detail": "remove"}
+{"ts": "2026-12-15T03:30:14Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "02-api", "detail": "remove"}
+{"ts": "2026-12-15T03:30:14Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-15T03:34:21Z", "event": "question", "spec": "003-tarefas-redesign", "detail": "Q-013 (gate)"}
+{"ts": "2026-12-15T12:31:51Z", "event": "approve", "spec": "003-tarefas-redesign", "detail": "wave-2"}
+{"ts": "2026-12-15T12:31:51Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-013"}
+{"ts": "2026-12-15T12:31:54Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec plan → implement (onda 2)"}

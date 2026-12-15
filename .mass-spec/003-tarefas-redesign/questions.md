@@ -93,3 +93,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** destination=A
 - **Resposta:** (A) branch da spec e PR
 - **Respondida em:** 2026-12-15T02:33:09Z
+
+## Q-013 · gate · plan
+- **Quando:** 2026-12-15T03:34:21Z
+- **Texto:** Aprovar a onda 2 da 003-tarefas-redesign: (1) o design da 01-design no arquivo Figma andaime-ai (29 quadros, seção DatePicker; report.md da task), com as pendências dela: tabela de 5 colunas fora do componente Table, os 8 textos novos, a aba 'Concluída' cortada em tasks / 390, o dado 'viagem' no quadro do CA-11, o foco do DatePickerTrigger no escuro, as páginas no modo Dark e a versão nomeada a conferir no histórico; (2) os contratos e os planos da 03-web-lista e da 04-web-criar, com as Ações ⚠️ previstas de cada plano; (3) a descoberta da fase plan no context.md; (4) os modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-2
+- **Resposta:** sim, aceito.
+- **Respondida em:** 2026-12-15T12:31:51Z

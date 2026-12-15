@@ -57,6 +57,14 @@
 - Fato relevante ao brief: o arquivo Figma `andaime-ai` não tem telas de tarefas; o F09 Notas, com os estados de lista, busca, criação, detalhe, edição e exclusão, está na página Arquivo; a página Componentes tem Table, Empty, InputGroup, Badge, Tabs, Alert Dialog, Avatar e Select, e não tem Calendar, DatePicker nem Popover (lido pelo `get_metadata` em 2026-12-14). As seções de telas têm nomes de assunto ("Shell · menu lateral, Início, 404 e erro"), não números de fluxo, e o frame "Conventions" (`154:7`) de Telas no computador define nomes, larguras e montagem.
 - Fato relevante ao brief: o web edita o prazo com `<input type="datetime-local">` (`apps/web/src/features/tasks/create/create-task-form.tsx`, `edit/edit-task-form.tsx`); `/tasks/new` é o único formulário de tarefas fora do `<Suspense>` (`docs/web/reference/arquitetura.md`, tabela de Cache Components).
 
+### `plan`, onda 2 · commit `fdac713` (spec `003-tarefas-redesign`)
+
+- No estilo `base-nova`, `table`, `tabs`, `input-group`, `empty`, `select` e `popover` não trazem dependência nova; o `calendar` traz `react-day-picker` e `date-fns` (registro do shadcn, lido pelo MCP `shadcn` em 2026-12-15).
+- `useFieldChecks()` confere os controles pelo nome, em `form.elements`, e só `<input>`, `<textarea>` e `<select>` (`apps/web/src/lib/form/use-field-checks.ts`).
+- Os e2e do web trazem no nome o ID do cenário da spec que os criou, e os IDs se repetem entre specs: `tasks-list`, `tasks-filter` e `task-create` têm `CA-13` a `CA-26` da `001-tasks` (inferido de `apps/web/test/e2e/*.e2e-spec.ts`).
+- O `POST /__tasks` da API falsa já aceita `assignee`, o email de um membro, e o autor é sempre `ana@example.com` (`apps/web/test/fake-api.ts`).
+- O `GET /organizations/:id/members` responde `userId`, `email`, `role` e `joinedAt` (`apps/web/src/lib/api/schema.d.ts`, `MemberResponse`).
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)

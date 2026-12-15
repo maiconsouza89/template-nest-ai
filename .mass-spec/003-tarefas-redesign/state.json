@@ -2,7 +2,7 @@
   "spec": "003-tarefas-redesign",
   "title": "Fatia de Tarefas do redesign: design no Figma, responsável, busca, ordenação e contagem",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/003-tarefas-redesign",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-011",
       "at": "2026-12-15T02:32:30Z"
+    },
+    "wave-2": {
+      "question": "Q-013",
+      "at": "2026-12-15T12:31:51Z"
     }
   },
   "tasks": {
@@ -39,14 +43,17 @@
   "in_flight": [],
   "start": "8a13e231d3423382228afcbc4abe4cff9fe6935a",
   "baseline": {
-    "head": "8a13e231d3423382228afcbc4abe4cff9fe6935a",
-    "files": {
-      "docs/glossario.md": "fff5189259b3129e781c5161ad0cbf20f09b6109"
-    }
+    "head": "d5d75424250f3a3dc4f954dc71bec6734402a9fc",
+    "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "03-web-lista",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-web-lista"
+    },
+    {
+      "task": "04-web-criar",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-web-criar"
     }
   ]
 }
