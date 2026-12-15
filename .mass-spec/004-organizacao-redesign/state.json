@@ -66,6 +66,12 @@
       "branch": "task/004-organizacao-redesign/06-web-organizacoes",
       "base": "77a18df112e7fedbcc35d9478708e27a2eeda11e",
       "merged": true
+    },
+    "07-web-membros": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/07-web-membros",
+      "branch": "task/004-organizacao-redesign/07-web-membros",
+      "base": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -77,7 +83,7 @@
   "next": [
     {
       "task": "07-web-membros",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-web-membros"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 07-web-membros --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "08-web-zona-de-perigo",
