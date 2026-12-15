@@ -30,3 +30,6 @@
 {"ts": "2026-12-15T02:32:33Z", "event": "question", "spec": "003-tarefas-redesign", "detail": "Q-012 (pergunta)"}
 {"ts": "2026-12-15T02:33:09Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-012 set destination=A"}
 {"ts": "2026-12-15T02:33:11Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "01-design", "commit": "2bd387520bfa60331ee4c4a89f65a428443a9976", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/01-design (task/003-tarefas-redesign/01-design)"}
+{"ts": "2026-12-15T02:33:11Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "02-api", "commit": "b1a355ccd44d462b8ddd4bdcfd31f5f0ae0d880f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/02-api (task/003-tarefas-redesign/02-api)"}
+{"ts": "2026-12-15T02:33:13Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "01-design", "round": 1, "commit": "2bd387520bfa60331ee4c4a89f65a428443a9976", "detail": "implement"}
+{"ts": "2026-12-15T02:33:13Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "02-api", "round": 1, "commit": "b1a355ccd44d462b8ddd4bdcfd31f5f0ae0d880f", "detail": "implement"}
