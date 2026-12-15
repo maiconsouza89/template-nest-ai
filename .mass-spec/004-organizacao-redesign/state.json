@@ -55,6 +55,12 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/05-web-area",
       "branch": "task/004-organizacao-redesign/05-web-area",
       "base": "29205aa0619b2b3d7b9652e9ff73f371f829ae3a",
+      "merged": true
+    },
+    "06-web-organizacoes": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/06-web-organizacoes",
+      "branch": "task/004-organizacao-redesign/06-web-organizacoes",
+      "base": "77a18df112e7fedbcc35d9478708e27a2eeda11e",
       "merged": false
     }
   },
@@ -66,12 +72,8 @@
   },
   "next": [
     {
-      "task": "05-web-area",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-web-area --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "06-web-organizacoes",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-organizacoes"
+      "do": "Fazer o merge de task/004-organizacao-redesign/06-web-organizacoes em spec/004-organizacao-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-organizacoes merged"
     }
   ]
 }
