@@ -23,6 +23,13 @@ export const TASKS_ORGANIZATION_TITLE_UNIQUE =
   'tasks_organization_id_title_unique';
 
 /**
+ * The foreign key of a task to its organization, as PostgreSQL names it in
+ * errors: broken by a task written while the organization is deleted.
+ */
+export const TASKS_ORGANIZATION_FKEY =
+  'tasks_organization_id_organizations_id_fkey';
+
+/**
  * The foreign key that keeps the assignee a member of the organization of the
  * task, as PostgreSQL names it in errors.
  */

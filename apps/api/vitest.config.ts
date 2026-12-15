@@ -25,6 +25,7 @@ export default defineConfig({
       EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
       PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
       ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
+      ORGANIZATION_URL: 'https://app.example.com/organizations',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',

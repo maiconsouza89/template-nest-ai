@@ -165,6 +165,12 @@ export class OrganizationInvitationsRepository {
   }
 
   /** Deletes the invitations `invitedBy` sent to the organization with one of `roles`. */
+  async deleteAllOf(organizationId: string): Promise<void> {
+    await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(eq(organizationInvitations.organizationId, organizationId));
+  }
+
   async deleteSentBy(
     organizationId: string,
     invitedBy: string,

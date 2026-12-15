@@ -52,6 +52,16 @@ import type { components, operations } from '../src/lib/api/schema';
 //   PATCH /api/v1/organizations/:id  renames it (03-renomear): 403
 //                               email_unverified for an account not
 //                               verified, 403 forbidden for a member;
+//   DELETE /api/v1/organizations/:id  (03-api-propriedade) deletes it, as
+//                               an owner, with its members, invitations and
+//                               tasks: 204; 403 forbidden for another role;
+//   POST /api/v1/organizations/:id/transfer  (03-api-propriedade) `{ userId }`
+//                               becomes an owner and the caller an admin,
+//                               whose invitations as admin go: 200 with
+//                               role "admin"; 403 forbidden for another
+//                               role, 404 member_not_found, 409
+//                               already_owner for an owner, 400 for the
+//                               caller's own id;
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
 //                               the order of their `userId`;
 //                               (02-api-listas) by `?q=&limit=&cursor=`: `q`
@@ -758,17 +768,21 @@ export async function startFakeApi(
   let invitationsCreated = 0;
   // The email of the next invitation fails, until the next reset.
   let failNextInvitation = false;
-  /** Deletes the pending invitation of `email` to the organization, if any. */
-  const dropInvitation = (organizationId: string, email: string) => {
+  /** Deletes the invitations `matches` picks. */
+  const dropInvitationsWhere = (
+    matches: (invitation: Invitation) => boolean,
+  ) => {
     for (const [token, invitation] of invitations) {
-      if (
-        invitation.organizationId === organizationId &&
-        invitation.email === email
-      ) {
-        invitations.delete(token);
-      }
+      if (matches(invitation)) invitations.delete(token);
     }
   };
+  /** Deletes the pending invitation of `email` to the organization, if any. */
+  const dropInvitation = (organizationId: string, email: string) =>
+    dropInvitationsWhere(
+      (invitation) =>
+        invitation.organizationId === organizationId &&
+        invitation.email === email,
+    );
   /**
    * Invites `email` to the organization of `organizationId` as `role`, in
    * place of its pending invitation there, as the API: a new id and token,
@@ -1437,6 +1451,77 @@ export async function startFakeApi(
       read.found.name = name.trim();
       read.found.updatedAt = new Date().toISOString();
       return json(200, asSeenBy(read.found, renaming.user.email));
+    }
+
+    // 03-api-propriedade. In the order of the API: the session, the
+    // verified email, the membership, then the role.
+    if (organization && method === 'DELETE') {
+      const deleting = authenticate();
+      if (!deleting) return unauthorized();
+      if (!deleting.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const read = readOrganization(organization[1]);
+      if (!read) return;
+      if (read.viewed.role !== 'owner') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      organizations = organizations.filter((each) => each !== read.found);
+      tasks = tasks.filter((each) => each.organizationId !== read.found.id);
+      dropInvitationsWhere((each) => each.organizationId === read.found.id);
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 03-api-propriedade. In the order of the API: the session, the
+    // verified email, the body, the membership, the role, the member, then
+    // whether they already are an owner.
+    const transfer = /^\/api\/v1\/organizations\/([^/]+)\/transfer$/.exec(path);
+    if (transfer && method === 'POST') {
+      const transferring = authenticate();
+      if (!transferring) return unauthorized();
+      if (!transferring.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const { userId } = await readJson(req);
+      if (
+        typeof userId !== 'string' ||
+        !UUID.test(userId) ||
+        userId === transferring.user.id
+      ) {
+        return invalid('userId');
+      }
+      const read = readOrganization(transfer[1]);
+      if (!read) return;
+      if (read.viewed.role !== 'owner') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const target = read.found.members.find(
+        ({ email }) => userIdOf(email) === userId,
+      );
+      if (!target) {
+        return problem(404, 'member_not_found', 'Member not found.');
+      }
+      if (target.role === 'owner') {
+        return problem(
+          409,
+          'already_owner',
+          'The member is already an owner of the organization.',
+        );
+      }
+      target.role = 'owner';
+      const caller = read.found.members.find(
+        ({ email }) => email === transferring.user.email,
+      )!;
+      caller.role = 'admin';
+      // As the API: an admin no longer invites admins.
+      dropInvitationsWhere(
+        (each) =>
+          each.organizationId === read.found.id &&
+          each.invitedBy.id === transferring.user.id &&
+          each.role === 'admin',
+      );
+      return json(200, asSeenBy(read.found, transferring.user.email));
     }
 
     const members = /^\/api\/v1\/organizations\/([^/]+)\/members$/.exec(path);

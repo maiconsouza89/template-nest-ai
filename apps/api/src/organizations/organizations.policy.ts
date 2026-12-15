@@ -49,6 +49,16 @@ export class OrganizationsPolicy {
     return membership.role === 'owner' || membership.role === 'admin';
   }
 
+  /** Pass the caller's ownership to another member: an owner only. */
+  transferOwnership(_user: UserAccount, membership: Member): boolean {
+    return membership.role === 'owner';
+  }
+
+  /** Delete the organization, without the other owners' approval: an owner only. */
+  delete(_user: UserAccount, membership: Member): boolean {
+    return membership.role === 'owner';
+  }
+
   /** An owner removes anyone; an admin, members only. */
   removeMember(
     _user: UserAccount,
