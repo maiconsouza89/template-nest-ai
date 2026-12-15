@@ -6,9 +6,11 @@ import {
   TASK_DELETED_NOTICE,
   TASK_GONE_NOTICE,
   TASK_GONE_PATH,
+  TASK_SAVED_NOTICE,
   taskActionRefusedPath,
   taskCreatedPath,
   taskDeletedPath,
+  taskSavedPath,
 } from './navigation';
 
 describe('leftOrganizationPath', () => {
@@ -90,5 +92,13 @@ describe('taskCreatedPath', () => {
 
     expect(query.get('notice')).toBe(TASK_CREATED_NOTICE);
     expect(query.get('title')).toBe('A&B #1?');
+  });
+});
+
+describe('taskSavedPath', () => {
+  it('carries the notice, with the id encoded', () => {
+    expect(taskSavedPath('a/b')).toBe(
+      `/tasks/a%2Fb?notice=${TASK_SAVED_NOTICE}`,
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { readActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
@@ -6,6 +7,7 @@ import {
 import {
   FAKE_ORGANIZATION,
   type FakeAuthReport,
+  type FakeTask,
 } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
 import type { Task } from '../task';
@@ -25,12 +27,14 @@ vi.mock('@/lib/session/active-organization', () => ({
 // As Next: ending the session redirects, which ends the action.
 const REDIRECTED = new Error('NEXT_REDIRECT');
 const ANA = 'ana@example.com';
+const BIA = 'bia@example.com';
 const ACME = { id: FAKE_ORGANIZATION.id, name: 'Acme' };
 
 describe('updateTaskAction', () => {
   const fake = useFakeApi();
 
   beforeEach(() => {
+    vi.mocked(redirect).mockReset();
     vi.mocked(endRefusedSession).mockReset().mockRejectedValue(REDIRECTED);
     vi.mocked(readActiveOrganization)
       .mockReset()
@@ -41,11 +45,26 @@ describe('updateTaskAction', () => {
       });
   });
 
+  /** The tasks as the fake API keeps them. */
+  const tasks = async () => (await fake.drive('GET', '/__tasks')) as FakeTask[];
+
+  const taskOf = async (id: string) =>
+    (await tasks()).find((each) => each.id === id)!;
+
   /** Creates a task of Acme, as the API answers it. */
   async function createTask(task: Record<string, string>): Promise<Task> {
     const { id } = (await fake.drive('POST', '/__tasks', task)) as Task;
-    const tasks = (await fake.drive('GET', '/__tasks')) as Task[];
-    return tasks.find((each) => each.id === id)!;
+    return taskOf(id);
+  }
+
+  /** Makes bia a member of Acme: the id of her account. */
+  async function biaJoins(): Promise<string> {
+    await fake.drive('POST', `/__organizations/${ACME.id}/members`, {
+      email: BIA,
+      role: 'member',
+    });
+    const { assignee } = await createTask({ title: 'De bia', assignee: BIA });
+    return assignee!.id;
   }
 
   /** Has ana send the form of `task`, with `changes` over what it shows. */
@@ -71,16 +90,74 @@ describe('updateTaskAction', () => {
       ({ method }) => method === 'PATCH',
     );
 
-  it('refuses a due date that is not one, with no call', async () => {
+  it('goes to the task to read, telling it was saved', async () => {
     const task = await createTask({ title: 'A' });
 
-    const state = await save(task, { dueAt: '2026-02-31T09:00' });
+    await save(task, { title: 'B', status: 'done' });
+
+    expect(redirect).toHaveBeenCalledWith(
+      `/tasks/${task.id}?notice=task-saved`,
+    );
+    expect(await taskOf(task.id)).toMatchObject({ title: 'B', status: 'done' });
+  });
+
+  it('sends the assignee chosen, by the id of the account', async () => {
+    const bia = await biaJoins();
+    const task = await createTask({ title: 'A' });
+
+    await save(task, { assigneeId: bia });
+
+    expect((await taskOf(task.id)).assignee).toEqual({ id: bia, email: BIA });
+  });
+
+  it('CA-24: sends no assignee as null, which takes it out', async () => {
+    await biaJoins();
+    const task = await createTask({ title: 'A', assignee: BIA });
+
+    await save(task, { assigneeId: '' });
+
+    expect(redirect).toHaveBeenCalled();
+    expect((await taskOf(task.id)).assignee).toBeNull();
+  });
+
+  it('sends the due date of a day with a time, of Brasília', async () => {
+    const task = await createTask({ title: 'A' });
+
+    await save(task, { dueDate: '2026-12-24', dueTime: '09:00' });
+
+    expect((await taskOf(task.id)).dueAt).toBe('2026-12-24T12:00:00.000Z');
+  });
+
+  it('sends the due date of a day with no time at 23:59 of Brasília', async () => {
+    const task = await createTask({
+      title: 'A',
+      dueAt: '2026-12-24T12:00:00.000Z',
+    });
+
+    await save(task, { dueDate: '2026-12-26', dueTime: '' });
+
+    expect((await taskOf(task.id)).dueAt).toBe('2026-12-27T02:59:00.000Z');
+  });
+
+  it('refuses a time with no day, with no call', async () => {
+    const task = await createTask({ title: 'A' });
+
+    const state = await save(task, { dueDate: '', dueTime: '09:00' });
 
     expect(state.fieldErrors).toEqual({ dueAt: 'Informe um prazo válido' });
     expect(await changes()).toEqual([]);
   });
 
-  it('tells only the emptied field the task has', async () => {
+  it('refuses a day that is not one, with no call', async () => {
+    const task = await createTask({ title: 'A' });
+
+    const state = await save(task, { dueDate: '2026-02-31' });
+
+    expect(state.fieldErrors).toEqual({ dueAt: 'Informe um prazo válido' });
+    expect(await changes()).toEqual([]);
+  });
+
+  it('does not erase the description the task has', async () => {
     const task = await createTask({ title: 'A', description: 'X' });
 
     const state = await save(task, { description: '' });
@@ -91,15 +168,26 @@ describe('updateTaskAction', () => {
     expect(await changes()).toEqual([]);
   });
 
+  it('does not erase the due date the task has', async () => {
+    const task = await createTask({
+      title: 'A',
+      dueAt: '2026-12-24T12:00:00.000Z',
+    });
+
+    const state = await save(task, { dueDate: '', dueTime: '' });
+
+    expect(state.fieldErrors).toEqual({
+      dueAt: 'O prazo gravado não pode ser apagado',
+    });
+    expect(await changes()).toEqual([]);
+  });
+
   it('sends the line breaks of the description as one character', async () => {
     const task = await createTask({ title: 'A' });
 
-    const state = await save(task, { description: 'Um\r\nDois' });
+    await save(task, { description: 'Um\r\nDois' });
 
-    expect(state).toMatchObject({
-      success: 'Tarefa salva',
-      values: { description: 'Um\nDois' },
-    });
+    expect((await taskOf(task.id)).description).toBe('Um\nDois');
   });
 
   it('ends the session the API refused', async () => {
@@ -110,6 +198,7 @@ describe('updateTaskAction', () => {
     form.set('title', 'B');
     form.set('description', 'X');
     form.set('status', 'todo');
+    form.set('dueDate', '2026-12-24');
 
     await expect(updateTaskAction(initialEditState(task), form)).rejects.toBe(
       REDIRECTED,

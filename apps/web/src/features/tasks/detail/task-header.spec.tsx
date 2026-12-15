@@ -31,23 +31,31 @@ describe('TaskHeader', () => {
     expect(heading.querySelector('b')).toBeNull();
   });
 
-  it('shows when the task was created, in Brazil', () => {
+  it('links back to the list of the tasks, above the title', () => {
     render(<TaskHeader task={task('Escrever o relatório')} />);
 
-    const created = screen.getByText('01/12/2026 09:00');
-    expect(created.getAttribute('datetime')).toBe('2026-12-01T12:00:00.000Z');
-    expect(created.parentElement?.textContent).toBe(
-      'Criada em 01/12/2026 09:00',
-    );
+    const back = screen.getByRole('link', { name: 'Voltar às tarefas' });
+    expect(back.getAttribute('href')).toBe('/tasks');
+    expect(
+      back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('links back to the list of the tasks', () => {
+  it('shows the actions next to the title', () => {
+    render(
+      <TaskHeader
+        task={task('Escrever o relatório')}
+        actions={<button type="button">Editar</button>}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeTruthy();
+  });
+
+  it('does not tell when the task was created: its summary does', () => {
     render(<TaskHeader task={task('Escrever o relatório')} />);
 
-    expect(
-      screen
-        .getByRole('link', { name: 'Voltar às tarefas' })
-        .getAttribute('href'),
-    ).toBe('/tasks');
+    expect(screen.queryByText(/Criada em/)).toBeNull();
   });
 });

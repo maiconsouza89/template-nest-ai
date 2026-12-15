@@ -22,6 +22,10 @@ describe('noticeOf', () => {
   it('tells nothing of a creation without the title', () => {
     expect(noticeOf({ notice: 'task-created' })).toBeNull();
   });
+
+  it('tells the task was saved', () => {
+    expect(noticeOf({ notice: 'task-saved' })).toBe('Tarefa salva');
+  });
 });
 
 describe('refusalOf', () => {

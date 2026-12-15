@@ -4,6 +4,7 @@ import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
   TASK_ACTION_REFUSED_NOTICE,
   TASK_CREATED_NOTICE,
+  TASK_SAVED_NOTICE,
 } from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 import { TASK_PROBLEMS } from '../task-problems';
@@ -21,6 +22,7 @@ const NOTICES: Record<string, (query: Query) => string | null> = {
   // The title is of the query: only text.
   [TASK_CREATED_NOTICE]: ({ title }) =>
     typeof title === 'string' && title ? `Tarefa ${title} criada` : null,
+  [TASK_SAVED_NOTICE]: () => 'Tarefa salva',
 };
 
 /** The text of the notice of the query of the page, if any. */
