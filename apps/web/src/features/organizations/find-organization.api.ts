@@ -1,7 +1,7 @@
 import 'server-only';
 import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
-import type { Organization } from '../organization';
+import type { Organization } from './organization';
 
 const TIMEOUT_MS = 5_000;
 

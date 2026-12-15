@@ -153,7 +153,7 @@ test.describe('the active organization follows what changes', () => {
     await signInChoosing(page, 'Acme');
     expect((await organizationCookie(context))?.value).toBe(ACME);
 
-    await page.goto(`/organizations/${ACME}`);
+    await page.goto(`/organizations/${ACME}/danger`);
     const leave = page
       .getByRole('region', { name: 'Sair da organização' })
       .filter({ visible: true });

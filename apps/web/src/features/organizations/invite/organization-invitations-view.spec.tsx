@@ -87,7 +87,9 @@ describe('OrganizationInvitationsView', () => {
 
     expect(
       screen.getByRole('link', { name: 'Mais convites' }).getAttribute('href'),
-    ).toBe(`/organizations/${ACME.id}?invitationsCursor=${INVITATIONS[1].id}`);
+    ).toBe(
+      `/organizations/${ACME.id}/invitations?invitationsCursor=${INVITATIONS[1].id}`,
+    );
   });
 
   it('has no link on the last page', () => {

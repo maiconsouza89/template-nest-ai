@@ -31,7 +31,7 @@ test.beforeEach(async () => {
 test.afterAll(() => setApiState('ok'));
 
 const detailPath = (organizationId: string) =>
-  `/organizations/${organizationId}`;
+  `/organizations/${organizationId}/invitations`;
 
 /** The section of the pending invitations, of the page in sight. */
 const invitationsSection = (page: Page) =>
@@ -167,7 +167,8 @@ test('shows no invitation to a member', async ({ page }) => {
   ]);
   await signIn(page, BIA);
 
-  await page.goto(detailPath(acme));
+  // Not the tab of the invitations, which a member does not see.
+  await page.goto(`/organizations/${acme}/members`);
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Acme' }),

@@ -1,4 +1,5 @@
 import {
+  actionRefusedPath,
   LEFT_ORGANIZATION_NOTICE,
   leftOrganizationPath,
   TASK_ACTION_REFUSED_NOTICE,
@@ -99,6 +100,29 @@ describe('taskSavedPath', () => {
   it('carries the notice, with the id encoded', () => {
     expect(taskSavedPath('a/b')).toBe(
       `/tasks/a%2Fb?notice=${TASK_SAVED_NOTICE}`,
+    );
+  });
+});
+
+const ORGANIZATION_ID = '0198c0de-0000-7000-8000-000000000010';
+
+describe('actionRefusedPath', () => {
+  it('tells the refusal in the tab of the action', () => {
+    expect(
+      actionRefusedPath(
+        ORGANIZATION_ID,
+        'members',
+        'last_owner',
+        'bia@example.com',
+      ),
+    ).toBe(
+      `/organizations/${ORGANIZATION_ID}/members?notice=action-refused&problem=last_owner&email=bia%40example.com`,
+    );
+  });
+
+  it('tells a forbidden in the tab General, which every role sees', () => {
+    expect(actionRefusedPath(ORGANIZATION_ID, 'invitations', 'forbidden')).toBe(
+      `/organizations/${ORGANIZATION_ID}?notice=action-refused&problem=forbidden`,
     );
   });
 });

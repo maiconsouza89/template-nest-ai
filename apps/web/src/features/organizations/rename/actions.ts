@@ -1,6 +1,5 @@
 'use server';
 
-import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { textOf } from '@/lib/form/form-data';
 import {
@@ -8,15 +7,20 @@ import {
   getAuthenticatedApi,
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
+import { organizationSavedPath } from '@/lib/navigation';
 import { organizationPath } from '../organization';
 import { NAME_FIELDS, NAME_MESSAGES } from '../organization-name';
-import { redirectIfForbidden, refusedState } from '../organization-problems';
-import { RENAMED, type RenameFormState } from './rename-form-state';
+import {
+  redirectIfForbidden,
+  redirectToArea,
+  refusedState,
+} from '../organization-problems';
+import type { RenameFormState } from './rename-form-state';
 import { renameOrganization } from './rename-organization.api';
 
 /**
- * Renames the organization of the form, and shows the page again with the
- * new name. The API decides who may: the form is only offered to whom the
+ * Renames the organization of the form, and shows its tab General again
+ * with the new name and the notice that it was saved. The API decides who may: the form is only offered to whom the
  * page says may.
  */
 export async function renameOrganizationAction(
@@ -41,6 +45,5 @@ export async function renameOrganizationAction(
     redirectIfForbidden(organizationId, answer.problem);
     return refusedState(answer.problem, values, NAME_MESSAGES, NAME_FIELDS);
   }
-  refresh();
-  return { values: { name: answer.data.name }, success: RENAMED };
+  redirectToArea(organizationSavedPath(organizationId));
 }

@@ -7,7 +7,7 @@ import { cursorsOf } from '../organization-cursors';
 import {
   type Member,
   type Organization,
-  organizationPath,
+  organizationTabPath,
 } from '../organization';
 import { viewerIdOf } from '../organization-viewer';
 import { removeMemberAction } from './actions';
@@ -35,7 +35,7 @@ export async function RemoveMemberAction({
   if ((await tokenOf(searchParams, 'remove')) !== member.userId) {
     return (
       <Link
-        href={organizationPath(organization.id, {
+        href={organizationTabPath(organization.id, 'members', {
           remove: member.userId,
           ...cursors,
         })}
@@ -57,7 +57,7 @@ export async function RemoveMemberAction({
         email: member.email,
       }}
       confirmLabel="Remover"
-      backHref={organizationPath(organization.id, cursors)}
+      backHref={organizationTabPath(organization.id, 'members', cursors)}
     />
   );
 }

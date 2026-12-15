@@ -5,7 +5,7 @@ import { type SearchParams, tokenOf } from '@/lib/search-params';
 import {
   type Invitation,
   type Organization,
-  organizationPath,
+  organizationTabPath,
 } from '../organization';
 import { canManageInvitations } from '../organization-abilities';
 import { cursorsOf } from '../organization-cursors';
@@ -31,7 +31,7 @@ export async function CancelInvitationAction({
   if ((await tokenOf(searchParams, 'cancelInvitation')) !== invitation.id) {
     return (
       <Link
-        href={organizationPath(organization.id, {
+        href={organizationTabPath(organization.id, 'invitations', {
           cancelInvitation: invitation.id,
           ...cursors,
         })}
@@ -53,7 +53,7 @@ export async function CancelInvitationAction({
         email: invitation.email,
       }}
       confirmLabel="Cancelar convite"
-      backHref={organizationPath(organization.id, cursors)}
+      backHref={organizationTabPath(organization.id, 'invitations', cursors)}
     />
   );
 }

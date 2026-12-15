@@ -19,7 +19,7 @@ import {
 test.describe.configure({ mode: 'serial' });
 
 const ACME = FAKE_ORGANIZATION.id;
-const DETAIL = `/organizations/${ACME}`;
+const DETAIL = `/organizations/${ACME}/members`;
 const QUESTION = `Remover ${BIA} da Acme?`;
 const REMOVED = `${BIA} foi removido da organização`;
 

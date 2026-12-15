@@ -1,5 +1,5 @@
-import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
-import { useFakeApi } from '../../../../test/unit-api';
+import { FAKE_ORGANIZATION } from '../../../test/fake-api';
+import { useFakeApi } from '../../../test/unit-api';
 import { findOrganization } from './find-organization.api';
 
 describe('findOrganization', () => {

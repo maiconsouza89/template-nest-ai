@@ -47,7 +47,7 @@ describe('inviteAction', () => {
     ).rejects.toBe(REDIRECTED);
 
     expect(redirect).toHaveBeenCalledWith(
-      actionRefusedPath(FAKE_ORGANIZATION.id, 'forbidden'),
+      actionRefusedPath(FAKE_ORGANIZATION.id, 'general', 'forbidden'),
     );
   });
 

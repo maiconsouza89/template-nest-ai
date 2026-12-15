@@ -7,10 +7,11 @@ import {
   INVITATION_CANCELLED_NOTICE,
   MEMBER_REMOVED_NOTICE,
   ORGANIZATION_CREATED_NOTICE,
+  ORGANIZATION_SAVED_NOTICE,
   ROLE_CHANGED_NOTICE,
 } from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
-import { ORGANIZATION_PROBLEMS } from '../organization-problems';
+import { ORGANIZATION_PROBLEMS } from './organization-problems';
 
 type Query = Awaited<SearchParams>;
 
@@ -59,6 +60,8 @@ export function noticeOf(query: Query): Notice | null {
         ? { variant: 'success', text: `Organização ${name} criada` }
         : null;
     }
+    case ORGANIZATION_SAVED_NOTICE:
+      return { variant: 'success', text: 'Organização salva' };
     case INVITATION_CANCELLED_NOTICE:
       return email
         ? { variant: 'success', text: `Convite para ${email} cancelado` }

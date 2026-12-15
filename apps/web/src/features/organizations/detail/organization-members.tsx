@@ -8,7 +8,7 @@ import { OrganizationMembersView } from './organization-members-view';
 
 /**
  * The members of the organization, a page of them: the first, or the one
- * after the `membersCursor` of the URL. Inside the `OrganizationDetail`,
+ * after the `membersCursor` of the URL. Inside the `OrganizationTab`,
  * which checked the session.
  */
 export async function OrganizationMembers({
