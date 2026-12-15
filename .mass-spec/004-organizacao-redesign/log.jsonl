@@ -49,3 +49,6 @@
 {"ts": "2026-12-15T21:03:14Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "01-design", "commit": "c8fd6824e86ccd8a6c1782bd8967ee6ec2af50d0", "detail": "task/004-organizacao-redesign/01-design → spec/004-organizacao-redesign"}
 {"ts": "2026-12-15T21:03:16Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "01-design", "detail": "remove"}
 {"ts": "2026-12-15T21:08:28Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "02-api-listas", "commit": "4f1224a040b9c1918745b1c23783baf6772bfb04", "detail": "task/004-organizacao-redesign/02-api-listas → spec/004-organizacao-redesign"}
+{"ts": "2026-12-15T21:08:30Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "02-api-listas", "detail": "remove"}
+{"ts": "2026-12-15T21:09:41Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "03-api-propriedade", "detail": "Q-03-001 (decisao)"}
+{"ts": "2026-12-15T21:14:57Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "03-api-propriedade", "commit": "1458a98b4a310686bc327f3a10987557e01e46a1", "detail": "task/004-organizacao-redesign/03-api-propriedade → spec/004-organizacao-redesign"}
