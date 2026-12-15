@@ -20,3 +20,4 @@
 {"ts": "2026-12-15T19:41:07Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-008 (pergunta)"}
 {"ts": "2026-12-15T19:43:37Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-008 set destination=A"}
 {"ts": "2026-12-15T19:43:41Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "01-design", "commit": "1e2f9d3e6e6873c3d32aae11976488eeb5228c5f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/01-design (task/004-organizacao-redesign/01-design)"}
+{"ts": "2026-12-15T19:43:41Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "02-api-listas", "commit": "5309a2b55db72dde49b5c8078c8322c19ea5eb5b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/02-api-listas (task/004-organizacao-redesign/02-api-listas)"}

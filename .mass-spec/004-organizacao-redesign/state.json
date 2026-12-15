@@ -28,6 +28,12 @@
       "branch": "task/004-organizacao-redesign/01-design",
       "base": "1e2f9d3e6e6873c3d32aae11976488eeb5228c5f",
       "merged": false
+    },
+    "02-api-listas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/02-api-listas",
+      "branch": "task/004-organizacao-redesign/02-api-listas",
+      "base": "5309a2b55db72dde49b5c8078c8322c19ea5eb5b",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -43,7 +49,7 @@
     },
     {
       "task": "02-api-listas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-api-listas"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-api-listas --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "03-api-propriedade",
