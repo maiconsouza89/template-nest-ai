@@ -65,3 +65,5 @@
 {"ts": "2026-12-15T13:13:21Z", "event": "return", "spec": "003-tarefas-redesign", "task": "04-web-criar", "round": 1, "commit": "684f67e39e26900c86f715abdfe900ad72f11909", "detail": "verify accepted"}
 {"ts": "2026-12-15T13:19:25Z", "event": "return", "spec": "003-tarefas-redesign", "task": "03-web-lista", "round": 1, "commit": "774cdeb2e0798a2878c0545a181566318e974312", "detail": "verify accepted"}
 {"ts": "2026-12-15T13:25:16Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "03-web-lista", "commit": "67c6c41c9b08da5a78e77fd7a5c6abf3239b55ff", "detail": "task/003-tarefas-redesign/03-web-lista → spec/003-tarefas-redesign"}
+{"ts": "2026-12-15T13:25:19Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "03-web-lista", "detail": "remove"}
+{"ts": "2026-12-15T13:25:19Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "04-web-criar", "commit": "844bd7accfcc534e3ab50c0bbab0464eb05d6a2f", "detail": "task/003-tarefas-redesign/04-web-criar → spec/003-tarefas-redesign"}
