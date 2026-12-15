@@ -13,14 +13,14 @@
   - Abaixo do alerta fica o link **Tentar de novo**, com o estilo de botão (`buttonVariants`), para o mesmo endereço da página com o token. Um link funciona sem JavaScript e recarrega a página no servidor.
   - O componente recebe o `href` de quem o usa, porque as duas páginas têm endereços diferentes.
 - **`accept-invitation.tsx` e `previewed-invitation.tsx`:** passam a `InvitationUnavailable` o endereço da própria página com o token: `/accept-invitation?token=<token>` e `/register?invitation=<token>`. O endereço é montado com `encodeURIComponent`. Se `src/lib/navigation.ts` já tiver o caminho, ele é reaproveitado.
-- **`apps/web/test/fake-api.ts`:** um controle de teste novo, `POST /__invitations/unavailable`, que faz o preview responder 503 até o próximo `DELETE /__auth`, no molde do `POST /__invitations/limit`. Ganha uma linha no comentário do topo.
+- **`apps/web/test/fake-api.ts`:** um controle de teste novo, `POST /__invitations/unavailable`, que faz o preview responder 503 até o `DELETE /__invitations/unavailable` ou o próximo `DELETE /__auth`, no molde do `POST /__invitations/limit`. O `DELETE /__invitations/unavailable` existe porque o `DELETE /__auth` também esquece os convites, e o teste precisa do convite depois que a API volta. Ganha uma linha no comentário do topo.
 
 ## Passos
 
 1. **Aceitação, em `apps/web/test/e2e/invitations.e2e-spec.ts` e em `sign-up-from-invitation.e2e-spec.ts`:** um teste `CA-33` em cada arquivo, com um convite válido e `POST /__invitations/unavailable`.
    - A página mostra "Não foi possível carregar o convite agora." e "Tente de novo em instantes.", com o link **Tentar de novo**.
    - A página não mostra "Algo deu errado".
-   - Depois do `DELETE /__auth`, o clique em **Tentar de novo** mostra o convite.
+   - Depois do `DELETE /__invitations/unavailable`, o clique em **Tentar de novo** mostra o convite.
 
    Ao fim, os dois falham, porque a página de erro genérica aparece.
 2. **Unitário, em `preview-invitation.api.spec.ts`**, contra a API falsa: o 503 dá `{ status: 'unavailable' }`, e a falta de resposta (a API falsa parada, ou uma porta fechada, como nos outros specs de dados que testam o `answerOf`) também. Os casos de hoje continuam.

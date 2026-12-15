@@ -34,9 +34,32 @@
       "branch": "task/004-organizacao-redesign/02-api-listas",
       "base": "5309a2b55db72dde49b5c8078c8322c19ea5eb5b",
       "merged": false
+    },
+    "03-api-propriedade": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/03-api-propriedade",
+      "branch": "task/004-organizacao-redesign/03-api-propriedade",
+      "base": "20f2915c1c4427f86832b4ad8f4d162aae2b59f8",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "01-design",
+      "round": 1,
+      "head": "1e2f9d3e6e6873c3d32aae11976488eeb5228c5f",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/01-design/.mass-spec/004-organizacao-redesign/tasks/01-design/briefings/implement-round-01.md",
+      "at": "2026-12-15T19:43:45Z"
+    },
+    {
+      "type": "verify",
+      "task": "02-api-listas",
+      "round": 1,
+      "head": "c9e4d1170152d468bb6f4788ffd0b770dfcc7f92",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/02-api-listas/.mass-spec/004-organizacao-redesign/tasks/02-api-listas/briefings/verify-round-01.md",
+      "at": "2026-12-15T20:12:13Z"
+    }
+  ],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
     "head": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
@@ -45,15 +68,19 @@
   "next": [
     {
       "task": "01-design",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-design --type implement e disparar o implementador com o briefing."
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 01-design verifying --summary \"...\""
     },
     {
       "task": "02-api-listas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-api-listas --type implement e disparar o implementador com o briefing."
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-api-listas verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-api-listas fixing"
     },
     {
       "task": "03-api-propriedade",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-api-propriedade"
+      "do": "Verificada; o merge espera 01-design, 02-api-listas (ordem dos merges)."
+    },
+    {
+      "task": "04-web-convite-indisponivel",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-web-convite-indisponivel"
     }
   ]
 }
