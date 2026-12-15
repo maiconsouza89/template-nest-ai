@@ -3,13 +3,14 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `003-tarefas-redesign`
+**Spec ativa:** `004-organizacao-redesign`
 
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
+| `004-organizacao-redesign` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -56,6 +57,15 @@
 - Vocabulário: o glossário passou a ter **Task da spec** (a unidade do breakdown) e **Task do Turborepo**, e "task" sozinho não se usa nos documentos (`docs/glossario.md`, mudança feita antes do `init` desta spec, ainda não commitada).
 - Fato relevante ao brief: o arquivo Figma `andaime-ai` não tem telas de tarefas; o F09 Notas, com os estados de lista, busca, criação, detalhe, edição e exclusão, está na página Arquivo; a página Componentes tem Table, Empty, InputGroup, Badge, Tabs, Alert Dialog, Avatar e Select, e não tem Calendar, DatePicker nem Popover (lido pelo `get_metadata` em 2026-12-14). As seções de telas têm nomes de assunto ("Shell · menu lateral, Início, 404 e erro"), não números de fluxo, e o frame "Conventions" (`154:7`) de Telas no computador define nomes, larguras e montagem.
 - Fato relevante ao brief: o web edita o prazo com `<input type="datetime-local">` (`apps/web/src/features/tasks/create/create-task-form.tsx`, `edit/edit-task-form.tsx`); `/tasks/new` é o único formulário de tarefas fora do `<Suspense>` (`docs/web/reference/arquitetura.md`, tabela de Cache Components).
+
+### `discover` · commit `1da495f` (spec `004-organizacao-redesign`)
+
+- Desde `8a13e23`, nem a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) nem esta skill mudaram; idioma, documentação de agente e fluxo de spec seguem os das descobertas acima (`git diff --stat 8a13e23 HEAD`). A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a API permite um ou mais `owner`s por organização, com a regra "ao menos um" (`LastOwnerError`, 409 `last_owner`); não há rota para excluir uma organização nem para transferir a propriedade (`docs/api/reference/organizacoes.md`, O último owner e Rotas; `apps/api/src/organizations/organizations.service.ts`). Tarefas, vínculos e convites têm `ON DELETE CASCADE` para `organizations` (`apps/api/src/tasks/tasks.table.ts`, `apps/api/src/organizations/organizations.table.ts`).
+- Fato relevante ao brief: o único e-mail de organização é `organization-invitation` (`apps/api/src/mail/templates/`, `organization-invitation.mailer.ts`); os e-mails "propriedade transferida" e "removido da organização" já têm frames no Figma, desenhados na etapa 3 da `002-redesign-saas` (`.mass-spec/002-redesign-saas/spec.md`, Design no Figma).
+- Fato relevante ao brief: no web, a organização é uma página só, `/organizations/<id>`, com renomear, membros, convites e sair em seções; confirmações por parâmetro na URL (`?remove=`, `?leave=1`, `?cancelInvitation=`, `?changeRole=`) com o `ConfirmCard`; listas por cursor na URL ("Mais membros", "Mais convites", "Próxima página"); ações escondidas pelo papel em `apps/web/src/features/organizations/organization-abilities.ts`; um fluxo por ação em `apps/web/src/features/organizations/` (`list`, `create`, `detail`, `rename`, `invite`, `change-role`, `remove-member`, `leave`). Documentado em `docs/web/reference/organizacoes.md`.
+- Fato relevante ao brief: o bug #79 vem de `previewInvitation()` (`apps/web/src/features/invitations/preview-invitation.api.ts`), a única função de dados que lança em vez de devolver um `ApiAnswer`; `accept-invitation.tsx` e `previewed-invitation.tsx` não a capturam, e a página de erro genérica aparece. `docs/web/reference/paginas-de-conta.md`, Aceitar convite, documenta isso como esperado.
+- Fato relevante ao brief: a conta não tem nome (`apps/api/src/users/users.table.ts`); membros e quem convidou aparecem pelo email. A resposta do convite traz `invitedBy` só com o `id` (`apps/api/src/organizations/organizations.mapper.ts`).
 
 ### `plan`, onda 2 · commit `fdac713` (spec `003-tarefas-redesign`)
 

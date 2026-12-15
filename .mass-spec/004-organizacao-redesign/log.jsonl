@@ -1,0 +1,17 @@
+{"ts": "2026-12-15T19:24:49Z", "event": "init", "spec": "004-organizacao-redesign", "detail": "organizacao-redesign"}
+{"ts": "2026-12-15T19:25:03Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec discover → specify"}
+{"ts": "2026-12-15T19:27:17Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-002 (pergunta)"}
+{"ts": "2026-12-15T19:28:08Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-002"}
+{"ts": "2026-12-15T19:28:08Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-003 (pergunta)"}
+{"ts": "2026-12-15T19:28:33Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-003"}
+{"ts": "2026-12-15T19:28:33Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-004 (gate)"}
+{"ts": "2026-12-15T19:29:05Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "spec"}
+{"ts": "2026-12-15T19:29:05Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-004"}
+{"ts": "2026-12-15T19:29:05Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-15T19:33:55Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-005 (gate)"}
+{"ts": "2026-12-15T19:35:10Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "breakdown"}
+{"ts": "2026-12-15T19:35:10Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-005"}
+{"ts": "2026-12-15T19:35:10Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-15T19:37:57Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-006 (gate)"}
+{"ts": "2026-12-15T19:39:23Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-1"}
+{"ts": "2026-12-15T19:39:23Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-006"}
