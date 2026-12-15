@@ -1,7 +1,10 @@
 {
   "task": "02-api-listas",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "c9e4d1170152d468bb6f4788ffd0b770dfcc7f92"
+  },
+  "proposals": [],
+  "last_return": "Commit c9e4d11 (feat(organizations)!): q, ordem por entrada e cursor opaco nos membros, com índice e migration; memberCount e ownerCount; invitedBy { id, email }; pnpm generate; fake-api e fixtures do web. Checks todos passando. Desvios: cursor leva a entrada em texto com microssegundos (to_char); emails em minúsculas no CA-09; tasks.schemas.ts passa a usar o searchQuerySchema comum de http/pagination.ts."
 }
