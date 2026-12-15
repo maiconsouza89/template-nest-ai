@@ -57,7 +57,9 @@ describe('OrganizationMembersView', () => {
 
     expect(
       screen.getByRole('link', { name: 'Mais membros' }).getAttribute('href'),
-    ).toBe(`/organizations/${ACME.id}?membersCursor=${MEMBERS[1].userId}`);
+    ).toBe(
+      `/organizations/${ACME.id}/members?membersCursor=${MEMBERS[1].userId}`,
+    );
   });
 
   it('has no link on the last page', () => {

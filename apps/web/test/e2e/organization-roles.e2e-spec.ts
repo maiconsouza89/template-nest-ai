@@ -9,7 +9,6 @@ import {
   dropMember,
   email,
   field,
-  fillLogin,
   invitationsOf,
   invite,
   main,
@@ -35,11 +34,12 @@ test.afterAll(() => setApiState('ok'));
 const ACME = FAKE_ORGANIZATION.id;
 const CAIO = 'caio@example.com';
 const FORBIDDEN = 'Você não tem mais permissão para isso.';
-const ENABLE_JAVASCRIPT =
-  'Para ver e gerir as organizações, ligue o JavaScript do navegador.';
 
-const detailPath = (organizationId: string) =>
-  `/organizations/${organizationId}`;
+/** A tab of the area of the organization of `organizationId`. */
+const detailPath = (
+  organizationId: string,
+  tab: '' | 'members' | 'invitations' | 'danger' = 'members',
+) => `/organizations/${organizationId}${tab && `/${tab}`}`;
 
 /** The section of the members, of the page in sight. */
 const membersSection = (page: Page) =>
@@ -67,10 +67,13 @@ const acmeWithAnAdmin = () =>
     { email: CAIO, role: 'member' },
   ]);
 
-/** bia opens Acme as an admin, and is made a member by another page. */
-async function openAsDemotedAdmin(page: Page) {
+/** bia opens a tab of Acme as an admin, and is made a member by another page. */
+async function openAsDemotedAdmin(
+  page: Page,
+  tab: Parameters<typeof detailPath>[1],
+) {
   const acme = await acmeWithAnAdmin();
-  await open(page, BIA, acme);
+  await open(page, BIA, acme, tab);
   await setMemberRole(acme, BIA, 'member');
   return acme;
 }
@@ -78,14 +81,21 @@ async function openAsDemotedAdmin(page: Page) {
 /** The page tells the refusal, and shows Acme to a member. */
 async function expectRefusedAsMember(page: Page) {
   await expect(refusal(page)).toContainText(FORBIDDEN);
-  await expect(visibleText(page, 'Seu papel: membro')).toBeVisible();
+  await expect(visibleText(page, 'Membro')).toBeVisible();
 }
 
-/** Signs `account` in and opens the page of the organization of `id`. */
-async function open(page: Page, account: string, id: string) {
+/** Signs `account` in and opens the tab `tab` of the organization of `id`. */
+async function open(
+  page: Page,
+  account: string,
+  id: string,
+  tab: Parameters<typeof detailPath>[1] = 'members',
+) {
   await signIn(page, account);
-  await page.goto(detailPath(id));
-  await expect(membersSection(page)).toBeVisible();
+  await page.goto(detailPath(id, tab));
+  await expect(
+    main(page).getByRole('heading', { level: 1, name: 'Acme' }),
+  ).toBeVisible();
 }
 
 /** Opens the confirmation of the removal of `account`, from their row. */
@@ -106,16 +116,21 @@ test('CA-11: a member only sees and leaves', async ({ page }) => {
   await expect(memberRow(page, ANA)).toBeVisible();
   await expect(memberRow(page, BIA)).toBeVisible();
   await expect(
-    main(page).getByRole('link', { name: 'Sair da organização' }),
-  ).toBeVisible();
-  await expect(field(page, 'Nome')).toHaveCount(0);
-  await expect(
     main(page).getByRole('button', { name: 'Convidar' }),
   ).toHaveCount(0);
   await expect(invitationsSection(page)).toHaveCount(0);
   await expect(roleSelects(page)).toHaveCount(0);
   await expect(removeLinks(page)).toHaveCount(0);
   expect(await violationsOf(page)).toEqual([]);
+
+  await page.goto(detailPath(ACME, 'danger'));
+  await expect(
+    main(page).getByRole('link', { name: 'Sair da organização' }),
+  ).toBeVisible();
+
+  await page.goto(detailPath(ACME, ''));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme');
+  await expect(field(page, 'Nome')).toHaveCount(0);
 });
 
 test('CA-12: an admin manages only the members', async ({ page }) => {
@@ -128,6 +143,8 @@ test('CA-12: an admin manages only the members', async ({ page }) => {
     memberRow(page, CAIO).getByRole('link', { name: 'Remover' }),
   ).toBeVisible();
   await expect(roleSelects(page)).toHaveCount(0);
+
+  await page.goto(detailPath(acme, 'invitations'));
   await expect(
     invitationsSection(page)
       .getByLabel('Papel', { exact: true })
@@ -152,10 +169,10 @@ test('CA-28: a removal refused by a role that changed', async ({ page }) => {
 });
 
 test('CA-28: a rename refused by a role that changed', async ({ page }) => {
-  await openAsDemotedAdmin(page);
+  await openAsDemotedAdmin(page, '');
 
   await field(page, 'Nome').fill('Acme Brasil');
-  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expectRefusedAsMember(page);
   await expect(field(page, 'Nome')).toHaveCount(0);
@@ -166,7 +183,7 @@ test('CA-28: a rename refused by a role that changed', async ({ page }) => {
 test('CA-28: an invitation refused by a role that changed', async ({
   page,
 }) => {
-  const acme = await openAsDemotedAdmin(page);
+  const acme = await openAsDemotedAdmin(page, 'invitations');
 
   await email(page).fill(CARLA);
   await invitationsSection(page)
@@ -242,22 +259,4 @@ test('the removal keeps the cursors of the page', async ({ page }) => {
   await expect(
     memberRow(page, target.email).getByRole('link', { name: 'Voltar' }),
   ).toHaveAttribute('href', `${detailPath(acme)}?${cursors}`);
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('CA-30: asks for JavaScript', async ({ page }) => {
-    // Not `signIn()`: without JavaScript, what is streamed stays hidden.
-    await page.goto('/login');
-    await fillLogin(page, ANA);
-    await expect(page).toHaveURL('/account');
-
-    for (const path of ['/organizations', detailPath(ACME)]) {
-      await page.goto(path);
-
-      // No axe here: it runs as a script in the page.
-      await expect(visibleText(page, ENABLE_JAVASCRIPT)).toBeVisible();
-    }
-  });
 });

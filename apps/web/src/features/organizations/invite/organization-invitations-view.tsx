@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {
   type Invitation,
   type Organization,
-  organizationPath,
+  organizationTabPath,
 } from '../organization';
 import { InvitationRow } from './invitation-row';
 import type { InvitationPage } from './list-invitations.api';
@@ -52,7 +52,7 @@ export function OrganizationInvitationsView({
       )}
       {page?.nextCursor && (
         <Link
-          href={organizationPath(organization.id, {
+          href={organizationTabPath(organization.id, 'invitations', {
             invitationsCursor: page.nextCursor,
           })}
           className="self-start underline"

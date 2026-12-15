@@ -6,6 +6,7 @@ import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
 import { leaveOrganizationAction } from './actions';
 
+vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/lib/session/active-organization', () => ({
   syncActiveOrganization: vi.fn(),
@@ -57,7 +58,7 @@ describe('leaveOrganizationAction', () => {
 
     expect(syncActiveOrganization).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith(
-      actionRefusedPath(FAKE_ORGANIZATION.id, 'last_owner'),
+      actionRefusedPath(FAKE_ORGANIZATION.id, 'danger', 'last_owner'),
     );
   });
 });

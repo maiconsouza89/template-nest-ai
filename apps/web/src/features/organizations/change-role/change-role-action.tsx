@@ -8,7 +8,7 @@ import {
   type Member,
   type Organization,
   ORGANIZATION_ROLES,
-  organizationPath,
+  organizationTabPath,
   roleLabel,
 } from '../organization';
 import { viewerIdOf } from '../organization-viewer';
@@ -88,13 +88,13 @@ export async function ChangeRoleAction({
         action={changeRoleAction}
         hidden={{ ...hidden, role }}
         confirmLabel="Deixar de ser proprietário"
-        backHref={organizationPath(organization.id, cursors)}
+        backHref={organizationTabPath(organization.id, 'members', cursors)}
       />
     );
   }
   return (
     <Form
-      action={organizationPath(organization.id)}
+      action={organizationTabPath(organization.id, 'members')}
       scroll={false}
       className="flex items-center gap-2"
     >

@@ -17,7 +17,7 @@ import {
 test.describe.configure({ mode: 'serial' });
 
 const ACME = FAKE_ORGANIZATION.id;
-const DETAIL = `/organizations/${ACME}`;
+const DETAIL = `/organizations/${ACME}/danger`;
 const QUESTION = 'Sair da Acme?';
 const LAST_OWNER =
   'A organização precisa de outro proprietário. Promova outro membro antes.';
@@ -68,7 +68,7 @@ test('CA-20: the last owner cannot leave', async ({ page }) => {
   const refused = main(page).getByRole('alert').filter({ visible: true });
   await expect(refused).toContainText(LAST_OWNER);
   expect(new URL(page.url()).pathname).toBe(DETAIL);
-  await expect(visibleText(page, 'Seu papel: proprietário')).toBeVisible();
+  await expect(visibleText(page, 'Proprietário')).toBeVisible();
   expect(await membersOfAcme()).toContain(ANA);
   expect(await violationsOf(page)).toEqual([]);
 });

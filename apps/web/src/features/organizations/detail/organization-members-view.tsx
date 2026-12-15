@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {
   type Member,
   type Organization,
-  organizationPath,
+  organizationTabPath,
 } from '../organization';
 import type { MemberPage } from './list-members.api';
 import { MemberRow } from './member-row';
@@ -34,7 +34,7 @@ export function OrganizationMembersView({
       </ul>
       {page.nextCursor && (
         <Link
-          href={organizationPath(organization.id, {
+          href={organizationTabPath(organization.id, 'members', {
             membersCursor: page.nextCursor,
           })}
           className="self-start underline"

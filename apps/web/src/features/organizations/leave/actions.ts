@@ -10,20 +10,21 @@ import {
   getAuthenticatedApi,
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
-import { organizationPath } from '../organization';
+import { organizationTabPath } from '../organization';
+import { redirectToArea } from '../organization-problems';
 import { leaveOrganization } from './leave-organization.api';
 
 /**
  * The account leaves the organization of the confirmation, and goes to the
- * list of its organizations with the notice; or back to the page of the
- * organization with why the API refused it. The name is only for the notice.
+ * list of its organizations with the notice; or back to its tab Danger zone
+ * with why the API refused it. The name is only for the notice.
  */
 export async function leaveOrganizationAction(
   formData: FormData,
 ): Promise<void> {
   const organizationId = textOf(formData, 'organizationId');
   const name = textOf(formData, 'name');
-  const page = organizationPath(organizationId);
+  const page = organizationTabPath(organizationId, 'danger');
 
   const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(page));
@@ -37,5 +38,5 @@ export async function leaveOrganizationAction(
     await syncActiveOrganization();
     redirect(leftOrganizationPath(name));
   }
-  redirect(actionRefusedPath(organizationId, code));
+  redirectToArea(actionRefusedPath(organizationId, 'danger', code));
 }

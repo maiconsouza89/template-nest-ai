@@ -12,8 +12,8 @@ import {
   getAuthenticatedApi,
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
-import { organizationPath } from '../organization';
-import { redirectIfForbidden } from '../organization-problems';
+import { organizationTabPath } from '../organization';
+import { redirectIfForbidden, redirectToArea } from '../organization-problems';
 import { cancelInvitation } from './cancel-invitation.api';
 import { inviteMember } from './invite.api';
 import { inviteAnswerState } from './invite-answer';
@@ -53,7 +53,7 @@ export async function inviteAction(
   }
   const { email, role } = parsed.data;
 
-  const page = organizationPath(organizationId);
+  const page = organizationTabPath(organizationId, 'invitations');
   const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(page));
   const answer = await inviteMember(api, organizationId, email, role);
@@ -69,8 +69,8 @@ export async function inviteAction(
 }
 
 /**
- * Cancels the invitation of the confirmation, and goes back to the page of
- * the organization: with the notice of the cancel, or with why the API
+ * Cancels the invitation of the confirmation, and goes back to the
+ * invitations of the organization: with the notice of the cancel, or with why the API
  * refused it. The API decides who may; the email is only for the notice.
  */
 export async function cancelInvitationAction(
@@ -79,15 +79,20 @@ export async function cancelInvitationAction(
   const organizationId = textOf(formData, 'organizationId');
   const invitationId = textOf(formData, 'invitationId');
   const email = textOf(formData, 'email');
-  const page = organizationPath(organizationId);
+  const page = organizationTabPath(organizationId, 'invitations');
 
   const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(page));
   const answer = await cancelInvitation(api, organizationId, invitationId);
   if (answer.status === 401) await endRefusedSession(page);
-  redirect(
+  redirectToArea(
     answer.ok
       ? invitationCancelledPath(organizationId, email)
-      : actionRefusedPath(organizationId, problemCode(answer.problem), email),
+      : actionRefusedPath(
+          organizationId,
+          'invitations',
+          problemCode(answer.problem),
+          email,
+        ),
   );
 }

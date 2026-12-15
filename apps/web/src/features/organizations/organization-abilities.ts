@@ -1,4 +1,4 @@
-import type { OrganizationRole } from './organization';
+import type { OrganizationRole, OrganizationTabName } from './organization';
 
 // What the pages offer to the role of the account in an organization: the
 // mirror of the `OrganizationsPolicy` of the API, which still decides.
@@ -29,3 +29,10 @@ export const invitableRoles = (
 /** Whether the role may list and cancel the pending invitations. */
 export const canManageInvitations = (role: OrganizationRole) =>
   role === 'owner' || role === 'admin';
+
+/** Whether the role may transfer the ownership and delete the organization. */
+export const canManageOwnership = (role: OrganizationRole) => role === 'owner';
+
+/** Whether the role sees the tab `tab`: only the invitations depend on it. */
+export const canSeeTab = (role: OrganizationRole, tab: OrganizationTabName) =>
+  tab !== 'invitations' || canManageInvitations(role);

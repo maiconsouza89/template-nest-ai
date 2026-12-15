@@ -1,8 +1,10 @@
 import {
   canChangeRoles,
   canManageInvitations,
+  canManageOwnership,
   canRemove,
   canRename,
+  canSeeTab,
   invitableRoles,
 } from './organization-abilities';
 
@@ -71,6 +73,39 @@ describe('organization abilities', () => {
 
     it('denies a member', () => {
       expect(canRemove('member', 'member')).toBe(false);
+    });
+  });
+
+  describe('canManageOwnership', () => {
+    it('allows an owner', () => {
+      expect(canManageOwnership('owner')).toBe(true);
+    });
+
+    it('denies an admin and a member', () => {
+      expect(canManageOwnership('admin')).toBe(false);
+      expect(canManageOwnership('member')).toBe(false);
+    });
+  });
+
+  describe('canSeeTab', () => {
+    it('shows every tab to an owner and an admin', () => {
+      for (const role of ['owner', 'admin'] as const) {
+        for (const tab of [
+          'general',
+          'members',
+          'invitations',
+          'danger',
+        ] as const) {
+          expect(canSeeTab(role, tab)).toBe(true);
+        }
+      }
+    });
+
+    it('hides the invitations from a member, and only them', () => {
+      expect(canSeeTab('member', 'invitations')).toBe(false);
+      expect(canSeeTab('member', 'general')).toBe(true);
+      expect(canSeeTab('member', 'members')).toBe(true);
+      expect(canSeeTab('member', 'danger')).toBe(true);
     });
   });
 });

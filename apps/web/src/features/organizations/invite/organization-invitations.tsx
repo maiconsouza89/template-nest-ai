@@ -21,7 +21,7 @@ interface OrganizationInvitationsProps {
 /**
  * The pending invitations of the organization, a page of them: the first,
  * or the one after the `invitationsCursor` of the URL, with the form to
- * invite. Only for an owner or an admin. Inside the `OrganizationDetail`,
+ * invite. Only for an owner or an admin. Inside the `OrganizationTab`,
  * which checked the session.
  */
 export async function OrganizationInvitations({

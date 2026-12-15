@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { organizationInitials } from './organization-initials';
+import { render } from '@testing-library/react';
+import {
+  OrganizationAvatar,
+  organizationInitials,
+} from './organization-avatar';
 
 describe('organizationInitials', () => {
   it('takes the first two letters of the name', () => {
@@ -20,5 +23,16 @@ describe('organizationInitials', () => {
 
   it('keeps an emoji whole', () => {
     expect(organizationInitials('A🚀 Labs')).toBe('A🚀');
+  });
+});
+
+describe('OrganizationAvatar', () => {
+  it('shows the initials, hidden from assistive technology', () => {
+    const { container } = render(<OrganizationAvatar name="Acme" />);
+
+    const avatar = container.firstElementChild!;
+    expect(avatar.textContent).toBe('AC');
+    expect(avatar.getAttribute('aria-hidden')).toBe('true');
+    expect(avatar.classList).toContain('rounded-lg');
   });
 });

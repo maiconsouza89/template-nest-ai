@@ -13,7 +13,7 @@ const ACME: Organization = {
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
 };
-const PAGE = `/organizations/${ACME.id}`;
+const PAGE = `/organizations/${ACME.id}/danger`;
 const MEMBERS = '0198c0de-0000-7000-8000-000000000002';
 const INVITATIONS = '0198c0de-0000-7000-8000-000000000003';
 

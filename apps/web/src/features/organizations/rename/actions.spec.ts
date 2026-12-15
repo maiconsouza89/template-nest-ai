@@ -1,5 +1,6 @@
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { actionRefusedPath } from '@/lib/navigation';
+import { actionRefusedPath, organizationSavedPath } from '@/lib/navigation';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
@@ -35,6 +36,31 @@ describe('renameOrganizationAction', () => {
       });
   });
 
+  beforeEach(() => {
+    vi.mocked(refresh).mockClear();
+  });
+
+  it('renders the area again and goes to the tab General with the notice', async () => {
+    vi.mocked(getAuthenticatedApi).mockResolvedValue(
+      fake.client(await fake.signIn('ana@example.com')),
+    );
+
+    await expect(
+      renameOrganizationAction(
+        initialRenameState('Acme'),
+        renameForm('Acme Brasil'),
+      ),
+    ).rejects.toBe(REDIRECTED);
+
+    expect(refresh).toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(
+      organizationSavedPath(FAKE_ORGANIZATION.id),
+    );
+    expect(organizationSavedPath(FAKE_ORGANIZATION.id)).toBe(
+      `/organizations/${FAKE_ORGANIZATION.id}?notice=organization-saved`,
+    );
+  });
+
   it('shows the page again with the refusal, when the role no longer may', async () => {
     await fake.addMember(BIA, 'member');
     vi.mocked(getAuthenticatedApi).mockResolvedValue(
@@ -49,7 +75,7 @@ describe('renameOrganizationAction', () => {
     ).rejects.toBe(REDIRECTED);
 
     expect(redirect).toHaveBeenCalledWith(
-      actionRefusedPath(FAKE_ORGANIZATION.id, 'forbidden'),
+      actionRefusedPath(FAKE_ORGANIZATION.id, 'general', 'forbidden'),
     );
   });
 

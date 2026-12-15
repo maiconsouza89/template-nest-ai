@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ConfirmCard } from '@/components/confirm/confirm-card';
 import { buttonVariants } from '@/components/ui/button';
 import type { SearchParams } from '@/lib/search-params';
-import { type Organization, organizationPath } from '../organization';
+import { type Organization, organizationTabPath } from '../organization';
 import { cursorsOf } from '../organization-cursors';
 import { leaveOrganizationAction } from './actions';
 
@@ -36,11 +36,14 @@ export async function LeaveOrganization({
           action={leaveOrganizationAction}
           hidden={{ organizationId: organization.id, name: organization.name }}
           confirmLabel="Sair"
-          backHref={organizationPath(organization.id, cursors)}
+          backHref={organizationTabPath(organization.id, 'danger', cursors)}
         />
       ) : (
         <Link
-          href={organizationPath(organization.id, { leave: '1', ...cursors })}
+          href={organizationTabPath(organization.id, 'danger', {
+            leave: '1',
+            ...cursors,
+          })}
           scroll={false}
           className={`self-start ${buttonVariants({ variant: 'outline' })}`}
         >

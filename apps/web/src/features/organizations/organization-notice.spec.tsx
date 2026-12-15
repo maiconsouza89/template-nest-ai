@@ -106,6 +106,13 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'organization-created' })).toBeNull();
   });
 
+  it('tells the organization was saved', () => {
+    expect(noticeOf({ notice: 'organization-saved' })).toEqual({
+      variant: 'success',
+      text: 'Organização salva',
+    });
+  });
+
   it('tells nothing without a notice it knows', () => {
     expect(noticeOf({})).toBeNull();
     expect(noticeOf({ notice: 'other' })).toBeNull();
