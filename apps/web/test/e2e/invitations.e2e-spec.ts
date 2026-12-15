@@ -7,6 +7,7 @@ import {
   invite,
   limitInvitationPreviews,
   main,
+  makeInvitationPreviewsUnavailable,
   membersOfAcme,
   password,
   requestsTo,
@@ -40,6 +41,9 @@ const signInLink = (page: Page) =>
   main(page).getByRole('link', { name: 'Entrar' });
 const signOutAndContinue = (page: Page) =>
   page.getByRole('button', { name: 'Sair e continuar' });
+
+const retry = (page: Page) =>
+  main(page).getByRole('link', { name: 'Tentar de novo' });
 
 /** Signs in as `account`, then opens the link of a new invitation to bia. */
 async function openSignedIn(page: Page, account: string = BIA) {
@@ -165,6 +169,49 @@ test.describe('the page of the link of an invitation', () => {
       'Muitas tentativas. Aguarde um minuto e tente de novo.',
     );
     await expect(signInLink(page)).toHaveCount(0);
+  });
+
+  test('CA-33: with the API down, shows the invitation unavailable and retries', async ({
+    page,
+  }) => {
+    const link = await invite();
+    await makeInvitationPreviewsUnavailable(true);
+
+    await page.goto(link);
+
+    await expect(main(page)).toContainText(
+      'Não foi possível carregar o convite agora.',
+    );
+    await expect(main(page)).toContainText('Tente de novo em instantes.');
+    await expect(retry(page)).toHaveAttribute('href', link);
+    await expect(page.getByText('Algo deu errado')).toHaveCount(0);
+    expect(await violationsOf(page)).toEqual([]);
+
+    await makeInvitationPreviewsUnavailable(false);
+    await retry(page).click();
+
+    await expect(main(page)).toContainText(INVITED);
+    await expect(retry(page)).toHaveCount(0);
+  });
+
+  test('CA-33: with the API down and a session, shows the invitation unavailable', async ({
+    page,
+  }) => {
+    await signIn(page, BIA);
+    const link = await invite();
+    await setApiState('offline');
+
+    await page.goto(link);
+
+    await expect(main(page)).toContainText(
+      'Não foi possível carregar o convite agora.',
+    );
+    await expect(page.getByText('Algo deu errado')).toHaveCount(0);
+
+    await setApiState('ok');
+    await retry(page).click();
+
+    await expect(accept(page)).toBeVisible();
   });
 
   test('tells when the API does not answer the acceptance', async ({

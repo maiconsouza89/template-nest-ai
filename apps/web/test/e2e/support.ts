@@ -359,6 +359,13 @@ export async function limitInvitationPreviews(): Promise<void> {
   await fakeApi('/__invitations/limit', 'POST');
 }
 
+/** Makes the preview of an invitation answer 503, or answer again. */
+export async function makeInvitationPreviewsUnavailable(
+  unavailable: boolean,
+): Promise<void> {
+  await fakeApi('/__invitations/unavailable', unavailable ? 'POST' : 'DELETE');
+}
+
 /** Makes `email` a member of the organization of `organizationId`, as `role`. */
 export async function addMember(
   organizationId: string,
