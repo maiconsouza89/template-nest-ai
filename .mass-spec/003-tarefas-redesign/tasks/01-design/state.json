@@ -1,7 +1,10 @@
 {
   "task": "01-design",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "b8f268ed0b39ac8673df526d73203aaaad0be700"
+  },
+  "proposals": [],
+  "last_return": "Commit b8f268e (só .mass-spec). Entrega no Figma 8SjHWJkycDnfMhSkUfLpI2: 22 frames 1440 (seção 362:1080), 7 frames 390 (368:5302), seção DatePicker (360:1205) e 3 ícones. Checks todos exit 0. Desvios: nomes sem 'default'; os 3 frames '/ dark' não criados (29 frames, não 32, pela regra de Conventions); tabela de 5 colunas montada com TableHead/TableCell, sem o componente Table; skeleton só nas linhas; textos inventados (rótulo Hora e descrição, '—', descrição da busca vazia, 'Não dá para desfazer.'); defeito prévio da biblioteca em AlertDialogContent stacked contornado com override."
 }
