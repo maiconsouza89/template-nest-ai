@@ -141,14 +141,15 @@ test('shows the title of the notice as text', async ({ page }) => {
   await expect(notice.locator('b')).toHaveCount(0);
 });
 
-test('the notice goes away on a filter', async ({ page }) => {
+test('the notice goes away on a tab', async ({ page }) => {
+  // Another task: without any, the list has no tabs, only the first use.
+  await createTask({ title: 'Revisar contrato' });
   const id = await askToDelete(page, 'Escrever o relatório');
   await confirm(page).click();
   await expect(visibleAlert(page, 'status')).toBeVisible();
 
   await main(page)
-    .getByRole('navigation', { name: 'Filtrar por status' })
-    .getByRole('link', { name: 'Concluída' })
+    .getByRole('tab', { name: /^Concluída/ })
     .click();
 
   await expect(page).toHaveURL('/tasks?status=done');

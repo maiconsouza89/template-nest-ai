@@ -1,7 +1,10 @@
 {
   "task": "03-web-lista",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "774cdeb2e0798a2878c0545a181566318e974312"
+  },
+  "proposals": [],
+  "last_return": "Commit 774cdeb. /tasks com tabela, abas com contagem, busca, vazios e Skeleton; formatDue, isOverdue, TaskPerson, taskListQueryOf/taskListPath, countTasks; shadcn table, tabs, input-group, empty sem edição à mão e sem dependência nova. CA-08..12 em e2e com ID no nome. Checks todos exit 0 (e2e 3913/4913; web 269). /simplify e /code-review aplicados. Desvios: editou test/e2e/task-delete.e2e-spec.ts (da 06) porque o teste usava os links antigos de filtro; abas marcam aria-selected (Base UI), não aria-current; tooltip da pessoa sempre presente; título do skeleton 'Tarefas'; Limpar busca com cn(buttonVariants); campo de busca remonta com key={q}. Docs no integrate: tarefas.md, componentes.md, testes.md."
 }
