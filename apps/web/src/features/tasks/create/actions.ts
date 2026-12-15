@@ -12,7 +12,7 @@ import {
 } from '@/lib/session/current-user';
 import { loginPath } from '@/lib/session/safe-next';
 import type { TaskStatus } from '../task';
-import { TASK_MESSAGES, type TaskValues, toDueAt } from '../task-fields';
+import { TASK_MESSAGES, type TaskFormValues, toDueAt } from '../task-fields';
 import { refusedState } from '../task-problems';
 import type { CreateFormState } from './create-form-state';
 import { createTask } from './create-task.api';
@@ -27,20 +27,23 @@ export async function createTaskAction(
   _previous: CreateFormState,
   formData: FormData,
 ): Promise<CreateFormState> {
-  const values: TaskValues = {
+  const values: TaskFormValues = {
     title: textOf(formData, 'title'),
     // A form sends the line breaks of a `<textarea>` as `\r\n`: the limit
     // of the API, and of the field, counts each as one character.
     description: textOf(formData, 'description').replaceAll('\r\n', '\n'),
     status: textOf(formData, 'status'),
-    dueAt: textOf(formData, 'dueAt'),
+    assigneeId: textOf(formData, 'assigneeId'),
+    dueDate: textOf(formData, 'dueDate'),
+    dueTime: textOf(formData, 'dueTime'),
   };
   // Only what stops a call that cannot work: the rules are of the API.
   if (values.title.trim() === '') {
     return { values, fieldErrors: { title: TASK_MESSAGES.title.missing } };
   }
-  const dueAt = toDueAt(values.dueAt);
-  if (values.dueAt !== '' && !dueAt) {
+  // A time with no day is not a due date either.
+  const dueAt = toDueAt(values.dueDate, values.dueTime);
+  if ((values.dueDate !== '' || values.dueTime !== '') && !dueAt) {
     return { values, fieldErrors: { dueAt: TASK_MESSAGES.dueAt.invalid } };
   }
 
@@ -61,6 +64,8 @@ export async function createTaskAction(
     status: values.status as TaskStatus,
     // An empty one stays out: the task has none.
     ...(values.description !== '' && { description: values.description }),
+    // Empty for no assignee: the task is created with none.
+    ...(values.assigneeId !== '' && { assigneeId: values.assigneeId }),
     ...(dueAt && { dueAt }),
   });
   // The call itself is the real check of the session.
