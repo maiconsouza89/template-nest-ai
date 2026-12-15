@@ -28,6 +28,8 @@ const created = {
     id: '0198c0de-0000-7000-8000-000000000001',
     name: 'Acme',
     role: 'owner',
+    memberCount: 1,
+    ownerCount: 1,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
   },

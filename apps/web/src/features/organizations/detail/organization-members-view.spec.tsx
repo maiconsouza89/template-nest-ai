@@ -6,6 +6,8 @@ const ACME: Organization = {
   id: '0198c0de-0000-7000-8000-000000000010',
   name: 'Acme',
   role: 'owner',
+  memberCount: 1,
+  ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
 };

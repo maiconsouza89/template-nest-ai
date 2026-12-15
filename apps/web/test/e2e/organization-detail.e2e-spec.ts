@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { FAKE_ORGANIZATION } from '../fake-api';
+import { FAKE_ORGANIZATION, memberCursor } from '../fake-api';
 import {
   ANA,
   BIA,
@@ -105,7 +105,7 @@ test('CA-08: pages the members', async ({ page }) => {
   await expect(memberRows(page)).toHaveCount(20);
   await expect(moreMembers(page)).toHaveAttribute(
     'href',
-    `${detailPath(acme)}?membersCursor=${members[19].userId}`,
+    `${detailPath(acme)}?membersCursor=${memberCursor(members[19])}`,
   );
   await moreMembers(page).click();
 

@@ -1,9 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { and, asc, count, eq, gt } from 'drizzle-orm';
+import { and, asc, count, eq, gt, ilike, sql } from 'drizzle-orm';
 import type { DatabaseAdapter } from '../database/database.js';
-import { type Page, type PageParams, toPage } from '../database/page.js';
+import { containsPattern } from '../database/like.js';
+import {
+  mapPage,
+  type Page,
+  type PageParams,
+  toPage,
+} from '../database/page.js';
 import { users } from '../users/users.table.js';
+import { encodeMemberCursor, type MemberCursor } from './member-cursor.js';
 import {
   type Organization,
   organizationMembers,
@@ -11,8 +18,15 @@ import {
   organizations,
 } from './organizations.table.js';
 
-/** An organization as one of its members sees it: with their role in it. */
-export type MemberOrganization = Organization & { role: OrganizationRole };
+/**
+ * An organization as one of its members sees it: with their role in it, and
+ * how many members and owners it has.
+ */
+export type MemberOrganization = Organization & {
+  role: OrganizationRole;
+  memberCount: number;
+  ownerCount: number;
+};
 
 /** A member of an organization. */
 export interface Member {
@@ -22,10 +36,28 @@ export interface Member {
   joinedAt: Date;
 }
 
+/** Which page of members to read: `limit` after `after`, those matching `q`. */
+export interface MemberPageParams {
+  limit: number;
+  /** A part of the email, whatever the case. */
+  q?: string;
+  after?: MemberCursor;
+}
+
+// How many members of the organization of the row there are, the owners
+// only with `owners`: a subquery per row, over the primary key. The
+// `organization_members` inside is its own: `organizations.id` is the row's.
+const membersOfRow = (owners?: 'owners') =>
+  sql<number>`(select count(*) from ${organizationMembers} where ${organizationMembers.organizationId} = ${organizations.id}${owners ? sql` and ${organizationMembers.role} = 'owner'` : sql``})`.mapWith(
+    Number,
+  );
+
 const memberOrganizationColumns = {
   id: organizations.id,
   name: organizations.name,
   role: organizationMembers.role,
+  memberCount: membersOfRow(),
+  ownerCount: membersOfRow('owners'),
   createdAt: organizations.createdAt,
   updatedAt: organizations.updatedAt,
 };
@@ -43,6 +75,11 @@ const memberColumns = {
   role: organizationMembers.role,
   joinedAt: organizationMembers.createdAt,
 };
+
+// The members who joined after `cursor`, or at the same instant with a
+// greater user id. A row comparison: the index starts the walk at the cursor.
+const afterMember = ({ joinedAt, userId }: MemberCursor) =>
+  sql`(${organizationMembers.createdAt}, ${organizationMembers.userId}) > (${joinedAt}::timestamptz, ${userId}::uuid)`;
 
 // A user reaches an organization only through a membership: every read for a
 // user joins `organization_members` on them.
@@ -119,13 +156,11 @@ export class OrganizationsRepository {
     return toPage(rows, limit);
   }
 
-  async rename(organizationId: string, name: string): Promise<Organization> {
-    const [updated] = await this.txHost.tx
+  async rename(organizationId: string, name: string): Promise<void> {
+    await this.txHost.tx
       .update(organizations)
       .set({ name })
-      .where(eq(organizations.id, organizationId))
-      .returning();
-    return updated;
+      .where(eq(organizations.id, organizationId));
   }
 
   /**
@@ -184,23 +219,41 @@ export class OrganizationsRepository {
     return member !== undefined;
   }
 
+  /**
+   * The members in the order they joined, the user id breaking the ties of
+   * the same instant: the index on `(organization_id, created_at, user_id)`.
+   */
   async findMemberPage(
     organizationId: string,
-    { limit, cursor }: PageParams,
+    { limit, q, after }: MemberPageParams,
   ): Promise<Page<Member>> {
+    const joinedAt = organizationMembers.createdAt;
     const rows = await this.txHost.tx
-      .select(memberColumns)
+      .select({
+        ...memberColumns,
+        // For the cursor: in UTC, to the microsecond the column keeps.
+        joinedAtText: sql<string>`to_char(${joinedAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+      })
       .from(organizationMembers)
       .innerJoin(users, eq(users.id, organizationMembers.userId))
       .where(
         and(
           eq(organizationMembers.organizationId, organizationId),
-          cursor ? gt(organizationMembers.userId, cursor) : undefined,
+          q ? ilike(users.email, containsPattern(q)) : undefined,
+          after ? afterMember(after) : undefined,
         ),
       )
-      .orderBy(asc(organizationMembers.userId))
+      .orderBy(asc(joinedAt), asc(organizationMembers.userId))
       .limit(limit + 1);
-    return toPage(rows, limit, (member) => member.userId);
+    const page = toPage(rows, limit, (row) =>
+      encodeMemberCursor({ joinedAt: row.joinedAtText, userId: row.userId }),
+    );
+    return mapPage(page, ({ userId, email, role, joinedAt }) => ({
+      userId,
+      email,
+      role,
+      joinedAt,
+    }));
   }
 
   async countOwners(organizationId: string): Promise<number> {

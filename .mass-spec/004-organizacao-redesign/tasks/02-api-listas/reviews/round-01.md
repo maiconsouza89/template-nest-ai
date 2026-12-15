@@ -1,0 +1,32 @@
+# Rodada 01 de 02-api-listas
+
+## Veredito
+
+- CA-09: atendido
+- CA-10: atendido
+- CA-11: atendido
+
+## Achados
+
+Nenhum. Cada cenário tem um teste e2e que exercita o Dado / Quando / Então e passou rodado por mim. Cada um também foi exercitado por fora do teste, contra a API real (o `dist` do commit, com PostgreSQL 19 e Mailpit próprios, contas criadas pelas rotas de cadastro, verificação e convite). As evidências estão em `evidence/CA-NN.md`, execuções 1 (API real) e 2 (e2e filtrado pelo ID).
+
+- **CA-09** (`apps/api/test/organizations.e2e-spec.ts`, "CA-09: finds the members…"): afirma o antes (3 membros sem `q`) e o depois (`?q=BIA` → só a Bianca, `nextCursor: null`). Na API real: 3 membros, e `?q=BIA` traz só `bianca@example.com`.
+- **CA-10** ("CA-10: lists the members in the order they joined…"): a conta do Zeca é criada por último e entra primeiro, e o teste segue o `nextCursor` com `limit=2`: `[[zeca, ana], [maria]]`. Na API real, os ids (uuidv7) são ana < maria < zeca, ou seja, a ordem por `userId` daria outro resultado; as páginas vieram `[[zeca, ana], [maria]]`, sem repetição, e o cursor é base64url de `{ v, id }`, com `v` em microssegundos.
+- **CA-11** ("CA-11: gives the counts…"): `GET /organizations/:id` lido pelo `member` traz `memberCount: 3` e `ownerCount: 2`; a lista de convites lida pela Bia (`owner`) traz `invitedBy: { id da Ana, ana@example.com }`; as duas respostas passam nos schemas do mapper. Na API real, com a Bia promovida a `owner` por `PATCH …/members/:id`, deu o mesmo resultado.
+
+Itens da unidade:
+
+4. **Contrato.** O `apps/api/openapi.json` e o `schema.d.ts` batem com o `pnpm generate`: rodei de novo e não sobrou diff. Os exemplos de `OrganizationResponse` e `InvitationResponse` no documento são os do contrato. A rota de membros declara `q` (`maxLength: 200`) e `cursor` como texto, e o `nextCursor` como texto sem `format: uuid`. Na API real: `q` com 201 caracteres → 400 `validation_error` em `q`; cursor UUID e cursor `zzz` → 400 `validation_error` em `cursor`; `q` só com espaços → lista inteira; `q=%` → nenhum resultado (curinga lido como texto); `POST /organizations` → `memberCount: 1, ownerCount: 1`; `PATCH` → contagens da organização renomeada; `GET /organizations` → contagens em cada item. A API falsa do web (`apps/web/test/fake-api.ts`) responde no formato do contrato (`asSeenBy` com as contagens, `q`, ordem de entrada, cursor opaco com `memberCursor()`, 400 para `q`/`cursor` inválidos, `invitedBy { id, email }`), com uma linha por mudança no comentário do topo.
+5. **Limites.** Nenhum teste foi removido, pulado (`skip`/`only`/`todo`) ou afrouxado além do que o cursor opaco exige (veja Observações). O commit é `feat(organizations)!:` com o rodapé `BREAKING CHANGE:` cobrindo `invitedBy` e o cursor. A migration `20261215194621_order_members_by_join` só cria o índice do plano. Rodar `drizzle-kit generate` contra o banco migrado responde "No schema changes". As rotas de transferir e excluir e os e-mails ficaram intocados. As mudanças fora das áreas da task estão cobertas pela segunda ação ⚠️ prevista (e2e do web que montavam o cursor com o `userId`) ou são fixtures que o tipo novo de `Organization` exige.
+6. **Convenções.** Não achei violação de regra escrita citada no `context.md` (`apps/api`, `apps/web`) nem no plano: busca com `ilike` + `containsPattern`; cursor opaco no molde de `tasks.cursor.ts`; schema Zod no `@Query`; respostas pelo mapper com `.meta({ id, example })`; paginação com `limit + 1`; repositórios por `this.txHost.tx`; imports `.js`; a API falsa só importa tipos do `schema.d.ts`.
+7. **Checks**, rodados da raiz da worktree com `TURBO_FORCE=true` (sem cache do Turborepo), `apps/web/.next` apagado antes, e os e2e do web em `E2E_WEB_PORT=3912`/`E2E_FAKE_API_PORT=4912`, porque a 3901/4901 estava ocupada pelo servidor da worktree `01-design`. Código de saída de cada um, gravado à parte: `pnpm lint` 0, `pnpm build` 0, `pnpm test` 0, `pnpm test:int` 0, `pnpm test:e2e` 0 (API: 203 testes em 7 arquivos; web: 295 testes).
+
+## Observações de convenção
+
+- **`searchQuerySchema` extraído para `apps/api/src/http/pagination.ts`.** O plano dizia: reaproveitar um schema exportável, se houvesse, ou repetir a regra com um comentário apontando para as tarefas. A implementação tomou um terceiro caminho: moveu o `searchSchema` privado de `tasks.schemas.ts` para a infraestrutura e o usa nas duas features. O comportamento das tarefas não muda (os testes delas passam), e a infraestrutura não importa feature. Mesmo assim, é uma mudança em `src/tasks/` que o plano não previa; fica registrada para a `integrate`, que também atualiza a documentação.
+- **`OrganizationsRepository.rename` passou a devolver `void`, sem `returning()`.** O plano dizia que ele passaria a "devolver só a linha renomeada". O service grava e depois lê com `findForMember`, sob a trava da participação (`lockedMembership`). O antipattern escrito em `docs/api/reference/arquitetura.md` (ler e depois gravar) não se aplica, porque aqui se grava e depois se lê, sob a trava. Fica apenas a divergência de forma em relação ao plano.
+- **Email no exemplo do CA-09.** O contrato mostra `"email": "Bianca@example.com"` na resposta, mas a constraint `users_email_lower_check`, que já existia, guarda o email em minúsculas. A resposta traz `bianca@example.com`, tanto no e2e quanto na API real. Quanto à caixa, a busca é testada pelo lado do `q` (`BIA`). Não reprova: o exemplo do contrato herdou a grafia do cenário.
+- **O cursor real leva os microssegundos** (`…46.876123Z`), e o exemplo do contrato mostra `.000Z`. O cursor é opaco e o contrato diz que o cliente não o lê, então não há impacto.
+- **`organizations.repository.int-spec.ts`, teste de paginação que já existia:** `nextCursor: ana` virou `nextCursor: expect.any(String)`. A asserção ficou mais fraca, mas a página seguinte continua afirmada, e os testes novos de caminhada (incluindo entradas no mesmo instante) cobrem o cursor.
+- **e2e do web alterados:** foram `organization-detail` e `organization-roles`, e não o `organization-members` citado como exemplo na ação ⚠️ prevista. Os dois montavam o cursor com o `userId`, então estão dentro da condição descrita nessa ação.
+- **Fixtures do web** em `detail/`, `leave/` e `list/` ganharam `memberCount`/`ownerCount` porque o tipo gerado de `Organization` os exige. Nenhum código de produção do web lê `invitedBy`, e nada visível mudou: os e2e do web passam todos.
