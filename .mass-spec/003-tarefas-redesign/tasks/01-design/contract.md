@@ -8,7 +8,7 @@ O que a task expõe são frames do arquivo Figma `andaime-ai` (fileKey `8SjHWJky
 
 ```
 tasks / default / 1440          CA-08, CA-09, CA-15: tabela com as cinco colunas, abas com contagem, busca, ordenação, uma linha vencida, "Carregar mais"
-tasks / loading / 1440          Q19: Skeleton no lugar das linhas e da contagem
+tasks / loading / 1440          Q19: Skeleton no lugar das linhas; abas sem a contagem enquanto carrega (Q-01-001)
 tasks / empty / 1440            CA-12: "Nenhuma tarefa ainda" e "Nova tarefa"
 tasks / search / 1440           CA-10: busca "relat" aplicada, abas com a contagem da busca
 tasks / search-empty / 1440     CA-11: "Nenhuma tarefa encontrada" e "Limpar busca"

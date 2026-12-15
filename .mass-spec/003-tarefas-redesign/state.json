@@ -27,6 +27,12 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/01-design",
       "branch": "task/003-tarefas-redesign/01-design",
       "base": "2bd387520bfa60331ee4c4a89f65a428443a9976",
+      "merged": true
+    },
+    "02-api": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/02-api",
+      "branch": "task/003-tarefas-redesign/02-api",
+      "base": "b1a355ccd44d462b8ddd4bdcfd31f5f0ae0d880f",
       "merged": false
     }
   },
@@ -40,12 +46,8 @@
   },
   "next": [
     {
-      "task": "01-design",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-design --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "02-api",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-api"
+      "do": "Fazer o merge de task/003-tarefas-redesign/02-api em spec/003-tarefas-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-api merged"
     }
   ]
 }
