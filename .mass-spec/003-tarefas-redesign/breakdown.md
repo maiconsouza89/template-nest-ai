@@ -26,6 +26,56 @@ Ordem dos merges: `01-design` → `02-api` → `03-web-lista` → `04-web-criar`
 - `apps/web/src/features/tasks/task.ts` e `task-person.tsx`: donos da `03`; a `05` e a `06` só importam.
 - `apps/web/src/features/tasks/task-fields.ts` e `form/`: donos da `04`; a `06` só importa.
 - `apps/web/src/features/tasks/list/`: a `03` e depois a `05`, em ondas diferentes.
+- **Peças da raiz da onda 3** (`apps/web/src/features/tasks/task-status-badge.tsx` e `task-due.tsx`): a lista (`05`) e a página da tarefa (`06`) mostram o status e o prazo do mesmo jeito, e rodam em paralelo. As duas tasks criam os dois arquivos com o conteúdo abaixo, igual, sem mudar nada nele; o que uma tela precisar a mais (espaço, alinhamento) fica em quem usa a peça. Os testes dos dois arquivos (`task-status-badge.spec.tsx` e `task-due.spec.tsx`) são só da `05`. No merge da `06`, os arquivos têm de chegar iguais aos da integração; se diferirem, vale o da integração, e o que a `06` precisar mudar por causa disso é de um implementador de correção.
+
+  `task-status-badge.tsx`:
+
+  ```tsx
+  import { Badge } from '@/components/ui/badge';
+  import { statusLabel, type TaskStatus } from './task';
+
+  const VARIANTS = {
+    todo: 'outline',
+    doing: 'secondary',
+    done: 'default',
+  } as const satisfies Record<TaskStatus, string>;
+
+  /** The status of a task, as a badge: the same in the list and in its page. */
+  export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+    return <Badge variant={VARIANTS[status]}>{statusLabel(status)}</Badge>;
+  }
+  ```
+
+  `task-due.tsx`:
+
+  ```tsx
+  import { formatDue, isOverdue, type Task } from './task';
+
+  /**
+   * The due date of a task, as the pages show it: in red and with "Vencido"
+   * next to it when it passed at `now` and the task is not done; a dash
+   * with no due date.
+   */
+  export function TaskDue({
+    task,
+    now,
+  }: {
+    task: Pick<Task, 'dueAt' | 'status'>;
+    now: Date;
+  }) {
+    const { dueAt } = task;
+    if (!dueAt) return <span className="text-muted-foreground">—</span>;
+    if (!isOverdue(task, now)) {
+      return <time dateTime={dueAt}>{formatDue(dueAt)}</time>;
+    }
+    return (
+      <span className="text-destructive">
+        <time dateTime={dueAt}>{formatDue(dueAt)}</time>{' '}
+        <span className="font-medium">Vencido</span>
+      </span>
+    );
+  }
+  ```
 
 ## Recursos isolados
 

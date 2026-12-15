@@ -9,7 +9,7 @@
 |---|---|
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
-| `003-tarefas-redesign` | implement |
+| `003-tarefas-redesign` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -64,6 +64,13 @@
 - Os e2e do web trazem no nome o ID do cenário da spec que os criou, e os IDs se repetem entre specs: `tasks-list`, `tasks-filter` e `task-create` têm `CA-13` a `CA-26` da `001-tasks` (inferido de `apps/web/test/e2e/*.e2e-spec.ts`).
 - O `POST /__tasks` da API falsa já aceita `assignee`, o email de um membro, e o autor é sempre `ana@example.com` (`apps/web/test/fake-api.ts`).
 - O `GET /organizations/:id/members` responde `userId`, `email`, `role` e `joinedAt` (`apps/web/src/lib/api/schema.d.ts`, `MemberResponse`).
+
+### `plan`, onda 3 · commit da integração depois da `04-web-criar` (spec `003-tarefas-redesign`)
+
+- O e2e do web não controla o relógio do servidor: `page.clock` só muda o do navegador. Um cenário que depende do "agora" do servidor usa datas relativas a hoje no e2e e as datas literais num teste de view que recebe `now`.
+- O registro de pedidos da API falsa (`requestsTo()`) guarda o método, o caminho e os cabeçalhos, sem o corpo. O que a API recebeu se confere pelo estado dela (`readTasks()`) ou no teste da Server Action.
+- `readActiveOrganization()` é memorizada por pedido (`cache()`), e `getAuthenticatedApi()` só lê o cookie, sem chamar a API; um segundo componente da mesma página pode chamar as duas (`apps/web/src/lib/session/`).
+- O `ConfirmCard` (`apps/web/src/components/confirm/`) é usado pelas organizações; a página da tarefa deixa de usá-lo, e ele continua.
 
 ## Convenções
 

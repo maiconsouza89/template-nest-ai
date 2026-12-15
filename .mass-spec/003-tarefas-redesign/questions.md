@@ -100,3 +100,9 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** sim, aceito.
 - **Respondida em:** 2026-12-15T12:31:51Z
+
+## Q-014 · gate · plan
+- **Quando:** 2026-12-15T13:30:51Z
+- **Texto:** Aprovar a onda 3 da 003-tarefas-redesign: (1) os planos da 05-web-lista-ordem e da 06-web-tarefa, com as Ações ⚠️ previstas de cada um; (2) o ponto de conflito novo do breakdown.md, 'Peças da raiz da onda 3': as duas tasks criam, iguais, task-status-badge.tsx e task-due.tsx; (3) a descoberta da fase plan da onda 3 no context.md; (4) os modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort. Junto, os resultados da onda 2: 03-web-lista e 04-web-criar aceitas na rodada 1, integradas, regressão verde; desvios delas para revisar (exceção form/ no dependency-cruiser, select.tsx e popover.tsx com container, task-delete.e2e-spec.ts editado pela 03, diferenças visuais pequenas do frame, texto 'Buscar', busca dentro do Suspense, dois casos sem teste na 04).
+- **Gate:** wave-3
+- **Resposta:** _pendente_
