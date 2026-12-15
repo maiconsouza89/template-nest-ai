@@ -1,7 +1,10 @@
 {
   "task": "06-web-organizacoes",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "4301a5bb46822a2bc90ee218285cc59f4a84d15a"
+  },
+  "proposals": [],
+  "last_return": "Commit 4301a5b (feat(web/organizations)): /organizations em tabela (Organização, Seu papel, Membros), cartões no celular, selo Ativa, Skeleton, Empty, Carregar mais por loadMoreOrganizationsAction; aviso organization-deleted (organization-list-notice.ts no lugar de left-notice.ts); /organizations/new com Criar e Cancelar; peças compartilhadas copiadas do breakdown. Checks todos passando (portas 3916/4916). Desvios: locator do CA-08 em active-organization-changes.e2e-spec.ts trocado para o botão Criar (fora dos e2e da task); a página não chama mais getCurrentUser(); e2e antigos CA-02/CA-03 atualizados e CA-04 fundido no CA-31; OrganizationName em list/organization-name.tsx; view ganha key a cada leitura; frames 385:5015, 385:5658, 385:5690, 385:5721 e 387:12131 não abertos."
 }
