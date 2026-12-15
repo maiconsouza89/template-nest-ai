@@ -12,7 +12,28 @@ describe('switchDestination', () => {
     ).toBe('/tasks?status=doing');
   });
 
-  it('leaves the page of the list out: its cursor is of the other organization', () => {
+  it('keeps the tab and the order of the list', () => {
+    expect(
+      switchDestination('/tasks', new URLSearchParams('sort=due&status=todo')),
+    ).toBe('/tasks?status=todo&sort=due');
+    expect(switchDestination('/tasks', new URLSearchParams('sort=due'))).toBe(
+      '/tasks?sort=due',
+    );
+  });
+
+  it('leaves the search out: it looked for tasks of the other organization', () => {
+    expect(
+      switchDestination(
+        '/tasks',
+        new URLSearchParams('status=doing&q=relat%C3%B3rio&sort=oldest'),
+      ),
+    ).toBe('/tasks?status=doing&sort=oldest');
+    expect(
+      switchDestination('/tasks', new URLSearchParams('q=relat%C3%B3rio')),
+    ).toBe('/tasks');
+  });
+
+  it('leaves the cursor of an old link out', () => {
     expect(
       switchDestination(
         '/tasks',
@@ -21,11 +42,11 @@ describe('switchDestination', () => {
     ).toBe('/tasks?status=doing');
   });
 
-  it('leaves a status repeated out, as the list does', () => {
+  it('leaves a status or an order repeated out, as the list does', () => {
     expect(
       switchDestination(
         '/tasks',
-        new URLSearchParams('status=todo&status=doing'),
+        new URLSearchParams('status=todo&status=doing&sort=due&sort=oldest'),
       ),
     ).toBe('/tasks');
   });
