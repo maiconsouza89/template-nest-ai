@@ -32,11 +32,11 @@ for (const theme of ['light', 'dark'] as const) {
       title: 'Escrever o relatório',
       status: 'doing',
       description: 'Até sexta',
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
     });
     await createTask({ title: 'Revisar contrato' });
-    // The calendar opens on the month of the browser: December 2026.
-    await page.clock.setFixedTime(new Date('2026-12-20T12:00:00-03:00'));
+    // The calendar opens on the month of the browser: December 2027.
+    await page.clock.setFixedTime(new Date('2027-12-20T12:00:00-03:00'));
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page);
 
@@ -61,6 +61,26 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(`/tasks/${id}`);
     await expect(heading(page)).toHaveText('Escrever o relatório');
     await openDeleteDialog(page, 'Escrever o relatório');
+    expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test(`the primary button under the pointer keeps the contrast, in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await storeTheme(page, theme);
+    await createTask({ title: 'Escrever o relatório' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page);
+    await page.goto('/tasks');
+    const newTask = main(page).getByRole('link', { name: 'Nova tarefa' });
+    const background = () =>
+      newTask.evaluate((link) => getComputedStyle(link).backgroundColor);
+    const atRest = await background();
+
+    await newTask.hover();
+
+    // The color of the hover, and not the one at rest, is what axe reads.
+    await expect.poll(background).not.toBe(atRest);
     expect(await violationsOf(page)).toEqual([]);
   });
 }

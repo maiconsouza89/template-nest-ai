@@ -73,14 +73,14 @@ async function openCalendar(page: Page) {
   }).toPass();
 }
 
-/** Chooses the day `day` of December 2026 in the calendar of the due date. */
+/** Chooses the day `day` of December 2027 in the calendar of the due date. */
 async function chooseDay(page: Page, day: number) {
   await openCalendar(page);
   await page
     .getByRole('grid')
-    .getByRole('button', { name: new RegExp(`\\b${day} de dezembro de 2026`) })
+    .getByRole('button', { name: new RegExp(`\\b${day} de dezembro de 2027`) })
     .click();
-  await expect(dueDay(page)).toHaveText(`${day}/12/2026`);
+  await expect(dueDay(page)).toHaveText(`${day}/12/2027`);
 }
 
 /** The creations of a task of Acme the fake API received. */
@@ -96,11 +96,11 @@ const tasksOfAcme = async () =>
   );
 
 /**
- * Signs ana in and opens the page that creates a task, on 20/12/2026 in
- * the browser: the calendar opens on December 2026.
+ * Signs ana in and opens the page that creates a task, on 20/12/2027 in
+ * the browser: the calendar opens on December 2027.
  */
 async function openNewTask(page: Page) {
-  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00-03:00'));
+  await page.clock.setFixedTime(new Date('2027-12-20T12:00:00-03:00'));
   await signIn(page);
   await page.goto('/tasks/new');
   await expect(heading(page)).toHaveText('Nova tarefa');
@@ -133,7 +133,7 @@ test.describe('the creation of a task', () => {
     expect(tasks[0]).toMatchObject({
       title: 'Escrever o relatório',
       assignee: { id: await biaId(), email: BIA },
-      dueAt: '2026-12-25T02:59:00.000Z',
+      dueAt: '2027-12-25T02:59:00.000Z',
     });
     await expect(page).toHaveURL(
       new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
@@ -153,7 +153,7 @@ test.describe('the creation of a task', () => {
     ).toBeVisible();
     // 09:00 in Brasília, whatever the time zone of the server.
     expect(await tasksOfAcme()).toMatchObject([
-      { dueAt: '2026-12-24T12:00:00.000Z' },
+      { dueAt: '2027-12-24T12:00:00.000Z' },
     ]);
   });
 
@@ -200,15 +200,12 @@ test.describe('the creation of a task', () => {
       description: 'Para a diretoria',
       status: 'doing',
       assignee: null,
-      dueAt: '2026-12-24T12:00:00.000Z',
+      dueAt: '2027-12-24T12:00:00.000Z',
     });
     await expect(page).toHaveURL(
       new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
     );
     await expect(heading(page)).toHaveText('Escrever o relatório');
-    // The pointer, still where "Criar tarefa" was, hovers a button of the
-    // page of the task: axe would read its colors of the hover.
-    await page.mouse.move(0, 0);
     expect(await violationsOf(page)).toEqual([]);
   });
 
@@ -290,7 +287,7 @@ test.describe('the creation of a task', () => {
     await expect(description(page)).toHaveValue('Para a diretoria');
     await expect(chosen(page, 'Status')).toHaveText('Concluída');
     await expect(chosen(page, 'Responsável')).toHaveText(BIA);
-    await expect(dueDay(page)).toHaveText('24/12/2026');
+    await expect(dueDay(page)).toHaveText('24/12/2027');
     await expect(dueTime(page)).toHaveValue('09:00');
     expect(await violationsOf(page)).toEqual([]);
   });

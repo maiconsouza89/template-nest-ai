@@ -77,9 +77,6 @@ test('CA-25: deletes the task, from the dialog', async ({ page }) => {
   ).toHaveCount(0);
   urls.push(page.url());
   expect(urls.filter((url) => url.includes('delete=1'))).toEqual([]);
-  // The pointer, still where "Excluir" was, hovers "Nova tarefa": axe would
-  // read its colors of the hover.
-  await page.mouse.move(0, 0);
   expect(await violationsOf(page)).toEqual([]);
 });
 
@@ -94,8 +91,6 @@ test('tells the task no longer exists', async ({ page }) => {
     'A tarefa não existe mais.',
   );
   expect(new URL(page.url()).pathname).toBe('/tasks');
-  // Away from "Nova tarefa", under the pointer: as in CA-25.
-  await page.mouse.move(0, 0);
   expect(await violationsOf(page)).toEqual([]);
 });
 
