@@ -73,3 +73,4 @@
 {"ts": "2026-12-15T14:29:58Z", "event": "approve", "spec": "003-tarefas-redesign", "detail": "wave-3"}
 {"ts": "2026-12-15T14:29:58Z", "event": "answer", "spec": "003-tarefas-redesign", "detail": "Q-014"}
 {"ts": "2026-12-15T14:30:00Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec plan → implement (onda 3)"}
+{"ts": "2026-12-15T14:30:06Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "commit": "73e7e73550c01e772305ed11d31ebf22b467b8d3", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/05-web-lista-ordem (task/003-tarefas-redesign/05-web-lista-ordem)"}
