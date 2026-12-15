@@ -1,7 +1,6 @@
 import { taskListPath, taskListQueryOf } from './task-list-query';
 
 const CURSOR = '0198c0de-0000-7000-8000-0000000000b1';
-const OTHER = '0198c0de-0000-7000-8000-0000000000b2';
 
 describe('taskListQueryOf', () => {
   it('is every task, the newest first, on the first page, without a query', () => {
@@ -56,13 +55,11 @@ describe('taskListQueryOf', () => {
     }
   });
 
-  it('keeps the cursor, and drops one empty or many times', () => {
-    expect(taskListQueryOf({ cursor: CURSOR }).cursor).toBe(CURSOR);
-    expect(taskListQueryOf({ cursor: '' }).cursor).toBeUndefined();
-    expect(taskListQueryOf({ cursor: [CURSOR, OTHER] }).cursor).toBeUndefined();
+  it('drops the cursor of an old link: the first page', () => {
+    expect(taskListQueryOf({ cursor: CURSOR })).toEqual({ sort: 'newest' });
   });
 
-  it('reads every part together', () => {
+  it('reads every part together, without the cursor', () => {
     expect(
       taskListQueryOf({
         status: 'todo',
@@ -70,7 +67,7 @@ describe('taskListQueryOf', () => {
         sort: 'due',
         cursor: CURSOR,
       }),
-    ).toEqual({ status: 'todo', q: 'relat', sort: 'due', cursor: CURSOR });
+    ).toEqual({ status: 'todo', q: 'relat', sort: 'due' });
   });
 });
 
@@ -96,15 +93,9 @@ describe('taskListPath', () => {
     );
   });
 
-  it('takes the cursor, last', () => {
-    expect(
-      taskListPath({ cursor: CURSOR, sort: 'oldest', status: 'todo' }),
-    ).toBe(`/tasks?status=todo&sort=oldest&cursor=${CURSOR}`);
-  });
-
   it('encodes what came from the URL', () => {
-    expect(taskListPath({ q: 'a&status=done', cursor: 'b c' })).toBe(
-      '/tasks?q=a%26status%3Ddone&cursor=b+c',
+    expect(taskListPath({ q: 'a&status=done b' })).toBe(
+      '/tasks?q=a%26status%3Ddone+b',
     );
   });
 });

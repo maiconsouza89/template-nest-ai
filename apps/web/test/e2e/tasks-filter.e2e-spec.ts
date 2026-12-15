@@ -31,10 +31,32 @@ const search = (page: Page) =>
   main(page).getByRole('searchbox', { name: 'Buscar tarefas' });
 // Two digits, for the order of the titles to be the one of the creation.
 const titleOf = (number: number) => `Tarefa ${String(number).padStart(2, '0')}`;
-const nextPage = (page: Page) =>
-  main(page).getByRole('link', { name: 'Próxima página' });
+const loadMore = (page: Page) =>
+  main(page).getByRole('button', { name: 'Carregar mais' });
+const sortButton = (page: Page) =>
+  main(page).getByRole('button', { name: /^Ordenação: / });
 
-test.describe('the tabs, the search and the pages of the list of the tasks', () => {
+/**
+ * Opens the menu of the order. Before React takes the page over, a click
+ * does nothing: clicks again.
+ */
+async function openSortMenu(page: Page) {
+  await expect(async () => {
+    await sortButton(page).click();
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
+/** Creates the tasks of `Tarefa 01` to `Tarefa <count>`, A fazer; their ids. */
+async function createNumberedTasks(count: number): Promise<string[]> {
+  const ids: string[] = [];
+  for (let number = 1; number <= count; number++) {
+    ids.push((await createTask({ title: titleOf(number) })).id);
+  }
+  return ids;
+}
+
+test.describe('the tabs, the search, the order and the pages of the list of the tasks', () => {
   test('CA-09: the tabs show the count of each status', async ({ page }) => {
     await createTask({ title: 'Escrever o relatório', status: 'todo' });
     await createTask({ title: 'Pagar contas', status: 'todo' });
@@ -166,20 +188,69 @@ test.describe('the tabs, the search and the pages of the list of the tasks', () 
     await expect(tab(page, 'Todas')).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('the next page keeps the tab, the search and the order', async ({
+  test('CA-13: the order by the nearest due date', async ({ page }) => {
+    await createTask({ title: 'Sem prazo' });
+    // 10/01 and 05/01 of 2027, at 23:59 in Brasília.
+    await createTask({
+      title: 'Prazo em 10/01',
+      dueAt: '2027-01-11T02:59:00.000Z',
+    });
+    await createTask({
+      title: 'Prazo em 05/01',
+      dueAt: '2027-01-06T02:59:00.000Z',
+    });
+    await signIn(page);
+    await page.goto('/tasks');
+    await expect(sortButton(page)).toHaveAccessibleName(
+      'Ordenação: Mais recentes',
+    );
+
+    await openSortMenu(page);
+    expect(await violationsOf(page)).toEqual([]);
+    await page
+      .getByRole('menuitemradio', { name: 'Prazo mais próximo' })
+      .click();
+
+    await expect(page).toHaveURL('/tasks?sort=due');
+    await expect(titles(page)).toHaveText([
+      'Prazo em 05/01',
+      'Prazo em 10/01',
+      'Sem prazo',
+    ]);
+    await expect(sortButton(page)).toHaveAccessibleName(
+      'Ordenação: Prazo mais próximo',
+    );
+  });
+
+  test('CA-14: "Carregar mais" adds the next tasks below, without the cursor in the URL', async ({
     page,
   }) => {
-    const ids: string[] = [];
+    await createNumberedTasks(25);
+    await signIn(page);
+    await page.goto('/tasks');
+    await expect(rows(page)).toHaveCount(20);
+
+    await loadMore(page).click();
+
+    await expect(rows(page)).toHaveCount(25);
+    const shown = await titles(page).allTextContents();
+    expect(new Set(shown).size).toBe(25);
+    expect(shown.toSorted()).toEqual(
+      Array.from({ length: 25 }, (_, index) => titleOf(index + 1)),
+    );
+    await expect(loadMore(page)).toHaveCount(0);
+    await expect(page).toHaveURL('/tasks');
+    expect(page.url()).not.toContain('cursor');
+  });
+
+  test('"Carregar mais" keeps the tab, the search and the order', async ({
+    page,
+  }) => {
     for (let number = 1; number <= 21; number++) {
-      const { id } = await createTask({
-        title: titleOf(number),
-        status: 'todo',
-      });
-      ids.push(id);
+      await createTask({ title: titleOf(number), status: 'todo' });
       // Among the first 20 of the organization, and not of the tab.
       if (number === 1) await createTask({ title: 'Pronta', status: 'done' });
     }
-    const cursor = taskCursor('oldest', { id: ids[19], dueAt: null });
     await signIn(page);
 
     await page.goto('/tasks?status=todo&q=tarefa&sort=oldest');
@@ -188,19 +259,31 @@ test.describe('the tabs, the search and the pages of the list of the tasks', () 
     await expect(titles(page)).toHaveText(
       Array.from({ length: 20 }, (_, index) => titleOf(index + 1)),
     );
-    await expect(nextPage(page)).toHaveAttribute(
-      'href',
-      `/tasks?status=todo&q=tarefa&sort=oldest&cursor=${cursor}`,
-    );
 
-    await nextPage(page).click();
+    await loadMore(page).click();
 
-    await expect(page).toHaveURL(
-      `/tasks?status=todo&q=tarefa&sort=oldest&cursor=${cursor}`,
+    await expect(titles(page)).toHaveText(
+      Array.from({ length: 21 }, (_, index) => titleOf(index + 1)),
     );
-    await expect(titles(page)).toHaveText(['Tarefa 21']);
-    await expect(nextPage(page)).toHaveCount(0);
+    await expect(loadMore(page)).toHaveCount(0);
+    await expect(page).toHaveURL('/tasks?status=todo&q=tarefa&sort=oldest');
     await expect(tab(page, 'A fazer')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a cursor in the URL, of an old link, opens the first 20 tasks', async ({
+    page,
+  }) => {
+    const ids = await createNumberedTasks(21);
+    await signIn(page);
+
+    await page.goto(
+      `/tasks?cursor=${taskCursor('newest', { id: ids[1], dueAt: null })}`,
+    );
+
+    await expect(titles(page)).toHaveText(
+      Array.from({ length: 20 }, (_, index) => titleOf(21 - index)),
+    );
+    await expect(loadMore(page)).toBeVisible();
   });
 
   test('tells when the API does not answer', async ({ page }) => {
@@ -216,14 +299,14 @@ test.describe('the tabs, the search and the pages of the list of the tasks', () 
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('with a session the API refused, the login comes back to the tab, the search and the order, on the first page', async ({
+  test('with a session the API refused, the login comes back to the tab, the search and the order', async ({
     page,
   }) => {
     const { id } = await createTask({ title: 'A', status: 'doing' });
     await signIn(page);
     await endSessions();
 
-    // The cursor is of the organization active now: the login may change it.
+    // An old link, with a cursor: the list leaves it out.
     await page.goto(
       `/tasks?status=doing&q=a&sort=oldest&cursor=${taskCursor('oldest', { id, dueAt: null })}`,
     );
