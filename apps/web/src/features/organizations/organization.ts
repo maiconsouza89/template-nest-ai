@@ -35,6 +35,16 @@ export const ORGANIZATION_ROLES = Object.keys(
 /** The role in an organization, as the pages show it. */
 export const roleLabel = (role: OrganizationRole) => ROLE_LABELS[role];
 
+const ROLE_BADGE_LABELS: Record<OrganizationRole, string> = {
+  owner: 'Proprietário',
+  admin: 'Administrador',
+  member: 'Membro',
+};
+
+/** The role in an organization, as a badge or an option shows it. */
+export const roleBadgeLabel = (role: OrganizationRole) =>
+  ROLE_BADGE_LABELS[role];
+
 const DATE = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeZone: 'America/Sao_Paulo',

@@ -51,6 +51,14 @@ export const LEFT_ORGANIZATION_NOTICE = 'left-organization';
 export const leftOrganizationPath = (name: string) =>
   `/organizations?${new URLSearchParams({ notice: LEFT_ORGANIZATION_NOTICE, name })}` as Route;
 
+// The name of the organization deleted goes with the notice: it is gone, so
+// the page cannot ask the API for it, and shows it only as text.
+export const ORGANIZATION_DELETED_NOTICE = 'organization-deleted';
+
+/** The organizations of the account, telling the one of `name` was deleted. */
+export const organizationDeletedPath = (name: string) =>
+  `/organizations?${new URLSearchParams({ notice: ORGANIZATION_DELETED_NOTICE, name })}` as Route;
+
 // ── /organizations/[organizationId] ────────────────────────────────────────
 
 // What a confirmed action tells after it redirects. The email of the target
