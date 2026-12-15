@@ -16,7 +16,7 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md), e o `DropdownMenu`, o seletor de organização e o menu da conta. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial da conta. O `NativeSelect` e o `Textarea` são os controles do `FormSelect` e do `FormTextarea`.
+Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md), e o `DropdownMenu`, o seletor de organização e o menu da conta. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial da conta. O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
 
 Os que entraram com as [páginas de tarefas](tarefas.md):
 
@@ -38,6 +38,7 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 
 | Arquivo | Mudança | Por quê |
 |---|---|---|
+| `button.tsx` | Na variante `default`, `hover:bg-primary/90`, e não os 80% da CLI | Com os 80%, o texto do botão primário em hover fica em 4,15:1 no tema Claro, abaixo do AA; com os 90%, 5,14:1 no Claro e 6,28:1 no Escuro. |
 | `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
 | `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
 | `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
@@ -80,7 +81,6 @@ Os formulários de login e de cadastro, `login/login-form.tsx` e `register/regis
 | `src/components/form/field-frame.tsx` | `FieldFrame`: o que todo campo tem em volta do controle, qualquer que ele seja: o rótulo, a descrição e o erro, e o `id`, o `aria-invalid` e o `aria-describedby` que o controle recebe. |
 | `src/components/form/form-field.tsx` | `FormField`: um campo com um `<input>`, sobre o `FieldFrame`. |
 | `src/components/form/form-textarea.tsx` | `FormTextarea`: um campo com um `<textarea>`, o `Textarea` do shadcn/ui. |
-| `src/components/form/form-select.tsx` | `FormSelect`: um campo com o `<select>` do navegador, o `NativeSelect` do shadcn/ui, e as escolhas em `options` (`{ value, label }`). |
 | `src/components/form/form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
 | `src/lib/form/form-state.ts` | `FormState`, o que a Server Action devolve, `FieldMessages`, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
 | `src/lib/form/form-data.ts` | `textOf()`, o texto de um campo do `FormData` na Server Action. |
@@ -101,10 +101,8 @@ Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-fo
 - **Foco:** depois de um envio com erro, o foco vai para o `Alert`.
 - **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`, salvo as [exceções](arquitetura.md#antipatterns), como os formulários de tarefas, que precisam de JavaScript.
 - **Toast nunca mostra erro.**
-- **`<select>`:** o `FormSelect` monta um `<select>` novo a cada `defaultValue` (`key`). O React só lê o `defaultValue` quando o `<select>` monta, e o reset do formulário depois de uma Server Action o deixaria na primeira opção.
 - **Um controle novo** entra como o `FormTextarea`: o controle dentro do `FieldFrame`, recebendo as props que ele passa. As props de `fieldProps()` servem a qualquer um deles.
 - **Um controle que não é um elemento do formulário**, como o `Select` e o calendário, também vai dentro do `FieldFrame`, e o gatilho dele recebe o `id` e os atributos ARIA. Os de tarefas são o `FieldSelect` e o `DueField`, de `features/tasks/form/`: recebem de `fieldProps()` só o `id`, o `name` e o `error`, não conferem nada no navegador, e o valor vai com o formulário pelo `name`, que o `Select` do Base UI envia, ou por um campo escondido. Ficam na feature porque conhecem o domínio; veja [Tarefas](tarefas.md#nova-tarefa).
-- **O `FormSelect` não tem uso hoje:** os formulários de tarefas, que o usavam no Status, passaram ao `FieldSelect`.
 - **Campo opcional:** o formulário passa os nomes em `optional` ao `useFieldChecks()`, como os de [tarefas](tarefas.md#nova-tarefa) com a descrição, o responsável e o prazo.
 
 De onde vêm as regras:

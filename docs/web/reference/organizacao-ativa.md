@@ -117,7 +117,7 @@ O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar orga
 
 | Página | Destino |
 |---|---|
-| `/tasks` | `/tasks`, as 20 primeiras tarefas, com o `status` da aba quando a URL tem um só. A busca (`q`), a ordenação (`sort`) e o aviso da lista ficam de fora. A posição na lista não está na URL: as tarefas trazidas por **Carregar mais** eram da organização de antes, e somem com a leitura nova. |
+| `/tasks` | `/tasks`, as 20 primeiras tarefas, com a aba (`status`) e a ordenação (`sort`) quando a URL tem um só valor de cada. A busca (`q`), que procurava tarefas da organização de antes, e o aviso da lista ficam de fora. A posição na lista não está na URL: as tarefas trazidas por **Carregar mais** eram da organização de antes, e somem com a leitura nova. |
 | `/tasks/<id>` e `/tasks/new` | `/tasks`: a tarefa é da organização de antes. |
 | Qualquer outra | Nenhum: a página só renderiza de novo (`refresh()`), com o nome novo no seletor. |
 

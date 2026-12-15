@@ -147,14 +147,14 @@ O `TaskListItems`, de `list/task-list-items.tsx`, renderiza as duas formas, e o 
 
 | Forma | Arquivo | O que mostra de cada tarefa |
 |---|---|---|
-| Tabela | `list/task-table.tsx` | As colunas **Título** (o link para `/tasks/<id>`), **Status** (o badge), **Responsável**, **Prazo** e **Autor**. Um título longo é cortado com reticências. |
+| Tabela | `list/task-table.tsx` | As colunas **Título** (o link para `/tasks/<id>`), **Status** (o badge), **Responsável**, **Prazo** e **Autor**. Um título longo é cortado com reticências. A coluna Prazo é mais larga que a do Figma, de 208px (`w-52`): cabe nela, numa linha, o caso mais largo, um prazo vencido com hora e "Vencido". |
 | Lista do celular | `list/task-cards.tsx` | Um item de duas linhas: o título, que é o link, e o status na primeira; o responsável e o prazo na segunda. O autor não aparece. |
 
 ### Pessoas
 
 O responsável e o autor aparecem pelo `TaskPerson`: um avatar com a inicial do email, em maiúscula, e o email ao lado.
 
-- Um email que não cabe é cortado com reticências e aparece inteiro num tooltip, ao passar o mouse. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
+- Um email que não cabe é cortado com reticências e aparece inteiro num tooltip, ao passar o mouse ou ao focar o email pelo teclado: o email é texto, e não um botão, com `tabIndex={0}`, para o Tab chegar a ele. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
 - O avatar é decorativo (`aria-hidden`): repete o email, que é o que um leitor de tela lê.
 - Uma tarefa sem responsável mostra "Sem responsável"; uma cujo autor teve a conta excluída, "Conta excluída".
 - O nome e a imagem da conta não aparecem: a conta ainda não os tem.
@@ -406,11 +406,11 @@ O formulário de `/tasks/new` é uma das [exceções](arquitetura.md#antipattern
 | O que o formulário de edição mostra de uma tarefa | `edit/edit-form-state.spec.ts` |
 | As Server Actions de salvar e de **Carregar mais**, com o `redirect` e a sessão trocados por mocks, contra a API falsa; veja [Testes](testes.md#server-actions) | `edit/actions.spec.ts` e `list/actions.spec.ts` |
 | Os caminhos com aviso | `src/lib/navigation.spec.ts` |
-| A lista no navegador: a tabela, o vencido, a lista do celular, o primeiro uso, a conta sem organização, o email não verificado e a ida ao login e a volta | `test/e2e/tasks-list.e2e-spec.ts` |
+| A lista no navegador: a tabela, o vencido, o vencido com hora sem sair do lugar a 1440px e a 390px e na página da tarefa, a lista do celular, o primeiro uso, a conta sem organização, o email não verificado e a ida ao login e a volta | `test/e2e/tasks-list.e2e-spec.ts` |
 | As abas com a contagem, a busca, a busca sem resultado, a ordenação, **Carregar mais**, o `?cursor=` de um link antigo e a API fora do ar | `test/e2e/tasks-filter.e2e-spec.ts` |
 | Criar: com responsável e prazo sem hora, com dia e hora, as opções do responsável, só o título, o título de espaços, a hora sem dia, o título repetido, o responsável que saiu, o email não verificado, a conta sem organização e a página sem JavaScript | `test/e2e/task-create.e2e-spec.ts` |
 | A tarefa em leitura, a não encontrada, a edição, o cancelar, o responsável tirado e o que não pode ser apagado | `test/e2e/task-edit.e2e-spec.ts` |
 | Excluir pelo diálogo, cancelar, o `?delete=1` ignorado, a tarefa que já não existe, os avisos da lista e a página sem JavaScript | `test/e2e/task-delete.e2e-spec.ts` |
-| O axe nas três páginas, nos temas Claro e Escuro: a lista a 1440px e a 390px, a criação com o calendário aberto e a tarefa com o diálogo de exclusão aberto | `test/e2e/tasks-a11y.e2e-spec.ts` |
+| O axe nas três páginas, nos temas Claro e Escuro: a lista a 1440px e a 390px, a criação com o calendário aberto e a tarefa com o diálogo de exclusão aberto; e o botão **Nova tarefa** sob o ponteiro, com as cores do hover | `test/e2e/tasks-a11y.e2e-spec.ts` |
 
 Os controles da API falsa para as tarefas e os helpers `createTask()`, `deleteTaskBehind()`, `readTasks()`, `chooseOption()`, `openDueCalendar()` e `openDeleteDialog()` estão em [Testes](testes.md#api-falsa).

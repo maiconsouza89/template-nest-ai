@@ -111,7 +111,7 @@ O `violationsOf()`, de `support.ts`, espera duas coisas antes de rodar o axe:
 - **O `<title>` da página.** Depois de uma navegação no navegador, o Next entrega o título por streaming, e ele pode chegar depois do conteúdo. Uma página sem título falha aqui.
 - **O fim das animações finitas.** Um painel ou um menu aparece com fade, e o axe leria as cores no meio do caminho.
 
-O `violationsOf()` não tira o ponteiro do lugar. Depois de um clique que troca a página, o ponteiro fica onde o botão estava e pode cair sobre um botão da página nova: o axe leria as cores do hover dele, e não as do estado de repouso. O teste que roda o axe logo depois de uma navegação por clique afasta o ponteiro antes, com `page.mouse.move(0, 0)`, como os de criar e de excluir uma tarefa.
+O `violationsOf()` não tira o ponteiro do lugar. Depois de um clique que troca a página, o ponteiro fica onde o botão estava e pode cair sobre um botão da página nova, e o axe lê as cores do hover dele. Não é preciso afastá-lo: o hover dos botões também passa no contraste AA, e o `tasks-a11y.e2e-spec.ts` confere isso com o axe sobre o botão primário em hover, nos dois temas. Um hover novo que fique abaixo do AA falha ali, e a correção é no estilo, não no teste.
 
 ### O primeiro quadro
 
