@@ -2,7 +2,10 @@
 
 import { statusLabel, TASK_STATUSES } from '../task';
 import { TASK_LABELS } from '../task-fields';
-import { FieldSelect, type FieldSelectProps } from './field-select';
+import {
+  FieldSelect,
+  type FieldSelectProps,
+} from '@/components/form/field-select';
 
 const STATUS_ITEMS = TASK_STATUSES.map((status) => ({
   value: status,
