@@ -150,7 +150,7 @@ A mesma sessão já passa a valer para as tarefas: a API carrega a conta do banc
      -d '{"title":"Ler o tutorial"}'
    ```
 
-   Você deve ver `201` com a tarefa, já com os padrões preenchidos e o `id` da sua conta em `createdBy`:
+   Você deve ver `201` com a tarefa, já com os padrões preenchidos, a sua conta em `author` e sem responsável (`assignee`):
 
    ```json
    {
@@ -159,7 +159,11 @@ A mesma sessão já passa a valer para as tarefas: a API carrega a conta do banc
      "description": null,
      "status": "todo",
      "dueAt": null,
-     "createdBy": "01a23c0f-5b2e-7c41-8d3a-9f1e2b3c4d5e",
+     "author": {
+       "id": "01a23c0f-5b2e-7c41-8d3a-9f1e2b3c4d5e",
+       "email": "voce@example.com"
+     },
+     "assignee": null,
      "createdAt": "2026-12-03T13:21:04.680Z",
      "updatedAt": "2026-12-03T13:21:04.680Z"
    }
@@ -303,6 +307,12 @@ git switch -c tutorial/prioridade
    priority: changes.priority,  // em .set(), no update
    ```
 
+   As leituras listam as colunas uma a uma, para juntar o autor e o responsável. No mesmo arquivo, acrescente a coluna ao `select` de `selectWithPeople`, depois de `status`:
+
+   ```ts
+   priority: tasks.priority,
+   ```
+
 3. Em `apps/api/src/tasks/tasks.mapper.ts`, importe `taskPrioritySchema` junto com `taskStatusSchema` e acrescente o campo em três lugares, sempre depois de `status`:
 
    ```ts
@@ -344,12 +354,12 @@ E os testes de integração:
 pnpm test:int
 ```
 
-Você deve ver uma falha em `creates the task of the organization, with the defaults of the database`, com `+ "priority": "medium"` na diferença. Os testes comparam a tarefa inteira, então um campo novo não passa despercebido.
+Você deve ver uma falha em `creates the task of the organization, with the defaults of the database and its author`, com `+ "priority": "medium"` na diferença. Os testes comparam a tarefa inteira, então um campo novo não passa despercebido.
 
 Acerte as três camadas:
 
 1. Em `apps/api/src/tasks/tasks.service.spec.ts`, acrescente `priority: 'medium',` à tarefa de exemplo, depois de `status`.
-2. Em `apps/api/src/tasks/tasks.repository.int-spec.ts`, acrescente `priority: 'medium',` depois de `status: 'todo',` no teste `creates the task of the organization, with the defaults of the database`. É esse teste que prova o padrão da coluna.
+2. Em `apps/api/src/tasks/tasks.repository.int-spec.ts`, acrescente `priority: 'medium',` depois de `status: 'todo',` no teste `creates the task of the organization, with the defaults of the database and its author`. É esse teste que prova o padrão da coluna.
 3. Em `apps/api/test/tasks.e2e-spec.ts`:
    - no teste `answers 201 with the task, todo by default, the title trimmed and the caller as its author`, acrescente `priority: 'medium',` ao corpo esperado;
    - no teste `answers 400 for an invalid body, naming each field`, mande também `priority: 'urgent'` no body e espere `'priority'` entre `'status'` e `'dueAt'` na lista de `path`.

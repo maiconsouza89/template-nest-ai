@@ -1,6 +1,6 @@
 # Criar um erro de domínio
 
-Como fazer um service sinalizar uma falha de negócio que a API responde com o status certo e um `type` próprio. O exemplo é uma task que não existe.
+Como fazer um service sinalizar uma falha de negócio que a API responde com o status certo e um `type` próprio. O exemplo é uma tarefa que não existe.
 
 1. Escolha a exceção do Nest pela situação:
 

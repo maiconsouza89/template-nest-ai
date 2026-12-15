@@ -20,7 +20,7 @@ Cada regra é testada uma vez, na camada mais barata que a prova. O raciocínio 
 
 | Camada | O que cobre | O que não cobre |
 |---|---|---|
-| Unitária | A regra de um service com o repositório trocado por `useValue`, uma policy com regra, uma função com lógica (`toPage`, `isUniqueViolation`) e o `envSchema`. | A ligação de um módulo do Nest (que um provider existe, que um `forRoot` recebeu as opções), um mapper ou um schema que o e2e já exercita. |
+| Unitária | A regra de um service com o repositório trocado por `useValue`, uma policy com regra, uma função com lógica (`toPage`, `isUniqueViolation`, `isForeignKeyViolation`, `containsPattern`, o cursor de `tasks.cursor.ts`) e o `envSchema`. | A ligação de um módulo do Nest (que um provider existe, que um `forRoot` recebeu as opções), um mapper ou um schema que o e2e já exercita. |
 | Integração | Um caso por comportamento de cada método de um repositório ou store, com SQL real: o filtro por dono, a paginação, a constraint que vira erro de domínio, a escrita numa linha que não existe. As corridas que provam uma regra, com chamadas simultâneas. A suíte de contrato do `@nestjs/authentication` nos stores e o job de limpeza. | O que o banco já garante sozinho e nenhum método promete, como um `check` da tabela. |
 | E2E | O que o cliente vê: de cada rota, o caminho feliz e o erro principal, com status, corpo e headers, mais o que só aparece por HTTP (401, 403). | Detalhe interno, como qual método do repositório foi chamado, e as variações de uma regra já provada numa camada abaixo. |
 
@@ -30,9 +30,10 @@ Os arquivos e2e são um por feature (`auth`, `users`, `tasks`), mais `health`, `
 
 | Arquivo | Camada | Casos |
 |---|---|---|
-| `apps/api/src/tasks/tasks.service.spec.ts` | Unitária | Quem não é membro da organização é recusado antes de qualquer acesso às tarefas; buscar, alterar e apagar uma tarefa que a organização não tem rejeitam com `TaskNotFoundError`. |
-| `apps/api/src/tasks/tasks.repository.int-spec.ts` | Integração | Os padrões do banco, duas criações simultâneas do mesmo título, a tarefa de outra organização invisível, as chaves estrangeiras de `organization_id` e `created_by`, as páginas em ordem, o filtro por status. |
-| `apps/api/test/tasks.e2e-spec.ts` | E2E | 201, 409 e 400 no `POST`; a lista paginada; 200, 404 e 400 no `GET /:id`; 200, 404 e 400 no `PATCH`; 204 e 404 no `DELETE`; 401, 403 e o 404 `organization_not_found` a quem não é membro; as tarefas que ficam quando um membro sai. |
+| `apps/api/src/tasks/tasks.service.spec.ts` | Unitária | Quem não é membro da organização é recusado antes de qualquer acesso às tarefas; buscar, alterar e apagar uma tarefa que a organização não tem rejeitam com `TaskNotFoundError`; o responsável é repassado ao repositório. |
+| `apps/api/src/tasks/tasks.cursor.spec.ts` | Unitária | O cursor da lista vai e volta em cada ordenação, com o prazo ausente e com um prazo depois do ano 9999; um texto que nenhuma página devolveu não é um cursor. |
+| `apps/api/src/tasks/tasks.repository.int-spec.ts` | Integração | Os padrões do banco, duas criações simultâneas do mesmo título, a tarefa de outra organização invisível, as chaves estrangeiras de `organization_id`, `created_by` e do responsável (com a participação que acaba enquanto a tarefa é atribuída), a caminhada das páginas nas três ordenações, o filtro por status, a busca e a contagem. |
+| `apps/api/test/tasks.e2e-spec.ts` | E2E | 201, 409 e 400 no `POST`; a lista paginada, a busca, a caminhada por prazo e o 400 do cursor de outra ordenação; a contagem; 200, 404 e 400 no `GET /:id`; 200, 404 e 400 no `PATCH`; 204 e 404 no `DELETE`; 401, 403 e o 404 `organization_not_found` a quem não é membro; o responsável (201 com `author` e `assignee`, 422 `assignee_not_member`, `assigneeId: null`); as tarefas que ficam, sem responsável, quando um membro sai ou é removido. |
 
 Antes de apagar um teste, veja que regra ele prova. Se a regra fica e nenhum outro teste a prova, o teste fica, ou muda para a camada mais barata.
 
