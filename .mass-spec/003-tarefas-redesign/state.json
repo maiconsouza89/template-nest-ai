@@ -38,6 +38,12 @@
       "branch": "task/003-tarefas-redesign/02-api",
       "base": "b1a355ccd44d462b8ddd4bdcfd31f5f0ae0d880f",
       "merged": true
+    },
+    "03-web-lista": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/03-web-lista",
+      "branch": "task/003-tarefas-redesign/03-web-lista",
+      "base": "d7f5a865fefb936f649e62844bbf285d86df7111",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -49,7 +55,7 @@
   "next": [
     {
       "task": "03-web-lista",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-web-lista"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 03-web-lista --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "04-web-criar",
