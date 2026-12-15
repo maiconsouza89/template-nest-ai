@@ -45,7 +45,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/04-web-convite-indisponivel",
       "branch": "task/004-organizacao-redesign/04-web-convite-indisponivel",
       "base": "da76dc08077b4bd2d8328b62bf6256e6489cfb25",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -56,8 +56,7 @@
   },
   "next": [
     {
-      "task": "04-web-convite-indisponivel",
-      "do": "Fazer o merge de task/004-organizacao-redesign/04-web-convite-indisponivel em spec/004-organizacao-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-web-convite-indisponivel merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
