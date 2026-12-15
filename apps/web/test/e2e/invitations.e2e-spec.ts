@@ -4,7 +4,6 @@ import {
   BIA,
   cancelInvitations,
   email,
-  header,
   invite,
   limitInvitationPreviews,
   main,
@@ -107,7 +106,8 @@ test.describe('the page of the link of an invitation', () => {
 
     await expect(page).toHaveURL(link);
     await expect(signInLink(page)).toBeVisible();
-    await expect(header(page)).not.toContainText(ANA);
+    // The page is outside the shell: nothing in sight names ana any more.
+    await expect(page.getByText(ANA).filter({ visible: true })).toHaveCount(0);
     expect(await sessionCookie(context)).toBeUndefined();
   });
 

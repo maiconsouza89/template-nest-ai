@@ -15,9 +15,31 @@ Referência das páginas da autenticação e do convite no web: o que cada uma m
 
 Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`.
 
-As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL. O `layout.tsx` dele dá a coluna estreita (`mx-auto max-w-sm`) de todas; cada página só desenha o `Card`. O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy).
+As páginas de organizações estão em [Organizações](organizacoes.md).
 
-O cabeçalho mostra **Entrar** e **Criar conta** a quem não tem sessão, e o email, **Organizações**, **Conta** e **Sair** a quem tem. As páginas de organizações estão em [Organizações](organizacoes.md).
+## O layout
+
+As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL, fora do [shell](shell.md). O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy). `/account` fica no shell, no grupo `(app)/`.
+
+| Parte | Onde | O que é |
+|---|---|---|
+| Moldura | `(auth)/layout.tsx`, sobre o `OutsideAppLayout`, de `features/shell/` | Só o logo, no canto superior esquerdo, e uma coluna estreita (`max-w-sm`) no centro. Sem menu lateral e sem menu da conta. |
+| Conteúdo | `AuthPage`, de `features/auth/auth-page.tsx` | O título e a descrição, centralizados, e o resto da página, um abaixo do outro, sem cartão. |
+| Botão principal | `AUTH_ACTION_CLASS`, do mesmo arquivo | Centralizado, abaixo dos campos, com a altura e a largura mínima dos frames do Figma. |
+| Links | `AuthLinks` e `AuthLink`, de `features/auth/auth-links.tsx` | Abaixo do botão principal, um por linha, com o visual de um botão `link`. |
+
+Os links de cada página:
+
+| Página | Links |
+|---|---|
+| Login | **Esqueci a senha**, para `/forgot-password`, e "Não tem conta? **Criar conta**", para `/register` |
+| Cadastro | "Já tem conta? **Entrar**", para `/login` |
+| Esqueci a senha | **Voltar para o login**, para `/login` |
+
+- **Não há cabeçalho com Entrar e Criar conta:** o login e o cadastro levam um ao outro pelos próprios links.
+- **O "Criar conta" do login não repassa o `next`:** o cadastro vai sempre para `/account`.
+- **As páginas do convite**, `/accept-invitation` e `/register?invitation=`, seguem o mesmo padrão, com o `AuthPage` e as classes de `features/invitations/action-class.ts`: os textos centralizados e em cinza, e os botões centralizados, um por linha.
+- **O tema vale também aqui;** veja [Tema](tema.md).
 
 ## Cadastro
 
@@ -71,7 +93,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 | 403 `invitation_email_mismatch` | Alerta "Este convite é para outro email." A interface não chega aqui, porque o email vem travado; só um formulário adulterado. |
 | 400, 429 ou a API não responde | Como no cadastro. |
 
-- **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link do cabeçalho: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
+- **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link **Criar conta** do login: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
 - **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `register/actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
 - **O id da organização do alerta** vem de `GET /organizations`, com a sessão nova: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
 - **A resposta traz `Referrer-Policy: no-referrer`**, por uma regra de `headers` com `has` de query no `apps/web/next.config.ts`, só quando há `invitation`, e pela lista `TOKEN_PAGES`, que inclui `/register/invitation`, para quem abre a página pelo caminho dela. O `/register` comum não recebe o header: com `no-referrer`, o navegador envia o formulário sem JavaScript com `Origin: null`, e o Next recusa a Server Action.
@@ -90,7 +112,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 | Confirmado, e o link era da conta da sessão | Vai para `/account?notice=email-verified`, com o alerta "Email confirmado". |
 | Confirmado, sem sessão | "Email confirmado" e um link para `/login`, na própria página. |
 | Confirmado, e o link era de outra conta que não a da sessão | "Email confirmado" e um link para `/account`, na própria página. |
-| 422 `invalid_email_verification_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", e, conforme a conta da sessão: com o email não verificado, o botão **Reenviar**; com o email já verificado, "O email da sua conta já está confirmado" e um link para `/account`; sem sessão, o link "Entre para pedir outro link". |
+| 422 `invalid_email_verification_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", e, conforme a conta da sessão: com o email não verificado, o botão **Reenviar**, abaixo do aviso; com o email já verificado, "O email da sua conta já está confirmado" e um link para `/account`; sem sessão, o link "Entre para pedir outro link". |
 | Outro erro, ou a API não responde | Alerta "Não foi possível confirmar o email", com o botão ainda na página. |
 
 - **A ação pergunta à API pela conta da sessão**, antes e depois de confirmar (`GET /users/me`): a resposta de `POST /auth/email/verify` não diz de quem era o link. O link era da conta da sessão quando o email dela passou de não verificado a verificado. A segunda pergunta só acontece nesse caso.
@@ -98,7 +120,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 
 ## Esqueci a senha
 
-`/forgot-password`, com o formulário `password-reset/forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do campo de senha.
+`/forgot-password`, com o formulário `password-reset/forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do botão **Entrar**, e ela volta ao login pelo link **Voltar para o login**.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -243,6 +265,7 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
+| Os links entre o login e o cadastro, a ordem dos links do login, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
 | A página do convite em cada estado, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
 | O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |

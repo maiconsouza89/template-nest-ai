@@ -67,7 +67,7 @@ Todos os arquivos que leem cookie ou chamam a API são `server-only`.
 | `deleteSession()` | Apaga o cookie. | não |
 
 - `signIn()`, `signOut()`, `writeSession()`, `deleteSession()`, `endRefusedSession()` e `dropRefusedSession()` só funcionam onde o Next deixa gravar cookie: numa Server Action ou num Route Handler. Um Server Component não grava.
-- As duas chamadas a `GET /users/me` de uma renderização, a do cabeçalho e a da página, viram uma só (`cache()` do React, pelo token).
+- As chamadas a `GET /users/me` de uma renderização, a do menu da conta e a da página, viram uma só (`cache()` do React, pelo token).
 
 ## Sessão recusada
 
@@ -77,9 +77,10 @@ A API pode encerrar a sessão sem o web saber: por 1 dia sem uso, pelos 7 dias d
 |---|---|
 | Uma página fechada, por `getCurrentUser()` | Redireciona para `/session/end?next=<página>`: uma página não apaga cookie. |
 | Uma Server Action fechada | `endRefusedSession(next)`: apaga o cookie e vai para `/login?next=<next>`. Sem passar por `/session/end`. |
-| O cabeçalho (`UserMenu`), em qualquer página | Mostra o menu de quem não entrou: `Entrar` e `Criar conta`. O cookie fica até uma página fechada o apagar. |
+| O menu da conta (`UserMenu`), no menu lateral | Não aparece. A página, que é fechada, leva a `/session/end`, que apaga o cookie. |
+| O Início (`HomeGreeting`) | Redireciona para `/session/end?next=%2F`, como `getCurrentUser()`. |
 
-Com a API fora do ar, o cabeçalho mostra o menu de quem entrou, sem o email: o logout continua funcionando.
+Com a API fora do ar, o menu da conta aparece sem o email, e o logout continua funcionando; o Início mostra a saudação sem o email. Veja [Shell](shell.md#menu-da-conta).
 
 ### `/session/end`
 
@@ -101,7 +102,7 @@ Com a API fora do ar, o cabeçalho mostra o menu de quem entrou, sem o email: o 
 
 | Rota | Sem sessão | Com sessão |
 |---|---|---|
-| Pública: `/`, `/health`, `/session/end`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` | passa | passa |
+| Pública: `/health`, `/session/end`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` | passa | passa |
 | Só sem sessão: `/login`, `/register` e `/register/invitation` | passa | uma navegação (`GET`) vai para o `next` da URL, ou para `/account` sem ele |
 | Qualquer outra | vai para `/login?next=<caminho e query>` | passa |
 
@@ -114,7 +115,8 @@ Com a API fora do ar, o cabeçalho mostra o menu de quem entrou, sem o email: o 
 - **`/forgot-password` e `/reset-password`** são públicas, e não só para quem não tem sessão: quem esqueceu a senha não precisa sair antes, e o link do email é aberto com ou sem sessão. Veja [Páginas de conta](paginas-de-conta.md#esqueci-a-senha).
 - **`/accept-invitation`** é pública: a página decide pelo preview do convite e pela sessão. Veja [Páginas de conta](paginas-de-conta.md#aceitar-convite).
 - **`/register?invitation=`** chega ao proxy como `/register`: o rewrite para `/register/invitation` roda depois dele. `/register/invitation` entra na lista só para quem digita esse caminho. Veja [Páginas de conta](paginas-de-conta.md#cadastro-a-convite).
-- **O route group `(auth)`** não muda o acesso: o proxy vê a URL, sem o grupo, e as páginas dele têm acessos diferentes, umas só sem sessão, outras públicas. A lista de `route-access.ts` continua sendo a fonte.
+- **Os route groups `(auth)` e `(app)`** não mudam o acesso: o proxy vê a URL, sem o grupo, e as páginas de `(auth)` têm acessos diferentes, umas só sem sessão, outras públicas. A lista de `route-access.ts` continua sendo a fonte.
+- **`/` é fechada:** sem sessão, o proxy leva a `/login?next=%2F`. O Início fica no [shell](shell.md#início).
 - O proxy não substitui a checagem real: ele só olha o cookie. Quem confere com a API é `getCurrentUser()`.
 
 ## Login e logout
@@ -124,7 +126,7 @@ O login fica em `apps/web/src/features/auth/login/actions.ts`, e o logout, em `a
 | Ação | Passos |
 |---|---|
 | `login` | Confere a forma dos campos com Zod. Chama `signIn()`. Se a API aceitar, escolhe de novo a organização ativa, com `resetActiveOrganization()`, e redireciona para o `next`. |
-| `logout` | Chama `signOut()`, apaga o cookie da organização ativa, com `deleteActiveOrganization()`, e redireciona para `/`. |
+| `logout` | Chama `signOut()`, apaga o cookie da organização ativa, com `deleteActiveOrganization()`, e redireciona para o login que volta ao Início, `/login?next=%2F`. |
 
 - **Contra fixação de sessão**, o login leva à API o cookie da sessão que o navegador já tinha: a API a encerra ao abrir a nova, e o web grava o cookie novo. Um login recusado não mexe na sessão que o navegador tinha.
 - O cadastro, que entra em seguida, faz o mesmo pelo `signIn()`; veja [Páginas de conta](paginas-de-conta.md#cadastro).
@@ -164,4 +166,4 @@ Toda chamada do web à API repete o `X-Forwarded-For` que o web recebeu, inclusi
 | `safeNext()`, `loginPath()` e `endSessionPath()` | `src/lib/session/safe-next.spec.ts` |
 | A decisão do proxy, caso a caso | `src/lib/session/route-access.spec.ts` |
 | O login e o logout no navegador | `test/e2e/auth.e2e-spec.ts` |
-| A sessão no navegador: a validade do cookie, o que vai à API, a sessão recusada numa página, no cabeçalho e no login, e `/session/end` | `test/e2e/session.e2e-spec.ts` |
+| A sessão no navegador: a validade do cookie, o que vai à API, a sessão recusada numa página, no Início e no login, e `/session/end` | `test/e2e/session.e2e-spec.ts` |

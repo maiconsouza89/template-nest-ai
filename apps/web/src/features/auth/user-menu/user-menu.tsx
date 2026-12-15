@@ -1,58 +1,21 @@
-import Link from 'next/link';
 import { connection } from 'next/server';
-import { Button, buttonVariants } from '@/components/ui/button';
 import { fetchUser } from '@/lib/session/current-user';
 import { getSessionToken } from '@/lib/session/session';
-import { logout } from './actions';
+import { UserMenuButton } from './user-menu-button';
 
 /**
- * What the header shows about the session. With one: the email, the links
- * to the organizations, to the tasks and to the account, and the button to sign out.
- * Without one: the links to sign in and to sign up.
+ * The account menu, at the bottom of the sidebar, for the account of the
+ * session. Nothing without one: the pages with the shell are closed.
  */
 export async function UserMenu() {
   await connection();
   const token = await getSessionToken();
-  // The header is on every page, the public ones too: with the API down, it
-  // only loses the email, and signing out still works. A session the API
-  // refused (401) is none: a closed page drops its cookie.
-  const user = token && (await fetchUser(token).catch(() => undefined));
-  if (!token || user === null) {
-    return (
-      <nav aria-label="Conta" className="flex items-center gap-2">
-        <Link
-          href="/login"
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          Entrar
-        </Link>
-        <Link href="/register" className={buttonVariants({ size: 'sm' })}>
-          Criar conta
-        </Link>
-      </nav>
-    );
-  }
+  // With the API down, the menu only loses the email, and signing out still
+  // works. A session the API refused (401) is none: the page drops its
+  // cookie.
+  if (!token) return null;
+  const user = await fetchUser(token).catch(() => undefined);
+  if (user === null) return null;
 
-  return (
-    <nav aria-label="Conta" className="flex items-center gap-3 text-sm">
-      {user && <span className="text-muted-foreground">{user.email}</span>}
-      <Link
-        href="/organizations"
-        className="underline-offset-4 hover:underline"
-      >
-        Organizações
-      </Link>
-      <Link href="/tasks" className="underline-offset-4 hover:underline">
-        Tarefas
-      </Link>
-      <Link href="/account" className="underline-offset-4 hover:underline">
-        Conta
-      </Link>
-      <form action={logout}>
-        <Button type="submit" variant="outline" size="sm">
-          Sair
-        </Button>
-      </form>
-    </nav>
-  );
+  return <UserMenuButton email={user?.email} />;
 }

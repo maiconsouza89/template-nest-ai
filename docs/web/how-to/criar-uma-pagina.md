@@ -4,22 +4,28 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
 
 ## Passos
 
-1. Crie o `page.tsx` na pasta da rota, em `apps/web/src/app/`. O nome da pasta é o caminho da URL:
+1. Crie o `page.tsx` na pasta da rota, em `apps/web/src/app/`, dentro do route group do layout que ela usa, quando há um. O nome das pastas fora dos parênteses é o caminho da URL. Uma página com sessão vai em `apps/web/src/app/(app)/`, e abre dentro do [shell](../reference/shell.md), com o menu lateral:
 
    ```tsx
-   // apps/web/src/app/about/page.tsx
+   // apps/web/src/app/(app)/about/page.tsx
    import type { Metadata } from 'next';
 
    export const metadata: Metadata = { title: 'Sobre' };
 
    export default function AboutPage() {
-     return <h1 className="text-3xl font-semibold">Sobre</h1>;
+     return <h1 className="text-2xl font-semibold">Sobre</h1>;
    }
    ```
 
-   O texto da interface fica em pt-BR, e o código em inglês.
+   O texto da interface fica em pt-BR, e o código em inglês. O título segue o estilo de texto do Figma, `heading/lg` (`text-2xl font-semibold`); os outros estão em [Tema](../reference/tema.md#tokens-e-o-figma).
 
-   Uma página de conta, como o login, o cadastro ou a que um link de email abre, vai em `apps/web/src/app/(auth)/`: o `layout.tsx` do grupo dá a coluna estreita, e a página não repete o `mx-auto max-w-sm`. O grupo não entra na URL, e o tipo das props continua o da URL: `app/(auth)/login/page.tsx` é `/login`, com `PageProps<'/login'>`.
+   | A página é | Onde fica | O que tem em volta |
+   |---|---|---|
+   | Do app, com sessão | `src/app/(app)/` | O shell. |
+   | De conta: o login, o cadastro ou a que um link de email abre | `src/app/(auth)/` | O logo e a coluna estreita, do `layout.tsx` do grupo. A página usa o `AuthPage`; veja [Páginas de conta](../reference/paginas-de-conta.md#o-layout). |
+   | Outra, fora do app, como `/health` | `src/app/` | Nada: a página envolve o conteúdo no `OutsideAppLayout`, de `features/shell/`, como `health/page.tsx`. |
+
+   O grupo não entra na URL, e o tipo das props continua o da URL: `app/(auth)/login/page.tsx` é `/login`, com `PageProps<'/login'>`. O grupo também não muda o acesso: quem decide é o proxy, no passo seguinte.
 
 2. A página nasce fechada: sem sessão, o proxy manda para o login. Para ela ser pública, ou para conferir a sessão com a API, veja [Proteger uma página](proteger-uma-pagina.md).
 
@@ -50,6 +56,8 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
    ```tsx
    <Link href="/about">Sobre</Link>
    ```
+
+   Para a página entrar na navegação principal do menu lateral, veja [Adicionar um item à navegação](adicionar-um-item-a-navegacao.md).
 
 6. Rode as verificações:
 

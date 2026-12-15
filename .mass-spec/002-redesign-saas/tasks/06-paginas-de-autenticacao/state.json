@@ -1,0 +1,10 @@
+{
+  "task": "06-paginas-de-autenticacao",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "63412814d63b366bfb6a31767bf88a5dd6903e9d"
+  },
+  "proposals": [],
+  "last_return": "Commit 6341281: AuthPage e AuthLinks, sete páginas sem cartão, links entre login e cadastro, Reenviar abaixo do aviso (placement), páginas de convite no padrão dos frames; CA-22 e checks passam (web e2e 255). Fora do plano: cn no botão outline de /accept-invitation (Q-06-001). Capturas do passo 4 ficaram no scratchpad (screens06), não em evidence/; verify-invalid só a 1440. Não listou ter lido os frames do Figma."
+}

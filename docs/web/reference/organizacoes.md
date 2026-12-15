@@ -8,7 +8,7 @@ Referência das três páginas de organizações do web: o que cada uma mostra, 
 | Criar organização | `/organizations/new` | exige sessão | `createOrganizationAction` |
 | Organização | `/organizations/<id>` | exige sessão | `renameOrganizationAction`, `changeRoleAction`, `removeMemberAction`, `inviteAction`, `cancelInvitationAction` e `leaveOrganizationAction` |
 
-O cabeçalho mostra o link **Organizações**, para `/organizations`, a quem tem sessão. O nome da [organização ativa](organizacao-ativa.md) e o menu que a troca também ficam nele; as páginas daqui não dependem dela e mostram todas as organizações da conta.
+As páginas abrem dentro do [shell](shell.md). O link **Organização** da navegação principal leva à página da [organização ativa](organizacao-ativa.md), ou a `/organizations` sem ela, e o [seletor de organização](organizacao-ativa.md#seletor-de-organização), no topo do menu lateral, leva a `/organizations`, por **Gerenciar organizações**, e a `/organizations/new`, por **Criar organização**. As páginas daqui não dependem da organização ativa e mostram todas as organizações da conta.
 
 O código fica na feature `apps/web/src/features/organizations/`, com um [fluxo](arquitetura.md#fluxos-de-uma-feature) por pasta. As páginas, em `apps/web/src/app/organizations/`, só compõem o que os fluxos exportam.
 
@@ -75,7 +75,7 @@ O campo é o do [rename](#renomear), de `organization-name.ts`. A Server Action 
 
 - **O título do alerta** é "Não foi possível criar a organização"; com erro de campo, "Corrija o campo para criar a organização".
 - **O nome do aviso é o que a API devolveu**, já sem os espaços das pontas.
-- **A organização nova vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda):** a ação chama `syncActiveOrganization()` com o id dela antes de redirecionar, e o cabeçalho já mostra o nome novo.
+- **A organização nova vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda):** a ação chama `syncActiveOrganization()` com o id dela antes de redirecionar, e o seletor de organização já mostra o nome novo.
 - **O nome não é único:** enviar duas vezes o mesmo nome cria duas organizações.
 - **A sessão é conferida por um componente à parte**, o `CreateOrganizationSession`, de `create/create-organization-session.tsx`, dentro de um `<Suspense>`: ele chama `GET /users/me` e não mostra nada. O formulário fica fora do `<Suspense>`; veja [Sem JavaScript](#sem-javascript).
 

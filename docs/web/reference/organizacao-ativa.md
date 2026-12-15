@@ -1,14 +1,14 @@
 # Organização ativa no web
 
-Referência de como o web sabe com qual organização a conta está trabalhando: o cookie, o que `readActiveOrganization()` devolve, quando a organização ativa é definida, trocada e apagada, o modal de escolha e o menu do cabeçalho. Quem a usa hoje são as páginas de [tarefas](tarefas.md), que mostram sempre as da organização ativa.
+Referência de como o web sabe com qual organização a conta está trabalhando: o cookie, o que `readActiveOrganization()` devolve, quando a organização ativa é definida, trocada e apagada, o modal de escolha e o seletor de organização, no topo do menu lateral. Quem a usa hoje são as páginas de [tarefas](tarefas.md), que mostram sempre as da organização ativa.
 
 A organização ativa é só do web: a API não a conhece e confere a participação a cada chamada. O cookie é uma preferência; um id forjado ou velho não dá acesso a nada.
 
 | O quê | Onde |
 |---|---|
 | O cookie e a decisão | `apps/web/src/lib/session/`: `cookie.ts`, `active-organization.ts` e `active-organization-choice.ts` |
-| O nome no cabeçalho, o menu de troca, o modal e a ação de escolher | A feature `apps/web/src/features/active-organization/` |
-| Onde eles entram na página | `apps/web/src/app/layout.tsx` |
+| O seletor de organização, o modal e a ação de escolher | A feature `apps/web/src/features/active-organization/` |
+| Onde eles entram na página | O layout do [shell](shell.md), `apps/web/src/app/(app)/layout.tsx` |
 
 A leitura e a escrita ficam em `lib/session/`, e não na feature: o login, o logout, as organizações, os convites e as tarefas as usam, e uma feature não importa outra.
 
@@ -39,7 +39,7 @@ O web guarda a organização ativa no cookie `__Host-Http-organization`, ao lado
 | `signed-out` | Não há cookie de sessão, ou a API recusou a sessão (401). | — |
 
 - **A decisão é uma função pura**, `activeOrganizationOf(organizations, cookieId)`, de `active-organization-choice.ts`, testada sem o Next.
-- **Uma vez por renderização:** a função usa o `cache()` do React. O cabeçalho, o modal e a página dividem a mesma chamada à API.
+- **Uma vez por renderização:** a função usa o `cache()` do React. O seletor, a navegação principal, o nome na barra do celular, o modal e a página dividem a mesma chamada à API.
 - **Não grava cookie**, e por isso um Server Component pode chamá-la. É também o que cobre o membro removido por outra conta: o cookie dele deixa de casar com a lista, e a leitura seguinte cai em `active`, com a única que restou, ou em `choose`.
 - **O nome é o que a API devolve agora:** um rename aparece na página seguinte.
 - **Sem cookie de sessão, a função não chama a API.**
@@ -79,7 +79,7 @@ As funções que gravam, todas de `active-organization.ts`:
 
 ## Modal
 
-O `ChooseOrganizationGate`, de `choose-organization-gate.tsx`, fica no layout raiz, depois do `<main>`, no próprio `<Suspense>`. Em qualquer página, quando o estado é `choose`, ele abre o `ChooseOrganizationDialog`, de `choose-organization-dialog.tsx`, sobre o [`Dialog`](componentes.md#shadcnui) do shadcn/ui.
+O `ChooseOrganizationGate`, de `choose-organization-gate.tsx`, fica no layout do shell, `(app)/layout.tsx`, depois do shell, no próprio `<Suspense>`. Em qualquer página do shell, quando o estado é `choose`, ele abre o `ChooseOrganizationDialog`, de `choose-organization-dialog.tsx`, sobre o [`Dialog`](componentes.md#shadcnui) do shadcn/ui.
 
 | Parte | O que tem |
 |---|---|
@@ -88,20 +88,28 @@ O `ChooseOrganizationGate`, de `choose-organization-gate.tsx`, fica no layout ra
 | Opções | Um botão por organização, com o nome, na ordem da lista. Os botões são de um formulário só, da `chooseOrganizationAction`; cada um envia o seu id em `organizationId`. |
 
 - **O modal só fecha com uma escolha.** Ele está sempre aberto (`open`), não tem botão de fechar (`showCloseButton={false}`), e nem a tecla Esc nem o clique fora o fecham (`disablePointerDismissal`).
-- **Depois da escolha,** a ação grava o cookie e renderiza a página de novo (`refresh()`): o modal some, e o cabeçalho passa a mostrar o nome.
+- **Depois da escolha,** a ação grava o cookie e renderiza a página de novo (`refresh()`): o modal some, e o seletor passa a mostrar o nome.
 - **A página atrás dele não mostra dados de organização nenhuma.** As páginas de tarefas mostram só o título; veja [Sem organização ativa](tarefas.md#sem-organização-ativa).
-- **Ele aparece logo depois do login**, na página de destino, e em qualquer página seguinte em que a ativa deixe de valer.
+- **Ele aparece logo depois do login**, na página de destino, e em qualquer página seguinte do shell em que a ativa deixe de valer. As páginas fora do shell, como `/accept-invitation`, não o abrem.
+- **Enquanto ele está aberto,** o shell atrás sai da árvore de acessibilidade.
 
-## Cabeçalho
+## Seletor de organização
 
-O `ActiveOrganizationName`, de `active-organization-name.tsx`, fica no cabeçalho, antes do menu da conta, no próprio `<Suspense>`. Só com o estado `active` ele mostra algo: o `OrganizationSwitcher`, de `organization-switcher.tsx`. Sem sessão, sem organização, com a escolha pendente ou com a API fora do ar, o cabeçalho não mostra organização.
+O `ActiveOrganizationName`, de `active-organization-name.tsx`, fica no topo do menu lateral, no próprio `<Suspense>`, e mostra o `OrganizationSwitcher`, de `organization-switcher.tsx`:
 
-O `OrganizationSwitcher` é um botão com o nome da organização ativa, cortado quando é longo, e o rótulo acessível "Organização ativa: `<nome>`". Clicar nele abre um menu, o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui, com as organizações da conta, a ativa marcada (`menuitemradio`).
+| Estado | O seletor |
+|---|---|
+| `active` | O botão com as duas primeiras letras do nome no avatar e o nome, cortado quando é longo, e o nome acessível "Organização ativa: `<nome>`". O menu tem o rótulo "Organizações", as organizações da conta, a ativa marcada (`menuitemradio`), e os itens **Criar organização** e **Gerenciar organizações**. |
+| `none` | O botão com "—" no avatar e "Sem organização", e o nome acessível "Organização ativa: Sem organização". O menu tem só **Criar organização** e **Gerenciar organizações**. |
+| `choose`, `unavailable` ou `signed-out` | Nada. |
+
+O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar organização** leva a `/organizations/new`, e **Gerenciar organizações**, a `/organizations`, a lista de todas; o link **Organização** da [navegação principal](shell.md#navegação-principal) leva à página da ativa.
 
 - **Escolher a que já é a ativa** só fecha o menu.
 - **Escolher outra** dispara a `chooseOrganizationAction`, com o [destino da troca](#destinos-da-troca) no campo `redirectTo`. Enquanto a troca não termina, o botão fica desabilitado.
 - **A conta com uma organização só** também tem o menu, com ela marcada.
-- **O menu abre dentro do cabeçalho**, e não no `<body>`: o `OrganizationSwitcher` passa um contêiner dele à prop `container` do `DropdownMenuContent`. Veja [o que o template mudou](componentes.md#shadcnui) no componente.
+- **O menu abre dentro do menu lateral**, e não no `<body>`: o `OrganizationSwitcher` passa um contêiner dele à prop `container` do `DropdownMenuContent`. Veja [o que o template mudou](componentes.md#o-que-o-template-mudou) no componente.
+- **No celular,** a barra do topo mostra também o nome da organização ativa, e o seletor fica no painel do menu; veja [Shell](shell.md#celular).
 
 ### Destinos da troca
 
@@ -111,7 +119,7 @@ O `OrganizationSwitcher` é um botão com o nome da organização ativa, cortado
 |---|---|
 | `/tasks` | `/tasks`, a primeira página da lista, com o `status` do filtro quando a URL tem um só. O `cursor` fica de fora: ele é uma tarefa da organização de antes. O aviso da lista também. |
 | `/tasks/<id>` e `/tasks/new` | `/tasks`: a tarefa é da organização de antes. |
-| Qualquer outra | Nenhum: a página só renderiza de novo (`refresh()`), com o nome novo no cabeçalho. |
+| Qualquer outra | Nenhum: a página só renderiza de novo (`refresh()`), com o nome novo no seletor. |
 
 ### `chooseOrganizationAction`
 
@@ -132,8 +140,10 @@ O `redirectTo` só vale quando é um caminho do próprio web, que o [`safeNext()
 | A decisão e o que manter no cookie: `activeOrganizationOf()` e `organizationToKeep()` | `src/lib/session/active-organization-choice.spec.ts` |
 | Os destinos da troca | `src/features/active-organization/switch-destination.spec.ts` |
 | As ações de criar e de sair chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts` e `src/features/organizations/leave/actions.spec.ts` |
-| O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas**, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
+| O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas** da navegação principal, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
 | O novo login, criar uma organização, aceitar um convite, sair e ser removido | `test/e2e/active-organization-changes.e2e-spec.ts` |
-| O menu do cabeçalho: a troca em cada página, o filtro mantido, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
+| O seletor: a troca em cada página, o filtro mantido, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
+| O seletor: a lista, a ativa marcada, os atalhos, a troca e a conta sem organização | `test/e2e/organization-switcher.e2e-spec.ts` |
+| As letras do avatar | `src/features/active-organization/organization-initials.spec.ts` |
 
 As funções que leem ou gravam o cookie só rodam dentro do Next, e por isso são cobertas pelos e2e; veja [Testes](testes.md#unidade).

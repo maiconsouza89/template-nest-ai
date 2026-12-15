@@ -1,0 +1,93 @@
+{
+  "spec": "002-redesign-saas",
+  "title": "Redesign no Figma e evolução gradual do template para SaaS pronto",
+  "phase": "done",
+  "wave": 3,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/002-redesign-saas",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-014",
+      "at": "2026-12-14T12:39:26Z"
+    },
+    "breakdown": {
+      "question": "Q-017",
+      "at": "2026-12-14T13:14:11Z"
+    },
+    "wave-1": {
+      "question": "Q-018",
+      "at": "2026-12-14T13:14:11Z"
+    },
+    "wave-2": {
+      "question": "Q-025",
+      "at": "2026-12-14T16:18:44Z"
+    },
+    "wave-3": {
+      "question": "Q-028",
+      "at": "2026-12-14T19:04:16Z"
+    },
+    "final": {
+      "question": "Q-031",
+      "at": "2026-12-14T23:29:56Z"
+    }
+  },
+  "tasks": {
+    "01-shell": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-redesign-saas",
+      "base": "ddd01136d17dccdf61cb8009e16bbd3170bad516",
+      "merged": true
+    },
+    "02-seletor-de-organizacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/02-seletor-de-organizacao",
+      "branch": "task/002-redesign-saas/02-seletor-de-organizacao",
+      "base": "1bf8c264f25d62c09bdb24a115dec883317c08a0",
+      "merged": true
+    },
+    "03-conta-e-inicio": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/03-conta-e-inicio",
+      "branch": "task/002-redesign-saas/03-conta-e-inicio",
+      "base": "4e7329793af4d463692a3f59afb3b86aa4429550",
+      "merged": true
+    },
+    "04-recolher-e-celular": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/04-recolher-e-celular",
+      "branch": "task/002-redesign-saas/04-recolher-e-celular",
+      "base": "b8b113d4d44d41f5b25fc2663e1c9e289d87a438",
+      "merged": true
+    },
+    "06-paginas-de-autenticacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/002-redesign-saas/06-paginas-de-autenticacao",
+      "branch": "task/002-redesign-saas/06-paginas-de-autenticacao",
+      "base": "5b5a2f6f7510b63f4981c3ac531f05929a3479bf",
+      "merged": true
+    },
+    "05-tema": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/002-redesign-saas",
+      "base": "a4a0f70218154fcbd93cc60d712508e0ce818153",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "9baeba8f12eb56602f59ecf2c7a1182c8f5f8291",
+  "baseline": {
+    "head": "2dd740500748a6f4f54884613c68e046ba73d4b5",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "239b995d4249e255610f76a8834d2b3e7fda8554"
+    }
+  }
+}

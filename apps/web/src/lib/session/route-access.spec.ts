@@ -2,7 +2,7 @@ import { decideRouteAccess, type RouteAccessInput } from './route-access';
 
 const request = (input: Partial<RouteAccessInput>): RouteAccessInput => ({
   method: 'GET',
-  pathname: '/',
+  pathname: '/health',
   search: '',
   session: 'none',
   ...input,
@@ -11,7 +11,6 @@ const request = (input: Partial<RouteAccessInput>): RouteAccessInput => ({
 describe('decideRouteAccess', () => {
   describe('without a session', () => {
     it.each([
-      '/',
       '/health',
       '/login',
       '/register',
@@ -35,6 +34,13 @@ describe('decideRouteAccess', () => {
         ).toEqual({ clearCookie: false });
       },
     );
+
+    it('sends the home to the login, which comes back to it', () => {
+      expect(decideRouteAccess(request({ pathname: '/' }))).toEqual({
+        redirectTo: '/login?next=%2F',
+        clearCookie: false,
+      });
+    });
 
     it('sends a closed route to the login, which comes back to it', () => {
       expect(decideRouteAccess(request({ pathname: '/account' }))).toEqual({
@@ -137,7 +143,7 @@ describe('decideRouteAccess', () => {
       ).toEqual({ redirectTo: '/login?next=%2Faccount', clearCookie: true });
     });
 
-    it.each(['/', '/login'])(
+    it.each(['/health', '/login'])(
       'drops the cookie and lets %s through',
       (pathname) => {
         expect(

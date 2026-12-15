@@ -1,8 +1,8 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
-  ANA,
   addMember,
+  ANA,
   BIA,
   createOrganization,
   dropMember,
@@ -14,7 +14,9 @@ import {
   main,
   resetAuth,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   violationsOf,
   visibleText,
 } from './support';
@@ -53,7 +55,9 @@ async function signInChoosing(page: Page, name: string) {
   await page.goto('/login');
   await fillLogin(page, ANA);
   await chooser(page).getByRole('button', { name }).click();
-  await expect(activeOrganization(page)).toHaveText(name);
+  await expect(activeOrganization(page)).toHaveAccessibleName(
+    `Organização ativa: ${name}`,
+  );
 }
 
 test.describe('the active organization follows what changes', () => {
@@ -62,10 +66,8 @@ test.describe('the active organization follows what changes', () => {
   }) => {
     await join('Globex');
     await signInChoosing(page, 'Globex');
-    await header(page).getByRole('button', { name: 'Sair' }).click();
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await signOut(page);
+    await expect(signedOutView(page)).toBeVisible();
 
     await page.goto('/login');
     await fillLogin(page, ANA);
@@ -97,7 +99,9 @@ test.describe('the active organization follows what changes', () => {
     page,
   }) => {
     await signIn(page);
-    await expect(activeOrganization(page)).toHaveText('Acme');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Acme',
+    );
 
     await page.goto('/organizations/new');
     await field(page, 'Nome').fill('Initech');
@@ -109,7 +113,9 @@ test.describe('the active organization follows what changes', () => {
     await expect(page.getByRole('status')).toHaveText(
       'Organização Initech criada',
     );
-    await expect(activeOrganization(page)).toHaveText('Initech');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Initech',
+    );
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
   });
@@ -122,14 +128,18 @@ test.describe('the active organization follows what changes', () => {
     ]);
     const link = await invite(ANA, { organizationId: globex });
     await signIn(page);
-    await expect(activeOrganization(page)).toHaveText('Acme');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Acme',
+    );
 
     await page.goto(link);
     await page.getByRole('button', { name: 'Aceitar convite' }).click();
 
     await expect(page).toHaveURL(/\/account\?notice=invitation-accepted/);
     await expect(visibleText(page, 'Você entrou na Globex')).toBeVisible();
-    await expect(activeOrganization(page)).toHaveText('Globex');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Globex',
+    );
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -153,7 +163,9 @@ test.describe('the active organization follows what changes', () => {
     await expect(main(page).getByRole('status')).toHaveText(
       'Você saiu da Acme',
     );
-    await expect(activeOrganization(page)).toHaveText('Globex');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Globex',
+    );
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect((await organizationCookie(context))?.value).toBe(globex);
   });

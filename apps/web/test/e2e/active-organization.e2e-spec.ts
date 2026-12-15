@@ -6,9 +6,12 @@ import {
   fillLogin,
   header,
   main,
+  mainNav,
   resetAuth,
   setApiState,
+  signedOutView,
   signIn,
+  signOut,
   signUp,
   violationsOf,
 } from './support';
@@ -35,7 +38,7 @@ const activeOrganization = (page: Page) =>
 const chooser = (page: Page) =>
   page.getByRole('dialog', { name: 'Escolha a organização' });
 const tasksLink = (page: Page) =>
-  header(page).getByRole('link', { name: 'Tarefas' });
+  mainNav(page).getByRole('link', { name: 'Tarefas' });
 
 /** Makes ana, the owner of Acme, a member of a new Globex too; its id. */
 const joinGlobex = () =>
@@ -59,7 +62,7 @@ test.describe('the active organization', () => {
 
     await expect(
       header(page).getByRole('button', { name: 'Organização ativa: Acme' }),
-    ).toHaveText('Acme');
+    ).toContainText('Acme');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // The page of the account, streamed after the header.
     await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
@@ -85,7 +88,7 @@ test.describe('the active organization', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(
       header(page).getByRole('button', { name: 'Organização ativa: Globex' }),
-    ).toHaveText('Globex');
+    ).toContainText('Globex');
     const cookie = await organizationCookie(context);
     expect(cookie).toMatchObject({
       value: globex,
@@ -100,7 +103,9 @@ test.describe('the active organization', () => {
 
     // The choice goes on in the next pages.
     await page.goto('/organizations');
-    await expect(activeOrganization(page)).toHaveText('Globex');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Globex',
+    );
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -132,7 +137,10 @@ test.describe('the active organization', () => {
     await signUp(page);
 
     await expect(tasksLink(page)).toBeVisible();
-    await expect(activeOrganization(page)).toHaveCount(0);
+    // The switcher says there is none: no organization is the active one.
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Sem organização',
+    );
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
@@ -145,18 +153,21 @@ test.describe('the active organization', () => {
       await page.goto(path);
       await expect(tasksLink(page)).toHaveAttribute('href', '/tasks');
     }
-    // Beside "Organizações": between it and "Conta".
-    await expect(
-      header(page).getByRole('navigation', { name: 'Conta' }).getByRole('link'),
-    ).toHaveText(['Organizações', 'Tarefas', 'Conta']);
+    // Between the home and the organization.
+    await expect(mainNav(page).getByRole('link')).toHaveText([
+      'Início',
+      'Tarefas',
+      'Organização',
+    ]);
 
-    await header(page).getByRole('button', { name: 'Sair' }).click();
+    await signOut(page);
 
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
-    await expect(tasksLink(page)).toHaveCount(0);
+    await expect(signedOutView(page)).toBeVisible();
     await expect(activeOrganization(page)).toHaveCount(0);
+    // The tasks are closed again: their page sends to the login.
+    await page.goto('/tasks');
+    await expect(page).toHaveURL('/login?next=%2Ftasks');
+    await expect(tasksLink(page)).toHaveCount(0);
   });
 
   test('the organization of the cookie the account is no longer a member of is not the active one', async ({
@@ -166,7 +177,9 @@ test.describe('the active organization', () => {
     await createOrganization('Initech', [{ email: ANA, role: 'member' }]);
     await signInToChooser(page);
     await chooser(page).getByRole('button', { name: 'Globex' }).click();
-    await expect(activeOrganization(page)).toHaveText('Globex');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Globex',
+    );
 
     // As another account would: no action of this one sees it.
     await dropMember(globex, ANA);
@@ -186,13 +199,13 @@ test.describe('the active organization', () => {
     await joinGlobex();
     await signInToChooser(page);
     await chooser(page).getByRole('button', { name: 'Globex' }).click();
-    await expect(activeOrganization(page)).toHaveText('Globex');
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Globex',
+    );
 
-    await header(page).getByRole('button', { name: 'Sair' }).click();
+    await signOut(page);
 
-    await expect(
-      header(page).getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await expect(signedOutView(page)).toBeVisible();
     expect(await organizationCookie(context)).toBeUndefined();
   });
 

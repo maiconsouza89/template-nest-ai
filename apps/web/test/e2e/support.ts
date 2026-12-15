@@ -74,12 +74,41 @@ export async function readAuth(): Promise<FakeAuthReport> {
 export const visibleText = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 
-export const header = (page: Page) => page.getByRole('banner');
+// The sidebar of the shell: the active organization at the top, the
+// account at the bottom. `header` is the name the tests had for it. By its
+// role: while the dialog that asks for the active organization is open,
+// the shell is hidden from the roles and this finds nothing, which is what
+// `signIn()` waits on.
+export const sidebar = (page: Page) =>
+  page.getByRole('complementary', { name: 'Menu lateral' });
+export const header = sidebar;
+export const mainNav = (page: Page) =>
+  page.getByRole('navigation', { name: 'Navegação principal' });
 export const main = (page: Page) => page.getByRole('main');
 
-/** What axe finds wrong in the page, for the tests of accessibility. */
-export const violationsOf = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations;
+/**
+ * What axe finds wrong in the page, for the tests of accessibility. After a
+ * navigation in the browser, Next streams the `<title>` in a boundary of its
+ * own, which may show after the content of the page: waits for it, and a
+ * page with no title still fails here. Also waits for the animations to
+ * end: a panel or a menu fades in, and axe would read its colors halfway.
+ */
+export async function violationsOf(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  // An animation cut short rejects; one that loops never ends.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map(({ finished }) => finished),
+    ),
+  );
+  return (await new AxeBuilder({ page }).analyze()).violations;
+}
 
 // A field of the form in sight, by its label: the login and the sign-up
 // forms share some.
@@ -89,6 +118,19 @@ export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
   page.getByRole('button', { name: 'Entrar' });
+
+/** Signs out through the page: the "Sair" of the account menu. */
+export async function signOut(page: Page) {
+  await accountMenu(page).click();
+  await page.getByRole('menuitem', { name: 'Sair' }).click();
+}
+
+/**
+ * What the page shows to whom has no session: the "Entrar" link of the
+ * account menu, or the button of the login form.
+ */
+export const signedOutView = (page: Page) =>
+  page.getByRole('link', { name: 'Entrar' }).or(submit(page));
 
 /** Fills the login form of the page the browser is on, and submits it. */
 export async function fillLogin(
@@ -392,4 +434,45 @@ export async function deleteTaskBehind(id: string): Promise<void> {
 /** The tasks of every organization, as the fake API keeps them. */
 export async function readTasks(): Promise<FakeTask[]> {
   return (await fakeApi('/__tasks', 'GET')).json() as Promise<FakeTask[]>;
+}
+
+/** The button of the account menu, at the bottom of the sidebar. */
+export const accountMenu = (page: Page) =>
+  sidebar(page).getByRole('button', { name: /^Menu da conta/ });
+
+/**
+ * Opens the account menu. Before React takes the page over, a click does
+ * nothing: clicks again.
+ */
+export async function openAccountMenu(page: Page) {
+  await expect(async () => {
+    await accountMenu(page).click();
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
+// An item of the account menu, and an option of its submenu "Tema".
+export const menuItem = (page: Page, name: string) =>
+  page.getByRole('menuitem', { name, exact: true });
+export const themeOption = (page: Page, name: string) =>
+  page.getByRole('menuitemradio', { name, exact: true });
+
+/** Opens the account menu and its submenu "Tema". */
+export async function openThemeMenu(page: Page) {
+  await openAccountMenu(page);
+  await menuItem(page, 'Tema').click();
+  await expect(themeOption(page, 'Sistema')).toBeVisible();
+}
+
+/**
+ * Has the browser keep `theme`, as the submenu "Tema" keeps it, with the
+ * operating system in the other one: the page shows the choice, not the
+ * system.
+ */
+export async function storeTheme(page: Page, theme: 'light' | 'dark') {
+  await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
+  await page.addInitScript(
+    (value) => localStorage.setItem('theme', value),
+    theme,
+  );
 }

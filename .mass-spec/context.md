@@ -3,11 +3,12 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `001-tasks`
+**Spec ativa:** `002-redesign-saas`
 
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
+| `002-redesign-saas` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -40,11 +41,18 @@
 - Os componentes shadcn instalados não incluem diálogo nem menu (`apps/web/src/components/ui/`).
 - Fluxo de git: a `main` só recebe pull request com squash, título em Conventional Commits (`CONTRIBUTING.md`, seção Pull requests).
 
+### `discover` · commit `9baeba8` (spec `002-redesign-saas`)
+
+- Desde `a2231bf`, a documentação de agente só mudou numa linha de `apps/web/AGENTS.md`; idioma, documentação de agente e fluxo de spec seguem os da descoberta acima (`git diff --stat a2231bf HEAD`). As skills de todos os apps ficam em `.claude/skills/`, na raiz (`AGENTS.md`, Fontes de consulta; commit `c74c082`).
+- Fato relevante ao brief: parte do trabalho desta spec não é código, e sim o arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), editado pelo MCP do Figma (`plugin:figma`), com as skills `figma:figma-use`, `figma:figma-generate-library` e `figma:figma-generate-design`. Páginas atuais: Capa, Marca, Fundamentos, Componentes, Telas no computador, Telas no celular, E-mails (lidas pelo `get_metadata` nesta conversa).
+- Fato relevante ao brief: a API já tem organizações, membros, convites e tarefas; as rotas atuais estão em `apps/api/openapi.json`. A lista de tarefas filtra só por `status` e pagina por cursor; não há busca, ordenação, contagem nem responsável; a conta só tem `GET /api/v1/users/me` (inferido de `apps/api/openapi.json`).
+- Fato relevante ao brief: os e-mails que a API envia hoje são verificação, redefinição de senha, senha alterada e convite (inferido de `apps/api/src/auth/*.handler.ts`, `apps/api/src/auth/password-changed.notifier.ts`, `apps/api/src/organizations/organization-invitation.mailer.ts`).
+
 ## Convenções
 
 <!-- As regras gerais de cada área do repositório, uma subseção "### <área>" por área (um app, um pacote, a raiz), cada regra com o arquivo onde está escrita. Escritas na fase plan da primeira spec que toca a área, aprovadas no gate da onda e reaproveitadas pelas specs seguintes. Implementador e verificador leem as áreas que a task toca. -->
 
-### `apps/web` · commit `a2231bf`
+### `apps/web` · commit `a2231bf`, revisto em `9baeba8` (spec `002-redesign-saas`)
 
 - Antes de escrever código Next, consultar a documentação empacotada em `apps/web/node_modules/next/dist/docs/`; depois as skills do Next, a `shadcn` (componente de `src/components/ui/` ou formulário), o Context7 e a web, nessa ordem (`apps/web/AGENTS.md`, Fontes de consulta).
 - Interface em pt-BR, código em inglês (`apps/web/AGENTS.md`, Projeto).
@@ -57,7 +65,9 @@
 - Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
 - Testes: o arquivo de dados é testado no Vitest contra a API falsa (`useFakeApi()`), em cada resposta que quem o usa distingue; o componente síncrono (view) com o Testing Library; o assíncrono, a Server Action e o que lê cookie, só no e2e (`docs/web/reference/testes.md`, Unidade).
 - Rota da API que o web passa a chamar ganha a resposta na API falsa, tipada pelo `schema.d.ts`, e uma linha no comentário do topo de `apps/web/test/fake-api.ts`; o arquivo só importa tipos do `schema.d.ts` (`docs/web/reference/testes.md`, API falsa).
-- O e2e roda o `@axe-core/playwright` em cada página de formulário e nas páginas com alerta ou confirmação, e falha com qualquer violação (`docs/web/reference/testes.md`, Acessibilidade).
+- O e2e roda o `@axe-core/playwright` em cada página de formulário e nas páginas com alerta ou confirmação, e também com um modal ou um menu aberto, e falha com qualquer violação (`docs/web/reference/testes.md`, Acessibilidade).
+- O e2e lê as portas de `E2E_WEB_PORT` e `E2E_FAKE_API_PORT`; duas worktrees ao mesmo tempo usam pares diferentes (`docs/web/reference/testes.md`, e2e, item Portas).
+- `DropdownMenuContent` recebe a prop `container`, um elemento dentro de um landmark, para o menu não abrir fora de todo landmark; ao atualizar o componente com `--overwrite`, a prop volta (`docs/web/reference/componentes.md`, shadcn/ui).
 - Componente shadcn entra pelo CLI (`pnpm dlx shadcn@latest add <nome>`, de `apps/web/`), seguido de `pnpm format`, e só quando uma tela o usa; texto visível e `aria-label` em pt-BR (`docs/web/reference/componentes.md`, Adicionar um componente).
 - Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
 
@@ -97,3 +107,5 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **`pnpm lint --force` não força o Turborepo** (spec `001-tasks`). O script é `turbo run … && prettier --check .`, e o `--force` vai para o Prettier, com as tasks do Turborepo vindo do cache. Para rodar o lint sem cache: `pnpm exec turbo run lint check-types lint:arch --force` e `pnpm exec prettier --check .`.
 - **Exercitar os cenários também contra a pilha real** (spec `001-tasks`). Os e2e do web rodam contra a API falsa; o verificador de integração roda os cenários também contra a API NestJS com PostgreSQL e Mailpit e o web do build de produção, como em `.mass-spec/001-tasks/evidence/support/exercise.mjs`. O limite de 10 logins e 10 cadastros por minuto por IP da API real exige espaçar as execuções.
 - **O comentário "a rota ainda não existe" sai no merge da task que cria a rota** (spec `001-tasks`). O cast `as Route` e o comentário que o explica ficam velhos quando a task seguinte cria a rota; tirá-los é passo do merge dela, e não do fim da spec.
+- **Os e2e do web exigem o build do commit e as portas livres** (spec `002-redesign-saas`). Antes de rodar os e2e do web depois de um merge ou de trocar de branch, apague `apps/web/.next` e force o build (`pnpm exec turbo run build --force`): um `.next` restaurado do cache do Turborepo sobre o de outro build mistura arquivos e derruba os testes. Confira que nada escuta em 3901/4901, porque o Playwright reaproveita, fora do CI, um servidor que já esteja nas portas. Grave o código de saída de cada check à parte: um `| tail` no fim do comando esconde a falha.
+- **Regra nova escrita na documentação vale para o código que já existe** (spec `002-redesign-saas`). Ao escrever, na fase `integrate`, uma regra num documento de `docs/`, confira o código que ela já cobre e corrija o que não a cumpre, ou ponha a regra nas Convenções deste arquivo, para valer a partir da spec seguinte.

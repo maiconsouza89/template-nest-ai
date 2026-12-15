@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { AUTH_ACTION_CLASS } from '../auth-page';
 import { verifyEmail } from './actions';
 import type { VerifyEmailState } from './email-verification-state';
 import { ResendEmailVerification } from './resend-email-verification';
@@ -38,27 +39,26 @@ export function VerifyEmailForm({ token }: { token: string }) {
     );
   }
   if (state.status === 'invalid') {
+    const unverified = state.account === 'unverified';
     return (
-      <Alert variant="destructive">
-        <AlertTitle>Este link não vale mais</AlertTitle>
-        <AlertDescription>
-          {state.account === 'unverified' && (
-            <>
-              <p>Peça outro link para o email da sua conta.</p>
-              <ResendEmailVerification />
-            </>
-          )}
-          {state.account === 'verified' && (
-            <p>
-              O email da sua conta já está confirmado.{' '}
-              <Link href="/account">Ir para a sua conta</Link>
-            </p>
-          )}
-          {state.account === 'none' && (
-            <Link href="/login">Entre para pedir outro link</Link>
-          )}
-        </AlertDescription>
-      </Alert>
+      <>
+        <Alert variant="destructive">
+          <AlertTitle>Este link não vale mais</AlertTitle>
+          <AlertDescription>
+            {unverified && <p>Peça outro link para o email da sua conta.</p>}
+            {state.account === 'verified' && (
+              <p>
+                O email da sua conta já está confirmado.{' '}
+                <Link href="/account">Ir para a sua conta</Link>
+              </p>
+            )}
+            {state.account === 'none' && (
+              <Link href="/login">Entre para pedir outro link</Link>
+            )}
+          </AlertDescription>
+        </Alert>
+        {unverified && <ResendEmailVerification placement="below-alert" />}
+      </>
     );
   }
   return (
@@ -70,7 +70,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
         </Alert>
       )}
       <input type="hidden" name="token" value={token} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
         {pending && <Spinner />}
         Confirmar email
       </Button>

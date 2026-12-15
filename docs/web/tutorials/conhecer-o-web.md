@@ -25,11 +25,11 @@ Ao terminar, você terá visto, funcionando, o caminho que toda página do web s
 
    O `pnpm dev` sobe a API na porta 4000 e o web na 3000, lado a lado na interface do turbo. Espere a linha `Ready` do web.
 
-3. Abra http://localhost:3000. Você verá o título **Template Nest AI** e o link **Ver a saúde da API**.
+3. Abra http://localhost:3000. Sem sessão, o web leva você ao login, em `/login?next=%2F`: o Início, em `/`, é uma página fechada. A página de saúde da API é pública, e é por ela que este tutorial segue.
 
 ## 2. Ver a API e o banco no ar
 
-Clique em **Ver a saúde da API**. A página `/health` mostra:
+Abra http://localhost:3000/health. A página mostra:
 
 ```text
 API no ar

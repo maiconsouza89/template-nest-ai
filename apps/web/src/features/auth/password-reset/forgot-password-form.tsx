@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { AUTH_ACTION_CLASS } from '../auth-page';
 import { requestPasswordReset } from './actions';
 import {
   FORGOT_PASSWORD_FIELDS,
@@ -63,7 +64,7 @@ export function ForgotPasswordForm() {
           defaultValue={state.values.email}
         />
 
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
           {pending && <Spinner />}
           Enviar link
         </Button>

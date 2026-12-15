@@ -88,11 +88,11 @@ Uma página nova já nasce fechada: o proxy manda quem não tem cookie de sessã
 
 Acrescente o caminho exato a `PUBLIC_ROUTES`, em `apps/web/src/lib/session/route-access.ts`, e um caso ao `route-access.spec.ts`. Uma página só para quem não tem sessão, como o login, vai em `GUEST_ROUTES`.
 
-Pôr a página em `src/app/(auth)/` não a torna pública: o proxy vê a URL, e o route group não entra nela. O grupo só dá o invólucro das páginas de conta.
+Pôr a página em `src/app/(auth)/` não a torna pública: o proxy vê a URL, e o route group não entra nela. O grupo só dá o invólucro das páginas de conta. Do mesmo jeito, `src/app/(app)/` só dá o [shell](../reference/shell.md): uma página dele é fechada porque não está na lista.
 
 ## Mostrar algo diferente a quem está logado
 
-Numa página pública, leia o token com `getSessionToken()` e, com ele, a conta com `fetchUser(token)`: ela devolve a conta, ou `null` quando a API recusa a sessão, sem redirecionar. Ela lança quando a API não responde. O menu do cabeçalho, `apps/web/src/features/auth/user-menu/user-menu.tsx`, é o exemplo: com `null`, mostra o menu de quem não entrou.
+Numa página pública, leia o token com `getSessionToken()` e, com ele, a conta com `fetchUser(token)`: ela devolve a conta, ou `null` quando a API recusa a sessão, sem redirecionar. Ela lança quando a API não responde. O menu da conta, `apps/web/src/features/auth/user-menu/user-menu.tsx`, lê a conta assim: com `null`, não mostra nada, e quando a API não responde, mostra o menu sem o email, em vez de deixar o erro subir.
 
 ## Se algo der errado
 
