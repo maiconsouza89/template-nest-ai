@@ -54,6 +54,12 @@
       "branch": "task/003-tarefas-redesign/04-web-criar",
       "base": "476968e1230e155eb869ccb18a51dbcd7611d4f5",
       "merged": true
+    },
+    "05-web-lista-ordem": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/05-web-lista-ordem",
+      "branch": "task/003-tarefas-redesign/05-web-lista-ordem",
+      "base": "73e7e73550c01e772305ed11d31ebf22b467b8d3",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -65,7 +71,7 @@
   "next": [
     {
       "task": "05-web-lista-ordem",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-web-lista-ordem"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-web-lista-ordem --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "06-web-tarefa",
