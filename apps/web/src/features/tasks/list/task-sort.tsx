@@ -27,16 +27,17 @@ import {
 export function TaskSort({ status, q, sort }: TaskListQuery) {
   const router = useRouter();
   // The menu opens inside the page: in the body, it would be content
-  // outside every landmark.
+  // outside every landmark. The container is a box of its own: with
+  // `contents`, what the open menu renders would be items of the toolbar,
+  // each with its gap, and would push the search.
   const container = useRef<HTMLDivElement>(null);
   return (
-    <div ref={container} className="contents">
+    <div ref={container} className="self-start">
       <DropdownMenu>
         <DropdownMenuTrigger
           className={buttonVariants({
             variant: 'outline',
             size: 'lg',
-            className: 'self-start',
           })}
           // What the button is for, then the order in sight.
           aria-label={`Ordenação: ${sortLabel(sort)}`}

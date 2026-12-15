@@ -228,6 +228,41 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     );
   });
 
+  test('the open menu of the order moves nothing, and the tabs have no scrollbar', async ({
+    page,
+  }) => {
+    await createTask({ title: 'Escrever o relatório' });
+    await signIn(page);
+    await page.goto('/tasks');
+    // The box of the tabs scrolls only sideways, and only when they do not
+    // fit: here they do.
+    const box = main(page).locator('[data-slot="tabs"]');
+    await expect(box).toBeVisible();
+    expect(
+      await box.evaluate((element) => {
+        const { overflowX, overflowY } = getComputedStyle(element);
+        const scrolls = (overflow: string) =>
+          overflow === 'auto' || overflow === 'scroll';
+        return {
+          down:
+            scrolls(overflowY) && element.scrollHeight > element.clientHeight,
+          sideways:
+            scrolls(overflowX) && element.scrollWidth > element.clientWidth,
+        };
+      }),
+    ).toEqual({ down: false, sideways: false });
+
+    const submit = main(page).getByRole('button', { name: 'Buscar' });
+    const places = async () => [
+      await search(page).boundingBox(),
+      await submit.boundingBox(),
+      await sortButton(page).boundingBox(),
+    ];
+    const before = await places();
+    await openSortMenu(page);
+    expect(await places()).toEqual(before);
+  });
+
   test('CA-14: "Carregar mais" adds the next tasks below, without the cursor in the URL', async ({
     page,
   }) => {

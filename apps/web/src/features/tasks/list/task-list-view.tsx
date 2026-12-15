@@ -33,7 +33,8 @@ const TAB_OPTIONS = ['all', ...TASK_STATUSES] as const;
 /**
  * The tabs of the status, each a link to the list of its tasks, with how
  * many there are when `counts` came: keep the search and the order. They
- * scroll sideways when they do not fit, as on a phone.
+ * scroll sideways when they do not fit, as on a phone, and never down: the
+ * hidden line under each tab would otherwise give the box a scrollbar.
  */
 export function TaskTabs({
   status,
@@ -42,7 +43,10 @@ export function TaskTabs({
   counts,
 }: TaskListQuery & { counts: TaskCounts | null }) {
   return (
-    <Tabs value={status ?? 'all'} className="max-w-full overflow-x-auto">
+    <Tabs
+      value={status ?? 'all'}
+      className="max-w-full overflow-x-auto overflow-y-hidden"
+    >
       <TabsList>
         {TAB_OPTIONS.map((option) => (
           <TabsTrigger
