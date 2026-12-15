@@ -65,7 +65,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/003-tarefas-redesign/06-web-tarefa",
       "branch": "task/003-tarefas-redesign/06-web-tarefa",
       "base": "fe972a608297fd0f14239c980d461f519e43e01b",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -76,8 +76,7 @@
   },
   "next": [
     {
-      "task": "06-web-tarefa",
-      "do": "Fazer o merge de task/003-tarefas-redesign/06-web-tarefa em spec/003-tarefas-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-tarefa merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }

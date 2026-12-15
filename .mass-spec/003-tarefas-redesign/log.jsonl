@@ -84,3 +84,4 @@
 {"ts": "2026-12-15T15:05:11Z", "event": "return", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "round": 1, "commit": "fc2cec8129db3e5a9bd5b5c196c6902d58fde22c", "detail": "verify accepted"}
 {"ts": "2026-12-15T15:06:14Z", "event": "return", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "round": 1, "commit": "e36c0151a13f7c29385f82edea66638cca9b9274", "detail": "verify accepted"}
 {"ts": "2026-12-15T15:09:58Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "commit": "a0029bd1ee40831c92e507dd296f741eb21cb7a8", "detail": "task/003-tarefas-redesign/05-web-lista-ordem → spec/003-tarefas-redesign"}
+{"ts": "2026-12-15T15:15:01Z", "event": "merge", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "commit": "27a075c956bfb26202b287921852bf5de0cca9fa", "detail": "task/003-tarefas-redesign/06-web-tarefa → spec/003-tarefas-redesign"}
