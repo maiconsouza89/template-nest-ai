@@ -1,0 +1,8 @@
+# Top-level frames of the section 368:5302 (Telas no celular), read by get_metadata on 2026-12-15 by the integration verifier.
+368:5303	tasks / 390
+368:5612	tasks / empty / 390
+369:832	new-task / 390
+369:924	new-task / date-picker-open / 390
+369:1236	task / 390
+369:1312	task / edit / 390
+369:1405	task / delete-dialog / 390

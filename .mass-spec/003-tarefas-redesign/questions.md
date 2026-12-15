@@ -107,3 +107,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** sim (aprova a onda 3 como está: planos da 05 e da 06, o ponto de conflito, a 06 com 6 cenários e os modelos)
 - **Respondida em:** 2026-12-15T14:29:58Z
+
+## Q-015 · decisao · integrate
+- **Quando:** 2026-12-15T15:28:38Z
+- **Texto:** Achados da documentação na integrate, fora do escopo de docs/, para o usuário decidir no gate final: (1) apps/web/src/components/form/form-select.tsx (FormSelect) ficou sem importador, código morto; (2) switch-destination.ts: trocar de organização em /tasks mantém só o status e descarta q e sort, e o comentário ainda cita o cursor da URL; (3) o tooltip do email em task-person.tsx tem um span sem foco como gatilho, só abre com o mouse; (4) a busca por título usa ILIKE sem índice próprio; (5) o tutorial da API manda commitar só apps/api depois de mudar a resposta, sem pnpm generate (já era assim). Dos verificadores: hover de Nova tarefa possivelmente abaixo do AA no tema claro; CA-13 como escrito não separa a ordem por prazo da ordem padrão; trilha do shell diz Tarefas onde o frame diz Tarefa; 401 no findTask sem teste unitário.

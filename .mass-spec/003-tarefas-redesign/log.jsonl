@@ -88,3 +88,6 @@
 {"ts": "2026-12-15T15:15:03Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "05-web-lista-ordem", "detail": "remove"}
 {"ts": "2026-12-15T15:15:04Z", "event": "worktree", "spec": "003-tarefas-redesign", "task": "06-web-tarefa", "detail": "remove"}
 {"ts": "2026-12-15T15:15:09Z", "event": "transition", "spec": "003-tarefas-redesign", "detail": "spec implement → integrate"}
+{"ts": "2026-12-15T15:28:38Z", "event": "decision", "spec": "003-tarefas-redesign", "detail": "Q-015 (decisao)"}
+{"ts": "2026-12-15T15:28:38Z", "event": "dispatch", "spec": "003-tarefas-redesign", "task": "integration", "round": 1, "commit": "a6cea4b636fe86e7bfb731161d67ed37f797a5b5", "detail": "verify"}
+{"ts": "2026-12-15T15:45:25Z", "event": "return", "spec": "003-tarefas-redesign", "task": "integration", "round": 1, "commit": "a6cea4b636fe86e7bfb731161d67ed37f797a5b5", "detail": "verify accepted"}
