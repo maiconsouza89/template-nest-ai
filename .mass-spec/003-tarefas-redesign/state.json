@@ -1,0 +1,46 @@
+{
+  "spec": "003-tarefas-redesign",
+  "title": "Fatia de Tarefas do redesign: design no Figma, responsável, busca, ordenação e contagem",
+  "phase": "implement",
+  "wave": 1,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/003-tarefas-redesign",
+  "execution": "subagents",
+  "single_worktree": null,
+  "approvals": {
+    "spec": {
+      "question": "Q-008",
+      "at": "2026-12-15T01:52:54Z"
+    },
+    "breakdown": {
+      "question": "Q-010",
+      "at": "2026-12-15T01:59:55Z"
+    },
+    "wave-1": {
+      "question": "Q-011",
+      "at": "2026-12-15T02:32:30Z"
+    }
+  },
+  "tasks": {
+    "01-design": {}
+  },
+  "in_flight": [],
+  "start": "8a13e231d3423382228afcbc4abe4cff9fe6935a",
+  "baseline": {
+    "head": "8a13e231d3423382228afcbc4abe4cff9fe6935a",
+    "files": {
+      "docs/glossario.md": "fff5189259b3129e781c5161ad0cbf20f09b6109"
+    }
+  },
+  "next": [
+    {
+      "task": "01-design",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-design"
+    },
+    {
+      "task": "02-api",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-api"
+    }
+  ]
+}

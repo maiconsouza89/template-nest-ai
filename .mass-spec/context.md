@@ -3,12 +3,13 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `002-redesign-saas`
+**Spec ativa:** `003-tarefas-redesign`
 
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
+| `003-tarefas-redesign` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -48,9 +49,45 @@
 - Fato relevante ao brief: a API já tem organizações, membros, convites e tarefas; as rotas atuais estão em `apps/api/openapi.json`. A lista de tarefas filtra só por `status` e pagina por cursor; não há busca, ordenação, contagem nem responsável; a conta só tem `GET /api/v1/users/me` (inferido de `apps/api/openapi.json`).
 - Fato relevante ao brief: os e-mails que a API envia hoje são verificação, redefinição de senha, senha alterada e convite (inferido de `apps/api/src/auth/*.handler.ts`, `apps/api/src/auth/password-changed.notifier.ts`, `apps/api/src/organizations/organization-invitation.mailer.ts`).
 
+### `discover` · commit `8a13e23` (spec `003-tarefas-redesign`)
+
+- Desde `9baeba8`, a documentação de agente só mudou na lista de documentos de `apps/web/AGENTS.md` (shell, tema, item de navegação); idioma, documentação de agente e fluxo de spec seguem os das descobertas acima (`git diff --stat 9baeba8 HEAD`).
+- Fluxo de spec: continua só esta skill. Muda o lugar do design no Figma: a partir desta spec ele é uma task da spec, e não trabalho do orquestrador fora do breakdown, como na Q-002 da `002-redesign-saas`. A regra está em Convenções, `design no Figma`.
+- Vocabulário: o glossário passou a ter **Task da spec** (a unidade do breakdown) e **Task do Turborepo**, e "task" sozinho não se usa nos documentos (`docs/glossario.md`, mudança feita antes do `init` desta spec, ainda não commitada).
+- Fato relevante ao brief: o arquivo Figma `andaime-ai` não tem telas de tarefas; o F09 Notas, com os estados de lista, busca, criação, detalhe, edição e exclusão, está na página Arquivo; a página Componentes tem Table, Empty, InputGroup, Badge, Tabs, Alert Dialog, Avatar e Select, e não tem Calendar, DatePicker nem Popover (lido pelo `get_metadata` em 2026-12-14). As seções de telas têm nomes de assunto ("Shell · menu lateral, Início, 404 e erro"), não números de fluxo, e o frame "Conventions" (`154:7`) de Telas no computador define nomes, larguras e montagem.
+- Fato relevante ao brief: o web edita o prazo com `<input type="datetime-local">` (`apps/web/src/features/tasks/create/create-task-form.tsx`, `edit/edit-task-form.tsx`); `/tasks/new` é o único formulário de tarefas fora do `<Suspense>` (`docs/web/reference/arquitetura.md`, tabela de Cache Components).
+
 ## Convenções
 
+### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
+
+- O design de uma fatia no arquivo `andaime-ai` é uma task da spec, sozinha na primeira onda; as tasks da spec de código dependem dela por `merge`, e o gate da onda seguinte é a aprovação do design pelo usuário no arquivo.
+- Os cenários do `spec.md` vêm antes do design e são o que ele atende; uma mudança de cenário que o design exija volta ao usuário antes de entrar no `spec.md`.
+- O implementador desenha pelo MCP do Figma (skills `figma:figma-use` e `figma:figma-generate-design`); o verificador, que não desenhou, confere: cada cenário tem o frame que o mostra (tabela cenário → nome do frame e node id); os estados da Q19 da `002-redesign-saas` por tipo de página no computador, e no celular o estado padrão e os que mudam o layout; as convenções do frame "Conventions" (nomes `página / estado / 1440` e `/ 390`, instâncias dos componentes sem desanexar, variáveis para cores e espaços); textos em pt-BR com os termos do `docs/glossario.md` e os rótulos dos cenários iguais nos frames; um frame de cada página no modo Dark; uma captura de cada frame em `evidence/`.
+- Uma task da spec de design por fatia, com o computador (1440) e o celular (390).
+- O `contract.md` da task de design lista, na seção Expõe, os frames pelo nome, com o cenário de cada um; o `report.md` dela registra o node id de cada frame, e as tasks de código abrem os frames por ele. Frame a mais ou a menos é mudança de contrato.
 <!-- As regras gerais de cada área do repositório, uma subseção "### <área>" por área (um app, um pacote, a raiz), cada regra com o arquivo onde está escrita. Escritas na fase plan da primeira spec que toca a área, aprovadas no gate da onda e reaproveitadas pelas specs seguintes. Implementador e verificador leem as áreas que a task toca. -->
+
+### `apps/api` · commit `8a13e23` (spec `003-tarefas-redesign`)
+
+- Antes de escrever código Nest, carregar as skills `nestjs-*` que cobrem a tarefa e, para o Drizzle, a `drizzle`, de `.claude/skills/`; depois o Context7 e a web. Consultar o Context7 antes de usar uma biblioteca nova ou uma API dela que o repositório ainda não usa. Divergir dessas fontes vai ao usuário antes de implementar (`AGENTS.md`, Fontes de consulta).
+- Uma feature é um módulo em `src/<feature>/`, com controller, service, repositório, schemas e testes juntos; `src/tasks/` é a referência. Antes de mexer num módulo, ler o documento dele em `docs/api/reference/` (`apps/api/AGENTS.md`, Arquitetura).
+- Uma feature usa outra só pelos arquivos públicos (`*.module`, `*.service`, `*.table`, `*.errors`, `*.mapper`), sem dependência circular nem `forwardRef`; a infraestrutura não importa feature (`docs/api/reference/arquitetura.md`, Regras do dependency-cruiser e Antipatterns).
+- O controller só cuida de HTTP e passa o resultado pelo mapper; o service guarda a regra, sem Drizzle, e abre a transação com `@Transactional()`; o repositório, classe concreta, consulta por `this.txHost.tx` (`docs/api/reference/arquitetura.md`, Camadas; `docs/api/reference/banco-de-dados.md`, Injeção e Transações; ADRs 0012 e 0014).
+- Todo `@Body`, `@Query` e `@Param` declara um schema Zod, inclusive o `:id` (`z.uuid()`); `.optional()` para campo que pode faltar, `.nullable()` só quando `null` limpa o campo, `z.coerce` para números da query (`docs/api/reference/arquitetura.md`, Validação de entrada; ADR 0013).
+- Erro de domínio fica em `<feature>.errors.ts`, estende a exceção do Nest com um `errorCode` em snake_case e leva `{ cause }` quando converte outro erro; todo `errorCode` novo entra no Catálogo (`docs/api/reference/pipeline-http.md`, Erros de domínio e Catálogo; `docs/api/how-to/criar-erro-de-dominio.md`; ADR 0011).
+- A resposta passa pelo mapper, que lista os campos um a um; o schema Zod dela fica no mapper, com `.meta({ id, example })`; toda rota declara a resposta de sucesso com `@Api*Response({ standardSchema })`; datas em ISO 8601 (`docs/api/reference/pipeline-http.md`, O que entra no documento; `docs/api/reference/arquitetura.md`, Contrato HTTP).
+- Depois de mudar uma rota, um schema ou um `@Api*`, `pnpm generate`; `apps/api/openapi.json` e o `schema.d.ts` do web vão no mesmo commit (`AGENTS.md`, Comandos; `docs/api/reference/pipeline-http.md`, Documento versionado).
+- Toda query de recurso de uma organização filtra por `organizationId`, depois de o service conferir a participação; update e delete são uma operação condicional com `returning()`; unicidade decidida pela constraint (`docs/api/reference/arquitetura.md`, Banco de dados; `docs/api/reference/banco-de-dados.md`, Violação de unicidade).
+- Dentro de `@Transactional()`: nada de HTTP, email ou fila, nenhum erro de banco capturado para seguir em frente, nenhum `Promise.all` de queries (`docs/api/reference/banco-de-dados.md`, Transações).
+- Lista pagina por cursor, pedindo `limit + 1` linhas, sem `OFFSET`, a partir do `pageQuerySchema` (`docs/api/reference/banco-de-dados.md`, Paginação; `docs/api/how-to/paginar-uma-lista.md`).
+- Mudança de tabela vem com migration gerada pelo `pnpm db:generate --name=…` e revisada, nunca pelo `drizzle-kit push`; migration já aplicada noutro ambiente não se edita (`docs/api/how-to/criar-migration.md`; `docs/api/reference/arquitetura.md`, Banco de dados).
+- Testes por camada, pelo sufixo: `*.spec.ts` unitário, `*.int-spec.ts` integração, `test/*.e2e-spec.ts` e2e; cada regra testada uma vez, na camada mais barata; corrida com chamadas simultâneas no `*.int-spec.ts`; o e2e valida a resposta com o schema do mapper (`docs/api/reference/testes.md`, Camadas e O que testar em cada camada; ADR 0010).
+- ESM: import relativo termina em `.js`, classe injetada nunca por `import type`; nada de `any` nem de promise solta (`docs/api/reference/arquitetura.md`, Injeção de dependência e ESM; Regras do oxlint).
+- `process.env` só em `src/config/env.schema.ts`; a configuração é lida pelo namespace (`docs/api/reference/arquitetura.md`, Regras do oxlint e Configuração).
+- Log com `new Logger(Classe.name)` e parâmetros estruturados, sem segredo (`docs/api/reference/arquitetura.md`, Erros e logs).
+- O revisor confere o diff contra o `REVIEW.md` e os Casos aceitos de `docs/api/reference/arquitetura.md`.
+- O escopo do commit é a pasta de `src/` tocada; mudança incompatível de contrato HTTP leva `!` e o rodapé `BREAKING CHANGE:` (`CONTRIBUTING.md`, Escopos e Mudanças incompatíveis).
 
 ### `apps/web` · commit `a2231bf`, revisto em `9baeba8` (spec `002-redesign-saas`)
 
