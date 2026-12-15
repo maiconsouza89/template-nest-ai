@@ -1,0 +1,204 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e184b16d-67cc-4220-9414-1ba4268211f0",
+  "prevIds": [
+    "e84dcb85-363a-4aa5-b0a0-038438899424"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tasks",
+        "assignee_id"
+      ],
+      "writes": [
+        "s|col|public.tasks.assignee_id",
+        "n|col|public.tasks.assignee_id",
+        "e|col|public.tasks.assignee_id"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_organization_id_assignee_id_index"
+      ],
+      "writes": [
+        "s|idx|public.tasks_organization_id_assignee_id_index",
+        "n|idx|public.tasks_organization_id_assignee_id_index",
+        "e|idx|public.tasks_organization_id_assignee_id_index",
+        "n|rel|public.tasks_organization_id_assignee_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.tasks.assignee_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tasks",
+        "tasks_organization_id_due_at_id_index"
+      ],
+      "writes": [
+        "s|idx|public.tasks_organization_id_due_at_id_index",
+        "n|idx|public.tasks_organization_id_due_at_id_index",
+        "e|idx|public.tasks_organization_id_due_at_id_index",
+        "n|rel|public.tasks_organization_id_due_at_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.tasks.due_at",
+        "n|col|public.tasks.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|fk|public.tasks.tasks_assignee_membership_fkey",
+        "n|fk|public.tasks.tasks_assignee_membership_fkey",
+        "e|fk|public.tasks.tasks_assignee_membership_fkey",
+        "n|con|public.tasks.tasks_assignee_membership_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|tbl|public.organization_members",
+        "n|sch|public",
+        "n|col|public.tasks.organization_id",
+        "n|col|public.tasks.assignee_id",
+        "n|col|public.organization_members.organization_id",
+        "n|col|public.organization_members.user_id",
+        "e|uniqueness|public.organization_members.organization_id.user_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "assignee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_organization_id_assignee_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "assignee_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_organization_id_due_at_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "due_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_assignee_membership_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "assignee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organization_members",
+        "columnsTo": [
+          "organization_id",
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

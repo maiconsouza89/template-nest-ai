@@ -8,7 +8,8 @@ const task = (title: string): Task => ({
   description: null,
   status: 'todo',
   dueAt: null,
-  createdBy: null,
+  author: null,
+  assignee: null,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-02T12:00:00.000Z',
 });

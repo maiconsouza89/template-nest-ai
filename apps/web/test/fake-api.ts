@@ -51,8 +51,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //   GET  /api/v1/organizations/:id/members  its members, a page of them, in
 //                               the order of their `userId`;
 //   DELETE /api/v1/organizations/:id/members/:userId  removes the member,
-//                               as an owner (anyone) or an admin (members);
-//                               409 for the last owner;
+//                               as an owner (anyone) or an admin (members),
+//                               and empties the assignee of the tasks of
+//                               the organization they had; 409 for the
+//                               last owner;
 //   POST /api/v1/organizations/:id/invitations  (05-convidar) invites an
 //                               email as `admin` or `member`, in place of its
 //                               pending invitation: the invitation email of
@@ -65,8 +67,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               member `{ role }`, as an owner: 409 when the
 //                               only owner would stop being one;
 //   DELETE /api/v1/organizations/:id/membership  (07-sair) the account
-//                               leaves it, its email verified or not; 409
-//                               for the last owner;
+//                               leaves it, its email verified or not, and
+//                               the tasks of the organization it had lose
+//                               their assignee; 409 for the last owner;
 //   DELETE /api/v1/organizations/:id/invitations/:invitationId
 //                               (08-cancelar-convite) cancels the pending
 //                               invitation, as an owner or an admin; 404
@@ -76,18 +79,31 @@ import type { components, operations } from '../src/lib/api/schema';
 // verified, 404 organization_not_found for who is not a member, 400 for an
 // id, a body or a query out of the rules, then:
 //   GET  /api/v1/organizations/:id/tasks  a page of its tasks, by
-//                               `?status=&limit=&cursor=`, in the order of
-//                               their ids;
+//                               `?status=&q=&sort=&limit=&cursor=`: `q` a
+//                               part of the title, in any case, up to 200
+//                               characters; `sort` `newest` (by default),
+//                               `oldest` or `due` (the ones without a due
+//                               date last), the id breaking ties; the
+//                               cursor opaque, as the API makes it
+//                               (`taskCursor()`), 400 for another one or
+//                               one of another sort;
+//   GET  /api/v1/organizations/:id/tasks/counts  (02-api) `{ all, todo,
+//                               doing, done }` of the tasks `?q=` finds,
+//                               whatever the status;
 //   POST /api/v1/organizations/:id/tasks  creates a task, its title
 //                               trimmed, `todo` by default, the account as
-//                               `createdBy`; 409 task_title_taken;
+//                               `author`, the member of `assigneeId` as
+//                               `assignee`; 409 task_title_taken; 422
+//                               assignee_not_member for an `assigneeId`
+//                               that is not of a member;
 //   GET  /api/v1/organizations/:id/tasks/:taskId  the task; 404
 //                               task_not_found, also for the one of another
 //                               organization;
 //   PATCH /api/v1/organizations/:id/tasks/:taskId  changes the fields of
-//                               the body; 400 for none of them, or a
-//                               `null`; 404 task_not_found; 409
-//                               task_title_taken;
+//                               the body, `assigneeId: null` taking the
+//                               assignee away; 400 for none of them, or
+//                               another `null`; 404 task_not_found; 409
+//                               task_title_taken; 422 assignee_not_member;
 //   DELETE /api/v1/organizations/:id/tasks/:taskId  deletes it; 404
 //                               task_not_found.
 // The authentication has state: accounts are created, sessions open and end,
@@ -132,12 +148,15 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     page;
 //   DELETE /__organizations/:id/members { "email" }  (09-acoes-por-papel)
 //                                     the member of `email` is gone, by
-//                                     another page;
+//                                     another page, and so is the assignee
+//                                     of the tasks they had there;
 //   POST   /__tasks { "organizationId"?, "title", "description"?,
-//            "status"?, "dueAt"?, "createdAt"? }  (03-listar-tarefas) a
-//                                     task, by default of Acme: 201
-//                                     { "id" }, the ids growing in the
-//                                     order of creation;
+//            "status"?, "dueAt"?, "createdAt"?, "assignee"? }
+//                                     (03-listar-tarefas) a task, by
+//                                     default of Acme, by ana, assigned to
+//                                     the member of the email `assignee`
+//                                     (02-api): 201 { "id" }, the ids
+//                                     growing in the order of creation;
 //   DELETE /__tasks/:id               (03-listar-tarefas) the task is gone,
 //                                     by another page;
 //   GET    /__tasks                   (03-listar-tarefas) the tasks of
@@ -277,6 +296,78 @@ const pageLimit = (value: string | null): number | undefined => {
 /** A task, as `GET /__tasks` lists them: with its organization. */
 export type FakeTask = Schemas['TaskResponse'] & { organizationId: string };
 
+type Person = NonNullable<FakeTask['author']>;
+
+/** The orders of `GET …/tasks`, as `?sort=`. */
+type TaskSort = NonNullable<
+  NonNullable<
+    operations['TasksController_list_api_v1']['parameters']['query']
+  >['sort']
+>;
+
+// Every order of the schema: one it gains fails to compile here.
+const TASK_SORTS: Record<TaskSort, true> = {
+  newest: true,
+  oldest: true,
+  due: true,
+};
+
+const isTaskSort = (value: unknown): value is TaskSort =>
+  typeof value === 'string' && Object.hasOwn(TASK_SORTS, value);
+
+/**
+ * The `nextCursor` of a page of tasks in `sort` order that ends on `task`,
+ * as the API makes it: base64url of `{ s, id }`, and `v`, the due date, in
+ * `due`. For the tests that open a page after a cursor.
+ */
+export function taskCursor(
+  sort: TaskSort,
+  { id, dueAt }: Pick<FakeTask, 'id' | 'dueAt'>,
+): string {
+  const json = sort === 'due' ? { s: sort, id, v: dueAt } : { s: sort, id };
+  return Buffer.from(JSON.stringify(json)).toString('base64url');
+}
+
+/** Where a cursor of `taskCursor()` ends; `undefined` for another text. */
+function readTaskCursor(
+  text: string,
+): { sort: TaskSort; id: string; dueAt: string | null } | undefined {
+  try {
+    const { s, id, v } = JSON.parse(
+      Buffer.from(text, 'base64url').toString('utf8'),
+    ) as Record<string, unknown>;
+    if (!isTaskSort(s) || typeof id !== 'string' || !UUID.test(id)) return;
+    if (s !== 'due') return { sort: s, id, dueAt: null };
+    if (v === null) return { sort: s, id, dueAt: null };
+    if (typeof v !== 'string' || Number.isNaN(Date.parse(v))) return;
+    return { sort: s, id, dueAt: new Date(v).toISOString() };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Compares two tasks in `sort` order: the id breaks every tie. */
+function compareTasks(
+  sort: TaskSort,
+  a: Pick<FakeTask, 'id' | 'dueAt'>,
+  b: Pick<FakeTask, 'id' | 'dueAt'>,
+): number {
+  const byId = a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  if (sort === 'newest') return -byId;
+  if (sort === 'oldest' || a.dueAt === b.dueAt) return byId;
+  // The ones without a due date last, as PostgreSQL's ascending order.
+  if (a.dueAt === null) return 1;
+  if (b.dueAt === null) return -1;
+  return Date.parse(a.dueAt) - Date.parse(b.dueAt) || byId;
+}
+
+/** The `q` of the tasks routes: trimmed, blank as none; `false` if too long. */
+const taskSearch = (value: string | null): string | undefined | false => {
+  const q = value?.trim();
+  if (q && q.length > 200) return false;
+  return q || undefined;
+};
+
 /**
  * The id of the `index`th task, from 0: growing, as the `uuidv7()` of the
  * API, so that the order of the ids is the order of creation.
@@ -292,23 +383,32 @@ const ISO_DATETIME =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 // The fields of a task a body may set: the ones the API reads.
-const TASK_FIELDS = ['title', 'description', 'status', 'dueAt'] as const;
+const TASK_FIELDS = [
+  'title',
+  'description',
+  'status',
+  'dueAt',
+  'assigneeId',
+] as const;
 
 /** What a body sets of a task, once `invalidTaskFields()` took it. */
 type TaskFields = {
-  [Field in (typeof TASK_FIELDS)[number]]?: NonNullable<FakeTask[Field]>;
-};
+  [Field in Exclude<(typeof TASK_FIELDS)[number], 'assigneeId'>]?: NonNullable<
+    FakeTask[Field]
+  >;
+} & { assigneeId?: string | null };
 
 /**
  * The fields of the body of a task the API refuses, by the rules of
- * `apps/api/src/tasks/tasks.schemas.ts`: none may be `null`. A creation
- * needs the title; a change (`partial`), at least one field.
+ * `apps/api/src/tasks/tasks.schemas.ts`: none may be `null`, but the
+ * `assigneeId` of a change. A creation needs the title; a change
+ * (`partial`), at least one field.
  */
 function invalidTaskFields(
   body: Record<string, unknown>,
   partial: boolean,
 ): string[] {
-  const { title, description, status, dueAt } = body;
+  const { title, description, status, dueAt, assigneeId } = body;
   const invalid: string[] = [];
   if (
     !(partial && title === undefined) &&
@@ -333,6 +433,13 @@ function invalidTaskFields(
   ) {
     invalid.push('dueAt');
   }
+  if (
+    assigneeId !== undefined &&
+    !(partial && assigneeId === null) &&
+    (typeof assigneeId !== 'string' || !UUID.test(assigneeId))
+  ) {
+    invalid.push('assigneeId');
+  }
   if (partial && TASK_FIELDS.every((field) => body[field] === undefined)) {
     invalid.push('');
   }
@@ -341,9 +448,10 @@ function invalidTaskFields(
 
 /** The fields of a body `invalidTaskFields()` took, as the API keeps them. */
 const taskFieldsOf = (body: Record<string, unknown>): TaskFields => {
-  const { title, description, status, dueAt } = body as TaskFields;
+  const { title, description, status, dueAt, assigneeId } = body as TaskFields;
   return {
     ...(title !== undefined && { title: title.trim() }),
+    ...(assigneeId !== undefined && { assigneeId }),
     ...(description !== undefined && { description }),
     ...(status !== undefined && { status }),
     // Given back in UTC.
@@ -358,7 +466,8 @@ const toTaskResponse = ({
   description,
   status,
   dueAt,
-  createdBy,
+  author,
+  assignee,
   createdAt,
   updatedAt,
 }: FakeTask): Schemas['TaskResponse'] => ({
@@ -367,7 +476,8 @@ const toTaskResponse = ({
   description,
   status,
   dueAt,
-  createdBy,
+  author,
+  assignee,
   createdAt,
   updatedAt,
 });
@@ -533,11 +643,12 @@ export async function startFakeApi(
   // The tasks created since the last reset: the ids keep growing when one
   // is deleted.
   let tasksCreated = 0;
-  /** Creates a task of the organization, by `createdBy`, at `at`. */
+  /** Creates a task of the organization, by `author`, at `at`. */
   const addTask = (
     organizationId: string,
     { title = '', description, status = 'todo', dueAt }: TaskFields,
-    createdBy: string,
+    assignee: Person | null,
+    author: Person,
     at: string,
   ): FakeTask => {
     const created: FakeTask = {
@@ -547,12 +658,35 @@ export async function startFakeApi(
       description: description ?? null,
       status,
       dueAt: dueAt ?? null,
-      createdBy,
+      author,
+      assignee,
       createdAt: at,
       updatedAt: at,
     };
     tasks.push(created);
     return created;
+  };
+  /** The member of the organization `is` picks, as a person. */
+  const memberAsPerson = (
+    organizationId: string,
+    is: (member: { id: string; email: string }) => boolean,
+  ): Person | undefined =>
+    organizationById(organizationId)
+      ?.members.map(({ email }) => ({ id: userIdOf(email), email }))
+      .find(is);
+  /**
+   * The member of `email` leaves the organization: the tasks of it they
+   * had lose their assignee, as the foreign key of the API does.
+   */
+  const unassign = (organizationId: string, email: string) => {
+    for (const each of tasks) {
+      if (
+        each.organizationId === organizationId &&
+        each.assignee?.email === email
+      ) {
+        each.assignee = null;
+      }
+    }
   };
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
@@ -848,7 +982,10 @@ export async function startFakeApi(
         });
       }
       if (method === 'PATCH') found.role = role as Role;
-      else changed.members = changed.members.filter((each) => each !== found);
+      else {
+        changed.members = changed.members.filter((each) => each !== found);
+        unassign(changed.id, found.email);
+      }
       return json(200, {});
     }
     // 03-listar-tarefas
@@ -856,20 +993,32 @@ export async function startFakeApi(
       const {
         organizationId = FAKE_ORGANIZATION.id,
         createdAt = CREATED_AT,
+        assignee,
         ...fields
       } = await readJson(req);
+      const assigned =
+        assignee === undefined
+          ? null
+          : memberAsPerson(
+              organizationId as string,
+              ({ email }) => email === assignee,
+            );
       if (
         invalidTaskFields(fields, false).length > 0 ||
-        !organizationById(organizationId as string)
+        !organizationById(organizationId as string) ||
+        assigned === undefined
       ) {
         return json(400, {
-          error: 'Create a task with a title, in an organization that exists.',
+          error:
+            'Create a task with a title, in an organization that exists, assigned to a member of it.',
         });
       }
+      const ana = accounts.get('ana@example.com')!.user;
       const { id } = addTask(
         organizationId as string,
         taskFieldsOf(fields),
-        accounts.get('ana@example.com')!.user.id,
+        assigned,
+        { id: ana.id, email: ana.email },
         createdAt as string,
       );
       return json(201, { id });
@@ -1287,6 +1436,7 @@ export async function startFakeApi(
       read.found.members = read.found.members.filter(
         (each) => each !== removed,
       );
+      unassign(read.found.id, removed.email);
       res.writeHead(204);
       return void res.end();
     }
@@ -1449,6 +1599,7 @@ export async function startFakeApi(
       read.found.members = read.found.members.filter(
         ({ email }) => email !== leaving.user.email,
       );
+      unassign(read.found.id, leaving.user.email);
       res.writeHead(204);
       return void res.end();
     }
@@ -1518,35 +1669,80 @@ export async function startFakeApi(
         'task_title_taken',
         'A task with this title already exists.',
       );
+    const assigneeNotMember = () =>
+      problem(
+        422,
+        'assignee_not_member',
+        'The assignee is not a member of the organization.',
+      );
+    /** Whether `q`, as `taskSearch()` took it, finds the task. */
+    const finds = (q: string | undefined, { title }: FakeTask) =>
+      q === undefined || title.toLowerCase().includes(q.toLowerCase());
+
+    const counts = /^\/api\/v1\/organizations\/([^/]+)\/tasks\/counts$/.exec(
+      path,
+    );
+    if (counts && method === 'GET') {
+      const read = readTasksOf(counts[1]);
+      if (!read) return;
+      const q = taskSearch(query.get('q'));
+      if (q === false) return invalid('q');
+      const found = tasks.filter(
+        (each) => each.organizationId === read.organizationId && finds(q, each),
+      );
+      const count = (status: FakeTask['status']) =>
+        found.filter((each) => each.status === status).length;
+      const body: Schemas['TaskCountsResponse'] = {
+        all: found.length,
+        todo: count('todo'),
+        doing: count('doing'),
+        done: count('done'),
+      };
+      return json(200, body);
+    }
 
     const tasksOf = /^\/api\/v1\/organizations\/([^/]+)\/tasks$/.exec(path);
     if (tasksOf && method === 'GET') {
       const read = readTasksOf(tasksOf[1]);
       if (!read) return;
       const status = query.get('status');
-      const cursor = query.get('cursor');
+      const q = taskSearch(query.get('q'));
+      const sort = query.get('sort') ?? 'newest';
+      const text = query.get('cursor');
+      const cursor = text === null ? undefined : readTaskCursor(text);
       const limit = pageLimit(query.get('limit'));
       const refused: string[] = [];
-      if (status !== null && !isTaskStatus(status)) refused.push('status');
       if (limit === undefined) refused.push('limit');
-      if (cursor !== null && !UUID.test(cursor)) refused.push('cursor');
-      if (limit === undefined || refused.length > 0) {
+      if (text !== null && !cursor) refused.push('cursor');
+      if (status !== null && !isTaskStatus(status)) refused.push('status');
+      if (q === false) refused.push('q');
+      if (!isTaskSort(sort)) refused.push('sort');
+      if (
+        limit === undefined ||
+        q === false ||
+        !isTaskSort(sort) ||
+        refused.length > 0
+      ) {
         return invalid(...refused);
       }
-      // In the order of their ids, after the one of the cursor.
+      // A cursor of another order: as the `refine` of the API, once the
+      // fields are valid.
+      if (cursor && cursor.sort !== sort) return invalid('cursor');
+      // In the order of `sort`, after the task of the cursor.
       const after = tasks
         .filter(
           (each) =>
             each.organizationId === read.organizationId &&
             (status === null || each.status === status) &&
-            (cursor === null || each.id > cursor),
+            finds(q, each) &&
+            (!cursor || compareTasks(sort, cursor, each) < 0),
         )
-        .sort((a, b) => (a.id < b.id ? -1 : 1))
-        .map(toTaskResponse);
+        .sort((a, b) => compareTasks(sort, a, b));
       const items = after.slice(0, limit);
       const body: TaskPage = {
-        items,
-        nextCursor: after.length > items.length ? items.at(-1)!.id : null,
+        items: items.map(toTaskResponse),
+        nextCursor:
+          after.length > items.length ? taskCursor(sort, items.at(-1)!) : null,
       };
       return json(200, body);
     }
@@ -1558,13 +1754,19 @@ export async function startFakeApi(
       if (refused.length > 0) return invalid(...refused);
       const fields = taskFieldsOf(body);
       if (isTitleTaken(read.organizationId, fields.title)) return titleTaken();
+      const { assigneeId } = fields;
+      const assignee = assigneeId
+        ? memberAsPerson(read.organizationId, ({ id }) => id === assigneeId)
+        : null;
+      if (assignee === undefined) return assigneeNotMember();
       return json(
         201,
         toTaskResponse(
           addTask(
             read.organizationId,
             fields,
-            read.user.id,
+            assignee,
+            { id: read.user.id, email: read.user.email },
             new Date().toISOString(),
           ),
         ),
@@ -1593,10 +1795,22 @@ export async function startFakeApi(
         return void res.end();
       }
       if (method === 'PATCH') {
-        const fields = taskFieldsOf(body);
+        const { assigneeId, ...fields } = taskFieldsOf(body);
         // The title the task already has is taken by none.
         if (isTitleTaken(read.organizationId, fields.title, found)) {
           return titleTaken();
+        }
+        if (assigneeId !== undefined) {
+          // `null` takes the assignee away.
+          const assignee =
+            assigneeId === null
+              ? null
+              : memberAsPerson(
+                  read.organizationId,
+                  ({ id }) => id === assigneeId,
+                );
+          if (assignee === undefined) return assigneeNotMember();
+          found.assignee = assignee;
         }
         Object.assign(found, fields, { updatedAt: new Date().toISOString() });
       }

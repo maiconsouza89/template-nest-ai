@@ -1,4 +1,4 @@
-import { FAKE_ORGANIZATION } from '../../../../test/fake-api';
+import { FAKE_ORGANIZATION, taskCursor } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
 import type { TaskStatus } from '../task';
 import { listTasks } from './list-tasks.api';
@@ -80,7 +80,9 @@ describe('listTasks', () => {
     const answer = await listTasks(api, FAKE_ORGANIZATION.id);
 
     expect(answer.ok && answer.data.items).toHaveLength(20);
-    expect(answer.ok && answer.data.nextCursor).toBe(ids[19]);
+    expect(answer.ok && answer.data.nextCursor).toBe(
+      taskCursor('oldest', { id: ids[19], dueAt: null }),
+    );
   });
 
   it('gives back only the tasks of the status', async () => {
@@ -107,7 +109,7 @@ describe('listTasks', () => {
     const api = fake.client(await fake.signIn('ana@example.com'));
 
     const answer = await listTasks(api, FAKE_ORGANIZATION.id, {
-      cursor: report,
+      cursor: taskCursor('oldest', { id: report, dueAt: null }),
     });
 
     expect(answer.ok && answer.data).toEqual({

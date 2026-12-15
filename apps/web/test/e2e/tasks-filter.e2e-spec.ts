@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { taskCursor } from '../fake-api';
 import {
   createTask,
   endSessions,
@@ -95,6 +96,7 @@ test.describe('the filter and the pages of the list of the tasks', () => {
       // Among the first 20 of the organization, and not of the filter.
       if (number === 1) await createTask({ title: 'Pronta', status: 'done' });
     }
+    const cursor = taskCursor('oldest', { id: ids[19], dueAt: null });
     await signIn(page);
 
     await page.goto('/tasks?status=todo');
@@ -105,12 +107,12 @@ test.describe('the filter and the pages of the list of the tasks', () => {
     );
     await expect(nextPage(page)).toHaveAttribute(
       'href',
-      `/tasks?status=todo&cursor=${ids[19]}`,
+      `/tasks?status=todo&cursor=${cursor}`,
     );
 
     await nextPage(page).click();
 
-    await expect(page).toHaveURL(`/tasks?status=todo&cursor=${ids[19]}`);
+    await expect(page).toHaveURL(`/tasks?status=todo&cursor=${cursor}`);
     await expect(items(page)).toHaveCount(1);
     await expect(items(page).nth(0)).toContainText('Tarefa 21');
     await expect(nextPage(page)).toHaveCount(0);
@@ -141,7 +143,9 @@ test.describe('the filter and the pages of the list of the tasks', () => {
     await endSessions();
 
     // The cursor is of the organization active now: the login may change it.
-    await page.goto(`/tasks?status=doing&cursor=${id}`);
+    await page.goto(
+      `/tasks?status=doing&cursor=${taskCursor('oldest', { id, dueAt: null })}`,
+    );
 
     await expect(page).toHaveURL('/login?next=%2Ftasks%3Fstatus%3Ddoing');
   });

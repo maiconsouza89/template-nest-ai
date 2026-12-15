@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { taskCursor } from '../fake-api';
 import {
   ANA,
   createOrganization,
@@ -123,7 +124,9 @@ test.describe('switching the active organization', () => {
     page,
   }) => {
     const { acmeTask } = await signInToAcmeAndGlobex(page);
-    await page.goto(`/tasks?status=doing&cursor=${acmeTask}`);
+    await page.goto(
+      `/tasks?status=doing&cursor=${taskCursor('oldest', { id: acmeTask, dueAt: null })}`,
+    );
 
     await switchTo(page, 'Globex');
 
