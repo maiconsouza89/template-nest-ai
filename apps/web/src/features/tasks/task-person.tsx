@@ -41,7 +41,16 @@ export function TaskPerson({
         <AvatarFallback>{person.email[0].toUpperCase()}</AvatarFallback>
       </Avatar>
       <Tooltip>
-        <TooltipTrigger render={<span className="min-w-0 truncate" />}>
+        {/* Text, not a button: nothing to do on a click. In the order of
+            the tab, for the keyboard to reach the whole email too. */}
+        <TooltipTrigger
+          render={
+            <span
+              tabIndex={0}
+              className="min-w-0 truncate rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            />
+          }
+        >
           {person.email}
         </TooltipTrigger>
         <TooltipContent container={container} className="break-all">

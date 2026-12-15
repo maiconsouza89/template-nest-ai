@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { TaskPerson } from './task-person';
 
 const BIA = {
@@ -25,6 +25,24 @@ describe('TaskPerson', () => {
         .querySelector('[data-slot=avatar]')
         ?.getAttribute('aria-hidden'),
     ).toBe('true');
+  });
+
+  it('opens the whole email in a tooltip when the keyboard reaches it', async () => {
+    render(
+      <main>
+        <TaskPerson person={BIA} />
+      </main>,
+    );
+    const email = screen.getByText('bia@example.com');
+
+    expect(email.tabIndex).toBe(0);
+    await act(async () => email.focus());
+
+    expect(
+      (await screen.findByRole('main')).querySelector(
+        '[data-slot=tooltip-content]',
+      )?.textContent,
+    ).toBe('bia@example.com');
   });
 
   it.each(['Sem responsável', 'Conta excluída'])(
