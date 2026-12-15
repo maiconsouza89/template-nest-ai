@@ -25,9 +25,9 @@ organizations / default / 1440 / dark tema escuro, por amostragem
 organization-general / owner / 1440        CA-12, CA-13: cabeçalho (avatar "AC", nome, badge do papel), as quatro abas, Nome com "Salvar", "Criada em"
 organization-general / saved / 1440        CA-13: o aviso "Organização salva"
 organization-general / member / 1440       CA-12, CA-14: três abas, o nome como texto, "Criada em"
-organization-general / no-javascript / 1440  CA-32: "Para gerenciar a organização, ligue o JavaScript do navegador."
 organization / not-found / 1440            "Organização não encontrada"
 organization-members / owner / 1440        CA-15: tabela Membro, Papel, Desde; "(você)"; busca "Buscar membros"; "Convidar"; "Carregar mais"
+organization-members / no-javascript / 1440 CA-32: a aba Membros do owner, como em organization-members / owner, com "Para gerenciar a organização, ligue o JavaScript do navegador." acima da busca
 organization-members / member / 1440       CA-12: a tabela sem menus nem "Convidar"
 organization-members / admin / 1440        CA-18: menu só nas linhas de member, só com "Remover da organização"
 organization-members / row-menu / 1440     CA-16, CA-17: o menu "⋯" aberto, "Mudar papel" e "Remover da organização"
