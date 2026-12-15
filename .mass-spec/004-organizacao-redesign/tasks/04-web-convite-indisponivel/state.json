@@ -1,7 +1,10 @@
 {
   "task": "04-web-convite-indisponivel",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "152c070bd4ddbe13b702bfbce4ee495d1eb5dff1"
+  },
+  "proposals": [],
+  "last_return": "Commit 152c070 (fix(web/invitations), Closes #79): previewInvitation não lança e devolve 'unavailable'; InvitationUnavailable com o alerta e o link Tentar de novo; POST/DELETE /__invitations/unavailable na fake-api; três e2e CA-33, teste de view e casos novos no spec do preview. Checks todos passando (portas 3914/4914). Desvios: helper makeInvitationPreviewsUnavailable em e2e/support.ts (fora dos limites da task); accept-invitation.tsx espera o preview antes de ler a conta (bug achado no /code-review: com sessão e a API fora, a página genérica ainda aparecia); os e2e não foram rodados antes da implementação."
 }
