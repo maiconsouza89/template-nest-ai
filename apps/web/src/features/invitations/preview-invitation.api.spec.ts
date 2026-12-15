@@ -35,9 +35,20 @@ describe('previewInvitation', () => {
     });
   });
 
-  it('throws when the API does not answer', async () => {
+  it('tells the invitation is unavailable when the API answers 503', async () => {
+    const token = await fake.invite('bia@example.com');
+    await fake.drive('POST', '/__invitations/unavailable');
+
+    expect(await previewInvitation(fake.client(), token)).toEqual({
+      status: 'unavailable',
+    });
+  });
+
+  it('tells the invitation is unavailable when the API does not answer', async () => {
     fake.setState('offline');
 
-    await expect(previewInvitation(fake.client(), 'a-token')).rejects.toThrow();
+    expect(await previewInvitation(fake.client(), 'a-token')).toEqual({
+      status: 'unavailable',
+    });
   });
 });

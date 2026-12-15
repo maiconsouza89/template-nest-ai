@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { getRequestApi } from '@/lib/api/request-api';
+import { invitationRegisterPath } from '@/lib/navigation';
 import { type SearchParams, tokenOf } from '@/lib/search-params';
 import type { InvitationPreview } from './invitation';
 import { InvitationUnavailable } from './invitation-unavailable';
@@ -29,6 +30,9 @@ export async function PreviewedInvitation({
   return result.status === 'pending' ? (
     children({ token, preview: result.preview })
   ) : (
-    <InvitationUnavailable result={result} />
+    <InvitationUnavailable
+      result={result}
+      href={invitationRegisterPath(token)}
+    />
   );
 }

@@ -133,6 +133,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__invitations/cancel      cancels every invitation;
 //   POST   /__invitations/limit       the preview answers 429, until the
 //                                     next DELETE /__auth;
+//   POST   /__invitations/unavailable  (04-web-convite-indisponivel) the
+//                                     preview answers 503, until the DELETE
+//                                     of it, which keeps the invitations, or
+//                                     the next DELETE /__auth;
 //   POST   /__organizations { "name", "members": [{ "email", "role",
 //            "joinedAt"? }] }         an organization with those members:
 //                                     201 { "id" }, the ids growing in the
@@ -690,6 +694,8 @@ export async function startFakeApi(
   };
   // The preview answers the 429 of its limit, until the next reset.
   let limitPreviews = false;
+  // The preview answers 503, until its DELETE or the next reset.
+  let unavailablePreviews = false;
   // The next creation of an organization answers 429, until the next reset.
   let limitNextCreation = false;
   let resetRequests = 0;
@@ -931,6 +937,14 @@ export async function startFakeApi(
       limitPreviews = true;
       return json(200, {});
     }
+    if (path === '/__invitations/unavailable' && method === 'POST') {
+      unavailablePreviews = true;
+      return json(200, {});
+    }
+    if (path === '/__invitations/unavailable' && method === 'DELETE') {
+      unavailablePreviews = false;
+      return json(200, {});
+    }
     if (path === '/__invitations/cancel' && method === 'POST') {
       invitations.clear();
       return json(200, {});
@@ -1049,6 +1063,7 @@ export async function startFakeApi(
         tasksCreated = 0;
         memberIds.clear();
         limitPreviews = false;
+        unavailablePreviews = false;
         limitNextCreation = false;
         invitations.clear();
         failNextInvitation = false;
@@ -1247,6 +1262,9 @@ export async function startFakeApi(
       method === 'POST'
     ) {
       if (limitPreviews) return tooManyRequests();
+      if (unavailablePreviews) {
+        return problem(503, 'service_unavailable', 'The service is not ready.');
+      }
       const invitation = findInvitation((await readJson(req)).token);
       if (!invitation) return invalidInvitationToken();
       const body: Schemas['InvitationPreviewResponse'] = {
