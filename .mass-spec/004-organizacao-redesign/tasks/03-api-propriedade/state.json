@@ -1,7 +1,10 @@
 {
   "task": "03-api-propriedade",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "8f86bb3a667e2e08ef5696f24b1dc6cfe38318b2"
+  },
+  "proposals": [],
+  "last_return": "Commit 8f86bb3: POST /transfer e DELETE da organização, mailer dos e-mails 'removido' e 'propriedade transferida', ORGANIZATION_URL, pnpm generate, rotas na fake-api. Checks todos passando. Desvios: delete apaga os convites antes (deadlock com aceite de convite); TasksRepository mapeia a FK da organização para 404 (toca apps/api/src/tasks/); rotas declaram só a resposta de sucesso; textos dos e-mails do spec.md, sem os frames do Figma; testes escritos junto com o código."
 }
