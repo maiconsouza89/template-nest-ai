@@ -129,7 +129,7 @@ test('a member only sees and leaves', async ({ page }) => {
 
   await page.goto(detailPath(ACME, 'danger'));
   await expect(
-    main(page).getByRole('link', { name: 'Sair da organização' }),
+    main(page).getByRole('button', { name: 'Sair da organização' }),
   ).toBeVisible();
 
   await page.goto(detailPath(ACME, ''));

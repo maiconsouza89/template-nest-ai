@@ -518,6 +518,45 @@ export async function chooseOption(page: Page, label: string, name: string) {
   await expect(chosenOption(page, label)).toHaveText(name);
 }
 
+/**
+ * Opens the list of the Select of the field of `label`, in `dialog`, at
+ * 390px and at 1440px, and expects it by the field and inside the dialog,
+ * not moved across the page. Leaves the page at the size it found.
+ */
+export async function expectListByField(
+  page: Page,
+  dialog: Locator,
+  label: string,
+) {
+  const size = page.viewportSize();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openSelect(page, label);
+    await expect(async () => {
+      const [list, trigger, frame] = await Promise.all([
+        page.getByRole('listbox').boundingBox(),
+        field(page, label).boundingBox(),
+        dialog.boundingBox(),
+      ]);
+      if (!list || !trigger || !frame) throw new Error('nothing in sight');
+      // Over the field, or right under or over it.
+      const gap = Math.max(
+        list.y - (trigger.y + trigger.height),
+        trigger.y - (list.y + list.height),
+        0,
+      );
+      expect(gap).toBeLessThanOrEqual(8);
+      expect(list.x).toBeGreaterThanOrEqual(frame.x);
+      expect(list.x + list.width).toBeLessThanOrEqual(frame.x + frame.width);
+      expect(list.x).toBeLessThan(trigger.x + trigger.width);
+      expect(list.x + list.width).toBeGreaterThan(trigger.x);
+    }).toPass({ timeout: 5_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toBeHidden();
+  }
+  if (size) await page.setViewportSize(size);
+}
+
 /** Opens the calendar of the field "Prazo". */
 export const openDueCalendar = (page: Page) =>
   clickUntilVisible(field(page, 'Prazo'), page.getByRole('grid'));
@@ -571,5 +610,34 @@ export async function openMemberDialog(
     { name: dialogName },
   );
   await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+// ── 08-web-zona-de-perigo ──────────────────────────────────────────────────
+
+/** The name of the active organization, in the sidebar. */
+export const activeOrganization = (page: Page) =>
+  sidebar(page).getByRole('button', { name: /^Organização ativa: / });
+
+/** A card of the tab Danger zone, by its title. */
+export const dangerCard = (page: Page, title: string) =>
+  main(page).getByRole('region', { name: title }).filter({ visible: true });
+
+/**
+ * Opens the dialog of `name`, an alert dialog or not, from the button of
+ * `title` of the card of the same title, in the tab Danger zone. The
+ * dialog.
+ */
+export async function openDangerDialog(
+  page: Page,
+  title: string,
+  name: string,
+  role: 'dialog' | 'alertdialog' = 'dialog',
+) {
+  const dialog = page.getByRole(role, { name });
+  await clickUntilVisible(
+    dangerCard(page, title).getByRole('button', { name: title }),
+    dialog,
+  );
   return dialog;
 }

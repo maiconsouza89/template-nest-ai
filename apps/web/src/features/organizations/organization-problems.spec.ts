@@ -107,6 +107,13 @@ describe('refusedState', () => {
     ).toEqual({ values, formError: ORGANIZATION_PROBLEMS.last_owner });
   });
 
+  it('tells the member is already an owner', () => {
+    expect(refusedState(problem('already_owner'), {})).toEqual({
+      values: {},
+      formError: 'Este membro já é proprietário da organização.',
+    });
+  });
+
   it('gives the generic error for a code with no text', () => {
     expect(
       refusedState(problem('unknown_code'), values, messages, fields),

@@ -161,6 +161,20 @@ export const organizationSavedPath = (organizationId: string) =>
     notice: ORGANIZATION_SAVED_NOTICE,
   });
 
+// The email of the new owner goes with the notice, and the page shows it
+// only as text.
+export const OWNERSHIP_TRANSFERRED_NOTICE = 'ownership-transferred';
+
+/** The danger zone of the organization, telling its ownership went to `email`. */
+export const ownershipTransferredPath = (
+  organizationId: string,
+  email: string,
+) =>
+  organizationTabPath(organizationId, 'danger', {
+    notice: OWNERSHIP_TRANSFERRED_NOTICE,
+    email,
+  });
+
 // ── /tasks ─────────────────────────────────────────────────────────────────
 
 // The notices of the pages of the tasks go here, each at the end of the

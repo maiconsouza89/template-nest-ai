@@ -8,6 +8,7 @@ import {
   MEMBER_REMOVED_NOTICE,
   ORGANIZATION_CREATED_NOTICE,
   ORGANIZATION_SAVED_NOTICE,
+  OWNERSHIP_TRANSFERRED_NOTICE,
   ROLE_CHANGED_NOTICE,
 } from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
@@ -65,6 +66,13 @@ export function noticeOf(query: Query): Notice | null {
     case INVITATION_CANCELLED_NOTICE:
       return email
         ? { variant: 'success', text: `Convite para ${email} cancelado` }
+        : null;
+    case OWNERSHIP_TRANSFERRED_NOTICE:
+      return email
+        ? {
+            variant: 'success',
+            text: `A propriedade foi transferida para ${email}`,
+          }
         : null;
     default:
       return null;

@@ -1,7 +1,11 @@
 {
   "task": "08-web-zona-de-perigo",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 2,
+  "commits": {
+    "1": "876c3e5164b85912eaa4fec4b6ad6b885a55273e",
+    "2": "58c347ba9ed762789db4efc025e33a97bf5cc45d"
+  },
+  "proposals": [],
+  "last_return": "Rodada 02, commits 16af8e0 (fix(web): open the Select list by its field inside a Dialog) e 58c347b (limpeza do helper). Achado 1: sem código, a linha fica (Q-08-001). Achado 2: components/ui/dialog.tsx centraliza com fixed inset-0 m-auto h-fit em vez de translate, com o comentário de mudança à mão (Q-08-004); field-select.tsx sem mudança; o diálogo Mudar papel (CA-16, da 07) tinha o mesmo deslocamento e a mesma correção o resolve. Helper expectListByField em e2e/support.ts confere a 390px e 1440px que a lista abre junto do campo e dentro do diálogo, nos testes CA-27 e CA-16. Checks todos passando (portas 3918/4918; web e2e 341). Não feito: alert-dialog.tsx segue com translate (sem Select hoje, fora da Q-08-004); docs/web/reference/componentes.md ainda não lista o dialog.tsx como mudado à mão (fica para o integrate). Leituras: o 1º implementador da rodada não releu spec.md nem breakdown.md; redisparo com o mesmo briefing e, retomado, o 2º leu os sete itens e conferiu os commits contra eles."
 }
