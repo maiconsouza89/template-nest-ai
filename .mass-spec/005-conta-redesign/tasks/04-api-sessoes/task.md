@@ -17,7 +17,7 @@ A sessão passa a guardar o navegador e o IP de quem entrou, e a conta lista as 
 
 ## Limites da task
 
-- Grava o user agent e o IP no login e nos dois cadastros, a partir dos cabeçalhos que a API recebe (`breakdown.md`, Decisões transversais). O repasse do user agent pelo web é da `09-web-seguranca`.
+- Grava o user agent e o IP em toda abertura de sessão (hoje, o login; o cadastro não abre sessão, Q-04-001), a partir dos cabeçalhos que a API recebe (`breakdown.md`, Decisões transversais). O repasse do user agent pelo web é da `09-web-seguranca`.
 - Ler o navegador e o sistema do user agent pode pedir uma biblioteca: adicioná-la é ⚠️ do `spec.md`, Limites, e vai ao usuário no gate do plano, com a alternativa sem biblioteca.
 - A resposta nunca traz o IP, o user agent bruto nem o token (`spec.md`, Limites).
 - Põe as rotas na API falsa do web, no contrato abaixo, sem mudar nada que o usuário vê.

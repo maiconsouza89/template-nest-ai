@@ -54,3 +54,19 @@
 {"ts": "2026-12-16T15:46:42Z", "event": "worktree", "spec": "005-conta-redesign", "task": "02-api-nome", "detail": "remove"}
 {"ts": "2026-12-16T15:54:20Z", "event": "decision", "spec": "005-conta-redesign", "task": "03-api-senha", "detail": "Q-03-001 (decisao)"}
 {"ts": "2026-12-16T15:54:21Z", "event": "merge", "spec": "005-conta-redesign", "task": "03-api-senha", "commit": "6828f61db5c5665064ced9af419f6269d1ea32b0", "detail": "task/005-conta-redesign/03-api-senha → spec/005-conta-redesign"}
+{"ts": "2026-12-16T15:54:22Z", "event": "worktree", "spec": "005-conta-redesign", "task": "03-api-senha", "detail": "remove"}
+{"ts": "2026-12-16T15:54:25Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "task": "04-api-sessoes", "detail": "Q-04-001 (pergunta)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "task": "04-api-sessoes", "detail": "Q-04-002 (pergunta)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "Q-05-001 (pergunta)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "Q-06-001 (pergunta)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-001 (pergunta)"}
+{"ts": "2026-12-16T16:00:12Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-012 (gate)"}
+{"ts": "2026-12-16T16:43:19Z", "event": "answer", "spec": "005-conta-redesign", "task": "04-api-sessoes", "detail": "Q-04-001"}
+{"ts": "2026-12-16T16:43:52Z", "event": "answer", "spec": "005-conta-redesign", "task": "04-api-sessoes", "detail": "Q-04-002"}
+{"ts": "2026-12-16T17:17:40Z", "event": "answer", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "Q-05-001"}
+{"ts": "2026-12-16T17:18:17Z", "event": "answer", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "Q-06-001"}
+{"ts": "2026-12-16T17:18:31Z", "event": "answer", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-001"}
+{"ts": "2026-12-16T17:18:37Z", "event": "approve", "spec": "005-conta-redesign", "detail": "wave-2"}
+{"ts": "2026-12-16T17:18:37Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-012"}
+{"ts": "2026-12-16T17:18:37Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec plan → implement (onda 2)"}

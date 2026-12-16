@@ -12,7 +12,7 @@ User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 X-Forwarded-For: 203.0.113.7
 ```
 
-O user agent vem do cabeçalho `User-Agent` da requisição, e o IP, do IP do cliente que a API já resolve pelos proxies confiáveis ([Proxies confiáveis](../../../../docs/api/reference/pipeline-http.md#proxies-confiáveis)). Vale para o login e para os dois cadastros. O web repassa o `User-Agent` do navegador nesse mesmo cabeçalho (`09-web-seguranca`).
+O user agent vem do cabeçalho `User-Agent` da requisição, e o IP, do IP do cliente que a API já resolve pelos proxies confiáveis ([Proxies confiáveis](../../../../docs/api/reference/pipeline-http.md#proxies-confiáveis)). Vale para toda abertura de sessão; hoje só o login abre uma, e o cadastro não abre (Q-04-001). O web repassa o `User-Agent` do navegador nesse mesmo cabeçalho (`09-web-seguranca`).
 
 ### GET /users/me/sessions
 

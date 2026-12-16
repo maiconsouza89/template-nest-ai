@@ -80,3 +80,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-16T14:08:53Z
 - **Texto:** Destino dos merges: o usuário pediu 'crie branch da spec' ao aprovar o spec.md, e a branch spec/005-conta-redesign já existe; aprovou a onda 1 com a proposta 'o sugerido é a branch spec/005-conta-redesign, que vira um PR para a main'.
 - **Define:** destination=A
+
+## Q-012 · gate · plan
+- **Quando:** 2026-12-16T16:00:12Z
+- **Texto:** Onda 2: contratos e planos de 04-api-sessoes, 05-api-exclusao, 06-web-cadastro e 07-web-pessoas; a convenção nova de apps/api no context.md (não reformatar apps/api/src/mail/templates/); o design da 01-design conferido pelo usuário no arquivo Figma (Plano de integração do breakdown.md), com as observações do report.md dela; modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-2
+- **Resposta:** Aprovar tudo: contratos e planos da onda 2, a convenção nova de apps/api e o design da 01-design no Figma, com as observações do verificador.
+- **Respondida em:** 2026-12-16T17:18:37Z

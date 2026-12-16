@@ -2,7 +2,7 @@
   "spec": "005-conta-redesign",
   "title": "Fatia Conta do redesign: perfil com nome, troca de senha, sessões ativas e exclusão da conta",
   "phase": "implement",
-  "wave": 1,
+  "wave": 2,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/005-conta-redesign",
@@ -20,6 +20,10 @@
     "wave-1": {
       "question": "Q-010",
       "at": "2026-12-16T14:08:46Z"
+    },
+    "wave-2": {
+      "question": "Q-012",
+      "at": "2026-12-16T17:18:37Z"
     }
   },
   "tasks": {
@@ -45,12 +49,21 @@
   "in_flight": [],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
-    "head": "68830a1ff4a5b50cbb8977e22164ca944242978a",
+    "head": "1d6dcbf4b55034f58e27fae37b689f9f42f81d1e",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "04-api-sessoes",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-api-sessoes"
+    },
+    {
+      "task": "05-api-exclusao",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-api-exclusao"
+    },
+    {
+      "task": "06-web-cadastro",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-cadastro"
     }
   ]
 }

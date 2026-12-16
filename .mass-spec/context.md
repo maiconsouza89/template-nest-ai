@@ -123,6 +123,15 @@
 - Fato relevante ao brief: os emails da API são `email-verification`, `password-reset`, `password-changed`, `organization-invitation`, `organization-member-removed` e `organization-ownership-transferred` (`apps/api/src/mail/templates/`); não há "conta excluída".
 - Fato relevante ao brief: no web, `/account` é uma página só, dentro do shell, com `AccountDetails` (`apps/web/src/app/(app)/account/page.tsx`, `apps/web/src/features/account/`).
 
+### `plan`, onda 2 · commit `1d6dcbf` (spec `005-conta-redesign`)
+
+- Só o login abre sessão: o `register` não chama `signInService.signIn` (`apps/api/src/auth/auth.service.ts`). O contrato da `04-api-sessoes` diz "no login e nos dois cadastros".
+- O `@nestjs/authentication` 1.0.0 instalado aceita `session.metadata` na configuração do `AuthenticationModule` (tipos do pacote e `sign-in.service.js`, em `apps/api/node_modules/@nestjs/authentication/`).
+- O `Person` já existe, com uma linha (inicial e email), e as telas de pessoas já passam por ele (`apps/web/src/components/identity/person.tsx`).
+- A API falsa não cria organização quando o cadastro traz `organizationName`, e não guarda o body das chamadas (`apps/web/test/fake-api.ts`).
+- A trava da organização não barra a entrada de membros, e quem sai de uma organização perde os convites que enviou (`apps/api/src/organizations/`).
+- O `newPasswordSchema` mora em `apps/api/src/auth/auth.mapper.ts` desde a `03-api-senha`, porque `*.schemas.ts` é privado da feature (`apps/api/.dependency-cruiser.cjs`).
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -153,6 +162,7 @@
 - `process.env` só em `src/config/env.schema.ts`; a configuração é lida pelo namespace (`docs/api/reference/arquitetura.md`, Regras do oxlint e Configuração).
 - Log com `new Logger(Classe.name)` e parâmetros estruturados, sem segredo (`docs/api/reference/arquitetura.md`, Erros e logs).
 - O revisor confere o diff contra o `REVIEW.md` e os Casos aceitos de `docs/api/reference/arquitetura.md`.
+- `apps/api/src/mail/templates/` fica fora do Prettier e não é reformatada; um template novo segue os vizinhos, com os estilos inline numa linha (`.prettierignore`). Regra acrescentada na onda 2 da spec `005-conta-redesign`.
 - O escopo do commit é a pasta de `src/` tocada; mudança incompatível de contrato HTTP leva `!` e o rodapé `BREAKING CHANGE:` (`CONTRIBUTING.md`, Escopos e Mudanças incompatíveis).
 
 ### `apps/web` · commit `a2231bf`, revisto em `9baeba8` (spec `002-redesign-saas`)
