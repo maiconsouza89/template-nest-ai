@@ -20,10 +20,10 @@ O user agent vem do cabeçalho `User-Agent` da requisição, e o IP, do IP do cl
 GET /api/v1/users/me/sessions
 → 200
 { "items": [
-  { "id": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "current": true,
+  { "id": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg", "current": true,
     "browser": null, "os": null,
     "createdAt": "2026-12-16T12:00:00.000Z", "lastActiveAt": "2026-12-16T12:30:00.000Z" },
-  { "id": "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752", "current": false,
+  { "id": "YDA64iuZiGG847KPM-7BvnWKITyGyTwHbb6fVYwRx1I", "current": false,
     "browser": "Chrome", "os": "Windows",
     "createdAt": "2026-12-15T09:00:00.000Z", "lastActiveAt": "2026-12-16T12:25:00.000Z" }
 ] }
@@ -34,7 +34,7 @@ A sessão da requisição vem primeiro; as outras, do `lastActiveAt` mais recent
 ### DELETE /users/me/sessions/:sessionId
 
 ```http
-DELETE /api/v1/users/me/sessions/60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752
+DELETE /api/v1/users/me/sessions/YDA64iuZiGG847KPM-7BvnWKITyGyTwHbb6fVYwRx1I
 → 204, sem corpo
 ```
 
