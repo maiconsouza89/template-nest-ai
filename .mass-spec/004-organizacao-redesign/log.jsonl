@@ -85,3 +85,4 @@
 {"ts": "2026-12-15T23:25:17Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "wave-3"}
 {"ts": "2026-12-15T23:25:17Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-014"}
 {"ts": "2026-12-15T23:25:59Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec plan → implement (onda 3)"}
+{"ts": "2026-12-15T23:26:05Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "07-web-membros", "commit": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/07-web-membros (task/004-organizacao-redesign/07-web-membros)"}
