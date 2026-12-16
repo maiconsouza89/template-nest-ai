@@ -90,16 +90,7 @@
       "merged": true
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "integration",
-      "round": 2,
-      "head": "32f95ed479e836c82b3de16e715ad7ec6052b1a9",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/004-organizacao-redesign/briefings/implement-round-02.md",
-      "at": "2026-12-16T02:41:42Z"
-    }
-  ],
+  "in_flight": [],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
     "head": "43408a813d5d91394d53bedea286a8eed569f10a",
@@ -107,14 +98,16 @@
   },
   "next": [
     {
-      "do": "Correção na integração disparada. Com o commit: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task integration verifying"
+      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
     }
   ],
   "integration": {
-    "status": "fixing",
+    "status": "verified",
     "round": 2,
     "commits": {
-      "1": "32f95ed479e836c82b3de16e715ad7ec6052b1a9"
-    }
+      "1": "32f95ed479e836c82b3de16e715ad7ec6052b1a9",
+      "2": "9f68d2608246a5198f634a652a71ebe4d8cb18ea"
+    },
+    "last_return": "Rodada 02, commit 9f68d26 (fix(mail): use the approved texts in the ownership and removal emails): os parágrafos de organization-ownership-transferred.html e organization-member-removed.html passam aos textos dos quadros 331:214 e 331:254; os testes CA-04 e CA-08 de apps/api/test/organizations.e2e-spec.ts afirmam esses textos; check_email_texts.py sai com 0 nos dois. Checks todos com saída 0 (API e2e 222, web e2e 354). /simplify pulado (diff de texto, revisado à mão); /code-review sem achados. Sem desvios. Leituras: o 1º implementador da rodada e o redisparo com o mesmo briefing pularam os itens 1 a 5 de Leia antes de começar; retomado, o 2º leu os seis itens e conferiu o commit contra eles, sem mudar código."
   }
 }

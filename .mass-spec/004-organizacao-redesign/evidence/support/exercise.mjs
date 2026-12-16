@@ -375,6 +375,12 @@ const apiScenarios = {
     check(m.Subject === 'Você agora é proprietário da Acme', 'with the subject "Você agora é proprietário da Acme"');
     check(m.Text.includes(A.email), `that names ana (${A.email})`);
     check(m.Text.includes(`http://localhost:3000/organizations/${id}`), `and links to /organizations/${id}`);
+    // Round 02: the paragraphs of the approved frame 331:214.
+    const text = m.Text.replace(/\s+/g, ' ');
+    for (const paragraph of [
+      `${A.email} passou a você a propriedade da organização Acme.`,
+      'Como proprietário, você gerencia os membros, os convites e a organização, e pode transferir a propriedade ou excluir a organização.',
+    ]) check(text.includes(paragraph), `with the text of the frame: "${paragraph}"`);
     await sleep(2_000);
     check((await newMails(A.email, toA, 1, 0)).length === 0, 'the box of ana gets no email');
   },
@@ -441,6 +447,12 @@ const apiScenarios = {
     log('text:', m.Text.replace(/\s+/g, ' ').trim());
     check(m.Subject === 'Você foi removido da Acme', 'with the subject "Você foi removido da Acme"');
     check(m.Text.includes(A.email), `that names ana (${A.email})`);
+    // Round 02: the paragraphs of the approved frame 331:254.
+    const text = m.Text.replace(/\s+/g, ' ');
+    for (const paragraph of [
+      `${A.email} removeu você da organização Acme.`,
+      'Você não vê mais as tarefas da Acme. Para voltar, peça um novo convite a um proprietário ou administrador da organização.',
+    ]) check(text.includes(paragraph), `with the text of the frame: "${paragraph}"`);
     await sleep(2_000);
     check((await newMails(C.email, toC, 1, 0)).length === 0, 'the box of caio gets no email');
   },
