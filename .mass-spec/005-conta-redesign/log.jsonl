@@ -142,3 +142,4 @@
 {"ts": "2026-12-16T20:22:11Z", "event": "return", "spec": "005-conta-redesign", "task": "09-web-seguranca", "round": 1, "commit": "4acc97adb5cd18da6d110c3728a4b56ba9bd5a8d", "detail": "implement"}
 {"ts": "2026-12-16T20:22:11Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "09-web-seguranca", "round": 1, "commit": "4acc97adb5cd18da6d110c3728a4b56ba9bd5a8d", "detail": "verify"}
 {"ts": "2026-12-16T20:35:52Z", "event": "return", "spec": "005-conta-redesign", "task": "09-web-seguranca", "round": 1, "commit": "4acc97adb5cd18da6d110c3728a4b56ba9bd5a8d", "detail": "verify accepted"}
+{"ts": "2026-12-16T20:35:52Z", "event": "merge", "spec": "005-conta-redesign", "task": "09-web-seguranca", "commit": "417facd73a37a7a24159a6a7fbb07dd9752bba34", "detail": "spec/005-conta-redesign → spec/005-conta-redesign"}

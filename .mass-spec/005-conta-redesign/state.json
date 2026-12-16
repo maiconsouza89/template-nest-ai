@@ -87,7 +87,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
       "branch": "spec/005-conta-redesign",
       "base": "45f604b54c64263f6a13f968939e562d615f5181",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -98,8 +98,7 @@
   },
   "next": [
     {
-      "task": "09-web-seguranca",
-      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 09-web-seguranca merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
