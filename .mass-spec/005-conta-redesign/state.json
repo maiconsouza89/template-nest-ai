@@ -82,9 +82,24 @@
       "branch": "spec/005-conta-redesign",
       "base": "f9f2b73685eb28812367bdee182c825563852f6e",
       "merged": true
+    },
+    "09-web-seguranca": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/005-conta-redesign",
+      "base": "45f604b54c64263f6a13f968939e562d615f5181",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "09-web-seguranca",
+      "round": 1,
+      "head": "45f604b54c64263f6a13f968939e562d615f5181",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/005-conta-redesign/tasks/09-web-seguranca/briefings/implement-round-01.md",
+      "at": "2026-12-16T19:58:28Z"
+    }
+  ],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
     "head": "a56339a03ffa9bba58b5eb9c8acc8585e2d562fe",
@@ -93,7 +108,7 @@
   "next": [
     {
       "task": "09-web-seguranca",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 09-web-seguranca"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 09-web-seguranca verifying --summary \"...\""
     }
   ]
 }

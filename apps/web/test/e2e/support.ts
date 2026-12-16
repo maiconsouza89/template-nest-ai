@@ -8,11 +8,13 @@ import {
 import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
+  FAKE_API_SESSION_COOKIE,
   FAKE_ORGANIZATION,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
   type FakeMember,
+  type FakeSessionAgent,
   type FakeTask,
 } from '../fake-api';
 
@@ -497,7 +499,7 @@ export const chosenOption = (page: Page, label: string) =>
  * Clicks `trigger` until `target` shows: before React takes the page over,
  * a click does nothing.
  */
-async function clickUntilVisible(trigger: Locator, target: Locator) {
+export async function clickUntilVisible(trigger: Locator, target: Locator) {
   await expect(async () => {
     await trigger.click();
     await expect(target).toBeVisible({ timeout: 1_000 });
@@ -748,4 +750,64 @@ export async function setSystemRole(
   role: components['schemas']['UserResponse']['role'],
 ): Promise<void> {
   await fakeApi('/__accounts', 'PATCH', { email, role });
+}
+
+// ── 09-web-seguranca ───────────────────────────────────────────────────────
+
+/** What a session of another browser has, as the list of the account shows it. */
+export interface OtherSessionOptions {
+  browser?: string;
+  os?: string;
+  /** When it was last used: now, by default. */
+  lastActiveAt?: Date;
+}
+
+/**
+ * One more session of the account of `email`, as from another browser,
+ * with the browser and the system the API would read. Its id and token.
+ */
+export async function openOtherSession(
+  email: string,
+  { browser, os, lastActiveAt }: OtherSessionOptions = {},
+): Promise<{ id: string; token: string }> {
+  const response = await fakeApi('/__sessions', 'POST', {
+    email,
+    browser,
+    os,
+    lastActiveAt: lastActiveAt?.toISOString(),
+  });
+  return response.json() as Promise<{ id: string; token: string }>;
+}
+
+/** Every session the fake API opened, with the `User-Agent` of its login. */
+export async function readSessions(): Promise<FakeSessionAgent[]> {
+  return (await fakeApi('/__sessions', 'GET')).json() as Promise<
+    FakeSessionAgent[]
+  >;
+}
+
+/** Ends the session of `token`, as its own browser signing out does. */
+export async function endSessionBehind(token: string): Promise<void> {
+  const response = await fetch(
+    `${process.env.FAKE_API_URL}/api/v1/auth/logout`,
+    {
+      method: 'POST',
+      headers: { Cookie: `${FAKE_API_SESSION_COOKIE}=${token}` },
+    },
+  );
+  expect(response.status).toBe(204);
+}
+
+/** The moment `minutes` minutes ago. */
+export const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000);
+
+/**
+ * Signs ana in through the form in a browser without JavaScript, which
+ * lands on the account: not `signIn()`, which waits on what needs it.
+ */
+export async function signInWithoutJavaScript(page: Page) {
+  await page.goto('/login');
+  await fillLogin(page, ANA);
+  await expect(page).toHaveURL('/account');
 }

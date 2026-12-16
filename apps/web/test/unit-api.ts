@@ -88,6 +88,20 @@ export function useFakeApi() {
     /** (07-web-pessoas) Gives the account of `email` the name, or none. */
     nameAccount: (email: string, name: string | null) =>
       drive('PATCH', '/__accounts', { email, name }),
+    /**
+     * (09-web-seguranca) One more session of `email`, as from another
+     * browser: its id.
+     */
+    openOtherSession: async (
+      email: string,
+      session: { browser?: string; os?: string; lastActiveAt?: string } = {},
+    ): Promise<string> => {
+      const { id } = (await drive('POST', '/__sessions', {
+        email,
+        ...session,
+      })) as { id: string };
+      return id;
+    },
     /** The token of the last email of `kind` sent to `to`. */
     lastToken: async (kind: FakeEmail['kind'], to: string): Promise<string> => {
       const { emails } = (await drive('GET', '/__auth')) as FakeAuthReport;

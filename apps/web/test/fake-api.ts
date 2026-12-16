@@ -24,6 +24,8 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST /api/v1/auth/login     the account, and the cookie of a new session
 //                               in `Set-Cookie`; the session of the request
 //                               ends;
+//                               (09-web-seguranca) the session keeps the
+//                               `User-Agent` of the request;
 //   POST /api/v1/auth/logout    ends the session of the cookie;
 //   POST /api/v1/auth/email/verify        verifies the email of the account
 //                               of a token of an email, once;
@@ -197,6 +199,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     201 { "id", "token" }; the sessions
 //                                     of the logins have no browser nor
 //                                     system;
+//   GET    /__sessions                (09-web-seguranca) every session, as
+//                                     `{ email, userAgent }`: the
+//                                     `User-Agent` its login, or its change
+//                                     of the password, came with;
 //   PATCH  /__accounts { "email", "name" }  (02-api-nome) the account of
 //                                     `email` gets `name`, or none with
 //                                     `null`; the accounts of
@@ -292,6 +298,17 @@ interface StoredSession extends FakeSession {
   os: string | null;
   createdAt: string;
   lastActiveAt: string;
+  /** (09-web-seguranca) The `User-Agent` it was opened with, if any. */
+  userAgent: string | null;
+}
+
+/**
+ * (09-web-seguranca) A session as `GET /__sessions` lists it: the
+ * `User-Agent` its login came with, `null` without one.
+ */
+export interface FakeSessionAgent {
+  email: string;
+  userAgent: string | null;
 }
 
 /** The id of the session of `token`, as the API makes it. */
@@ -302,7 +319,8 @@ const sessionIdOf = (token: string) =>
 const SESSION_ID = /^[A-Za-z0-9_-]{43}$/;
 
 /** The cookie of the session, as the API names it. */
-const SESSION_COOKIE = '__Host-sid';
+export const FAKE_API_SESSION_COOKIE = '__Host-sid';
+const SESSION_COOKIE = FAKE_API_SESSION_COOKIE;
 // The `Set-Cookie` that clears it: a logout, a deleted account.
 const CLEARED_SESSION_COOKIE = `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
 
@@ -1011,7 +1029,10 @@ export async function startFakeApi(
       browser = null,
       os = null,
       lastActiveAt,
-    }: Partial<Pick<StoredSession, 'browser' | 'os' | 'lastActiveAt'>> = {},
+      userAgent = null,
+    }: Partial<
+      Pick<StoredSession, 'browser' | 'os' | 'lastActiveAt' | 'userAgent'>
+    > = {},
   ): string => {
     const token = randomBytes(32).toString('base64url');
     const now = new Date().toISOString();
@@ -1023,6 +1044,7 @@ export async function startFakeApi(
       os,
       createdAt: now,
       lastActiveAt: lastActiveAt ?? now,
+      userAgent,
     });
     return token;
   };
@@ -1184,6 +1206,13 @@ export async function startFakeApi(
         lastActiveAt: lastActiveAt as string | undefined,
       });
       return json(201, { id: sessionIdOf(token), token });
+    }
+    // 09-web-seguranca
+    if (path === '/__sessions' && method === 'GET') {
+      const agents: FakeSessionAgent[] = [...sessions.values()].map(
+        ({ email, userAgent }) => ({ email, userAgent }),
+      );
+      return json(200, agents);
     }
     // 02-api-nome
     if (path === '/__accounts' && method === 'PATCH') {
@@ -1464,7 +1493,10 @@ export async function startFakeApi(
       // As the API, against session fixation: the session of the request ends.
       const replaced = sessions.get(sessionToken() ?? '');
       if (replaced) replaced.ended = true;
-      const token = openSession(email);
+      // (09-web-seguranca) As the API, which keeps it with the session.
+      const token = openSession(email, {
+        userAgent: req.headers['user-agent'] ?? null,
+      });
       res.setHeader(
         'Set-Cookie',
         `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
@@ -1579,7 +1611,10 @@ export async function startFakeApi(
       // As the API: the session of the request goes on under a new token,
       // and every other session of the account ends.
       endSessionsOf(email);
-      const token = openSession(email);
+      // (09-web-seguranca) The new token keeps the `User-Agent` it came with.
+      const token = openSession(email, {
+        userAgent: req.headers['user-agent'] ?? null,
+      });
       emails.push({ kind: 'password-changed', to: email });
       res.writeHead(204, {
         'Set-Cookie': `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,

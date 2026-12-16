@@ -53,6 +53,27 @@ export const PROFILE_SAVED_PATH = accountTabPath('profile', {
   notice: PROFILE_SAVED_NOTICE,
 });
 
+export const PASSWORD_CHANGED_NOTICE = 'password-changed';
+
+/** The tab Security, telling the password was changed. */
+export const PASSWORD_CHANGED_PATH = accountTabPath('security', {
+  notice: PASSWORD_CHANGED_NOTICE,
+});
+
+export const SESSION_ENDED_NOTICE = 'session-ended';
+
+/** The tab Security, telling a session of another browser ended. */
+export const SESSION_ENDED_PATH = accountTabPath('security', {
+  notice: SESSION_ENDED_NOTICE,
+});
+
+export const OTHER_SESSIONS_ENDED_NOTICE = 'other-sessions-ended';
+
+/** The tab Security, telling every other session ended. */
+export const OTHER_SESSIONS_ENDED_PATH = accountTabPath('security', {
+  notice: OTHER_SESSIONS_ENDED_NOTICE,
+});
+
 // ── /login ─────────────────────────────────────────────────────────────────
 
 export const REGISTERED_NOTICE = 'registered';

@@ -1,8 +1,8 @@
 import 'server-only';
-import { type ApiAnswer, answerOf } from '../api/answer';
+import type { ApiAnswer } from '../api/answer';
 import type { ApiClient } from '../api/client';
 import { getRequestApi } from '../api/request-api';
-import { type IssuedSession, sessionOfSetCookie } from '../api/session-cookie';
+import { type IssuedSession, issuedSessionOf } from '../api/session-cookie';
 import { getAuthenticatedApi } from './current-user';
 import { writeSession } from './session';
 
@@ -14,26 +14,16 @@ const TIMEOUT_MS = 10_000;
  * its `Set-Cookie` tells it. The session `api` carries, if any, ends in the
  * API. A success that sets no session is an answer without a problem.
  */
-export async function openSession(
+export const openSession = (
   api: ApiClient,
   credentials: { email: string; password: string },
-): Promise<ApiAnswer<IssuedSession>> {
-  const answer = await answerOf(
-    api
-      .POST('/api/v1/auth/login', {
-        body: credentials,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      })
-      .then(({ error, response }) => ({
-        error,
-        response,
-        data: sessionOfSetCookie(response.headers.getSetCookie()),
-      })),
+): Promise<ApiAnswer<IssuedSession>> =>
+  issuedSessionOf(
+    api.POST('/api/v1/auth/login', {
+      body: credentials,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }),
   );
-  return answer.ok && !answer.data
-    ? { ok: false, status: answer.status }
-    : (answer as ApiAnswer<IssuedSession>);
-}
 
 /**
  * Signs in with `credentials`, for the login and for the sign-in right

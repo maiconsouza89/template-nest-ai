@@ -1,6 +1,11 @@
 import { CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import { PROFILE_SAVED_NOTICE } from '@/lib/navigation';
+import {
+  OTHER_SESSIONS_ENDED_NOTICE,
+  PASSWORD_CHANGED_NOTICE,
+  PROFILE_SAVED_NOTICE,
+  SESSION_ENDED_NOTICE,
+} from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 
 type Query = Awaited<SearchParams>;
@@ -15,6 +20,12 @@ export function noticeOf(query: Query): Notice | null {
   switch (query.notice) {
     case PROFILE_SAVED_NOTICE:
       return { text: 'Perfil salvo' };
+    case PASSWORD_CHANGED_NOTICE:
+      return { text: 'Senha alterada' };
+    case SESSION_ENDED_NOTICE:
+      return { text: 'Sessão encerrada' };
+    case OTHER_SESSIONS_ENDED_NOTICE:
+      return { text: 'Outras sessões encerradas' };
     default:
       return null;
   }

@@ -6,11 +6,11 @@ import {
   BIA,
   createOrganization,
   endSessions,
-  fillLogin,
   main,
   resetAuth,
   setApiState,
   signIn,
+  signInWithoutJavaScript,
   violationsOf,
   visibleText,
 } from './support';
@@ -45,13 +45,6 @@ const tabLinks = (page: Page) => tabs(page).getByRole('link');
 const currentTab = (page: Page) => tabs(page).locator('[aria-current="page"]');
 const title = (page: Page) =>
   main(page).getByRole('heading', { level: 1 }).filter({ visible: true });
-
-/** Signs ana in without JavaScript: `signIn()` waits on what needs it. */
-async function signInWithoutJavaScript(page: Page) {
-  await page.goto('/login');
-  await fillLogin(page, ANA);
-  await expect(page).toHaveURL('/account');
-}
 
 // Duda, of the scenarios, is bia here: the fake API only signs in ana and
 // bia.

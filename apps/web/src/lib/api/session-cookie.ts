@@ -1,4 +1,5 @@
 import 'server-only';
+import { type ApiAnswer, answerOf } from './answer';
 
 // The cookie of the session, as the API sets it at the login and reads it on
 // every closed route. The web keeps the token in its own cookie and sends it
@@ -49,4 +50,24 @@ export function sessionOfSetCookie(
     if (isSessionToken(token) && maxAge > 0) return { token, maxAge };
   }
   return null;
+}
+
+/**
+ * The answer of a call that opens a session, such as a login or a change of
+ * the password: the session its `Set-Cookie` tells. A success that sets no
+ * session is an answer without a problem.
+ */
+export async function issuedSessionOf(
+  request: Promise<{ error?: unknown; response: Response }>,
+): Promise<ApiAnswer<IssuedSession>> {
+  const answer = await answerOf(
+    request.then(({ error, response }) => ({
+      error,
+      response,
+      data: sessionOfSetCookie(response.headers.getSetCookie()),
+    })),
+  );
+  return answer.ok && !answer.data
+    ? { ok: false, status: answer.status }
+    : (answer as ApiAnswer<IssuedSession>);
 }
