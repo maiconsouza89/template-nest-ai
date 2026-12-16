@@ -1,7 +1,10 @@
 {
   "task": "09-web-convites",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "e56683a6b149ceebabced4ba053234671f6b9ee2"
+  },
+  "proposals": [],
+  "last_return": "Commits fe25a5a (fix(web): alert-dialog.tsx centralizado pelas margens), 105931c (feat(web/organizations): aba Convites) e e56683a (refactor(web): ConfirmCard removido). Aba Convites em tabela (Email, Papel, Convidado por, Vence em) e cartão de três linhas no celular, menu ⋯ com Reenviar e Cancelar convite (alert dialog), vazio e Carregar mais sem cursor na URL; diálogo Convidar nas abas Membros e Convites, recusa dentro do diálogo, sem refresh no email_delivery_failed; DialogError na raiz da feature; ?cancelInvitation e organization-cursors removidos; organization-a11y.e2e-spec.ts novo (CA-35); organization-invitations e três testes de organization-roles reescritos. Checks todos passando (portas 3919/4919; API e2e 222, web e2e 354). /code-review achou e corrigiu: alerta de erro piscando no Reenviar e no Carregar mais por redirect (unstable_rethrow) e o botão Convidar sumindo quando a lista não é lida. Desvios: o fluxo de membros (actions, os dois diálogos) passa a usar DialogActionState da raiz e member-action-state.ts sai; Convidar fica quando os convites não são lidos; testes de aceitação não rodados em vermelho antes; frames lidos pelos PNG de tasks/01-design/evidence, não pelo MCP do Figma; sem e2e para o alerta genérico do reenvio offline. /simplify não aplicado: hooks comuns de carregar mais, menu e diálogo de linha, refusedDialog e MorePage genéricos (mexeriam no fluxo da 07)."
 }
