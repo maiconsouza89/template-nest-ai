@@ -53,7 +53,7 @@ As skills do Nest (`nestjs-*`), também em `.claude/skills/`, não valem aqui.
 - Um formulário fica fora de `<Suspense>`, para funcionar sem JavaScript, e mostra os erros como em `docs/web/reference/componentes.md`. O que o formulário precisa da URL chega por um pedaço dentro de `<Suspense>`; se ele não funciona sem esse valor, como o de `/verify-email`, é o formulário inteiro que fica dentro.
 - Um componente que lê o ambiente ou a API chama `await connection()`, de `next/server`, antes. Sem isso, o build grava o resultado como HTML estático.
 - Nada que dependa de cookie ou da API entra em `'use cache'`.
-- Um componente dinâmico fica dentro de `<Suspense>`.
+- Um componente dinâmico fica dentro de `<Suspense>`. A exceção é a rota bloqueante, que lê a API fora dele e exporta `instant = false` para o conteúdo aparecer sem JavaScript; hoje, só a área da organização (`docs/web/reference/arquitetura.md`, seção Rota bloqueante). Uma página nova fica com o `<Suspense>`.
 - Nada no topo de um módulo lê o ambiente: `loadEnv()`, `createApiClient()` e `getRequestApi()` só são chamados dentro de função. O `next build` carrega os módulos das páginas sem as variáveis.
 - O cliente da API não usa `client.use()`: o middleware do openapi-fetch chama `Math.random()` e quebra a pré-renderização.
 - Depois de mudar uma rota ou um schema da API, rode `pnpm generate` e commite os dois arquivos gerados.
