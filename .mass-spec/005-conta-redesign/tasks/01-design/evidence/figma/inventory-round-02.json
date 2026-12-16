@@ -1,0 +1,1398 @@
+{
+ "_about": "Lido do arquivo Figma andaime-ai (fileKey 8SjHWJkycDnfMhSkUfLpI2) pelo MCP do Figma (use_figma, somente leitura) em 2026-12-16, pelo verificador da rodada 02 de 005/01-design. Mesmos campos da rodada 01 (inventory.json), com estas diferenças: texts traz todos os textos visíveis, na ordem do documento, com repetição e com o menu lateral; inst traz as instâncias de primeiro nível, sem repetição, com as do shell; clipped é calculado em cada quadro (texto visível sem absoluteRenderBounds ou com a caixa fora do ancestral mais próximo com clipsContent); blockedCard e dialogAlert trazem a altura, o modo vertical e se 'Acme' é desenhado (descRendered).",
+ "pages": {
+  "desktop": {
+   "pageId": "22:5",
+   "sectionId": "403:13466",
+   "sectionName": "Conta · área, cadastro e pessoas",
+   "sectionFillBound": true,
+   "pageExplicitModes": {
+    "VariableCollectionId:24:2": "24:1"
+   },
+   "nodesFrom400OutsideSection": 0
+  },
+  "mobile": {
+   "pageId": "22:6",
+   "sectionId": "406:17303",
+   "sectionName": "Conta · área, cadastro e pessoas",
+   "sectionFillBound": true,
+   "pageExplicitModes": {
+    "VariableCollectionId:24:2": "24:1"
+   },
+   "nodesFrom400OutsideSection": 0
+  }
+ },
+ "conventions": {
+  "id": "154:7",
+  "routeFrameWithoutState": "Estado: a tela num estado que não é o da rota tem um quadro próprio, com o nome do estado entre o da tela e a largura: register / invalid / 1440. O quadro da rota continua sem o estado.",
+  "darkTheme": "Nenhum quadro fixa um modo. O tema escuro é o mesmo quadro, com o modo Dark da coleção Semantic escolhido na página, sem quadro duplicado e sem redesenho.",
+  "assembly": "Toda peça que tem componente na Biblioteca é uma instância dele, sem desanexar. O resto são quadros com auto layout, com o preenchimento, o respiro e o espaço ligados a Tokens, e textos com estilo."
+ },
+ "otherPages": {
+  "Marca 22:2": {
+   "nodesFrom400": 0
+  },
+  "Fundamentos 22:3": {
+   "nodesFrom400": 0
+  },
+  "Arquivo 321:2848": {
+   "nodesFrom400": 0
+  },
+  "Componentes 22:4": {
+   "newTopLevel": [
+    "403:13429 FRAME Person"
+   ]
+  },
+  "E-mails 22:7": {
+   "nodesFrom400ByFrame": {
+    "account-deleted / with-organizations": 2
+   }
+  }
+ },
+ "person": {
+  "id": "403:13465",
+  "description": "Uma pessoa: o Avatar de duas letras, o nome em cima e o email embaixo. Sem nome, \"Sem nome\" em cinza; conta excluída, \"Conta excluída\" sem email.",
+  "variants": {
+   "state=named": {
+    "id": "403:13450",
+    "texts": [
+     "AS",
+     "Ana Souza",
+     "ana@example.com"
+    ],
+    "nameColor": "foreground",
+    "hasAvatar": true,
+    "detached": 0
+   },
+   "state=no-name": {
+    "id": "403:13456",
+    "texts": [
+     "AN",
+     "Sem nome",
+     "ana@example.com"
+    ],
+    "nameColor": "muted-foreground",
+    "hasAvatar": true,
+    "detached": 0
+   },
+   "state=deleted": {
+    "id": "403:13462",
+    "texts": [
+     "Conta excluída"
+    ],
+    "nameColor": "muted-foreground",
+    "hasAvatar": false,
+    "detached": 0
+   }
+  }
+ },
+ "clipped": [],
+ "blockedCard": {
+  "frameId": "406:13514",
+  "alertId": "I406:13530;105:257;406:13607",
+  "alertH": 80,
+  "alertSizingV": "HUG",
+  "contentH": 62,
+  "alertTitle": "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.",
+  "alertDescription": "Acme",
+  "descRendered": true,
+  "descDecoration": "UNDERLINE",
+  "descFillVar": [
+   "VariableID:24:17"
+  ],
+  "deleteButton": "DeleteButton<Button>{variant=destructive,size=sm,state=disabled}",
+  "cardH": 220,
+  "cardSizingV": "HUG"
+ },
+ "dialogAlert": {
+  "frameId": "406:13865",
+  "alertId": "I406:13897;123:389;123:364;406:13944",
+  "alertH": 100,
+  "alertSizingV": "HUG",
+  "contentH": 82,
+  "alertTitle": "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.",
+  "alertDescription": "Acme",
+  "descRendered": true,
+  "descDecoration": "UNDERLINE",
+  "descFillVar": [
+   "VariableID:24:17"
+  ],
+  "deleteButton": "DeleteButton<Button>{variant=destructive,size=sm,state=default}"
+ },
+ "frames": [
+  {
+   "page": "desktop",
+   "id": "403:13467",
+   "name": "account-profile / default / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Nome | Ana Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:10976",
+   "name": "account-profile / no-name / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AN | Sem nome | ana.souza@example.com | Conta | AN | Sem nome | ana.souza@example.com | Perfil | Segurança | Zona de perigo | Nome | Email | ana.souza@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Sem nome",
+    "ana.souza@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:11071",
+   "name": "account-profile / saved / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Perfil salvo | Nome | Ana Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "Notice<Alert>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:11158",
+   "name": "account-profile / invalid / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Corrija o campo para salvar o perfil | Nome: Informe o seu nome | Nome | Informe o seu nome | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "FormAlert<Alert>{variant=destructive}",
+    "NameField<Field>{orientation=vertical,invalid=true}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:11274",
+   "name": "account-profile / submitting / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Nome | Ana Maria Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=loading}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "Ana Maria Souza"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:11375",
+   "name": "account-profile / unverified / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Email não verificado | Perfil | Segurança | Zona de perigo | Confirme seu email | Enviamos um link para ana@example.com. Se ele não chegou ou venceu, peça outro. | Reenviar | Nome | Ana Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "EmailVerificationBadge<Badge>{variant=outline}",
+    "AccountTabs<TabsList>{variant=default}",
+    "Alert{variant=default}",
+    "ResendEmailVerification<Button>{variant=outline,size=sm,state=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "404:11490",
+   "name": "account-profile / system-admin / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | Administrador do sistema | ana@example.com | Perfil | Segurança | Zona de perigo | Nome | Ana Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "SystemRoleBadge<Badge>{variant=outline}",
+    "AccountTabs<TabsList>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "405:11323",
+   "name": "account-security / default / 1440",
+   "w": 1440,
+   "h": 948,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12367",
+   "name": "account-security / changed / 1440",
+   "w": 1440,
+   "h": 1010,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha alterada | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "Notice<Alert>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12480",
+   "name": "account-security / wrong-password / 1440",
+   "w": 1440,
+   "h": 1060,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Corrija o campo para alterar a senha | Senha atual: Senha atual incorreta | Senha atual | Senha atual incorreta | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "FormAlert<Alert>{variant=destructive}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=true}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12622",
+   "name": "account-security / mismatch / 1440",
+   "w": 1440,
+   "h": 1060,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Corrija o campo para alterar a senha | Confirmar nova senha: As senhas não conferem | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | As senhas não conferem | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "FormAlert<Alert>{variant=destructive}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=true}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12764",
+   "name": "account-security / only-this / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Sessão encerrada | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "Notice<Alert>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12899",
+   "name": "account-security / end-session / 1440",
+   "w": 1440,
+   "h": 948,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar | Encerrar a sessão do Chrome no Windows? | O Chrome no Windows volta para o login na próxima página que abrir. | Cancelar | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}",
+    "EndSessionDialog<AlertDialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:12992",
+   "name": "account-security / end-others / 1440",
+   "w": 1440,
+   "h": 948,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar | Encerrar as outras sessões? | Os outros navegadores voltam para o login na próxima página que abrirem. Esta sessão continua. | Cancelar | Encerrar as outras",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}",
+    "EndOtherSessionsDialog<AlertDialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13073",
+   "name": "account-security / no-javascript / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Para gerenciar a conta, ligue o JavaScript do navegador. | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13413",
+   "name": "account-danger / default / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13514",
+   "name": "account-danger / blocked / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta. | Acme | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13628",
+   "name": "account-danger / confirm / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta | Excluir a sua conta? | A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer. | Senha | •••••••••••••• | Cancelar | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}",
+    "DeleteAccountDialog<Dialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "••••••••••••••"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13704",
+   "name": "account-danger / confirm-orgs / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta | Excluir a sua conta? | A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer. | Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas: | Solo | Senha | •••••••••••••• | Cancelar | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}",
+    "DeleteAccountDialog<Dialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "••••••••••••••"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13784",
+   "name": "account-danger / wrong-password / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta | Excluir a sua conta? | A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer. | Senha | Senha incorreta | Cancelar | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}",
+    "DeleteAccountDialog<Dialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:13865",
+   "name": "account-danger / blocked-in-dialog / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Conta | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta | Excluir a sua conta? | A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer. | Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta. | Acme | Senha | •••••••••••••• | Cancelar | Excluir conta",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}",
+    "DeleteAccountDialog<Dialog>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "••••••••••••••"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14177",
+   "name": "register / default / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Andaime | Criar conta | Você entra em seguida, e confirma o email pelo link que enviamos. | Nome | Email | Senha | De 12 a 128 caracteres. | Criar conta | Já tem conta? Entrar",
+   "inst": [
+    "Logo",
+    "AuthField<Field>{orientation=vertical,invalid=false}",
+    "AuthSubmit<Button>{variant=default,size=lg,state=default}",
+    "AuthLink<Button>{variant=link,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14215",
+   "name": "register / invalid / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Andaime | Criar conta | Você entra em seguida, e confirma o email pelo link que enviamos. | Corrija o campo para criar a conta | Nome: Informe o seu nome | Nome | Informe o seu nome | Email | ana@example.com | Senha | De 12 a 128 caracteres. | Criar conta | Já tem conta? Entrar",
+   "inst": [
+    "Logo",
+    "FormAlert<Alert>{variant=destructive}",
+    "AuthField<Field>{orientation=vertical,invalid=true}",
+    "AuthField<Field>{orientation=vertical,invalid=false}",
+    "AuthSubmit<Button>{variant=default,size=lg,state=default}",
+    "AuthLink<Button>{variant=link,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14268",
+   "name": "register-invitation / default / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Andaime | Criar conta | Crie sua conta para entrar na Acme | Nome | Email | eva@example.com | O email do convite. | Senha | De 12 a 128 caracteres. | Criar conta",
+   "inst": [
+    "Logo",
+    "AuthField<Field>{orientation=vertical,invalid=false}",
+    "AuthSubmit<Button>{variant=default,size=lg,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "eva@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14302",
+   "name": "login / account-deleted / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Andaime | Entrar | Use o email e a senha da sua conta. | Sua conta foi excluída | Email | Senha | Entrar | Esqueci a senha | Não tem conta? Criar conta",
+   "inst": [
+    "Logo",
+    "Notice<Alert>{variant=default}",
+    "AuthField<Field>{orientation=vertical,invalid=false}",
+    "AuthSubmit<Button>{variant=default,size=lg,state=default}",
+    "AuthLink<Button>{variant=link,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14346",
+   "name": "home / named / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Início | Olá, Ana! | ana@example.com | Ver a saúde da API | Mostra se a API está no ar e responde.",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "ArrowRightIcon<Icon/arrow-right>"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14409",
+   "name": "user-menu / named / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Início | Olá, Ana! | ana@example.com | Ver a saúde da API | Mostra se a API está no ar e responde. | Conta | Tema | Sair | AS | Ana Souza | ana@example.com",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "ArrowRightIcon<Icon/arrow-right>",
+    "UserMenu{open=true}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "Conta",
+    "Sair"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14502",
+   "name": "user-menu / no-name / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AN | Sem nome | ana.souza@example.com | Início | Olá! | ana.souza@example.com | Ver a saúde da API | Mostra se a API está no ar e responde. | Conta | Tema | Sair | AN | Sem nome | ana.souza@example.com",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "ArrowRightIcon<Icon/arrow-right>",
+    "UserMenu{open=true}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Sem nome",
+    "ana.souza@example.com",
+    "Conta",
+    "Sair"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:14595",
+   "name": "organization-members / names / 1440",
+   "w": 1440,
+   "h": 1521,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Organização | AC | Acme | Proprietário | Geral | Membros | Convites | Zona de perigo | Buscar membros | Buscar | Convidar | Membro | Papel | Desde | AS | Ana Souza | ana@example.com | (você) | Proprietário | 01/12/2026 | BI | Sem nome | bia@example.com | Proprietário | 01/12/2026 | CR | Caio Ribeiro | caio@example.com | Administrador | 01/12/2026 | DA | Duda Alves | duda@example.com | Membro | 01/12/2026 | MN | Mariana Albuquerque Figueiredo de Vasconcelos Cavalcanti Bittencourt Monteiro Sampaio Lacerda Netto  | mariana.albuquerque.figueiredo@consultoria-exemplo.com.br | Administrador | 02/12/2026 | EL | Eduardo Lima | eduardo@example.com | Membro | 02/12/2026 | FC | Fernanda Costa | fernanda@example.com | Membro | 03/12/2026 | GR | Gabriel Rocha | gabriel@example.com | Membro | 03/12/2026 | HD | Helena Dias | helena@example.com | Administrador | 04/12/2026 | IM | Igor Martins | igor@example.com | Membro | 04/12/2026 | JM | Júlia Melo | julia@example.com | Membro | 05/12/2026 | LP | Lucas Pereira | lucas@example.com | Membro | 05/12/2026 | MN | Marcos Nunes | marcos@example.com | Membro | 06/12/2026 | NB | Nina Barros | nina@example.com | Membro | 07/12/2026 | OR | Otávio Reis | otavio@example.com | Membro | 08/12/2026 | PG | Paula Gomes | paula@example.com | Membro | 09/12/2026 | RT | Rafael Teixeira | rafael@example.com | Membro | 10/12/2026 | SC | Sofia Cardoso | sofia@example.com | Membro | 11/12/2026 | TM | Tiago Moreira | tiago@example.com | Membro | 12/12/2026 | VC | Vera Campos | vera@example.com | Membro | 13/12/2026 | Carregar mais | mariana.albuquerque.figueiredo@consultoria-exemplo.com.br",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "OrganizationAvatar<Avatar>{size=lg,image=false}",
+    "RoleBadge<Badge>{variant=outline}",
+    "OrganizationTabs<TabsList>{variant=default}",
+    "InputGroup{filled=false,state=default}",
+    "Button{variant=outline,size=default,state=default}",
+    "InviteButton<Button>{variant=default,size=default,state=default}",
+    "TableHead",
+    "TableCell",
+    "TooltipContent{side=top}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "Sem nome",
+    "bia@example.com",
+    "Caio Ribeiro",
+    "caio@example.com",
+    "Duda Alves",
+    "duda@example.com",
+    "Mariana Albuquerque Figueiredo de Vasconcelos Cavalcanti Bittencourt Monteiro Sampaio Lacerda Netto ",
+    "mariana.albuquerque.figueiredo@consultoria-exemplo.com.br",
+    "Eduardo Lima",
+    "eduardo@example.com",
+    "Fernanda Costa",
+    "fernanda@example.com",
+    "Gabriel Rocha",
+    "gabriel@example.com",
+    "Helena Dias",
+    "helena@example.com",
+    "Igor Martins",
+    "igor@example.com",
+    "Júlia Melo",
+    "julia@example.com",
+    "Lucas Pereira",
+    "lucas@example.com",
+    "Marcos Nunes",
+    "marcos@example.com",
+    "Nina Barros",
+    "nina@example.com",
+    "Otávio Reis",
+    "otavio@example.com",
+    "Paula Gomes",
+    "paula@example.com",
+    "Rafael Teixeira",
+    "rafael@example.com",
+    "Sofia Cardoso",
+    "sofia@example.com",
+    "Tiago Moreira",
+    "tiago@example.com",
+    "Vera Campos",
+    "vera@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "desktop",
+   "id": "406:15504",
+   "name": "organization-invitations / deleted-inviter / 1440",
+   "w": 1440,
+   "h": 900,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "AC | Acme | Início | Tarefas | Organização | AS | Ana Souza | ana@example.com | Organização | AC | Acme | Proprietário | Geral | Membros | Convites | Zona de perigo | Convidar | Email | Papel | Convidado por | Vence em | eva@example.com | Membro | Conta excluída | 22/12/2026 | felipe@example.com | Administrador | AS | Ana Souza | ana@example.com | 20/12/2026 | roberta.vasconcelos.nogueira@consultoria-exemplo.com.br | Administrador | BI | Sem nome | bia@example.com | 21/12/2026 | gustavo@example.com | Membro | MN | Mariana Albuquerque Figueiredo de Vasconcelos Cavalcanti Bittencourt Monteiro Sampaio Lacerda Netto  | mariana.albuquerque.figueiredo@consultoria-exemplo.com.br | 19/12/2026 | heitor@example.com | Membro | CR | Caio Ribeiro | caio@example.com | 18/12/2026",
+   "inst": [
+    "AppSidebar<Sidebar>{side=left,variant=sidebar,collapsible=icon,open=true}",
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Separator{orientation=vertical}",
+    "OrganizationAvatar<Avatar>{size=lg,image=false}",
+    "RoleBadge<Badge>{variant=outline}",
+    "OrganizationTabs<TabsList>{variant=default}",
+    "InviteButton<Button>{variant=default,size=default,state=default}",
+    "TableHead",
+    "TableCell"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Acme",
+    "Início",
+    "Tarefas",
+    "Organização",
+    "Ana Souza",
+    "ana@example.com",
+    "eva@example.com",
+    "Conta excluída",
+    "felipe@example.com",
+    "roberta.vasconcelos.nogueira@consultoria-exemplo.com.br",
+    "Sem nome",
+    "bia@example.com",
+    "gustavo@example.com",
+    "Mariana Albuquerque Figueiredo de Vasconcelos Cavalcanti Bittencourt Monteiro Sampaio Lacerda Netto ",
+    "mariana.albuquerque.figueiredo@consultoria-exemplo.com.br",
+    "heitor@example.com",
+    "Caio Ribeiro",
+    "caio@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "mobile",
+   "id": "406:17304",
+   "name": "account-profile / default / 390",
+   "w": 390,
+   "h": 844,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Acme | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Nome | Ana Souza | Email | ana@example.com | Ainda não é possível trocar o email. | Salvar | Conta criada em 01/12/2026",
+   "inst": [
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "NameField<Field>{orientation=vertical,invalid=false}",
+    "EmailField<Field>{orientation=vertical,invalid=false}",
+    "Button{variant=default,size=default,state=disabled}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "Ana Souza",
+    "ana@example.com"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "mobile",
+   "id": "406:17359",
+   "name": "account-security / default / 390",
+   "w": 390,
+   "h": 1136,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Acme | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Senha | Senha atual | Nova senha | De 12 a 128 caracteres. | Confirmar nova senha | Alterar senha | Sessões ativas | Encerrar as outras | Firefox no macOS | Último acesso há 1 minuto · Iniciada em 14/12/2026 | Esta sessão | Chrome no Windows | Último acesso há 5 minutos · Iniciada em 10/12/2026 | Encerrar | Safari no iPhone | Último acesso há 59 minutos · Iniciada em 09/12/2026 | Encerrar | Dispositivo desconhecido | Último acesso há 2 dias · Iniciada em 08/12/2026 | Encerrar",
+   "inst": [
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "CurrentPasswordField<Field>{orientation=vertical,invalid=false}",
+    "NewPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ConfirmPasswordField<Field>{orientation=vertical,invalid=false}",
+    "ChangePasswordSubmit<Button>{variant=default,size=default,state=default}",
+    "EndOtherSessions<Button>{variant=outline,size=sm,state=default}",
+    "CurrentSessionBadge<Badge>{variant=secondary}",
+    "EndSession<Button>{variant=outline,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [],
+   "tables": 0
+  },
+  {
+   "page": "mobile",
+   "id": "407:1731",
+   "name": "account-danger / default / 390",
+   "w": 390,
+   "h": 844,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Acme | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta",
+   "inst": [
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [],
+   "tables": 0
+  },
+  {
+   "page": "mobile",
+   "id": "407:1839",
+   "name": "account-danger / confirm-orgs / 390",
+   "w": 390,
+   "h": 844,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Acme | AS | Ana Souza | ana@example.com | Perfil | Segurança | Zona de perigo | Excluir conta | Apaga a sua conta e os dados dela para sempre. Não dá para desfazer. | Excluir conta | Excluir a sua conta? | A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer. | Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas: | Solo | Senha | •••••••••••••• | Excluir conta | Cancelar",
+   "inst": [
+    "SidebarTrigger<Button>{variant=ghost,size=icon-sm,state=default}",
+    "Avatar{size=lg,image=false}",
+    "AccountTabs<TabsList>{variant=default}",
+    "DeleteAccount<Card>{size=default}",
+    "DialogContent"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [
+    "••••••••••••••"
+   ],
+   "tables": 0
+  },
+  {
+   "page": "mobile",
+   "id": "407:2035",
+   "name": "register / default / 390",
+   "w": 390,
+   "h": 844,
+   "detached": 0,
+   "explicitModes": 0,
+   "deepUnboundPaints": 0,
+   "unbound": 0,
+   "unboundEx": [],
+   "texts": "Andaime | Criar conta | Você entra em seguida, e confirma o email pelo link que enviamos. | Nome | Email | Senha | De 12 a 128 caracteres. | Criar conta | Já tem conta? Entrar",
+   "inst": [
+    "Logo",
+    "AuthField<Field>{orientation=vertical,invalid=false}",
+    "AuthSubmit<Button>{variant=default,size=lg,state=default}",
+    "AuthLink<Button>{variant=link,size=sm,state=default}"
+   ],
+   "overflow": [],
+   "clipped": [],
+   "trunc": [],
+   "tables": 0
+  }
+ ],
+ "emails": [
+  {
+   "id": "331:179",
+   "name": "account-deleted / default",
+   "title": "Sua conta foi excluída",
+   "detached": 0,
+   "texts": [
+    "Andaime",
+    "Sua conta foi excluída",
+    "A sua conta foi excluída em 13/12/2026 15:42 (UTC). A conta e os dados dela foram apagados.",
+    "Você pode criar uma conta nova com este email quando quiser.",
+    "Se não foi você quem excluiu a conta, alguém entrou nela com a sua senha. Crie uma conta nova com uma senha que não use em outro lugar.",
+    "Esta é uma mensagem automática. Não responda a este email."
+   ]
+  },
+  {
+   "id": "408:133",
+   "name": "account-deleted / with-organizations",
+   "title": "Sua conta foi excluída",
+   "detached": 0,
+   "texts": [
+    "Andaime",
+    "Sua conta foi excluída",
+    "A sua conta foi excluída em 13/12/2026 15:42 (UTC). A conta e os dados dela foram apagados.",
+    "Estas organizações, em que você era o único membro, foram excluídas junto, com as tarefas delas:",
+    "Solo",
+    "Você pode criar uma conta nova com este email quando quiser.",
+    "Se não foi você quem excluiu a conta, alguém entrou nela com a sua senha. Crie uma conta nova com uma senha que não use em outro lugar.",
+    "Esta é uma mensagem automática. Não responda a este email."
+   ]
+  },
+  {
+   "id": "331:114",
+   "name": "organization-invitation",
+   "title": "Convite para Acme",
+   "detached": 0,
+   "texts": [
+    "Andaime",
+    "Convite para Acme",
+    "Ana Souza (ana@example.com) convidou você para entrar na organização Acme como membro.",
+    "Aceitar convite",
+    "Se o botão não funcionar, copie e cole este endereço no navegador:",
+    "https://app.example.com/accept-invitation?token=r9Lw4…",
+    "O convite vale por 7 dias e só pode ser usado uma vez. Para aceitá-lo, entre com uma conta deste endereço de email; se ainda não tiver uma, cadastre-se antes com ele.",
+    "Se você não esperava este convite, ignore esta mensagem.",
+    "Esta é uma mensagem automática. Não responda a este email."
+   ]
+  },
+  {
+   "id": "331:254",
+   "name": "member-removed",
+   "title": "Você foi removido da Acme",
+   "detached": 0,
+   "texts": [
+    "Andaime",
+    "Você foi removido da Acme",
+    "ana@example.com removeu você da organização Acme.",
+    "Você não vê mais as tarefas da Acme. Para voltar, peça um novo convite a um proprietário ou administrador da organização.",
+    "Esta é uma mensagem automática. Não responda a este email."
+   ]
+  },
+  {
+   "id": "331:214",
+   "name": "ownership-transferred",
+   "title": "Você agora é proprietário da Acme",
+   "detached": 0,
+   "texts": [
+    "Andaime",
+    "Você agora é proprietário da Acme",
+    "ana@example.com passou a você a propriedade da organização Acme.",
+    "Como proprietário, você gerencia os membros, os convites e a organização, e pode transferir a propriedade ou excluir a organização.",
+    "Abrir a organização",
+    "Esta é uma mensagem automática. Não responda a este email."
+   ]
+  }
+ ]
+}
