@@ -67,7 +67,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas",
       "branch": "task/005-conta-redesign/07-web-pessoas",
       "base": "74b238243c9e970fb9747d79a8e4916b465e1df4",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -78,8 +78,7 @@
   },
   "next": [
     {
-      "task": "07-web-pessoas",
-      "do": "Fazer o merge de task/005-conta-redesign/07-web-pessoas em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }

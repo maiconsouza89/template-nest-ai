@@ -103,3 +103,6 @@
 {"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-002 (pergunta)"}
 {"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "Q-06-002 (pergunta)"}
 {"ts": "2026-12-16T18:53:03Z", "event": "merge", "spec": "005-conta-redesign", "task": "06-web-cadastro", "commit": "1176fb07574a17b60d15344e2e6e65c295cdaaaa", "detail": "task/005-conta-redesign/06-web-cadastro → spec/005-conta-redesign"}
+{"ts": "2026-12-16T18:53:05Z", "event": "worktree", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "remove"}
+{"ts": "2026-12-16T19:01:45Z", "event": "decision", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-003 (decisao)"}
+{"ts": "2026-12-16T19:01:45Z", "event": "merge", "spec": "005-conta-redesign", "task": "07-web-pessoas", "commit": "9f1bed9461aabb6bbb436b5354384aa714bc8a70", "detail": "task/005-conta-redesign/07-web-pessoas → spec/005-conta-redesign"}
