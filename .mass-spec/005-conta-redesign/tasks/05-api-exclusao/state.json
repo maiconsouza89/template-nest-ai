@@ -1,7 +1,10 @@
 {
   "task": "05-api-exclusao",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "4a340855e9cd7752e98a3a86d1869dcea5395c38"
+  },
+  "proposals": [],
+  "last_return": "Commit 4a34085 feat(account)!: invitedBy anulável com ON DELETE SET NULL (migration 20261216172111), prévia e DELETE /users/me, SoleOwnerError, leaveAllForDeletion com trava e recontagem, AccountService, email account-deleted, API falsa e web compilando. CA-14..17, 19, 20 no e2e account-deletion; CA-18 em organizations.service.int-spec.ts. Checks todos 0; simplify e code-review rodados. Desvios: InvitationResponse sem o createdAt do exemplo do contrato; 401 missing_credentials quando a conta já sumiu numa exclusão concorrente; account.module.ts importa OrganizationsModule e UsersModule; testes escritos junto com a implementação."
 }
