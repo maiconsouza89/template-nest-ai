@@ -27,3 +27,4 @@
 | [0021](0021-guardar-a-sessao-do-web-num-cookie-criptografado-e-renovar-fora-do-proxy.md) | Guardar a sessão do web num cookie criptografado e renovar fora do proxy | superseded | 2026-12-08 |
 | [0022](0022-organizar-o-web-por-feature-de-dominio-com-fluxos-isolados.md) | Organizar o web por feature de domínio, com fluxos isolados | accepted | 2026-12-08 |
 | [0023](0023-guardar-a-sessao-do-navegador-no-banco-da-api.md) | Guardar a sessão do navegador no banco da API | accepted | 2026-12-08 |
+| [0024](0024-servir-a-area-da-organizacao-como-rota-bloqueante.md) | Servir a área da organização como rota bloqueante | accepted | 2026-12-15 |

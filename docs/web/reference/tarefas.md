@@ -24,9 +24,8 @@ A pasta `form/` não é um fluxo: tem os campos que os formulários de criar e d
 
 | Arquivo de `form/` | O que tem |
 |---|---|
-| `field-select.tsx` | `FieldSelect`: uma escolha com rótulo e erro, sobre o [`Select`](componentes.md#shadcnui) e o `FieldFrame`. Envia o valor da escolha com o formulário, pelo `name`. |
-| `status-select.tsx` | `StatusSelect`: o campo Status, com os três status. |
-| `assignee-select.tsx` | `AssigneeSelect`: o campo Responsável, com "Sem responsável" e um membro por opção, pelo email. |
+| `status-select.tsx` | `StatusSelect`: o campo Status, com os três status, sobre o [`FieldSelect`](componentes.md#erros-de-formulário), de `components/form/`. |
+| `assignee-select.tsx` | `AssigneeSelect`: o campo Responsável, com "Sem responsável" e um membro por opção, pelo email, também sobre o `FieldSelect`. |
 | `due-field.tsx` | `DueField`: o campo Prazo, com o dia num calendário e a Hora ao lado; veja [Prazo](#prazo). |
 | `list-assignable-members.api.ts` | `listAssignableMembers()`: os membros que o campo Responsável oferece; veja [Responsável](#responsável). |
 
@@ -39,7 +38,6 @@ Na raiz da feature fica o resto do que os fluxos dividem:
 | `task-fields.ts` | Os campos que os formulários de criar e de editar dividem: `TASK_FIELDS`, `TASK_OPTIONAL_FIELDS`, `TASK_LABELS`, `TASK_LIMITS`, `TASK_MESSAGES` e o tipo `TaskFormValues`; `toDueAt()` e `toDueInputs()`, a conversão do prazo. Sem Zod: o navegador importa o arquivo. |
 | `task-problems.ts` | `TASK_PROBLEMS`, o tipo `TaskRefusedState` e `refusedState()`; veja [Mensagens dos erros da API](#mensagens-dos-erros-da-api). |
 | `task-status-badge.tsx` | `TaskStatusBadge`: o status num `Badge`, igual na lista e na página da tarefa. |
-| `task-person.tsx` | `TaskPerson`: o autor ou o responsável, com avatar e email; veja [Pessoas](#pessoas). |
 | `task-due.tsx` | `TaskDue`: o prazo, com "Vencido" quando passou; veja [Prazo vencido](#prazo-vencido). |
 | `find-task.api.ts` | `findTask()`, o `GET` de uma tarefa, que a página e a edição usam. |
 | `no-organization.tsx` | `NoOrganization`: "Você não é membro de nenhuma organização." e o link **Criar organização**, para [`/organizations/new`](organizacoes.md#criar-organização). |
@@ -152,7 +150,7 @@ O `TaskListItems`, de `list/task-list-items.tsx`, renderiza as duas formas, e o 
 
 ### Pessoas
 
-O responsável e o autor aparecem pelo `TaskPerson`: um avatar com a inicial do email, em maiúscula, e o email ao lado.
+O responsável e o autor aparecem pelo [`Person`](componentes.md#pessoas-e-organizações), de `src/components/identity/person.tsx`, a mesma peça dos membros e dos convites de uma organização: um avatar com a inicial do email, em maiúscula, e o email ao lado.
 
 - Um email que não cabe é cortado com reticências e aparece inteiro num tooltip, ao passar o mouse ou ao focar o email pelo teclado: o email é texto, e não um botão, com `tabIndex={0}`, para o Tab chegar a ele. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
 - O avatar é decorativo (`aria-hidden`): repete o email, que é o que um leitor de tela lê.
@@ -285,9 +283,9 @@ O `TaskSummary` mostra a tarefa numa lista de descrição (`<dl>`), sem campo de
 | Termo | O que mostra |
 |---|---|
 | Status | O `TaskStatusBadge`. |
-| Responsável | O [`TaskPerson`](#pessoas), ou "Sem responsável". |
+| Responsável | O [`Person`](#pessoas), ou "Sem responsável". |
 | Prazo | O [`TaskDue`](#prazo-vencido), com "Vencido" quando passou, ou um travessão. |
-| Autor | O `TaskPerson`, ou "Conta excluída". |
+| Autor | O `Person`, ou "Conta excluída". |
 | Criada em | `dd/mm/aaaa hh:mm`, no horário de Brasília. |
 | Descrição | O texto, com as quebras de linha como foram digitadas, ou um travessão. |
 
@@ -399,7 +397,8 @@ O formulário de `/tasks/new` é uma das [exceções](arquitetura.md#antipattern
 | A conversão do prazo | `task-fields.spec.ts` |
 | O caminho da edição e a query que pede o formulário | `task-page.spec.ts` |
 | As mensagens e o estado de um formulário recusado | `task-problems.spec.ts` |
-| As peças da raiz | `task-status-badge.spec.tsx`, `task-person.spec.tsx` e `task-due.spec.tsx` |
+| As peças da raiz | `task-status-badge.spec.tsx` e `task-due.spec.tsx` |
+| A pessoa, com o tooltip | `src/components/identity/person.spec.tsx` |
 | Os campos de `form/` | `form/status-select.spec.tsx`, `form/assignee-select.spec.tsx` e `form/due-field.spec.tsx` |
 | A aba, a busca e a ordenação da URL, as páginas juntadas, o aviso, a view e o menu de ordenação da lista | `list/task-list-query.spec.ts`, `list/task-pages.spec.ts`, `list/task-list-notice.spec.ts`, `list/task-list-view.spec.tsx` e `list/task-sort.spec.tsx` |
 | O cabeçalho, a leitura e o aviso da página da tarefa | `detail/task-header.spec.tsx`, `detail/task-summary.spec.tsx` e `detail/task-notice.spec.tsx` |

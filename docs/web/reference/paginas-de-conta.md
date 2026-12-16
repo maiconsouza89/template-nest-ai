@@ -81,6 +81,7 @@ A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitat
 | Convite pendente | "Crie sua conta para entrar na **`<organização>`**", o campo Email com o email do convite, que não pode ser editado (`readOnly`), o campo Senha e o botão **Criar conta**. Não há campo de organização. |
 | Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.", e nenhum formulário. É o mesmo `InvitationUnavailable` de `/accept-invitation`. |
 | Preview com 429 | O alerta "Não foi possível abrir o convite", com o pedido para aguardar. |
+| A API não responde ao preview | O alerta "Não foi possível carregar o convite agora.", com "Tente de novo em instantes.", e o botão **Tentar de novo**, como em [`/accept-invitation`](#aceitar-convite). O link dele é o da própria página, `/register?invitation=<token>`. |
 
 O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitation-register-form.tsx`, com as regras e as mensagens do campo Senha do [cadastro](#cadastro). O que a ação `registerFromInvitation` faz:
 
@@ -178,9 +179,22 @@ A cada requisição, a página pede à API o preview do convite (`POST /organiza
 | Com sessão, mesmo email | O mesmo texto e o botão **Aceitar convite**. |
 | Com sessão, outro email | "Este convite é para `<email do convite>`, e você entrou como `<email da sessão>`." e o botão **Sair e continuar**. |
 | Preview com 429 `too_many_requests` | O alerta "Não foi possível abrir o convite", com "Muitas tentativas. Aguarde um minuto e tente de novo." O limite da API é de 10 previews por minuto, por IP. |
-| A API não responde ao preview | A página de erro do app. |
+| A API não responde ao preview | O alerta "Não foi possível carregar o convite agora.", com "Tente de novo em instantes.", e o botão **Tentar de novo**, que carrega a página de novo. Com ou sem sessão. |
 
 O papel aparece como no email do convite: `admin` como "administrador", `member` como "membro".
+
+O preview é o `previewInvitation()`, de `preview-invitation.api.ts`, que devolve um de quatro estados, e o `InvitationUnavailable`, de `invitation-unavailable.tsx`, mostra os três em que não há convite a mostrar:
+
+| Estado | Quando |
+|---|---|
+| `pending` | A API devolveu o convite. |
+| `invalid` | 422, o 400 de um token malformado, ou link sem token. |
+| `limited` | 429. |
+| `unavailable` | A API respondeu 5xx ou outro status que a página não trata, demorou mais de 5 s, ou não respondeu. |
+
+- **A API fora do ar não leva à página de erro do app.** O convite pode continuar valendo, e a página diz para tentar de novo.
+- **Tentar de novo é um `<a>` com o estilo de botão**, e não um `<Link>` nem um botão: carregar o documento renderiza a página de novo no servidor e passa pelo rewrite de `/register?invitation=`, que o roteador do navegador não conhece. Para um leitor de tela, é um link.
+- **Com sessão, a página só espera a conta depois do preview.** Com a API fora do ar, o `getCurrentUser()` também falha, e esperá-lo antes mostraria o erro do app no lugar do aviso.
 
 - **Abrir a página não aceita nada.** O preview não gasta o convite; quem aceita é o clique em **Aceitar convite**, que dispara a ação `acceptInvitation`.
 - **Com sessão, a página chama `getCurrentUser()`**: com a sessão recusada pela API, ela passa por `/session/end` e vai ao login, que volta a ela.
@@ -267,8 +281,10 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
 | Os links entre o login e o cadastro, a ordem dos links do login, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
-| A página do convite em cada estado, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
-| O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |
+| O preview do convite no web: o convite pendente, o limite, o 503 e a API que não responde | `src/features/invitations/preview-invitation.api.spec.ts` |
+| O alerta de cada estado sem convite, e o **Tentar de novo** | `src/features/invitations/invitation-unavailable.spec.tsx` |
+| A página do convite em cada estado, inclusive com a API fora do ar, com e sem sessão, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
+| O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, a API fora do ar no preview, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |
 | O preview do convite: a resposta, o 422 em cada caso e o convite que continua pendente; o cadastro a convite, com cada resposta | `apps/api/test/organizations.e2e-spec.ts` |
 | O cadastro a convite tudo ou nada, e dois cadastros simultâneos com o mesmo token | `apps/api/src/organizations/organizations.service.int-spec.ts` |
 | O aviso de senha alterada: o envio, a conta apagada e a falha, que vai para o log | `apps/api/src/auth/password-changed.notifier.spec.ts` |

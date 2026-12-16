@@ -44,6 +44,8 @@ export class ExampleService {
 
 O envio é feito dentro da chamada: quem dá `await` em `mailer.send()` espera as tentativas. Não há fila nem reenvio depois que o processo termina.
 
+O que a rota faz quando o envio falha depende do email. O convite não serve sem ele: a rota apaga o convite e responde 503; veja [Convidar](organizacoes.md#convidar). Um aviso, como o de senha alterada, o de membro removido e o de propriedade transferida, não desfaz a mudança: a falha vai para o log, e a rota responde o sucesso; veja [Emails de aviso](organizacoes.md#emails-de-aviso).
+
 ## Templates
 
 Os templates ficam em `apps/api/src/mail/templates/` e são copiados para `dist/mail/templates/` no build (`assets` do `apps/api/nest-cli.json`). O texto é em pt-BR.
@@ -55,6 +57,8 @@ Os templates ficam em `apps/api/src/mail/templates/` e são copiados para `dist/
 | `password-reset.html` | Redefinição de senha. Veja [Redefinição de senha](autenticacao.md#redefinição-de-senha). | `url`, `expiresInHours` |
 | `password-changed.html` | Aviso de senha alterada, com o assunto `Sua senha foi alterada`, depois de uma redefinição. Sem link. Veja [O aviso de senha alterada](autenticacao.md#o-aviso-de-senha-alterada). | `changedAt` (data e hora já formatadas, em UTC) |
 | `organization-invitation.html` | Convite para uma organização, com o assunto `Convite para <organização>`. Veja [Convites](organizacoes.md#convites). | `url`, `organizationName`, `invitedBy` (email de quem convidou), `role` (`administrador` ou `membro`), `expiresInDays` |
+| `organization-member-removed.html` | Aviso a quem foi removido de uma organização por um `owner` ou `admin`, com o assunto `Você foi removido da <organização>`. Sem link. Veja [Emails de aviso](organizacoes.md#emails-de-aviso). | `organizationName`, `removedBy` (email de quem removeu) |
+| `organization-ownership-transferred.html` | Aviso ao novo `owner` de uma organização, com o assunto `Você agora é proprietário da <organização>` e o botão **Abrir a organização**. Veja [Emails de aviso](organizacoes.md#emails-de-aviso). | `url` (`ORGANIZATION_URL/<id>`), `organizationName`, `transferredBy` (email de quem transferiu) |
 | `partials/link-fallback.html` | Endereço do link por extenso, para quando o botão não funciona. | `url` |
 
 `expiresInHours` é o prazo do link em horas, um número, e `expiresInDays`, em dias; cada template escreve o prazo depois do partial (`O link vale por 24 h`, `O convite vale por 7 dias`).

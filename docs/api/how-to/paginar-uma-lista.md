@@ -47,7 +47,7 @@ A tabela precisa ter o `id` em UUID v7 gerado pelo banco (`DEFAULT uuidv7()`): a
    }
    ```
 
-   Para uma lista com filtros na query string, estenda o schema no `<feature>.schemas.ts`: `pageQuerySchema.extend({ status: z.enum(STATUSES).optional() })`.
+   Para uma lista com filtros na query string, estenda o schema no `<feature>.schemas.ts`: `pageQuerySchema.extend({ status: z.enum(STATUSES).optional() })`. Para uma busca por `?q=`, use o `searchQuerySchema`, do mesmo `pagination.ts`: `pageQuerySchema.extend({ q: searchQuerySchema })`. No repositório, monte o padrão do `ILIKE` com [`containsPattern`](../reference/banco-de-dados.md#busca-em-texto).
 
 4. Teste o repositório num teste de integração: as páginas saem em ordem de criação, e a última tem `nextCursor: null`. Copie o caso de `findPage` em `apps/api/src/users/users.repository.int-spec.ts`.
 
@@ -62,4 +62,4 @@ Os passos acima servem a uma lista em ordem de criação, em que o cursor é o `
 - a condição da página seguinte compara os dois, e trata o valor nulo;
 - o `toPage` recebe em `cursorOf` a função que monta o cursor, e o `pageResponseSchema`, o schema dele.
 
-Copie de `tasks`: `apps/api/src/tasks/tasks.cursor.ts`, e `ORDER_BY` e `afterCursor()` em `tasks.repository.ts`. O que cada peça faz está em [Lista com outra ordenação](../reference/banco-de-dados.md#lista-com-outra-ordenação).
+Copie de `tasks`: `apps/api/src/tasks/tasks.cursor.ts`, e `ORDER_BY` e `afterCursor()` em `tasks.repository.ts`. O que cada peça faz está em [Lista com outra ordenação](../reference/banco-de-dados.md#lista-com-outra-ordenação). Para uma lista numa ordem só, que não é a de criação, o exemplo mais curto é a lista de membros de uma organização: `apps/api/src/organizations/member-cursor.ts`, e `afterMember()` e `findMemberPage()` em `organizations.repository.ts`.
