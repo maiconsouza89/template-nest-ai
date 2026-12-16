@@ -1,7 +1,10 @@
 {
   "task": "07-web-membros",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "e6aeaa1cbb57915489f82de93a393e434a304e52"
+  },
+  "proposals": [],
+  "last_return": "Commits a4be63f (refactor(web): FieldSelect para components/form) e e6aeaa1 (feat(web/organizations): aba Membros): features/organizations/members/ com tabela e lista de duas linhas no celular, menu ⋯ por linha, diálogos Mudar papel e Remover da organização com o erro dentro, busca em q na URL e Carregar mais; change-role/, remove-member/ e os arquivos de membros de detail/ removidos; appendPage genérico em append-page.ts; TaskPerson virou components/identity/person.tsx; FieldSelect ganhou onValueChange; remover espera até 30 s pela API; e2e organization-members e organization-roles reescritos, organization-detail e organization-invitations ajustados, helpers novos no fim de support.ts. Checks todos passando (portas 3917/4917). Desvios: testes de aceitação não rodados em vermelho antes da implementação; arquivos fora do plano member-person.tsx e dialog-error.tsx; aviso de rebaixamento com role=note e texto do frame 386:9180. /simplify não aplicado: hook comum de carregar mais e appendPage em lib/ (tocam a feature tasks), membersCursor em organization-cursors.ts fica para a 09."
 }
