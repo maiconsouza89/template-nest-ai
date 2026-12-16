@@ -15,3 +15,7 @@ export const deleteAccountSchema = z.object({
   password: z.string().max(1024),
 });
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+
+// The id of a session: the SHA-256 of its token, in base64url, as
+// `@nestjs/authentication` keeps it.
+export const sessionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
