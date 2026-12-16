@@ -1,7 +1,10 @@
 {
   "task": "06-web-cadastro",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "1173544904d193185deac4d206576b57807e613f"
+  },
+  "proposals": [],
+  "last_return": "Commit 1173544: campo Nome nos dois cadastros, sem 'Nome da organização' no simples; blocos provisórios de name removidos; NAME_LIMITS e NAME_MESSAGES em account-fields.ts; API falsa cria organização em todo cadastro simples; helper signUpWithoutOrganization, usado por oito testes (os sete do plano e o CA-09 de organization-create). CA-22 e CA-23 com (005-conta-redesign), vistos falhar antes. Checks todos 0; simplify e code-review rodados. Desvios: dois e2e existentes mudaram a entrada (Shift+Tab no teste da senha curta; limpar o token depois de preencher); o teste 'still asks for the organization' passou a conferir o Nome e o email editável; título do alerta mantido no plural, contra o quadro invalid que traz 'Corrija o campo'."
 }
