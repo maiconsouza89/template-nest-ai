@@ -8,7 +8,7 @@ import {
   setApiState,
   sidebar,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -118,8 +118,7 @@ test.describe('the organization switcher', () => {
   });
 
   test('CA-06 account without an organization', async ({ page }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
 
     await expectShown(page, 'Sem organização', '—');
     await switcher(page, 'Sem organização').click();

@@ -12,7 +12,7 @@ import {
   signedOutView,
   signIn,
   signOut,
-  signUp,
+  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -133,8 +133,7 @@ test.describe('the active organization', () => {
   test('CA-05: with no organization, the header shows none and no dialog opens', async ({
     page,
   }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
 
     await expect(tasksLink(page)).toBeVisible();
     // The switcher says there is none: no organization is the active one.

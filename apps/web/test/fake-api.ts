@@ -16,10 +16,11 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               invitation token, a member of Acme, its
 //                               email verified, and no email;
 //                               (02-api-nome) `name` required, 1 to 100
-//                               characters trimmed; without an invitation
-//                               token nor `organizationName`, the account
-//                               owns "Minha organização" (with a name, as
-//                               before, no organization is created);
+//                               characters trimmed;
+//                               (06-web-cadastro) without an invitation
+//                               token, the account owns an organization of
+//                               `organizationName`, or "Minha organização",
+//                               as the API;
 //   POST /api/v1/auth/login     the account, and the cookie of a new session
 //                               in `Set-Cookie`; the session of the request
 //                               ends;
@@ -1423,17 +1424,15 @@ export async function startFakeApi(
       if (invitation) {
         join(invitation, email);
       } else {
-        // (02-api-nome) Without an organization name, as the API, the
-        // account owns "Minha organização". With one, no organization, as
-        // before: the tests of an account without any sign up so.
-        if (body.organizationName === undefined) {
-          const now = new Date().toISOString();
-          addOrganization(
+        // (06-web-cadastro) As the API, the account owns the organization
+        // of the name sent, or "Minha organização".
+        const now = new Date().toISOString();
+        addOrganization(
+          (body.organizationName as string | undefined)?.trim() ??
             'Minha organização',
-            [{ email, role: 'owner', joinedAt: now }],
-            now,
-          );
-        }
+          [{ email, role: 'owner', joinedAt: now }],
+          now,
+        );
         sendVerificationEmail(email);
       }
       return json(201, created.user);

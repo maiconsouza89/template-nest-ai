@@ -18,7 +18,8 @@ export const NAME_LIMITS = {
   name: { maxLength: 100 },
 } satisfies Record<NameField, { maxLength: number }>;
 
-// The ones of the organization of the sign-up: the same rules in the API.
+// The ones of the forms that create and rename one: the same rules in the
+// API.
 export const NAME_MESSAGES = {
   name: {
     missing: 'Informe o nome da organização',

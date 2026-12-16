@@ -197,24 +197,19 @@ export const emailsTo = async (to: string, kind: FakeEmail['kind']) =>
 export const formAlert = (page: Page) =>
   page.locator('form [data-slot="alert"]').filter({ visible: true });
 
-// The sign-up form.
-export const organizationName = (page: Page) =>
-  field(page, 'Nome da organização');
+// The sign-up forms.
+export const accountName = (page: Page) => field(page, 'Nome');
 export const signUpSubmit = (page: Page) =>
   page.getByRole('main').getByRole('button', { name: 'Criar conta' });
 
 /** Fills the sign-up form of the page the browser is on, and submits it. */
 export async function fillSignUp(
   page: Page,
-  {
-    account = CARLA,
-    secret = CARLA_PASSWORD,
-    organization = 'Oficina da Carla',
-  } = {},
+  { account = CARLA, secret = CARLA_PASSWORD, name = 'Carla Dias' } = {},
 ) {
+  await accountName(page).fill(name);
   await email(page).fill(account);
   await password(page).fill(secret);
-  await organizationName(page).fill(organization);
   await signUpSubmit(page).click();
 }
 
@@ -701,4 +696,25 @@ export async function openCancelInvitationDialog(page: Page, email: string) {
   });
   await expect(dialog).toBeVisible();
   return dialog;
+}
+
+// ── 06-web-cadastro ────────────────────────────────────────────────────────
+
+/**
+ * Signs up through the form, as `signUp()`, then takes the account out of
+ * the "Minha organização" the sign-up gave it: an account of no
+ * organization, on the account page.
+ */
+export async function signUpWithoutOrganization(
+  page: Page,
+  account: string = CARLA,
+) {
+  await signUp(page, account);
+  const { memberships } = await readAuth();
+  for (const { organizationId } of memberships.filter(
+    (membership) => membership.email === account,
+  )) {
+    await dropMember(organizationId, account);
+  }
+  await page.goto('/account');
 }
