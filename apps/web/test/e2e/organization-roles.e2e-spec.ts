@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { FAKE_ORGANIZATION, memberCursor } from '../fake-api';
+import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
   addMember,
@@ -12,7 +12,10 @@ import {
   invitationsOf,
   invite,
   main,
+  memberMenuButton,
   membersOf,
+  openMemberDialog,
+  openMemberMenu,
   resetAuth,
   setApiState,
   setMemberRole,
@@ -33,6 +36,7 @@ test.afterAll(() => setApiState('ok'));
 
 const ACME = FAKE_ORGANIZATION.id;
 const CAIO = 'caio@example.com';
+const DUDA = 'duda@example.com';
 const FORBIDDEN = 'Você não tem mais permissão para isso.';
 
 /** A tab of the area of the organization of `organizationId`. */
@@ -41,20 +45,20 @@ const detailPath = (
   tab: '' | 'members' | 'invitations' | 'danger' = 'members',
 ) => `/organizations/${organizationId}${tab && `/${tab}`}`;
 
-/** The section of the members, of the page in sight. */
-const membersSection = (page: Page) =>
-  page.getByRole('region', { name: 'Membros' }).filter({ visible: true });
+// The rows of the members, without the one of the headers.
 const memberRow = (page: Page, account: string) =>
-  membersSection(page).getByRole('listitem').filter({ hasText: account });
+  main(page)
+    .getByRole('table')
+    .locator('tbody tr')
+    .filter({ hasText: account });
 const invitationsSection = (page: Page) =>
   page
     .getByRole('region', { name: 'Convites pendentes' })
     .filter({ visible: true });
-const removeLinks = (page: Page) =>
-  main(page).getByRole('link', { name: 'Remover' }).filter({ visible: true });
-const roleSelects = (page: Page) =>
+// Every menu "⋯" of the rows in sight.
+const memberMenus = (page: Page) =>
   main(page)
-    .getByRole('combobox', { name: /^Papel de / })
+    .getByRole('button', { name: /^Ações de / })
     .filter({ visible: true });
 const refusal = (page: Page) =>
   main(page).getByRole('alert').filter({ visible: true });
@@ -98,15 +102,16 @@ async function open(
   ).toBeVisible();
 }
 
-/** Opens the confirmation of the removal of `account`, from their row. */
-async function askToRemove(page: Page, account: string, name = 'Acme') {
-  await memberRow(page, account).getByRole('link', { name: 'Remover' }).click();
-  await expect(
-    visibleText(page, `Remover ${account} da ${name}?`),
-  ).toBeVisible();
-}
+/** Opens the dialog of the removal of `account`, from their menu. The dialog. */
+const askToRemove = (page: Page, account: string) =>
+  openMemberDialog(
+    page,
+    account,
+    'Remover da organização',
+    `Remover ${account} da Acme?`,
+  );
 
-test('CA-11: a member only sees and leaves', async ({ page }) => {
+test('a member only sees and leaves', async ({ page }) => {
   await addMember(ACME, BIA, 'member');
   await invite(CARLA);
 
@@ -119,8 +124,7 @@ test('CA-11: a member only sees and leaves', async ({ page }) => {
     main(page).getByRole('button', { name: 'Convidar' }),
   ).toHaveCount(0);
   await expect(invitationsSection(page)).toHaveCount(0);
-  await expect(roleSelects(page)).toHaveCount(0);
-  await expect(removeLinks(page)).toHaveCount(0);
+  await expect(memberMenus(page)).toHaveCount(0);
   expect(await violationsOf(page)).toEqual([]);
 
   await page.goto(detailPath(ACME, 'danger'));
@@ -133,16 +137,32 @@ test('CA-11: a member only sees and leaves', async ({ page }) => {
   await expect(field(page, 'Nome')).toHaveCount(0);
 });
 
-test('CA-12: an admin manages only the members', async ({ page }) => {
+test('CA-18: what an admin may in the table', async ({ page }) => {
+  const acme = await createOrganization('Acme', [
+    { email: ANA, role: 'owner' },
+    { email: BIA, role: 'admin' },
+    { email: DUDA, role: 'member' },
+  ]);
+  await open(page, BIA, acme);
+
+  const menu = await openMemberMenu(page, DUDA);
+
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Remover da organização',
+  ]);
+  await expect(memberMenuButton(page, ANA)).toHaveCount(0);
+  await expect(memberMenuButton(page, BIA)).toHaveCount(0);
+  await expect(memberMenus(page)).toHaveCount(1);
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+test('an admin invites only as a member', async ({ page }) => {
   const acme = await acmeWithAnAdmin();
 
   await open(page, BIA, acme);
 
-  await expect(removeLinks(page)).toHaveCount(1);
-  await expect(
-    memberRow(page, CAIO).getByRole('link', { name: 'Remover' }),
-  ).toBeVisible();
-  await expect(roleSelects(page)).toHaveCount(0);
+  await expect(memberMenus(page)).toHaveCount(1);
+  await expect(memberMenuButton(page, CAIO)).toBeVisible();
 
   await page.goto(detailPath(acme, 'invitations'));
   await expect(
@@ -153,22 +173,23 @@ test('CA-12: an admin manages only the members', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-28: a removal refused by a role that changed', async ({ page }) => {
+test('a removal refused by a role that changed', async ({ page }) => {
   const acme = await acmeWithAnAdmin();
   await open(page, BIA, acme);
-  // After the confirmation opens: the click renders the page again.
-  await askToRemove(page, CAIO);
+  const dialog = await askToRemove(page, CAIO);
   await setMemberRole(acme, BIA, 'member');
 
-  await memberRow(page, CAIO).getByRole('button', { name: 'Remover' }).click();
+  await dialog.getByRole('button', { name: 'Remover' }).click();
 
   await expectRefusedAsMember(page);
-  await expect(removeLinks(page)).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`^[^?]*/organizations/${acme}\\?`));
+  await page.goto(detailPath(acme, 'members'));
+  await expect(memberMenus(page)).toHaveCount(0);
   expect((await membersOf(acme)).map((member) => member.email)).toContain(CAIO);
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-28: a rename refused by a role that changed', async ({ page }) => {
+test('a rename refused by a role that changed', async ({ page }) => {
   await openAsDemotedAdmin(page, '');
 
   await field(page, 'Nome').fill('Acme Brasil');
@@ -180,9 +201,7 @@ test('CA-28: a rename refused by a role that changed', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-28: an invitation refused by a role that changed', async ({
-  page,
-}) => {
+test('an invitation refused by a role that changed', async ({ page }) => {
   const acme = await openAsDemotedAdmin(page, 'invitations');
 
   await email(page).fill(CARLA);
@@ -196,67 +215,17 @@ test('CA-28: an invitation refused by a role that changed', async ({
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-29: a target that is gone', async ({ page }) => {
+test('a target that is gone', async ({ page }) => {
   await addMember(ACME, BIA, 'member');
   await open(page, ANA, ACME);
-  await askToRemove(page, BIA);
+  const dialog = await askToRemove(page, BIA);
   await dropMember(ACME, BIA);
 
-  await memberRow(page, BIA).getByRole('button', { name: 'Remover' }).click();
+  await dialog.getByRole('button', { name: 'Remover' }).click();
 
   await expect(refusal(page)).toContainText(
     `${BIA} não está mais na organização.`,
   );
   await expect(memberRow(page, BIA)).toHaveCount(0);
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('the row of a removal asked shows only its confirmation', async ({
-  page,
-}) => {
-  await addMember(ACME, BIA, 'member');
-  await open(page, ANA, ACME);
-
-  await askToRemove(page, BIA);
-
-  await expect(
-    memberRow(page, BIA).getByRole('button', { name: 'Remover' }),
-  ).toBeVisible();
-  await expect(
-    memberRow(page, BIA).getByRole('combobox', { name: `Papel de ${BIA}` }),
-  ).toHaveCount(0);
-});
-
-test('the removal keeps the cursors of the page', async ({ page }) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner' },
-    ...Array.from({ length: 20 }, (_, index) => ({
-      email: `membro-${String(index + 1).padStart(2, '0')}@example.com`,
-      role: 'member' as const,
-    })),
-  ]);
-  const members = await membersOf(acme);
-  expect(members).toHaveLength(21);
-  // A member after the cursor that is not ana: her row has no removal.
-  const target = members.findLast((member) => member.email !== ANA)!;
-  const before = members[members.indexOf(target) - 1];
-  const cursors = new URLSearchParams({
-    membersCursor: memberCursor(before),
-    invitationsCursor: '0198c0de-0000-7000-9000-000000000100',
-  });
-  await signIn(page, ANA);
-  await page.goto(`${detailPath(acme)}?${cursors}`);
-
-  const remove = memberRow(page, target.email).getByRole('link', {
-    name: 'Remover',
-  });
-  await expect(remove).toHaveAttribute(
-    'href',
-    `${detailPath(acme)}?remove=${target.userId}&${cursors}`,
-  );
-  await remove.click();
-
-  await expect(
-    memberRow(page, target.email).getByRole('link', { name: 'Voltar' }),
-  ).toHaveAttribute('href', `${detailPath(acme)}?${cursors}`);
 });

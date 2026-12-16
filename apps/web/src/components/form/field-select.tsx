@@ -29,11 +29,14 @@ export function FieldSelect({
   defaultValue,
   error,
   items,
+  onValueChange,
 }: FieldSelectProps & {
   label: string;
   defaultValue: string;
   /** The choices, in the order they show. */
   items: readonly { value: string; label: string }[];
+  /** Told the value of each choice, for what the form shows by it. */
+  onValueChange?: (value: string) => void;
 }) {
   const generatedId = useId();
   // The list opens inside the field: in the body, it would be content
@@ -43,7 +46,12 @@ export function FieldSelect({
     <div ref={container} className="contents">
       <FieldFrame id={id ?? generatedId} label={label} error={error}>
         {(control) => (
-          <Select name={name} defaultValue={defaultValue} items={items}>
+          <Select
+            name={name}
+            defaultValue={defaultValue}
+            items={items}
+            onValueChange={(value) => onValueChange?.(value as string)}
+          >
             <SelectTrigger
               {...control}
               // "Sem responsável" is a choice, not a placeholder.

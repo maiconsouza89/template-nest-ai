@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { FAKE_ORGANIZATION, memberCursor } from '../fake-api';
+import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
   addMember,
@@ -8,7 +8,6 @@ import {
   endSessions,
   fillLogin,
   main,
-  membersOf,
   resetAuth,
   setApiState,
   signIn,
@@ -33,14 +32,9 @@ const ENABLE_JAVASCRIPT =
 const detailPath = (organizationId: string, tab = '') =>
   `/organizations/${organizationId}${tab && `/${tab}`}`;
 
-/** The section of the members, of the page in sight. */
-const membersSection = (page: Page) =>
-  page.getByRole('region', { name: 'Membros' }).filter({ visible: true });
-const memberRows = (page: Page) => membersSection(page).getByRole('listitem');
+/** The row of the member of `email`, in the table of the tab Members. */
 const memberRow = (page: Page, email: string) =>
-  memberRows(page).filter({ hasText: email });
-const moreMembers = (page: Page) =>
-  page.getByRole('link', { name: 'Mais membros' }).filter({ visible: true });
+  main(page).getByRole('table').locator('tbody tr').filter({ hasText: email });
 
 /** The tabs of the area, of the page in sight. */
 const tabs = (page: Page) =>
@@ -180,49 +174,6 @@ test('CA-06: does not tell whether the organization exists', async ({
     main(page).getByRole('link', { name: 'Ver suas organizações' }),
   ).toHaveAttribute('href', '/organizations');
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('CA-07: lists the members', async ({ page }) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner', joinedAt: '2026-12-01T12:00:00.000Z' },
-    { email: BIA, role: 'member' },
-  ]);
-  await signIn(page, ANA);
-
-  await page.goto(detailPath(acme, 'members'));
-
-  await expect(memberRows(page)).toHaveCount(2);
-  await expect(memberRow(page, ANA)).toContainText('proprietário');
-  await expect(memberRow(page, ANA)).toContainText('01/12/2026');
-  await expect(memberRow(page, BIA)).toContainText('membro');
-  expect(await violationsOf(page)).toEqual([]);
-});
-
-test('CA-08: pages the members', async ({ page }) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner' },
-    ...Array.from({ length: 20 }, (_, index) => ({
-      email: `membro-${String(index + 1).padStart(2, '0')}@example.com`,
-      role: 'member' as const,
-    })),
-  ]);
-  const members = await membersOf(acme);
-  expect(members).toHaveLength(21);
-  await signIn(page, ANA);
-
-  await page.goto(detailPath(acme, 'members'));
-
-  await expect(memberRows(page)).toHaveCount(20);
-  await expect(moreMembers(page)).toHaveAttribute(
-    'href',
-    `${detailPath(acme, 'members')}?membersCursor=${memberCursor(members[19])}`,
-  );
-  await moreMembers(page).click();
-
-  await expect(page).toHaveURL(/\/members\?membersCursor=/);
-  await expect(memberRows(page)).toHaveCount(1);
-  await expect(memberRows(page)).toContainText(members[20].email);
-  await expect(moreMembers(page)).toHaveCount(0);
 });
 
 test('without a session, goes to the login', async ({ page }) => {

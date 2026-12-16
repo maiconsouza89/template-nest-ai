@@ -174,7 +174,7 @@ test('shows no invitation to a member', async ({ page }) => {
     page.getByRole('heading', { level: 1, name: 'Acme' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Membros' }).filter({ visible: true }),
+    page.getByRole('main').getByRole('table').filter({ hasText: BIA }),
   ).toBeVisible();
   await expect(invitationsSection(page)).toHaveCount(0);
 });

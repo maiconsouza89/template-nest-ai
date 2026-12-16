@@ -2,7 +2,7 @@ import type { SearchParams } from '@/lib/search-params';
 import { formatDateTime, type Task } from '../task';
 import { TaskDue } from '../task-due';
 import { isEditing } from '../task-page';
-import { TaskPerson } from '../task-person';
+import { Person } from '@/components/identity/person';
 import { TaskStatusBadge } from '../task-status-badge';
 
 /** A term of the summary and what the task has of it. */
@@ -35,13 +35,13 @@ export function TaskSummaryView({ task, now }: { task: Task; now: Date }) {
         <TaskStatusBadge status={task.status} />
       </Entry>
       <Entry term="Responsável">
-        <TaskPerson person={task.assignee} empty="Sem responsável" />
+        <Person person={task.assignee} empty="Sem responsável" />
       </Entry>
       <Entry term="Prazo">
         <TaskDue task={task} now={now} />
       </Entry>
       <Entry term="Autor">
-        <TaskPerson person={task.author} empty="Conta excluída" />
+        <Person person={task.author} empty="Conta excluída" />
       </Entry>
       <Entry term="Criada em">
         <time dateTime={task.createdAt}>{formatDateTime(task.createdAt)}</time>

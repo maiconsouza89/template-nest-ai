@@ -541,6 +541,39 @@ export async function openDeleteDialog(page: Page, title: string) {
 export const yesterday = () =>
   new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
+/** The button of the menu "⋯" of the member of `email`, in sight. */
+export const memberMenuButton = (page: Page, email: string) =>
+  main(page)
+    .getByRole('button', { name: `Ações de ${email}`, exact: true })
+    .filter({ visible: true });
+
+/** Opens the menu "⋯" of the member of `email`. The menu. */
+export async function openMemberMenu(page: Page, email: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(memberMenuButton(page, email), menu);
+  return menu;
+}
+
+/**
+ * Chooses `item` in the menu "⋯" of the member of `email`, and waits for
+ * the dialog of `dialogName` it opens. The dialog.
+ */
+export async function openMemberDialog(
+  page: Page,
+  email: string,
+  item: 'Mudar papel' | 'Remover da organização',
+  dialogName: string,
+) {
+  const menu = await openMemberMenu(page, email);
+  await menu.getByRole('menuitem', { name: item }).click();
+  const dialog = page.getByRole(
+    item === 'Mudar papel' ? 'dialog' : 'alertdialog',
+    { name: dialogName },
+  );
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 // ── 08-web-zona-de-perigo ──────────────────────────────────────────────────
 
 /** The name of the active organization, in the sidebar. */
