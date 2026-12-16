@@ -365,4 +365,40 @@ describe('AuthService', () => {
       );
     });
   });
+
+  describe('confirmPassword', () => {
+    beforeEach(async () => {
+      users.findCredentialsById.mockResolvedValue({
+        id: account.id,
+        email: account.email,
+        passwordHash: await passwordHasher.hash(PASSWORD),
+      });
+    });
+
+    it('resolves for the password of the account', async () => {
+      await expect(
+        service.confirmPassword(account.id, PASSWORD),
+      ).resolves.toBeUndefined();
+
+      expect(users.findCredentialsById).toHaveBeenCalledWith(account.id);
+    });
+
+    it('rejects another password', async () => {
+      await expect(
+        service.confirmPassword(account.id, 'not the password'),
+      ).rejects.toThrow(InvalidPasswordError);
+    });
+
+    it('checks the password against a dummy hash when the account has no credentials, and rejects', async () => {
+      users.findCredentialsById.mockResolvedValue(undefined);
+      const verify = vi.spyOn(passwordHasher, 'verify');
+
+      await expect(
+        service.confirmPassword(account.id, PASSWORD),
+      ).rejects.toThrow(InvalidPasswordError);
+
+      expect(verify).toHaveBeenCalledWith(PASSWORD, undefined);
+      verify.mockRestore();
+    });
+  });
 });

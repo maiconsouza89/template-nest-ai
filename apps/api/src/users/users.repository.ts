@@ -120,6 +120,18 @@ export class UsersRepository {
     return updated.length === 1;
   }
 
+  /**
+   * `false` when there is no such account. Its memberships go, its tasks lose
+   * their author and its invitations who sent them: the foreign keys.
+   */
+  async delete(id: string): Promise<boolean> {
+    const deleted = await this.txHost.tx
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning({ id: users.id });
+    return deleted.length === 1;
+  }
+
   async setRoleByEmail(
     email: string,
     role: UserRole,

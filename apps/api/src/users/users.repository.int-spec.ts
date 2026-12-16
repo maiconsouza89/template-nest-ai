@@ -228,4 +228,18 @@ describe('UsersRepository', () => {
       ).resolves.toBeUndefined();
     });
   });
+
+  describe('delete', () => {
+    it('deletes that user only, and resolves false once they are gone', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(repository.delete(ana.id)).resolves.toBe(true);
+
+      await expect(repository.findById(ana.id)).resolves.toBeUndefined();
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+      await expect(repository.delete(ana.id)).resolves.toBe(false);
+      await expect(repository.delete(NO_SUCH_ID)).resolves.toBe(false);
+    });
+  });
 });

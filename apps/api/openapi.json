@@ -526,6 +526,52 @@
         "tags": [
           "Users"
         ]
+      },
+      "delete": {
+        "operationId": "AccountDeletionController_delete_api_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The account was deleted: the organizations it was the only member of went with it, it left the others, and the invitations it sent stay, with no inviter. Every session of it ended, and `Set-Cookie` clears the cookie. An email tells the address. A 409 `sole_owner` when it is the only owner of an organization with other members: read `GET /users/me/deletion` for which."
+          },
+          "default": {
+            "description": "Any error, as RFC 9457 problem details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AccountDeletion"
+        ]
       }
     },
     "/api/v1/users": {
@@ -2154,6 +2200,42 @@
           "AccountSessions"
         ]
       }
+    },
+    "/api/v1/users/me/deletion": {
+      "get": {
+        "operationId": "AccountDeletionController_deletionPreview_api_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What deleting the account would do to its organizations. Read again before deleting: it may have changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionPreviewResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error, as RFC 9457 problem details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AccountDeletion"
+        ]
+      }
     }
   },
   "info": {
@@ -2522,6 +2604,8 @@
             ]
           },
           "invitedBy": {
+            "nullable": true,
+            "description": "Who invited; `null` once their account is deleted.",
             "type": "object",
             "properties": {
               "id": {
@@ -2545,8 +2629,7 @@
               "email",
               "name"
             ],
-            "additionalProperties": false,
-            "description": "The member who invited."
+            "additionalProperties": false
           },
           "expiresAt": {
             "type": "string",
@@ -2862,6 +2945,74 @@
           "os": "Windows",
           "createdAt": "2026-12-16T12:00:00.000Z",
           "lastActiveAt": "2026-12-16T12:30:00.000Z"
+        }
+      },
+      "AccountDeletionPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "blockingOrganizations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The organizations the account is the only owner of, with other members: while there is one, the account cannot be deleted."
+          },
+          "organizationsToDelete": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The organizations the account is the only member of: they are deleted with it, with their tasks."
+          }
+        },
+        "required": [
+          "blockingOrganizations",
+          "organizationsToDelete"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "blockingOrganizations": [
+            {
+              "id": "0198c0de-0000-7000-8000-000000000010",
+              "name": "Acme"
+            }
+          ],
+          "organizationsToDelete": [
+            {
+              "id": "0198c0de-0000-7000-8000-000000000020",
+              "name": "Solo"
+            }
+          ]
         }
       },
       "ProblemDetails": {
