@@ -34,6 +34,12 @@
       "branch": "task/005-conta-redesign/02-api-nome",
       "base": "251568c091708de05d523b1a0909e715da304623",
       "merged": false
+    },
+    "03-api-senha": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/03-api-senha",
+      "branch": "task/005-conta-redesign/03-api-senha",
+      "base": "9e5a384e5f7c148f731437b3647487123830bb10",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -53,7 +59,7 @@
     },
     {
       "task": "03-api-senha",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-api-senha"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 03-api-senha --type implement e disparar o implementador com o briefing."
     }
   ]
 }
