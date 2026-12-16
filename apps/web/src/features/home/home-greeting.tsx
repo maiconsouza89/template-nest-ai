@@ -6,9 +6,9 @@ import { getSessionToken } from '@/lib/session/session';
 import { HomeGreetingView } from './home-greeting-view';
 
 /**
- * The greeting of the home, with the email of the account. The check of
- * `getCurrentUser()`, except that the API down is no error: like the
- * account menu, the home opens without the email.
+ * The greeting of the home, with the name and the email of the account.
+ * The check of `getCurrentUser()`, except that the API down is no error:
+ * like the account menu, the home opens without them.
  */
 export async function HomeGreeting() {
   await connection();
@@ -18,5 +18,5 @@ export async function HomeGreeting() {
   const user = await fetchUser(token).catch(() => undefined);
   if (user === null) redirect(endSessionPath('/'));
 
-  return <HomeGreetingView email={user?.email} />;
+  return <HomeGreetingView name={user?.name} email={user?.email} />;
 }

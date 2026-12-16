@@ -5,10 +5,11 @@ import { listTransferCandidates } from './list-transfer-candidates.api';
 describe('listTransferCandidates', () => {
   const fake = useFakeApi();
 
-  it('gives back the members that are not owners, in the order of their emails', async () => {
+  it('gives back the members that are not owners, with their names, in the order of their emails', async () => {
     await fake.addMember('caio@example.com', 'admin');
     await fake.addMember('bia@example.com', 'member');
     await fake.addMember('aline@example.com', 'owner');
+    await fake.nameAccount('bia@example.com', 'Bia Lima');
     const api = fake.client(await fake.signIn('ana@example.com'));
 
     const answer = await listTransferCandidates(api, FAKE_ORGANIZATION.id);
@@ -16,8 +17,8 @@ describe('listTransferCandidates', () => {
     expect(answer).toEqual({
       ok: true,
       candidates: [
-        { id: expect.any(String), email: 'bia@example.com' },
-        { id: expect.any(String), email: 'caio@example.com' },
+        { id: expect.any(String), email: 'bia@example.com', name: 'Bia Lima' },
+        { id: expect.any(String), email: 'caio@example.com', name: null },
       ],
     });
   });

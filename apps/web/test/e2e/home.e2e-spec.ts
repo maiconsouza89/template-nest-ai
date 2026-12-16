@@ -2,7 +2,9 @@ import { expect, type Page, test } from '@playwright/test';
 import {
   accountMenu,
   ANA,
+  expectBelow,
   main,
+  nameAccount,
   resetAuth,
   setApiState,
   sidebar,
@@ -52,10 +54,10 @@ test.describe('the home', () => {
     await expect(greeting(page)).toBeVisible();
 
     await expect(accountMenu(page)).toHaveAccessibleName(
-      `Menu da conta: ${ANA}`,
+      `Menu da conta: Sem nome ${ANA}`,
     );
     await expect(accountMenu(page).locator('[data-slot="avatar"]')).toHaveText(
-      'A',
+      'AN',
     );
     await accountMenu(page).click();
 
@@ -84,5 +86,74 @@ test.describe('the home', () => {
     await expect(sidebar(page)).toBeVisible();
     await expect(main(page).getByText(ANA, { exact: true })).toHaveCount(0);
     await expect(accountMenu(page)).toHaveAccessibleName('Menu da conta');
+  });
+
+  test('greets the account by the first word of its name, with the email below it', async ({
+    page,
+  }) => {
+    await nameAccount(ANA, 'Ana Souza');
+    await signIn(page);
+
+    await page.goto('/');
+
+    const named = page.getByRole('heading', { level: 1, name: 'Olá, Ana!' });
+    await expect(named).toBeVisible();
+    await expectBelow(named, main(page).getByText(ANA, { exact: true }));
+  });
+
+  test('greets an account without a name with "Olá!", with the email below it', async ({
+    page,
+  }) => {
+    await signIn(page);
+
+    await page.goto('/');
+
+    await expect(greeting(page)).toBeVisible();
+    await expectBelow(
+      greeting(page),
+      main(page).getByText(ANA, { exact: true }),
+    );
+  });
+});
+
+test.describe('the account menu', () => {
+  test('shows the avatar, the name and, below it, the email', async ({
+    page,
+  }) => {
+    await nameAccount(ANA, 'Ana Souza');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page);
+    await page.goto('/');
+
+    await expect(accountMenu(page)).toHaveAccessibleName(
+      `Menu da conta: Ana Souza ${ANA}`,
+    );
+    await expect(accountMenu(page).locator('[data-slot="avatar"]')).toHaveText(
+      'AS',
+    );
+    await expectBelow(
+      accountMenu(page).getByText('Ana Souza', { exact: true }),
+      accountMenu(page).getByText(ANA, { exact: true }),
+    );
+    expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test('shows "Sem nome" in gray, and the email below it, without a name', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signIn(page);
+    await page.goto('/');
+
+    const noName = accountMenu(page).getByText('Sem nome', { exact: true });
+    await expect(accountMenu(page).locator('[data-slot="avatar"]')).toHaveText(
+      'AN',
+    );
+    await expect(noName).toHaveClass(/text-muted-foreground/);
+    await expectBelow(
+      noName,
+      accountMenu(page).getByText(ANA, { exact: true }),
+    );
+    expect(await violationsOf(page)).toEqual([]);
   });
 });

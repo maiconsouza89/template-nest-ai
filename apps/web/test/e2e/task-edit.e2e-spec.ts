@@ -37,6 +37,9 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
+// The option of bia, without a name: "Sem nome", and her email.
+const BIA_OPTION = `Sem nome ${BIA}`;
+
 const heading = (page: Page) => main(page).getByRole('heading', { level: 1 });
 const title = (page: Page) => field(page, 'Título');
 const description = (page: Page) => field(page, 'Descrição');
@@ -240,7 +243,7 @@ test.describe('the edition of a task', () => {
     ).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
     await chooseOption(page, 'Status', 'Concluída');
-    await chooseOption(page, 'Responsável', BIA);
+    await chooseOption(page, 'Responsável', BIA_OPTION);
     await save(page).click();
 
     await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
@@ -276,7 +279,7 @@ test.describe('the edition of a task', () => {
       title: 'Escrever o relatório',
       assignee: BIA,
     });
-    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA);
+    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA_OPTION);
 
     await chooseOption(page, 'Responsável', 'Sem responsável');
     await save(page).click();
@@ -294,7 +297,7 @@ test.describe('the edition of a task', () => {
     });
 
     // The field shows the assignee of now, and the save sends it again.
-    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA);
+    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA_OPTION);
     await title(page).fill('Escrever o relatório anual');
     await save(page).click();
 
@@ -435,7 +438,7 @@ test.describe('the edition of a task', () => {
     // Bia leaves after the form opened: the field still offers her.
     await dropMember(FAKE_ORGANIZATION.id, BIA);
 
-    await chooseOption(page, 'Responsável', BIA);
+    await chooseOption(page, 'Responsável', BIA_OPTION);
     await save(page).click();
 
     await expect(fieldError(page, 'Responsável')).toHaveText(

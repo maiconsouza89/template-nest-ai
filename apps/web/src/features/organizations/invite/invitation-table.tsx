@@ -54,7 +54,7 @@ export function InvitationTable({ invitations, menu }: InvitationListProps) {
             </TableCell>
             <TableCell>
               {/* Empty for an account deleted since: "Conta excluída" is 07-web-pessoas. */}
-              {invitation.invitedBy && <Person person={invitation.invitedBy} />}
+              <Person person={invitation.invitedBy} />
             </TableCell>
             <TableCell>
               <ExpiresAt invitation={invitation} />

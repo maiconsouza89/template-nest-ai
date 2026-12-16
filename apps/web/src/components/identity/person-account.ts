@@ -1,0 +1,11 @@
+/** A person: an account, by its email and its name, `null` for one without. */
+export interface PersonAccount {
+  email: string;
+  name: string | null;
+}
+
+/**
+ * The name of a person as the pages show it: "Sem nome" without one, never
+ * the email in its place.
+ */
+export const personName = ({ name }: PersonAccount) => name ?? 'Sem nome';

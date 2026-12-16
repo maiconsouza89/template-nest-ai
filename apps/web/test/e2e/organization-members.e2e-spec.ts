@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION, memberCursor } from '../fake-api';
 import {
   addMember,
@@ -7,11 +7,13 @@ import {
   chooseOption,
   chosenOption,
   createOrganization,
+  expectBelow,
   expectListByField,
   main,
   memberMenuButton,
   membersOf,
   membersOfAcme,
+  nameAccount,
   openMemberDialog,
   openMemberMenu,
   resetAuth,
@@ -46,10 +48,10 @@ const table = (page: Page) => main(page).getByRole('table');
 const rows = (page: Page) => table(page).locator('tbody tr');
 const rowOf = (page: Page, email: string) =>
   rows(page).filter({ hasText: email });
-// The email of each row: the text the keyboard reaches, without the
-// initial of the avatar or "(você)".
+// The email of each row, below the name: without the letters of the
+// avatar, the name or "(você)".
 const emails = (page: Page) =>
-  rows(page).locator('td:first-child [tabindex="0"]');
+  rows(page).locator('td:first-child [data-slot="person-email"]');
 const loadMore = (page: Page) =>
   main(page).getByRole('button', { name: 'Carregar mais' });
 const search = (page: Page) =>
@@ -396,4 +398,107 @@ test('a cursor in the URL, of an old link, opens the first page', async ({
     members.slice(0, 20).map(({ email }) => email),
   );
   await expect(loadMore(page)).toBeVisible();
+});
+
+/**
+ * Expects, in `scope`, the person with the avatar of `initials`, `name` on
+ * the line on top and `email` on the one below it.
+ */
+async function expectPerson(
+  scope: Locator,
+  { initials, name, email }: { initials: string; name: string; email: string },
+) {
+  await expect(scope.locator('[data-slot="avatar"]')).toHaveText(initials);
+  const nameLine = scope.locator('[data-slot="person-name"]');
+  const emailLine = scope.locator('[data-slot="person-email"]');
+  await expect(nameLine).toHaveText(name);
+  await expect(emailLine).toHaveText(email);
+  await expectBelow(nameLine, emailLine);
+}
+
+test('CA-29 (005-conta-redesign): the people of Acme, with and without a name', async ({
+  page,
+}) => {
+  await nameAccount(ANA, 'Ana Souza');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await openWithBia(page);
+
+  await expectPerson(rowOf(page, ANA), {
+    initials: 'AS',
+    name: 'Ana Souza',
+    email: ANA,
+  });
+  await expectPerson(rowOf(page, BIA), {
+    initials: 'BI',
+    name: 'Sem nome',
+    email: BIA,
+  });
+  expect(await violationsOf(page)).toEqual([]);
+});
+
+// A name of 100 characters, and an email that does not fit either.
+const LONG_NAME =
+  `Mariana Albuquerque Figueiredo de Vasconcelos ${'Cavalcanti '.repeat(5)}`
+    .slice(0, 100)
+    .padEnd(100, 'a');
+const LONG_EMAIL =
+  'mariana.albuquerque.figueiredo.de.vasconcelos@consultoria-exemplo.com.br';
+
+/**
+ * Expects the lines of the person in `cell` inside it and to the left of
+ * the menu "⋯" of `email`, whole and in sight, and the `long` one cut with
+ * an ellipsis.
+ */
+async function expectCut(
+  page: Page,
+  cell: Locator,
+  email: string,
+  long: 'name' | 'email',
+) {
+  const [cellBox, menuBox] = await Promise.all([
+    cell.boundingBox(),
+    memberMenuButton(page, email).boundingBox(),
+  ]);
+  for (const slot of ['name', 'email'] as const) {
+    const line = cell.locator(`[data-slot="person-${slot}"]`);
+    const box = (await line.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(cellBox!.x + cellBox!.width);
+    expect(box.x + box.width).toBeLessThanOrEqual(menuBox!.x);
+    await expect(line).toHaveCSS('text-overflow', 'ellipsis');
+    expect(
+      await line.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+    ).toBe(slot === long);
+  }
+  await expect(memberMenuButton(page, email)).toBeInViewport();
+}
+
+test('the longest name and email are cut with an ellipsis, in the table and on a phone', async ({
+  page,
+}) => {
+  expect(LONG_NAME).toHaveLength(100);
+  await nameAccount(BIA, LONG_NAME);
+  await addMember(ACME, LONG_EMAIL, 'member');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWithBia(page);
+
+  await expect(
+    rowOf(page, BIA).locator('[data-slot="person-name"]'),
+  ).toHaveText(LONG_NAME);
+  // The menu "⋯" is in a cell of its own, in the table.
+  await expectCut(page, rowOf(page, BIA), BIA, 'name');
+  await expectCut(page, rowOf(page, LONG_EMAIL), LONG_EMAIL, 'email');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [email, long] of [
+    [BIA, 'name'],
+    [LONG_EMAIL, 'email'],
+  ] as const) {
+    const item = main(page)
+      .getByRole('listitem')
+      .filter({ hasText: email, visible: true });
+    await expectCut(page, item, email, long);
+  }
 });

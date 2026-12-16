@@ -3,6 +3,7 @@
 import { CircleAlertIcon } from 'lucide-react';
 import { useActionState } from 'react';
 import { FieldSelect } from '@/components/form/field-select';
+import { personOption } from '@/components/identity/person-option';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -64,7 +65,7 @@ function TransferForm({ organization, candidates }: TransferProps) {
         label="Novo proprietário"
         name="userId"
         defaultValue={candidates[0].id}
-        items={candidates.map(({ id, email }) => ({ value: id, label: email }))}
+        items={candidates.map(personOption)}
       />
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />}>

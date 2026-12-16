@@ -7,6 +7,7 @@ const ACME = { id: '0198c0de-0000-7000-8000-000000000010', name: 'Acme' };
 const CAIO = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'caio@example.com',
+  name: 'Caio Ribeiro',
 };
 
 const card = () =>
