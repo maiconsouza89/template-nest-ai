@@ -48,3 +48,6 @@
 {"ts": "2026-12-16T15:29:25Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "02-api-nome", "round": 2, "commit": "204184a2dfe6402dfe2cd201719d7a8125dc7bd4", "detail": "verify"}
 {"ts": "2026-12-16T15:31:14Z", "event": "return", "spec": "005-conta-redesign", "task": "01-design", "round": 2, "commit": "5d4898f3bcc417d05040acc5adcb78338b2f359a", "detail": "verify accepted"}
 {"ts": "2026-12-16T15:31:27Z", "event": "merge", "spec": "005-conta-redesign", "task": "01-design", "commit": "bb2f17f471de8aff63914fb6e26b4f0265ae36f8", "detail": "task/005-conta-redesign/01-design → spec/005-conta-redesign"}
+{"ts": "2026-12-16T15:31:29Z", "event": "worktree", "spec": "005-conta-redesign", "task": "01-design", "detail": "remove"}
+{"ts": "2026-12-16T15:39:58Z", "event": "return", "spec": "005-conta-redesign", "task": "02-api-nome", "round": 2, "commit": "204184a2dfe6402dfe2cd201719d7a8125dc7bd4", "detail": "verify accepted"}
+{"ts": "2026-12-16T15:46:41Z", "event": "merge", "spec": "005-conta-redesign", "task": "02-api-nome", "commit": "64f76a730fff6c2683a623ca2c89e0807e0319d5", "detail": "task/005-conta-redesign/02-api-nome → spec/005-conta-redesign"}
