@@ -101,3 +101,8 @@
 {"ts": "2026-12-16T00:11:59Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "detail": "Q-08-004 (decisao)"}
 {"ts": "2026-12-16T00:11:59Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 2, "commit": "76d82cb95e564c6651e58bbbe602badc048883e8", "detail": "implement"}
 {"ts": "2026-12-16T00:17:53Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "07-web-membros", "commit": "4d6daa15d988ec4b576e355b00db9d117d04577b", "detail": "task/004-organizacao-redesign/07-web-membros → spec/004-organizacao-redesign"}
+{"ts": "2026-12-16T00:18:00Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "07-web-membros", "detail": "remove"}
+{"ts": "2026-12-16T00:34:18Z", "event": "return", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 2, "commit": "58c347ba9ed762789db4efc025e33a97bf5cc45d", "detail": "implement"}
+{"ts": "2026-12-16T00:34:18Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 2, "commit": "58c347ba9ed762789db4efc025e33a97bf5cc45d", "detail": "verify"}
+{"ts": "2026-12-16T00:46:30Z", "event": "return", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 2, "commit": "58c347ba9ed762789db4efc025e33a97bf5cc45d", "detail": "verify accepted"}
+{"ts": "2026-12-16T00:53:06Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "commit": "28fb6cf346cbff30f19d045ec69769a98a43e34a", "detail": "task/004-organizacao-redesign/08-web-zona-de-perigo → spec/004-organizacao-redesign"}
