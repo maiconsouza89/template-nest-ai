@@ -30,9 +30,9 @@ interface InvitationRegisterFormProps {
 }
 
 /**
- * The sign-up from an invitation: the email of the invitation, which cannot
- * be changed, and a password. No organization: the account joins the one
- * of the invitation.
+ * The sign-up from an invitation: the name, the email of the invitation,
+ * which cannot be changed, and a password. No organization: the account
+ * joins the one of the invitation.
  */
 export function InvitationRegisterForm({
   token,
@@ -81,6 +81,12 @@ export function InvitationRegisterForm({
         </FormAlert>
 
         <input type="hidden" name="invitationToken" value={token} />
+        <FormField
+          {...fieldProps('name')}
+          {...REGISTER_LIMITS.name}
+          autoComplete="name"
+          defaultValue={state.values.name}
+        />
         <FormField
           {...fieldProps('email')}
           {...REGISTER_LIMITS.email}

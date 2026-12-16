@@ -11,7 +11,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -132,8 +132,7 @@ test.describe('the list of the organizations', () => {
   test('CA-31: without any organization, invites to create one', async ({
     page,
   }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
 
     await page.goto('/organizations');
 

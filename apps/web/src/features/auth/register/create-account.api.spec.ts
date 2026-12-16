@@ -8,7 +8,6 @@ describe('createAccount', () => {
     name: 'Carla Dias',
     email: 'carla@example.com',
     password: 'senha-da-carla-123',
-    organizationName: 'Carla Ltda',
   };
 
   it('creates the account, its email to be verified', async () => {
