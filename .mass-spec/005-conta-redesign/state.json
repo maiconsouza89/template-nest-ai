@@ -50,6 +50,12 @@
       "branch": "task/005-conta-redesign/04-api-sessoes",
       "base": "9383bd4a28f700e7e67fe45591c2acf38acafca8",
       "merged": false
+    },
+    "05-api-exclusao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/05-api-exclusao",
+      "branch": "task/005-conta-redesign/05-api-exclusao",
+      "base": "c431b60f1de53ba8ad7adeed9b6ae1b051578352",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -65,7 +71,7 @@
     },
     {
       "task": "05-api-exclusao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-api-exclusao"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-api-exclusao --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "06-web-cadastro",
