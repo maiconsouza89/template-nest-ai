@@ -25,3 +25,4 @@
 {"ts": "2026-12-16T14:08:46Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-010"}
 {"ts": "2026-12-16T14:08:46Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec plan → implement (onda 1)"}
 {"ts": "2026-12-16T14:08:53Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-011 (instrucao)"}
+{"ts": "2026-12-16T14:08:57Z", "event": "worktree", "spec": "005-conta-redesign", "task": "01-design", "commit": "0c456843ffa8eb1845fe308c47c1bd44c6a8e742", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/01-design (task/005-conta-redesign/01-design)"}

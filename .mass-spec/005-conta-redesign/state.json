@@ -23,7 +23,12 @@
     }
   },
   "tasks": {
-    "01-design": {}
+    "01-design": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/01-design",
+      "branch": "task/005-conta-redesign/01-design",
+      "base": "0c456843ffa8eb1845fe308c47c1bd44c6a8e742",
+      "merged": false
+    }
   },
   "in_flight": [],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
@@ -34,7 +39,7 @@
   "next": [
     {
       "task": "01-design",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-design"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-design --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "02-api-nome",
