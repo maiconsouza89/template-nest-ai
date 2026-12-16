@@ -1,7 +1,10 @@
 {
   "task": "09-web-seguranca",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "4acc97adb5cd18da6d110c3728a4b56ba9bd5a8d"
+  },
+  "proposals": [],
+  "last_return": "Commit 4acc97a feat(web): aba Segurança com a troca de senha (cookie novo gravado), a lista de sessões com 'Esta sessão', Encerrar e Encerrar as outras em alert dialogs; três avisos; AccountDialogError na raiz da feature; NEW_PASSWORD_* em src/lib/form/new-password.ts; User-Agent repassado em toda chamada, cortado em 512; API falsa guarda o user agent do login e ganha GET /__sessions. CA-31..35 e CA-39 em account-security.e2e-spec.ts, vistos falhar antes do código. Checks todos 0 (e2e web 403, API 272); simplify e code-review aplicados. Desvios: botões dos diálogos pela tabela aprovada ('Voltar', 'Encerrar sessão', 'Encerrar as outras'), contra 'Cancelar' e 'Encerrar' dos quadros; descrição do diálogo montada do quadro; limite da senha atual 1024, não 128; sessão do login falso aparece como 'Dispositivo desconhecido'; o simplify tocou sign-in.ts e organization-detail.e2e-spec.ts sem mudar asserção."
 }
