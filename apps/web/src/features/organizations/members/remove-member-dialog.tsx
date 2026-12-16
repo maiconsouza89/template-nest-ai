@@ -14,8 +14,10 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import type { Member, Organization } from '../organization';
 import { removeMemberAction } from './actions';
-import { DialogError } from './dialog-error';
-import { INITIAL_MEMBER_ACTION_STATE } from './member-action-state';
+import {
+  DialogError,
+  INITIAL_DIALOG_STATE,
+} from '../organization-dialog-error';
 
 /**
  * The alert dialog that removes `member` from `organization`. A refusal
@@ -34,7 +36,7 @@ export function RemoveMemberDialog({
 }) {
   const [state, formAction, pending] = useActionState(
     removeMemberAction,
-    INITIAL_MEMBER_ACTION_STATE,
+    INITIAL_DIALOG_STATE,
   );
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>

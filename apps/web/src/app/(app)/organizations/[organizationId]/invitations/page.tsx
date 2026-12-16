@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { CancelInvitationAction } from '@/features/organizations/invite/cancel-invitation-action';
 import { OrganizationInvitations } from '@/features/organizations/invite/organization-invitations';
 import { OrganizationTab } from '@/features/organizations/organization-tab';
 
@@ -18,17 +17,7 @@ export default function OrganizationInvitationsPage({
       searchParams={searchParams}
     >
       {(organization) => (
-        <OrganizationInvitations
-          organization={organization}
-          searchParams={searchParams}
-          invitationActions={(invitation) => (
-            <CancelInvitationAction
-              organization={organization}
-              invitation={invitation}
-              searchParams={searchParams}
-            />
-          )}
-        />
+        <OrganizationInvitations organization={organization} />
       )}
     </OrganizationTab>
   );

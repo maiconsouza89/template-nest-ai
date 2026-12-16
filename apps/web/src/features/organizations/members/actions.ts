@@ -19,9 +19,9 @@ import {
   redirectToArea,
   refusedState,
 } from '../organization-problems';
+import type { DialogActionState } from '../organization-dialog-error';
 import { changeRole } from './change-role.api';
 import { listMembers } from './list-members.api';
-import type { MemberActionState } from './member-action-state';
 import { memberSearchOf, membersPath } from './member-list-query';
 import { removeMember } from './remove-member.api';
 
@@ -70,7 +70,7 @@ function refusedDialog(
   organizationId: string,
   problem: Problem | undefined,
   email: string,
-): MemberActionState {
+): DialogActionState {
   redirectIfForbidden(organizationId, problem);
   if (problemCode(problem) === 'member_not_found') {
     redirectToArea(
@@ -87,9 +87,9 @@ function refusedDialog(
  * email is only for the notice.
  */
 export async function changeRoleAction(
-  _previous: MemberActionState,
+  _previous: DialogActionState,
   formData: FormData,
-): Promise<MemberActionState> {
+): Promise<DialogActionState> {
   const organizationId = textOf(formData, 'organizationId');
   const userId = textOf(formData, 'userId');
   const email = textOf(formData, 'email');
@@ -111,9 +111,9 @@ export async function changeRoleAction(
  * email is only for the notice.
  */
 export async function removeMemberAction(
-  _previous: MemberActionState,
+  _previous: DialogActionState,
   formData: FormData,
-): Promise<MemberActionState> {
+): Promise<DialogActionState> {
   const organizationId = textOf(formData, 'organizationId');
   const userId = textOf(formData, 'userId');
   const email = textOf(formData, 'email');

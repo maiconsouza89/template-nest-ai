@@ -36,8 +36,6 @@ export type OrganizationActionState<Field extends string, Values> = FormState<
   Field,
   Values
 > & {
-  /** The text of the alert of success, for an action that stays on the page. */
-  success?: string;
   /** The email of the account is not verified: the alert links to it. */
   unverified?: boolean;
 };

@@ -7,15 +7,18 @@ import {
   CARLA,
   createOrganization,
   dropMember,
-  email,
   field,
   invitationsOf,
   invite,
+  inviteButton,
+  inviteFromDialog,
   main,
   memberMenuButton,
   membersOf,
   openMemberDialog,
+  openInviteDialog,
   openMemberMenu,
+  openSelect,
   resetAuth,
   setApiState,
   setMemberRole,
@@ -51,10 +54,6 @@ const memberRow = (page: Page, account: string) =>
     .getByRole('table')
     .locator('tbody tr')
     .filter({ hasText: account });
-const invitationsSection = (page: Page) =>
-  page
-    .getByRole('region', { name: 'Convites pendentes' })
-    .filter({ visible: true });
 // Every menu "⋯" of the rows in sight.
 const memberMenus = (page: Page) =>
   main(page)
@@ -120,10 +119,10 @@ test('a member only sees and leaves', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme');
   await expect(memberRow(page, ANA)).toBeVisible();
   await expect(memberRow(page, BIA)).toBeVisible();
-  await expect(
-    main(page).getByRole('button', { name: 'Convidar' }),
-  ).toHaveCount(0);
-  await expect(invitationsSection(page)).toHaveCount(0);
+  await expect(inviteButton(page)).toHaveCount(0);
+  await expect(main(page).getByRole('link', { name: 'Convites' })).toHaveCount(
+    0,
+  );
   await expect(memberMenus(page)).toHaveCount(0);
   expect(await violationsOf(page)).toEqual([]);
 
@@ -164,12 +163,9 @@ test('an admin invites only as a member', async ({ page }) => {
   await expect(memberMenus(page)).toHaveCount(1);
   await expect(memberMenuButton(page, CAIO)).toBeVisible();
 
-  await page.goto(detailPath(acme, 'invitations'));
-  await expect(
-    invitationsSection(page)
-      .getByLabel('Papel', { exact: true })
-      .locator('option'),
-  ).toHaveText(['membro']);
+  await openInviteDialog(page);
+  await openSelect(page, 'Papel');
+  await expect(page.getByRole('option')).toHaveText(['Membro']);
   expect(await violationsOf(page)).toEqual([]);
 });
 
@@ -204,13 +200,10 @@ test('a rename refused by a role that changed', async ({ page }) => {
 test('an invitation refused by a role that changed', async ({ page }) => {
   const acme = await openAsDemotedAdmin(page, 'invitations');
 
-  await email(page).fill(CARLA);
-  await invitationsSection(page)
-    .getByRole('button', { name: 'Convidar' })
-    .click();
+  await inviteFromDialog(page, CARLA);
 
   await expectRefusedAsMember(page);
-  await expect(invitationsSection(page)).toHaveCount(0);
+  await expect(inviteButton(page)).toHaveCount(0);
   expect(await invitationsOf(acme)).toEqual([]);
   expect(await violationsOf(page)).toEqual([]);
 });

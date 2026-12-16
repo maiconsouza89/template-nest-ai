@@ -1,49 +1,37 @@
+import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import type { SearchParams } from '@/lib/search-params';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
-import type { Invitation, Organization } from '../organization';
-import {
-  canManageInvitations,
-  invitableRoles,
-} from '../organization-abilities';
-import { cursorsOf } from '../organization-cursors';
-import { InviteForm } from './invite-form';
+import { endSessionPath } from '@/lib/session/safe-next';
+import { type Organization, organizationTabPath } from '../organization';
 import { listInvitations } from './list-invitations.api';
 import { OrganizationInvitationsView } from './organization-invitations-view';
 
-interface OrganizationInvitationsProps {
-  organization: Organization;
-  searchParams: SearchParams;
-  /** The actions on each invitation, for the viewer. */
-  invitationActions?: (invitation: Invitation) => React.ReactNode;
-}
-
 /**
- * The pending invitations of the organization, a page of them: the first,
- * or the one after the `invitationsCursor` of the URL, with the form to
- * invite. Only for an owner or an admin. Inside the `OrganizationTab`,
- * which checked the session.
+ * The first page of the pending invitations of the organization, asked to
+ * the API on every request. A cursor of an old link is left out: the next
+ * pages come by "Carregar mais". Inside the `OrganizationTab`, which
+ * checked the session and that the viewer sees the tab.
  */
 export async function OrganizationInvitations({
   organization,
-  searchParams,
-  invitationActions,
-}: OrganizationInvitationsProps) {
-  if (!canManageInvitations(organization.role)) return null;
+}: {
+  organization: Organization;
+}) {
   await connection();
-  const cursor = (await cursorsOf(searchParams)).invitationsCursor;
+  const path = organizationTabPath(organization.id, 'invitations');
   const api = await getAuthenticatedApi();
-  const answer = api && (await listInvitations(api, organization.id, cursor));
+  // The call is the real check: without a session, or with one the API
+  // refused (401), it goes to the login, back to the tab.
+  if (!api) redirect(endSessionPath(path));
+  const answer = await listInvitations(api, organization.id);
+  if (answer.status === 401) redirect(endSessionPath(path));
   return (
     <OrganizationInvitationsView
+      // Each reading of the first page, as after the action of a dialog,
+      // drops the pages added below the old one and closes the dialogs.
+      key={new Date().toISOString()}
       organization={organization}
-      page={answer?.ok ? answer.data : null}
-      invitationActions={invitationActions}
-    >
-      <InviteForm
-        organizationId={organization.id}
-        roles={invitableRoles(organization.role)}
-      />
-    </OrganizationInvitationsView>
+      page={answer.ok ? answer.data : null}
+    />
   );
 }

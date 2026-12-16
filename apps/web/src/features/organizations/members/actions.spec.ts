@@ -16,13 +16,13 @@ import {
   memberCursor,
 } from '../../../../test/fake-api';
 import { useFakeApi } from '../../../../test/unit-api';
+import { INITIAL_DIALOG_STATE } from '../organization-dialog-error';
 import { ORGANIZATION_PROBLEMS } from '../organization-problems';
 import {
   changeRoleAction,
   loadMoreMembersAction,
   removeMemberAction,
 } from './actions';
-import { INITIAL_MEMBER_ACTION_STATE } from './member-action-state';
 
 vi.mock('next/cache', () => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
@@ -92,9 +92,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(BIA, 'admin');
       await signInAs(ANA);
 
-      await expect(
-        changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(roleChangedPath(ACME, BIA));
       expect(refresh).toHaveBeenCalled();
@@ -106,9 +106,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(ANA, 'member');
       await signInAs(BIA);
 
-      await expect(
-        changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(
         actionRefusedPath(ACME, 'general', 'forbidden'),
@@ -124,9 +124,9 @@ describe('the actions of the tab Members', () => {
       });
       await signInAs(ANA);
 
-      await expect(
-        changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(
         actionRefusedPath(ACME, 'members', 'member_not_found', BIA),
@@ -137,7 +137,7 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(ANA, 'admin');
       await signInAs(ANA);
 
-      const state = await changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form);
+      const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
 
       expect(state).toEqual({
         values: {},
@@ -153,7 +153,7 @@ describe('the actions of the tab Members', () => {
       await fake.drive('POST', '/__auth/unverify', { email: ANA });
       await signInAs(ANA);
 
-      const state = await changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form);
+      const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
 
       expect(state).toEqual({
         values: {},
@@ -168,7 +168,7 @@ describe('the actions of the tab Members', () => {
       await signInAs(ANA);
       fake.setState('offline');
 
-      const state = await changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form);
+      const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
 
       expect(state).toEqual({ values: {}, formError: GENERIC_ERROR });
     });
@@ -178,9 +178,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(BIA, 'admin');
       vi.mocked(getAuthenticatedApi).mockResolvedValue(null);
 
-      await expect(
-        changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(
         `/login?next=${encodeURIComponent(MEMBERS)}`,
@@ -192,9 +192,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(BIA, 'admin');
       vi.mocked(getAuthenticatedApi).mockResolvedValue(fake.client());
 
-      await expect(
-        changeRoleAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(endRefusedSession).toHaveBeenCalledWith(MEMBERS);
     });
@@ -206,9 +206,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(BIA);
       await signInAs(ANA);
 
-      await expect(
-        removeMemberAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(removeMemberAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(memberRemovedPath(ACME, BIA));
       expect(refresh).toHaveBeenCalled();
@@ -220,9 +220,9 @@ describe('the actions of the tab Members', () => {
       const form = await formOf(ANA);
       await signInAs(BIA);
 
-      await expect(
-        removeMemberAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(removeMemberAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(
         actionRefusedPath(ACME, 'general', 'forbidden'),
@@ -237,9 +237,9 @@ describe('the actions of the tab Members', () => {
       });
       await signInAs(ANA);
 
-      await expect(
-        removeMemberAction(INITIAL_MEMBER_ACTION_STATE, form),
-      ).rejects.toBe(REDIRECTED);
+      await expect(removeMemberAction(INITIAL_DIALOG_STATE, form)).rejects.toBe(
+        REDIRECTED,
+      );
 
       expect(redirect).toHaveBeenCalledWith(
         actionRefusedPath(ACME, 'members', 'member_not_found', BIA),
@@ -252,7 +252,7 @@ describe('the actions of the tab Members', () => {
       await fake.drive('POST', '/__auth/unverify', { email: ANA });
       await signInAs(ANA);
 
-      const state = await removeMemberAction(INITIAL_MEMBER_ACTION_STATE, form);
+      const state = await removeMemberAction(INITIAL_DIALOG_STATE, form);
 
       expect(state).toEqual({
         values: {},
@@ -268,7 +268,7 @@ describe('the actions of the tab Members', () => {
       await signInAs(ANA);
       fake.setState('offline');
 
-      const state = await removeMemberAction(INITIAL_MEMBER_ACTION_STATE, form);
+      const state = await removeMemberAction(INITIAL_DIALOG_STATE, form);
 
       expect(state).toEqual({ values: {}, formError: GENERIC_ERROR });
     });

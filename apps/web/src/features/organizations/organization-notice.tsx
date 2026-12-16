@@ -5,6 +5,8 @@ import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
   ACTION_REFUSED_NOTICE,
   INVITATION_CANCELLED_NOTICE,
+  INVITATION_RESENT_NOTICE,
+  INVITATION_SENT_NOTICE,
   MEMBER_REMOVED_NOTICE,
   ORGANIZATION_CREATED_NOTICE,
   ORGANIZATION_SAVED_NOTICE,
@@ -66,6 +68,14 @@ export function noticeOf(query: Query): Notice | null {
     case INVITATION_CANCELLED_NOTICE:
       return email
         ? { variant: 'success', text: `Convite para ${email} cancelado` }
+        : null;
+    case INVITATION_SENT_NOTICE:
+      return email
+        ? { variant: 'success', text: `Convite enviado para ${email}` }
+        : null;
+    case INVITATION_RESENT_NOTICE:
+      return email
+        ? { variant: 'success', text: `Convite reenviado para ${email}` }
         : null;
     case OWNERSHIP_TRANSFERRED_NOTICE:
       return email

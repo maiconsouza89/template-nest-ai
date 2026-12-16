@@ -1,5 +1,7 @@
 import {
   actionRefusedPath,
+  invitationResentPath,
+  invitationSentPath,
   LEFT_ORGANIZATION_NOTICE,
   leftOrganizationPath,
   TASK_ACTION_REFUSED_NOTICE,
@@ -123,6 +125,32 @@ describe('actionRefusedPath', () => {
   it('tells a forbidden in the tab General, which every role sees', () => {
     expect(actionRefusedPath(ORGANIZATION_ID, 'invitations', 'forbidden')).toBe(
       `/organizations/${ORGANIZATION_ID}?notice=action-refused&problem=forbidden`,
+    );
+  });
+});
+
+describe('invitationSentPath', () => {
+  it('tells the invitation in the tab Members, with the email', () => {
+    expect(
+      invitationSentPath(ORGANIZATION_ID, 'members', 'eva@example.com'),
+    ).toBe(
+      `/organizations/${ORGANIZATION_ID}/members?notice=invitation-sent&email=eva%40example.com`,
+    );
+  });
+
+  it('tells the invitation in the tab Invitations, with the email', () => {
+    expect(
+      invitationSentPath(ORGANIZATION_ID, 'invitations', 'eva@example.com'),
+    ).toBe(
+      `/organizations/${ORGANIZATION_ID}/invitations?notice=invitation-sent&email=eva%40example.com`,
+    );
+  });
+});
+
+describe('invitationResentPath', () => {
+  it('tells the invitation sent again in the tab Invitations', () => {
+    expect(invitationResentPath(ORGANIZATION_ID, 'eva@example.com')).toBe(
+      `/organizations/${ORGANIZATION_ID}/invitations?notice=invitation-resent&email=eva%40example.com`,
     );
   });
 });

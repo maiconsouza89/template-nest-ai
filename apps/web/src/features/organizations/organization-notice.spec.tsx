@@ -139,6 +139,28 @@ describe('noticeOf', () => {
     });
   });
 
+  it('CA-19: tells to whom the invitation was sent', () => {
+    expect(noticeOf({ notice: 'invitation-sent', email: CARLA })).toEqual({
+      variant: 'success',
+      text: `Convite enviado para ${CARLA}`,
+    });
+  });
+
+  it('tells nothing of an invitation sent without the email', () => {
+    expect(noticeOf({ notice: 'invitation-sent' })).toBeNull();
+  });
+
+  it('CA-23: tells to whom the invitation was sent again', () => {
+    expect(noticeOf({ notice: 'invitation-resent', email: CARLA })).toEqual({
+      variant: 'success',
+      text: `Convite reenviado para ${CARLA}`,
+    });
+  });
+
+  it('tells nothing of an invitation sent again without the email', () => {
+    expect(noticeOf({ notice: 'invitation-resent' })).toBeNull();
+  });
+
   it('tells nothing without a notice it knows', () => {
     expect(noticeOf({})).toBeNull();
     expect(noticeOf({ notice: 'other' })).toBeNull();

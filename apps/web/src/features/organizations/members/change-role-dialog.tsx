@@ -24,8 +24,10 @@ import {
   roleLabel,
 } from '../organization';
 import { changeRoleAction } from './actions';
-import { DialogError } from './dialog-error';
-import { INITIAL_MEMBER_ACTION_STATE } from './member-action-state';
+import {
+  DialogError,
+  INITIAL_DIALOG_STATE,
+} from '../organization-dialog-error';
 
 const ROLE_ITEMS = ORGANIZATION_ROLES.map((role) => ({
   value: role,
@@ -54,7 +56,7 @@ export function ChangeRoleDialog({
 }) {
   const [state, formAction, pending] = useActionState(
     changeRoleAction,
-    INITIAL_MEMBER_ACTION_STATE,
+    INITIAL_DIALOG_STATE,
   );
   const [role, setRole] = useState<string>(member.role);
   const stepsDown = self && member.role === 'owner' && role !== 'owner';

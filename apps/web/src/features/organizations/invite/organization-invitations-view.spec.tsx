@@ -1,6 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { Invitation, Organization } from '../organization';
 import { OrganizationInvitationsView } from './organization-invitations-view';
+
+vi.mock('./actions', () => ({
+  inviteAction: vi.fn(),
+  resendInvitationAction: vi.fn(),
+  cancelInvitationAction: vi.fn(),
+  loadMoreInvitationsAction: vi.fn(),
+}));
 
 const ACME: Organization = {
   id: '0198c0de-0000-7000-8000-000000000010',
@@ -24,87 +31,86 @@ const invitation = (
     id: '0198c0de-0000-7000-8000-000000000001',
     email: 'ana@example.com',
   },
-  expiresAt: '2026-12-15T12:00:00.000Z',
+  expiresAt: '2026-12-22T12:00:00.000Z',
 });
 
 const INVITATIONS = [
-  invitation('carla@example.com', 'member', 1),
-  invitation('caio@example.com', 'admin', 2),
+  invitation('eva@example.com', 'member', 1),
+  invitation('felipe@example.com', 'admin', 2),
 ];
 
-const renderView = (
-  page: React.ComponentProps<typeof OrganizationInvitationsView>['page'],
-  invitationActions?: (invitation: Invitation) => React.ReactNode,
-) =>
+const renderView = (items: Invitation[], nextCursor: string | null = null) =>
   render(
     <OrganizationInvitationsView
       organization={ACME}
-      page={page}
-      invitationActions={invitationActions}
-    >
-      <form aria-label="Convidar" />
-    </OrganizationInvitationsView>,
+      page={{ items, nextCursor }}
+    />,
   );
 
 describe('OrganizationInvitationsView', () => {
-  it('lists the invitations in the section, with the role and the day they expire', () => {
-    renderView({ items: INVITATIONS, nextCursor: null });
+  it('puts the button "Convidar" above the invitations', () => {
+    const { container } = renderView(INVITATIONS);
 
-    const section = screen.getByRole('region', { name: 'Convites pendentes' });
-    const rows = screen.getAllByRole('listitem');
-    expect(section.contains(rows[0])).toBe(true);
-    expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('carla@example.com');
-    expect(rows[0].textContent).toContain('membro');
-    expect(rows[0].textContent).toContain('vence em 15/12/2026');
-    expect(rows[1].textContent).toContain('administrador');
+    const invite = screen.getByRole('button', { name: 'Convidar' });
+    const [table] = screen.getAllByRole('table');
+    expect(
+      invite.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Convidar' })).toHaveLength(1);
+    expect(container.textContent).not.toContain('Convites pendentes');
   });
 
-  it('shows the form it is given in the section', () => {
-    renderView({ items: [], nextCursor: null });
+  it('lists the invitations, each with its menu, in a table and in the list of the phone', () => {
+    renderView(INVITATIONS);
 
-    const section = screen.getByRole('region', { name: 'Convites pendentes' });
-    expect(section.contains(screen.getByRole('form'))).toBe(true);
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(rows[1].textContent).toContain('eva@example.com');
+    expect(
+      screen.getAllByRole('button', {
+        name: 'Ações do convite para eva@example.com',
+      }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent),
+    ).toEqual([
+      expect.stringContaining('eva@example.com'),
+      expect.stringContaining('felipe@example.com'),
+    ]);
   });
 
-  it('tells when there is no invitation', () => {
-    renderView({ items: [], nextCursor: null });
+  it('offers more while there are more', () => {
+    renderView(INVITATIONS, INVITATIONS[1].id);
 
-    expect(screen.getByText('Nenhum convite pendente.')).toBeDefined();
-    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Carregar mais' })).toBeDefined();
   });
 
-  it('tells when the invitations could not be read', () => {
-    renderView(null);
+  it('has no "Carregar mais" on the last page', () => {
+    renderView(INVITATIONS);
+
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).toBeNull();
+  });
+
+  it('CA-24: tells there is no invitation, with the button "Convidar"', () => {
+    renderView([]);
+
+    expect(screen.getByText('Nenhum convite pendente')).toBeDefined();
+    expect(
+      screen.getByText(
+        'Os convites aparecem aqui até serem aceitos ou vencerem.',
+      ),
+    ).toBeDefined();
+    expect(screen.getAllByRole('button', { name: 'Convidar' })).toHaveLength(1);
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('tells the invitations could not be read, keeping the button "Convidar"', () => {
+    render(<OrganizationInvitationsView organization={ACME} page={null} />);
 
     expect(
       screen.getByText('Não foi possível carregar os convites.'),
     ).toBeDefined();
-  });
-
-  it('links to the next page of the invitations, with the cursor', () => {
-    renderView({ items: INVITATIONS, nextCursor: INVITATIONS[1].id });
-
-    expect(
-      screen.getByRole('link', { name: 'Mais convites' }).getAttribute('href'),
-    ).toBe(
-      `/organizations/${ACME.id}/invitations?invitationsCursor=${INVITATIONS[1].id}`,
-    );
-  });
-
-  it('has no link on the last page', () => {
-    renderView({ items: INVITATIONS, nextCursor: null });
-
-    expect(screen.queryByRole('link', { name: 'Mais convites' })).toBeNull();
-  });
-
-  it('shows the actions of each invitation', () => {
-    renderView({ items: INVITATIONS, nextCursor: null }, (each) => (
-      <button type="button">Cancelar {each.email}</button>
-    ));
-
-    expect(
-      screen.getByRole('button', { name: 'Cancelar carla@example.com' }),
-    ).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Convidar' })).toBeDefined();
+    expect(screen.queryByText('Nenhum convite pendente')).toBeNull();
   });
 });

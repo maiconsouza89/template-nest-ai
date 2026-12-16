@@ -641,3 +641,64 @@ export async function openDangerDialog(
   );
   return dialog;
 }
+
+// ── 09-web-convites ────────────────────────────────────────────────────────
+
+/** The button "Convidar" of the tab in sight, at the top or in the empty state. */
+export const inviteButton = (page: Page) =>
+  main(page)
+    .getByRole('button', { name: 'Convidar', exact: true })
+    .filter({ visible: true });
+
+/** Opens the dialog "Convidar" of the organization of `name` from its button. The dialog. */
+export async function openInviteDialog(page: Page, name = 'Acme') {
+  const dialog = page.getByRole('dialog', { name: `Convidar para a ${name}` });
+  await clickUntilVisible(inviteButton(page), dialog);
+  return dialog;
+}
+
+/**
+ * Invites `to` as `role` from the dialog "Convidar" of the tab in sight:
+ * opens it, fills it and sends it. The dialog.
+ */
+export async function inviteFromDialog(
+  page: Page,
+  to: string,
+  role?: 'Administrador' | 'Membro',
+) {
+  const dialog = await openInviteDialog(page);
+  await field(page, 'Email').fill(to);
+  if (role) await chooseOption(page, 'Papel', role);
+  await dialog.getByRole('button', { name: 'Convidar', exact: true }).click();
+  return dialog;
+}
+
+/** The button of the menu "⋯" of the invitation of `email`, in sight. */
+export const invitationMenuButton = (page: Page, email: string) =>
+  main(page)
+    .getByRole('button', {
+      name: `Ações do convite para ${email}`,
+      exact: true,
+    })
+    .filter({ visible: true });
+
+/** Opens the menu "⋯" of the invitation of `email`. The menu. */
+export async function openInvitationMenu(page: Page, email: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(invitationMenuButton(page, email), menu);
+  return menu;
+}
+
+/**
+ * Chooses "Cancelar convite" in the menu of the invitation of `email`, and
+ * waits for the alert dialog it opens. The dialog.
+ */
+export async function openCancelInvitationDialog(page: Page, email: string) {
+  const menu = await openInvitationMenu(page, email);
+  await menu.getByRole('menuitem', { name: 'Cancelar convite' }).click();
+  const dialog = page.getByRole('alertdialog', {
+    name: `Cancelar o convite para ${email}?`,
+  });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}

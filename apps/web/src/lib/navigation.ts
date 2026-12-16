@@ -175,6 +175,34 @@ export const ownershipTransferredPath = (
     email,
   });
 
+// The email invited goes with the notice, and the page shows it only as
+// text. The invitation is sent from a dialog of the tab Members or of the
+// tab Invitations: the notice shows in the tab it was opened from.
+export const INVITATION_SENT_NOTICE = 'invitation-sent';
+
+/** The tabs an invitation is sent from. */
+export type InviteTab = Extract<OrganizationTabName, 'members' | 'invitations'>;
+
+/** The tab `tab` of the organization, telling `email` was invited. */
+export const invitationSentPath = (
+  organizationId: string,
+  tab: InviteTab,
+  email: string,
+) =>
+  organizationTabPath(organizationId, tab, {
+    notice: INVITATION_SENT_NOTICE,
+    email,
+  });
+
+export const INVITATION_RESENT_NOTICE = 'invitation-resent';
+
+/** The invitations of the organization, telling the one of `email` was sent again. */
+export const invitationResentPath = (organizationId: string, email: string) =>
+  organizationTabPath(organizationId, 'invitations', {
+    notice: INVITATION_RESENT_NOTICE,
+    email,
+  });
+
 // ── /tasks ─────────────────────────────────────────────────────────────────
 
 // The notices of the pages of the tasks go here, each at the end of the
