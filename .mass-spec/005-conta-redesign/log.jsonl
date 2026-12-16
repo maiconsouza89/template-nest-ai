@@ -124,3 +124,6 @@
 {"ts": "2026-12-16T19:08:02Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "f9f2b73685eb28812367bdee182c825563852f6e", "detail": "implement"}
 {"ts": "2026-12-16T19:29:44Z", "event": "question", "spec": "005-conta-redesign", "task": "08-web-perfil", "detail": "Q-08-001 (pergunta)"}
 {"ts": "2026-12-16T19:30:36Z", "event": "answer", "spec": "005-conta-redesign", "task": "08-web-perfil", "detail": "Q-08-001"}
+{"ts": "2026-12-16T19:38:30Z", "event": "return", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "8d944d430da76c2416bc85b142f6814222db0ad8", "detail": "implement"}
+{"ts": "2026-12-16T19:38:30Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "8d944d430da76c2416bc85b142f6814222db0ad8", "detail": "verify"}
+{"ts": "2026-12-16T19:49:00Z", "event": "return", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "8d944d430da76c2416bc85b142f6814222db0ad8", "detail": "verify accepted"}
