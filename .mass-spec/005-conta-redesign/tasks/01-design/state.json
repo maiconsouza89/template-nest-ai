@@ -1,7 +1,10 @@
 {
   "task": "01-design",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "62a92239a6ce1e86f04f477438a3f9583ce315be"
+  },
+  "proposals": [],
+  "last_return": "Commit 62a9223 (só .mass-spec/; o design vive no Figma andaime-ai, fileKey 8SjHWJkycDnfMhSkUfLpI2). Seções 'Conta · área, cadastro e pessoas' desktop 403:13466 (30 frames) e mobile 406:17303 (5 frames), componente Person 403:13465, emails account-deleted e convite; versões salvas antes e depois. Checks passando; simplify/code-review pulados (sem diff de código); CA-41 sem teste automatizado. Desvios: sem frames '/ dark' (Convenções proíbe duplicar); Person criado, não ajustado; email account-deleted ajustado, não novo; nomes mantêm '/ default'; textos que a spec não dá foram escritos pelo implementador (títulos de alerta, 'Senha', 'Sessões ativas', linha de sessão, descrições de diálogos e do cartão de exclusão)."
 }
