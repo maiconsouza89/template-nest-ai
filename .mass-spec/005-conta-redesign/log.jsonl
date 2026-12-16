@@ -98,3 +98,8 @@
 {"ts": "2026-12-16T18:39:38Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "533a7adadef240eb975393cd400de29466b7dea4", "detail": "verify"}
 {"ts": "2026-12-16T18:43:44Z", "event": "decision", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "Q-05-002 (decisao)"}
 {"ts": "2026-12-16T18:43:44Z", "event": "merge", "spec": "005-conta-redesign", "task": "05-api-exclusao", "commit": "0849f1e015e2423ddd1bf5973eead5a3f8d35f55", "detail": "task/005-conta-redesign/05-api-exclusao → spec/005-conta-redesign"}
+{"ts": "2026-12-16T18:43:48Z", "event": "worktree", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "remove"}
+{"ts": "2026-12-16T18:52:48Z", "event": "return", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "533a7adadef240eb975393cd400de29466b7dea4", "detail": "verify accepted"}
+{"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-002 (pergunta)"}
+{"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "Q-06-002 (pergunta)"}
+{"ts": "2026-12-16T18:53:03Z", "event": "merge", "spec": "005-conta-redesign", "task": "06-web-cadastro", "commit": "1176fb07574a17b60d15344e2e6e65c295cdaaaa", "detail": "task/005-conta-redesign/06-web-cadastro → spec/005-conta-redesign"}

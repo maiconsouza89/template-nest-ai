@@ -61,7 +61,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/06-web-cadastro",
       "branch": "task/005-conta-redesign/06-web-cadastro",
       "base": "7bde7bcde0e87f347cd09083ce8735bdba3d3f0d",
-      "merged": false
+      "merged": true
     },
     "07-web-pessoas": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas",
@@ -70,16 +70,7 @@
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "verify",
-      "task": "07-web-pessoas",
-      "round": 1,
-      "head": "533a7adadef240eb975393cd400de29466b7dea4",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas/.mass-spec/005-conta-redesign/tasks/07-web-pessoas/briefings/verify-round-01.md",
-      "at": "2026-12-16T18:39:38Z"
-    }
-  ],
+  "in_flight": [],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
     "head": "1d6dcbf4b55034f58e27fae37b689f9f42f81d1e",
@@ -87,12 +78,8 @@
   },
   "next": [
     {
-      "task": "06-web-cadastro",
-      "do": "Fazer o merge de task/005-conta-redesign/06-web-cadastro em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-cadastro merged"
-    },
-    {
       "task": "07-web-pessoas",
-      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas fixing"
+      "do": "Fazer o merge de task/005-conta-redesign/07-web-pessoas em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas merged"
     }
   ]
 }
