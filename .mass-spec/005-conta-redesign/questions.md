@@ -87,3 +87,19 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** Aprovar tudo: contratos e planos da onda 2, a convenção nova de apps/api e o design da 01-design no Figma, com as observações do verificador.
 - **Respondida em:** 2026-12-16T17:18:37Z
+
+## Q-013 · pergunta · plan
+- **Quando:** 2026-12-16T19:05:26Z
+- **Texto:** A onda 3 tem uma task só, a 08-web-perfil. Onde ela roda?
+- **Opções:** A: na worktree principal, direto na branch spec/005-conta-redesign (sem merge) | B: numa worktree própria, com merge depois
+- **Recomendada:** A
+- **Define:** single_worktree=main
+- **Resposta:** A: na worktree principal, direto na branch spec/005-conta-redesign.
+- **Respondida em:** 2026-12-16T19:07:37Z
+
+## Q-014 · gate · plan
+- **Quando:** 2026-12-16T19:05:26Z
+- **Texto:** Onda 3: contrato e plano da 08-web-perfil, com as três ações previstas (LinkTabs e useFieldValue compartilhados, sem mudar o comportamento de organizações; a regra do Nome em src/lib/form/account-name.ts; a página da conta sem o papel 'user' e com a data em dd/mm/aaaa, mudando a asserção de um e2e), o h1 'Sua conta' só para leitor de tela se o quadro não o mostrar, e PATCH /__accounts da API falsa aceitando role. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-3
+- **Resposta:** Aprovar: contrato e plano da 08-web-perfil, com as três ações previstas.
+- **Respondida em:** 2026-12-16T19:07:47Z

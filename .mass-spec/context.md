@@ -132,6 +132,13 @@
 - A trava da organização não barra a entrada de membros, e quem sai de uma organização perde os convites que enviou (`apps/api/src/organizations/`).
 - O `newPasswordSchema` mora em `apps/api/src/auth/auth.mapper.ts` desde a `03-api-senha`, porque `*.schemas.ts` é privado da feature (`apps/api/.dependency-cruiser.cjs`).
 
+### `plan`, onda 3 · commit `e7f966b` (spec `005-conta-redesign`)
+
+- A regra do Nome da conta (`NAME_LIMITS`, `NAME_MESSAGES`) mora na feature `auth`, que a feature `account` não pode importar (`apps/web/src/features/auth/account-fields.ts`; `apps/web/.dependency-cruiser.cjs`).
+- As abas da área da organização e o hook `useFieldValue` moram dentro da feature `organizations` (`apps/web/src/features/organizations/`, `organization-tabs.tsx` e `rename-organization-form.tsx`).
+- A API falsa não tem como tornar uma conta administradora do sistema: `PATCH /__accounts` só aceita o nome (`apps/web/test/fake-api.ts`).
+- O `apps/web/turbo.json` repassa `E2E_*` ao `test:e2e` (`passThroughEnv`); dois verificadores da onda 2 relataram precisar de `--env-mode=loose` para as portas da task chegarem ao Playwright, o que não foi conferido.
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
