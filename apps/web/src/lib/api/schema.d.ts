@@ -404,6 +404,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountSessionsController_list_api_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["AccountSessionsController_endOthers_api_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AccountSessionsController_end_api_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -686,6 +718,55 @@ export interface components {
             todo: number;
             doing: number;
             done: number;
+        };
+        /**
+         * @example {
+         *       "items": [
+         *         {
+         *           "id": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg",
+         *           "current": true,
+         *           "browser": null,
+         *           "os": null,
+         *           "createdAt": "2026-12-16T12:00:00.000Z",
+         *           "lastActiveAt": "2026-12-16T12:30:00.000Z"
+         *         },
+         *         {
+         *           "id": "YDA64iuYhhvOOyi8db4Rvs3qVs8VMEIs6w0J1xWV0Ao",
+         *           "current": false,
+         *           "browser": "Chrome",
+         *           "os": "Windows",
+         *           "createdAt": "2026-12-15T09:00:00.000Z",
+         *           "lastActiveAt": "2026-12-16T12:25:00.000Z"
+         *         }
+         *       ]
+         *     }
+         */
+        SessionListResponse: {
+            items: components["schemas"]["SessionResponse"][];
+        };
+        /**
+         * @example {
+         *       "id": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg",
+         *       "current": true,
+         *       "browser": "Chrome",
+         *       "os": "Windows",
+         *       "createdAt": "2026-12-16T12:00:00.000Z",
+         *       "lastActiveAt": "2026-12-16T12:30:00.000Z"
+         *     }
+         */
+        SessionResponse: {
+            /** @description The id of the session: the SHA-256 of its token. */
+            id: string;
+            /** @description `true` for the session of the request. */
+            current: boolean;
+            /** @description `null` when the API does not recognize it. */
+            browser: string | null;
+            /** @description `null` when the API does not recognize it. */
+            os: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActiveAt: string;
         };
         ProblemDetails: {
             /** @description Stable identifier: /problems/<code>. */
@@ -1890,6 +1971,91 @@ export interface operations {
         };
         responses: {
             /** @description The password was changed. `Set-Cookie` carries a new cookie for the session of the request, which goes on; every other session of the account ended, and an email tells the account. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_list_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The live sessions of the account: the one of the request first, then the others from the latest activity. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionListResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_endOthers_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every session of the account but the one of the request ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_end_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session ended: its cookie gets 401 from the next request on. */
             204: {
                 headers: {
                     [name: string]: unknown;

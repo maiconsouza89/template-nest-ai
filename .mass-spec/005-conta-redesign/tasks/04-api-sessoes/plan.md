@@ -15,7 +15,7 @@
 - `user-agent.ts` (novo): `readUserAgent(userAgent: unknown): { browser: string | null; os: string | null }`, função pura, sem biblioteca (veja Ações ⚠️). Reconhece, nesta ordem, o navegador: Edge (`Edg/`), Opera (`OPR/`), Firefox (`Firefox/`, `FxiOS/`), Chrome (`Chrome/`, `CriOS/`), Safari (`Safari/` com `Version/`); e o sistema: iPhone, iPad, Android, Windows, ChromeOS (`CrOS`), macOS (`Macintosh`), Linux. O que não casar é `null`, cada campo por si. Entrada que não é string dá os dois `null`.
 - `account.mapper.ts` (novo): `sessionResponseSchema` (`id`, `current`, `browser`, `os`, `createdAt`, `lastActiveAt`) e `sessionListResponseSchema` (`{ items }`), com `.meta({ id, example })`; `toSessionResponse(session, currentId)` lista os campos um a um e chama `readUserAgent(session.metadata?.userAgent)`. O IP, o user agent e o resto do `metadata` nunca passam pelo mapper.
 - `account.errors.ts` (novo): `CurrentSessionError extends BadRequestException` (`current_session`) e `SessionNotFoundError extends NotFoundException` (`session_not_found`).
-- `account.schemas.ts`: `sessionIdSchema = z.string().regex(/^[0-9a-f]{64}$/)`, para o `:sessionId`.
+- `account.schemas.ts`: `sessionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)` (SHA-256 em base64url, o ID do pacote; Q-04-003), para o `:sessionId`.
 - `account-sessions.service.ts` (novo), sobre o `SessionService` do pacote, que o módulo global já provê (como o `SignInService` em `auth.service.ts`):
   - `list(userId, currentId)`: `sessions.list(userId)` (só as vivas), a da requisição primeiro e as outras por `lastActiveAt` decrescente;
   - `end(userId, currentId, sessionId)`: `sessionId === currentId` lança `CurrentSessionError`; `sessions.revoke(sessionId, { userId })` falso lança `SessionNotFoundError` (o pacote já responde falso para a de outra conta, a que terminou e a que não existe);
@@ -26,7 +26,7 @@
 **Web e API falsa**
 
 - `pnpm generate`.
-- `apps/web/test/fake-api.ts`: a `FakeSession` ganha `id` (64 hexadecimais), `browser`, `os`, `createdAt` e `lastActiveAt`; as três rotas e o controle `POST /__sessions` do contrato, num bloco marcado `(04-api-sessoes)`, com as linhas no comentário do topo. Nenhuma tela muda.
+- `apps/web/test/fake-api.ts`: a `FakeSession` ganha `id` (43 caracteres em base64url), `browser`, `os`, `createdAt` e `lastActiveAt`; as três rotas e o controle `POST /__sessions` do contrato, num bloco marcado `(04-api-sessoes)`, com as linhas no comentário do topo. Nenhuma tela muda.
 
 **Fica para a `integrate`:** o catálogo (`current_session`, `session_not_found`) em `pipeline-http.md`, as sessões em `autenticacao.md` e no documento da feature `account`.
 

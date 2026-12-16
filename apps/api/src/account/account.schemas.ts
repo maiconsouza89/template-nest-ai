@@ -8,3 +8,7 @@ export const changePasswordSchema = z.object({
   newPassword: newPasswordSchema,
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+// The id of a session: the SHA-256 of its token, in base64url, as
+// `@nestjs/authentication` keeps it.
+export const sessionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);

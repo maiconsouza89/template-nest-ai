@@ -43,7 +43,7 @@ DELETE /api/v1/users/me/sessions/60303ae22b998861bce3b28f33eec1be758a213c86c93c0
 | Encerrada | 204; o token daquela sessão passa a receber 401 |
 | A sessão da própria requisição | 400 `current_session` |
 | Sessão de outra conta, que já terminou ou que não existe | 404 `session_not_found` |
-| `sessionId` que não é um hash SHA-256 em hexadecimal | 400 `validation_error` |
+| `sessionId` que não é um hash SHA-256 em base64url, de 43 caracteres, o ID que o `@nestjs/authentication` grava (Q-04-003) | 400 `validation_error` |
 | Sem sessão | 401 |
 
 ### DELETE /users/me/sessions
