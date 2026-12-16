@@ -71,10 +71,25 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/07-web-membros",
       "branch": "task/004-organizacao-redesign/07-web-membros",
       "base": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b",
+      "merged": true
+    },
+    "08-web-zona-de-perigo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/08-web-zona-de-perigo",
+      "branch": "task/004-organizacao-redesign/08-web-zona-de-perigo",
+      "base": "0309104999462863c343658460c7f4dd921c5ec5",
       "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "08-web-zona-de-perigo",
+      "round": 2,
+      "head": "76d82cb95e564c6651e58bbbe602badc048883e8",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/08-web-zona-de-perigo/.mass-spec/004-organizacao-redesign/tasks/08-web-zona-de-perigo/briefings/implement-round-02.md",
+      "at": "2026-12-16T00:11:59Z"
+    }
+  ],
   "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
   "baseline": {
     "head": "78e8e5f5a02f13287d556866e799c63b55af303c",
@@ -82,12 +97,8 @@
   },
   "next": [
     {
-      "task": "07-web-membros",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 07-web-membros --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "08-web-zona-de-perigo",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-web-zona-de-perigo"
+      "do": "Implementador da rodada 2 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-web-zona-de-perigo verifying --summary \"...\""
     }
   ]
 }
