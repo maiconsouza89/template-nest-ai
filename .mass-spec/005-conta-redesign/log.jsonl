@@ -14,3 +14,14 @@
 {"ts": "2026-12-16T13:30:10Z", "event": "approve", "spec": "005-conta-redesign", "detail": "spec"}
 {"ts": "2026-12-16T13:30:10Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-007"}
 {"ts": "2026-12-16T13:30:10Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-16T13:35:17Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-008 (pergunta)"}
+{"ts": "2026-12-16T14:05:20Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-008"}
+{"ts": "2026-12-16T14:05:25Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-009 (gate)"}
+{"ts": "2026-12-16T14:05:51Z", "event": "approve", "spec": "005-conta-redesign", "detail": "breakdown"}
+{"ts": "2026-12-16T14:05:51Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-009"}
+{"ts": "2026-12-16T14:05:51Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-16T14:08:00Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-010 (gate)"}
+{"ts": "2026-12-16T14:08:46Z", "event": "approve", "spec": "005-conta-redesign", "detail": "wave-1"}
+{"ts": "2026-12-16T14:08:46Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-010"}
+{"ts": "2026-12-16T14:08:46Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-16T14:08:53Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-011 (instrucao)"}

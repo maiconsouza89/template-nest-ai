@@ -145,7 +145,7 @@ Dar à conta o que um SaaS B2B oferece para cuidar dela mesma e levar a página 
   - `organizationsToDelete`: as organizações de que a conta é a única integrante.
 - Rota nova: `DELETE /users/me`, com `{ password }`, 204 (Q7, Q17).
 - A senha errada responde 422 `invalid_password`, e nada muda (Q7).
-- Com alguma organização que bloqueia, a resposta é 409 `sole_owner`, com a lista das organizações que bloqueiam, e nada muda (Q9).
+- Com alguma organização que bloqueia, a resposta é 409 `sole_owner`, sem a lista, e nada muda; quem chama lê as organizações que bloqueiam pela prévia (Q9, Q-008).
 - A exclusão, numa transação só e sob a trava de cada organização envolvida, como na [exclusão da organização](../../docs/api/reference/organizacoes.md#excluir-a-organização) (Q9):
   - exclui as organizações de que a conta é a única integrante, com as tarefas e os convites delas;
   - tira a conta das outras organizações, e as tarefas em que ela era a responsável ficam sem responsável, como já acontece quando um membro sai ([Tarefas](../../docs/api/reference/tarefas.md#quando-um-membro-sai));
@@ -162,7 +162,7 @@ Dar à conta o que um SaaS B2B oferece para cuidar dela mesma e levar a página 
 - Com organizações que bloqueiam, o cartão mostra o alerta "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.", com o nome de cada uma levando à Zona de perigo dela (`/organizations/<id>/danger`), e o botão **Excluir conta** desabilitado (Q9).
 - Sem bloqueio, **Excluir conta** abre o diálogo que diz que a conta será apagada para sempre e pede a **Senha**. Com organizações a excluir, o diálogo as lista: "Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas:" (Q7, Q9).
 - A senha errada mostra "Senha incorreta" dentro do diálogo, que continua aberto (Q7).
-- O 409 `sole_owner`, quando a situação mudou depois de a página abrir, mostra dentro do diálogo as organizações que bloqueiam, com o texto do alerta do cartão (Q19).
+- O 409 `sole_owner`, quando a situação mudou depois de a página abrir, faz o web ler a prévia de novo e mostrar dentro do diálogo as organizações que bloqueiam, com o texto do alerta do cartão (Q19, Q-008).
 - Depois da exclusão, o cookie da sessão é apagado e o navegador vai para `/login`, com o aviso "Sua conta foi excluída" (Q9).
 
 ### Email "Sua conta foi excluída"
@@ -189,7 +189,7 @@ Dar à conta o que um SaaS B2B oferece para cuidar dela mesma e levar a página 
 - **Trocar a senha derruba os outros, não quem trocou.** Quem troca a senha porque desconfia de alguém quer os outros logins fora, sem perder o próprio.
 - **A exclusão apaga o trabalho alheio só onde não há outros.** A organização de uma integrante só vai junto com as tarefas; onde há outros membros, a conta só sai, e as tarefas, os convites e a organização ficam.
 - **O único `owner` bloqueia, o único integrante não.** Uma organização com outros membros e sem outro `owner` ficaria sem dono; uma organização só da conta não tem a quem servir.
-- **A prévia da exclusão pode envelhecer.** Entre abrir a página e confirmar, alguém pode entrar numa organização de um membro só, ou um `owner` sair; por isso a exclusão confere tudo de novo, sob a trava, e responde 409 com a lista atualizada.
+- **A prévia da exclusão pode envelhecer.** Entre abrir a página e confirmar, alguém pode entrar numa organização de um membro só, ou um `owner` sair; por isso a exclusão confere tudo de novo, sob a trava, e responde 409, e o web lê a prévia de novo.
 - **O convite é da organização, não de quem o enviou.** Ele continua valendo depois que quem convidou sai ou tem a conta excluída.
 - **O administrador do sistema não manda em nenhuma organização.** O papel no sistema só serve para operar a API.
 
@@ -353,7 +353,7 @@ E a "Beta" continua, sem Ana entre os membros, com a tarefa sem autor e sem resp
 ```gherkin
 Dado "ana@example.com" único owner da "Acme", com o member "bia@example.com"
 Quando Ana chama "DELETE /users/me" com a senha certa
-Então a API responde 409 com o código "sole_owner" e a lista com a "Acme"
+Então a API responde 409 com o código "sole_owner"
 E a conta, as sessões e a organização de Ana continuam como estavam
 ```
 

@@ -52,3 +52,31 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** spec
 - **Resposta:** Aprovado
 - **Respondida em:** 2026-12-16T13:30:10Z
+
+## Q-008 · pergunta · breakdown
+- **Quando:** 2026-12-16T13:35:17Z
+- **Texto:** O 409 sole_owner com a lista das organizações: as respostas de erro da API não carregam campos além de errors (docs/api/reference/pipeline-http.md, Formato). Pôr a lista no 409 pede um campo novo no formato de erro. Proposta: o 409 sole_owner vem sem a lista, e o web, ao recebê-lo, lê de novo GET /users/me/deletion e mostra as organizações que bloqueiam dentro do diálogo. O CA-16 passa a 'responde 409 com o código sole_owner' e a Premissa da API perde 'com a lista'.
+- **Opções:** (a) 409 sem a lista, o web relê a prévia | (b) campo novo 'organizations' no Problem Details só deste erro
+- **Recomendada:** (a)
+- **Resposta:** (a) 409 sole_owner sem a lista; o web relê GET /users/me/deletion e mostra as organizações no diálogo
+- **Respondida em:** 2026-12-16T14:05:20Z
+- **Impacto:** spec.md CA-16; spec.md, Premissas, Excluir a conta (API) e (web)
+
+## Q-009 · gate · breakdown
+- **Quando:** 2026-12-16T14:05:25Z
+- **Texto:** Aprovar o breakdown da 005-conta-redesign: 10 tasks em 5 ondas (1: 01-design, 02-api-nome, 03-api-senha; 2: 04-api-sessoes, 05-api-exclusao, 06-web-cadastro, 07-web-pessoas; 3: 08-web-perfil; 4: 09-web-seguranca; 5: 10-web-zona-de-perigo), os contratos, as decisões transversais (feature nova account na API; nome em users; user agent no cabeçalho User-Agent; pessoas em components/identity) e as tasks acima do teto de 5 cenários mantidas (02 com 6, 05 com 7, 09 com 6).
+- **Gate:** breakdown
+- **Resposta:** Aprovado, mantendo 02, 05 e 09 acima do teto
+- **Respondida em:** 2026-12-16T14:05:51Z
+
+## Q-010 · gate · plan
+- **Quando:** 2026-12-16T14:08:00Z
+- **Texto:** Aprovar a onda 1 da 005-conta-redesign: contratos e planos de 01-design (seção 'Conta' no Figma, componente da pessoa e Avatar ajustados, versão 'antes da fatia da conta'), 02-api-nome (coluna name anulável com migration add_name_to_users; schema do nome em users reaproveitado pelo cadastro; 'Minha organização' como constante em auth.service.ts; personLabel nos três emails; name provisório = email no cadastro do web até a 06, com comentário) e 03-api-senha (InvalidPasswordError em auth.errors.ts; AuthService.changePassword: confere, grava, rotateSession, revokeAll except, notifier.passwordChanged; feature nova account com account-password.controller.ts; limite 10/min por usuário). Nenhuma regra nova em context.md, Convenções. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-1
+- **Resposta:** Aprovado
+- **Respondida em:** 2026-12-16T14:08:46Z
+
+## Q-011 · instrucao · implement
+- **Quando:** 2026-12-16T14:08:53Z
+- **Texto:** Destino dos merges: o usuário pediu 'crie branch da spec' ao aprovar o spec.md, e a branch spec/005-conta-redesign já existe; aprovou a onda 1 com a proposta 'o sugerido é a branch spec/005-conta-redesign, que vira um PR para a main'.
+- **Define:** destination=A
