@@ -99,3 +99,32 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Resposta:** aprovado, mas nao implemente ainda.
 - **Respondida em:** 2026-12-15T23:25:17Z
 - **Impacto:** tasks/07-web-membros/plan.md, tasks/08-web-zona-de-perigo/plan.md, breakdown.md Pontos de conflito, .mass-spec/context.md Descoberta
+
+## Q-015 · pergunta · plan
+- **Quando:** 2026-12-16T00:58:45Z
+- **Texto:** Centralização do alert-dialog.tsx. A correção da onda 3 (commit 16af8e0) tirou o transform do dialog.tsx, porque ele deslocava a lista de um Select dentro do diálogo; o alert-dialog.tsx continua centralizado com translate. Hoje nenhum AlertDialog tem Select, então não há defeito visível.
+- **Opções:** A: aplicar a mesma centralização no alert-dialog.tsx na 09-web-convites, num commit próprio: os dois diálogos ficam iguais e a documentação registra uma mudança só; custo: mais um componente shadcn mudado à mão. B: deixar o alert-dialog.tsx como está; custo: os dois diálogos centralizam de formas diferentes, e um Select num AlertDialog futuro abre deslocado
+- **Recomendada:** A: é uma linha, remove o defeito latente e mantém os dois diálogos iguais
+- **Resposta:** A: aplicar a mesma centralização no alert-dialog.tsx na 09-web-convites
+- **Respondida em:** 2026-12-16T01:04:30Z
+- **Impacto:** tasks/09-web-convites/plan.md, Fora do fluxo e Ações ⚠️ previstas
+
+## Q-016 · pergunta · plan
+- **Quando:** 2026-12-16T00:58:45Z
+- **Texto:** ConfirmCard (apps/web/src/components/confirm/). Com o cancelamento de convite virando diálogo na 09-web-convites, nenhuma tela usa mais o ConfirmCard, a confirmação por parâmetro na URL.
+- **Opções:** A: remover o componente e o teste dele na 09, num commit próprio; a documentação (componentes.md, organizacoes.md, arquitetura.md) é acertada na fase integrate. B: manter o componente sem uso, para um projeto que parta do template e queira confirmação sem JavaScript
+- **Recomendada:** A: código sem uso num template vira padrão copiado; o padrão da spec é o diálogo
+- **Resposta:** A: remover o ConfirmCard na 09-web-convites
+- **Respondida em:** 2026-12-16T01:04:30Z
+- **Impacto:** tasks/09-web-convites/plan.md, Fora do fluxo e Ações ⚠️ previstas
+
+## Q-017 · gate · plan
+- **Quando:** 2026-12-16T00:58:45Z
+- **Texto:** Aprovar a onda 4 da 004-organizacao-redesign: o plano da 09-web-convites (tasks/09-web-convites/plan.md; a task não tem contrato), com as Ações ⚠️ previstas dele (o convite sem refresh no email_delivery_failed, as recusas do Reenviar no aviso da aba, os textos novos 'Não foi possível cancelar o convite' e 'Ações do convite para <email>', o Papel do diálogo pelo roleBadgeLabel, a saída do título 'Convites pendentes', o DialogError na raiz da feature, a página da aba Membros, o e2e organization-roles, e as duas perguntas desta rodada sobre o alert-dialog.tsx e o ConfirmCard), e a Descoberta 'plan, onda 4' do context.md, sem regra nova em Convenções. Modelos: implementador 'claude opus 5.5 medium effort', verificador 'claude opus 5.5 high effort'. Pendências da onda 3 aceitas como estão: o diálogo mais alto que a janela transborda só para baixo; o e-mail do aviso de transferência por um campo oculto por candidato.
+- **Gate:** wave-4
+- **Resposta:** Aprovo, mas não implemente
+- **Respondida em:** 2026-12-16T01:04:30Z
+
+## Q-018 · instrucao · plan
+- **Quando:** 2026-12-16T01:04:30Z
+- **Texto:** Dada pelo usuário junto com a aprovação do gate wave-4 (Q-017): 'Aprovo, mas não implemente'. A onda 4 está aprovada, mas a 09-web-convites não entra em implementação: nada de transition --to implement, worktree ou disparo de implementador até o usuário mandar seguir.

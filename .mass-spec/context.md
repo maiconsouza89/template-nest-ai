@@ -10,7 +10,7 @@
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
-| `004-organizacao-redesign` | implement |
+| `004-organizacao-redesign` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -99,6 +99,15 @@
 - Três e2e de fora das listas do `breakdown.md` usam as telas que a onda 3 troca: `organization-detail` (os testes "lists the members" e "pages the members" e o CA-32 leem a seção e a lista de hoje, e o `membersCursor`), `organization-invitations` (a seção de membros vista por um `member`) e `active-organization-changes` (sai da organização pela confirmação `?leave=1`).
 - A API espera o envio do e-mail antes de responder à remoção de um membro e à transferência (`notify()`, em `apps/api/src/organizations/organizations.service.ts`), e o SMTP pode segurar o envio por mais de 5 s (`apps/api/src/mail/mail.module.ts`, `timeouts`). O arquivo de dados do convite já espera 30 s por isso (`apps/web/src/features/organizations/invite/invite.api.ts`); o de remover espera 5 s.
 - O aviso `member-removed` tem "remove" no nome: um teste que confere que a URL "nunca teve remove" olha o parâmetro `remove`, e não o texto da URL (`apps/web/src/lib/navigation.ts`).
+
+### `plan`, onda 4 · commit `43408a8` (spec `004-organizacao-redesign`)
+
+- O Base UI posiciona a lista de um `Select` pela janela, e um `transform` no popup de um diálogo a desloca. O `dialog.tsx` é centralizado sem `transform` desde o commit `16af8e0`, com o comentário no arquivo; o `alert-dialog.tsx` continua com `-translate-x-1/2 -translate-y-1/2` (`apps/web/src/components/ui/`). O helper `expectListByField()` confere a posição da lista no e2e (`apps/web/test/e2e/support.ts`).
+- O `OrganizationMembersView` ganha um `key` novo a cada leitura da primeira página, e o que a página passa em `toolbarActions` fica dentro dele: um diálogo ali fecha a cada `redirectToArea()` e a cada `refresh()` (`apps/web/src/features/organizations/members/organization-members.tsx`).
+- O `ConfirmCard` só é importado por `invite/cancel-invitation-action.tsx`, e o `organization-cursors.ts`, só pelo fluxo `invite/` (`grep` em `apps/web/src/`).
+- O `POST /__invitations` da API falsa aceita `expiresAt`, e quem convida é sempre `ana@example.com`; a lista só traz os convites que não venceram, pelo relógio real (`isPending()`, em `apps/web/test/fake-api.ts`).
+- O `invitedBy` da resposta do convite nunca é nulo (`InvitationResponse`, em `apps/web/src/lib/api/schema.d.ts`).
+- Três testes do e2e `organization-roles` usam a seção "Convites pendentes" e o formulário de convidar de hoje: "a member only sees and leaves", "an admin invites only as a member" e "an invitation refused by a role that changed". Os testes do e2e `organization-invitations` trazem os IDs `CA-21` a `CA-26` da spec que os criou.
 
 ## Convenções
 
