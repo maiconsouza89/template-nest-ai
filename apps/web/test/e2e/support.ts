@@ -521,46 +521,40 @@ export async function chooseOption(page: Page, label: string, name: string) {
 /**
  * Opens the list of the Select of the field of `label`, in `dialog`, at
  * 390px and at 1440px, and expects it by the field and inside the dialog,
- * not moved across the page.
+ * not moved across the page. Leaves the page at the size it found.
  */
 export async function expectListByField(
   page: Page,
   dialog: Locator,
   label: string,
 ) {
+  const size = page.viewportSize();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expectListByFieldInSight(page, dialog, label);
+    await openSelect(page, label);
+    await expect(async () => {
+      const [list, trigger, frame] = await Promise.all([
+        page.getByRole('listbox').boundingBox(),
+        field(page, label).boundingBox(),
+        dialog.boundingBox(),
+      ]);
+      if (!list || !trigger || !frame) throw new Error('nothing in sight');
+      // Over the field, or right under or over it.
+      const gap = Math.max(
+        list.y - (trigger.y + trigger.height),
+        trigger.y - (list.y + list.height),
+        0,
+      );
+      expect(gap).toBeLessThanOrEqual(8);
+      expect(list.x).toBeGreaterThanOrEqual(frame.x);
+      expect(list.x + list.width).toBeLessThanOrEqual(frame.x + frame.width);
+      expect(list.x).toBeLessThan(trigger.x + trigger.width);
+      expect(list.x + list.width).toBeGreaterThan(trigger.x);
+    }).toPass({ timeout: 5_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toBeHidden();
   }
-}
-
-async function expectListByFieldInSight(
-  page: Page,
-  dialog: Locator,
-  label: string,
-) {
-  await openSelect(page, label);
-  await expect(async () => {
-    const [list, trigger, frame] = await Promise.all([
-      page.getByRole('listbox').boundingBox(),
-      field(page, label).boundingBox(),
-      dialog.boundingBox(),
-    ]);
-    if (!list || !trigger || !frame) throw new Error('nothing in sight');
-    // Over the field, or right under or over it.
-    const gap = Math.max(
-      list.y - (trigger.y + trigger.height),
-      trigger.y - (list.y + list.height),
-      0,
-    );
-    expect(gap).toBeLessThanOrEqual(8);
-    expect(list.x).toBeGreaterThanOrEqual(frame.x);
-    expect(list.x + list.width).toBeLessThanOrEqual(frame.x + frame.width);
-    expect(list.x).toBeLessThan(trigger.x + trigger.width);
-    expect(list.x + list.width).toBeGreaterThan(trigger.x);
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('listbox')).toBeHidden();
+  if (size) await page.setViewportSize(size);
 }
 
 /** Opens the calendar of the field "Prazo". */
