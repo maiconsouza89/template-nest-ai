@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import { ChangeRoleAction } from '@/features/organizations/change-role/change-role-action';
-import { OrganizationMembers } from '@/features/organizations/detail/organization-members';
+import { OrganizationMembers } from '@/features/organizations/members/organization-members';
 import { OrganizationTab } from '@/features/organizations/organization-tab';
-import { RemoveMemberAction } from '@/features/organizations/remove-member/remove-member-action';
 
 export const instant = false;
 
@@ -18,20 +16,6 @@ export default function OrganizationMembersPage({
         <OrganizationMembers
           organization={organization}
           searchParams={searchParams}
-          memberActions={(member) => (
-            <>
-              <RemoveMemberAction
-                organization={organization}
-                member={member}
-                searchParams={searchParams}
-              />
-              <ChangeRoleAction
-                organization={organization}
-                member={member}
-                searchParams={searchParams}
-              />
-            </>
-          )}
         />
       )}
     </OrganizationTab>
