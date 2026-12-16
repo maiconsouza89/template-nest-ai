@@ -103,3 +103,19 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** Aprovar: contrato e plano da 08-web-perfil, com as três ações previstas.
 - **Respondida em:** 2026-12-16T19:07:47Z
+
+## Q-015 · pergunta · plan
+- **Quando:** 2026-12-16T19:52:27Z
+- **Texto:** A onda 4 tem uma task só, a 09-web-seguranca. Onde ela roda?
+- **Opções:** A: na worktree principal, direto na branch spec/005-conta-redesign | B: numa worktree própria, com merge depois
+- **Recomendada:** A
+- **Define:** single_worktree=main
+- **Resposta:** A: na worktree principal, direto na branch spec/005-conta-redesign.
+- **Respondida em:** 2026-12-16T19:58:27Z
+
+## Q-016 · gate · plan
+- **Quando:** 2026-12-16T19:52:27Z
+- **Texto:** Onda 4: contrato e plano da 09-web-seguranca, com as duas ações previstas (a regra da senha nova em src/lib/form/new-password.ts, sem mudar textos nem limites do cadastro e da redefinição; o web repassa o User-Agent do navegador em toda chamada à API, cortado em 512 caracteres), a sessão já encerrada (404) voltando com 'Sessão encerrada', o login quando a troca de senha responde sem cookie novo, e o controle GET /__sessions na API falsa. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-4
+- **Resposta:** Aprovar: contrato e plano da 09-web-seguranca, com as duas ações previstas.
+- **Respondida em:** 2026-12-16T19:58:28Z

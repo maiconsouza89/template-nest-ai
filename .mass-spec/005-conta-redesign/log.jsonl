@@ -128,3 +128,12 @@
 {"ts": "2026-12-16T19:38:30Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "8d944d430da76c2416bc85b142f6814222db0ad8", "detail": "verify"}
 {"ts": "2026-12-16T19:49:00Z", "event": "return", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "8d944d430da76c2416bc85b142f6814222db0ad8", "detail": "verify accepted"}
 {"ts": "2026-12-16T19:49:05Z", "event": "merge", "spec": "005-conta-redesign", "task": "08-web-perfil", "commit": "eaf4b62b0eea4f0e04a5cf9e3e58f7b92a1b967e", "detail": "spec/005-conta-redesign → spec/005-conta-redesign"}
+{"ts": "2026-12-16T19:49:05Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec implement → plan (onda 4)"}
+{"ts": "2026-12-16T19:52:27Z", "event": "question", "spec": "005-conta-redesign", "task": "09-web-seguranca", "detail": "Q-09-001 (pergunta)"}
+{"ts": "2026-12-16T19:52:27Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-015 (pergunta)"}
+{"ts": "2026-12-16T19:52:27Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-016 (gate)"}
+{"ts": "2026-12-16T19:58:02Z", "event": "answer", "spec": "005-conta-redesign", "task": "09-web-seguranca", "detail": "Q-09-001"}
+{"ts": "2026-12-16T19:58:27Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-015 set single_worktree=main"}
+{"ts": "2026-12-16T19:58:28Z", "event": "approve", "spec": "005-conta-redesign", "detail": "wave-4"}
+{"ts": "2026-12-16T19:58:28Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-016"}
+{"ts": "2026-12-16T19:58:28Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec plan → implement (onda 4)"}

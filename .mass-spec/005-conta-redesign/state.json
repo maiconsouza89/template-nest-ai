@@ -2,7 +2,7 @@
   "spec": "005-conta-redesign",
   "title": "Fatia Conta do redesign: perfil com nome, troca de senha, sessões ativas e exclusão da conta",
   "phase": "implement",
-  "wave": 3,
+  "wave": 4,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/005-conta-redesign",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-014",
       "at": "2026-12-16T19:07:47Z"
+    },
+    "wave-4": {
+      "question": "Q-016",
+      "at": "2026-12-16T19:58:28Z"
     }
   },
   "tasks": {
@@ -83,12 +87,13 @@
   "in_flight": [],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
-    "head": "e7f966b6c009f6691d9b95e6d4a6b603e805533a",
+    "head": "a56339a03ffa9bba58b5eb9c8acc8585e2d562fe",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "09-web-seguranca",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 09-web-seguranca"
     }
   ]
 }
