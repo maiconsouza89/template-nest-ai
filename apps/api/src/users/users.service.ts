@@ -30,6 +30,10 @@ function toUserAccount(user: User): UserAccount {
   };
 }
 
+function toUserCredentials(user: User): UserCredentials {
+  return { id: user.id, email: user.email, passwordHash: user.passwordHash };
+}
+
 @Injectable()
 export class UsersService {
   constructor(private readonly users: UsersRepository) {}
@@ -56,17 +60,25 @@ export class UsersService {
     email: string,
   ): Promise<UserCredentials | undefined> {
     const user = await this.users.findByEmail(normalizeEmail(email));
-    return (
-      user && {
-        id: user.id,
-        email: user.email,
-        passwordHash: user.passwordHash,
-      }
-    );
+    return user && toUserCredentials(user);
+  }
+
+  async findCredentialsById(id: string): Promise<UserCredentials | undefined> {
+    const user = await this.users.findById(id);
+    return user && toUserCredentials(user);
   }
 
   setPasswordHash(id: string, passwordHash: string): Promise<void> {
     return this.users.setPasswordHash(id, passwordHash);
+  }
+
+  /** `false` when the hash is no longer `currentHash`: changed meanwhile. */
+  replacePasswordHash(
+    id: string,
+    currentHash: string,
+    passwordHash: string,
+  ): Promise<boolean> {
+    return this.users.replacePasswordHash(id, currentHash, passwordHash);
   }
 
   /** Resolves `false` when `email` is no longer the address of the user. */

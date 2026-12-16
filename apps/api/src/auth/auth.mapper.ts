@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// The rule of a new password, at the sign-up, a reset and a change by the
+// account (`account`): length only, no composition rules (NIST SP 800-63B).
+export const newPasswordSchema = z.string().min(12).max(128);
+
 // The bodies of the responses of `auth`, and their OpenAPI components; the
 // types the controller returns come from them. The account of the sign-up
 // and of the login is the `UserResponse` of `users`.

@@ -29,6 +29,12 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               token of an email, once, ends its sessions
 //                               and sends the email that tells it;
 //   GET  /api/v1/users/me       the account of the session of the cookie;
+//   POST /api/v1/users/me/password  (03-api-senha) with the current
+//                               password of the account, sets the new one:
+//                               204, the session of the request under a new
+//                               cookie, the other sessions of the account
+//                               ended, and the email that tells it; 422
+//                               invalid_password with another;
 //   POST /api/v1/organizations/invitations/preview  the invitation of a
 //                               token, without spending it;
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
@@ -641,7 +647,7 @@ const initialAccounts = () =>
   );
 
 /** Whether the API takes `password` as a new one. */
-const isNewPassword = (password: unknown) =>
+const isNewPassword = (password: unknown): password is string =>
   typeof password === 'string' &&
   password.length >= 12 &&
   password.length <= 128;
@@ -1338,6 +1344,31 @@ export async function startFakeApi(
     if (path === '/api/v1/users/me' && method === 'GET') {
       const current = authenticate();
       return current ? json(200, current.user) : unauthorized();
+    }
+
+    // (03-api-senha)
+    if (path === '/api/v1/users/me/password' && method === 'POST') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      const { currentPassword, newPassword } = await readJson(req);
+      if (typeof currentPassword !== 'string') {
+        return invalid('currentPassword');
+      }
+      if (!isNewPassword(newPassword)) return invalid('newPassword');
+      if (currentPassword !== current.password) {
+        return problem(422, 'invalid_password', 'The password is incorrect.');
+      }
+      current.password = newPassword;
+      const { email } = current.user;
+      // As the API: the session of the request goes on under a new token,
+      // and every other session of the account ends.
+      endSessionsOf(email);
+      const token = openSession(email);
+      emails.push({ kind: 'password-changed', to: email });
+      res.writeHead(204, {
+        'Set-Cookie': `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      });
+      return void res.end();
     }
 
     if (

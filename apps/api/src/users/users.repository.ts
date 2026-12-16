@@ -80,6 +80,23 @@ export class UsersRepository {
       .where(eq(users.id, id));
   }
 
+  /**
+   * One conditional write: `false` when the hash is no longer `currentHash`,
+   * changed by another request since it was read.
+   */
+  async replacePasswordHash(
+    id: string,
+    currentHash: string,
+    passwordHash: string,
+  ): Promise<boolean> {
+    const updated = await this.txHost.tx
+      .update(users)
+      .set({ passwordHash })
+      .where(and(eq(users.id, id), eq(users.passwordHash, currentHash)))
+      .returning({ id: users.id });
+    return updated.length === 1;
+  }
+
   async setEmailVerified(id: string, email: string): Promise<boolean> {
     // One conditional write: a link mailed to an address the user has since
     // changed verifies nothing.

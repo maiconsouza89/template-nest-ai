@@ -143,6 +143,43 @@ describe('UsersRepository', () => {
     });
   });
 
+  describe('replacePasswordHash', () => {
+    it('replaces the hash of that user only, while it is the one read', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'hash', 'new'),
+      ).resolves.toBe(true);
+
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        passwordHash: 'new',
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves false and changes nothing once the hash changed', async () => {
+      const ana = await create('ana@example.com');
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'stale', 'new'),
+      ).resolves.toBe(false);
+
+      await expect(repository.findById(ana.id)).resolves.toEqual(ana);
+    });
+
+    it('lets only one of two simultaneous changes from the same hash through', async () => {
+      const ana = await create('ana@example.com');
+
+      const results = await Promise.all([
+        repository.replacePasswordHash(ana.id, 'hash', 'first'),
+        repository.replacePasswordHash(ana.id, 'hash', 'second'),
+      ]);
+
+      expect(results.filter(Boolean)).toHaveLength(1);
+    });
+  });
+
   describe('setRoleByEmail', () => {
     it('changes the role of that user only', async () => {
       const ana = await create('ana@example.com');

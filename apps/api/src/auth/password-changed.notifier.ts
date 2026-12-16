@@ -16,9 +16,10 @@ const changedAtFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 
 /**
- * Mails "Sua senha foi alterada" after a reset link set a new password, on
- * the `password-reset` event of `@nestjs/authentication`. The mail is sent
- * after the reset answered: a failure is logged, and the new password stays.
+ * Mails "Sua senha foi alterada" after a new password: set by a reset link,
+ * on the `password-reset` event of `@nestjs/authentication`, or by the
+ * account itself, through `passwordChanged()`. The mail is sent after the
+ * change answered: a failure is logged, and the new password stays.
  */
 @Injectable()
 export class PasswordChangedNotifier implements OnModuleInit, OnModuleDestroy {
@@ -35,16 +36,19 @@ export class PasswordChangedNotifier implements OnModuleInit, OnModuleDestroy {
     // `AuthenticationEvents` completes the stream on shutdown.
     this.events.events$
       .pipe(filter((event) => event.type === 'password-reset'))
-      .subscribe(({ userId }) => {
-        const work = this.notify(userId).catch((error: unknown) =>
-          this.logger.error(
-            { err: error, userId },
-            'Could not mail that the password was changed',
-          ),
-        );
-        this.inFlight.add(work);
-        void work.finally(() => this.inFlight.delete(work));
-      });
+      .subscribe(({ userId }) => this.passwordChanged(userId));
+  }
+
+  /** Mails the account, without waiting for the mail: it returns at once. */
+  passwordChanged(userId: string): void {
+    const work = this.notify(userId).catch((error: unknown) =>
+      this.logger.error(
+        { err: error, userId },
+        'Could not mail that the password was changed',
+      ),
+    );
+    this.inFlight.add(work);
+    void work.finally(() => this.inFlight.delete(work));
   }
 
   /** Waits for the mails still being sent, so a shutdown does not drop them. */

@@ -125,6 +125,17 @@ export async function sessionCookie(
   return cookie.split(';')[0]!;
 }
 
+/**
+ * The session cookie a response sets, as the web keeps it: without its
+ * attributes.
+ */
+export function cookieOf(res: { headers: Record<string, unknown> }): string {
+  const setCookie = [res.headers['set-cookie'] ?? []].flat() as string[];
+  const session = setCookie.find((line) => line.startsWith('__Host-sid='));
+  if (!session) throw new Error('No session cookie in the response.');
+  return session.split(';')[0]!;
+}
+
 // An account and its session, without the cost of the sign-up and login
 // routes. `cookie` goes in the `Cookie` header.
 export async function signIn(

@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
 import { PasswordChangedNotifier } from '../src/auth/password-changed.notifier.js';
 import {
+  cookieOf,
   createTestApp,
   logs,
   mailbox,
@@ -34,14 +35,6 @@ describe('Authentication (e2e)', () => {
     post('login', { email, password });
   const me = (cookie: string) =>
     request(app.getHttpServer()).get('/api/v1/users/me').set('Cookie', cookie);
-  // The session cookie a response sets, as the web keeps it: without its
-  // attributes.
-  const cookieOf = (res: request.Response): string => {
-    const setCookie = [res.headers['set-cookie'] ?? []].flat() as string[];
-    const session = setCookie.find((line) => line.startsWith('__Host-sid='));
-    if (!session) throw new Error('No session cookie in the response.');
-    return session.split(';')[0]!;
-  };
   // The token of the link to `page` in the latest mail sent to the address.
   const mailedToken = (email: string, page: string): string =>
     mailbox(app)

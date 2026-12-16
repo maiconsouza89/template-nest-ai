@@ -1,7 +1,5 @@
 import { z } from 'zod';
-
-// Length only, no composition rules (NIST SP 800-63B).
-const newPasswordSchema = z.string().min(12).max(128);
+import { newPasswordSchema } from './auth.mapper.js';
 
 const credentialsSchema = z.object({
   email: z.email().max(254),
