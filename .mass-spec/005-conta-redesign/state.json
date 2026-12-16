@@ -49,16 +49,37 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/04-api-sessoes",
       "branch": "task/005-conta-redesign/04-api-sessoes",
       "base": "9383bd4a28f700e7e67fe45591c2acf38acafca8",
-      "merged": false
+      "merged": true
     },
     "05-api-exclusao": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/05-api-exclusao",
       "branch": "task/005-conta-redesign/05-api-exclusao",
       "base": "c431b60f1de53ba8ad7adeed9b6ae1b051578352",
+      "merged": true
+    },
+    "06-web-cadastro": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/06-web-cadastro",
+      "branch": "task/005-conta-redesign/06-web-cadastro",
+      "base": "7bde7bcde0e87f347cd09083ce8735bdba3d3f0d",
+      "merged": false
+    },
+    "07-web-pessoas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas",
+      "branch": "task/005-conta-redesign/07-web-pessoas",
+      "base": "74b238243c9e970fb9747d79a8e4916b465e1df4",
       "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "verify",
+      "task": "07-web-pessoas",
+      "round": 1,
+      "head": "533a7adadef240eb975393cd400de29466b7dea4",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas/.mass-spec/005-conta-redesign/tasks/07-web-pessoas/briefings/verify-round-01.md",
+      "at": "2026-12-16T18:39:38Z"
+    }
+  ],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
     "head": "1d6dcbf4b55034f58e27fae37b689f9f42f81d1e",
@@ -66,16 +87,12 @@
   },
   "next": [
     {
-      "task": "04-api-sessoes",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 04-api-sessoes --type implement e disparar o implementador com o briefing."
-    },
-    {
-      "task": "05-api-exclusao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-api-exclusao --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "06-web-cadastro",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-cadastro"
+      "do": "Fazer o merge de task/005-conta-redesign/06-web-cadastro em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-cadastro merged"
+    },
+    {
+      "task": "07-web-pessoas",
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas fixing"
     }
   ]
 }

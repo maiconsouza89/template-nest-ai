@@ -1,0 +1,2 @@
+ALTER TABLE "organization_invitations" ALTER COLUMN "invited_by" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "organization_invitations" DROP CONSTRAINT "organization_invitations_invited_by_users_id_fkey", ADD CONSTRAINT "organization_invitations_invited_by_users_id_fkey" FOREIGN KEY ("invited_by") REFERENCES "users"("id") ON DELETE SET NULL;

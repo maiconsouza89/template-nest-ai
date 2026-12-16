@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
   createServer,
   type IncomingHttpHeaders,
@@ -48,6 +48,33 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               cookie, the other sessions of the account
 //                               ended, and the email that tells it; 422
 //                               invalid_password with another;
+//   GET  /api/v1/users/me/sessions  (04-api-sessoes) the live sessions of
+//                               the account, with `browser`, `os` and
+//                               `current`: the one of the request first,
+//                               then the others from the latest
+//                               `lastActiveAt`;
+//   DELETE /api/v1/users/me/sessions/:sessionId  (04-api-sessoes) ends a
+//                               session of the account: 204; 400
+//                               current_session for the one of the
+//                               request; 404 session_not_found for one of
+//                               another account, ended or unknown; 400 for
+//                               an id that is not a session id;
+//   DELETE /api/v1/users/me/sessions  (04-api-sessoes) ends every session
+//                               of the account but the one of the request;
+//   GET  /api/v1/users/me/deletion  (05-api-exclusao) the organizations the
+//                               account is the only owner of, with other
+//                               members, and the ones it is the only member
+//                               of, from their members;
+//   DELETE /api/v1/users/me     (05-api-exclusao) with the password of the
+//                               account, deletes it: 204, the organizations
+//                               it is the only member of gone with their
+//                               tasks and invitations, it out of the
+//                               others, its tasks without author, its
+//                               invitations with `invitedBy: null`, its
+//                               sessions ended and the cookie cleared, and
+//                               the email that tells it; 422
+//                               invalid_password with another, 409
+//                               sole_owner while an organization blocks;
 //   POST /api/v1/organizations/invitations/preview  the invitation of a
 //                               token, without spending it;
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
@@ -164,14 +191,23 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__auth/revoke             ends every session, as a password reset;
 //   POST   /__auth/unverify { "email" }  the email of the account is no
 //                                     longer verified;
+//   POST   /__sessions { "email", "browser"?, "os"?, "lastActiveAt"? }
+//                                     (04-api-sessoes) one more session of
+//                                     the account, as from another browser:
+//                                     201 { "id", "token" }; the sessions
+//                                     of the logins have no browser nor
+//                                     system;
 //   PATCH  /__accounts { "email", "name" }  (02-api-nome) the account of
 //                                     `email` gets `name`, or none with
 //                                     `null`; the accounts of
 //                                     `FAKE_ACCOUNTS` start without one;
 //   POST   /__invitations { "email", "organizationId"?, "role"?,
-//            "expiresAt"? }           ana invites `email`, by default to Acme,
-//                                     as a member, for 7 days: the invitation
-//                                     email of it; 201 { "id", "token" };
+//            "expiresAt"?, "invitedBy"? }  ana invites `email`, by default
+//                                     to Acme, as a member, for 7 days: the
+//                                     invitation email of it; 201 { "id",
+//                                     "token" }; (05-api-exclusao) with
+//                                     `"invitedBy": null`, the invitation of
+//                                     an account deleted since;
 //   POST   /__invitations/fail-next   (05-convidar) the email of the next
 //                                     invitation fails: 503, and no
 //                                     invitation stays;
@@ -242,8 +278,30 @@ export interface FakeSession {
   ended: boolean;
 }
 
+/**
+ * (04-api-sessoes) A session as the fake keeps it: with what the list of the
+ * account answers. `GET /__auth` lists it as a `FakeSession`.
+ */
+interface StoredSession extends FakeSession {
+  /** The SHA-256 of its token, base64url, as the API names it. */
+  id: string;
+  browser: string | null;
+  os: string | null;
+  createdAt: string;
+  lastActiveAt: string;
+}
+
+/** The id of the session of `token`, as the API makes it. */
+const sessionIdOf = (token: string) =>
+  createHash('sha256').update(token).digest('base64url');
+
+/** The pattern of a session id: a SHA-256 in base64url. */
+const SESSION_ID = /^[A-Za-z0-9_-]{43}$/;
+
 /** The cookie of the session, as the API names it. */
 const SESSION_COOKIE = '__Host-sid';
+// The `Set-Cookie` that clears it: a logout, a deleted account.
+const CLEARED_SESSION_COOKIE = `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
 
 /** The lifetime of a session, in seconds: the absolute one of the API. */
 export const FAKE_SESSION_MAX_AGE = 7 * 24 * 60 * 60;
@@ -258,9 +316,16 @@ export interface FakeRequest {
 /** An email the API sent: what Mailpit would show. */
 export interface FakeEmail {
   kind:
-    'email-verification' | 'password-reset' | 'password-changed' | 'invitation';
+    | 'email-verification'
+    | 'password-reset'
+    | 'password-changed'
+    | 'invitation'
+    | 'account-deleted';
   to: string;
-  /** The `token` of the link of the email; none in `password-changed`. */
+  /**
+   * The `token` of the link of the email; none in `password-changed` and
+   * `account-deleted`.
+   */
   token?: string;
 }
 
@@ -846,7 +911,7 @@ export async function startFakeApi(
       }
     }
     for (const invitation of invitations.values()) {
-      if (invitation.invitedBy.email === email) {
+      if (invitation.invitedBy?.email === email) {
         invitation.invitedBy = { ...invitation.invitedBy, name };
       }
     }
@@ -935,12 +1000,55 @@ export async function startFakeApi(
   // By the token of a reset email that still works: whose it is.
   const resetTokens = new Map<string, string>();
   // By the token of its cookie: whose it is, and whether it ended.
-  const sessions = new Map<string, FakeSession>();
+  const sessions = new Map<string, StoredSession>();
   /** Opens a session of `email`, and gives back the token of its cookie. */
-  const openSession = (email: string): string => {
+  const openSession = (
+    email: string,
+    {
+      browser = null,
+      os = null,
+      lastActiveAt,
+    }: Partial<Pick<StoredSession, 'browser' | 'os' | 'lastActiveAt'>> = {},
+  ): string => {
     const token = randomBytes(32).toString('base64url');
-    sessions.set(token, { email, ended: false });
+    const now = new Date().toISOString();
+    sessions.set(token, {
+      email,
+      ended: false,
+      id: sessionIdOf(token),
+      browser,
+      os,
+      createdAt: now,
+      lastActiveAt: lastActiveAt ?? now,
+    });
     return token;
+  };
+  /** A session as `GET /__auth` lists it. */
+  const reported = ({ email, ended }: StoredSession): FakeSession => ({
+    email,
+    ended,
+  });
+  /**
+   * (05-api-exclusao) What deleting the account of `email` would do to its
+   * organizations, from their members, as the API answers it.
+   */
+  const deletionOf = (
+    email: string,
+  ): Schemas['AccountDeletionPreviewResponse'] => {
+    const own = organizations.flatMap((each) => asSeenBy(each, email) ?? []);
+    const named = ({ id, name }: (typeof own)[number]) => ({ id, name });
+    return {
+      // As the API: the only owner, with other members.
+      blockingOrganizations: own
+        .filter(
+          ({ role, ownerCount, memberCount }) =>
+            role === 'owner' && ownerCount === 1 && memberCount > 1,
+        )
+        .map(named),
+      organizationsToDelete: own
+        .filter(({ memberCount }) => memberCount === 1)
+        .map(named),
+    };
   };
   /** Ends every session of the account of `email`. */
   const endSessionsOf = (email: string) => {
@@ -1021,14 +1129,24 @@ export async function startFakeApi(
         ?.split(';')
         .map((pair) => pair.trim().split('='))
         .find(([name]) => name === SESSION_COOKIE)?.[1];
-    /** The account of the session of the request, if it goes on. */
-    const authenticate = (): Account | undefined => {
+    /** The session of the request, if it goes on, marked active. */
+    const currentSession = (): StoredSession | undefined => {
       const token = sessionToken();
       const session = token ? sessions.get(token) : undefined;
-      return session && !session.ended
-        ? accounts.get(session.email)
-        : undefined;
+      if (!session || session.ended) return undefined;
+      session.lastActiveAt = new Date().toISOString();
+      return session;
     };
+    /** The account of the session of the request, if it goes on. */
+    const authenticate = (): Account | undefined => {
+      const session = currentSession();
+      return session && accounts.get(session.email);
+    };
+    /** (04-api-sessoes) The sessions of the account of `email` that go on. */
+    const liveSessionsOf = (email: string): StoredSession[] =>
+      [...sessions.values()].filter(
+        (session) => session.email === email && !session.ended,
+      );
 
     // ── The routes the tests drive it through ─────────────────────────────
     if (path === '/__state' && method === 'POST') {
@@ -1041,7 +1159,7 @@ export async function startFakeApi(
     }
     if (path === '/__auth/revoke' && method === 'POST') {
       for (const session of sessions.values()) session.ended = true;
-      return json(200, { sessions: [...sessions.values()] });
+      return json(200, { sessions: [...sessions.values()].map(reported) });
     }
     if (path === '/__auth/unverify' && method === 'POST') {
       const { email } = await readJson(req);
@@ -1050,6 +1168,19 @@ export async function startFakeApi(
       if (!unverified) return json(400, { error: `No account: ${email}` });
       unverified.user = { ...unverified.user, emailVerified: false };
       return json(200, unverified.user);
+    }
+    // 04-api-sessoes
+    if (path === '/__sessions' && method === 'POST') {
+      const { email, browser, os, lastActiveAt } = await readJson(req);
+      if (typeof email !== 'string' || !accounts.has(email)) {
+        return json(400, { error: `No account: ${String(email)}` });
+      }
+      const token = openSession(email, {
+        browser: (browser as string | undefined) ?? null,
+        os: (os as string | undefined) ?? null,
+        lastActiveAt: lastActiveAt as string | undefined,
+      });
+      return json(201, { id: sessionIdOf(token), token });
     }
     // 02-api-nome
     if (path === '/__accounts' && method === 'PATCH') {
@@ -1069,6 +1200,7 @@ export async function startFakeApi(
         organizationId = FAKE_ORGANIZATION.id,
         role = 'member',
         expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+        invitedBy,
       } = await readJson(req);
       if (typeof email !== 'string') {
         return json(400, { error: 'Invite with an email.' });
@@ -1078,7 +1210,7 @@ export async function startFakeApi(
         organizationId: organizationId as string,
         email,
         role: role as Invitation['role'],
-        invitedBy: personOf('ana@example.com'),
+        invitedBy: invitedBy === null ? null : personOf('ana@example.com'),
         expiresAt: expiresAt as string,
       });
       return json(201, { id: invitation.id, token });
@@ -1226,7 +1358,7 @@ export async function startFakeApi(
         resetTokens.clear();
       }
       const report: FakeAuthReport = {
-        sessions: [...sessions.values()],
+        sessions: [...sessions.values()].map(reported),
         emails,
         memberships: organizations.flatMap(({ id, members }) =>
           members.map(({ email, role }) => ({
@@ -1334,7 +1466,7 @@ export async function startFakeApi(
       if (!authenticate()) return unauthorized();
       sessions.get(sessionToken()!)!.ended = true;
       res.writeHead(204, {
-        'Set-Cookie': `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+        'Set-Cookie': CLEARED_SESSION_COOKIE,
       });
       return void res.end();
     }
@@ -1442,6 +1574,106 @@ export async function startFakeApi(
       res.writeHead(204, {
         'Set-Cookie': `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
       });
+      return void res.end();
+    }
+
+    // (05-api-exclusao). No verified email needed.
+    if (path === '/api/v1/users/me/deletion' && method === 'GET') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      return json(200, deletionOf(current.user.email));
+    }
+    if (path === '/api/v1/users/me' && method === 'DELETE') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      const { password } = await readJson(req);
+      if (typeof password !== 'string') return invalid('password');
+      if (password !== current.password) {
+        return problem(422, 'invalid_password', 'The password is incorrect.');
+      }
+      const { email } = current.user;
+      const preview = deletionOf(email);
+      if (preview.blockingOrganizations.length > 0) {
+        return problem(
+          409,
+          'sole_owner',
+          'The account is the only owner of organizations with other members.',
+        );
+      }
+      const deleted = new Set(
+        preview.organizationsToDelete.map(({ id }) => id),
+      );
+      organizations = organizations.filter((each) => !deleted.has(each.id));
+      tasks = tasks.filter((each) => !deleted.has(each.organizationId));
+      dropInvitationsWhere((each) => deleted.has(each.organizationId));
+      for (const each of organizations) {
+        each.members = each.members.filter((member) => member.email !== email);
+        unassign(each.id, email);
+      }
+      // As the API: the tasks and the invitations of the account stay.
+      for (const each of tasks) {
+        if (each.author?.email === email) each.author = null;
+      }
+      for (const each of invitations.values()) {
+        if (each.invitedBy?.email === email) each.invitedBy = null;
+      }
+      accounts.delete(email);
+      endSessionsOf(email);
+      emails.push({ kind: 'account-deleted', to: email });
+      res.writeHead(204, {
+        'Set-Cookie': CLEARED_SESSION_COOKIE,
+      });
+      return void res.end();
+    }
+
+    // (04-api-sessoes)
+    if (path === '/api/v1/users/me/sessions') {
+      const own = currentSession();
+      if (!own) return unauthorized();
+      const others = liveSessionsOf(own.email).filter(
+        (session) => session !== own,
+      );
+      if (method === 'GET') {
+        others.sort((a, b) => b.lastActiveAt.localeCompare(a.lastActiveAt));
+        const body: Schemas['SessionListResponse'] = {
+          // As the API: named fields, the email and `ended` left out.
+          items: [own, ...others].map((session) => ({
+            id: session.id,
+            current: session === own,
+            browser: session.browser,
+            os: session.os,
+            createdAt: session.createdAt,
+            lastActiveAt: session.lastActiveAt,
+          })),
+        };
+        return json(200, body);
+      }
+      if (method === 'DELETE') {
+        for (const session of others) session.ended = true;
+        res.writeHead(204);
+        return void res.end();
+      }
+    }
+    const endedSession = /^\/api\/v1\/users\/me\/sessions\/([^/]+)$/.exec(path);
+    if (endedSession && method === 'DELETE') {
+      const own = currentSession();
+      if (!own) return unauthorized();
+      const sessionId = endedSession[1]!;
+      if (!SESSION_ID.test(sessionId)) return invalid('sessionId');
+      if (sessionId === own.id) {
+        return problem(
+          400,
+          'current_session',
+          'The session of the request is ended by signing out.',
+        );
+      }
+      const ended = liveSessionsOf(own.email).find(
+        ({ id }) => id === sessionId,
+      );
+      if (!ended)
+        return problem(404, 'session_not_found', 'Session not found.');
+      ended.ended = true;
+      res.writeHead(204);
       return void res.end();
     }
 
@@ -1651,7 +1883,7 @@ export async function startFakeApi(
       dropInvitationsWhere(
         (each) =>
           each.organizationId === read.found.id &&
-          each.invitedBy.id === transferring.user.id &&
+          each.invitedBy?.id === transferring.user.id &&
           each.role === 'admin',
       );
       return json(200, asSeenBy(read.found, transferring.user.email));

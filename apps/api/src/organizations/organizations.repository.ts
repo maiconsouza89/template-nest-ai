@@ -158,6 +158,19 @@ export class OrganizationsRepository {
     return toPage(rows, limit);
   }
 
+  /** Every organization of the member, by id: no page. */
+  async findAllForMember(userId: string): Promise<MemberOrganization[]> {
+    return this.txHost.tx
+      .select(memberOrganizationColumns)
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizations.id, organizationMembers.organizationId),
+      )
+      .where(eq(organizationMembers.userId, userId))
+      .orderBy(asc(organizationMembers.organizationId));
+  }
+
   async rename(organizationId: string, name: string): Promise<void> {
     await this.txHost.tx
       .update(organizations)
