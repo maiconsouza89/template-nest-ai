@@ -7,6 +7,7 @@ import {
   chooseOption,
   chosenOption,
   createOrganization,
+  expectListByField,
   main,
   memberMenuButton,
   membersOf,
@@ -116,6 +117,7 @@ test('CA-16: changes the role through the dialog', async ({ page }) => {
   const urls = trackUrls(page);
   await openWithBia(page);
   const dialog = await openChangeRole(page, BIA);
+  await expectListByField(page, dialog, 'Papel');
 
   await chooseOption(page, 'Papel', 'Administrador');
   await dialog.getByRole('button', { name: 'Salvar' }).click();

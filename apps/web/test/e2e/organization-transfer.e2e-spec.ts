@@ -8,6 +8,7 @@ import {
   chosenOption,
   dangerCard,
   dropMember,
+  expectListByField,
   main,
   membersOf,
   openDangerDialog,
@@ -77,6 +78,7 @@ test('CA-27: transfers the ownership to the member chosen', async ({
   // The first candidate, in the order of the emails.
   await expect(chosenOption(page, NEW_OWNER)).toHaveText(BIA);
   expect(await violationsOf(page)).toEqual([]);
+  await expectListByField(page, dialog, NEW_OWNER);
 
   await openSelect(page, NEW_OWNER);
   await expect(page.getByRole('option')).toHaveText([BIA, CAIO]);

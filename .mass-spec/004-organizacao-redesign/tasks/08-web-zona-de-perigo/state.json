@@ -1,7 +1,10 @@
 {
   "task": "08-web-zona-de-perigo",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "876c3e5164b85912eaa4fec4b6ad6b885a55273e"
+  },
+  "proposals": [],
+  "last_return": "Commits 5e3cfcf (refactor(web): FieldSelect para components/form) e 876c3e5 (feat(web/organizations)): Zona de perigo com três cartões e danger-card.tsx (TRANSFER_CARD_ID); leave com alert dialog e Dialog do único owner (sem ?leave=1), transfer com FieldSelect dos não owners (lê 100 membros), delete com Excluir travado até o nome bater e organizationDeletedPath; already_owner, aviso ownership-transferred, ownershipTransferredPath; e2e organization-transfer e organization-delete. Checks todos passando (portas 3918/4918). Desvios: e-mail do aviso por um campo oculto por candidato (email:<userId>) em vez de um campo único, que depende do onValueChange da 07; uma linha em test/e2e/organization-roles.e2e-spec.ts (arquivo da 07): Sair da organização virou botão; helpers activeOrganization, dangerCard e openDangerDialog no fim de support.ts; descrição do cartão trocada pelo texto sem candidatos e por 'Não foi possível carregar os membros.' (frame 386:7515); nada novo na fake-api. /simplify não aplicado: alerta de erro repetido nos diálogos, código em comum com list-assignable-members, userIdOf em unit-api."
 }
