@@ -201,6 +201,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     `email` gets `name`, or none with
 //                                     `null`; the accounts of
 //                                     `FAKE_ACCOUNTS` start without one;
+//                                     (08-web-perfil) with `"role"`, `user`
+//                                     or `admin`, its role in the system,
+//                                     and `name` may be left out;
 //   POST   /__invitations { "email", "organizationId"?, "role"?,
 //            "expiresAt"?, "invitedBy"? }  ana invites `email`, by default
 //                                     to Acme, as a member, for 7 days: the
@@ -1184,14 +1187,21 @@ export async function startFakeApi(
     }
     // 02-api-nome
     if (path === '/__accounts' && method === 'PATCH') {
-      const { email, name } = await readJson(req);
+      // (08-web-perfil) `role`; `name` may be left out when it comes.
+      const { email, name, role } = await readJson(req);
       if (typeof email !== 'string' || !accounts.has(email)) {
         return json(400, { error: `No account: ${String(email)}` });
       }
-      if (name !== null && typeof name !== 'string') {
-        return json(400, { error: 'Name the account, or send null.' });
+      if (role !== undefined && role !== 'user' && role !== 'admin') {
+        return json(400, { error: 'The role of the system: user or admin.' });
       }
-      rename(email, name);
+      if (name !== undefined || role === undefined) {
+        if (name !== null && typeof name !== 'string') {
+          return json(400, { error: 'Name the account, or send null.' });
+        }
+        rename(email, name);
+      }
+      if (role !== undefined) accounts.get(email)!.user.role = role;
       return json(200, accounts.get(email)!.user);
     }
     if (path === '/__invitations' && method === 'POST') {

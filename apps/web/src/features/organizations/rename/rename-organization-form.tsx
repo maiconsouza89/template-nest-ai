@@ -1,18 +1,13 @@
 'use client';
 
-import {
-  type RefObject,
-  useActionState,
-  useCallback,
-  useRef,
-  useSyncExternalStore,
-} from 'react';
+import { useActionState, useRef } from 'react';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { useFieldValue } from '@/lib/form/use-field-value';
 import type { Organization } from '../organization';
 import { OrganizationActionError } from '../organization-action-error';
 import {
@@ -23,26 +18,6 @@ import {
 } from '../organization-name';
 import { renameOrganizationAction } from './actions';
 import { initialRenameState } from './rename-form-state';
-
-/**
- * What the field of `ref` holds now, as typed, even before React hydrated
- * the page or as the browser restored it; `null` in the HTML of the server.
- */
-function useFieldValue(ref: RefObject<HTMLInputElement | null>) {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const input = ref.current;
-      input?.addEventListener('input', onChange);
-      return () => input?.removeEventListener('input', onChange);
-    },
-    [ref],
-  );
-  return useSyncExternalStore(
-    subscribe,
-    () => ref.current?.value ?? null,
-    () => null,
-  );
-}
 
 /**
  * The form that renames the organization, with its name in the field. Save

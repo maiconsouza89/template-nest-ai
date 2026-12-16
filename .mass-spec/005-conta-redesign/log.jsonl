@@ -120,3 +120,7 @@
 {"ts": "2026-12-16T19:08:00Z", "event": "decision", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "Q-05-002 (decisao)"}
 {"ts": "2026-12-16T19:08:00Z", "event": "decision", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-003 (decisao)"}
 {"ts": "2026-12-16T19:08:00Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec plan → implement (onda 3)"}
+{"ts": "2026-12-16T19:08:02Z", "event": "worktree", "spec": "005-conta-redesign", "task": "08-web-perfil", "commit": "f9f2b73685eb28812367bdee182c825563852f6e", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/005-conta-redesign)"}
+{"ts": "2026-12-16T19:08:02Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "08-web-perfil", "round": 1, "commit": "f9f2b73685eb28812367bdee182c825563852f6e", "detail": "implement"}
+{"ts": "2026-12-16T19:29:44Z", "event": "question", "spec": "005-conta-redesign", "task": "08-web-perfil", "detail": "Q-08-001 (pergunta)"}
+{"ts": "2026-12-16T19:30:36Z", "event": "answer", "spec": "005-conta-redesign", "task": "08-web-perfil", "detail": "Q-08-001"}

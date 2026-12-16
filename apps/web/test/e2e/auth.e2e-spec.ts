@@ -58,9 +58,9 @@ test('shows the account, with what the API says about it', async ({ page }) => {
   await signIn(page);
 
   const main = page.getByRole('main');
-  await expect(main.getByText(ANA)).toBeVisible();
-  await expect(main.getByText('Usuário', { exact: true })).toBeVisible();
-  await expect(main.getByText('1 de dezembro de 2026')).toBeVisible();
+  await expect(main.locator('[data-slot="person-email"]')).toHaveText(ANA);
+  await expect(main.getByText('Usuário', { exact: true })).toHaveCount(0);
+  await expect(main.getByText('Conta criada em 01/12/2026')).toBeVisible();
 });
 
 test('refuses a wrong password, keeping the email and not the password', async ({

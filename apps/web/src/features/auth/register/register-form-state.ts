@@ -1,8 +1,10 @@
+import {
+  ACCOUNT_NAME_LIMITS,
+  ACCOUNT_NAME_MESSAGES,
+} from '@/lib/form/account-name';
 import type { FieldMessages, FormState } from '@/lib/form/form-state';
 import {
   EMAIL_MESSAGES,
-  NAME_LIMITS,
-  NAME_MESSAGES,
   NEW_PASSWORD_LIMITS,
   NEW_PASSWORD_MESSAGES,
 } from '../account-fields';
@@ -23,13 +25,13 @@ export const REGISTER_LABELS = {
  * rules are its own, in `apps/api/src/auth/auth.schemas.ts`.
  */
 export const REGISTER_LIMITS = {
-  name: NAME_LIMITS,
+  name: ACCOUNT_NAME_LIMITS,
   email: { maxLength: 254 },
   password: NEW_PASSWORD_LIMITS,
 } satisfies Record<RegisterField, { minLength?: number; maxLength: number }>;
 
 export const REGISTER_MESSAGES = {
-  name: NAME_MESSAGES,
+  name: ACCOUNT_NAME_MESSAGES,
   email: EMAIL_MESSAGES,
   password: { missing: 'Crie uma senha', ...NEW_PASSWORD_MESSAGES },
 } satisfies Record<RegisterField, FieldMessages>;

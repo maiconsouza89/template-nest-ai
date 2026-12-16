@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import {
   Tooltip,
   TooltipContent,
@@ -23,16 +23,21 @@ const SIZES = {
  * Without a name, "Sem nome" in gray: never the email in its place. Both
  * lines are cut with an ellipsis when they do not fit and are whole in a
  * tooltip. Without a person, `empty` alone: an account that was deleted, by
- * default, or "Sem responsável".
+ * default, or "Sem responsável". `nameEnd` and `emailEnd`, such as a badge,
+ * go at the end of the line of the name and of the email.
  */
 export function Person({
   person,
   empty = 'Conta excluída',
   size = 'default',
+  nameEnd,
+  emailEnd,
 }: {
   person: PersonAccount | null;
   empty?: string;
   size?: keyof typeof SIZES;
+  nameEnd?: ReactNode;
+  emailEnd?: ReactNode;
 }) {
   // The tooltip opens in the `main` of the page: in the body, it would be
   // content outside every landmark; in a cell, the table would cut it.
@@ -63,22 +68,26 @@ export function Person({
             />
           }
         >
-          <span
-            data-slot="person-name"
-            className={cn(
-              'truncate',
-              sizes.name,
-              !person.name && 'text-muted-foreground',
-            )}
-          >
-            {personName(person)}
-          </span>{' '}
-          <span
-            data-slot="person-email"
-            className={cn('truncate text-muted-foreground', sizes.email)}
-          >
-            {person.email}
-          </span>
+          <Line end={nameEnd}>
+            <span
+              data-slot="person-name"
+              className={cn(
+                'truncate',
+                sizes.name,
+                !person.name && 'text-muted-foreground',
+              )}
+            >
+              {personName(person)}
+            </span>
+          </Line>{' '}
+          <Line end={emailEnd}>
+            <span
+              data-slot="person-email"
+              className={cn('truncate text-muted-foreground', sizes.email)}
+            >
+              {person.email}
+            </span>
+          </Line>
         </TooltipTrigger>
         <TooltipContent
           container={container}
@@ -88,6 +97,17 @@ export function Person({
           <span>{person.email}</span>
         </TooltipContent>
       </Tooltip>
+    </span>
+  );
+}
+
+/** A line of a person, with what goes at its end, if anything. */
+function Line({ end, children }: { end: ReactNode; children: ReactNode }) {
+  if (!end) return children;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {children}
+      {end}
     </span>
   );
 }

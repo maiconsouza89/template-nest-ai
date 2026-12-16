@@ -1,9 +1,11 @@
 import {
+  accountTabPath,
   actionRefusedPath,
   invitationResentPath,
   invitationSentPath,
   LEFT_ORGANIZATION_NOTICE,
   leftOrganizationPath,
+  PROFILE_SAVED_PATH,
   TASK_ACTION_REFUSED_NOTICE,
   TASK_CREATED_NOTICE,
   TASK_DELETED_NOTICE,
@@ -152,5 +154,24 @@ describe('invitationResentPath', () => {
     expect(invitationResentPath(ORGANIZATION_ID, 'eva@example.com')).toBe(
       `/organizations/${ORGANIZATION_ID}/invitations?notice=invitation-resent&email=eva%40example.com`,
     );
+  });
+});
+
+describe('accountTabPath', () => {
+  it('is the account itself for the tab Profile', () => {
+    expect(accountTabPath('profile')).toBe('/account');
+  });
+
+  it('is a page under the account for the other tabs, with the query', () => {
+    expect(accountTabPath('security')).toBe('/account/security');
+    expect(accountTabPath('danger', { notice: 'x' })).toBe(
+      '/account/danger?notice=x',
+    );
+  });
+});
+
+describe('PROFILE_SAVED_PATH', () => {
+  it('is the tab Profile, with the notice', () => {
+    expect(PROFILE_SAVED_PATH).toBe('/account?notice=profile-saved');
   });
 });

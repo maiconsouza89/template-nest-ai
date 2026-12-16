@@ -739,3 +739,13 @@ export async function expectBelow(top: Locator, below: Locator) {
   ]);
   expect(belowBox!.y).toBeGreaterThanOrEqual(topBox!.y + topBox!.height);
 }
+
+// ── 08-web-perfil ──────────────────────────────────────────────────────────
+
+/** Makes the account of `email` `role` in the system: `admin` or `user`. */
+export async function setSystemRole(
+  email: string,
+  role: components['schemas']['UserResponse']['role'],
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, role });
+}

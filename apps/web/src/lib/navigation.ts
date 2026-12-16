@@ -27,6 +27,32 @@ export const INVITATION_ACCEPTED_NOTICE = 'invitation-accepted';
 export const invitationAcceptedPath = (organizationId: string) =>
   `/account?notice=${INVITATION_ACCEPTED_NOTICE}&organization=${encodeURIComponent(organizationId)}` as Route;
 
+/** The tabs of the area of the account, each a page of its own. */
+export type AccountTabName = 'profile' | 'security' | 'danger';
+
+// The tab Profile is the page of the account itself.
+const ACCOUNT_TAB_SEGMENTS: Record<AccountTabName, string> = {
+  profile: '',
+  security: '/security',
+  danger: '/danger',
+};
+
+/** The tab `tab` of the area of the account, with the query of `params`, if any. */
+export const accountTabPath = (
+  tab: AccountTabName,
+  params?: Record<string, string>,
+) => {
+  const query = new URLSearchParams(params).toString();
+  return `/account${ACCOUNT_TAB_SEGMENTS[tab]}${query ? `?${query}` : ''}` as Route;
+};
+
+export const PROFILE_SAVED_NOTICE = 'profile-saved';
+
+/** The tab Profile, telling the profile was saved. */
+export const PROFILE_SAVED_PATH = accountTabPath('profile', {
+  notice: PROFILE_SAVED_NOTICE,
+});
+
 // ── /login ─────────────────────────────────────────────────────────────────
 
 export const REGISTERED_NOTICE = 'registered';
