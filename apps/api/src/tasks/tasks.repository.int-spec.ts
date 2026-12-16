@@ -33,8 +33,9 @@ describe('TasksRepository', () => {
   let eva: string;
   let acme: string;
   let globex: string;
-  const ANA = () => ({ id: ana, email: 'ana@example.com' });
-  const BIA = () => ({ id: bia, email: 'bia@example.com' });
+  // Ana has a name, Bia none.
+  const ANA = () => ({ id: ana, email: 'ana@example.com', name: 'Ana Souza' });
+  const BIA = () => ({ id: bia, email: 'bia@example.com', name: null });
 
   const removeMember = (organizationId: string, userId: string) =>
     db
@@ -81,6 +82,7 @@ describe('TasksRepository', () => {
       .values(
         ['ana', 'bia', 'eva'].map((name) => ({
           email: `${name}@example.com`,
+          name: name === 'ana' ? 'Ana Souza' : null,
           passwordHash: 'hash',
         })),
       )

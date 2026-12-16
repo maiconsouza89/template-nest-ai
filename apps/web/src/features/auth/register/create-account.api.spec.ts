@@ -5,6 +5,7 @@ import { createAccount } from './create-account.api';
 describe('createAccount', () => {
   const fake = useFakeApi();
   const carla = {
+    name: 'Carla Dias',
     email: 'carla@example.com',
     password: 'senha-da-carla-123',
     organizationName: 'Carla Ltda',
@@ -24,6 +25,7 @@ describe('createAccount', () => {
     const token = await fake.invite('carla@example.com');
 
     const answer = await createAccount(fake.client(), {
+      name: carla.name,
       email: carla.email,
       password: carla.password,
       invitationToken: token,

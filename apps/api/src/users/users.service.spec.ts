@@ -1,12 +1,13 @@
 import { Test } from '@nestjs/testing';
 import { UserNotFoundError } from './users.errors.js';
 import { UsersRepository } from './users.repository.js';
-import { UsersService } from './users.service.js';
+import { personLabel, UsersService } from './users.service.js';
 import type { User } from './users.table.js';
 
 const user: User = {
   id: '0198c0de-0000-7000-8000-000000000000',
   email: 'ana@example.com',
+  name: 'Ana Souza',
   passwordHash: 'hash',
   emailVerified: false,
   role: 'user',
@@ -23,6 +24,7 @@ describe('UsersService', () => {
     findPage: vi.fn<UsersRepository['findPage']>(),
     setEmailVerified: vi.fn<UsersRepository['setEmailVerified']>(),
     setRoleByEmail: vi.fn<UsersRepository['setRoleByEmail']>(),
+    setName: vi.fn<UsersRepository['setName']>(),
   };
   let service: UsersService;
 
@@ -132,5 +134,39 @@ describe('UsersService', () => {
         UserNotFoundError,
       );
     });
+  });
+
+  describe('rename', () => {
+    it('resolves with the account, with the new name', async () => {
+      repository.setName.mockResolvedValue({ ...user, name: 'Ana Lima' });
+
+      await expect(service.rename(user.id, 'Ana Lima')).resolves.toEqual({
+        ...account,
+        name: 'Ana Lima',
+      });
+      expect(repository.setName).toHaveBeenCalledWith(user.id, 'Ana Lima');
+    });
+
+    it('rejects when the account is gone', async () => {
+      repository.setName.mockResolvedValue(undefined);
+
+      await expect(service.rename(user.id, 'Ana')).rejects.toThrow(
+        UserNotFoundError,
+      );
+    });
+  });
+});
+
+describe('personLabel', () => {
+  it('names the person by the name and the email', () => {
+    expect(personLabel({ name: 'Ana Souza', email: 'ana@example.com' })).toBe(
+      'Ana Souza (ana@example.com)',
+    );
+  });
+
+  it('names the person by the email alone when the account has no name', () => {
+    expect(personLabel({ name: null, email: 'bia@example.com' })).toBe(
+      'bia@example.com',
+    );
   });
 });

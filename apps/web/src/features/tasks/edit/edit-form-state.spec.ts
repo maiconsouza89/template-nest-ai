@@ -42,7 +42,7 @@ describe('valuesOf', () => {
       valuesOf({
         ...TASK,
         description: 'Até sexta',
-        assignee: { id: 'bia-id', email: 'bia@example.com' },
+        assignee: { id: 'bia-id', email: 'bia@example.com', name: null },
       }),
     ).toMatchObject({ description: 'Até sexta', assigneeId: 'bia-id' });
   });

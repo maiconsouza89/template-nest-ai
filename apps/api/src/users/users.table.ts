@@ -23,6 +23,9 @@ export const users = pgTable(
     // Stored in lower case (`UsersService` normalizes it), so the unique
     // constraint also catches the same address written with other casing.
     email: text().notNull().unique(USERS_EMAIL_UNIQUE),
+    // What the person is called. `null` for an account from before names,
+    // until it sets one; once set, it never goes back to empty.
+    name: text(),
     passwordHash: text('password_hash').notNull(),
     emailVerified: boolean('email_verified').notNull().default(false),
     role: text({ enum: USER_ROLES }).notNull().default('user'),

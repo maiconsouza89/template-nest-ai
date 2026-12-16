@@ -5,12 +5,14 @@ import { MemberCards } from './member-cards';
 const ANA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: null,
   role: 'owner',
   joinedAt: '2026-12-01T12:00:00.000Z',
 };
 const BIA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000002',
   email: 'bia@example.com',
+  name: null,
   role: 'member',
   joinedAt: '2026-12-01T12:00:00.000Z',
 };

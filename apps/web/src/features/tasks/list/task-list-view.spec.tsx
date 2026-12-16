@@ -12,10 +12,12 @@ vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: null,
 };
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'bia@example.com',
+  name: null,
 };
 
 const task = (id: string, fields: Partial<Task>): Task => ({

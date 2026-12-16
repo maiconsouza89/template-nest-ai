@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import type { TaskCounts, TaskWithPeople } from './tasks.repository.js';
+import type { Person, TaskCounts, TaskWithPeople } from './tasks.repository.js';
+import { personSchema } from '../users/users.mapper.js';
 import { taskStatusSchema } from './tasks.schemas.js';
-
-const personSchema = z.object({ id: z.uuid(), email: z.email() });
 
 // The body of the responses, and the OpenAPI component `TaskResponse`; the
 // type the mapper returns comes from it.
@@ -35,10 +34,12 @@ export const taskResponseSchema = z
       author: {
         id: '0198c0de-0000-7000-8000-000000000001',
         email: 'ana@example.com',
+        name: 'Ana Souza',
       },
       assignee: {
         id: '0198c0de-0000-7000-8000-000000000003',
         email: 'bia@example.com',
+        name: null,
       },
       createdAt: '2026-12-01T12:00:00.000Z',
       updatedAt: '2026-12-01T12:00:00.000Z',
@@ -62,8 +63,8 @@ export const taskCountsResponseSchema = z
   });
 export type TaskCountsResponse = z.infer<typeof taskCountsResponseSchema>;
 
-const toPerson = (person: { id: string; email: string } | null) =>
-  person && { id: person.id, email: person.email };
+const toPerson = (person: Person | null) =>
+  person && { id: person.id, email: person.email, name: person.name };
 
 // Named fields, so a column added to the table stays out of the responses
 // until it is listed here. The organization is left out: it is in the path.

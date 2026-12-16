@@ -1,23 +1,35 @@
 import { z } from 'zod';
+import { accountNameSchema } from '../users/users.mapper.js';
 
 // Length only, no composition rules (NIST SP 800-63B).
 const newPasswordSchema = z.string().min(12).max(128);
 
 const credentialsSchema = z.object({
+  name: accountNameSchema,
   email: z.email().max(254),
   password: newPasswordSchema,
 });
 
-// One of two forms, never both nor neither: the account with an
-// organization it owns, or with the invitation of the link that brought it.
+// One of two forms, never both: the account with an organization it owns,
+// named or not, or with the invitation of the link that brought it. Each
+// form refuses the field of the other: an object drops a key it does not
+// declare, and the form with an optional organization would then also take
+// the body of an invitation.
 export const registerSchema = z.xor([
   credentialsSchema.extend({
     // The organization created with the account; the rules of its rename.
-    organizationName: z.string().trim().min(1).max(100),
+    // Without it, the service names it.
+    organizationName: z.string().trim().min(1).max(100).optional(),
+    invitationToken: z
+      .never({ error: 'Not together with organizationName.' })
+      .optional(),
   }),
   credentialsSchema.extend({
     // Opaque, as in the acceptance: the service decides whether it is one.
     invitationToken: z.string().min(1).max(512),
+    organizationName: z
+      .never({ error: 'Not together with invitationToken.' })
+      .optional(),
   }),
 ]);
 export type RegisterInput = z.infer<typeof registerSchema>;

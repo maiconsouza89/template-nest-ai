@@ -25,6 +25,7 @@ const member = (
 ): Member => ({
   userId: `0198c0de-0000-7000-8000-${String(index).padStart(12, '0')}`,
   email,
+  name: null,
   role,
   joinedAt: '2026-12-01T12:00:00.000Z',
 });

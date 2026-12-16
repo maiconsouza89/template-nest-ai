@@ -15,6 +15,11 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               the verification email of it; or, with an
 //                               invitation token, a member of Acme, its
 //                               email verified, and no email;
+//                               (02-api-nome) `name` required, 1 to 100
+//                               characters trimmed; without an invitation
+//                               token nor `organizationName`, the account
+//                               owns "Minha organização" (with a name, as
+//                               before, no organization is created);
 //   POST /api/v1/auth/login     the account, and the cookie of a new session
 //                               in `Set-Cookie`; the session of the request
 //                               ends;
@@ -29,6 +34,13 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               token of an email, once, ends its sessions
 //                               and sends the email that tells it;
 //   GET  /api/v1/users/me       the account of the session of the cookie;
+//                               (02-api-nome) with its `name`, `null` for
+//                               one without, as every person answered: the
+//                               members, the author and the assignee of the
+//                               tasks, and who sent an invitation;
+//   PATCH /api/v1/users/me      (02-api-nome) `{ name }` names the account
+//                               of the session, trimmed: 400 for a blank
+//                               one or one over 100 characters;
 //   POST /api/v1/organizations/invitations/preview  the invitation of a
 //                               token, without spending it;
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
@@ -145,6 +157,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //   POST   /__auth/revoke             ends every session, as a password reset;
 //   POST   /__auth/unverify { "email" }  the email of the account is no
 //                                     longer verified;
+//   PATCH  /__accounts { "email", "name" }  (02-api-nome) the account of
+//                                     `email` gets `name`, or none with
+//                                     `null`; the accounts of
+//                                     `FAKE_ACCOUNTS` start without one;
 //   POST   /__invitations { "email", "organizationId"?, "role"?,
 //            "expiresAt"? }           ana invites `email`, by default to Acme,
 //                                     as a member, for 7 days: the invitation
@@ -619,11 +635,13 @@ const account = (
   password: string,
   index: number,
   emailVerified: boolean,
+  name: string | null = null,
 ): Account => ({
   password,
   user: {
     id: `0198c0de-0000-7000-8000-${String(index + 1).padStart(12, '0')}`,
     email,
+    name,
     emailVerified,
     role: 'user',
     createdAt: CREATED_AT,
@@ -650,13 +668,17 @@ const isNewPassword = (password: unknown) =>
 const isOrganizationName = (name: unknown): name is string =>
   typeof name === 'string' && name.trim() !== '' && name.trim().length <= 100;
 
+/** Whether the API takes `name` as the name of an account: the rules of an organization's. */
+const isAccountName = isOrganizationName;
+
 /**
  * The fields of a sign-up the API refuses, by the rules of
  * `apps/api/src/auth/auth.schemas.ts`.
  */
 function invalidSignUpFields(body: Record<string, unknown>): string[] {
-  const { email, password, organizationName, invitationToken } = body;
+  const { name, email, password, organizationName, invitationToken } = body;
   const invalid: string[] = [];
+  if (!isAccountName(name)) invalid.push('name');
   if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     invalid.push('email');
   }
@@ -667,8 +689,13 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
     if (typeof invitationToken !== 'string' || invitationToken === '') {
       invalid.push('invitationToken');
     }
-    if (organizationName !== undefined) invalid.push('');
-  } else if (!isOrganizationName(organizationName)) {
+    if (organizationName !== undefined) {
+      invalid.push('invitationToken', 'organizationName');
+    }
+  } else if (
+    organizationName !== undefined &&
+    !isOrganizationName(organizationName)
+  ) {
     invalid.push('organizationName');
   }
   return invalid;
@@ -712,6 +739,15 @@ export async function startFakeApi(
     memberIds.set(email, generated);
     return generated;
   };
+  /** The name of the account of `email`: `null` without one, or no account. */
+  const nameOf = (email: string): string | null =>
+    accounts.get(email)?.user.name ?? null;
+  /** The account of `email` as a person: an author, an assignee, who invited. */
+  const personOf = (email: string): Person => ({
+    id: userIdOf(email),
+    email,
+    name: nameOf(email),
+  });
   let tasks: FakeTask[] = [];
   // The tasks created since the last reset: the ids keep growing when one
   // is deleted.
@@ -745,7 +781,7 @@ export async function startFakeApi(
     is: (member: { id: string; email: string }) => boolean,
   ): Person | undefined =>
     organizationById(organizationId)
-      ?.members.map(({ email }) => ({ id: userIdOf(email), email }))
+      ?.members.map(({ email }) => personOf(email))
       .find(is);
   /**
    * The member of `email` leaves the organization: the tasks of it they
@@ -789,6 +825,25 @@ export async function startFakeApi(
         invitation.organizationId === organizationId &&
         invitation.email === email,
     );
+  /**
+   * (02-api-nome) Gives the account of `email` the name, or none with
+   * `null`, and so every person of it the routes answer: as the API, which
+   * reads the name of the account each time.
+   */
+  const rename = (email: string, name: string | null) => {
+    const named = accounts.get(email)!;
+    named.user = { ...named.user, name };
+    for (const each of tasks) {
+      for (const person of [each.author, each.assignee]) {
+        if (person?.email === email) person.name = name;
+      }
+    }
+    for (const invitation of invitations.values()) {
+      if (invitation.invitedBy.email === email) {
+        invitation.invitedBy = { ...invitation.invitedBy, name };
+      }
+    }
+  };
   /**
    * Invites `email` to the organization of `organizationId` as `role`, in
    * place of its pending invitation there, as the API: a new id and token,
@@ -989,6 +1044,18 @@ export async function startFakeApi(
       unverified.user = { ...unverified.user, emailVerified: false };
       return json(200, unverified.user);
     }
+    // 02-api-nome
+    if (path === '/__accounts' && method === 'PATCH') {
+      const { email, name } = await readJson(req);
+      if (typeof email !== 'string' || !accounts.has(email)) {
+        return json(400, { error: `No account: ${String(email)}` });
+      }
+      if (name !== null && typeof name !== 'string') {
+        return json(400, { error: 'Name the account, or send null.' });
+      }
+      rename(email, name);
+      return json(200, accounts.get(email)!.user);
+    }
     if (path === '/__invitations' && method === 'POST') {
       const {
         email,
@@ -1004,10 +1071,7 @@ export async function startFakeApi(
         organizationId: organizationId as string,
         email,
         role: role as Invitation['role'],
-        invitedBy: {
-          id: accounts.get('ana@example.com')!.user.id,
-          email: 'ana@example.com',
-        },
+        invitedBy: personOf('ana@example.com'),
         expiresAt: expiresAt as string,
       });
       return json(201, { id: invitation.id, token });
@@ -1110,12 +1174,11 @@ export async function startFakeApi(
             'Create a task with a title, in an organization that exists, assigned to a member of it.',
         });
       }
-      const ana = accounts.get('ana@example.com')!.user;
       const { id } = addTask(
         organizationId as string,
         taskFieldsOf(fields),
         assigned,
-        { id: ana.id, email: ana.email },
+        personOf('ana@example.com'),
         createdAt as string,
       );
       return json(201, { id });
@@ -1216,11 +1279,23 @@ export async function startFakeApi(
         body.password as string,
         accounts.size,
         invitation !== undefined,
+        (body.name as string).trim(),
       );
       accounts.set(email, created);
       if (invitation) {
         join(invitation, email);
       } else {
+        // (02-api-nome) Without an organization name, as the API, the
+        // account owns "Minha organização". With one, no organization, as
+        // before: the tests of an account without any sign up so.
+        if (body.organizationName === undefined) {
+          const now = new Date().toISOString();
+          addOrganization(
+            'Minha organização',
+            [{ email, role: 'owner', joinedAt: now }],
+            now,
+          );
+        }
         sendVerificationEmail(email);
       }
       return json(201, created.user);
@@ -1338,6 +1413,16 @@ export async function startFakeApi(
     if (path === '/api/v1/users/me' && method === 'GET') {
       const current = authenticate();
       return current ? json(200, current.user) : unauthorized();
+    }
+
+    // 02-api-nome. No verified email needed.
+    if (path === '/api/v1/users/me' && method === 'PATCH') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      const { name } = await readJson(req);
+      if (!isAccountName(name)) return invalid('name');
+      rename(current.user.email, name.trim());
+      return json(200, accounts.get(current.user.email)!.user);
     }
 
     if (
@@ -1565,6 +1650,7 @@ export async function startFakeApi(
         .map(({ email, role, joinedAt }) => ({
           userId: userIdOf(email),
           email,
+          name: nameOf(email),
           role,
           joinedAt,
         }))
@@ -1694,7 +1780,7 @@ export async function startFakeApi(
         organizationId: read.found.id,
         email: invited,
         role: role as Invitation['role'],
-        invitedBy: { id: inviting.user.id, email: inviting.user.email },
+        invitedBy: personOf(inviting.user.email),
         expiresAt: new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
       };
       if (failNextInvitation) {
@@ -1755,6 +1841,7 @@ export async function startFakeApi(
       const body: Schemas['MemberResponse'] = {
         userId,
         email: changed.email,
+        name: nameOf(changed.email),
         role: changed.role,
         joinedAt: changed.joinedAt,
       };
@@ -1949,7 +2036,7 @@ export async function startFakeApi(
             read.organizationId,
             fields,
             assignee,
-            { id: read.user.id, email: read.user.email },
+            personOf(read.user.email),
             new Date().toISOString(),
           ),
         ),

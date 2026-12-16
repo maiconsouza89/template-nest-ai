@@ -1,6 +1,6 @@
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse } from '@nestjs/swagger';
 import { mapPage, type Page } from '../database/page.js';
 import {
@@ -14,6 +14,7 @@ import {
   userResponseSchema,
 } from './users.mapper.js';
 import { UsersPolicy } from './users.policy.js';
+import { type UpdateMeInput, updateMeSchema } from './users.schemas.js';
 import { type UserAccount, UsersService } from './users.service.js';
 
 @Controller('users')
@@ -29,6 +30,20 @@ export class UsersController {
   })
   me(@CurrentUser() user: UserAccount): UserResponse {
     return toUserResponse(user);
+  }
+
+  // Any account, its email verified or not: the name is its own.
+  @Patch('me')
+  @Can.Anyone()
+  @ApiOkResponse({
+    description: "The caller's account, with the name sent, trimmed.",
+    standardSchema: userResponseSchema,
+  })
+  async updateMe(
+    @CurrentUser() user: UserAccount,
+    @Body({ schema: updateMeSchema }) body: UpdateMeInput,
+  ): Promise<UserResponse> {
+    return toUserResponse(await this.users.rename(user.id, body.name));
   }
 
   @Get()
