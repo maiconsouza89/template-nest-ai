@@ -95,6 +95,7 @@ describe('AuthService', () => {
 
   describe('register', () => {
     const signUp = {
+      name: 'Ana Souza',
       email: account.email,
       password: PASSWORD,
       organizationName: 'Acme',
@@ -107,10 +108,23 @@ describe('AuthService', () => {
 
       const [owner, name] = organizations.createWithOwner.mock.calls[0];
       expect(name).toBe('Acme');
+      expect(owner).toMatchObject({ name: 'Ana Souza', email: account.email });
       await expect(
         passwordHasher.verify(PASSWORD, owner.passwordHash),
       ).resolves.toBe(true);
       expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
+    });
+
+    it('CA-01 (005-conta-redesign): names the organization "Minha organização" when the sign-up names none', async () => {
+      organizations.createWithOwner.mockResolvedValue(created);
+      const { organizationName: _organizationName, ...unnamed } = signUp;
+
+      await service.register(unnamed);
+
+      expect(organizations.createWithOwner).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ name: 'Ana Souza' }),
+        'Minha organização',
+      );
     });
 
     it('mails nothing when the account is not created', async () => {
@@ -135,6 +149,7 @@ describe('AuthService', () => {
 
       await expect(
         service.register({
+          name: 'Eva',
           email: account.email,
           password: PASSWORD,
           invitationToken: 'invitation',
@@ -143,6 +158,7 @@ describe('AuthService', () => {
 
       const [created, token] = organizations.createFromInvitation.mock.calls[0];
       expect(token).toBe('invitation');
+      expect(created.name).toBe('Eva');
       await expect(
         passwordHasher.verify(PASSWORD, created.passwordHash),
       ).resolves.toBe(true);

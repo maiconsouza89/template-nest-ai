@@ -15,6 +15,8 @@ import {
 export interface NewUser {
   email: string;
   passwordHash: string;
+  /** Without one, the account has no name (`null`). */
+  name?: string;
   /** Proved already, as by an invitation. Not verified by default. */
   emailVerified?: boolean;
 }
@@ -32,6 +34,7 @@ export class UsersRepository {
         .values({
           email: user.email,
           passwordHash: user.passwordHash,
+          name: user.name,
           emailVerified: user.emailVerified ?? false,
         })
         .returning();
@@ -95,6 +98,15 @@ export class UsersRepository {
       .where(and(eq(users.id, id), eq(users.passwordHash, currentHash)))
       .returning({ id: users.id });
     return updated.length === 1;
+  }
+
+  async setName(id: string, name: string): Promise<User | undefined> {
+    const [updated] = await this.txHost.tx
+      .update(users)
+      .set({ name })
+      .where(eq(users.id, id))
+      .returning();
+    return updated;
   }
 
   async setEmailVerified(id: string, email: string): Promise<boolean> {

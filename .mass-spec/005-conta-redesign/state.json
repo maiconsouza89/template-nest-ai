@@ -27,12 +27,18 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/01-design",
       "branch": "task/005-conta-redesign/01-design",
       "base": "0c456843ffa8eb1845fe308c47c1bd44c6a8e742",
-      "merged": false
+      "merged": true
     },
     "02-api-nome": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/02-api-nome",
       "branch": "task/005-conta-redesign/02-api-nome",
       "base": "251568c091708de05d523b1a0909e715da304623",
+      "merged": true
+    },
+    "03-api-senha": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/03-api-senha",
+      "branch": "task/005-conta-redesign/03-api-senha",
+      "base": "9e5a384e5f7c148f731437b3647487123830bb10",
       "merged": false
     }
   },
@@ -44,16 +50,8 @@
   },
   "next": [
     {
-      "task": "01-design",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 01-design --type implement e disparar o implementador com o briefing."
-    },
-    {
-      "task": "02-api-nome",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-api-nome --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "03-api-senha",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-api-senha"
+      "do": "Fazer o merge de task/005-conta-redesign/03-api-senha em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-api-senha merged"
     }
   ]
 }

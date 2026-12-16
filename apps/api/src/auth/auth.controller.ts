@@ -47,7 +47,7 @@ export class AuthController {
   @Post('register')
   @ApiCreatedResponse({
     description:
-      'The account. With `organizationName`, it owns that new organization, and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified.',
+      'The account, with the `name` sent. Without `invitationToken`, it owns a new organization, named `organizationName` or "Minha organização", and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified.',
     standardSchema: userResponseSchema,
   })
   async register(

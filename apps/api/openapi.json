@@ -76,6 +76,11 @@
                   {
                     "type": "object",
                     "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
                       "email": {
                         "type": "string",
                         "maxLength": 254,
@@ -91,17 +96,25 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100
+                      },
+                      "invitationToken": {
+                        "not": {}
                       }
                     },
                     "required": [
+                      "name",
                       "email",
-                      "password",
-                      "organizationName"
+                      "password"
                     ]
                   },
                   {
                     "type": "object",
                     "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
                       "email": {
                         "type": "string",
                         "maxLength": 254,
@@ -117,9 +130,13 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 512
+                      },
+                      "organizationName": {
+                        "not": {}
                       }
                     },
                     "required": [
+                      "name",
                       "email",
                       "password",
                       "invitationToken"
@@ -132,7 +149,7 @@
         },
         "responses": {
           "201": {
-            "description": "The account. With `organizationName`, it owns that new organization, and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified.",
+            "description": "The account, with the `name` sent. Without `invitationToken`, it owns a new organization, named `organizationName` or \"Minha organização\", and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified.",
             "content": {
               "application/json": {
                 "schema": {
@@ -428,6 +445,60 @@
         "responses": {
           "200": {
             "description": "The caller's account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error, as RFC 9457 problem details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_updateMe_api_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's account, with the name sent, trimmed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2133,6 +2204,11 @@
             "format": "email",
             "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
+          "name": {
+            "nullable": true,
+            "description": "`null` when the account has no name.",
+            "type": "string"
+          },
           "emailVerified": {
             "type": "boolean"
           },
@@ -2158,6 +2234,7 @@
         "required": [
           "id",
           "email",
+          "name",
           "emailVerified",
           "role",
           "createdAt",
@@ -2167,6 +2244,7 @@
         "example": {
           "id": "0198c0de-0000-7000-8000-000000000001",
           "email": "ana@example.com",
+          "name": "Ana Souza",
           "emailVerified": true,
           "role": "user",
           "createdAt": "2026-12-01T12:00:00.000Z",
@@ -2285,6 +2363,11 @@
             "format": "email",
             "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
+          "name": {
+            "nullable": true,
+            "description": "`null` when the account has no name.",
+            "type": "string"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -2303,6 +2386,7 @@
         "required": [
           "userId",
           "email",
+          "name",
           "role",
           "joinedAt"
         ],
@@ -2310,6 +2394,7 @@
         "example": {
           "userId": "0198c0de-0000-7000-8000-000000000001",
           "email": "ana@example.com",
+          "name": "Ana Souza",
           "role": "admin",
           "joinedAt": "2026-12-01T12:00:00.000Z"
         }
@@ -2346,11 +2431,17 @@
                 "type": "string",
                 "format": "email",
                 "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "name": {
+                "nullable": true,
+                "description": "`null` when the account has no name.",
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "email"
+              "email",
+              "name"
             ],
             "additionalProperties": false,
             "description": "The member who invited."
@@ -2375,7 +2466,8 @@
           "role": "member",
           "invitedBy": {
             "id": "0198c0de-0000-7000-8000-000000000001",
-            "email": "ana@example.com"
+            "email": "ana@example.com",
+            "name": "Ana Souza"
           },
           "expiresAt": "2026-12-22T12:00:00.000Z"
         }
@@ -2462,11 +2554,17 @@
                 "type": "string",
                 "format": "email",
                 "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "name": {
+                "nullable": true,
+                "description": "`null` when the account has no name.",
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "email"
+              "email",
+              "name"
             ],
             "additionalProperties": false
           },
@@ -2484,11 +2582,17 @@
                 "type": "string",
                 "format": "email",
                 "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "name": {
+                "nullable": true,
+                "description": "`null` when the account has no name.",
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "email"
+              "email",
+              "name"
             ],
             "additionalProperties": false
           },
@@ -2523,11 +2627,13 @@
           "dueAt": "2026-12-25T02:59:00.000Z",
           "author": {
             "id": "0198c0de-0000-7000-8000-000000000001",
-            "email": "ana@example.com"
+            "email": "ana@example.com",
+            "name": "Ana Souza"
           },
           "assignee": {
             "id": "0198c0de-0000-7000-8000-000000000003",
-            "email": "bia@example.com"
+            "email": "bia@example.com",
+            "name": null
           },
           "createdAt": "2026-12-01T12:00:00.000Z",
           "updatedAt": "2026-12-01T12:00:00.000Z"

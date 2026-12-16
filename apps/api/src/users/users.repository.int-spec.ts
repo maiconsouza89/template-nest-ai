@@ -39,6 +39,7 @@ describe('UsersRepository', () => {
       expect(user).toEqual({
         id: expect.any(String),
         email: 'ana@example.com',
+        name: null,
         passwordHash: 'hash',
         emailVerified: false,
         role: 'user',
@@ -126,6 +127,36 @@ describe('UsersRepository', () => {
       await expect(repository.findById(ana.id)).resolves.toMatchObject({
         emailVerified: true,
       });
+    });
+  });
+
+  describe('create with a name', () => {
+    it('stores the name', async () => {
+      const user = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'hash',
+        name: 'Ana Souza',
+      });
+
+      expect(user.name).toBe('Ana Souza');
+    });
+  });
+
+  describe('setName', () => {
+    it('names that user only, and resolves with them', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(
+        repository.setName(ana.id, 'Ana Souza'),
+      ).resolves.toMatchObject({ id: ana.id, name: 'Ana Souza' });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves with undefined when there is no such user', async () => {
+      await expect(
+        repository.setName(NO_SUCH_ID, 'Ana'),
+      ).resolves.toBeUndefined();
     });
   });
 

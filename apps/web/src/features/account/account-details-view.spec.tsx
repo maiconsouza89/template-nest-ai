@@ -5,6 +5,7 @@ import { AccountDetailsView } from './account-details-view';
 const ANA: CurrentUser = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: null,
   emailVerified: true,
   role: 'admin',
   createdAt: '2026-12-01T12:00:00.000Z',

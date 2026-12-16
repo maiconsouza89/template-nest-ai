@@ -7,6 +7,7 @@ describe('confirmEmail', () => {
 
   it('confirms the email of the token of the link', async () => {
     await fake.drive('POST', '/api/v1/auth/register', {
+      name: 'Carla Dias',
       email: 'carla@example.com',
       password: 'senha-da-carla-123',
       organizationName: 'Carla Ltda',

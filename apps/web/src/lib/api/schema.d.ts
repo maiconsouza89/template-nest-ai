@@ -161,7 +161,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["UsersController_updateMe_api_v1"];
         trace?: never;
     };
     "/api/v1/users": {
@@ -472,6 +472,7 @@ export interface components {
          * @example {
          *       "id": "0198c0de-0000-7000-8000-000000000001",
          *       "email": "ana@example.com",
+         *       "name": "Ana Souza",
          *       "emailVerified": true,
          *       "role": "user",
          *       "createdAt": "2026-12-01T12:00:00.000Z",
@@ -483,6 +484,8 @@ export interface components {
             id: string;
             /** Format: email */
             email: string;
+            /** @description `null` when the account has no name. */
+            name: string | null;
             emailVerified: boolean;
             /**
              * @description The role in the whole system.
@@ -545,6 +548,7 @@ export interface components {
          * @example {
          *       "userId": "0198c0de-0000-7000-8000-000000000001",
          *       "email": "ana@example.com",
+         *       "name": "Ana Souza",
          *       "role": "admin",
          *       "joinedAt": "2026-12-01T12:00:00.000Z"
          *     }
@@ -554,6 +558,8 @@ export interface components {
             userId: string;
             /** Format: email */
             email: string;
+            /** @description `null` when the account has no name. */
+            name: string | null;
             /** @enum {string} */
             role: "owner" | "admin" | "member";
             /**
@@ -569,7 +575,8 @@ export interface components {
          *       "role": "member",
          *       "invitedBy": {
          *         "id": "0198c0de-0000-7000-8000-000000000001",
-         *         "email": "ana@example.com"
+         *         "email": "ana@example.com",
+         *         "name": "Ana Souza"
          *       },
          *       "expiresAt": "2026-12-22T12:00:00.000Z"
          *     }
@@ -587,6 +594,8 @@ export interface components {
                 id: string;
                 /** Format: email */
                 email: string;
+                /** @description `null` when the account has no name. */
+                name: string | null;
             };
             /** Format: date-time */
             expiresAt: string;
@@ -620,11 +629,13 @@ export interface components {
          *       "dueAt": "2026-12-25T02:59:00.000Z",
          *       "author": {
          *         "id": "0198c0de-0000-7000-8000-000000000001",
-         *         "email": "ana@example.com"
+         *         "email": "ana@example.com",
+         *         "name": "Ana Souza"
          *       },
          *       "assignee": {
          *         "id": "0198c0de-0000-7000-8000-000000000003",
-         *         "email": "bia@example.com"
+         *         "email": "bia@example.com",
+         *         "name": null
          *       },
          *       "createdAt": "2026-12-01T12:00:00.000Z",
          *       "updatedAt": "2026-12-01T12:00:00.000Z"
@@ -645,6 +656,8 @@ export interface components {
                 id: string;
                 /** Format: email */
                 email: string;
+                /** @description `null` when the account has no name. */
+                name: string | null;
             } | null;
             /** @description Who does it, a member of the organization; `null` when nobody. */
             assignee: {
@@ -652,6 +665,8 @@ export interface components {
                 id: string;
                 /** Format: email */
                 email: string;
+                /** @description `null` when the account has no name. */
+                name: string | null;
             } | null;
             /** Format: date-time */
             createdAt: string;
@@ -769,20 +784,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    name: string;
                     /** Format: email */
                     email: string;
                     password: string;
-                    organizationName: string;
+                    organizationName?: string;
+                    invitationToken?: unknown;
                 } | {
+                    name: string;
                     /** Format: email */
                     email: string;
                     password: string;
                     invitationToken: string;
+                    organizationName?: unknown;
                 };
             };
         };
         responses: {
-            /** @description The account. With `organizationName`, it owns that new organization, and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified. */
+            /** @description The account, with the `name` sent. Without `invitationToken`, it owns a new organization, named `organizationName` or "Minha organização", and a link to verify its email goes to it. With `invitationToken`, it is a member of the organization of the invitation, its email verified. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1006,6 +1025,41 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The caller's account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UsersController_updateMe_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The caller's account, with the name sent, trimmed. */
             200: {
                 headers: {
                     [name: string]: unknown;
