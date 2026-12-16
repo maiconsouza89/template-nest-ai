@@ -1,10 +1,11 @@
 {
   "task": "02-api-nome",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "7b4489c81097e3d2b7c74ba340193ba8a3a6eb55"
+    "1": "7b4489c81097e3d2b7c74ba340193ba8a3a6eb55",
+    "2": "204184a2dfe6402dfe2cd201719d7a8125dc7bd4"
   },
   "proposals": [],
-  "last_return": "Commit 7b4489c feat(users)!: users.name (migration 20261216141648), PATCH /users/me, name no cadastro e em toda pessoa das respostas, personLabel nos emails, generate rodado, web com nome provisório e API falsa no contrato. CA-01..CA-05 e CA-21 testados com o sufixo (005-conta-redesign). Checks passando; simplify e code-review rodados. Desvios: cada ramo do cadastro recusa o campo do outro com z.never().optional() (erros apontam invitationToken/organizationName, teste existente atualizado); API falsa só cria 'Minha organização' sem organizationName; implementação antes dos testes de aceitação; fixtures de specs do web fora das áreas listadas ganharam name."
+  "last_return": "Rodada 2, commit 204184a fix(mail): os sete templates de apps/api/src/mail/templates/ voltaram ao estado de 251568c (diff vazio); dois comentários acima de 80 colunas requebrados (auth.service.ts, tasks.repository.ts). Checks todos 0; simplify pulado (só revert e comentários), code-review sem achados. Sem desvios. Retorno registrado após redisparo, porque as duas primeiras respostas não listavam todos os itens de leitura."
 }
