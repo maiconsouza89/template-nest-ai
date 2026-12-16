@@ -55,7 +55,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/05-api-exclusao",
       "branch": "task/005-conta-redesign/05-api-exclusao",
       "base": "c431b60f1de53ba8ad7adeed9b6ae1b051578352",
-      "merged": false
+      "merged": true
     },
     "06-web-cadastro": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/06-web-cadastro",
@@ -72,12 +72,12 @@
   },
   "in_flight": [
     {
-      "type": "implement",
+      "type": "verify",
       "task": "07-web-pessoas",
       "round": 1,
-      "head": "74b238243c9e970fb9747d79a8e4916b465e1df4",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas/.mass-spec/005-conta-redesign/tasks/07-web-pessoas/briefings/implement-round-01.md",
-      "at": "2026-12-16T18:00:07Z"
+      "head": "533a7adadef240eb975393cd400de29466b7dea4",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas/.mass-spec/005-conta-redesign/tasks/07-web-pessoas/briefings/verify-round-01.md",
+      "at": "2026-12-16T18:39:38Z"
     }
   ],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
@@ -87,16 +87,12 @@
   },
   "next": [
     {
-      "task": "05-api-exclusao",
-      "do": "Fazer o merge de task/005-conta-redesign/05-api-exclusao em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-api-exclusao merged"
-    },
-    {
       "task": "06-web-cadastro",
-      "do": "Verificada; o merge espera 05-api-exclusao (ordem dos merges)."
+      "do": "Fazer o merge de task/005-conta-redesign/06-web-cadastro em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-cadastro merged"
     },
     {
       "task": "07-web-pessoas",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas verifying --summary \"...\""
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-pessoas fixing"
     }
   ]
 }
