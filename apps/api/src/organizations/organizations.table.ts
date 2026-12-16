@@ -88,10 +88,11 @@ export const organizationInvitations = pgTable(
     // In lower case, as `users.email`: compared with it on acceptance.
     email: text().notNull(),
     role: text({ enum: INVITATION_ROLES }).notNull(),
-    // A deleted account takes the invitations it sent along.
-    invitedBy: uuid('invited_by')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    // Who sent it. When their account is deleted the invitation stays, the
+    // organization's, with no one (`null`).
+    invitedBy: uuid('invited_by').references(() => users.id, {
+      onDelete: 'set null',
+    }),
     // SHA-256 of the token: the token itself only exists in the email.
     tokenHash: text('token_hash').notNull().unique(),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -120,7 +121,7 @@ export const organizationInvitations = pgTable(
       table.organizationId,
       table.id,
     ),
-    // For the cascade when the account that invited is deleted.
+    // For the `set null` when the account that invited is deleted.
     index('organization_invitations_invited_by_index').on(table.invitedBy),
     // For the deletes of expired invitations.
     index('organization_invitations_expires_at_index').on(table.expiresAt),

@@ -8,3 +8,10 @@ export const changePasswordSchema = z.object({
   newPassword: newPasswordSchema,
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+// What confirms the deletion of the account: its password, with no rules,
+// as the current password above.
+export const deleteAccountSchema = z.object({
+  password: z.string().max(1024),
+});
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

@@ -70,7 +70,9 @@ export const invitationResponseSchema = z
     id: z.uuid(),
     email: z.email(),
     role: invitationRoleSchema,
-    invitedBy: personSchema.describe('The member who invited.'),
+    invitedBy: personSchema
+      .nullable()
+      .describe('Who invited; `null` once their account is deleted.'),
     expiresAt: z.iso.datetime(),
   })
   .meta({
@@ -143,7 +145,7 @@ export function toInvitationResponse(
     id: invitation.id,
     email: invitation.email,
     role: invitation.role,
-    invitedBy: {
+    invitedBy: invitation.inviter && {
       id: invitation.inviter.id,
       email: invitation.inviter.email,
       name: invitation.inviter.name,

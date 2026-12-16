@@ -47,6 +47,20 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               cookie, the other sessions of the account
 //                               ended, and the email that tells it; 422
 //                               invalid_password with another;
+//   GET  /api/v1/users/me/deletion  (05-api-exclusao) the organizations the
+//                               account is the only owner of, with other
+//                               members, and the ones it is the only member
+//                               of, from their members;
+//   DELETE /api/v1/users/me     (05-api-exclusao) with the password of the
+//                               account, deletes it: 204, the organizations
+//                               it is the only member of gone with their
+//                               tasks and invitations, it out of the
+//                               others, its tasks without author, its
+//                               invitations with `invitedBy: null`, its
+//                               sessions ended and the cookie cleared, and
+//                               the email that tells it; 422
+//                               invalid_password with another, 409
+//                               sole_owner while an organization blocks;
 //   POST /api/v1/organizations/invitations/preview  the invitation of a
 //                               token, without spending it;
 //   POST /api/v1/organizations/invitations/accept   spends the invitation of
@@ -168,9 +182,12 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     `null`; the accounts of
 //                                     `FAKE_ACCOUNTS` start without one;
 //   POST   /__invitations { "email", "organizationId"?, "role"?,
-//            "expiresAt"? }           ana invites `email`, by default to Acme,
-//                                     as a member, for 7 days: the invitation
-//                                     email of it; 201 { "id", "token" };
+//            "expiresAt"?, "invitedBy"? }  ana invites `email`, by default
+//                                     to Acme, as a member, for 7 days: the
+//                                     invitation email of it; 201 { "id",
+//                                     "token" }; (05-api-exclusao) with
+//                                     `"invitedBy": null`, the invitation of
+//                                     an account deleted since;
 //   POST   /__invitations/fail-next   (05-convidar) the email of the next
 //                                     invitation fails: 503, and no
 //                                     invitation stays;
@@ -243,6 +260,8 @@ export interface FakeSession {
 
 /** The cookie of the session, as the API names it. */
 const SESSION_COOKIE = '__Host-sid';
+// The `Set-Cookie` that clears it: a logout, a deleted account.
+const CLEARED_SESSION_COOKIE = `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`;
 
 /** The lifetime of a session, in seconds: the absolute one of the API. */
 export const FAKE_SESSION_MAX_AGE = 7 * 24 * 60 * 60;
@@ -257,9 +276,16 @@ export interface FakeRequest {
 /** An email the API sent: what Mailpit would show. */
 export interface FakeEmail {
   kind:
-    'email-verification' | 'password-reset' | 'password-changed' | 'invitation';
+    | 'email-verification'
+    | 'password-reset'
+    | 'password-changed'
+    | 'invitation'
+    | 'account-deleted';
   to: string;
-  /** The `token` of the link of the email; none in `password-changed`. */
+  /**
+   * The `token` of the link of the email; none in `password-changed` and
+   * `account-deleted`.
+   */
   token?: string;
 }
 
@@ -845,7 +871,7 @@ export async function startFakeApi(
       }
     }
     for (const invitation of invitations.values()) {
-      if (invitation.invitedBy.email === email) {
+      if (invitation.invitedBy?.email === email) {
         invitation.invitedBy = { ...invitation.invitedBy, name };
       }
     }
@@ -940,6 +966,28 @@ export async function startFakeApi(
     const token = randomBytes(32).toString('base64url');
     sessions.set(token, { email, ended: false });
     return token;
+  };
+  /**
+   * (05-api-exclusao) What deleting the account of `email` would do to its
+   * organizations, from their members, as the API answers it.
+   */
+  const deletionOf = (
+    email: string,
+  ): Schemas['AccountDeletionPreviewResponse'] => {
+    const own = organizations.flatMap((each) => asSeenBy(each, email) ?? []);
+    const named = ({ id, name }: (typeof own)[number]) => ({ id, name });
+    return {
+      // As the API: the only owner, with other members.
+      blockingOrganizations: own
+        .filter(
+          ({ role, ownerCount, memberCount }) =>
+            role === 'owner' && ownerCount === 1 && memberCount > 1,
+        )
+        .map(named),
+      organizationsToDelete: own
+        .filter(({ memberCount }) => memberCount === 1)
+        .map(named),
+    };
   };
   /** Ends every session of the account of `email`. */
   const endSessionsOf = (email: string) => {
@@ -1068,6 +1116,7 @@ export async function startFakeApi(
         organizationId = FAKE_ORGANIZATION.id,
         role = 'member',
         expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+        invitedBy,
       } = await readJson(req);
       if (typeof email !== 'string') {
         return json(400, { error: 'Invite with an email.' });
@@ -1077,7 +1126,7 @@ export async function startFakeApi(
         organizationId: organizationId as string,
         email,
         role: role as Invitation['role'],
-        invitedBy: personOf('ana@example.com'),
+        invitedBy: invitedBy === null ? null : personOf('ana@example.com'),
         expiresAt: expiresAt as string,
       });
       return json(201, { id: invitation.id, token });
@@ -1335,7 +1384,7 @@ export async function startFakeApi(
       if (!authenticate()) return unauthorized();
       sessions.get(sessionToken()!)!.ended = true;
       res.writeHead(204, {
-        'Set-Cookie': `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+        'Set-Cookie': CLEARED_SESSION_COOKIE,
       });
       return void res.end();
     }
@@ -1442,6 +1491,55 @@ export async function startFakeApi(
       emails.push({ kind: 'password-changed', to: email });
       res.writeHead(204, {
         'Set-Cookie': `${SESSION_COOKIE}=${token}; Max-Age=${FAKE_SESSION_MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      });
+      return void res.end();
+    }
+
+    // (05-api-exclusao). No verified email needed.
+    if (path === '/api/v1/users/me/deletion' && method === 'GET') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      return json(200, deletionOf(current.user.email));
+    }
+    if (path === '/api/v1/users/me' && method === 'DELETE') {
+      const current = authenticate();
+      if (!current) return unauthorized();
+      const { password } = await readJson(req);
+      if (typeof password !== 'string') return invalid('password');
+      if (password !== current.password) {
+        return problem(422, 'invalid_password', 'The password is incorrect.');
+      }
+      const { email } = current.user;
+      const preview = deletionOf(email);
+      if (preview.blockingOrganizations.length > 0) {
+        return problem(
+          409,
+          'sole_owner',
+          'The account is the only owner of organizations with other members.',
+        );
+      }
+      const deleted = new Set(
+        preview.organizationsToDelete.map(({ id }) => id),
+      );
+      organizations = organizations.filter((each) => !deleted.has(each.id));
+      tasks = tasks.filter((each) => !deleted.has(each.organizationId));
+      dropInvitationsWhere((each) => deleted.has(each.organizationId));
+      for (const each of organizations) {
+        each.members = each.members.filter((member) => member.email !== email);
+        unassign(each.id, email);
+      }
+      // As the API: the tasks and the invitations of the account stay.
+      for (const each of tasks) {
+        if (each.author?.email === email) each.author = null;
+      }
+      for (const each of invitations.values()) {
+        if (each.invitedBy?.email === email) each.invitedBy = null;
+      }
+      accounts.delete(email);
+      endSessionsOf(email);
+      emails.push({ kind: 'account-deleted', to: email });
+      res.writeHead(204, {
+        'Set-Cookie': CLEARED_SESSION_COOKIE,
       });
       return void res.end();
     }
@@ -1652,7 +1750,7 @@ export async function startFakeApi(
       dropInvitationsWhere(
         (each) =>
           each.organizationId === read.found.id &&
-          each.invitedBy.id === transferring.user.id &&
+          each.invitedBy?.id === transferring.user.id &&
           each.role === 'admin',
       );
       return json(200, asSeenBy(read.found, transferring.user.email));
