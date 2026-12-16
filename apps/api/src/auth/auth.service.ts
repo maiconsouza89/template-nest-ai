@@ -34,10 +34,11 @@ export class AuthService {
 
   /**
    * Creates the account, in one transaction with what comes with it: an
-   * organization it owns, "Minha organização" when it names none, or, with `invitationToken`, the membership of the
-   * invitation, which proves the email. Rejects with
-   * `EmailAlreadyRegisteredError` when the email is taken, and, from an
-   * invitation, as `OrganizationsService.acceptInvitation` does.
+   * organization it owns, "Minha organização" when it names none, or, with
+   * `invitationToken`, the membership of the invitation, which proves the
+   * email. Rejects with `EmailAlreadyRegisteredError` when the email is
+   * taken, and, from an invitation, as `OrganizationsService.acceptInvitation`
+   * does.
    */
   async register(input: RegisterInput): Promise<UserAccount> {
     // Hashed before the transaction opens: it holds a connection while open.

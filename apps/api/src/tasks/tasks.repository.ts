@@ -234,9 +234,9 @@ export class TasksRepository {
     return deleted.length === 1;
   }
 
-  // The task, with the email and the name of its author and of its assignee. An account
-  // that is not there leaves the person `null`: Drizzle empties the object of
-  // a left join that found no row.
+  // The task, with the email and the name of its author and of its assignee.
+  // An account that is not there leaves the person `null`: Drizzle empties the
+  // object of a left join that found no row.
   private selectWithPeople() {
     return this.txHost.tx
       .select({
