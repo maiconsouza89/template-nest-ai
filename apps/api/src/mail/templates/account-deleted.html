@@ -1,0 +1,12 @@
+<h1 style="font-size: 20px;">Sua conta foi excluída</h1>
+<p>A sua conta foi excluída em {{ deletedAt }}. A conta e os dados dela foram apagados.</p>
+{{#if deletedOrganizations}}
+<p>Estas organizações, em que você era o único membro, foram excluídas junto, com as tarefas delas:</p>
+<ul>
+  {{#each deletedOrganizations}}
+  <li>{{ this }}</li>
+  {{/each}}
+</ul>
+{{/if}}
+<p>Você pode criar uma conta nova com este email quando quiser.</p>
+<p>Se não foi você quem excluiu a conta, alguém entrou nela com a sua senha. Crie uma conta nova com uma senha que não use em outro lugar.</p>

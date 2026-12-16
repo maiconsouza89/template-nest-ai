@@ -158,7 +158,7 @@ export interface paths {
         get: operations["UsersController_me_api_v1"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["AccountDeletionController_delete_api_v1"];
         options?: never;
         head?: never;
         patch: operations["UsersController_updateMe_api_v1"];
@@ -404,6 +404,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountSessionsController_list_api_v1"];
+        put?: never;
+        post?: never;
+        delete: operations["AccountSessionsController_endOthers_api_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AccountSessionsController_end_api_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountDeletionController_deletionPreview_api_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -588,7 +636,7 @@ export interface components {
             email: string;
             /** @enum {string} */
             role: "admin" | "member";
-            /** @description The member who invited. */
+            /** @description Who invited; `null` once their account is deleted. */
             invitedBy: {
                 /** Format: uuid */
                 id: string;
@@ -596,7 +644,7 @@ export interface components {
                 email: string;
                 /** @description `null` when the account has no name. */
                 name: string | null;
-            };
+            } | null;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -686,6 +734,85 @@ export interface components {
             todo: number;
             doing: number;
             done: number;
+        };
+        /**
+         * @example {
+         *       "items": [
+         *         {
+         *           "id": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg",
+         *           "current": true,
+         *           "browser": null,
+         *           "os": null,
+         *           "createdAt": "2026-12-16T12:00:00.000Z",
+         *           "lastActiveAt": "2026-12-16T12:30:00.000Z"
+         *         },
+         *         {
+         *           "id": "YDA64iuZiGG847KPM-7BvnWKITyGyTwHbb6fVYwRx1I",
+         *           "current": false,
+         *           "browser": "Chrome",
+         *           "os": "Windows",
+         *           "createdAt": "2026-12-15T09:00:00.000Z",
+         *           "lastActiveAt": "2026-12-16T12:25:00.000Z"
+         *         }
+         *       ]
+         *     }
+         */
+        SessionListResponse: {
+            items: components["schemas"]["SessionResponse"][];
+        };
+        /**
+         * @example {
+         *       "id": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg",
+         *       "current": true,
+         *       "browser": "Chrome",
+         *       "os": "Windows",
+         *       "createdAt": "2026-12-16T12:00:00.000Z",
+         *       "lastActiveAt": "2026-12-16T12:30:00.000Z"
+         *     }
+         */
+        SessionResponse: {
+            /** @description The id of the session: the SHA-256 of its token. */
+            id: string;
+            /** @description `true` for the session of the request. */
+            current: boolean;
+            /** @description `null` when the API does not recognize it. */
+            browser: string | null;
+            /** @description `null` when the API does not recognize it. */
+            os: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActiveAt: string;
+        };
+        /**
+         * @example {
+         *       "blockingOrganizations": [
+         *         {
+         *           "id": "0198c0de-0000-7000-8000-000000000010",
+         *           "name": "Acme"
+         *         }
+         *       ],
+         *       "organizationsToDelete": [
+         *         {
+         *           "id": "0198c0de-0000-7000-8000-000000000020",
+         *           "name": "Solo"
+         *         }
+         *       ]
+         *     }
+         */
+        AccountDeletionPreviewResponse: {
+            /** @description The organizations the account is the only owner of, with other members: while there is one, the account cannot be deleted. */
+            blockingOrganizations: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            /** @description The organizations the account is the only member of: they are deleted with it, with their tasks. */
+            organizationsToDelete: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
         };
         ProblemDetails: {
             /** @description Stable identifier: /problems/<code>. */
@@ -1032,6 +1159,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
                 };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountDeletionController_delete_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The account was deleted: the organizations it was the only member of went with it, it left the others, and the invitations it sent stay, with no inviter. Every session of it ended, and `Set-Cookie` clears the cookie. An email tells the address. A 409 `sole_owner` when it is the only owner of an organization with other members: read `GET /users/me/deletion` for which. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error, as RFC 9457 problem details. */
             default: {
@@ -1895,6 +2055,120 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_list_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The live sessions of the account: the one of the request first, then the others from the latest activity. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionListResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_endOthers_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every session of the account but the one of the request ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountSessionsController_end_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The session ended: its cookie gets 401 from the next request on. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountDeletionController_deletionPreview_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What deleting the account would do to its organizations. Read again before deleting: it may have changed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDeletionPreviewResponse"];
+                };
             };
             /** @description Any error, as RFC 9457 problem details. */
             default: {

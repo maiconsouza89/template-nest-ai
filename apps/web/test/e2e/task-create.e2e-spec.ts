@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
-  ANA,
   addMember,
+  ANA,
   BIA,
   createTask,
   dropMember,
@@ -19,7 +19,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   storeTheme,
   unverifyEmail,
   violationsOf,
@@ -396,8 +396,7 @@ test.describe('the creation of a task', () => {
   test('tells when the account has no organization, with no form', async ({
     page,
   }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
 
     await page.goto('/tasks/new');
 

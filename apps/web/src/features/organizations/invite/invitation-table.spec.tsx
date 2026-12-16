@@ -71,3 +71,17 @@ describe('InvitationTable', () => {
     expect(within(rowOf(FELIPE.email)).queryByRole('button')).toBeNull();
   });
 });
+
+describe('InvitationTable, with the invitation of an account deleted since', () => {
+  it('shows the account that invited and was deleted', () => {
+    render(
+      <InvitationTable
+        invitations={[{ ...EVA, invitedBy: null }]}
+        menu={() => null}
+      />,
+    );
+
+    const cells = within(rowOf(EVA.email)).getAllByRole('cell');
+    expect(cells[2].textContent).toBe('Conta excluída');
+  });
+});

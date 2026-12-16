@@ -31,6 +31,20 @@ export class LastOwnerError extends ConflictException {
   }
 }
 
+/**
+ * The account is the only owner of an organization with other members: it
+ * cannot be deleted, or the organization would be left without an owner.
+ * Not `last_owner`, which is about one organization: this is the account's.
+ */
+export class SoleOwnerError extends ConflictException {
+  constructor() {
+    super(
+      'The account is the only owner of organizations with other members.',
+      { errorCode: 'sole_owner' },
+    );
+  }
+}
+
 /** Transferring the ownership to an owner: they would gain nothing. */
 export class AlreadyOwnerError extends ConflictException {
   constructor() {

@@ -19,3 +19,13 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Resposta:** A: função própria readUserAgent, sem dependência nova, devolvendo 'iPhone' e 'iPad' como no quadro do Figma.
 - **Respondida em:** 2026-12-16T16:43:52Z
 - **Impacto:** tasks/04-api-sessoes/plan.md
+
+## Q-04-003 · pergunta · implement
+- **Quando:** 2026-12-16T17:31:02Z
+- **Texto:** O contrato e o plano da 04 dizem que o ID da sessão é um SHA-256 em hexadecimal (64 caracteres, sessionIdSchema /^[0-9a-f]{64}$/). Mas o @nestjs/authentication 1.0.0 grava o ID como SHA-256 em base64url, com 43 caracteres (node_modules/@nestjs/authentication/dist/utils/crypto.util.js, sha256(): digest('base64url')); o ID na coluna sessions.id e o que o revoke(sessionId, { userId }) recebe têm esse formato. Já implementei tudo com o formato real: schema /^[A-Za-z0-9_-]{43}$/, exemplos do OpenAPI e API falsa do web em base64url. Os cenários CA-10 a CA-13 passam, e passam também lint, build, test e test:int. Sem commit, aguardando. O /code-review apontou a divergência com o contrato, por isso a pergunta.
+- **Opções:** A: usar o ID nativo do pacote (base64url, 43 caracteres) e corrigir o contrato e o plano; o 400 validation_error passa a valer para o que não é um SHA-256 em base64url | B: manter o contrato e converter na API (hex na resposta, de volta para base64url antes do revoke), uma camada de tradução a mais
+- **Recomendada:** A
+- **Bloqueia:** sim
+- **Resposta:** A (usuário): vale o ID nativo do pacote, SHA-256 em base64url de 43 caracteres. Contrato e plano da 04 corrigidos na pasta principal e na worktree; o 400 validation_error vale para o que não tem esse formato.
+- **Respondida em:** 2026-12-16T17:42:52Z
+- **Impacto:** tasks/04-api-sessoes/contract.md, plan.md

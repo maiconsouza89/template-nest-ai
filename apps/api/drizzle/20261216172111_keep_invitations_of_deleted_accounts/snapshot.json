@@ -1,0 +1,69 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b1165939-f4a4-47c7-8005-ce9b8f206483",
+  "prevIds": [
+    "f594918d-8b0b-41a0-9dce-58fdf66d4269"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization_invitations",
+        "invited_by"
+      ],
+      "writes": [
+        "s|colprop|public.organization_invitations.invited_by.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.organization_invitations",
+        "n|sch|public",
+        "n|col|public.organization_invitations.invited_by"
+      ],
+      "sqlHash": "7ac6355fc40a212d"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "organization_invitations"
+      ],
+      "writes": [
+        "s|fk|public.organization_invitations.organization_invitations_invited_by_users_id_fkey",
+        "n|fk|public.organization_invitations.organization_invitations_invited_by_users_id_fkey",
+        "e|fk|public.organization_invitations.organization_invitations_invited_by_users_id_fkey",
+        "n|con|public.organization_invitations.organization_invitations_invited_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.organization_invitations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.organization_invitations.invited_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ],
+      "sqlHash": "698938a7b07ff610"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"organization_invitations\",\"invited_by\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"organization_invitations\",\"organization_invitations_invited_by_users_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    }
+  ]
+}

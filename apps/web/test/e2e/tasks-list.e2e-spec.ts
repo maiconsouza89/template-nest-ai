@@ -13,7 +13,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   unverifyEmail,
   violationsOf,
 } from './support';
@@ -297,8 +297,7 @@ test.describe('the list of the tasks', () => {
   });
 
   test('tells when the account has no organization', async ({ page }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
 
     await page.goto('/tasks');
 

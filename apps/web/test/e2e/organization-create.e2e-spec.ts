@@ -12,7 +12,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -48,8 +48,7 @@ async function createNamed(page: Page, name: string) {
 }
 
 test('CA-06: links to the creation from the empty list', async ({ page }) => {
-  // The plain sign-up of the fake API makes no organization.
-  await signUp(page);
+  await signUpWithoutOrganization(page);
 
   await page.goto('/organizations');
 
@@ -103,7 +102,7 @@ test('CA-08: refuses a name of spaces', async ({ page }) => {
 
 test('CA-09: asks for a verified email', async ({ page }) => {
   // carla signs up with her email not verified.
-  await signUp(page);
+  await signUpWithoutOrganization(page);
 
   await createNamed(page, 'Globex');
 

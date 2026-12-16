@@ -86,3 +86,20 @@
 {"ts": "2026-12-16T17:58:42Z", "event": "return", "spec": "005-conta-redesign", "task": "04-api-sessoes", "round": 1, "commit": "525b663c81b4dbcebc657d13cd2ca0d0a375757a", "detail": "verify rejected: CA-10"}
 {"ts": "2026-12-16T17:58:42Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "04-api-sessoes", "round": 2, "commit": "525b663c81b4dbcebc657d13cd2ca0d0a375757a", "detail": "implement"}
 {"ts": "2026-12-16T18:00:01Z", "event": "return", "spec": "005-conta-redesign", "task": "05-api-exclusao", "round": 1, "commit": "4a340855e9cd7752e98a3a86d1869dcea5395c38", "detail": "verify accepted"}
+{"ts": "2026-12-16T18:00:06Z", "event": "worktree", "spec": "005-conta-redesign", "task": "07-web-pessoas", "commit": "74b238243c9e970fb9747d79a8e4916b465e1df4", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas (task/005-conta-redesign/07-web-pessoas)"}
+{"ts": "2026-12-16T18:00:07Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "74b238243c9e970fb9747d79a8e4916b465e1df4", "detail": "implement"}
+{"ts": "2026-12-16T18:09:59Z", "event": "return", "spec": "005-conta-redesign", "task": "04-api-sessoes", "round": 2, "commit": "965f78010f76310944eef6eaee321f2367d93c3a", "detail": "implement"}
+{"ts": "2026-12-16T18:09:59Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "04-api-sessoes", "round": 2, "commit": "965f78010f76310944eef6eaee321f2367d93c3a", "detail": "verify"}
+{"ts": "2026-12-16T18:10:40Z", "event": "return", "spec": "005-conta-redesign", "task": "06-web-cadastro", "round": 1, "commit": "1173544904d193185deac4d206576b57807e613f", "detail": "verify accepted"}
+{"ts": "2026-12-16T18:22:14Z", "event": "return", "spec": "005-conta-redesign", "task": "04-api-sessoes", "round": 2, "commit": "965f78010f76310944eef6eaee321f2367d93c3a", "detail": "verify accepted"}
+{"ts": "2026-12-16T18:32:08Z", "event": "merge", "spec": "005-conta-redesign", "task": "04-api-sessoes", "commit": "2def83c69b4284c9073fb2cc57d2f9082041cf9c", "detail": "task/005-conta-redesign/04-api-sessoes → spec/005-conta-redesign"}
+{"ts": "2026-12-16T18:32:13Z", "event": "worktree", "spec": "005-conta-redesign", "task": "04-api-sessoes", "detail": "remove"}
+{"ts": "2026-12-16T18:39:38Z", "event": "return", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "533a7adadef240eb975393cd400de29466b7dea4", "detail": "implement"}
+{"ts": "2026-12-16T18:39:38Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "533a7adadef240eb975393cd400de29466b7dea4", "detail": "verify"}
+{"ts": "2026-12-16T18:43:44Z", "event": "decision", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "Q-05-002 (decisao)"}
+{"ts": "2026-12-16T18:43:44Z", "event": "merge", "spec": "005-conta-redesign", "task": "05-api-exclusao", "commit": "0849f1e015e2423ddd1bf5973eead5a3f8d35f55", "detail": "task/005-conta-redesign/05-api-exclusao → spec/005-conta-redesign"}
+{"ts": "2026-12-16T18:43:48Z", "event": "worktree", "spec": "005-conta-redesign", "task": "05-api-exclusao", "detail": "remove"}
+{"ts": "2026-12-16T18:52:48Z", "event": "return", "spec": "005-conta-redesign", "task": "07-web-pessoas", "round": 1, "commit": "533a7adadef240eb975393cd400de29466b7dea4", "detail": "verify accepted"}
+{"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "07-web-pessoas", "detail": "Q-07-002 (pergunta)"}
+{"ts": "2026-12-16T18:52:48Z", "event": "question", "spec": "005-conta-redesign", "task": "06-web-cadastro", "detail": "Q-06-002 (pergunta)"}
+{"ts": "2026-12-16T18:53:03Z", "event": "merge", "spec": "005-conta-redesign", "task": "06-web-cadastro", "commit": "1176fb07574a17b60d15344e2e6e65c295cdaaaa", "detail": "task/005-conta-redesign/06-web-cadastro → spec/005-conta-redesign"}

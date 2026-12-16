@@ -107,6 +107,15 @@ export class UsersService {
     return this.users.setEmailVerified(id, normalizeEmail(email));
   }
 
+  /**
+   * Deletes the account for good; `false` when it is gone already. Call
+   * `OrganizationsService.leaveAllForDeletion` first, in the same
+   * transaction: a membership the delete cascades to has no owner check.
+   */
+  delete(id: string): Promise<boolean> {
+    return this.users.delete(id);
+  }
+
   async promoteToAdmin(email: string): Promise<UserAccount> {
     const user = await this.users.setRoleByEmail(
       normalizeEmail(email),

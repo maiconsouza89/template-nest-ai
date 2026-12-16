@@ -32,6 +32,7 @@ export function InvitationCards({ invitations, menu }: InvitationListProps) {
             <span className="shrink-0 text-muted-foreground">
               Convidado por
             </span>
+            {/* Empty for an account deleted since: "Conta excluída" is 07-web-pessoas. */}
             <Person person={invitation.invitedBy} />
           </div>
         </li>

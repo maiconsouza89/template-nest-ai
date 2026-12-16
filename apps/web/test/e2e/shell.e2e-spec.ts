@@ -7,7 +7,7 @@ import {
   setApiState,
   sidebar,
   signIn,
-  signUp,
+  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -85,8 +85,7 @@ test.describe('the shell', () => {
   });
 
   test('CA-07 Organização without an active organization', async ({ page }) => {
-    // The plain sign-up of the fake API makes no organization.
-    await signUp(page);
+    await signUpWithoutOrganization(page);
     await openTasks(page);
 
     await navLink(page, 'Organização').click();

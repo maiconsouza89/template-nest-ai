@@ -9,7 +9,11 @@ import {
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
 import { OrganizationsService } from '../organizations/organizations.service.js';
-import { type UserAccount, UsersService } from '../users/users.service.js';
+import {
+  type UserAccount,
+  type UserCredentials,
+  UsersService,
+} from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
   InvalidPasswordError,
@@ -138,13 +142,7 @@ export class AuthService {
     currentPassword: string,
     newPassword: string,
   ): Promise<void> {
-    const credentials = await this.users.findCredentialsById(user.id);
-    // Checked even with no credentials (against a dummy hash), as at sign-in.
-    const valid = await this.passwordHasher.verify(
-      currentPassword,
-      credentials?.passwordHash,
-    );
-    if (!credentials || !valid) throw new InvalidPasswordError();
+    const credentials = await this.checkedCredentials(user.id, currentPassword);
     // Only over the hash just checked: a change that won meanwhile made
     // `currentPassword` an old one.
     const replaced = await this.users.replacePasswordHash(
@@ -167,6 +165,14 @@ export class AuthService {
   }
 
   /**
+   * Rejects with `InvalidPasswordError` unless `password` is the one of the
+   * account: what the account does next asks for it.
+   */
+  async confirmPassword(userId: string, password: string): Promise<void> {
+    await this.checkedCredentials(userId, password);
+  }
+
+  /**
    * Returns before the account is looked up, so the answer and its timing
    * are the same for every address. A failure to send is logged, not thrown.
    */
@@ -181,5 +187,21 @@ export class AuthService {
   async resetPassword(token: string, password: string): Promise<void> {
     const reset = await this.passwordReset.reset(token, password);
     if (!reset) throw new InvalidPasswordResetTokenError();
+  }
+
+  // The credentials of the account, once `password` proved to be its own.
+  // Rejects with `InvalidPasswordError`.
+  private async checkedCredentials(
+    userId: string,
+    password: string,
+  ): Promise<UserCredentials> {
+    const credentials = await this.users.findCredentialsById(userId);
+    // Checked even with no credentials (against a dummy hash), as at sign-in.
+    const valid = await this.passwordHasher.verify(
+      password,
+      credentials?.passwordHash,
+    );
+    if (!credentials || !valid) throw new InvalidPasswordError();
+    return credentials;
   }
 }
