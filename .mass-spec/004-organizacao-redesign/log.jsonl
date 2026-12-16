@@ -135,3 +135,11 @@
 {"ts": "2026-12-16T02:57:31Z", "event": "return", "spec": "004-organizacao-redesign", "task": "integration", "round": 2, "commit": "9f68d2608246a5198f634a652a71ebe4d8cb18ea", "detail": "implement"}
 {"ts": "2026-12-16T02:57:31Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "integration", "round": 2, "commit": "9f68d2608246a5198f634a652a71ebe4d8cb18ea", "detail": "verify"}
 {"ts": "2026-12-16T03:30:21Z", "event": "return", "spec": "004-organizacao-redesign", "task": "integration", "round": 2, "commit": "9f68d2608246a5198f634a652a71ebe4d8cb18ea", "detail": "verify accepted"}
+{"ts": "2026-12-16T03:30:39Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-022 (gate)"}
+{"ts": "2026-12-16T03:30:39Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-023 (pergunta)"}
+{"ts": "2026-12-16T03:30:39Z", "event": "question", "spec": "004-organizacao-redesign", "detail": "Q-024 (pergunta)"}
+{"ts": "2026-12-16T04:04:07Z", "event": "approve", "spec": "004-organizacao-redesign", "detail": "final"}
+{"ts": "2026-12-16T04:04:07Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-022"}
+{"ts": "2026-12-16T04:04:07Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-023"}
+{"ts": "2026-12-16T04:04:07Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-024"}
+{"ts": "2026-12-16T04:04:21Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec integrate → done"}

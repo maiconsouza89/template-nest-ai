@@ -149,3 +149,26 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-021 · decisao · integrate
 - **Quando:** 2026-12-16T02:15:40Z
 - **Texto:** Fase integrate, documentação: além dos documentos do Plano de integração do breakdown.md, entrou o ADR 0024 (docs/adr/0024-servir-a-area-da-organizacao-como-rota-bloqueante.md), que registra como accepted a decisão da Q-010; a skill adr-writer pede o registro de decisão de arquitetura difícil de reverter (AGENTS.md, Documentação). Não mudado, para o usuário decidir no gate final: apps/web/AGENTS.md ainda enuncia a regra do <Suspense> sem a exceção da rota bloqueante.
+
+## Q-022 · gate · integrate
+- **Quando:** 2026-12-16T03:30:39Z
+- **Texto:** Aprovar a entrega final da 004-organizacao-redesign: os 36 cenários (CA-01 a CA-36) atendidos na rodada 02 da integração (reviews/round-02.md, report.md), no commit 9f68d26 da branch spec/004-organizacao-redesign, com todos os checks com saída 0. A rever: os caminhos críticos e as decisões do orquestrador de 'O que revisar' do report.md (entre elas a Q-021, o ADR 0024); as observações do verificador que não reprovam (o título do PR precisa do '!'; a 390px 'Zona de perigo' fica cortada na borda das abas, pendência aceita na Q-012); e os pontos do agente de documentação que ficaram sem mudança (JSDoc de deleteSentBy sobre deleteAllOf; nome do teste 'two owners transfer to each other'; comentário do topo de fake-api.ts com a ordem antiga; leave/, transfer/ e delete/ sem o DialogError; borda do botão 'Ver suas organizações' no tema claro, não conferida).
+- **Gate:** final
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-16T04:04:07Z
+
+## Q-023 · pergunta · integrate
+- **Quando:** 2026-12-16T03:30:39Z
+- **Texto:** Lições da 004 que sobem para a seção Lições do .mass-spec/context.md (report.md, Lições): (1) texto que vem de um quadro do Figma e é implementado antes do gate do design é conferido contra o quadro aprovado no merge da onda seguinte, e o teste afirma o texto do quadro; (2) script de evidência da pilha real que grava contas ou cookies de sessão em evidence/support/ é limpo antes do commit, ou guarda o estado fora da pasta da spec.
+- **Opções:** A: as duas. B: só a (1). C: só a (2). D: nenhuma
+- **Recomendada:** A: as duas custaram rodada ou risco nesta spec e valem para qualquer spec com design ou pilha real
+- **Resposta:** A: as duas (Texto do Figma e Estado das evidências)
+- **Respondida em:** 2026-12-16T04:04:07Z
+
+## Q-024 · pergunta · integrate
+- **Quando:** 2026-12-16T03:30:39Z
+- **Texto:** apps/web/AGENTS.md enuncia 'Um componente dinâmico fica dentro de <Suspense>' sem a exceção da rota bloqueante da área da organização (Q-010, ADR 0024, docs/web/reference/arquitetura.md). Acrescentar a exceção ao arquivo de instruções?
+- **Opções:** A: acrescentar uma linha com a exceção, apontando para docs/web/reference/arquitetura.md, seção Rota bloqueante, num commit docs(agents) na branch da spec. B: deixar o AGENTS.md como está
+- **Recomendada:** A: sem ela, um agente que lê só o AGENTS.md trata a área como violação da regra ou a 'conserta' com <Suspense>
+- **Resposta:** A: acrescentar a exceção ao apps/web/AGENTS.md
+- **Respondida em:** 2026-12-16T04:04:07Z

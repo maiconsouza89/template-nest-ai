@@ -10,7 +10,7 @@
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
-| `004-organizacao-redesign` | integrate |
+| `004-organizacao-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -203,3 +203,5 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **Cenário de ordenação ou filtro precisa de dados que separem os resultados** (spec `003-tarefas-redesign`). Um cenário cujos dados dão a mesma lista com e sem a ordenação passa mesmo se ela for ignorada. Ao escrever o cenário e o teste, confira que o resultado esperado difere do que se veria sem a ordenação ou o filtro, e afirme o antes e o depois.
 - **Desenhar e conferir o caso mais largo de cada célula** (spec `003-tarefas-redesign`). O "Vencido" com hora transbordava a coluna Prazo, e nem o cenário nem o quadro do Figma mostravam esse caso. Na fase de design, desenhe o texto mais largo de cada célula; na verificação, confira o texto que não cabe, além do do cenário.
 - **Na pilha real, esperar a lista e não o Skeleton** (spec `003-tarefas-redesign`). O Skeleton da lista também tem linhas e abas, e um script que espera só `tbody tr` lê o carregamento. Espere um link de tarefa e a rede parada.
+- **Texto de um quadro do Figma implementado antes do gate do design é conferido contra o quadro aprovado** (spec `004-organizacao-redesign`). Os dois e-mails novos da API saíram na onda 1, antes do gate do design, com textos diferentes dos quadros, e a diferença só apareceu na verificação da integração. No merge da onda seguinte ao gate, confira o texto contra o quadro aprovado; melhor ainda, o teste do cenário afirma o texto do quadro.
+- **Script de evidência da pilha real não deixa estado de sessão na pasta da spec** (spec `004-organizacao-redesign`). Um script que grava contas ou cookies de sessão em `evidence/support/` é limpo antes do commit, ou guarda esse estado fora da pasta da spec.
