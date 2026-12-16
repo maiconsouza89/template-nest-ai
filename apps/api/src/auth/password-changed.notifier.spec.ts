@@ -70,6 +70,22 @@ describe('PasswordChangedNotifier', () => {
     expect(mailer.send).not.toHaveBeenCalled();
   });
 
+  it('mails the account it is told about directly, after a change of its own', async () => {
+    users.findById.mockResolvedValue(account);
+
+    notifier.passwordChanged(USER_ID);
+    await notifier.onModuleDestroy();
+
+    expect(users.findById).toHaveBeenCalledWith(USER_ID);
+    expect(mailer.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'ana@example.com',
+        subject: 'Sua senha foi alterada',
+        template: 'password-changed',
+      }),
+    );
+  });
+
   it('logs a mail that fails, with the user, and keeps listening', async () => {
     const error = vi
       .spyOn(Logger.prototype, 'error')

@@ -3,6 +3,7 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { Module } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { authConfig } from './config/auth.config.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -60,6 +61,8 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     TasksModule,
     OrganizationsModule,
+    // After the modules it imports.
+    AccountModule,
   ],
 })
 export class AppModule {}

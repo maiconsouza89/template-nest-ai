@@ -16,3 +16,11 @@ export class InvalidPasswordResetTokenError extends UnprocessableEntityException
     });
   }
 }
+
+// The password the signed-in account typed to confirm what it does is not
+// its own. A 422, not the 401 of the login: the session is still good.
+export class InvalidPasswordError extends UnprocessableEntityException {
+  constructor() {
+    super('The password is incorrect.', { errorCode: 'invalid_password' });
+  }
+}

@@ -4,6 +4,7 @@ import {
   EmailVerificationService,
   PasswordHasher,
   PasswordResetService,
+  SessionService,
   SignInService,
 } from '@nestjs/authentication';
 import { Injectable, Logger } from '@nestjs/common';
@@ -11,9 +12,11 @@ import { OrganizationsService } from '../organizations/organizations.service.js'
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
+  InvalidPasswordError,
   InvalidPasswordResetTokenError,
 } from './auth.errors.js';
 import type { RegisterInput } from './auth.schemas.js';
+import { PasswordChangedNotifier } from './password-changed.notifier.js';
 
 /** The organization of a sign-up that names none. */
 const DEFAULT_ORGANIZATION_NAME = 'Minha organização';
@@ -30,6 +33,8 @@ export class AuthService {
     private readonly emailVerification: EmailVerificationService,
     private readonly storage: AuthenticationStorage,
     private readonly passwordReset: PasswordResetService,
+    private readonly sessions: SessionService,
+    private readonly passwordChangedNotifier: PasswordChangedNotifier,
   ) {}
 
   /**
@@ -119,6 +124,46 @@ export class AuthService {
   /** Ends the session of the request, and clears its cookie on the response. */
   async logout(): Promise<void> {
     await this.signInService.signOut();
+  }
+
+  /**
+   * Sets a new password for the signed-in account, which proves it knows the
+   * current one. The session of the request goes on under a new id, its
+   * cookie set on the response, and every other session of the account
+   * ends. Rejects with `InvalidPasswordError`, and changes nothing, for a
+   * wrong `currentPassword`. The mail that tells it is sent after.
+   */
+  async changePassword(
+    user: UserAccount,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const credentials = await this.users.findCredentialsById(user.id);
+    // Checked even with no credentials (against a dummy hash), as at sign-in.
+    const valid = await this.passwordHasher.verify(
+      currentPassword,
+      credentials?.passwordHash,
+    );
+    if (!credentials || !valid) throw new InvalidPasswordError();
+    // Only over the hash just checked: a change that won meanwhile made
+    // `currentPassword` an old one.
+    const replaced = await this.users.replacePasswordHash(
+      user.id,
+      credentials.passwordHash,
+      await this.passwordHasher.hash(newPassword),
+    );
+    if (!replaced) throw new InvalidPasswordError();
+    // Told as soon as the password changed: whatever fails below, it did.
+    this.passwordChangedNotifier.passwordChanged(user.id);
+    // A privilege change: the session that made it gets a new id.
+    const rotated = await this.signInService.rotateSession();
+    await this.sessions.revokeAll(user.id, { except: rotated?.session.id });
+    // The session ended meanwhile (revoked, or rotated by another request):
+    // the password is changed all the same, and the answer is the 401 the
+    // guard gives a session that is gone.
+    if (!rotated) {
+      throw new AuthenticationError(undefined, { code: 'missing_credentials' });
+    }
   }
 
   /**

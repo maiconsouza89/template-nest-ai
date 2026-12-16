@@ -25,5 +25,7 @@ import { DrizzleSessionStore } from './session.store.js';
     PasswordChangedNotifier,
     ExpiredTokensJob,
   ],
+  // For `account`, which changes the password of the signed-in account.
+  exports: [AuthService],
 })
 export class AuthModule {}
