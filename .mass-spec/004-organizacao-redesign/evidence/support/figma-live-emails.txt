@@ -1,0 +1,2 @@
+<frame id="331:214" name="ownership-transferred" x="5320" y="0" width="600" height="381">
+<frame id="331:254" name="member-removed" x="6080" y="0" width="600" height="325">

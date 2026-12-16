@@ -1163,6 +1163,12 @@ describe('Organizations (e2e)', () => {
       const mail = mailbox(app).assertSent({ to: admin.email });
       expect(mail.subject).toBe('Você agora é proprietário da Acme');
       expect(mail.text).toContain(owner.email);
+      expect(mail.text).toContain(
+        `${owner.email} passou a você a propriedade da organização Acme.`,
+      );
+      expect(mail.text).toContain(
+        'Como proprietário, você gerencia os membros, os convites e a organização, e pode transferir a propriedade ou excluir a organização.',
+      );
       expect(mail.link(`/organizations/${organizationId}`).href).toBe(
         `https://app.example.com/organizations/${organizationId}`,
       );
@@ -1344,6 +1350,9 @@ describe('Organizations (e2e)', () => {
       const mail = mailbox(app).assertSent({ to: bia.email });
       expect(mail.subject).toBe('Você foi removido da Acme');
       expect(mail.text).toContain(owner.email);
+      expect(mail.text).toContain(
+        'Você não vê mais as tarefas da Acme. Para voltar, peça um novo convite a um proprietário ou administrador da organização.',
+      );
       mailbox(app).assertNotSent({ to: caio.email });
     });
 

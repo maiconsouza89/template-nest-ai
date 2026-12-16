@@ -145,3 +145,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** A: na worktree principal
 - **Respondida em:** 2026-12-16T01:07:32Z
+
+## Q-021 · decisao · integrate
+- **Quando:** 2026-12-16T02:15:40Z
+- **Texto:** Fase integrate, documentação: além dos documentos do Plano de integração do breakdown.md, entrou o ADR 0024 (docs/adr/0024-servir-a-area-da-organizacao-como-rota-bloqueante.md), que registra como accepted a decisão da Q-010; a skill adr-writer pede o registro de decisão de arquitetura difícil de reverter (AGENTS.md, Documentação). Não mudado, para o usuário decidir no gate final: apps/web/AGENTS.md ainda enuncia a regra do <Suspense> sem a exceção da rota bloqueante.

@@ -1,0 +1,37 @@
+<section id="384:4071" name="Organização · lista, criação, área e diálogos" x="1016" y="15700" width="11360" height="9204">
+  <frame id="384:4072" name="organizations / 1440" x="160" y="160" width="1440" height="997">
+  <frame id="385:4403" name="organizations / loading / 1440" x="1760" y="160" width="1440" height="900">
+  <frame id="385:4709" name="organizations / empty / 1440" x="3360" y="160" width="1440" height="900">
+  <frame id="385:5015" name="organizations / failed / 1440" x="4960" y="160" width="1440" height="900">
+  <frame id="385:5321" name="organizations / deleted / 1440" x="6560" y="160" width="1440" height="1022">
+  <frame id="385:5627" name="new-organization / 1440" x="160" y="1342" width="1440" height="900">
+  <frame id="385:5658" name="new-organization / invalid / 1440" x="1760" y="1342" width="1440" height="900">
+  <frame id="385:5690" name="new-organization / submitting / 1440" x="3360" y="1342" width="1440" height="900">
+  <frame id="385:5721" name="new-organization / failed / 1440" x="4960" y="1342" width="1440" height="900">
+  <frame id="385:8255" name="organization-general / owner / 1440" x="160" y="2402" width="1440" height="900">
+  <frame id="385:8279" name="organization / not-found / 1440" x="6560" y="2402" width="1440" height="900">
+  <frame id="385:8435" name="organization-general / saved / 1440" x="1760" y="2402" width="1440" height="900">
+  <frame id="385:8467" name="organization-general / member / 1440" x="3360" y="2402" width="1440" height="900">
+  <frame id="385:8531" name="organization-members / owner / 1440" x="160" y="3462" width="1440" height="1121">
+  <frame id="385:8563" name="organization-invitations / 1440" x="160" y="4743" width="1440" height="900">
+  <frame id="385:8595" name="organization-danger / owner / 1440" x="160" y="5803" width="1440" height="900">
+  <frame id="385:9805" name="organization-members / member / 1440" x="1760" y="3462" width="1440" height="1121">
+  <frame id="385:10185" name="organization-members / admin / 1440" x="3360" y="3462" width="1440" height="1121">
+  <frame id="385:10565" name="organization-members / row-menu / 1440" x="4960" y="3462" width="1440" height="1121">
+  <frame id="385:10945" name="organization-members / search-empty / 1440" x="6560" y="3462" width="1440" height="900">
+  <frame id="385:11325" name="organization-members / loading-more / 1440" x="8160" y="3462" width="1440" height="1121">
+  <frame id="386:7477" name="organization-danger / member / 1440" x="1760" y="5803" width="1440" height="900">
+  <frame id="386:7515" name="organization-danger / no-eligible / 1440" x="3360" y="5803" width="1440" height="900">
+  <frame id="386:7553" name="organization-invitations / empty / 1440" x="1760" y="4743" width="1440" height="900">
+  <frame id="386:8040" name="dialog-invite / 1440" x="160" y="6863" width="1440" height="1121">
+  <frame id="386:8420" name="dialog-invite / error / 1440" x="1760" y="6863" width="1440" height="1121">
+  <frame id="386:8800" name="dialog-change-role / 1440" x="3360" y="6863" width="1440" height="1121">
+  <frame id="386:9180" name="dialog-change-role / step-down / 1440" x="4960" y="6863" width="1440" height="1121">
+  <frame id="386:9560" name="dialog-remove-member / 1440" x="6560" y="6863" width="1440" height="1121">
+  <frame id="386:9940" name="dialog-cancel-invitation / 1440" x="8160" y="6863" width="1440" height="900">
+  <frame id="386:10087" name="dialog-leave / 1440" x="160" y="8144" width="1440" height="900">
+  <frame id="386:10116" name="dialog-leave / only-owner / 1440" x="1760" y="8144" width="1440" height="900">
+  <frame id="386:10154" name="dialog-transfer / 1440" x="3360" y="8144" width="1440" height="900">
+  <frame id="386:10192" name="dialog-delete / empty / 1440" x="4960" y="8144" width="1440" height="900">
+  <frame id="386:10230" name="dialog-delete / typed / 1440" x="6560" y="8144" width="1440" height="900">
+  <frame id="396:11526" name="organization-members / no-javascript / 1440" x="9760" y="3462" width="1440" height="1165">

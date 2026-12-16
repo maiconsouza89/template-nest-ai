@@ -128,3 +128,7 @@
 {"ts": "2026-12-16T01:44:42Z", "event": "return", "spec": "004-organizacao-redesign", "task": "09-web-convites", "round": 1, "commit": "e56683a6b149ceebabced4ba053234671f6b9ee2", "detail": "verify accepted"}
 {"ts": "2026-12-16T01:54:29Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "09-web-convites", "commit": "602236fc01b58d46e93be36f5001ad6df567b58c", "detail": "spec/004-organizacao-redesign → spec/004-organizacao-redesign"}
 {"ts": "2026-12-16T01:54:42Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec implement → integrate"}
+{"ts": "2026-12-16T02:15:40Z", "event": "decision", "spec": "004-organizacao-redesign", "detail": "Q-021 (decisao)"}
+{"ts": "2026-12-16T02:15:43Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "integration", "round": 1, "commit": "32f95ed479e836c82b3de16e715ad7ec6052b1a9", "detail": "verify"}
+{"ts": "2026-12-16T02:41:42Z", "event": "return", "spec": "004-organizacao-redesign", "task": "integration", "round": 1, "commit": "32f95ed479e836c82b3de16e715ad7ec6052b1a9", "detail": "verify rejected: CA-04, CA-08"}
+{"ts": "2026-12-16T02:41:42Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "integration", "round": 2, "commit": "32f95ed479e836c82b3de16e715ad7ec6052b1a9", "detail": "implement"}
