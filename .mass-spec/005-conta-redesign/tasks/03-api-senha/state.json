@@ -1,7 +1,10 @@
 {
   "task": "03-api-senha",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "6528d16fb9358c0a9a293a5ef47d870de84833f0"
+  },
+  "proposals": [],
+  "last_return": "Commit 6528d16: POST /users/me/password (apps/api/src/account), CA-06..CA-09 em account-password.e2e-spec.ts; checks todos passando; simplify e code-review aplicados. Desvios: replacePasswordHash condicional no lugar de setPasswordHash; schema da nova senha exportado de auth.mapper.ts; email antes de rotacionar a sessão; sessão sumida ainda revoga e envia email antes do 401; AccountModule sem UsersModule; cookieOf movido para create-test-app.ts; e2e escrito depois da implementação."
 }
