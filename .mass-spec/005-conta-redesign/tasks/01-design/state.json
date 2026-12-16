@@ -1,7 +1,11 @@
 {
   "task": "01-design",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "62a92239a6ce1e86f04f477438a3f9583ce315be",
+    "2": "5d4898f3bcc417d05040acc5adcb78338b2f359a"
+  },
+  "proposals": [],
+  "last_return": "Rodada 2, commit 5d4898f (só .mass-spec/; correção no Figma, versões salvas antes e depois). Achado 1: SoleOwnerAlert de 406:13514 com altura HUG, 'Acme' visível. Achado 2: itemSpacing do fields do ChangePasswordForm ligado a spacing/5 nos 9 quadros. Checks passando; simplify/code-review pulados (sem diff de código). Sem desvios."
 }
