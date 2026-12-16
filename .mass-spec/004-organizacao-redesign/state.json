@@ -7,7 +7,7 @@
   "destination": "A",
   "integration_branch": "spec/004-organizacao-redesign",
   "execution": "subagents",
-  "single_worktree": null,
+  "single_worktree": "main",
   "approvals": {
     "spec": {
       "question": "Q-004",

@@ -128,3 +128,20 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-018 · instrucao · plan
 - **Quando:** 2026-12-16T01:04:30Z
 - **Texto:** Dada pelo usuário junto com a aprovação do gate wave-4 (Q-017): 'Aprovo, mas não implemente'. A onda 4 está aprovada, mas a 09-web-convites não entra em implementação: nada de transition --to implement, worktree ou disparo de implementador até o usuário mandar seguir.
+
+## Q-019 · pergunta · implement
+- **Quando:** 2026-12-16T01:07:10Z
+- **Texto:** Início da implementação da onda 4 (09-web-convites). O gate wave-4 (Q-017) foi aprovado com 'Aprovo, mas não implemente' (Q-018: nada de transition --to implement, worktree ou disparo até o usuário mandar seguir). Em seguida o usuário limpou o contexto e chamou /mass-spec-ai sem brief. Nesta sessão o orquestrador rodou transition --to implement (commit 9b9765c) seguindo o next do status, antes de ler a Q-018; nenhuma worktree foi criada e nenhum implementador foi disparado. A chamada sem brief é a ordem de seguir?
+- **Opções:** A: sim, implementar a onda 4 agora. B: não; a fase volta para plan, se o CLI permitir, e a onda 4 espera
+- **Recomendada:** A: a skill, sem brief, retoma pelo next, e o único passo pendente da spec é implementar a onda 4
+- **Resposta:** A: implementar a onda 4 agora
+- **Respondida em:** 2026-12-16T01:07:32Z
+
+## Q-020 · pergunta · implement
+- **Quando:** 2026-12-16T01:07:10Z
+- **Texto:** Onda 4 tem uma task só (09-web-convites): ela roda numa worktree própria ou na worktree principal?
+- **Opções:** A: na worktree principal, direto na branch spec/004-organizacao-redesign, sem merge. B: numa worktree própria, com a branch task/004-organizacao-redesign/09-web-convites e merge na branch da spec, como nas ondas anteriores
+- **Recomendada:** A: com uma task só não há paralelismo a isolar, e sai o passo de merge
+- **Define:** single_worktree=main
+- **Resposta:** A: na worktree principal
+- **Respondida em:** 2026-12-16T01:07:32Z
