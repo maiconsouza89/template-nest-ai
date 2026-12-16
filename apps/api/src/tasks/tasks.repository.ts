@@ -55,6 +55,7 @@ export type TaskChanges = Partial<Omit<NewTask, 'assigneeId'>> & {
 export interface Person {
   id: string;
   email: string;
+  name: string | null;
 }
 
 /**
@@ -233,9 +234,9 @@ export class TasksRepository {
     return deleted.length === 1;
   }
 
-  // The task, with the email of its author and of its assignee. An account
-  // that is not there leaves the person `null`: Drizzle empties the object of
-  // a left join that found no row.
+  // The task, with the email and the name of its author and of its assignee.
+  // An account that is not there leaves the person `null`: Drizzle empties the
+  // object of a left join that found no row.
   private selectWithPeople() {
     return this.txHost.tx
       .select({
@@ -247,8 +248,12 @@ export class TasksRepository {
         dueAt: tasks.dueAt,
         createdAt: tasks.createdAt,
         updatedAt: tasks.updatedAt,
-        author: { id: author.id, email: author.email },
-        assignee: { id: assignee.id, email: assignee.email },
+        author: { id: author.id, email: author.email, name: author.name },
+        assignee: {
+          id: assignee.id,
+          email: assignee.email,
+          name: assignee.name,
+        },
       })
       .from(tasks)
       .leftJoin(author, eq(author.id, tasks.createdBy))

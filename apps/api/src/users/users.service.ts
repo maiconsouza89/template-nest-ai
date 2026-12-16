@@ -17,12 +17,25 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/**
+ * How an email names a person: by the name and the address, or by the
+ * address alone when the account has no name. The address is always there:
+ * a name does not tell two people apart.
+ */
+export function personLabel({
+  name,
+  email,
+}: Pick<UserAccount, 'name' | 'email'>): string {
+  return name ? `${name} (${email})` : email;
+}
+
 // Named fields, so a secret column added to the table later stays inside the
 // feature until it is listed here.
 function toUserAccount(user: User): UserAccount {
   return {
     id: user.id,
     email: user.email,
+    name: user.name,
     emailVerified: user.emailVerified,
     role: user.role,
     createdAt: user.createdAt,
@@ -38,9 +51,17 @@ export class UsersService {
     const created = await this.users.create({
       email: normalizeEmail(user.email),
       passwordHash: user.passwordHash,
+      name: user.name,
       emailVerified: user.emailVerified,
     });
     return toUserAccount(created);
+  }
+
+  /** `name` as the schema left it: trimmed, not empty. */
+  async rename(id: string, name: string): Promise<UserAccount> {
+    const user = await this.users.setName(id, name);
+    if (!user) throw new UserNotFoundError();
+    return toUserAccount(user);
   }
 
   async findById(id: string): Promise<UserAccount | undefined> {

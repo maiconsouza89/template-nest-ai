@@ -126,14 +126,15 @@ export async function sessionCookie(
 }
 
 // An account and its session, without the cost of the sign-up and login
-// routes. `cookie` goes in the `Cookie` header.
+// routes. `cookie` goes in the `Cookie` header. Without `name`, the account
+// has none, as one from before names.
 export async function signIn(
   app: INestApplicationContext,
   email: string,
-  { verified = true } = {},
+  { verified = true, name }: { verified?: boolean; name?: string } = {},
 ): Promise<{ cookie: string; userId: string }> {
   const users = app.get(UsersService, { strict: false });
-  const user = await users.create({ email, passwordHash: 'hash' });
+  const user = await users.create({ email, passwordHash: 'hash', name });
   if (verified) await users.markEmailVerified(user.id, email);
   return { cookie: await sessionCookie(app, user.id), userId: user.id };
 }

@@ -8,6 +8,7 @@ import type { Page, PageParams } from '../database/page.js';
 import {
   type NewUser,
   normalizeEmail,
+  personLabel,
   type UserAccount,
   UsersService,
 } from '../users/users.service.js';
@@ -191,7 +192,7 @@ export class OrganizationsService {
         this.membershipMailer.sendMemberRemoved({
           to: email,
           organizationName,
-          removedBy: user.email,
+          removedBy: personLabel(user),
         }),
       'Could not mail a member that they were removed',
       { organizationId, userId },
@@ -220,7 +221,7 @@ export class OrganizationsService {
           to: newOwnerEmail,
           organizationId,
           organizationName: organization.name,
-          transferredBy: user.email,
+          transferredBy: personLabel(user),
         }),
       'Could not mail the new owner of an organization',
       { organizationId, userId },
@@ -286,7 +287,7 @@ export class OrganizationsService {
         token,
         role,
         organizationName,
-        invitedBy: user.email,
+        invitedBy: personLabel(user),
       });
     } catch (error) {
       // By id: an invitation that has replaced this one meanwhile stays. If
@@ -303,7 +304,10 @@ export class OrganizationsService {
       throw new EmailDeliveryFailedError(error);
     }
     // Whoever invites is the caller.
-    return { ...invitation, inviter: { id: user.id, email: user.email } };
+    return {
+      ...invitation,
+      inviter: { id: user.id, email: user.email, name: user.name },
+    };
   }
 
   /** The pending invitations that have not expired. */

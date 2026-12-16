@@ -24,7 +24,7 @@ export type InvitationPreview = Pick<
 
 /** An invitation with who sent it: a member, or someone who was one. */
 export type InvitationWithInviter = Invitation & {
-  inviter: { id: string; email: string };
+  inviter: { id: string; email: string; name: string | null };
 };
 
 // An invitation is pending until it expires, at the instant it expires.
@@ -79,7 +79,7 @@ export class OrganizationInvitationsRepository {
     const rows = await this.txHost.tx
       .select({
         ...getColumns(organizationInvitations),
-        inviter: { id: users.id, email: users.email },
+        inviter: { id: users.id, email: users.email, name: users.name },
       })
       .from(organizationInvitations)
       .innerJoin(users, eq(users.id, organizationInvitations.invitedBy))

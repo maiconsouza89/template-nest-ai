@@ -124,7 +124,12 @@ export async function register(
     };
   }
 
-  const result = await signUp(parsed.data);
+  // Provisional until 06-web-cadastro: the form has no Nome field yet, and
+  // the API requires a name, of up to 100 characters.
+  const result = await signUp({
+    ...parsed.data,
+    name: parsed.data.email.slice(0, 100),
+  });
   if ('refused' in result) {
     return {
       values,
@@ -156,7 +161,12 @@ export async function registerFromInvitation(
     };
   }
 
-  const result = await signUp(parsed.data);
+  // Provisional until 06-web-cadastro: the form has no Nome field yet, and
+  // the API requires a name, of up to 100 characters.
+  const result = await signUp({
+    ...parsed.data,
+    name: parsed.data.email.slice(0, 100),
+  });
   if ('refused' in result) {
     const { refused } = result;
     if (

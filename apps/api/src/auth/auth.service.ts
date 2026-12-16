@@ -15,6 +15,9 @@ import {
 } from './auth.errors.js';
 import type { RegisterInput } from './auth.schemas.js';
 
+/** The organization of a sign-up that names none. */
+const DEFAULT_ORGANIZATION_NAME = 'Minha organização';
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -31,18 +34,20 @@ export class AuthService {
 
   /**
    * Creates the account, in one transaction with what comes with it: an
-   * organization it owns, or, with `invitationToken`, the membership of the
-   * invitation, which proves the email. Rejects with
-   * `EmailAlreadyRegisteredError` when the email is taken, and, from an
-   * invitation, as `OrganizationsService.acceptInvitation` does.
+   * organization it owns, "Minha organização" when it names none, or, with
+   * `invitationToken`, the membership of the invitation, which proves the
+   * email. Rejects with `EmailAlreadyRegisteredError` when the email is
+   * taken, and, from an invitation, as `OrganizationsService.acceptInvitation`
+   * does.
    */
   async register(input: RegisterInput): Promise<UserAccount> {
     // Hashed before the transaction opens: it holds a connection while open.
     const account = {
+      name: input.name,
       email: input.email,
       passwordHash: await this.passwordHasher.hash(input.password),
     };
-    if ('invitationToken' in input) {
+    if (input.invitationToken !== undefined) {
       // Verified already: no link to send.
       return this.organizations.createFromInvitation(
         account,
@@ -51,7 +56,7 @@ export class AuthService {
     }
     const { owner: user } = await this.organizations.createWithOwner(
       account,
-      input.organizationName,
+      input.organizationName ?? DEFAULT_ORGANIZATION_NAME,
     );
     // After the commit: a mail sent from inside the transaction would go out
     // even if it were rolled back.
