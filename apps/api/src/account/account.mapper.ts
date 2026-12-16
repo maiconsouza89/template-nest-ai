@@ -41,7 +41,7 @@ export const sessionListResponseSchema = z
         { ...SESSION_EXAMPLE, browser: null, os: null },
         {
           ...SESSION_EXAMPLE,
-          id: 'YDA64iuYhhvOOyi8db4Rvs3qVs8VMEIs6w0J1xWV0Ao',
+          id: 'YDA64iuZiGG847KPM-7BvnWKITyGyTwHbb6fVYwRx1I',
           current: false,
           createdAt: '2026-12-15T09:00:00.000Z',
           lastActiveAt: '2026-12-16T12:25:00.000Z',

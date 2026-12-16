@@ -1,7 +1,10 @@
 {
   "task": "04-api-sessoes",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "525b663c81b4dbcebc657d13cd2ca0d0a375757a"
+  },
+  "proposals": [],
+  "last_return": "Commit bbb0e3d feat(account): session.metadata grava user agent (512) e IP; readUserAgent sem biblioteca; GET /users/me/sessions e os dois DELETE, current_session e session_not_found; API falsa com as três rotas e POST /__sessions. CA-10..CA-13 em account-sessions.e2e-spec.ts (falharam com 404 antes). Checks todos 0; simplify e code-review rodados. ID da sessão em base64url de 43 caracteres (Q-04-003); os IDs de exemplo do contrato foram corrigidos pelo orquestrador num commit seguinte. Desvios: GET /__auth segue {email, ended}, campos novos num tipo interno; sessões do login na API falsa com browser e os null."
 }
