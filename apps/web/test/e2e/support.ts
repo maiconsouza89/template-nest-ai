@@ -257,6 +257,8 @@ export interface InviteOptions {
   role?: Invitation['role'];
   /** By default, one week after now. */
   expiresAt?: string;
+  /** (07-web-pessoas) `null`: sent by an account that was deleted. */
+  invitedBy?: null;
 }
 
 /**
@@ -701,4 +703,23 @@ export async function openCancelInvitationDialog(page: Page, email: string) {
   });
   await expect(dialog).toBeVisible();
   return dialog;
+}
+
+// ── 07-web-pessoas ─────────────────────────────────────────────────────────
+
+/** Gives the account of `email` the name, or none with `null`. */
+export async function nameAccount(
+  email: string,
+  name: string | null,
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, name });
+}
+
+/** Expects `below` under `top`, on the page: the email under a name. */
+export async function expectBelow(top: Locator, below: Locator) {
+  const [topBox, belowBox] = await Promise.all([
+    top.boundingBox(),
+    below.boundingBox(),
+  ]);
+  expect(belowBox!.y).toBeGreaterThanOrEqual(topBox!.y + topBox!.height);
 }

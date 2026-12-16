@@ -6,12 +6,14 @@ import {
   BIA,
   createTask,
   dropMember,
+  expectBelow,
   field,
   fieldError,
   fillLogin,
   formAlert,
   main,
   membersOf,
+  nameAccount,
   readTasks,
   requestsTo,
   resetAuth,
@@ -107,6 +109,9 @@ async function openNewTask(page: Page) {
   await expect(create(page)).toBeVisible();
 }
 
+// The option of bia, without a name: "Sem nome", and her email.
+const BIA_OPTION = `Sem nome ${BIA}`;
+
 /** The id of the account of bia, a member of Acme. */
 const biaId = async () =>
   (await membersOf(FAKE_ORGANIZATION.id)).find(({ email }) => email === BIA)!
@@ -120,7 +125,7 @@ test.describe('the creation of a task', () => {
     await openNewTask(page);
 
     await title(page).fill('Escrever o relatório');
-    await choose(page, 'Responsável', BIA);
+    await choose(page, 'Responsável', BIA_OPTION);
     await chooseDay(page, 24);
     await create(page).click();
 
@@ -161,20 +166,36 @@ test.describe('the creation of a task', () => {
     page,
   }) => {
     await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    await nameAccount(ANA, 'Ana Souza');
     await openNewTask(page);
 
     await expect(chosen(page, 'Responsável')).toHaveText('Sem responsável');
     await openSelect(page, 'Responsável');
 
+    // Each member by the name, or "Sem nome", with the email below it.
     await expect(page.getByRole('option')).toHaveText([
       'Sem responsável',
-      ANA,
-      BIA,
+      `Ana Souza ${ANA}`,
+      BIA_OPTION,
     ]);
+    await expectBelow(
+      option(page, BIA_OPTION).getByText('Sem nome'),
+      option(page, BIA_OPTION).getByText(BIA),
+    );
     await expect(option(page, 'Sem responsável')).toHaveAttribute(
       'aria-selected',
       'true',
     );
+
+    // The choice shows the name and the email on one line.
+    await option(page, `Ana Souza ${ANA}`).click();
+
+    await expect(chosen(page, 'Responsável')).toHaveText(`Ana Souza ${ANA}`);
+    const [chosenName, chosenEmail] = await Promise.all([
+      chosen(page, 'Responsável').getByText('Ana Souza').boundingBox(),
+      chosen(page, 'Responsável').getByText(ANA).boundingBox(),
+    ]);
+    expect(chosenEmail!.y).toBe(chosenName!.y);
   });
 
   test('creates the task with every field and goes to its page', async ({
@@ -273,7 +294,7 @@ test.describe('the creation of a task', () => {
     await title(page).fill('Escrever o relatório');
     await description(page).fill('Para a diretoria');
     await choose(page, 'Status', 'Concluída');
-    await choose(page, 'Responsável', BIA);
+    await choose(page, 'Responsável', BIA_OPTION);
     await chooseDay(page, 24);
     await dueTime(page).fill('09:00');
     await create(page).click();
@@ -286,7 +307,7 @@ test.describe('the creation of a task', () => {
     await expect(title(page)).toHaveValue('Escrever o relatório');
     await expect(description(page)).toHaveValue('Para a diretoria');
     await expect(chosen(page, 'Status')).toHaveText('Concluída');
-    await expect(chosen(page, 'Responsável')).toHaveText(BIA);
+    await expect(chosen(page, 'Responsável')).toHaveText(BIA_OPTION);
     await expect(dueDay(page)).toHaveText('24/12/2027');
     await expect(dueTime(page)).toHaveValue('09:00');
     expect(await violationsOf(page)).toEqual([]);
@@ -301,7 +322,7 @@ test.describe('the creation of a task', () => {
     await dropMember(FAKE_ORGANIZATION.id, BIA);
 
     await title(page).fill('Escrever o relatório');
-    await choose(page, 'Responsável', BIA);
+    await choose(page, 'Responsável', BIA_OPTION);
     await create(page).click();
 
     await expect(fieldError(page, 'Responsável')).toHaveText(

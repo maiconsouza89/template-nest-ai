@@ -5,7 +5,7 @@ import { MemberTable } from './member-table';
 const ANA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
-  name: null,
+  name: 'Ana Souza',
   role: 'owner',
   joinedAt: '2026-12-01T12:00:00.000Z',
 };
@@ -46,13 +46,18 @@ describe('MemberTable', () => {
     expect(headers[3].querySelector('.sr-only')?.textContent).toBe('Ações');
   });
 
-  it('shows "(você)" in the row of who sees it, out of the email', () => {
+  it('shows "(você)" in the row of who sees it, out of the name and the email', () => {
     const cells = within(rowOf(ANA.email)).getAllByRole('cell');
-    expect(cells[0].textContent).toBe('Aana@example.com(você)');
+    expect(cells[0].textContent).toBe('ASAna Souza ana@example.com(você)');
     expect(screen.getByText('ana@example.com').textContent).toBe(
       'ana@example.com',
     );
     expect(within(rowOf(BIA.email)).queryByText('(você)')).toBeNull();
+  });
+
+  it('shows a member without a name as "Sem nome", with the email', () => {
+    const [bia] = within(rowOf(BIA.email)).getAllByRole('cell');
+    expect(bia.textContent).toBe('BISem nome bia@example.com');
   });
 
   it('shows the role in a badge and the day in Brazil', () => {

@@ -19,6 +19,11 @@ const FELIPE: Invitation = {
   id: '0198c0de-0000-7000-9000-000000000002',
   email: 'felipe@example.com',
   role: 'admin',
+  invitedBy: {
+    id: '0198c0de-0000-7000-8000-000000000002',
+    email: 'bia@example.com',
+    name: 'Bia Lima',
+  },
 };
 
 const rowOf = (email: string) =>
@@ -54,11 +59,11 @@ describe('InvitationTable', () => {
     expect(cells[0].textContent).toBe('eva@example.com');
     expect(cells[1].textContent).toBe('Membro');
     expect(cells[1].querySelector('[data-slot=badge]')).not.toBeNull();
-    expect(cells[2].textContent).toBe('Aana@example.com');
+    expect(cells[2].textContent).toBe('ANSem nome ana@example.com');
     expect(cells[3].textContent).toBe('22/12/2026');
-    expect(
-      within(rowOf(FELIPE.email)).getAllByRole('cell')[1].textContent,
-    ).toBe('Administrador');
+    const felipe = within(rowOf(FELIPE.email)).getAllByRole('cell');
+    expect(felipe[1].textContent).toBe('Administrador');
+    expect(felipe[2].textContent).toBe('BLBia Lima bia@example.com');
   });
 
   it('puts the menu in the row, and none in a row without it', () => {

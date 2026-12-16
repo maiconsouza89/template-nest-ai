@@ -41,7 +41,7 @@ export function TaskSummaryView({ task, now }: { task: Task; now: Date }) {
         <TaskDue task={task} now={now} />
       </Entry>
       <Entry term="Autor">
-        <Person person={task.author} empty="Conta excluída" />
+        <Person person={task.author} />
       </Entry>
       <Entry term="Criada em">
         <time dateTime={task.createdAt}>{formatDateTime(task.createdAt)}</time>

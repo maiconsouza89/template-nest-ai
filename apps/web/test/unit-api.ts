@@ -85,6 +85,9 @@ export function useFakeApi() {
         email,
         role,
       }),
+    /** (07-web-pessoas) Gives the account of `email` the name, or none. */
+    nameAccount: (email: string, name: string | null) =>
+      drive('PATCH', '/__accounts', { email, name }),
     /** The token of the last email of `kind` sent to `to`. */
     lastToken: async (kind: FakeEmail['kind'], to: string): Promise<string> => {
       const { emails } = (await drive('GET', '/__auth')) as FakeAuthReport;

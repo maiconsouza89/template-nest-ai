@@ -12,7 +12,7 @@ vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
-  name: null,
+  name: 'Ana Souza',
 };
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
@@ -112,9 +112,9 @@ describe('TaskListView', () => {
       [
         'Escrever o relatório',
         'A fazer',
-        'Bbia@example.com',
+        'BISem nome bia@example.com',
         '24/12/2026',
-        'Aana@example.com',
+        'ASAna Souza ana@example.com',
       ],
       [
         'Revisar contrato',
@@ -128,7 +128,7 @@ describe('TaskListView', () => {
         'Em andamento',
         'Sem responsável',
         '24/12/2026 09:00',
-        'Aana@example.com',
+        'ASAna Souza ana@example.com',
       ],
     ]);
     expect(
@@ -336,7 +336,7 @@ describe('TaskListView', () => {
         Array.from(item.children, (line) => line.textContent),
       ),
     ).toEqual([
-      ['Escrever o relatórioA fazer', 'Bbia@example.com24/12/2026'],
+      ['Escrever o relatórioA fazer', 'BISem nome bia@example.com24/12/2026'],
       ['Revisar contratoConcluída', 'Sem responsável—'],
     ]);
     expect(

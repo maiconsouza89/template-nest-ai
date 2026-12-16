@@ -171,6 +171,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //            "expiresAt"? }           ana invites `email`, by default to Acme,
 //                                     as a member, for 7 days: the invitation
 //                                     email of it; 201 { "id", "token" };
+//                                     (07-web-pessoas, stub até a
+//                                     05-api-exclusao) with `"invitedBy":
+//                                     null`, sent by an account that was
+//                                     deleted;
 //   POST   /__invitations/fail-next   (05-convidar) the email of the next
 //                                     invitation fails: 503, and no
 //                                     invitation stays;
@@ -1068,6 +1072,7 @@ export async function startFakeApi(
         organizationId = FAKE_ORGANIZATION.id,
         role = 'member',
         expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS).toISOString(),
+        invitedBy,
       } = await readJson(req);
       if (typeof email !== 'string') {
         return json(400, { error: 'Invite with an email.' });
@@ -1077,7 +1082,13 @@ export async function startFakeApi(
         organizationId: organizationId as string,
         email,
         role: role as Invitation['role'],
-        invitedBy: personOf('ana@example.com'),
+        // (07-web-pessoas, stub até a 05-api-exclusao) `null`: who sent it
+        // was deleted. The cast because the schema of the API does not let
+        // `invitedBy` be `null` until the 05-api-exclusao.
+        invitedBy:
+          invitedBy === null
+            ? (null as unknown as Person)
+            : personOf('ana@example.com'),
         expiresAt: expiresAt as string,
       });
       return json(201, { id: invitation.id, token });

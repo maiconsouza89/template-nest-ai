@@ -1,4 +1,5 @@
 import 'server-only';
+import type { PersonAccount } from '@/components/identity/person-account';
 import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
 
@@ -8,11 +9,8 @@ const TIMEOUT_MS = 5_000;
 // as the field of the assignee of a task.
 const LIMIT = 100;
 
-/** A member that may receive the ownership: the account and its email. */
-export interface TransferCandidate {
-  id: string;
-  email: string;
-}
+/** A member that may receive the ownership: the account, its email and its name. */
+export type TransferCandidate = PersonAccount & { id: string };
 
 /** The members to choose from, or the refusal of the API. */
 export type TransferCandidates =
@@ -38,7 +36,7 @@ export async function listTransferCandidates(
   if (!answer.ok) return answer;
   const candidates = answer.data.items
     .filter(({ role }) => role !== 'owner')
-    .map(({ userId, email }) => ({ id: userId, email }))
+    .map(({ userId, email, name }) => ({ id: userId, email, name }))
     .sort((a, b) => a.email.localeCompare(b.email));
   return { ok: true, candidates };
 }

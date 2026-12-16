@@ -5,9 +5,10 @@ import { listAssignableMembers } from './list-assignable-members.api';
 describe('listAssignableMembers', () => {
   const fake = useFakeApi();
 
-  it('gives back the members in the order of their emails', async () => {
+  it('gives back the members, with their names, in the order of their emails', async () => {
     await fake.addMember('bia@example.com', 'member');
     await fake.addMember('aline@example.com', 'member');
+    await fake.nameAccount('ana@example.com', 'Ana Souza');
     const api = fake.client(await fake.signIn('ana@example.com'));
 
     const answer = await listAssignableMembers(api, FAKE_ORGANIZATION.id);
@@ -15,9 +16,9 @@ describe('listAssignableMembers', () => {
     expect(answer).toEqual({
       ok: true,
       members: [
-        { id: expect.any(String), email: 'aline@example.com' },
-        { id: expect.any(String), email: 'ana@example.com' },
-        { id: expect.any(String), email: 'bia@example.com' },
+        { id: expect.any(String), email: 'aline@example.com', name: null },
+        { id: expect.any(String), email: 'ana@example.com', name: 'Ana Souza' },
+        { id: expect.any(String), email: 'bia@example.com', name: null },
       ],
     });
   });

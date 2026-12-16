@@ -9,6 +9,7 @@ import {
   fillLogin,
   header,
   main,
+  nameAccount,
   resetAuth,
   setApiState,
   signIn,
@@ -93,6 +94,7 @@ test.describe('the list of the tasks', () => {
     page,
   }) => {
     await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    await nameAccount(ANA, 'Ana Souza');
     const report = await createTask({
       title: 'Escrever o relatório',
       status: 'todo',
@@ -118,20 +120,25 @@ test.describe('the list of the tasks', () => {
       cells.nth(0).getByRole('link', { name: 'Escrever o relatório' }),
     ).toHaveAttribute('href', `/tasks/${report.id}`);
     await expect(cells.nth(1)).toHaveText('A fazer');
-    await expect(cells.nth(2).locator('[data-slot=avatar]')).toHaveText('B');
-    await expect(cells.nth(2)).toContainText(BIA);
+    // The people by the name, or "Sem nome", with the email below it.
+    await expect(cells.nth(2).locator('[data-slot=avatar]')).toHaveText('BI');
+    await expect(cells.nth(2)).toHaveText(`BISem nome ${BIA}`);
     await expect(cells.nth(3)).toHaveText('24/12/2027');
-    await expect(cells.nth(4)).toContainText(ANA);
+    await expect(cells.nth(4).locator('[data-slot=avatar]')).toHaveText('AS');
+    await expect(cells.nth(4)).toHaveText(`ASAna Souza ${ANA}`);
     expect(await violationsOf(page)).toEqual([]);
 
-    // The whole email, in a tooltip inside the page.
+    // The whole name and email, in a tooltip inside the page.
     await cells.nth(2).getByText(BIA).hover();
 
     // The popup of Base UI has no role: found by its slot, as in the shell.
-    await expect(
-      main(page).locator('[data-slot="tooltip-content"]'),
-    ).toHaveText(BIA);
+    const tooltip = main(page).locator('[data-slot="tooltip-content"]');
+    await expect(tooltip).toHaveText(BIA);
     expect(await violationsOf(page)).toEqual([]);
+
+    await cells.nth(4).getByText(ANA).hover();
+
+    await expect(tooltip).toHaveText(`Ana Souza${ANA}`);
   });
 
   test('CA-15: a past due date of a task not done shows "Vencido"', async ({

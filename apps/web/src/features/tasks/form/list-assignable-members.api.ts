@@ -31,7 +31,7 @@ export async function listAssignableMembers(
   );
   if (!answer.ok) return answer;
   const members = answer.data.items
-    .map(({ userId, email }) => ({ id: userId, email }))
+    .map(({ userId, email, name }) => ({ id: userId, email, name }))
     .sort((a, b) => a.email.localeCompare(b.email));
   return { ok: true, members };
 }
