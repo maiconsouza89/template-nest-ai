@@ -1,10 +1,11 @@
 {
   "task": "04-api-sessoes",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "525b663c81b4dbcebc657d13cd2ca0d0a375757a"
+    "1": "525b663c81b4dbcebc657d13cd2ca0d0a375757a",
+    "2": "965f78010f76310944eef6eaee321f2367d93c3a"
   },
   "proposals": [],
-  "last_return": "Commit bbb0e3d feat(account): session.metadata grava user agent (512) e IP; readUserAgent sem biblioteca; GET /users/me/sessions e os dois DELETE, current_session e session_not_found; API falsa com as três rotas e POST /__sessions. CA-10..CA-13 em account-sessions.e2e-spec.ts (falharam com 404 antes). Checks todos 0; simplify e code-review rodados. ID da sessão em base64url de 43 caracteres (Q-04-003); os IDs de exemplo do contrato foram corrigidos pelo orquestrador num commit seguinte. Desvios: GET /__auth segue {email, ended}, campos novos num tipo interno; sessões do login na API falsa com browser e os null."
+  "last_return": "Rodada 2, commit 965f780 fix(account): o segundo ID de exemplo de sessionListResponseSchema em account.mapper.ts igual ao do contrato; pnpm generate regravou openapi.json e schema.d.ts. Checks todos 0; simplify revisado à mão (um literal), code-review sem achados. Sem desvios."
 }
