@@ -50,7 +50,9 @@ describe('listMembers', () => {
     const first = await listMembers(api, organizationId);
     if (!first.ok) throw new Error('The first page failed.');
     const { items, nextCursor } = first.data;
-    const second = await listMembers(api, organizationId, nextCursor!);
+    const second = await listMembers(api, organizationId, {
+      cursor: nextCursor!,
+    });
 
     expect(items).toHaveLength(20);
     expect(nextCursor).toBe(memberCursor(items[19]));
@@ -79,6 +81,25 @@ describe('listMembers', () => {
       data: {
         items: [{ email: 'ana@example.com' }, { email: 'zeca@example.com' }],
       },
+    });
+  });
+
+  it('gives back only the members with the search in the email', async () => {
+    const { id } = (await fake.drive('POST', '/__organizations', {
+      name: 'Acme',
+      members: [
+        { email: 'ana@example.com', role: 'owner' },
+        { email: 'bianca@example.com', role: 'member' },
+        { email: 'caio@example.com', role: 'member' },
+      ],
+    })) as { id: string };
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await listMembers(api, id, { q: 'BIA' });
+
+    expect(answer).toMatchObject({
+      ok: true,
+      data: { items: [{ email: 'bianca@example.com' }], nextCursor: null },
     });
   });
 

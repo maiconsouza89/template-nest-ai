@@ -7,21 +7,24 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { Task } from './task';
 
-/** A person of a task: its author or its assignee. */
-export type Person = NonNullable<Task['author']>;
+/** A person: an account, by its id and its email. */
+export interface PersonAccount {
+  id: string;
+  email: string;
+}
 
 /**
- * A person of a task: an avatar with the initial of the email, and the
- * email, cut with an ellipsis when it does not fit and whole in a tooltip.
- * Without a person, `empty` alone, as "Sem responsável".
+ * A person, as the author of a task or a member of an organization: an
+ * avatar with the initial of the email, and the email, cut with an ellipsis
+ * when it does not fit and whole in a tooltip. Without a person, `empty`
+ * alone, as "Sem responsável".
  */
-export function TaskPerson({
+export function Person({
   person,
   empty,
 }: {
-  person: Person | null;
+  person: PersonAccount | null;
   empty?: string;
 }) {
   // The tooltip opens in the `main` of the page: in the body, it would be

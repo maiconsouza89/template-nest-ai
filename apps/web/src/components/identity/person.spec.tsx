@@ -1,14 +1,14 @@
 import { act, render, screen } from '@testing-library/react';
-import { TaskPerson } from './task-person';
+import { Person } from './person';
 
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'bia@example.com',
 };
 
-describe('TaskPerson', () => {
+describe('Person', () => {
   it('shows the initial of the email, in capital, and the email', () => {
-    const { container } = render(<TaskPerson person={BIA} />);
+    const { container } = render(<Person person={BIA} />);
 
     expect(container.querySelector('[data-slot=avatar]')?.textContent).toBe(
       'B',
@@ -18,7 +18,7 @@ describe('TaskPerson', () => {
   });
 
   it('leaves the initial out of what is read', () => {
-    const { container } = render(<TaskPerson person={BIA} />);
+    const { container } = render(<Person person={BIA} />);
 
     expect(
       container
@@ -30,7 +30,7 @@ describe('TaskPerson', () => {
   it('opens the whole email in a tooltip when the keyboard reaches it', async () => {
     render(
       <main>
-        <TaskPerson person={BIA} />
+        <Person person={BIA} />
       </main>,
     );
     const email = screen.getByText('bia@example.com');
@@ -48,7 +48,7 @@ describe('TaskPerson', () => {
   it.each(['Sem responsável', 'Conta excluída'])(
     'shows %s without a person, and no avatar',
     (empty) => {
-      const { container } = render(<TaskPerson person={null} empty={empty} />);
+      const { container } = render(<Person person={null} empty={empty} />);
 
       expect(container.textContent).toBe(empty);
       expect(container.querySelector('[data-slot=avatar]')).toBeNull();

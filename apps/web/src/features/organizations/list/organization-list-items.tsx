@@ -5,11 +5,12 @@ import { useState, useTransition } from 'react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { appendPage } from '../append-page';
 import type { Organization } from '../organization';
 import { loadMoreOrganizationsAction } from './actions';
 import type { OrganizationPage } from './list-organizations.api';
 import { OrganizationCards } from './organization-cards';
-import { appendPage, LIST_UNAVAILABLE } from './organization-pages';
+import { LIST_UNAVAILABLE } from './organization-pages';
 import { OrganizationTable } from './organization-table';
 
 /**
@@ -42,7 +43,9 @@ export function OrganizationListItems({
       startTransition(() => {
         setFailed(!more?.ok);
         if (!more?.ok) return;
-        setOrganizations((shown) => appendPage(shown, more.items));
+        setOrganizations((shown) =>
+          appendPage(shown, more.items, ({ id }) => id),
+        );
         setCursor(more.nextCursor);
       });
     });

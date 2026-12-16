@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/table';
 import { taskPath } from '../task';
 import { TaskDue } from '../task-due';
-import { TaskPerson } from '../task-person';
+import { Person } from '@/components/identity/person';
 import { TaskStatusBadge } from '../task-status-badge';
 import type { ShownTask } from './task-pages';
 
@@ -65,13 +65,13 @@ export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
               <TaskStatusBadge status={task.status} />
             </TableCell>
             <TableCell>
-              <TaskPerson person={task.assignee} empty="Sem responsável" />
+              <Person person={task.assignee} empty="Sem responsável" />
             </TableCell>
             <TableCell>
               <TaskDue task={task} now={now} />
             </TableCell>
             <TableCell>
-              <TaskPerson person={task.author} empty="Conta excluída" />
+              <Person person={task.author} empty="Conta excluída" />
             </TableCell>
           </TableRow>
         ))}
