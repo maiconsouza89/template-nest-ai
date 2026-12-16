@@ -126,3 +126,4 @@
 {"ts": "2026-12-16T01:31:56Z", "event": "return", "spec": "004-organizacao-redesign", "task": "09-web-convites", "round": 1, "commit": "e56683a6b149ceebabced4ba053234671f6b9ee2", "detail": "implement"}
 {"ts": "2026-12-16T01:31:58Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "09-web-convites", "round": 1, "commit": "e56683a6b149ceebabced4ba053234671f6b9ee2", "detail": "verify"}
 {"ts": "2026-12-16T01:44:42Z", "event": "return", "spec": "004-organizacao-redesign", "task": "09-web-convites", "round": 1, "commit": "e56683a6b149ceebabced4ba053234671f6b9ee2", "detail": "verify accepted"}
+{"ts": "2026-12-16T01:54:29Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "09-web-convites", "commit": "602236fc01b58d46e93be36f5001ad6df567b58c", "detail": "spec/004-organizacao-redesign → spec/004-organizacao-redesign"}

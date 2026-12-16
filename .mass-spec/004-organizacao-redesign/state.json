@@ -87,7 +87,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
       "branch": "spec/004-organizacao-redesign",
       "base": "97294576f0eef3d9b595af141fc5c125d177275f",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -98,8 +98,7 @@
   },
   "next": [
     {
-      "task": "09-web-convites",
-      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 09-web-convites merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }
