@@ -1,0 +1,29 @@
+{
+  "spec": "005-conta-redesign",
+  "title": "Fatia Conta do redesign: perfil com nome, troca de senha, sessões ativas e exclusão da conta",
+  "phase": "breakdown",
+  "wave": 0,
+  "lean": false,
+  "destination": null,
+  "integration_branch": null,
+  "execution": "subagents",
+  "single_worktree": null,
+  "approvals": {
+    "spec": {
+      "question": "Q-007",
+      "at": "2026-12-16T13:30:10Z"
+    }
+  },
+  "tasks": {},
+  "in_flight": [],
+  "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
+  "baseline": {
+    "head": "68830a1ff4a5b50cbb8977e22164ca944242978a",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Escrever breakdown.json, breakdown.md e, por task, task.md e contract.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py waves"
+    }
+  ]
+}

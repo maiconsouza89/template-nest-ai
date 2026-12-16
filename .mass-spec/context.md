@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `004-organizacao-redesign`
+**Spec ativa:** `005-conta-redesign`
 
 | Spec | Fase |
 |---|---|
@@ -11,6 +11,7 @@
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
+| `005-conta-redesign` | breakdown |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -108,6 +109,19 @@
 - O `POST /__invitations` da API falsa aceita `expiresAt`, e quem convida é sempre `ana@example.com`; a lista só traz os convites que não venceram, pelo relógio real (`isPending()`, em `apps/web/test/fake-api.ts`).
 - O `invitedBy` da resposta do convite nunca é nulo (`InvitationResponse`, em `apps/web/src/lib/api/schema.d.ts`).
 - Três testes do e2e `organization-roles` usam a seção "Convites pendentes" e o formulário de convidar de hoje: "a member only sees and leaves", "an admin invites only as a member" e "an invitation refused by a role that changed". Os testes do e2e `organization-invitations` trazem os IDs `CA-21` a `CA-26` da spec que os criou.
+
+### `discover` · commit `68830a1` (spec `005-conta-redesign`)
+
+- Desde `1da495f`, a documentação de agente só mudou numa linha de `apps/web/AGENTS.md`, e esta skill não mudou; idioma, documentação de agente e fluxo de spec seguem os das descobertas acima (`git diff --stat 1da495f HEAD`). A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a conta não tem nome nem rota de escrita; a API só tem `GET /users/me` e, para administradores, `GET /users` (`apps/api/src/users/users.controller.ts`, `users.table.ts`).
+- Fato relevante ao brief: o CLI de usuários não cria contas: `users:promote <email>` torna `admin` uma conta que já existe (`apps/api/src/users/users.cli.ts`). O brief (Q16 e Q18) supunha um CLI que cria contas; ele não muda nesta spec, e o administrador do sistema que se exclui é reposto promovendo outra conta.
+- Fato relevante ao brief: a sessão é gravada pela tabela `sessions` com a coluna `metadata` (jsonb), que ninguém preenche hoje; o login chama `SignInService.signIn(user.id, { method: 'password' })` sem metadata (`apps/api/src/auth/sessions.table.ts`, `auth.service.ts`). O `SessionService` do `@nestjs/authentication` tem `list(userId)`, `revoke(sessionId, { userId })`, `revokeAll(userId, { except })` e `rotate()` (`apps/api/node_modules/@nestjs/authentication/dist/session/session.service.d.ts`).
+- Fato relevante ao brief: o web repassa à API o `X-Forwarded-For` que recebeu, e não o `User-Agent` do navegador (`apps/web/src/lib/api/request-api.ts`); o login e o cadastro do web abrem a sessão por `src/lib/session/sign-in.ts`.
+- Fato relevante ao brief: a sessão não tem chave estrangeira para `users`; as sessões de uma conta excluída ficam até vencer e não autenticam ninguém, porque `SessionAuthProvider.validate()` carrega a conta a cada requisição (`apps/api/src/auth/sessions.table.ts`, `session-auth.provider.ts`).
+- Fato relevante ao brief: excluir uma conta hoje cascateia o vínculo (`organization_members.user_id`, `on delete cascade`) e os convites que ela enviou (`organization_invitations.invited_by`, `on delete cascade`); o autor e o responsável da tarefa ficam `null` (`apps/api/src/organizations/organizations.table.ts`, `apps/api/src/tasks/tasks.table.ts`). Nenhuma rota exclui conta.
+- Fato relevante ao brief: o cadastro aceita `organizationName` (obrigatório, de 1 a 100) ou `invitationToken`, um dos dois (`z.xor`, em `apps/api/src/auth/auth.schemas.ts`); o formulário do web pede Nome da organização (`apps/web/src/features/auth/register/register-form.tsx`).
+- Fato relevante ao brief: os emails da API são `email-verification`, `password-reset`, `password-changed`, `organization-invitation`, `organization-member-removed` e `organization-ownership-transferred` (`apps/api/src/mail/templates/`); não há "conta excluída".
+- Fato relevante ao brief: no web, `/account` é uma página só, dentro do shell, com `AccountDetails` (`apps/web/src/app/(app)/account/page.tsx`, `apps/web/src/features/account/`).
 
 ## Convenções
 

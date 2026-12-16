@@ -1,0 +1,54 @@
+# Perguntas e instruções: 005-conta-redesign
+
+Escrito só pelo comando `question`. Não edite à mão.
+
+## Q-001 · brief · discover
+- **Quando:** 2026-12-16T12:55:58Z
+- **Texto:** Fatia Conta do roteiro do redesign (spec 002, questions.md, entrada brief, Q12, Q17, Q20, Q22 e Q-008). Decisões tomadas na conversa com o usuário (grilling Q1 a Q19): Q1. Uma spec só, no molde da 004: uma task só de design no Figma andaime-ai, aprovada antes do código; área /account com uma rota por aba: /account (Perfil), /account/security (Segurança), /account/danger (Zona de perigo). Fora: avatar com imagem (fatia de upload), trocar o email, 2FA, exclusão de contas por administrador. Q2. Nome da conta: coluna anulável; o cadastro novo exige o nome; a conta antiga fica sem nome; aparado, 1 a 100 caracteres, sem unicidade. Q3. Toda pessoa aparece com o nome em cima e o email embaixo (menu da conta, membros, autor e responsável da tarefa, Convidado por, o campo Responsável); sem nome, a linha do nome mostra 'Sem nome' em cinza, nunca o email no lugar; a API acrescenta name (anulável) a author, assignee, invitedBy, aos membros e a /users/me (aditivo); a busca de membros continua só pelo email. Q4. Trocar a senha logado: Senha atual, Nova senha, Confirmar nova senha, regras do cadastro; esta sessão continua com ID novo (rotação), todas as outras são encerradas, sai o email 'senha alterada' que já existe; senha atual errada vira erro no campo; limite de requisições como o login. Q5. Sessões: o web repassa o User-Agent do navegador à API no login e no cadastro; a API grava user agent e IP na sessão (metadata); a lista mostra navegador e sistema interpretados na API ('Chrome no Windows'), o último acesso, quando começou e o badge 'Esta sessão', no topo; o IP é gravado e não aparece; sessão anterior ao deploy ou user agent não reconhecido: 'Dispositivo desconhecido'. Q6. Encerrar em cada sessão menos 'Esta sessão' (para ela, Sair); 'Encerrar as outras' acima da lista, só quando há outras; as duas com diálogo de alerta e aviso na aba ('Sessão encerrada', 'Outras sessões encerradas'); sem email; sessão de outra conta ou já terminada responde 404. Q7. Excluir a conta pede só a senha atual (sem digitar o email), conferida pela API, erro no campo, limite de requisições. Q8. Convites pendentes enviados pela conta continuam valendo: invitedBy passa a null (migration na FK, de cascade para set null) e o web mostra 'Conta excluída' em Convidado por; quebra o contrato (invitedBy anulável). Q9. Bloqueia quando a conta é o único owner de organização com outros membros: 409 com a lista, a Zona de perigo mostra um aviso com link para a Zona de perigo de cada uma e o botão Excluir conta desabilitado; exclui junto a organização em que a conta é a única integrante (tarefas e convites), e a confirmação lista quais; nas demais a conta só sai e as tarefas de que era responsável ficam sem responsável; tudo numa transação sob a trava de cada organização envolvida, como na 004; todas as sessões terminam e o navegador vai ao login com 'Sua conta foi excluída'. Q10. Email de aviso 'Sua conta foi excluída' à própria conta, depois do commit, com as organizações excluídas junto; falha vai ao log e a exclusão vale; ninguém mais recebe email. Q11-Q13. Avatar com sempre duas letras: com nome de uma palavra, as duas primeiras letras ('Ana' vira AN); com duas ou mais, a inicial da primeira e da última palavra ('Ana Souza' e 'Ana Maria Souza' viram AS); sem nome, as duas primeiras letras do email; vale no menu da conta, membros, tarefas e campo Responsável. Saudação do Início 'Olá, <primeira palavra do nome>!', sem nome 'Olá!'; o email embaixo continua. Menu da conta com nome em cima e email embaixo, 'Sem nome' quando falta. Q14. Emails que citam alguém (convite e avisos da 004) usam 'Nome (email)'; sem nome, só o email; a saudação dos emails à própria conta continua sem nome. Q15. Aba Perfil como a aba Geral da organização: campo Nome com Salvar desabilitado até mudar e aviso 'Perfil salvo'; Email só leitura com a nota de que ainda não dá para trocar; 'Conta criada em <data>'; avatar de duas letras, sem envio de imagem. Depois de preenchido, o nome não volta a vazio ('Informe o seu nome'). Q16. O campo Nome entra como primeiro campo nos dois cadastros (normal: Nome, Email, Senha; a convite: Nome e Senha, email fixo); name obrigatório no POST /auth/register (quebra o contrato); o CLI de usuários pede o nome. O campo Nome da organização sai do cadastro normal: organizationName passa a opcional na API, e sem ele a organização é criada como 'Minha organização', renomeável depois na aba Geral. Q17. Rotas sob /users/me: PATCH /users/me {name}; POST /users/me/password {currentPassword, newPassword}; GET /users/me/sessions (current: true na desta requisição); DELETE /users/me/sessions/:sessionId (a desta requisição responde 400: use o logout); DELETE /users/me/sessions (encerra as outras); DELETE /users/me {password}. A sessão é identificada pelo ID da sessão (SHA-256 do token). Rotas que conferem senha com o limite do login. Q18. Toda permissão do produto vem do papel na organização; o papel global admin é o administrador do sistema, que só opera a API. No glossário, 'Papel' passa a 'Papel no sistema' (user, admin) e entra 'Administrador do sistema'; ele exclui a própria conta como qualquer conta, mesmo sendo o último (o CLI cria outro). Q19. Rota nova GET /users/me/deletion responde { blockingOrganizations, organizationsToDelete }, cada item { id, name }; o DELETE /users/me refaz a consulta sob a trava e responde 409 com a lista atualizada, que o diálogo mostra. Glossário: entram Nome da conta, Sessão ativa, Exclusão da conta, Administrador do sistema; 'Papel' vira 'Papel no sistema'.
+
+## Q-002 · pergunta · specify
+- **Quando:** 2026-12-16T12:56:50Z
+- **Texto:** Aba Perfil e o que /account mostra hoje: hoje /account mostra o email, o papel global (user/admin) e a data de criação, com o selo 'Email não verificado' e o alerta 'Confirme seu email' com Reenviar, e recebe os avisos email-verified e invitation-accepted (docs/web/reference/paginas-de-conta.md, Conta). Na aba Perfil, o selo, o alerta com Reenviar e os dois avisos continuam; o papel no sistema sai da página para quem é user e aparece só como o badge 'Administrador do sistema' para quem é admin?
+- **Opções:** (a) como descrito | (b) o papel no sistema continua para todos | (c) o papel no sistema some para todos
+- **Recomendada:** (a)
+- **Resposta:** (a) selo, alerta com Reenviar e os dois avisos continuam; papel no sistema só como badge 'Administrador do sistema' para admin
+- **Respondida em:** 2026-12-16T13:15:13Z
+
+## Q-003 · pergunta · specify
+- **Quando:** 2026-12-16T13:15:14Z
+- **Texto:** Email verificado: as mudanças de organização exigem o email verificado. As rotas novas da conta (alterar o nome, trocar a senha, listar e encerrar sessões, excluir a conta) não exigem: são da própria conta, e quem não confirmou o email ainda pode corrigir o nome, proteger a conta ou apagá-la?
+- **Opções:** (a) nenhuma exige o email verificado | (b) todas exigem | (c) só a exclusão exige
+- **Recomendada:** (a)
+- **Resposta:** (a) nenhuma rota da conta exige o email verificado
+- **Respondida em:** 2026-12-16T13:18:29Z
+
+## Q-004 · pergunta · specify
+- **Quando:** 2026-12-16T13:18:29Z
+- **Texto:** Área da conta sem JavaScript: segue o molde da área da organização (rota bloqueante, ADR 0024)? Os formulários do Perfil (nome) e de trocar a senha funcionam sem JavaScript; a lista de sessões aparece; Encerrar, Encerrar as outras e Excluir conta são diálogos e precisam de JavaScript, e a área mostra 'Para gerenciar a conta, ligue o JavaScript do navegador.'
+- **Opções:** (a) como descrito, rota bloqueante como a da organização | (b) área comum, com o conteúdo dentro de Suspense, sem garantia sem JavaScript
+- **Recomendada:** (a)
+- **Resposta:** (a) rota bloqueante como a da organização
+- **Respondida em:** 2026-12-16T13:20:23Z
+
+## Q-005 · pergunta · specify
+- **Quando:** 2026-12-16T13:20:24Z
+- **Texto:** Limite de requisições das rotas que conferem a senha (trocar a senha e excluir a conta): 10 por minuto, como o login, mas contado por usuário, porque as rotas são autenticadas; e o encerramento de sessões fica com o limite padrão (100 por minuto)?
+- **Opções:** (a) 10 por minuto por usuário nas duas; padrão nas outras | (b) 10 por minuto por IP, igual ao login | (c) 5 a cada 10 minutos por usuário
+- **Recomendada:** (a)
+- **Resposta:** (a) 10 por minuto por usuário em trocar a senha e excluir a conta; padrão nas outras
+- **Respondida em:** 2026-12-16T13:21:19Z
+
+## Q-006 · pergunta · specify
+- **Quando:** 2026-12-16T13:21:19Z
+- **Texto:** Nova senha igual à atual ao trocar a senha: aceitar (a troca vale, as outras sessões são encerradas e o email sai), sem regra extra além das do cadastro?
+- **Opções:** (a) aceitar | (b) recusar com 'A nova senha tem de ser diferente da atual'
+- **Recomendada:** (a)
+- **Resposta:** (a) aceitar a mesma senha
+- **Respondida em:** 2026-12-16T13:26:48Z
+
+## Q-007 · gate · specify
+- **Quando:** 2026-12-16T13:29:13Z
+- **Texto:** Aprovar o spec.md da 005-conta-redesign: Premissas (design no Figma e lista de frames; nome da conta; cadastro com Nome e 'Minha organização'; pessoas no web e avatar de duas letras; nome nos emails; área /account com três abas, rota bloqueante; Perfil; trocar a senha; sessões ativas; exclusão na API e no web; email 'Sua conta foi excluída'; limites; glossário), códigos de erro novos (invalid_password 422, current_session 400, session_not_found 404, sole_owner 409), as duas quebras de contrato (name obrigatório no cadastro; invitedBy anulável) e os cenários CA-01 a CA-41.
+- **Gate:** spec
+- **Resposta:** Aprovado
+- **Respondida em:** 2026-12-16T13:30:10Z
