@@ -86,3 +86,18 @@
 {"ts": "2026-12-15T23:25:17Z", "event": "answer", "spec": "004-organizacao-redesign", "detail": "Q-014"}
 {"ts": "2026-12-15T23:25:59Z", "event": "transition", "spec": "004-organizacao-redesign", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-15T23:26:05Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "07-web-membros", "commit": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/07-web-membros (task/004-organizacao-redesign/07-web-membros)"}
+{"ts": "2026-12-15T23:26:05Z", "event": "worktree", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "commit": "0309104999462863c343658460c7f4dd921c5ec5", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/08-web-zona-de-perigo (task/004-organizacao-redesign/08-web-zona-de-perigo)"}
+{"ts": "2026-12-15T23:26:05Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "07-web-membros", "round": 1, "commit": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b", "detail": "implement"}
+{"ts": "2026-12-15T23:26:05Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 1, "commit": "0309104999462863c343658460c7f4dd921c5ec5", "detail": "implement"}
+{"ts": "2026-12-15T23:50:24Z", "event": "return", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 1, "commit": "876c3e5164b85912eaa4fec4b6ad6b885a55273e", "detail": "implement"}
+{"ts": "2026-12-15T23:50:24Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 1, "commit": "876c3e5164b85912eaa4fec4b6ad6b885a55273e", "detail": "verify"}
+{"ts": "2026-12-16T00:01:17Z", "event": "return", "spec": "004-organizacao-redesign", "task": "07-web-membros", "round": 1, "commit": "e6aeaa1cbb57915489f82de93a393e434a304e52", "detail": "implement"}
+{"ts": "2026-12-16T00:01:17Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "07-web-membros", "round": 1, "commit": "e6aeaa1cbb57915489f82de93a393e434a304e52", "detail": "verify"}
+{"ts": "2026-12-16T00:03:30Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "detail": "Q-08-001 (decisao)"}
+{"ts": "2026-12-16T00:03:30Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "detail": "Q-08-002 (decisao)"}
+{"ts": "2026-12-16T00:03:30Z", "event": "return", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 1, "commit": "876c3e5164b85912eaa4fec4b6ad6b885a55273e", "detail": "verify rejected: CA-25, CA-27"}
+{"ts": "2026-12-16T00:10:47Z", "event": "return", "spec": "004-organizacao-redesign", "task": "07-web-membros", "round": 1, "commit": "e6aeaa1cbb57915489f82de93a393e434a304e52", "detail": "verify accepted"}
+{"ts": "2026-12-16T00:11:58Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "detail": "Q-08-003 (decisao)"}
+{"ts": "2026-12-16T00:11:59Z", "event": "decision", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "detail": "Q-08-004 (decisao)"}
+{"ts": "2026-12-16T00:11:59Z", "event": "dispatch", "spec": "004-organizacao-redesign", "task": "08-web-zona-de-perigo", "round": 2, "commit": "76d82cb95e564c6651e58bbbe602badc048883e8", "detail": "implement"}
+{"ts": "2026-12-16T00:17:53Z", "event": "merge", "spec": "004-organizacao-redesign", "task": "07-web-membros", "commit": "4d6daa15d988ec4b576e355b00db9d117d04577b", "detail": "task/004-organizacao-redesign/07-web-membros → spec/004-organizacao-redesign"}
