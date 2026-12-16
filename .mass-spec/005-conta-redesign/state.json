@@ -39,7 +39,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/03-api-senha",
       "branch": "task/005-conta-redesign/03-api-senha",
       "base": "9e5a384e5f7c148f731437b3647487123830bb10",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -50,8 +50,7 @@
   },
   "next": [
     {
-      "task": "03-api-senha",
-      "do": "Fazer o merge de task/005-conta-redesign/03-api-senha em spec/005-conta-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-api-senha merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }

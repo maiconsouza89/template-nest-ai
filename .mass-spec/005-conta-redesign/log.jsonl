@@ -51,3 +51,6 @@
 {"ts": "2026-12-16T15:31:29Z", "event": "worktree", "spec": "005-conta-redesign", "task": "01-design", "detail": "remove"}
 {"ts": "2026-12-16T15:39:58Z", "event": "return", "spec": "005-conta-redesign", "task": "02-api-nome", "round": 2, "commit": "204184a2dfe6402dfe2cd201719d7a8125dc7bd4", "detail": "verify accepted"}
 {"ts": "2026-12-16T15:46:41Z", "event": "merge", "spec": "005-conta-redesign", "task": "02-api-nome", "commit": "64f76a730fff6c2683a623ca2c89e0807e0319d5", "detail": "task/005-conta-redesign/02-api-nome → spec/005-conta-redesign"}
+{"ts": "2026-12-16T15:46:42Z", "event": "worktree", "spec": "005-conta-redesign", "task": "02-api-nome", "detail": "remove"}
+{"ts": "2026-12-16T15:54:20Z", "event": "decision", "spec": "005-conta-redesign", "task": "03-api-senha", "detail": "Q-03-001 (decisao)"}
+{"ts": "2026-12-16T15:54:21Z", "event": "merge", "spec": "005-conta-redesign", "task": "03-api-senha", "commit": "6828f61db5c5665064ced9af419f6269d1ea32b0", "detail": "task/005-conta-redesign/03-api-senha → spec/005-conta-redesign"}
