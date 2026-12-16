@@ -1,6 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
+  activeOrganization,
   addMember,
   ANA,
   BIA,
@@ -9,9 +10,9 @@ import {
   endSessions,
   field,
   fillLogin,
-  header,
   invite,
   main,
+  openDangerDialog,
   resetAuth,
   setApiState,
   signedOutView,
@@ -37,9 +38,6 @@ const ORGANIZATION_COOKIE = '__Host-Http-organization';
 const organizationCookie = async (context: BrowserContext) =>
   (await context.cookies()).find(({ name }) => name === ORGANIZATION_COOKIE);
 
-/** The name of the active organization, in the header. */
-const activeOrganization = (page: Page) =>
-  header(page).getByRole('button', { name: /^Organização ativa: / });
 const chooser = (page: Page) =>
   page.getByRole('dialog', { name: 'Escolha a organização' });
 
@@ -106,7 +104,7 @@ test.describe('the active organization follows what changes', () => {
     await page.goto('/organizations/new');
     await field(page, 'Nome').fill('Initech');
     await main(page)
-      .getByRole('button', { name: 'Criar organização' })
+      .getByRole('button', { name: 'Criar', exact: true })
       .filter({ visible: true })
       .click();
 
@@ -153,12 +151,14 @@ test.describe('the active organization follows what changes', () => {
     await signInChoosing(page, 'Acme');
     expect((await organizationCookie(context))?.value).toBe(ACME);
 
-    await page.goto(`/organizations/${ACME}`);
-    const leave = page
-      .getByRole('region', { name: 'Sair da organização' })
-      .filter({ visible: true });
-    await leave.getByRole('link', { name: 'Sair da organização' }).click();
-    await leave.getByRole('button', { name: 'Sair' }).click();
+    await page.goto(`/organizations/${ACME}/danger`);
+    const leave = await openDangerDialog(
+      page,
+      'Sair da organização',
+      'Sair da Acme?',
+      'alertdialog',
+    );
+    await leave.getByRole('button', { name: 'Sair', exact: true }).click();
 
     await expect(main(page).getByRole('status')).toHaveText(
       'Você saiu da Acme',

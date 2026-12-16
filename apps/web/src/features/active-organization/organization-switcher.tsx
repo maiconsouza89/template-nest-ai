@@ -3,7 +3,7 @@
 import { ChevronsUpDown, Plus, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useTransition } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { OrganizationAvatar } from '@/components/identity/organization-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,6 @@ import {
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import type { ActiveOrganization } from '@/lib/session/active-organization-choice';
 import { chooseOrganizationAction } from './actions';
-import { organizationInitials } from './organization-initials';
 import { switchDestination } from './switch-destination';
 
 /** The items of the menu are 32px high, as in the frames of the design. */
@@ -70,11 +69,8 @@ export function OrganizationSwitcher({
               only for the screen readers, then the name in sight. The
               letters of the avatar repeat the name, so they are left out. */}
           <span className="sr-only">Organização ativa: </span>
-          <Avatar aria-hidden="true" className="rounded-lg after:rounded-lg">
-            <AvatarFallback className="rounded-lg">
-              {organization ? organizationInitials(organization.name) : '—'}
-            </AvatarFallback>
-          </Avatar>
+          {/* Without one, a dash: its initials are itself. */}
+          <OrganizationAvatar name={organization?.name ?? '—'} />
           <span className="min-w-0 flex-1 truncate font-medium">
             {organization?.name ?? 'Sem organização'}
           </span>

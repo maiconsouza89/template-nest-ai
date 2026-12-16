@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, getColumns, gt, inArray, lte, sql } from 'drizzle-orm';
 import type { DatabaseAdapter } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
+import { users } from '../users/users.table.js';
 import {
   type Invitation,
   type InvitationRole,
@@ -20,6 +21,11 @@ export type InvitationPreview = Pick<
   Invitation,
   'email' | 'role' | 'expiresAt'
 > & { organizationName: string };
+
+/** An invitation with who sent it: a member, or someone who was one. */
+export type InvitationWithInviter = Invitation & {
+  inviter: { id: string; email: string };
+};
 
 // An invitation is pending until it expires, at the instant it expires.
 const pending = (now: Date) => gt(organizationInvitations.expiresAt, now);
@@ -68,10 +74,15 @@ export class OrganizationInvitationsRepository {
     organizationId: string,
     now: Date,
     { limit, cursor }: PageParams,
-  ): Promise<Page<Invitation>> {
+  ): Promise<Page<InvitationWithInviter>> {
+    // An inner join: a deleted account takes the invitations it sent along.
     const rows = await this.txHost.tx
-      .select()
+      .select({
+        ...getColumns(organizationInvitations),
+        inviter: { id: users.id, email: users.email },
+      })
       .from(organizationInvitations)
+      .innerJoin(users, eq(users.id, organizationInvitations.invitedBy))
       .where(
         and(
           eq(organizationInvitations.organizationId, organizationId),
@@ -154,6 +165,12 @@ export class OrganizationInvitationsRepository {
   }
 
   /** Deletes the invitations `invitedBy` sent to the organization with one of `roles`. */
+  async deleteAllOf(organizationId: string): Promise<void> {
+    await this.txHost.tx
+      .delete(organizationInvitations)
+      .where(eq(organizationInvitations.organizationId, organizationId));
+  }
+
   async deleteSentBy(
     organizationId: string,
     invitedBy: string,

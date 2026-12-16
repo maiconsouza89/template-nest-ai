@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
+import { cn } from 'cn';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
@@ -18,8 +20,9 @@ import { createOrganizationAction } from './actions';
 import { initialCreateState } from './create-form-state';
 
 /**
- * The form that creates an organization. The success goes to the page of
- * the organization: no alert of it here.
+ * The form that creates an organization, with the link back to the list of
+ * them. The success goes to the page of the organization: no alert of it
+ * here.
  */
 export function CreateOrganizationForm() {
   const [state, formAction, pending] = useActionState(
@@ -56,10 +59,20 @@ export function CreateOrganizationForm() {
           defaultValue={state.values.name}
         />
 
-        <Button type="submit" className="self-start" disabled={pending}>
-          {pending && <Spinner />}
-          Criar organização
-        </Button>
+        <div className="flex gap-2">
+          <Button type="submit" className="w-40" disabled={pending}>
+            {pending && <Spinner />}
+            Criar
+          </Button>
+          <Link
+            href="/organizations"
+            // Merged: the border of `outline` overrides the transparent one
+            // of the base only through `cn`.
+            className={cn(buttonVariants({ variant: 'outline' }), 'w-40')}
+          >
+            Cancelar
+          </Link>
+        </div>
       </FieldGroup>
     </form>
   );

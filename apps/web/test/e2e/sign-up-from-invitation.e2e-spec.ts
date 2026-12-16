@@ -13,6 +13,7 @@ import {
   invitationRegisterPath,
   invite,
   main,
+  makeInvitationPreviewsUnavailable,
   membersOfAcme,
   organizationName,
   password,
@@ -38,6 +39,9 @@ const NO_LONGER_VALID =
 
 const createAccount = (page: Page) =>
   main(page).getByRole('button', { name: 'Criar conta' });
+
+const retry = (page: Page) =>
+  main(page).getByRole('link', { name: 'Tentar de novo' });
 
 /** Opens the sign-up of a new invitation to `to`. Returns the page of its link. */
 async function openSignUp(page: Page, to = EDU) {
@@ -86,6 +90,32 @@ test.describe('signing up from an invitation', () => {
     await expect(main(page)).toContainText('Este convite não vale mais');
     await expect(main(page)).toContainText('Peça um novo a quem convidou.');
     await expect(createAccount(page)).toHaveCount(0);
+  });
+
+  test('CA-33: with the API down, shows the invitation unavailable and retries', async ({
+    page,
+  }) => {
+    const path = invitationRegisterPath(await invite(EDU));
+    await makeInvitationPreviewsUnavailable(true);
+
+    await page.goto(path);
+
+    await expect(main(page)).toContainText(
+      'Não foi possível carregar o convite agora.',
+    );
+    await expect(main(page)).toContainText('Tente de novo em instantes.');
+    await expect(retry(page)).toHaveAttribute('href', path);
+    await expect(page.getByText('Algo deu errado')).toHaveCount(0);
+    await expect(createAccount(page)).toHaveCount(0);
+    expect(await violationsOf(page)).toEqual([]);
+
+    await makeInvitationPreviewsUnavailable(false);
+    await retry(page).click();
+
+    await expect(main(page)).toContainText(
+      'Crie sua conta para entrar na Acme',
+    );
+    await expect(retry(page)).toHaveCount(0);
   });
 
   test('an invitation cancelled while the form is filled creates no account', async ({

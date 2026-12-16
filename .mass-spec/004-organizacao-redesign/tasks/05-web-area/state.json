@@ -1,0 +1,10 @@
+{
+  "task": "05-web-area",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "a46774cd98274e3ecbd8bd08453a8a8fedbb87a6"
+  },
+  "proposals": [],
+  "last_return": "Commit a46774c (feat(web/organizations)): área /organizations/<id> como rota bloqueante (instant = false, sem Suspense) com cabeçalho, nav de abas com aria-current e quatro páginas via OrganizationTab; readOrganization com cache(); organizations/not-found.tsx; aba Geral com Nome, Salvar e Criada em; OrganizationAvatar em components/identity; seções de membros, convites e sair movidas para as abas; e2e CA-12, CA-13, CA-14, CA-32. Checks todos passando (portas 3915/4915; a 1ª execução do e2e perdeu a API falsa e a repetição idêntica passou). Desvios: OrganizationTabName e organizationTabPath definidos em src/lib/navigation.ts e reexportados; recusa forbidden sempre vai para a Geral (redirectIfForbidden sem tab); toda action que fica na área termina por redirectToArea() (refresh + redirect); OrganizationGeneral recebe o formulário por prop nameForm; Bia faz o papel da Duda no CA-12 e CA-14; sem sessão vai por endSessionPath com next = a aba. Não aplicado: classes do TabsTrigger copiadas em organization-tabs.tsx; roleBadgeLabel repete ROLE_LABELS. Frame 385:8255 não citado como lido."
+}

@@ -1,0 +1,70 @@
+import { render, screen, within } from '@testing-library/react';
+import type { Member } from '../organization';
+import { MemberTable } from './member-table';
+
+const ANA: Member = {
+  userId: '0198c0de-0000-7000-8000-000000000001',
+  email: 'ana@example.com',
+  role: 'owner',
+  joinedAt: '2026-12-01T12:00:00.000Z',
+};
+const BIA: Member = {
+  userId: '0198c0de-0000-7000-8000-000000000002',
+  email: 'bia@example.com',
+  role: 'admin',
+  // The 1st in Brazil, the 2nd in UTC.
+  joinedAt: '2026-12-02T02:00:00.000Z',
+};
+
+const rowOf = (email: string) =>
+  screen.getAllByRole('row').find((row) => row.textContent?.includes(email))!;
+
+describe('MemberTable', () => {
+  beforeEach(() => {
+    render(
+      <MemberTable
+        members={[ANA, BIA]}
+        viewerId={ANA.userId}
+        // Only bia has a menu.
+        menu={(member) =>
+          member === BIA ? <button type="button">Menu</button> : null
+        }
+      />,
+    );
+  });
+
+  it('has the columns of the member, the role, the day and the actions, the last for screen readers', () => {
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers.map((cell) => cell.textContent)).toEqual([
+      'Membro',
+      'Papel',
+      'Desde',
+      'Ações',
+    ]);
+    expect(headers[3].querySelector('.sr-only')?.textContent).toBe('Ações');
+  });
+
+  it('shows "(você)" in the row of who sees it, out of the email', () => {
+    const cells = within(rowOf(ANA.email)).getAllByRole('cell');
+    expect(cells[0].textContent).toBe('Aana@example.com(você)');
+    expect(screen.getByText('ana@example.com').textContent).toBe(
+      'ana@example.com',
+    );
+    expect(within(rowOf(BIA.email)).queryByText('(você)')).toBeNull();
+  });
+
+  it('shows the role in a badge and the day in Brazil', () => {
+    const cells = within(rowOf(BIA.email)).getAllByRole('cell');
+    expect(cells[1].textContent).toBe('Administrador');
+    expect(cells[1].querySelector('[data-slot=badge]')).not.toBeNull();
+    expect(cells[2].textContent).toBe('01/12/2026');
+    expect(within(rowOf(ANA.email)).getAllByRole('cell')[1].textContent).toBe(
+      'Proprietário',
+    );
+  });
+
+  it('puts the menu in the row, and none in a row without it', () => {
+    expect(within(rowOf(BIA.email)).getByRole('button')).toBeDefined();
+    expect(within(rowOf(ANA.email)).queryByRole('button')).toBeNull();
+  });
+});

@@ -51,47 +51,81 @@ export const LEFT_ORGANIZATION_NOTICE = 'left-organization';
 export const leftOrganizationPath = (name: string) =>
   `/organizations?${new URLSearchParams({ notice: LEFT_ORGANIZATION_NOTICE, name })}` as Route;
 
+// The name of the organization deleted goes with the notice: it is gone, so
+// the page cannot ask the API for it, and shows it only as text.
+export const ORGANIZATION_DELETED_NOTICE = 'organization-deleted';
+
+/** The organizations of the account, telling the one of `name` was deleted. */
+export const organizationDeletedPath = (name: string) =>
+  `/organizations?${new URLSearchParams({ notice: ORGANIZATION_DELETED_NOTICE, name })}` as Route;
+
 // ── /organizations/[organizationId] ────────────────────────────────────────
 
-// What a confirmed action tells after it redirects. The email of the target
-// goes with the notice: it is gone from the organization, and the page shows
-// it only as text.
+/** The tabs of the area of an organization, each a page of its own. */
+export type OrganizationTabName =
+  'general' | 'members' | 'invitations' | 'danger';
+
+// The tab General is the page of the organization itself.
+const TAB_SEGMENTS: Record<OrganizationTabName, string> = {
+  general: '',
+  members: '/members',
+  invitations: '/invitations',
+  danger: '/danger',
+};
+
+/**
+ * The tab `tab` of the area of the organization of `organizationId`, with
+ * the query of `params`, if any.
+ */
+export const organizationTabPath = (
+  organizationId: string,
+  tab: OrganizationTabName,
+  params?: Record<string, string>,
+) => {
+  const query = new URLSearchParams(params).toString();
+  return `/organizations/${encodeURIComponent(organizationId)}${TAB_SEGMENTS[tab]}${query ? `?${query}` : ''}` as Route;
+};
+
+// What a confirmed action tells after it redirects, in the tab of the
+// section it was in. The email of the target goes with the notice: it is
+// gone from the organization, and the page shows it only as text.
 export const MEMBER_REMOVED_NOTICE = 'member-removed';
 export const ACTION_REFUSED_NOTICE = 'action-refused';
 
-const organizationNoticePath = (
-  organizationId: string,
-  params: Record<string, string>,
-) =>
-  `/organizations/${encodeURIComponent(organizationId)}?${new URLSearchParams(params)}` as Route;
-
-/** The organization, telling the member of `email` was removed. */
+/** The members of the organization, telling the member of `email` was removed. */
 export const memberRemovedPath = (organizationId: string, email: string) =>
-  organizationNoticePath(organizationId, {
+  organizationTabPath(organizationId, 'members', {
     notice: MEMBER_REMOVED_NOTICE,
     email,
   });
 
 /**
- * The organization, telling the API refused a confirmed action with the
- * problem of `problemCode`, about `email` when given.
+ * The tab `tab` of the organization, telling the API refused a confirmed
+ * action with the problem of `problemCode`, about `email` when given. A
+ * `forbidden` goes to the tab General instead: the role changed, and the
+ * tab General is the one every role sees.
  */
 export const actionRefusedPath = (
   organizationId: string,
+  tab: OrganizationTabName,
   problemCode: string | undefined,
   email?: string,
 ) =>
-  organizationNoticePath(organizationId, {
-    notice: ACTION_REFUSED_NOTICE,
-    ...(problemCode && { problem: problemCode }),
-    ...(email && { email }),
-  });
+  organizationTabPath(
+    organizationId,
+    problemCode === 'forbidden' ? 'general' : tab,
+    {
+      notice: ACTION_REFUSED_NOTICE,
+      ...(problemCode && { problem: problemCode }),
+      ...(email && { email }),
+    },
+  );
 
 export const ROLE_CHANGED_NOTICE = 'role-changed';
 
-/** The organization, telling the role of the member of `email` changed. */
+/** The members of the organization, telling the role of the member of `email` changed. */
 export const roleChangedPath = (organizationId: string, email: string) =>
-  organizationNoticePath(organizationId, {
+  organizationTabPath(organizationId, 'members', {
     notice: ROLE_CHANGED_NOTICE,
     email,
   });
@@ -102,20 +136,70 @@ export const ORGANIZATION_CREATED_NOTICE = 'organization-created';
 
 /** The organization of `organizationId`, telling it was created as `name`. */
 export const organizationCreatedPath = (organizationId: string, name: string) =>
-  organizationNoticePath(organizationId, {
+  organizationTabPath(organizationId, 'general', {
     notice: ORGANIZATION_CREATED_NOTICE,
     name,
   });
 
 export const INVITATION_CANCELLED_NOTICE = 'invitation-cancelled';
 
-/** The organization, telling the invitation of `email` was cancelled. */
+/** The invitations of the organization, telling the one of `email` was cancelled. */
 export const invitationCancelledPath = (
   organizationId: string,
   email: string,
 ) =>
-  organizationNoticePath(organizationId, {
+  organizationTabPath(organizationId, 'invitations', {
     notice: INVITATION_CANCELLED_NOTICE,
+    email,
+  });
+
+export const ORGANIZATION_SAVED_NOTICE = 'organization-saved';
+
+/** The organization of `organizationId`, telling its name was saved. */
+export const organizationSavedPath = (organizationId: string) =>
+  organizationTabPath(organizationId, 'general', {
+    notice: ORGANIZATION_SAVED_NOTICE,
+  });
+
+// The email of the new owner goes with the notice, and the page shows it
+// only as text.
+export const OWNERSHIP_TRANSFERRED_NOTICE = 'ownership-transferred';
+
+/** The danger zone of the organization, telling its ownership went to `email`. */
+export const ownershipTransferredPath = (
+  organizationId: string,
+  email: string,
+) =>
+  organizationTabPath(organizationId, 'danger', {
+    notice: OWNERSHIP_TRANSFERRED_NOTICE,
+    email,
+  });
+
+// The email invited goes with the notice, and the page shows it only as
+// text. The invitation is sent from a dialog of the tab Members or of the
+// tab Invitations: the notice shows in the tab it was opened from.
+export const INVITATION_SENT_NOTICE = 'invitation-sent';
+
+/** The tabs an invitation is sent from. */
+export type InviteTab = Extract<OrganizationTabName, 'members' | 'invitations'>;
+
+/** The tab `tab` of the organization, telling `email` was invited. */
+export const invitationSentPath = (
+  organizationId: string,
+  tab: InviteTab,
+  email: string,
+) =>
+  organizationTabPath(organizationId, tab, {
+    notice: INVITATION_SENT_NOTICE,
+    email,
+  });
+
+export const INVITATION_RESENT_NOTICE = 'invitation-resent';
+
+/** The invitations of the organization, telling the one of `email` was sent again. */
+export const invitationResentPath = (organizationId: string, email: string) =>
+  organizationTabPath(organizationId, 'invitations', {
+    notice: INVITATION_RESENT_NOTICE,
     email,
   });
 

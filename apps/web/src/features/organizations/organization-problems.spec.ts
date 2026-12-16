@@ -1,6 +1,53 @@
+import { refresh } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { GENERIC_ERROR } from '@/lib/api/problems';
+import { actionRefusedPath, organizationTabPath } from '@/lib/navigation';
 import { problem } from '../../../test/problem';
-import { ORGANIZATION_PROBLEMS, refusedState } from './organization-problems';
+import {
+  ORGANIZATION_PROBLEMS,
+  redirectIfForbidden,
+  redirectToArea,
+  refusedState,
+} from './organization-problems';
+
+vi.mock('next/cache', () => ({ refresh: vi.fn() }));
+vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
+
+const ORGANIZATION_ID = '0198c0de-0000-7000-8000-000000000010';
+
+describe('redirectToArea', () => {
+  beforeEach(() => {
+    vi.mocked(refresh).mockClear();
+    vi.mocked(redirect).mockClear();
+  });
+
+  it('renders the area again, then goes to the path', () => {
+    const members = organizationTabPath(ORGANIZATION_ID, 'members');
+
+    redirectToArea(members);
+
+    expect(refresh).toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(members);
+    expect(vi.mocked(refresh).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(redirect).mock.invocationCallOrder[0],
+    );
+  });
+
+  it('goes, for a forbidden, to the refusal in the tab General', () => {
+    redirectIfForbidden(ORGANIZATION_ID, problem('forbidden'));
+
+    expect(refresh).toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledWith(
+      actionRefusedPath(ORGANIZATION_ID, 'general', 'forbidden'),
+    );
+  });
+
+  it('does nothing for another refusal', () => {
+    redirectIfForbidden(ORGANIZATION_ID, problem('last_owner'));
+
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});
 
 describe('refusedState', () => {
   const values = { name: 'Acme Brasil' };
@@ -58,6 +105,13 @@ describe('refusedState', () => {
     expect(
       refusedState(problem('last_owner'), values, messages, fields),
     ).toEqual({ values, formError: ORGANIZATION_PROBLEMS.last_owner });
+  });
+
+  it('tells the member is already an owner', () => {
+    expect(refusedState(problem('already_owner'), {})).toEqual({
+      values: {},
+      formError: 'Este membro já é proprietário da organização.',
+    });
   });
 
   it('gives the generic error for a code with no text', () => {

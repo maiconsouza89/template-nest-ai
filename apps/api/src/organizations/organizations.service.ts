@@ -12,12 +12,15 @@ import {
   UsersService,
 } from '../users/users.service.js';
 import { OrganizationInvitationMailer } from './organization-invitation.mailer.js';
+import { OrganizationMembershipMailer } from './organization-membership.mailer.js';
 import {
   type InvitationPreview,
+  type InvitationWithInviter,
   OrganizationInvitationsRepository,
 } from './organization-invitations.repository.js';
 import {
   AlreadyMemberError,
+  AlreadyOwnerError,
   EmailDeliveryFailedError,
   InvalidInvitationTokenError,
   InvitationEmailMismatchError,
@@ -33,6 +36,7 @@ import {
 import {
   type Member,
   type MemberOrganization,
+  type MemberPageParams,
   OrganizationsRepository,
 } from './organizations.repository.js';
 import {
@@ -61,6 +65,7 @@ export class OrganizationsService {
     private readonly invitations: OrganizationInvitationsRepository,
     private readonly authorization: AuthorizationService,
     private readonly invitationMailer: OrganizationInvitationMailer,
+    private readonly membershipMailer: OrganizationMembershipMailer,
     @Inject(organizationsConfig.KEY)
     private readonly config: ConfigType<typeof organizationsConfig>,
   ) {}
@@ -83,7 +88,8 @@ export class OrganizationsService {
   async create(user: UserAccount, name: string): Promise<MemberOrganization> {
     const organization = await this.organizations.create(name);
     await this.organizations.addMember(organization.id, user.id, 'owner');
-    return { ...organization, role: 'owner' };
+    // In this transaction, the owner is its only member.
+    return { ...organization, role: 'owner', memberCount: 1, ownerCount: 1 };
   }
 
   list(user: UserAccount, page: PageParams): Promise<Page<MemberOrganization>> {
@@ -130,15 +136,15 @@ export class OrganizationsService {
       user,
       membership,
     );
+    await this.organizations.rename(organizationId, name);
     // Locked: the organization the membership was found in is still there.
-    const renamed = await this.organizations.rename(organizationId, name);
-    return { ...renamed, role: membership.role };
+    return (await this.organizations.findForMember(organizationId, user.id))!;
   }
 
   async listMembers(
     user: UserAccount,
     organizationId: string,
-    page: PageParams,
+    page: MemberPageParams,
   ): Promise<Page<Member>> {
     await this.membership(user.id, organizationId);
     return this.organizations.findMemberPage(organizationId, page);
@@ -169,27 +175,78 @@ export class OrganizationsService {
     return { ...member, role };
   }
 
-  @Transactional()
+  /** Removes the member, and mails them so once that is committed. */
   async removeMember(
     user: UserAccount,
     organizationId: string,
     userId: string,
   ): Promise<void> {
-    const membership = await this.lockedMembership(user, organizationId);
-    // Who may be removed depends on their role: load them before deciding.
-    const member = await this.member(organizationId, userId);
+    const { email, organizationName } = await this.writeRemoval(
+      user,
+      organizationId,
+      userId,
+    );
+    await this.notify(
+      () =>
+        this.membershipMailer.sendMemberRemoved({
+          to: email,
+          organizationName,
+          removedBy: user.email,
+        }),
+      'Could not mail a member that they were removed',
+      { organizationId, userId },
+    );
+  }
+
+  /**
+   * Passes the caller's ownership to `userId`, another member who is not an
+   * owner: they become an owner and the caller an admin, at once; the other
+   * owners stay. Mails the new owner once that is committed. Resolves the
+   * organization with the caller's new role.
+   */
+  async transferOwnership(
+    user: UserAccount,
+    organizationId: string,
+    userId: string,
+  ): Promise<MemberOrganization> {
+    const { organization, newOwnerEmail } = await this.writeTransfer(
+      user,
+      organizationId,
+      userId,
+    );
+    await this.notify(
+      () =>
+        this.membershipMailer.sendOwnershipTransferred({
+          to: newOwnerEmail,
+          organizationId,
+          organizationName: organization.name,
+          transferredBy: user.email,
+        }),
+      'Could not mail the new owner of an organization',
+      { organizationId, userId },
+    );
+    return organization;
+  }
+
+  /**
+   * Deletes the organization for good, with its members, tasks and
+   * invitations. A change waiting on the lock then finds it gone: 404.
+   */
+  @Transactional()
+  async delete(user: UserAccount, organizationId: string): Promise<void> {
+    const { membership } = await this.lockedOrganization(user, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
-      'removeMember',
+      'delete',
       user,
       membership,
-      member,
     );
-    await this.keepAnotherOwner(organizationId, member);
-    if (!(await this.organizations.removeMember(organizationId, userId))) {
-      throw new MemberNotFoundError();
-    }
-    await this.revokeInvitationsSentBy(organizationId, userId);
+    // The invitations first, while the lock still lets a member be added: an
+    // acceptance that holds one of them finishes, and is not deadlocked by
+    // the cascade, which would lock the organization against it.
+    await this.invitations.deleteAllOf(organizationId);
+    // Locked: the organization the membership was found in is still there.
+    await this.organizations.delete(organizationId);
   }
 
   /** Any member leaves, unless they are its last owner. */
@@ -212,7 +269,7 @@ export class OrganizationsService {
     organizationId: string,
     email: string,
     role: InvitationRole,
-  ): Promise<Invitation> {
+  ): Promise<InvitationWithInviter> {
     const token = randomBytes(32).toString('base64url');
     const { invitation, organizationName } = await this.saveInvitation(
       user,
@@ -245,7 +302,8 @@ export class OrganizationsService {
         );
       throw new EmailDeliveryFailedError(error);
     }
-    return invitation;
+    // Whoever invites is the caller.
+    return { ...invitation, inviter: { id: user.id, email: user.email } };
   }
 
   /** The pending invitations that have not expired. */
@@ -253,7 +311,7 @@ export class OrganizationsService {
     user: UserAccount,
     organizationId: string,
     page: PageParams,
-  ): Promise<Page<Invitation>> {
+  ): Promise<Page<InvitationWithInviter>> {
     const membership = await this.membership(user.id, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
@@ -361,12 +419,10 @@ export class OrganizationsService {
     role: InvitationRole,
     tokenHash: string,
   ): Promise<{ invitation: Invitation; organizationName: string }> {
-    // `lockedMembership`, keeping the name of the organization for the email.
-    const organizationName = await this.organizations.lock(
+    const { membership, organizationName } = await this.lockedOrganization(
+      user,
       organizationId,
-      user.id,
     );
-    const membership = await this.membership(user.id, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
       'invite',
@@ -385,8 +441,68 @@ export class OrganizationsService {
       tokenHash,
       expiresAt: new Date(Date.now() + this.config.invitationTtlDays * DAY_MS),
     });
-    // Locked: a membership means the organization was found.
-    return { invitation, organizationName: organizationName! };
+    return { invitation, organizationName };
+  }
+
+  // The part of `removeMember` that writes, in a transaction that ends before
+  // the email is sent.
+  @Transactional()
+  private async writeRemoval(
+    user: UserAccount,
+    organizationId: string,
+    userId: string,
+  ): Promise<{ email: string; organizationName: string }> {
+    const { membership, organizationName } = await this.lockedOrganization(
+      user,
+      organizationId,
+    );
+    // Who may be removed depends on their role: load them before deciding.
+    const member = await this.member(organizationId, userId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'removeMember',
+      user,
+      membership,
+      member,
+    );
+    await this.keepAnotherOwner(organizationId, member);
+    if (!(await this.organizations.removeMember(organizationId, userId))) {
+      throw new MemberNotFoundError();
+    }
+    await this.revokeInvitationsSentBy(organizationId, userId);
+    return { email: member.email, organizationName };
+  }
+
+  // The part of `transferOwnership` that writes, in a transaction that ends
+  // before the email is sent.
+  @Transactional()
+  private async writeTransfer(
+    user: UserAccount,
+    organizationId: string,
+    userId: string,
+  ): Promise<{ organization: MemberOrganization; newOwnerEmail: string }> {
+    const { membership } = await this.lockedOrganization(user, organizationId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'transferOwnership',
+      user,
+      membership,
+    );
+    const member = await this.member(organizationId, userId);
+    if (member.role === 'owner') throw new AlreadyOwnerError();
+    // The new owner first: the organization never has no owner, not even
+    // between the two writes.
+    if (!(await this.organizations.setRole(organizationId, userId, 'owner'))) {
+      throw new MemberNotFoundError();
+    }
+    await this.organizations.setRole(organizationId, user.id, 'admin');
+    await this.revokeInvitationsSentBy(organizationId, user.id, 'admin');
+    // The caller is still a member, under the lock: never `undefined`.
+    const organization = (await this.organizations.findForMember(
+      organizationId,
+      user.id,
+    ))!;
+    return { organization, newOwnerEmail: member.email };
   }
 
   // Deletes the pending invitation of the token, when it is for `email`, and
@@ -412,8 +528,35 @@ export class OrganizationsService {
     user: UserAccount,
     organizationId: string,
   ): Promise<Member> {
-    await this.organizations.lock(organizationId, user.id);
-    return this.membership(user.id, organizationId);
+    return (await this.lockedOrganization(user, organizationId)).membership;
+  }
+
+  // `lockedMembership`, with the name of the organization for an email.
+  private async lockedOrganization(
+    user: UserAccount,
+    organizationId: string,
+  ): Promise<{ membership: Member; organizationName: string }> {
+    const organizationName = await this.organizations.lock(
+      organizationId,
+      user.id,
+    );
+    const membership = await this.membership(user.id, organizationId);
+    // A membership means the organization was found, and locked.
+    return { membership, organizationName: organizationName! };
+  }
+
+  // Sends a notice of a change already committed. A failure is logged, with
+  // the ids and no email, and the change holds: the caller still succeeds.
+  private async notify(
+    send: () => Promise<void>,
+    message: string,
+    context: Record<string, string>,
+  ): Promise<void> {
+    try {
+      await send();
+    } catch (error) {
+      this.logger.error({ err: error, ...context }, message);
+    }
   }
 
   private async member(

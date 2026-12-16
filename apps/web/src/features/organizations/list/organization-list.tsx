@@ -1,22 +1,24 @@
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import type { SearchParams } from '@/lib/search-params';
-import {
-  getAuthenticatedApi,
-  getCurrentUser,
-} from '@/lib/session/current-user';
+import { readActiveOrganization } from '@/lib/session/active-organization';
+import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
-import { leftNoticeOf } from './left-notice';
 import { listOrganizations } from './list-organizations.api';
-import { OrganizationListView } from './organization-list-view';
+import { organizationListNoticeOf } from './organization-list-notice';
+import { LIST_UNAVAILABLE } from './organization-pages';
+import {
+  OrganizationListTitle,
+  OrganizationListView,
+} from './organization-list-view';
 
 const PATH = '/organizations';
 
 /**
- * The page of the organizations of the account of `?cursor=`, the first
- * without it, asked to the API on every request.
+ * The first page of the organizations of the account, with the active one,
+ * asked to the API on every request. A `?cursor=` of an old link is left
+ * out: the next pages come by "Carregar mais".
  */
 export async function OrganizationList({
   searchParams,
@@ -24,41 +26,36 @@ export async function OrganizationList({
   searchParams: SearchParams;
 }) {
   await connection();
+  // The calls are the real check of the page: without a session, or with
+  // one the API refused (401), it goes to the login.
   const api = await getAuthenticatedApi();
   if (!api) redirect(loginPath(PATH));
-  const query = await searchParams;
-  const { cursor } = query;
-  const after = typeof cursor === 'string' ? cursor : undefined;
-
-  // `getCurrentUser()` is the real check of the page: without a session the
-  // API accepts, it redirects to the login. The list goes along with it.
-  const [, answer] = await Promise.all([
-    getCurrentUser(PATH),
-    listOrganizations(api, after),
+  const [answer, active, query] = await Promise.all([
+    listOrganizations(api),
+    readActiveOrganization(),
+    searchParams,
   ]);
-  if (answer.status === 401) redirect(endSessionPath(PATH));
+  if (answer.status === 401 || active.status === 'signed-out') {
+    redirect(endSessionPath(PATH));
+  }
   if (!answer.ok) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>
-          Não foi possível carregar as organizações. Tente de novo em instantes.
-        </AlertTitle>
-      </Alert>
+      <>
+        <OrganizationListTitle />
+        <Alert variant="destructive">
+          <AlertTitle>{LIST_UNAVAILABLE}</AlertTitle>
+        </Alert>
+      </>
     );
   }
-  const left = leftNoticeOf(query);
   return (
-    <>
-      {left && (
-        <Alert role="status">
-          <CircleCheckIcon />
-          <AlertTitle>{left}</AlertTitle>
-        </Alert>
-      )}
-      <OrganizationListView
-        page={answer.data}
-        isFirstPage={after === undefined}
-      />
-    </>
+    <OrganizationListView
+      // Each reading of the first page, as after a `refresh()`, drops the
+      // pages added below the old one.
+      key={new Date().toISOString()}
+      page={answer.data}
+      activeId={active.status === 'active' ? active.organization.id : undefined}
+      notice={organizationListNoticeOf(query)}
+    />
   );
 }

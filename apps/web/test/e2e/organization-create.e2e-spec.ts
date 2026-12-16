@@ -31,7 +31,7 @@ const NEW_PATH = '/organizations/new';
 const nameField = (page: Page) => field(page, 'Nome');
 const create = (page: Page) =>
   main(page)
-    .getByRole('button', { name: 'Criar organização' })
+    .getByRole('button', { name: 'Criar', exact: true })
     .filter({ visible: true });
 
 /** The ids of the organizations other than Acme. */
@@ -54,7 +54,7 @@ test('CA-06: links to the creation from the empty list', async ({ page }) => {
   await page.goto('/organizations');
 
   await expect(main(page)).toContainText(
-    'Você não é membro de nenhuma organização.',
+    'Você não participa de nenhuma organização',
   );
   const link = main(page).getByRole('link', { name: 'Criar organização' });
   await expect(link).toHaveAttribute('href', NEW_PATH);
@@ -128,6 +128,19 @@ test('CA-10: tells the limit of creations', async ({ page }) => {
     'Muitas tentativas. Aguarde um minuto e tente de novo.',
   );
   await expect(page).toHaveURL(NEW_PATH);
+  expect(await createdOrganizations()).toEqual([]);
+});
+
+test('"Cancelar" goes back to the organizations, creating nothing', async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto(NEW_PATH);
+  await nameField(page).fill('Globex');
+
+  await main(page).getByRole('link', { name: 'Cancelar' }).click();
+
+  await expect(page).toHaveURL('/organizations');
   expect(await createdOrganizations()).toEqual([]);
 });
 

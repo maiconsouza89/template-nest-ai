@@ -8,6 +8,7 @@ const required = {
   EMAIL_VERIFICATION_URL: 'https://app.example.com/verify-email',
   PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
   ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
+  ORGANIZATION_URL: 'https://app.example.com/organizations',
 };
 
 describe('envSchema', () => {
@@ -77,6 +78,7 @@ describe('envSchema', () => {
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'app.example.com' }],
     ['EMAIL_VERIFICATION_URL', { EMAIL_VERIFICATION_URL: 'ftp://example.com' }],
     ['ORGANIZATION_INVITATION_URL', { ORGANIZATION_INVITATION_URL: undefined }],
+    ['ORGANIZATION_URL', { ORGANIZATION_URL: undefined }],
     ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });

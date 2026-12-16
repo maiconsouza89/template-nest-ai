@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { taskPath } from '../task';
 import { TaskDue } from '../task-due';
-import { TaskPerson } from '../task-person';
+import { Person } from '@/components/identity/person';
 import { TaskStatusBadge } from '../task-status-badge';
 import type { ShownTask } from './task-pages';
 import { TASK_LINK } from './task-table';
@@ -30,7 +30,7 @@ export function TaskCards({ tasks }: { tasks: ShownTask[] }) {
           </div>
           <div className="flex items-center gap-3">
             <span className="flex min-w-0 flex-1">
-              <TaskPerson person={task.assignee} empty="Sem responsável" />
+              <Person person={task.assignee} empty="Sem responsável" />
             </span>
             <span className="shrink-0">
               <TaskDue task={task} now={now} />

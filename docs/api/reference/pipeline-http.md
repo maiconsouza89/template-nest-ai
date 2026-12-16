@@ -232,7 +232,7 @@ O limite usa o pacote `@nestjs/throttler`.
 - `/docs` e `/docs-json` não passam pelo limite.
 - Os valores são constantes do código: o padrão está em `apps/api/src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `apps/api/src/auth/auth.controller.ts`, os da criação de uma organização e do convite, em `apps/api/src/organizations/organizations.controller.ts`, e o do preview, em `apps/api/src/organizations/invitation-preview.controller.ts`. Não há variável de ambiente.
 
-O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela. O preview do convite é público e não gasta nada: o limite impede alguém de testar tokens em massa. A [criação de uma organização](organizacoes.md#criar-uma-organização), porque nada apaga uma organização ainda: o limite contém o que uma conta acumula.
+O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela. O preview do convite é público e não gasta nada: o limite impede alguém de testar tokens em massa. A [criação de uma organização](organizacoes.md#criar-uma-organização), para conter o que uma conta acumula. A transferência da propriedade e a exclusão de uma organização não têm limite próprio.
 
 Para dar um limite próprio a uma rota, veja [Limitar as requisições de uma rota](../how-to/limitar-requisicoes-de-uma-rota.md).
 
@@ -441,14 +441,15 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/email_unverified` | 403 | A rota exige email verificado e a conta ainda não confirmou o dela. Veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `/problems/not_found` | 404 | A URL fica sob `/api` e não é de nenhuma rota. |
 | `/problems/task_not_found` | 404 | A organização não tem tarefa com o ID. Veja [Tarefas](tarefas.md#tarefa-de-outra-organização). |
-| `/problems/organization_not_found` | 404 | A conta não é membro da organização, ou ela não existe: a resposta não diz qual. Veja [Organizações](organizacoes.md#quem-pode-chamar). |
-| `/problems/member_not_found` | 404 | O usuário da rota não é membro da organização. |
+| `/problems/organization_not_found` | 404 | A conta não é membro da organização, ou ela não existe, por nunca ter existido ou por ter sido [excluída](organizacoes.md#excluir-a-organização): a resposta não diz qual. Veja [Organizações](organizacoes.md#quem-pode-chamar). |
+| `/problems/member_not_found` | 404 | O usuário da rota, ou o `userId` de uma transferência de propriedade, não é membro da organização. |
 | `/problems/invitation_not_found` | 404 | A organização não tem convite pendente com o ID. |
 | `/problems/user_not_found` | 404 | Nenhuma conta tem o email informado. Hoje só o comando `users:promote` lança o erro; nenhuma rota o responde. Veja [Usuários](usuarios.md#erros). |
 | `/problems/email_already_registered` | 409 | O email já tem conta. |
 | `/problems/task_title_taken` | 409 | A organização já tem uma tarefa com o título. |
 | `/problems/already_member` | 409 | O email convidado já é de um membro da organização. |
-| `/problems/last_owner` | 409 | A mudança deixaria a organização sem `owner`. Veja [Organizações](organizacoes.md#o-último-owner). |
+| `/problems/already_owner` | 409 | O membro que receberia a propriedade da organização já é `owner` dela; os papéis não mudam. Veja [Transferir a propriedade](organizacoes.md#transferir-a-propriedade). |
+| `/problems/last_owner` | 409 | A mudança deixaria a organização sem `owner`. Veja [O último owner](organizacoes.md#o-último-owner). |
 | `/problems/payload_too_large` | 413 | O corpo da requisição passa do [limite do corpo](#limite-do-corpo). |
 | `/problems/assignee_not_member` | 422 | O responsável de uma tarefa não é membro da organização dela, ou não é conta nenhuma; nada é gravado. Veja [Tarefas](tarefas.md#responsável). |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Autenticação](autenticacao.md#confirmar). |

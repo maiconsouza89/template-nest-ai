@@ -135,6 +135,6 @@ Com o web rodando, o link do email abre `http://localhost:3000/accept-invitation
 | 403 `invitation_email_mismatch` no aceite | A conta logada não tem o email convidado. Entre com a conta daquele email; o convite continua valendo. |
 | 422 `invalid_invitation_token` | O convite já foi aceito, cancelado, substituído por outro convite ao mesmo email, venceu (7 dias) ou o token foi copiado pela metade. Peça outro convite. |
 | 429 `too_many_requests` | Passou do [limite da rota](../reference/pipeline-http.md#limites). Espere o tempo do header `Retry-After` ou reinicie a aplicação, que zera os contadores. |
-| A aplicação não sobe: `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL` ou `ORGANIZATION_INVITATION_URL` | Acrescente a variável ao `apps/api/.env`; o valor do `apps/api/.env.example` serve. |
+| A aplicação não sobe: `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL`, `ORGANIZATION_INVITATION_URL` ou `ORGANIZATION_URL` | Acrescente a variável ao `apps/api/.env`; o valor do `apps/api/.env.example` serve. |
 
 As regras dos tokens e das rotas estão em [Autenticação](../reference/autenticacao.md#links-por-email), e as dos convites, em [Organizações](../reference/organizacoes.md#convites). O Mailpit está em [Email](../reference/email.md#ambiente-local).

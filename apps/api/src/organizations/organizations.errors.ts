@@ -8,8 +8,11 @@ import {
 
 /** Also what an organization the user is not a member of is: its existence is not revealed. */
 export class OrganizationNotFoundError extends NotFoundException {
-  constructor() {
-    super('Organization not found.', { errorCode: 'organization_not_found' });
+  constructor(cause?: unknown) {
+    super('Organization not found.', {
+      errorCode: 'organization_not_found',
+      cause,
+    });
   }
 }
 
@@ -24,6 +27,15 @@ export class LastOwnerError extends ConflictException {
   constructor() {
     super('The organization would be left without an owner.', {
       errorCode: 'last_owner',
+    });
+  }
+}
+
+/** Transferring the ownership to an owner: they would gain nothing. */
+export class AlreadyOwnerError extends ConflictException {
+  constructor() {
+    super('The member is already an owner of the organization.', {
+      errorCode: 'already_owner',
     });
   }
 }

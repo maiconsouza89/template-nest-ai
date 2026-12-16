@@ -1,0 +1,11 @@
+{
+  "task": "01-design",
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "f521481a04e15ed1ed4c1abe44419fb7d8a6366f",
+    "2": "6ef4792ef05a4346233b57b796fe62c4fcdfe19e"
+  },
+  "proposals": [],
+  "last_return": "Commit 6ef4792 (só .mass-spec). Rodada 02 no Figma: quadro 385:8499 removido e 'organization-members / no-javascript / 1440' criado (396:11526), com o aviso acima da busca, Convidar e os menus mantidos (Q-01-001); 'organization / not-found / 1440' (385:8279) com 'Ver suas organizações' e o ícone building-2. Versões 'antes da rodada 02 da fatia de organização (01-design)' e 'fatia de organização, rodada 02 (01-design)'. Section 384:4071 alargada. Checks com saída 0. Sem desvios além da Q-01-001."
+}

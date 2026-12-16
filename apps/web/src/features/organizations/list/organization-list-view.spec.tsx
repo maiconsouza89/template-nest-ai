@@ -2,6 +2,9 @@ import { render, screen } from '@testing-library/react';
 import type { Organization } from '../organization';
 import { OrganizationListView } from './organization-list-view';
 
+// The action of "Carregar mais" runs on the server: here, never called.
+vi.mock('./actions', () => ({ loadMoreOrganizationsAction: vi.fn() }));
+
 const organization = (
   id: string,
   name: string,
@@ -10,6 +13,8 @@ const organization = (
   id,
   name,
   role,
+  memberCount: 1,
+  ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
 });
@@ -25,76 +30,70 @@ const GLOBEX = organization(
   'member',
 );
 
-const nextPage = () => screen.queryByRole('link', { name: 'Próxima página' });
-const createLink = () =>
-  screen.queryByRole('link', { name: 'Criar organização' });
+const createLinks = () =>
+  screen.queryAllByRole('link', { name: 'Criar organização' });
+const loadMore = () => screen.queryByRole('button', { name: 'Carregar mais' });
 
 describe('OrganizationListView', () => {
-  it('lists each organization, a link to it, with the role', () => {
+  it('lists the organizations under the title, with the link to create one beside it', () => {
     render(
       <OrganizationListView
         page={{ items: [ACME, GLOBEX], nextCursor: null }}
-        isFirstPage
+        activeId={ACME.id}
       />,
     );
 
-    const items = screen.getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual([
-      'Acmeproprietário',
-      'Globexmembro',
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Organizações' }),
+    ).toBeDefined();
+    expect(createLinks().map((link) => link.getAttribute('href'))).toEqual([
+      '/organizations/new',
     ]);
     expect(
-      screen.getByRole('link', { name: 'Acme' }).getAttribute('href'),
+      screen.getAllByRole('link', { name: 'Acme' })[0].getAttribute('href'),
     ).toBe(`/organizations/${ACME.id}`);
+    expect(screen.getAllByRole('link', { name: 'Globex' })).toHaveLength(2);
+    expect(loadMore()).toBeNull();
     expect(
-      screen.getByRole('link', { name: 'Globex' }).getAttribute('href'),
-    ).toBe(`/organizations/${GLOBEX.id}`);
-    expect(nextPage()).toBeNull();
-    expect(createLink()?.getAttribute('href')).toBe('/organizations/new');
+      screen.queryByText('Você não participa de nenhuma organização'),
+    ).toBeNull();
   });
 
-  it('links to the next page when there is one', () => {
+  it('offers "Carregar mais" while there are more', () => {
     render(
       <OrganizationListView
         page={{ items: [ACME, GLOBEX], nextCursor: GLOBEX.id }}
-        isFirstPage
       />,
     );
 
-    expect(nextPage()?.getAttribute('href')).toBe(
-      `/organizations?cursor=${GLOBEX.id}`,
-    );
+    expect(loadMore()).not.toBeNull();
   });
 
-  it('tells when the account is a member of no organization', () => {
-    render(
-      <OrganizationListView
-        page={{ items: [], nextCursor: null }}
-        isFirstPage
-      />,
-    );
+  it('invites to create an organization when the account has none, without the link of the title', () => {
+    render(<OrganizationListView page={{ items: [], nextCursor: null }} />);
 
     expect(
-      screen.getByText('Você não é membro de nenhuma organização.'),
+      screen.getByText('Você não participa de nenhuma organização'),
     ).toBeDefined();
-    expect(screen.queryByRole('list')).toBeNull();
-    expect(createLink()?.getAttribute('href')).toBe('/organizations/new');
+    expect(
+      screen.getByText(
+        'Crie uma organização para dividir as tarefas com outras pessoas.',
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(createLinks().map((link) => link.getAttribute('href'))).toEqual([
+      '/organizations/new',
+    ]);
   });
 
-  it('tells when a later page has no organization left', () => {
+  it('shows the notice, when given', () => {
     render(
       <OrganizationListView
-        page={{ items: [], nextCursor: null }}
-        isFirstPage={false}
+        page={{ items: [ACME], nextCursor: null }}
+        notice="Globex foi excluída"
       />,
     );
 
-    expect(screen.getByText('Não há mais organizações.')).toBeDefined();
-    expect(
-      screen.getByRole('link', { name: 'Voltar à primeira página' }),
-    ).toBeDefined();
-    expect(
-      screen.queryByText('Você não é membro de nenhuma organização.'),
-    ).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('Globex foi excluída');
   });
 });

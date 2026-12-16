@@ -19,6 +19,7 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
    EMAIL_VERIFICATION_URL=http://localhost:3000/verify-email
    PASSWORD_RESET_URL=http://localhost:3000/reset-password
    ORGANIZATION_INVITATION_URL=http://localhost:3000/accept-invitation
+   ORGANIZATION_URL=http://localhost:3000/organizations
    ```
 
    O arquivo é lido pelo Docker, que não interpreta aspas: escreva os valores sem elas. A lista completa das variáveis está em [Configuração](../reference/configuracao.md).

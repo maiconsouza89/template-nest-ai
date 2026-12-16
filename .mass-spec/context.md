@@ -3,13 +3,14 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `003-tarefas-redesign`
+**Spec ativa:** `004-organizacao-redesign`
 
 | Spec | Fase |
 |---|---|
 | `001-tasks` | done |
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
+| `004-organizacao-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -57,6 +58,15 @@
 - Fato relevante ao brief: o arquivo Figma `andaime-ai` não tem telas de tarefas; o F09 Notas, com os estados de lista, busca, criação, detalhe, edição e exclusão, está na página Arquivo; a página Componentes tem Table, Empty, InputGroup, Badge, Tabs, Alert Dialog, Avatar e Select, e não tem Calendar, DatePicker nem Popover (lido pelo `get_metadata` em 2026-12-14). As seções de telas têm nomes de assunto ("Shell · menu lateral, Início, 404 e erro"), não números de fluxo, e o frame "Conventions" (`154:7`) de Telas no computador define nomes, larguras e montagem.
 - Fato relevante ao brief: o web edita o prazo com `<input type="datetime-local">` (`apps/web/src/features/tasks/create/create-task-form.tsx`, `edit/edit-task-form.tsx`); `/tasks/new` é o único formulário de tarefas fora do `<Suspense>` (`docs/web/reference/arquitetura.md`, tabela de Cache Components).
 
+### `discover` · commit `1da495f` (spec `004-organizacao-redesign`)
+
+- Desde `8a13e23`, nem a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) nem esta skill mudaram; idioma, documentação de agente e fluxo de spec seguem os das descobertas acima (`git diff --stat 8a13e23 HEAD`). A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a API permite um ou mais `owner`s por organização, com a regra "ao menos um" (`LastOwnerError`, 409 `last_owner`); não há rota para excluir uma organização nem para transferir a propriedade (`docs/api/reference/organizacoes.md`, O último owner e Rotas; `apps/api/src/organizations/organizations.service.ts`). Tarefas, vínculos e convites têm `ON DELETE CASCADE` para `organizations` (`apps/api/src/tasks/tasks.table.ts`, `apps/api/src/organizations/organizations.table.ts`).
+- Fato relevante ao brief: o único e-mail de organização é `organization-invitation` (`apps/api/src/mail/templates/`, `organization-invitation.mailer.ts`); os e-mails "propriedade transferida" e "removido da organização" já têm frames no Figma, desenhados na etapa 3 da `002-redesign-saas` (`.mass-spec/002-redesign-saas/spec.md`, Design no Figma).
+- Fato relevante ao brief: no web, a organização é uma página só, `/organizations/<id>`, com renomear, membros, convites e sair em seções; confirmações por parâmetro na URL (`?remove=`, `?leave=1`, `?cancelInvitation=`, `?changeRole=`) com o `ConfirmCard`; listas por cursor na URL ("Mais membros", "Mais convites", "Próxima página"); ações escondidas pelo papel em `apps/web/src/features/organizations/organization-abilities.ts`; um fluxo por ação em `apps/web/src/features/organizations/` (`list`, `create`, `detail`, `rename`, `invite`, `change-role`, `remove-member`, `leave`). Documentado em `docs/web/reference/organizacoes.md`.
+- Fato relevante ao brief: o bug #79 vem de `previewInvitation()` (`apps/web/src/features/invitations/preview-invitation.api.ts`), a única função de dados que lança em vez de devolver um `ApiAnswer`; `accept-invitation.tsx` e `previewed-invitation.tsx` não a capturam, e a página de erro genérica aparece. `docs/web/reference/paginas-de-conta.md`, Aceitar convite, documenta isso como esperado.
+- Fato relevante ao brief: a conta não tem nome (`apps/api/src/users/users.table.ts`); membros e quem convidou aparecem pelo email. A resposta do convite traz `invitedBy` só com o `id` (`apps/api/src/organizations/organizations.mapper.ts`).
+
 ### `plan`, onda 2 · commit `fdac713` (spec `003-tarefas-redesign`)
 
 - No estilo `base-nova`, `table`, `tabs`, `input-group`, `empty`, `select` e `popover` não trazem dependência nova; o `calendar` traz `react-day-picker` e `date-fns` (registro do shadcn, lido pelo MCP `shadcn` em 2026-12-15).
@@ -71,6 +81,33 @@
 - O registro de pedidos da API falsa (`requestsTo()`) guarda o método, o caminho e os cabeçalhos, sem o corpo. O que a API recebeu se confere pelo estado dela (`readTasks()`) ou no teste da Server Action.
 - `readActiveOrganization()` é memorizada por pedido (`cache()`), e `getAuthenticatedApi()` só lê o cookie, sem chamar a API; um segundo componente da mesma página pode chamar as duas (`apps/web/src/lib/session/`).
 - O `ConfirmCard` (`apps/web/src/components/confirm/`) é usado pelas organizações; a página da tarefa deixa de usá-lo, e ele continua.
+
+### `plan`, onda 2 · commit `06bee90` (spec `004-organizacao-redesign`)
+
+- O que chega por streaming, dentro de `<Suspense>`, não aparece sem JavaScript: o HTML traz o `fallback`, e um script troca o conteúdo depois. Numa rota que exporta `instant = false`, o conteúdo dinâmico fora de `<Suspense>` sai no HTML e aparece sem JavaScript (`apps/web/node_modules/next/dist/docs/app/api-reference/file-conventions/route-segment-config/instant.md`; protótipo no Next 16.5.1, numa cópia descartável do repositório, em 2026-12-15).
+- O `notFound()` de um layout não é pego pelo `not-found.tsx` da pasta dele. Numa pasta sem `not-found.tsx`, o `notFound()` da página sobe para o `not-found.tsx` da pasta de cima, que troca o layout e a página (`layout.md` e `not-found.md`, na mesma documentação; o mesmo protótipo).
+- Numa rota bloqueante, a página do `notFound()` só aparece com JavaScript: sem ele, o corpo da resposta sai vazio (o mesmo protótipo).
+- Um layout não recebe a query string e não é renderizado de novo numa navegação entre as páginas dele; `useSelectedLayoutSegment()`, num Client Component, dá o segmento da página também no HTML do servidor (`layout.md`, Query params e Pathname; o mesmo protótipo).
+- A API falsa cria toda organização em 01/12/2026 (`CREATED_AT`, em `apps/web/test/fake-api.ts`), e `POST /__organizations` não aceita outra data.
+- A lista de tarefas esconde o botão do título quando a organização não tem tarefa, e os frames da lista de organizações fazem o mesmo (`docs/web/reference/tarefas.md`, Lista; frame `385:4709`).
+
+### `plan`, onda 3 · commit `78e8e5f` (spec `004-organizacao-redesign`)
+
+- Uma lista com **Carregar mais** é um Client Component, que guarda as linhas no estado; a página, no servidor, não consegue passar a ela uma função que monte as ações de cada linha, como passa hoje (`memberActions`, em `apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx`). E a regra `flow-not-to-flow` não deixa a lista de um fluxo importar o diálogo de outro (`apps/web/.dependency-cruiser.cjs`). O fluxo `invite/` já junta o formulário, a lista e o cancelamento, com duas Server Actions (`docs/web/reference/organizacoes.md`, tabela dos fluxos).
+- O `FieldSelect` das tarefas não importa nada da feature e não avisa a escolha: o `Select` dele não tem `onValueChange` (`apps/web/src/features/tasks/form/field-select.tsx`). O `Select.Root` do Base UI tem `onValueChange(value, eventDetails)` (Context7, `/websites/base-ui_react`, lido em 2026-12-15; o repositório usa `@base-ui/react` `^1.9.0`).
+- A API falsa aceita membro sem conta: `POST /__organizations` e `POST /__organizations/:id/members` dão um `userId` ao email (`userIdOf()`, em `apps/web/test/fake-api.ts`). Só `ana@example.com` e `bia@example.com` têm conta desde o início (`FAKE_ACCOUNTS`). Quem entra por essas rotas entra em 01/12/2026 (`CREATED_AT`), salvo o `joinedAt` do `POST /__organizations`.
+- Três e2e de fora das listas do `breakdown.md` usam as telas que a onda 3 troca: `organization-detail` (os testes "lists the members" e "pages the members" e o CA-32 leem a seção e a lista de hoje, e o `membersCursor`), `organization-invitations` (a seção de membros vista por um `member`) e `active-organization-changes` (sai da organização pela confirmação `?leave=1`).
+- A API espera o envio do e-mail antes de responder à remoção de um membro e à transferência (`notify()`, em `apps/api/src/organizations/organizations.service.ts`), e o SMTP pode segurar o envio por mais de 5 s (`apps/api/src/mail/mail.module.ts`, `timeouts`). O arquivo de dados do convite já espera 30 s por isso (`apps/web/src/features/organizations/invite/invite.api.ts`); o de remover espera 5 s.
+- O aviso `member-removed` tem "remove" no nome: um teste que confere que a URL "nunca teve remove" olha o parâmetro `remove`, e não o texto da URL (`apps/web/src/lib/navigation.ts`).
+
+### `plan`, onda 4 · commit `43408a8` (spec `004-organizacao-redesign`)
+
+- O Base UI posiciona a lista de um `Select` pela janela, e um `transform` no popup de um diálogo a desloca. O `dialog.tsx` é centralizado sem `transform` desde o commit `16af8e0`, com o comentário no arquivo; o `alert-dialog.tsx` continua com `-translate-x-1/2 -translate-y-1/2` (`apps/web/src/components/ui/`). O helper `expectListByField()` confere a posição da lista no e2e (`apps/web/test/e2e/support.ts`).
+- O `OrganizationMembersView` ganha um `key` novo a cada leitura da primeira página, e o que a página passa em `toolbarActions` fica dentro dele: um diálogo ali fecha a cada `redirectToArea()` e a cada `refresh()` (`apps/web/src/features/organizations/members/organization-members.tsx`).
+- O `ConfirmCard` só é importado por `invite/cancel-invitation-action.tsx`, e o `organization-cursors.ts`, só pelo fluxo `invite/` (`grep` em `apps/web/src/`).
+- O `POST /__invitations` da API falsa aceita `expiresAt`, e quem convida é sempre `ana@example.com`; a lista só traz os convites que não venceram, pelo relógio real (`isPending()`, em `apps/web/test/fake-api.ts`).
+- O `invitedBy` da resposta do convite nunca é nulo (`InvitationResponse`, em `apps/web/src/lib/api/schema.d.ts`).
+- Três testes do e2e `organization-roles` usam a seção "Convites pendentes" e o formulário de convidar de hoje: "a member only sees and leaves", "an admin invites only as a member" e "an invitation refused by a role that changed". Os testes do e2e `organization-invitations` trazem os IDs `CA-21` a `CA-26` da spec que os criou.
 
 ## Convenções
 
@@ -112,6 +149,7 @@
 - Toda página nasce fechada: a página e cada Server Action fechada chamam `getCurrentUser()`, ou usam `getAuthenticatedApi()` e, num 401, `endRefusedSession()` (`apps/web/AGENTS.md`, Regras do app).
 - Formulário fora de `<Suspense>`, com os erros do padrão de `docs/web/reference/componentes.md`, seção Erros de formulário (`apps/web/AGENTS.md`, Regras do app).
 - Componente que lê a API chama `await connection()` antes; componente dinâmico dentro de `<Suspense>`; nada que dependa de cookie ou da API em `'use cache'`; nada no topo de um módulo lê o ambiente; o cliente não usa `client.use()` (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Cache Components).
+- A área da organização, `/organizations/<id>` e as abas dela, é a exceção à regra do componente dinâmico dentro de `<Suspense>`: é uma rota bloqueante. O layout e as páginas das abas exportam `instant = false`, e a organização e a primeira página de cada lista são lidas fora de `<Suspense>`, para o cabeçalho, o formulário do nome e as listas aparecerem sem JavaScript. O `connection()` continua. As outras páginas seguem a regra (`.mass-spec/004-organizacao-redesign/spec.md`, Área da organização no web e CA-32; `.mass-spec/004-organizacao-redesign/questions.md`, Q-010).
 - `src/app/` só tem os arquivos especiais do Next, e a página compõe o que as features exportam. Imports num sentido só, `app` → `features` → `components` e `lib`; uma feature não importa outra; um fluxo não importa outro, e o que dois dividem fica na raiz da feature (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Pastas e Fluxos de uma feature). O `pnpm lint` confere pelo dependency-cruiser.
 - Todo caminho com aviso (`?notice=`) fica em `src/lib/navigation.ts`, no grupo da página de destino (`docs/web/reference/arquitetura.md`, Caminhos com aviso ou com token).
 - Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
@@ -165,3 +203,5 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **Cenário de ordenação ou filtro precisa de dados que separem os resultados** (spec `003-tarefas-redesign`). Um cenário cujos dados dão a mesma lista com e sem a ordenação passa mesmo se ela for ignorada. Ao escrever o cenário e o teste, confira que o resultado esperado difere do que se veria sem a ordenação ou o filtro, e afirme o antes e o depois.
 - **Desenhar e conferir o caso mais largo de cada célula** (spec `003-tarefas-redesign`). O "Vencido" com hora transbordava a coluna Prazo, e nem o cenário nem o quadro do Figma mostravam esse caso. Na fase de design, desenhe o texto mais largo de cada célula; na verificação, confira o texto que não cabe, além do do cenário.
 - **Na pilha real, esperar a lista e não o Skeleton** (spec `003-tarefas-redesign`). O Skeleton da lista também tem linhas e abas, e um script que espera só `tbody tr` lê o carregamento. Espere um link de tarefa e a rede parada.
+- **Texto de um quadro do Figma implementado antes do gate do design é conferido contra o quadro aprovado** (spec `004-organizacao-redesign`). Os dois e-mails novos da API saíram na onda 1, antes do gate do design, com textos diferentes dos quadros, e a diferença só apareceu na verificação da integração. No merge da onda seguinte ao gate, confira o texto contra o quadro aprovado; melhor ainda, o teste do cenário afirma o texto do quadro.
+- **Script de evidência da pilha real não deixa estado de sessão na pasta da spec** (spec `004-organizacao-redesign`). Um script que grava contas ou cookies de sessão em `evidence/support/` é limpo antes do commit, ou guarda esse estado fora da pasta da spec.

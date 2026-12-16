@@ -51,6 +51,8 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
 
    Para o componente que chama a API, veja [Chamar uma rota da API](chamar-uma-rota-da-api.md).
 
+   O que chega dentro de `<Suspense>` não aparece sem JavaScript. Se a página precisa mostrar dados da API sem ele, o caminho é outro, com custos: veja [Rota bloqueante](../reference/arquitetura.md#rota-bloqueante).
+
 5. Ligue a página com `<Link>`, de `next/link`. O `href` é conferido contra as rotas que existem:
 
    ```tsx

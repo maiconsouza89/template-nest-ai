@@ -1,7 +1,10 @@
 'use client';
 
 import { TASK_LABELS } from '../task-fields';
-import { FieldSelect, type FieldSelectProps } from './field-select';
+import {
+  FieldSelect,
+  type FieldSelectProps,
+} from '@/components/form/field-select';
 
 /** A member the field offers: the account and its email. */
 export interface AssigneeOption {

@@ -21,7 +21,13 @@ export const INVITE_MESSAGES = {
 
 export type InviteValues = { email: string; role: Invitation['role'] };
 
-/** What the Server Action of the invitation gives back to the form. */
+/** The tabs the dialog of the invitation opens from: the notice shows in it. */
+export type { InviteTab } from '@/lib/navigation';
+
+/**
+ * What the Server Action of the invitation gives back to the dialog: the
+ * errors of a refusal. A success redirects instead.
+ */
 export type InviteFormState = OrganizationActionState<
   InviteField,
   InviteValues

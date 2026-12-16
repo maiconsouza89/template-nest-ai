@@ -1,6 +1,4 @@
-import type { ApiAnswer } from '@/lib/api/answer';
-import { problemCode } from '@/lib/api/problems';
-import type { Invitation } from '../organization';
+import { type Problem, problemCode } from '@/lib/api/problems';
 import { ORGANIZATION_PROBLEMS, refusedState } from '../organization-problems';
 import {
   INVITE_FIELDS,
@@ -10,26 +8,20 @@ import {
 } from './invite-form-state';
 
 /**
- * What the form shows of the answer of the API to the invitation of
- * `values`: the success, with the email cleared for the next one; the
- * email of a member, under its field; or the refusal. Not the 401, which
- * ends the session first.
+ * What the dialog shows of the refusal of the API of the invitation of
+ * `values`, with what was sent still in it: the email of a member, under
+ * its field; or the refusal. Not a success, which redirects, nor the 401,
+ * which ends the session first.
  */
 export function inviteAnswerState(
-  answer: ApiAnswer<Invitation>,
+  problem: Problem | undefined,
   values: InviteValues,
 ): InviteFormState {
-  if (answer.ok) {
-    return {
-      values: { email: '', role: values.role },
-      success: `Convite enviado para ${answer.data.email}`,
-    };
-  }
-  if (problemCode(answer.problem) === 'already_member') {
+  if (problemCode(problem) === 'already_member') {
     return {
       values,
       fieldErrors: { email: ORGANIZATION_PROBLEMS.already_member },
     };
   }
-  return refusedState(answer.problem, values, INVITE_MESSAGES, INVITE_FIELDS);
+  return refusedState(problem, values, INVITE_MESSAGES, INVITE_FIELDS);
 }

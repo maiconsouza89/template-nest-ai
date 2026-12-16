@@ -1,0 +1,9 @@
+<section id="387:11915" name="Organização · lista, criação, área e diálogos" x="0" y="15693" width="3460" height="4156">
+  <frame id="387:11916" name="organizations / 390" x="160" y="160" width="390" height="1672">
+  <frame id="387:12131" name="new-organization / 390" x="710" y="160" width="390" height="844">
+  <frame id="387:12150" name="organization-general / owner / 390" x="160" y="1992" width="390" height="844">
+  <frame id="387:12365" name="organization-members / owner / 390" x="710" y="1992" width="390" height="2004">
+  <frame id="387:12580" name="organization-invitations / 390" x="1260" y="1992" width="390" height="844">
+  <frame id="387:12795" name="organization-danger / owner / 390" x="1810" y="1992" width="390" height="844">
+  <frame id="387:14086" name="dialog-transfer / 390" x="2360" y="1992" width="390" height="844">
+  <frame id="387:14130" name="dialog-delete / typed / 390" x="2910" y="1992" width="390" height="844">

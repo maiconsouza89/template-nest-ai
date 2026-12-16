@@ -1,0 +1,117 @@
+{
+  "spec": "004-organizacao-redesign",
+  "title": "Fatia Organização do redesign: área com abas, transferir e excluir a organização, e-mails e o bug #79",
+  "phase": "done",
+  "wave": 4,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/004-organizacao-redesign",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-004",
+      "at": "2026-12-15T19:29:05Z"
+    },
+    "breakdown": {
+      "question": "Q-005",
+      "at": "2026-12-15T19:35:10Z"
+    },
+    "wave-1": {
+      "question": "Q-006",
+      "at": "2026-12-15T19:39:23Z"
+    },
+    "wave-2": {
+      "question": "Q-012",
+      "at": "2026-12-15T22:07:55Z"
+    },
+    "wave-3": {
+      "question": "Q-014",
+      "at": "2026-12-15T23:25:17Z"
+    },
+    "wave-4": {
+      "question": "Q-017",
+      "at": "2026-12-16T01:04:30Z"
+    },
+    "final": {
+      "question": "Q-022",
+      "at": "2026-12-16T04:04:07Z"
+    }
+  },
+  "tasks": {
+    "01-design": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/01-design",
+      "branch": "task/004-organizacao-redesign/01-design",
+      "base": "1e2f9d3e6e6873c3d32aae11976488eeb5228c5f",
+      "merged": true
+    },
+    "02-api-listas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/02-api-listas",
+      "branch": "task/004-organizacao-redesign/02-api-listas",
+      "base": "5309a2b55db72dde49b5c8078c8322c19ea5eb5b",
+      "merged": true
+    },
+    "03-api-propriedade": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/03-api-propriedade",
+      "branch": "task/004-organizacao-redesign/03-api-propriedade",
+      "base": "20f2915c1c4427f86832b4ad8f4d162aae2b59f8",
+      "merged": true
+    },
+    "04-web-convite-indisponivel": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/04-web-convite-indisponivel",
+      "branch": "task/004-organizacao-redesign/04-web-convite-indisponivel",
+      "base": "da76dc08077b4bd2d8328b62bf6256e6489cfb25",
+      "merged": true
+    },
+    "05-web-area": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/05-web-area",
+      "branch": "task/004-organizacao-redesign/05-web-area",
+      "base": "29205aa0619b2b3d7b9652e9ff73f371f829ae3a",
+      "merged": true
+    },
+    "06-web-organizacoes": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/06-web-organizacoes",
+      "branch": "task/004-organizacao-redesign/06-web-organizacoes",
+      "base": "77a18df112e7fedbcc35d9478708e27a2eeda11e",
+      "merged": true
+    },
+    "07-web-membros": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/07-web-membros",
+      "branch": "task/004-organizacao-redesign/07-web-membros",
+      "base": "03ad84a9f6a911510ae0d8228dee03d2dad5e74b",
+      "merged": true
+    },
+    "08-web-zona-de-perigo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/004-organizacao-redesign/08-web-zona-de-perigo",
+      "branch": "task/004-organizacao-redesign/08-web-zona-de-perigo",
+      "base": "0309104999462863c343658460c7f4dd921c5ec5",
+      "merged": true
+    },
+    "09-web-convites": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/004-organizacao-redesign",
+      "base": "97294576f0eef3d9b595af141fc5c125d177275f",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "1da495f932e154df8867e3d8f57a3698cd0fe37e",
+  "baseline": {
+    "head": "43408a813d5d91394d53bedea286a8eed569f10a",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 2,
+    "commits": {
+      "1": "32f95ed479e836c82b3de16e715ad7ec6052b1a9",
+      "2": "9f68d2608246a5198f634a652a71ebe4d8cb18ea"
+    },
+    "last_return": "Rodada 02, commit 9f68d26 (fix(mail): use the approved texts in the ownership and removal emails): os parágrafos de organization-ownership-transferred.html e organization-member-removed.html passam aos textos dos quadros 331:214 e 331:254; os testes CA-04 e CA-08 de apps/api/test/organizations.e2e-spec.ts afirmam esses textos; check_email_texts.py sai com 0 nos dois. Checks todos com saída 0 (API e2e 222, web e2e 354). /simplify pulado (diff de texto, revisado à mão); /code-review sem achados. Sem desvios. Leituras: o 1º implementador da rodada e o redisparo com o mesmo briefing pularam os itens 1 a 5 de Leia antes de começar; retomado, o 2º leu os seis itens e conferiu o commit contra eles, sem mudar código."
+  }
+}

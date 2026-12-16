@@ -28,7 +28,7 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 | `GET /users/me` | `@Can.Anyone()` |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
 | `POST`, `GET /organizations/:organizationId/tasks`, e `GET`, `PATCH`, `DELETE /organizations/:organizationId/tasks/:id` | `@Can.Anyone()`, no controller: toda conta autenticada; o service atende só membros da organização, de qualquer papel. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
-| `GET /organizations`, as nove rotas de `/organizations/:organizationId` e `POST /organizations/invitations/accept` | `@Can.Anyone()`, no controller. O service confere o vínculo e as habilidades da `OrganizationsPolicy`; veja [Recursos de uma organização](#recursos-de-uma-organização). |
+| `POST` e `GET /organizations`, as onze rotas de `/organizations/:organizationId` e `POST /organizations/invitations/accept` | `@Can.Anyone()`, no controller. O service confere o vínculo e as habilidades da `OrganizationsPolicy`; veja [Recursos de uma organização](#recursos-de-uma-organização). |
 | `GET /health`, `GET /ready` | `@Public()` |
 
 ## Policies
@@ -58,6 +58,8 @@ export class UsersPolicy {
 | `OrganizationsPolicy` | `removeMember` | `owner`, para qualquer membro; `admin`, para um membro com o papel `member`. |
 | `OrganizationsPolicy` | `invite` | `owner`, convidando como `admin` ou `member`; `admin`, só como `member`. |
 | `OrganizationsPolicy` | `manageInvitations` | Membro com o papel na organização `owner` ou `admin`: listar e cancelar convites. |
+| `OrganizationsPolicy` | `transferOwnership` | Membro com o papel na organização `owner`: passar a propriedade a outro membro. |
+| `OrganizationsPolicy` | `delete` | Membro com o papel na organização `owner`: excluir a organização. |
 
 ### Recursos com dono
 

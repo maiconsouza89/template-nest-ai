@@ -17,6 +17,7 @@ import { users } from '../users/users.table.js';
 import {
   InvalidInvitationTokenError,
   LastOwnerError,
+  MemberNotFoundError,
   OrganizationNotFoundError,
 } from './organizations.errors.js';
 import { OrganizationsModule } from './organizations.module.js';
@@ -195,6 +196,121 @@ describe('OrganizationsService', () => {
       expect(rejected).toHaveLength(1);
       expect(rejected[0].reason).toBeInstanceOf(LastOwnerError);
       await expect(repository.countOwners(organizationId)).resolves.toBe(1);
+    });
+  });
+
+  describe('transfer and delete, under the lock', () => {
+    let ana: UserAccount;
+    let bia: UserAccount;
+    let caio: UserAccount;
+    let organizationId: string;
+
+    beforeEach(async () => {
+      let organization;
+      ({ owner: ana, organization } = await signUp('ana@example.com'));
+      ({ owner: bia } = await signUp('bia@example.com', 'Bia'));
+      ({ owner: caio } = await signUp('caio@example.com', 'Caio'));
+      organizationId = organization.id;
+      await repository.addMember(organizationId, bia.id, 'owner');
+      await repository.addMember(organizationId, caio.id, 'member');
+      // Holds each change open after reading the member it acts on, so the
+      // other would read the same roles, were the changes not taking turns.
+      const findMember = repository.findMember.bind(repository);
+      vi.spyOn(repository, 'findMember').mockImplementation(async (...args) => {
+        const member = await findMember(...args);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return member;
+      });
+    });
+
+    const roles = async () =>
+      Object.fromEntries(
+        (await db.select().from(organizationMembers))
+          .filter((row) => row.organizationId === organizationId)
+          .map((row) => [row.userId, row.role]),
+      );
+
+    it('keeps an owner when two owners transfer to each other at once', async () => {
+      await repository.setRole(organizationId, caio.id, 'admin');
+
+      const results = await Promise.allSettled([
+        service.transferOwnership(ana, organizationId, caio.id),
+        service.transferOwnership(bia, organizationId, caio.id),
+      ]);
+
+      // The second finds Caio an owner already.
+      expect(results.map((result) => result.status).sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+      const after = await roles();
+      expect(Object.values(after).filter((r) => r === 'owner')).toHaveLength(2);
+      expect(after[caio.id]).toBe('owner');
+    });
+
+    it('never leaves an owner who is not a member when the target leaves at once', async () => {
+      const results = await Promise.allSettled([
+        service.transferOwnership(ana, organizationId, caio.id),
+        service.leave(caio, organizationId),
+      ]);
+
+      const after = await roles();
+      if (results[0].status === 'fulfilled') {
+        // Caio became an owner, then left, leaving Bia: or the other way.
+        expect(after[ana.id]).toBe('admin');
+      } else {
+        expect(results[0].reason).toBeInstanceOf(MemberNotFoundError);
+        expect(after[ana.id]).toBe('owner');
+      }
+      expect(after[caio.id]).toBeUndefined();
+      expect(Object.values(after)).toContain('owner');
+    });
+
+    it('deletes the organization while an invitation to it is being accepted, without a deadlock', async () => {
+      await service.invite(ana, organizationId, 'duda@example.com', 'member');
+      const token = invitationToken('duda@example.com');
+      const { owner: duda } = await signUp('duda@example.com', 'Duda');
+      // Holds the acceptance between spending the invitation and adding the
+      // member: the deletion starts in between.
+      const addMember = repository.addMemberUnlessMember.bind(repository);
+      vi.spyOn(repository, 'addMemberUnlessMember').mockImplementation(
+        async (...args) => {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          return addMember(...args);
+        },
+      );
+
+      const accepting = service.acceptInvitation(duda, token);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const results = await Promise.allSettled([
+        accepting,
+        service.delete(ana, organizationId),
+      ]);
+
+      expect(results.map((result) => result.status)).toEqual([
+        'fulfilled',
+        'fulfilled',
+      ]);
+      await expect(roles()).resolves.toEqual({});
+    });
+
+    it('deletes the organization, and a removal at once finds it gone or happens before', async () => {
+      const results = await Promise.allSettled([
+        service.delete(ana, organizationId),
+        service.removeMember(bia, organizationId, caio.id),
+      ]);
+
+      expect(results[0].status).toBe('fulfilled');
+      if (results[1].status === 'rejected') {
+        expect(results[1].reason).toBeInstanceOf(OrganizationNotFoundError);
+      }
+      await expect(service.findOne(bia, organizationId)).rejects.toThrow(
+        OrganizationNotFoundError,
+      );
+      await expect(db.select().from(organizations)).resolves.not.toContainEqual(
+        expect.objectContaining({ id: organizationId }),
+      );
+      await expect(roles()).resolves.toEqual({});
     });
   });
 

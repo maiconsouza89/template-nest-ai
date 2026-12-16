@@ -16,19 +16,19 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md), e o `DropdownMenu`, o seletor de organização e o menu da conta. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial da conta. O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
+Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md) e os [diálogos](organizacoes.md#diálogos) da área de uma organização, e o `DropdownMenu`, o seletor de organização, o menu da conta e o menu "⋯" das linhas de membros e de convites. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial de uma pessoa, pelas peças de [`identity/`](#pessoas-e-organizações). O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
 
-Os que entraram com as [páginas de tarefas](tarefas.md):
+Os que entraram com as [páginas de tarefas](tarefas.md), e onde as de [organizações](organizacoes.md) também os usam:
 
 | Componente | Onde é usado |
 |---|---|
-| `Table` | A tabela da lista de tarefas, e as linhas do Skeleton dela. |
-| `Tabs` | As abas por status da lista, cada uma um link. |
-| `InputGroup` | O campo da busca, com o ícone. |
-| `Empty` | Os estados vazios da lista: "Nenhuma tarefa ainda" e "Nenhuma tarefa encontrada". |
-| `Select` | Os campos Status e Responsável, pelo `FieldSelect` da feature. |
+| `Table` | As tabelas das listas de tarefas, de organizações, de membros e de convites, e as linhas do Skeleton das duas primeiras. |
+| `Tabs` | As abas por status da lista de tarefas, cada uma um link. As abas da área de uma organização usam só o estilo dele (`tabsListVariants`), num `<nav>` de links. |
+| `InputGroup` | O campo da busca, com o ícone, na lista de tarefas e na aba Membros. |
+| `Empty` | Os estados vazios: "Nenhuma tarefa ainda", "Nenhuma tarefa encontrada", "Você não participa de nenhuma organização", "Nenhum membro encontrado", "Nenhum convite pendente" e "Organização não encontrada". |
+| `Select` | Os campos Status e Responsável das tarefas, e Papel e Novo proprietário das organizações, pelo [`FieldSelect`](#erros-de-formulário). |
 | `Popover` e `Calendar` | O dia do campo Prazo, pelo `DueField` da feature. O `Calendar` trouxe a dependência `react-day-picker`; o `DueField` usa também o `date-fns`, para formatar e ler o dia. |
-| `AlertDialog` | O [diálogo de alerta](#confirmação) que confirma a exclusão de uma tarefa. |
+| `AlertDialog` | O [diálogo de alerta](#confirmação) que confirma a exclusão de uma tarefa, a remoção de um membro, o cancelamento de um convite e a saída de uma organização. |
 
 O `Table`, o `Tabs`, o `InputGroup`, o `Empty` e o `Calendar` estão como a CLI os gerou, salvo a formatação.
 
@@ -42,13 +42,15 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 | `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
 | `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
 | `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
-| `dialog.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
-| `dropdown-menu.tsx` | A prop `container` no `DropdownMenuContent`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre | Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O seletor de organização e o menu da conta passam um elemento do menu lateral, e o submenu **Tema** recebe o mesmo, pelo `DropdownMenuSubContent`, que repassa as props ao `DropdownMenuContent`. |
-| `tooltip.tsx` | A prop `container` no `TooltipContent`, repassada ao `Portal` | O mesmo motivo. Os tooltips da navegação abrem dentro da `nav`, o do botão da barra do topo, dentro da barra, e o do email de uma pessoa de uma tarefa, dentro do `<main>`. |
-| `select.tsx` | A prop `container` no `SelectContent`, repassada ao `Portal` | O mesmo motivo. A lista dos campos Status e Responsável abre dentro do próprio campo. |
+| `dialog.tsx` | O botão de fechar com "Fechar", no canto e no `DialogFooter` | Texto em pt-BR. |
+| `dialog.tsx` | O `DialogContent` centralizado pelas margens (`fixed inset-0 m-auto h-fit`), e não pelo `translate` da CLI (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) | Um `transform` faz do diálogo o bloco de referência da lista `position: fixed` de um `Select` dentro dele, e a lista abre longe do campo. É o caso dos campos Papel e Novo proprietário. Com a mudança, um diálogo mais alto que a janela transborda só para baixo; nenhum de hoje chega perto disso. |
+| `dropdown-menu.tsx` | A prop `container` no `DropdownMenuContent`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre | Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O seletor de organização e o menu da conta passam um elemento do menu lateral, e o submenu **Tema** recebe o mesmo, pelo `DropdownMenuSubContent`, que repassa as props ao `DropdownMenuContent`. Os menus "⋯" das linhas de membros e de convites passam um elemento do `<main>`, fora da tabela, que os cortaria. |
+| `tooltip.tsx` | A prop `container` no `TooltipContent`, repassada ao `Portal` | O mesmo motivo. Os tooltips da navegação abrem dentro da `nav`, o do botão da barra do topo, dentro da barra, e o do email de uma [pessoa](#pessoas-e-organizações), dentro do `<main>`. |
+| `select.tsx` | A prop `container` no `SelectContent`, repassada ao `Portal` | O mesmo motivo. A lista de um `FieldSelect` abre dentro do próprio campo, também quando o campo está num diálogo. |
 | `popover.tsx` | A prop `container` no `PopoverContent`, repassada ao `Portal` | O mesmo motivo. O calendário do campo Prazo abre dentro do próprio campo. |
 | `alert-dialog.tsx` | O `AlertDialogFooter` sem preenchimento: saiu o fundo `muted` da CLI | É o frame do Figma, e o fundo `muted` escurecia o texto de uma ação destrutiva abaixo do contraste AA. |
 | `alert-dialog.tsx` | No `AlertDialogAction` com `variant="destructive"`, `dark:bg-destructive/10` | No tema Escuro, os 20% do `Button`, sobre o fundo do diálogo, deixam o texto abaixo do AA; os 10% são os do frame. |
+| `alert-dialog.tsx` | O `AlertDialogContent` centralizado pelas margens, como o `DialogContent` | Para os dois diálogos ficarem iguais. Nenhum diálogo de alerta tem um `Select` hoje; um que passe a ter não abre a lista deslocada. |
 | `sheet.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
 | `sidebar.tsx` | Os textos em pt-BR: o título do painel do celular, "Menu lateral", a descrição, "A navegação do app.", e o nome do `SidebarTrigger` e do `SidebarRail`, "Recolher ou abrir o menu lateral" | Texto em pt-BR. |
 | `sidebar.tsx` | O cookie `sidebar_state` com validade de 1 ano, e não de 7 dias, e com `SameSite=Lax` | O estado recolhido é uma preferência lembrada entre visitas; veja [Shell](shell.md#o-estado-lembrado). |
@@ -71,6 +73,21 @@ pnpm dlx shadcn@latest add dialog
 
 Um componente próprio que não conhece o domínio fica em `src/components/`, fora de `ui/`, desde o primeiro uso, como os de `form/`. Um que conhece fica na feature.
 
+## Pessoas e organizações
+
+`apps/web/src/components/identity/` tem como uma pessoa e uma organização aparecem em qualquer página. As features `tasks`, `organizations` e `active-organization` as mostram e não se importam: por isso as peças ficam em `components/`.
+
+| Arquivo | O que tem | Quem usa |
+|---|---|---|
+| `person.tsx` | `Person`: um avatar com a inicial do email, em maiúscula, e o email, cortado com reticências quando não cabe e inteiro num tooltip. Sem pessoa (`null`), mostra só o texto de `empty`, como "Sem responsável". O tipo `PersonAccount` é `{ id, email }`. | O responsável e o autor de uma [tarefa](tarefas.md#pessoas), o membro de uma organização e quem enviou um convite. |
+| `organization-avatar.tsx` | `OrganizationAvatar`: as duas primeiras letras do nome, em maiúsculas, num quadrado de cantos arredondados; e `organizationInitials(name)`, que as calcula por code point, sem cortar um emoji ao meio. | O [seletor de organização](organizacao-ativa.md#seletor-de-organização), o cabeçalho da área de uma organização e a lista de organizações. |
+
+- **O avatar da organização é quadrado, de cantos arredondados, em todo lugar**; o da pessoa é redondo. Nos frames do Figma do cabeçalho da área e da lista de organizações ele aparece redondo: é uma diferença aceita, a acertar no Figma.
+- **Os dois avatares são decorativos** (`aria-hidden`): repetem o nome ou o email, que está ao lado e é o que um leitor de tela lê.
+- **O email é texto, e não um botão**, com `tabIndex={0}`, para o Tab chegar a ele e abrir o tooltip. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](#o-que-o-template-mudou).
+- **O tamanho vem de quem usa**, pelo `className` do `OrganizationAvatar`: `size-10` no cabeçalho da área, `size-6` na lista.
+- O nome e a imagem da conta não aparecem: a conta ainda não os tem.
+
 ## Erros de formulário
 
 Os formulários de login e de cadastro, `login/login-form.tsx` e `register/register-form.tsx`, em `apps/web/src/features/auth/`, são os exemplos. O que todo formulário divide não conhece o domínio e fica fora das features, pronto para a próxima:
@@ -81,6 +98,7 @@ Os formulários de login e de cadastro, `login/login-form.tsx` e `register/regis
 | `src/components/form/field-frame.tsx` | `FieldFrame`: o que todo campo tem em volta do controle, qualquer que ele seja: o rótulo, a descrição e o erro, e o `id`, o `aria-invalid` e o `aria-describedby` que o controle recebe. |
 | `src/components/form/form-field.tsx` | `FormField`: um campo com um `<input>`, sobre o `FieldFrame`. |
 | `src/components/form/form-textarea.tsx` | `FormTextarea`: um campo com um `<textarea>`, o `Textarea` do shadcn/ui. |
+| `src/components/form/field-select.tsx` | `FieldSelect`: uma escolha com rótulo e erro, sobre o [`Select`](#shadcnui) e o `FieldFrame`. Envia o valor da escolha com o formulário, pelo `name`. A prop opcional `onValueChange` diz ao formulário cada escolha, para o que ele mostra por ela. |
 | `src/components/form/form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
 | `src/lib/form/form-state.ts` | `FormState`, o que a Server Action devolve, `FieldMessages`, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
 | `src/lib/form/form-data.ts` | `textOf()`, o texto de um campo do `FormData` na Server Action. |
@@ -102,7 +120,7 @@ Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-fo
 - **Sem JavaScript:** o formulário vai ao servidor, e a Server Action devolve os mesmos erros, com as mesmas mensagens. Para isso o formulário fica no HTML pré-renderizado, fora de `<Suspense>`, salvo as [exceções](arquitetura.md#antipatterns), como os formulários de tarefas, que precisam de JavaScript.
 - **Toast nunca mostra erro.**
 - **Um controle novo** entra como o `FormTextarea`: o controle dentro do `FieldFrame`, recebendo as props que ele passa. As props de `fieldProps()` servem a qualquer um deles.
-- **Um controle que não é um elemento do formulário**, como o `Select` e o calendário, também vai dentro do `FieldFrame`, e o gatilho dele recebe o `id` e os atributos ARIA. Os de tarefas são o `FieldSelect` e o `DueField`, de `features/tasks/form/`: recebem de `fieldProps()` só o `id`, o `name` e o `error`, não conferem nada no navegador, e o valor vai com o formulário pelo `name`, que o `Select` do Base UI envia, ou por um campo escondido. Ficam na feature porque conhecem o domínio; veja [Tarefas](tarefas.md#nova-tarefa).
+- **Um controle que não é um elemento do formulário**, como o `Select` e o calendário, também vai dentro do `FieldFrame`, e o gatilho dele recebe o `id` e os atributos ARIA. São o `FieldSelect`, de `components/form/`, e o `DueField`, de `features/tasks/form/`: recebem de `fieldProps()` só o `id`, o `name` e o `error`, não conferem nada no navegador, e o valor vai com o formulário pelo `name`, que o `Select` do Base UI envia, ou por um campo escondido. O `FieldSelect` não conhece o domínio: os campos Status e Responsável das tarefas e Papel e Novo proprietário das organizações o usam. O `DueField` conhece e fica na feature; veja [Tarefas](tarefas.md#nova-tarefa).
 - **Campo opcional:** o formulário passa os nomes em `optional` ao `useFieldChecks()`, como os de [tarefas](tarefas.md#nova-tarefa) com a descrição, o responsável e o prazo.
 
 De onde vêm as regras:
@@ -125,34 +143,26 @@ O `detail` do problema, em inglês, nunca vai para a tela.
 
 ## Confirmação
 
-Uma ação destrutiva pergunta antes. Há duas formas, e cada página usa uma:
+Uma ação destrutiva pergunta antes, num diálogo de alerta: o `AlertDialog` do shadcn/ui, aberto sobre a página. É um estado do componente, e não da URL, e precisa de JavaScript. Nenhuma confirmação muda a URL.
 
-| Forma | O que é | Quem usa |
-|---|---|---|
-| `ConfirmCard` | Um passo que a página renderiza no lugar da ação quando a URL pede. É um formulário comum. | As [páginas de organizações](organizacoes.md#confirmação). |
-| Diálogo de alerta | O `AlertDialog` do shadcn/ui, aberto sobre a página por um botão. É um estado do componente, e não da URL, e precisa de JavaScript. | A [exclusão de uma tarefa](tarefas.md#excluir). |
-
-### `ConfirmCard`
-
-O `ConfirmCard`, de `apps/web/src/components/confirm/confirm-card.tsx`, não é um diálogo: a página o renderiza no lugar da ação quando a URL pede, e ele funciona como um formulário comum.
-
-| Prop | O que é |
+| Quem usa | Componente |
 |---|---|
-| `question` | O que vai acontecer, montado com dados da API, nunca da query string. |
-| `action` | A Server Action da confirmação, que redireciona ao terminar. |
-| `hidden` | O que a ação lê do formulário; cada chave vira um `<input type="hidden">`. |
-| `confirmLabel` | O texto do botão que confirma, na variante `destructive`. |
-| `backHref` | Para onde o link **Voltar** leva: a página sem o passo. |
+| A [exclusão de uma tarefa](tarefas.md#excluir) | `features/tasks/delete/delete-task.tsx` |
+| A [remoção de um membro](organizacoes.md#remover-um-membro) | `features/organizations/members/remove-member-dialog.tsx` |
+| O [cancelamento de um convite](organizacoes.md#cancelar-um-convite) | `features/organizations/invite/cancel-invitation-dialog.tsx` |
+| A [saída de uma organização](organizacoes.md#sair-da-organização) | `features/organizations/leave/leave-organization.tsx` |
+
+Quando a confirmação pede mais que um clique, o diálogo é um `Dialog` comum, com um formulário: a [exclusão de uma organização](organizacoes.md#excluir-a-organização) pede o nome dela, e a [transferência da propriedade](organizacoes.md#transferir-a-propriedade), a escolha de um membro.
 
 ### Diálogo de alerta
 
-O `AlertDialog` não tem um componente próprio do template por cima: a feature o compõe, como em `features/tasks/delete/delete-task.tsx`.
+O `AlertDialog` não tem um componente próprio do template por cima: a feature o compõe.
 
-- **O gatilho** é o botão da ação, na variante `destructive` (`AlertDialogTrigger`).
+- **O gatilho** é o botão da ação (`AlertDialogTrigger`), ou um item de um menu, que abre o diálogo pelo estado `open`, como o menu "⋯" das linhas de membros e de convites.
 - **O título** é a pergunta, montada com dados da API, e a descrição diz a consequência.
-- **O rodapé** tem o `AlertDialogCancel`, com **Cancelar**, e o `AlertDialogAction`, com `type="submit"` e a variante `destructive`, dentro de um `<form>` cuja `action` é a Server Action. O que a ação lê vai em campos escondidos.
-- **Enquanto a ação é enviada**, o botão que confirma fica desabilitado, com o `Spinner` (`useFormStatus()`).
-- **O diálogo fecha quando a ação termina.** O estado `open` é do componente: uma recusa redireciona para a mesma página, que manteria o diálogo aberto sobre o alerta com o motivo.
+- **O rodapé** tem o `AlertDialogCancel`, com **Cancelar**, e o `AlertDialogAction`, com `type="submit"` e a variante `destructive`, dentro de um `<form>` cuja `action` é a Server Action. O que a ação lê vai em campos escondidos. No cancelamento de um convite, o botão que fecha é **Voltar**.
+- **Enquanto a ação é enviada**, o botão que confirma fica desabilitado, com o `Spinner`.
+- **A recusa da API** aparece de um de dois jeitos. Na exclusão de uma tarefa, a ação redireciona para a mesma página, com o motivo num alerta, e o diálogo fecha quando a ação termina (`useFormStatus()`): aberto, ele cobriria o alerta. Nos diálogos de organizações, a ação devolve o erro por `useActionState()`, e o diálogo continua aberto, com o motivo dentro dele; veja [Diálogos](organizacoes.md#diálogos).
 
 ## Acessibilidade
 

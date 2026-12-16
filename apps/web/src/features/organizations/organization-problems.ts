@@ -1,3 +1,5 @@
+import { refresh } from 'next/cache';
+import type { Route } from 'next';
 import { redirect } from 'next/navigation';
 import {
   type Problem,
@@ -26,6 +28,7 @@ export const ORGANIZATION_PROBLEMS = {
   already_member: 'Este email já é de um membro da organização',
   email_delivery_failed: 'Não foi possível enviar o convite. Tente de novo.',
   invitation_not_found: 'O convite não existe mais.',
+  already_owner: 'Este membro já é proprietário da organização.',
 };
 
 /** What the Server Action of an action of the page of an organization gives back. */
@@ -33,8 +36,6 @@ export type OrganizationActionState<Field extends string, Values> = FormState<
   Field,
   Values
 > & {
-  /** The text of the alert of success, for an action that stays on the page. */
-  success?: string;
   /** The email of the account is not verified: the alert links to it. */
   unverified?: boolean;
 };
@@ -63,8 +64,20 @@ export function refusedState<Field extends string, Values>(
 }
 
 /**
+ * Where an action of the area of an organization ends: `path`, a page of
+ * the area, rendered again with its layout. The header and the tabs show
+ * the name and the role of who sees it, which the action may have changed,
+ * or which changed since the page opened; the layout does not render again
+ * on its own.
+ */
+export function redirectToArea(path: Route): never {
+  refresh();
+  redirect(path);
+}
+
+/**
  * What an action that answers its form does when the API refused it with
- * `forbidden`: the role changed since the page opened, and the page shows
+ * `forbidden`: the role changed since the page opened, and the area shows
  * again with the role of now, with the refusal in its notice. The form
  * that would tell it may be gone for that role.
  */
@@ -73,6 +86,6 @@ export function redirectIfForbidden(
   problem: Problem | undefined,
 ): void {
   if (problemCode(problem) === 'forbidden') {
-    redirect(actionRefusedPath(organizationId, 'forbidden'));
+    redirectToArea(actionRefusedPath(organizationId, 'general', 'forbidden'));
   }
 }

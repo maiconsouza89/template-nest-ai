@@ -1,6 +1,6 @@
 # Organização ativa no web
 
-Referência de como o web sabe com qual organização a conta está trabalhando: o cookie, o que `readActiveOrganization()` devolve, quando a organização ativa é definida, trocada e apagada, o modal de escolha e o seletor de organização, no topo do menu lateral. Quem a usa hoje são as páginas de [tarefas](tarefas.md), que mostram sempre as da organização ativa.
+Referência de como o web sabe com qual organização a conta está trabalhando: o cookie, o que `readActiveOrganization()` devolve, quando a organização ativa é definida, trocada e apagada, o modal de escolha e o seletor de organização, no topo do menu lateral. Quem a usa hoje são as páginas de [tarefas](tarefas.md), que mostram sempre as da organização ativa, e a [lista de organizações](organizacoes.md#lista), que a marca com o badge "Ativa".
 
 A organização ativa é só do web: a API não a conhece e confere a participação a cada chamada. O cookie é uma preferência; um id forjado ou velho não dá acesso a nada.
 
@@ -61,7 +61,8 @@ A leitura pede só a primeira página das organizações, 20, na ordem da [lista
 | Criar uma organização | `createOrganizationAction`, com `syncActiveOrganization(id)` | Grava a organização nova. |
 | Aceitar um convite | `acceptInvitation`, com `syncActiveOrganization(id)` | Grava a organização do convite. |
 | Sair de uma organização | `leaveOrganizationAction`, com `syncActiveOrganization()` | Mantém a ativa, se a conta ainda é membro dela; senão grava a única que restou; com várias ou nenhuma, apaga. |
-| Outra conta remove o membro da ativa | ninguém | O cookie fica, sem valer: a próxima página decide de novo, como em [Estados](#estados). |
+| Excluir uma organização | `deleteOrganizationAction`, com `syncActiveOrganization()` | O mesmo da saída: se a excluída era a ativa, grava a única que restou, ou apaga o cookie, e o seletor passa a mostrar a outra, ou "Sem organização". |
+| Outra conta remove o membro da ativa, ou exclui a ativa | ninguém | O cookie fica, sem valer: a próxima página decide de novo, como em [Estados](#estados). |
 
 As funções que gravam, todas de `active-organization.ts`:
 
@@ -99,11 +100,11 @@ O `ActiveOrganizationName`, de `active-organization-name.tsx`, fica no topo do m
 
 | Estado | O seletor |
 |---|---|
-| `active` | O botão com as duas primeiras letras do nome no avatar e o nome, cortado quando é longo, e o nome acessível "Organização ativa: `<nome>`". O menu tem o rótulo "Organizações", as organizações da conta, a ativa marcada (`menuitemradio`), e os itens **Criar organização** e **Gerenciar organizações**. |
+| `active` | O botão com as duas primeiras letras do nome no avatar, o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), e o nome, cortado quando é longo, e o nome acessível "Organização ativa: `<nome>`". O menu tem o rótulo "Organizações", as organizações da conta, a ativa marcada (`menuitemradio`), e os itens **Criar organização** e **Gerenciar organizações**. |
 | `none` | O botão com "—" no avatar e "Sem organização", e o nome acessível "Organização ativa: Sem organização". O menu tem só **Criar organização** e **Gerenciar organizações**. |
 | `choose`, `unavailable` ou `signed-out` | Nada. |
 
-O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar organização** leva a `/organizations/new`, e **Gerenciar organizações**, a `/organizations`, a lista de todas; o link **Organização** da [navegação principal](shell.md#navegação-principal) leva à página da ativa.
+O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar organização** leva a `/organizations/new`, e **Gerenciar organizações**, a `/organizations`, a lista de todas; o link **Organização** da [navegação principal](shell.md#navegação-principal) leva à aba Geral da [área](organizacoes.md#área-da-organização) da ativa.
 
 - **Escolher a que já é a ativa** só fecha o menu.
 - **Escolher outra** dispara a `chooseOrganizationAction`, com o [destino da troca](#destinos-da-troca) no campo `redirectTo`. Enquanto a troca não termina, o botão fica desabilitado.
@@ -139,11 +140,12 @@ O `redirectTo` só vale quando é um caminho do próprio web, que o [`safeNext()
 |---|---|
 | A decisão e o que manter no cookie: `activeOrganizationOf()` e `organizationToKeep()` | `src/lib/session/active-organization-choice.spec.ts` |
 | Os destinos da troca | `src/features/active-organization/switch-destination.spec.ts` |
-| As ações de criar e de sair chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts` e `src/features/organizations/leave/actions.spec.ts` |
+| As ações de criar, de sair e de excluir chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts`, `src/features/organizations/leave/actions.spec.ts` e `src/features/organizations/delete/actions.spec.ts` |
 | O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas** da navegação principal, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
 | O novo login, criar uma organização, aceitar um convite, sair e ser removido | `test/e2e/active-organization-changes.e2e-spec.ts` |
+| Excluir a organização ativa: a outra que vira a ativa, e a conta que fica sem nenhuma | `test/e2e/organization-delete.e2e-spec.ts` |
 | O seletor: a troca em cada página, a aba mantida, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
 | O seletor: a lista, a ativa marcada, os atalhos, a troca e a conta sem organização | `test/e2e/organization-switcher.e2e-spec.ts` |
-| As letras do avatar | `src/features/active-organization/organization-initials.spec.ts` |
+| As letras do avatar | `src/components/identity/organization-avatar.spec.tsx` |
 
 As funções que leem ou gravam o cookie só rodam dentro do Next, e por isso são cobertas pelos e2e; veja [Testes](testes.md#unidade).

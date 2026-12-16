@@ -1,0 +1,139 @@
+{
+  "tasks": [
+    {
+      "id": "01-design",
+      "title": "Desenhar o fluxo da organização no Figma, no computador e no celular",
+      "scenarios": ["CA-36"],
+      "depends_on": [],
+      "areas": []
+    },
+    {
+      "id": "02-api-listas",
+      "title": "Busca e ordem dos membros, contagens da organização e quem convidou, na API",
+      "scenarios": ["CA-09", "CA-10", "CA-11"],
+      "depends_on": [],
+      "areas": [
+        "apps/api/src/organizations/",
+        "apps/api/drizzle/",
+        "apps/api/test/organizations.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/src/features/organizations/",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "03-api-propriedade",
+      "title": "Transferir a propriedade, excluir a organização e os e-mails de remoção e de transferência, na API",
+      "scenarios": ["CA-01", "CA-02", "CA-03", "CA-04", "CA-05", "CA-06", "CA-07", "CA-08"],
+      "depends_on": [],
+      "areas": [
+        "apps/api/src/organizations/",
+        "apps/api/src/mail/templates/",
+        "apps/api/src/http/",
+        "apps/api/test/organizations.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "04-web-convite-indisponivel",
+      "title": "O convite com a API fora do ar mostra o cartão com um aviso (#79)",
+      "scenarios": ["CA-33"],
+      "depends_on": [],
+      "areas": [
+        "apps/web/src/features/invitations/",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/invitations.e2e-spec.ts",
+        "apps/web/test/e2e/sign-up-from-invitation.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "05-web-area",
+      "title": "A área da organização com cabeçalho, abas por papel e a aba Geral",
+      "scenarios": ["CA-12", "CA-13", "CA-14", "CA-32"],
+      "depends_on": [
+        {"task": "01-design", "type": "merge"},
+        {"task": "02-api-listas", "type": "merge"}
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/organizations/[organizationId]/",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/features/active-organization/",
+        "apps/web/src/components/identity/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "06-web-organizacoes",
+      "title": "A lista de organizações em tabela e a criação no visual novo",
+      "scenarios": ["CA-30", "CA-31"],
+      "depends_on": [
+        {"task": "01-design", "type": "merge"},
+        {"task": "02-api-listas", "type": "merge"}
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/organizations/page.tsx",
+        "apps/web/src/app/(app)/organizations/new/",
+        "apps/web/src/features/organizations/list/",
+        "apps/web/src/features/organizations/create/",
+        "apps/web/src/components/identity/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "07-web-membros",
+      "title": "A aba Membros: tabela, mudar papel e remover por diálogo, busca, carregar mais e o celular",
+      "scenarios": ["CA-15", "CA-16", "CA-17", "CA-18", "CA-21", "CA-22", "CA-34"],
+      "depends_on": [
+        {"task": "05-web-area", "type": "merge"}
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/organizations/[organizationId]/members/",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/features/tasks/task-person.tsx",
+        "apps/web/src/components/identity/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "08-web-zona-de-perigo",
+      "title": "A Zona de perigo: sair, transferir a propriedade e excluir a organização",
+      "scenarios": ["CA-25", "CA-26", "CA-27", "CA-28", "CA-29"],
+      "depends_on": [
+        {"task": "03-api-propriedade", "type": "merge"},
+        {"task": "05-web-area", "type": "merge"},
+        {"task": "06-web-organizacoes", "type": "merge"}
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/organizations/[organizationId]/danger/",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "09-web-convites",
+      "title": "A aba Convites, o diálogo de convidar e a acessibilidade da área",
+      "scenarios": ["CA-19", "CA-20", "CA-23", "CA-24", "CA-35"],
+      "depends_on": [
+        {"task": "06-web-organizacoes", "type": "merge"},
+        {"task": "07-web-membros", "type": "merge"},
+        {"task": "08-web-zona-de-perigo", "type": "merge"}
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/organizations/[organizationId]/invitations/",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    }
+  ]
+}

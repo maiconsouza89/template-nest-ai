@@ -89,6 +89,7 @@ Os parâmetros valem juntos. Um `status` ou um `sort` desconhecido, um `q` com m
 - `%`, `_` e `\` valem por si mesmos, e não como curingas: o repositório monta o padrão com [`containsPattern`](banco-de-dados.md#busca-em-texto).
 - Um `q` vazio, ou só de espaços, é o mesmo que não buscar.
 - A descrição não entra na busca.
+- A regra do parâmetro é o `searchQuerySchema`, de `apps/api/src/http/pagination.ts`, que a [lista de membros](organizacoes.md#listas) de uma organização também usa, para o email.
 
 #### Ordenação
 
@@ -158,7 +159,7 @@ As tarefas pertencem à organização, não a quem as criou nem a quem as faz:
 - Quem sai ou é removido da organização deixa as tarefas que criou nela, e continua sendo o `author` delas, com o email. Passa a receber 404 `organization_not_found` nas rotas dela.
 - As tarefas de que ele era o responsável, nessa organização, ficam com `assignee` `null`. As de outras organizações de que ele ainda é membro não mudam.
 - Quando a conta é excluída, as tarefas ficam, com `author` `null` nas que ela criou e `assignee` `null` nas que ela fazia.
-- Quando a organização é excluída, as tarefas vão junto, com ou sem responsável.
+- Quando a [organização é excluída](organizacoes.md#excluir-a-organização), as tarefas vão junto, com ou sem responsável, e ninguém é avisado.
 
 O responsável é esvaziado pelo banco, na mesma instrução que apaga a participação: nenhuma tarefa fica, nem por um instante, com um responsável que não é membro.
 
@@ -198,7 +199,7 @@ Declarada em `apps/api/src/tasks/tasks.table.ts`.
 - A busca por título usa `ILIKE` sem índice próprio: percorre as tarefas da organização. Um projeto com muitas tarefas por organização acrescenta um índice de trigramas.
 - A migration `move_tasks_to_organizations` trocou `owner_id` por `organization_id` e `created_by` e **apagou as tarefas que existiam**, em vez de movê-las para uma organização do dono.
 - Os limites de tamanho de `title` e `description` são dos schemas, não do banco.
-- O arquivo também exporta o tipo `Task` (uma linha da tabela, com os campos em camelCase), `TASK_STATUSES`, `TaskStatus` e os nomes das duas constraints que viram erro de domínio: `TASKS_ORGANIZATION_TITLE_UNIQUE` e `TASKS_ASSIGNEE_MEMBERSHIP_FKEY`.
+- O arquivo também exporta o tipo `Task` (uma linha da tabela, com os campos em camelCase), `TASK_STATUSES`, `TaskStatus` e os nomes das três constraints que viram erro de domínio: `TASKS_ORGANIZATION_TITLE_UNIQUE`, `TASKS_ASSIGNEE_MEMBERSHIP_FKEY` e `TASKS_ORGANIZATION_FKEY` (`tasks_organization_id_organizations_id_fkey`, a chave estrangeira para a organização).
 
 ## Erros
 
@@ -216,7 +217,7 @@ Todo método recebe o `id` de quem chama e o da organização como primeiros arg
 
 | Método | Resultado | Erro |
 |---|---|---|
-| `create(userId, organizationId, task)` | A tarefa criada, com `userId` como autor. | `TaskTitleTakenError` quando a organização já tem uma tarefa com o título; `AssigneeNotMemberError` quando o responsável não é membro. |
+| `create(userId, organizationId, task)` | A tarefa criada, com `userId` como autor. | `TaskTitleTakenError` quando a organização já tem uma tarefa com o título; `AssigneeNotMemberError` quando o responsável não é membro; `OrganizationNotFoundError` quando a organização é excluída depois de a participação ser conferida. |
 | `list(userId, organizationId, { limit, status?, q?, sort, after? })` | Uma página das tarefas da organização: `{ items, nextCursor }`. | |
 | `counts(userId, organizationId, { q? })` | `{ all, todo, doing, done }` das tarefas que a busca acha. | |
 | `findOne(userId, organizationId, id)` | A tarefa. | `TaskNotFoundError` quando a organização não tem a tarefa. |
@@ -233,11 +234,11 @@ O `TasksRepository`, de `apps/api/src/tasks/tasks.repository.ts`, é uma classe 
 
 | Método | Comportamento |
 |---|---|
-| `create(organizationId, createdBy, task)` | Um `INSERT ... RETURNING id` dos campos nomeados e, depois, a leitura da tarefa com `findById`. A violação de `tasks_organization_id_title_unique` vira `TaskTitleTakenError`, e a de `tasks_assignee_membership_fkey`, `AssigneeNotMemberError`, com o erro do driver em `cause`. Chame dentro de uma transação. |
+| `create(organizationId, createdBy, task)` | Um `INSERT ... RETURNING id` dos campos nomeados e, depois, a leitura da tarefa com `findById`. A violação de `tasks_organization_id_title_unique` vira `TaskTitleTakenError`, a de `tasks_assignee_membership_fkey`, `AssigneeNotMemberError`, e a de `tasks_organization_id_organizations_id_fkey`, `OrganizationNotFoundError`, com o erro do driver em `cause`. Chame dentro de uma transação. |
 | `findById(organizationId, id)` | Um `SELECT ... WHERE organization_id = ... AND id = ...`. Devolve a tarefa, ou `undefined`. |
 | `findPage(organizationId, { limit, status?, q?, sort, after? })` | Um `SELECT` das tarefas da organização que a busca acha, no status pedido, depois do cursor, na ordem de `sort`, com uma linha a mais que o `limit`. O `nextCursor` é o `encodeTaskCursor` da última linha da página. |
 | `countByStatus(organizationId, { q? })` | Um `SELECT` só, com `count(*)` e um `count(*) filter (where status = ...)` por status, sobre as tarefas que a busca acha. |
-| `update(organizationId, id, changes)` | Um `UPDATE ... WHERE organization_id = ... AND id = ... RETURNING id` e, depois, a leitura com `findById`. Devolve a tarefa, ou `undefined` quando a organização não a tem. Um campo `undefined` não é alterado; `assigneeId: null` tira o responsável. `changes` precisa ter ao menos um campo. As mesmas duas violações viram erro de domínio. Chame dentro de uma transação. |
+| `update(organizationId, id, changes)` | Um `UPDATE ... WHERE organization_id = ... AND id = ... RETURNING id` e, depois, a leitura com `findById`. Devolve a tarefa, ou `undefined` quando a organização não a tem. Um campo `undefined` não é alterado; `assigneeId: null` tira o responsável. `changes` precisa ter ao menos um campo. As mesmas violações viram erro de domínio. Chame dentro de uma transação. |
 | `delete(organizationId, id)` | Um `DELETE ... WHERE organization_id = ... AND id = ... RETURNING`. Devolve `true` quando apagou uma linha. |
 
 - Toda query filtra pela organização. Nenhum método lê a tarefa para conferir a organização depois. Quem confere a participação de quem chama é o service.
@@ -245,6 +246,7 @@ O `TasksRepository`, de `apps/api/src/tasks/tasks.repository.ts`, é uma classe 
 - A lista e a contagem dividem o filtro `searchedIn(organizationId, q)`: as duas concordam sobre o que a busca acha.
 - `update` e `delete` gravam numa instrução só, sem leitura antes: uma tarefa apagada por outra requisição no meio do caminho continua apagada.
 - O título duplicado e o responsável de fora são decididos pelas constraints, não por uma consulta anterior. De duas criações simultâneas com o mesmo título, uma cria a tarefa e a outra recebe `TaskTitleTakenError`; uma participação que acaba enquanto a tarefa é atribuída nunca deixa um responsável que não é membro. A conversão das duas fica em `mappingConstraints`.
+- Uma tarefa criada enquanto a [organização é excluída](organizacoes.md#excluir-a-organização) responde 404 `organization_not_found`, e não 500: a participação foi conferida, a organização foi apagada em seguida, e o `INSERT` quebra a chave estrangeira para ela, que o `mappingConstraints` converte.
 
 ## Testes
 
@@ -252,7 +254,7 @@ O `TasksRepository`, de `apps/api/src/tasks/tasks.repository.ts`, é uma classe 
 |---|---|---|
 | `apps/api/src/tasks/tasks.service.spec.ts` | Unitário | As regras do service: quem não é membro é recusado antes de qualquer acesso às tarefas, em todos os métodos, inclusive `counts`; a tarefa que a organização não tem vira `TaskNotFoundError`; o responsável é repassado ao repositório. O repositório e o `OrganizationsService` são trocados por `{ provide, useValue }`. |
 | `apps/api/src/tasks/tasks.cursor.spec.ts` | Unitário | O cursor: a ida e a volta em cada ordenação, o prazo ausente, o prazo depois do ano 9999, o texto que cabe numa URL e o que nenhuma página devolveu. |
-| `apps/api/src/tasks/tasks.repository.int-spec.ts` | Integração | Um caso por comportamento de cada método: o filtro por organização, a caminhada das páginas nas três ordenações, o filtro por status, a busca (com `%` e `_` valendo por si), a contagem, as duas constraints (com duas criações simultâneas do mesmo título e a participação que acaba enquanto a tarefa é atribuída), a alteração de uma tarefa que não existe e as chaves estrangeiras (a conta excluída deixa a tarefa sem autor e sem responsável; o membro que sai deixa de ser responsável só naquela organização e continua autor; a organização excluída leva as tarefas). |
+| `apps/api/src/tasks/tasks.repository.int-spec.ts` | Integração | Um caso por comportamento de cada método: o filtro por organização, a caminhada das páginas nas três ordenações, o filtro por status, a busca (com `%` e `_` valendo por si), a contagem, as duas constraints (com duas criações simultâneas do mesmo título e a participação que acaba enquanto a tarefa é atribuída), a alteração de uma tarefa que não existe, a tarefa criada numa organização excluída no meio do caminho e as chaves estrangeiras (a conta excluída deixa a tarefa sem autor e sem responsável; o membro que sai deixa de ser responsável só naquela organização e continua autor; a organização excluída leva as tarefas). |
 | `apps/api/test/tasks.e2e-spec.ts` | E2E | De cada rota, o caminho feliz e o erro principal, mais o 401 sem sessão, o 403 `email_unverified`, o 404 `organization_not_found` a quem não é membro, a tarefa criada por um membro e alterada por outro, e as tarefas que ficam quando um membro sai. Do responsável: o 201 com `author` e `assignee`, o 422, o `assigneeId: null` e o membro que sai ou é removido. Da lista: a busca, a caminhada por prazo, o cursor de outra ordenação e a contagem. As respostas passam em `taskResponseSchema`, e o documento OpenAPI traz o schema e o exemplo de cada resposta. |
 
 O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da resposta, valida-o com o schema do mapper e manda um body inválido. O critério de cada camada está em [Testes](testes.md#o-que-testar-em-cada-camada).

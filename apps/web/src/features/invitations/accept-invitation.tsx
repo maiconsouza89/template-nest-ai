@@ -32,13 +32,18 @@ export async function AcceptInvitation({
   // session, `getCurrentUser()` is its real check: when the API refused it,
   // it goes to the login, which comes back here.
   const session = await getSessionToken();
-  const [result, user] = await Promise.all([
-    getRequestApi().then((api) => previewInvitation(api, token)),
-    session ? getCurrentUser(page) : null,
-  ]);
+  const account = session ? getCurrentUser(page) : null;
+  // Read only after the preview: with the API down, it throws, and the page
+  // tells the invitation is unavailable instead.
+  account?.catch(() => {});
+  const result = await previewInvitation(await getRequestApi(), token);
+  if (result.status === 'unavailable') {
+    return <InvitationUnavailable result={result} href={page} />;
+  }
+  const user = await account;
 
   if (result.status !== 'pending') {
-    return <InvitationUnavailable result={result} />;
+    return <InvitationUnavailable result={result} href={page} />;
   }
   const { preview } = result;
 

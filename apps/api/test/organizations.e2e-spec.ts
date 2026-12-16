@@ -5,15 +5,18 @@ import { AppModule } from '../src/app.module.js';
 import {
   invitationPreviewResponseSchema,
   invitationResponseSchema,
+  type MemberResponse,
   memberResponseSchema,
   organizationResponseSchema,
 } from '../src/organizations/organizations.mapper.js';
 import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import {
   organizationInvitations,
+  organizationMembers,
   type OrganizationRole,
   organizations,
 } from '../src/organizations/organizations.table.js';
+import { tasks } from '../src/tasks/tasks.table.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
 import { UsersService } from '../src/users/users.service.js';
 import {
@@ -68,6 +71,26 @@ describe('Organizations (e2e)', () => {
     return caller;
   };
 
+  // The role of each member, by id.
+  const rolesOf = async (caller: Caller) => {
+    const res = await http(
+      'get',
+      `/${organizationId}/members?limit=100`,
+      caller,
+    ).expect(200);
+    return Object.fromEntries(
+      res.body.items.map((item: { userId: string; role: string }) => [
+        item.userId,
+        item.role,
+      ]),
+    );
+  };
+  // Permanent, so the mailer does not try again.
+  const failNextMail = () =>
+    mailbox(app).failNext(
+      new MailError('Mailbox unavailable', { permanent: true, code: 550 }),
+    );
+
   beforeAll(async () => {
     app = await createTestApp({ imports: [AppModule] });
   });
@@ -108,6 +131,8 @@ describe('Organizations (e2e)', () => {
             id: organizationId,
             name: 'Acme',
             role: 'member',
+            memberCount: 3,
+            ownerCount: 1,
             createdAt: expect.any(String),
             updatedAt: expect.any(String),
           },
@@ -141,6 +166,8 @@ describe('Organizations (e2e)', () => {
         id: expect.any(String),
         name: 'Globex',
         role: 'owner',
+        memberCount: 1,
+        ownerCount: 1,
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       });
@@ -474,7 +501,7 @@ describe('Organizations (e2e)', () => {
           id: expect.any(String),
           email: 'new@example.com',
           role: 'admin',
-          invitedBy: owner.id,
+          invitedBy: { id: owner.id, email: owner.email },
           expiresAt: expect.any(String),
         });
         invitationResponseSchema.parse(res.body);
@@ -537,10 +564,7 @@ describe('Organizations (e2e)', () => {
       });
 
       it('answers 503 and keeps no invitation when the email cannot be sent', async () => {
-        // Permanent, so the mailer does not try again.
-        mailbox(app).failNext(
-          new MailError('Mailbox unavailable', { permanent: true, code: 550 }),
-        );
+        failNextMail();
 
         const res = await invite(owner, 'new@example.com').expect(503);
 
@@ -574,7 +598,7 @@ describe('Organizations (e2e)', () => {
               id: first.id,
               email: first.invitee.email,
               role: 'member',
-              invitedBy: owner.id,
+              invitedBy: { id: owner.id, email: owner.email },
               expiresAt: expect.any(String),
             },
           ],
@@ -731,6 +755,8 @@ describe('Organizations (e2e)', () => {
           id: organizationId,
           name: 'Acme',
           role: 'admin',
+          memberCount: 4,
+          ownerCount: 1,
           createdAt: expect.any(String),
           updatedAt: expect.any(String),
         });
@@ -864,6 +890,482 @@ describe('Organizations (e2e)', () => {
         expect(res.body.type).toBe('/problems/email_already_registered');
         await accept(invitee, token).expect(200);
       });
+    });
+  });
+
+  describe('Lists of members, counts and inviters', () => {
+    // An account whose email starts with `name`, unique across the tests.
+    const named = async (name: string): Promise<Caller> => {
+      const email = `${name}.${++emails}@example.com`;
+      const { userId, cookie } = await signIn(app, email);
+      return { id: userId, email: email.toLowerCase(), token: cookie };
+    };
+    // A new organization "Acme" with `members`, joined in this order.
+    const acme = async (
+      ...members: [Caller, OrganizationRole][]
+    ): Promise<string> => {
+      const repository = app.get(OrganizationsRepository);
+      const { id } = await repository.create('Acme');
+      for (const [caller, role] of members) {
+        await repository.addMember(id, caller.id, role);
+      }
+      return id;
+    };
+    const members = (id: string, query: string, caller: Caller) =>
+      http('get', `/${id}/members${query}`, caller);
+    // Every member, following `nextCursor` a page of `limit` at a time.
+    const walkMembers = async (id: string, caller: Caller, limit: number) => {
+      const pages: MemberResponse[][] = [];
+      let cursor: string | null = null;
+      do {
+        const query: string = cursor
+          ? `?limit=${limit}&cursor=${cursor}`
+          : `?limit=${limit}`;
+        const res = await members(id, query, caller).expect(200);
+        memberResponseSchema.array().parse(res.body.items);
+        pages.push(res.body.items);
+        cursor = res.body.nextCursor;
+      } while (cursor !== null);
+      return pages;
+    };
+
+    it('CA-09: finds the members by a part of their email, whatever the case', async () => {
+      const ana = await named('ana');
+      const bianca = await named('Bianca');
+      const caio = await named('caio');
+      const id = await acme(
+        [ana, 'owner'],
+        [bianca, 'member'],
+        [caio, 'member'],
+      );
+
+      const all = await members(id, '', caio).expect(200);
+      const found = await members(id, '?q=BIA', caio).expect(200);
+
+      expect(all.body.items).toHaveLength(3);
+      expect(found.body).toEqual({
+        items: [
+          {
+            userId: bianca.id,
+            email: bianca.email,
+            role: 'member',
+            joinedAt: expect.any(String),
+          },
+        ],
+        nextCursor: null,
+      });
+    });
+
+    it('CA-10: lists the members in the order they joined, page after page, with no one repeated', async () => {
+      // Zeca's account is the newest, but he joined first: the order of the
+      // accounts is not the order of the organization.
+      const ana = await named('ana');
+      const maria = await named('maria');
+      const zeca = await named('zeca');
+      const id = await acme(
+        [zeca, 'owner'],
+        [ana, 'member'],
+        [maria, 'member'],
+      );
+
+      const pages = await walkMembers(id, ana, 2);
+
+      expect(pages.map((page) => page.map((item) => item.userId))).toEqual([
+        [zeca.id, ana.id],
+        [maria.id],
+      ]);
+    });
+
+    it('CA-11: gives the counts of members and owners, and who sent each invitation', async () => {
+      const ana = await named('ana');
+      const bia = await named('bia');
+      const caio = await named('caio');
+      const id = await acme([ana, 'owner'], [bia, 'owner'], [caio, 'member']);
+      await http('post', `/${id}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      const organization = await http('get', `/${id}`, caio).expect(200);
+      const invitations = await http('get', `/${id}/invitations`, bia).expect(
+        200,
+      );
+
+      expect(organization.body).toMatchObject({
+        id,
+        memberCount: 3,
+        ownerCount: 2,
+      });
+      organizationResponseSchema.parse(organization.body);
+      expect(invitations.body.items).toEqual([
+        expect.objectContaining({
+          email: 'eva@example.com',
+          invitedBy: { id: ana.id, email: ana.email },
+        }),
+      ]);
+      invitationResponseSchema.array().parse(invitations.body.items);
+    });
+
+    it('walks the members who joined at the same instant without repeating or skipping anyone', async () => {
+      const callers = [
+        await named('a'),
+        await named('b'),
+        await named('c'),
+        await named('d'),
+      ];
+      const { id } = await app.get(OrganizationsRepository).create('Acme');
+      // One statement: one `now()` for every row.
+      await testDatabase(app)
+        .insert(organizationMembers)
+        .values(
+          callers.map((caller) => ({
+            organizationId: id,
+            userId: caller.id,
+            role: 'owner' as const,
+          })),
+        );
+
+      const pages = await walkMembers(id, callers[0], 1);
+
+      expect(pages.flat().map((item) => item.userId)).toEqual(
+        callers.map((caller) => caller.id).sort(),
+      );
+    });
+
+    it('treats the wildcards of the search as text, and a blank search as none', async () => {
+      const percent = await named('100%sure');
+      const plain = await named('100xsure');
+      const id = await acme([percent, 'owner'], [plain, 'member']);
+
+      const wildcard = await members(id, '?q=100%25', plain).expect(200);
+      const blank = await members(id, '?q=%20%20', plain).expect(200);
+
+      expect(
+        wildcard.body.items.map((item: MemberResponse) => item.userId),
+      ).toEqual([percent.id]);
+      expect(blank.body.items).toHaveLength(2);
+    });
+
+    it('answers 400 for a search over 200 characters', async () => {
+      const res = await members(
+        organizationId,
+        `?q=${'a'.repeat(201)}`,
+        member,
+      ).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([expect.objectContaining({ path: 'q' })]);
+    });
+
+    it.each([
+      ['the id of a member, the cursor of before', () => owner.id],
+      ['text that is not a cursor', () => 'not-a-cursor'],
+    ])('answers 400 for %s as the cursor', async (_, cursor) => {
+      const res = await members(
+        organizationId,
+        `?cursor=${cursor()}`,
+        member,
+      ).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        expect.objectContaining({ path: 'cursor' }),
+      ]);
+    });
+
+    it('gives the counts in every response of an organization', async () => {
+      const created = await http('post', '', owner)
+        .send({ name: 'Globex' })
+        .expect(201);
+      const list = await http('get', '', member).expect(200);
+      const renamed = await http('patch', `/${organizationId}`, admin)
+        .send({ name: 'Acme Inc.' })
+        .expect(200);
+
+      expect(created.body).toMatchObject({ memberCount: 1, ownerCount: 1 });
+      expect(list.body.items).toEqual([
+        expect.objectContaining({
+          id: organizationId,
+          memberCount: 3,
+          ownerCount: 1,
+        }),
+      ]);
+      expect(renamed.body).toMatchObject({
+        name: 'Acme Inc.',
+        memberCount: 3,
+        ownerCount: 1,
+      });
+      for (const body of [created.body, renamed.body, ...list.body.items]) {
+        organizationResponseSchema.parse(body);
+      }
+    });
+
+    it('gives who invited, with their email, in the response of the invitation', async () => {
+      const res = await http('post', `/${organizationId}/invitations`, admin)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      expect(res.body.invitedBy).toEqual({ id: admin.id, email: admin.email });
+      invitationResponseSchema.parse(res.body);
+    });
+  });
+
+  describe('POST /organizations/:organizationId/transfer', () => {
+    const transfer = (caller: Caller, userId: unknown) =>
+      http('post', `/${organizationId}/transfer`, caller).send({ userId });
+
+    it('CA-01: answers 200 with the caller now an admin; the member becomes an owner and the other owners stay', async () => {
+      const ana = owner;
+      const bia = await join('owner');
+      const caio = admin;
+
+      const res = await transfer(ana, caio.id).expect(200);
+
+      expect(res.body).toMatchObject({
+        id: organizationId,
+        name: 'Acme',
+        role: 'admin',
+      });
+      organizationResponseSchema.parse(res.body);
+      await expect(rolesOf(ana)).resolves.toEqual({
+        [ana.id]: 'admin',
+        [bia.id]: 'owner',
+        [caio.id]: 'owner',
+        [member.id]: 'member',
+      });
+    });
+
+    it('CA-02: answers 409 already_owner for an owner, and no role changes', async () => {
+      const bia = await join('owner');
+      const before = await rolesOf(owner);
+
+      const res = await transfer(owner, bia.id).expect(409);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body).toMatchObject({
+        type: '/problems/already_owner',
+        detail: 'The member is already an owner of the organization.',
+      });
+      await expect(rolesOf(owner)).resolves.toEqual(before);
+    });
+
+    it('CA-03: answers 403 forbidden to an admin, and no role changes', async () => {
+      const before = await rolesOf(owner);
+
+      const res = await transfer(admin, member.id).expect(403);
+
+      expect(res.body.type).toBe('/problems/forbidden');
+      await expect(rolesOf(owner)).resolves.toEqual(before);
+    });
+
+    it('CA-04: mails the new owner, with who transferred and the link to the organization, and no one else', async () => {
+      await transfer(owner, admin.id).expect(200);
+
+      const mail = mailbox(app).assertSent({ to: admin.email });
+      expect(mail.subject).toBe('Você agora é proprietário da Acme');
+      expect(mail.text).toContain(owner.email);
+      expect(mail.text).toContain(
+        `${owner.email} passou a você a propriedade da organização Acme.`,
+      );
+      expect(mail.text).toContain(
+        'Como proprietário, você gerencia os membros, os convites e a organização, e pode transferir a propriedade ou excluir a organização.',
+      );
+      expect(mail.link(`/organizations/${organizationId}`).href).toBe(
+        `https://app.example.com/organizations/${organizationId}`,
+      );
+      mailbox(app).assertNotSent({ to: owner.email });
+      expect(mailbox(app).mails).toHaveLength(1);
+    });
+
+    it('CA-05: answers 200 and keeps the transfer when the email cannot be sent', async () => {
+      failNextMail();
+
+      const res = await transfer(owner, admin.id).expect(200);
+
+      expect(res.body.role).toBe('admin');
+      await expect(rolesOf(admin)).resolves.toMatchObject({
+        [admin.id]: 'owner',
+        [owner.id]: 'admin',
+      });
+    });
+
+    it('answers 400 for the caller themselves, with the error on userId', async () => {
+      const res = await transfer(owner, owner.id).expect(400);
+
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        expect.objectContaining({ path: 'userId' }),
+      ]);
+    });
+
+    it('answers 400 for a userId that is not a UUID', async () => {
+      const res = await transfer(owner, 'abc').expect(400);
+
+      expect(res.body.errors[0].path).toBe('userId');
+    });
+
+    it('answers 404 member_not_found for a user who is not a member', async () => {
+      const outsider = await account();
+
+      const res = await transfer(owner, outsider.id).expect(404);
+
+      expect(res.body.type).toBe('/problems/member_not_found');
+    });
+
+    it('answers 404 organization_not_found to someone who is not a member', async () => {
+      const res = await transfer(await account(), member.id).expect(404);
+
+      expect(res.body.type).toBe('/problems/organization_not_found');
+    });
+
+    it('answers 403 email_unverified to an owner whose email is not verified', async () => {
+      const unverified = await join('owner', { verified: false });
+
+      const res = await transfer(unverified, member.id).expect(403);
+
+      expect(res.body.type).toBe('/problems/email_unverified');
+    });
+
+    it('answers 401 without a session', async () => {
+      await request(app.getHttpServer())
+        .post(`/api/v1/organizations/${organizationId}/transfer`)
+        .send({ userId: member.id })
+        .expect(401);
+    });
+
+    it('revokes the invitations the caller sent as admin, and keeps those as member', async () => {
+      const invite = async (role: string) => {
+        const invitee = await account();
+        await http('post', `/${organizationId}/invitations`, owner)
+          .send({ email: invitee.email, role })
+          .expect(201);
+        const token = mailbox(app)
+          .assertSent({ to: invitee.email })
+          .link('/accept-invitation')
+          .searchParams.get('token')!;
+        return { invitee, token };
+      };
+      const accept = ({ invitee, token }: { invitee: Caller; token: string }) =>
+        http('post', '/invitations/accept', invitee).send({ token });
+      const asAdmin = await invite('admin');
+      const asMember = await invite('member');
+
+      await transfer(owner, admin.id).expect(200);
+
+      await accept(asAdmin).expect(422);
+      await accept(asMember).expect(200);
+    });
+  });
+
+  describe('DELETE /organizations/:organizationId', () => {
+    const remove = (caller: Caller) =>
+      http('delete', `/${organizationId}`, caller);
+    // The rows of the organization left in each table.
+    const countWhere = async () => {
+      const db = testDatabase(app);
+      const ofIt = (rows: { organizationId: string }[]) =>
+        rows.filter((row) => row.organizationId === organizationId).length;
+      return {
+        tasks: ofIt(await db.select().from(tasks)),
+        members: ofIt(await db.select().from(organizationMembers)),
+        invitations: ofIt(await db.select().from(organizationInvitations)),
+      };
+    };
+
+    it('CA-06: answers 204 and deletes the organization with its tasks, memberships and invitations', async () => {
+      const ana = owner;
+      const bia = await join('owner');
+      const caio = member;
+      await testDatabase(app)
+        .insert(tasks)
+        .values([
+          { organizationId, title: 'First', createdBy: ana.id },
+          { organizationId, title: 'Second', createdBy: bia.id },
+        ]);
+      await http('post', `/${organizationId}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+      await expect(countWhere()).resolves.toEqual({
+        tasks: 2,
+        members: 4,
+        invitations: 1,
+      });
+
+      await remove(ana).expect(204, '');
+
+      for (const caller of [ana, bia, caio]) {
+        const res = await http('get', `/${organizationId}`, caller).expect(404);
+        expect(res.body.type).toBe('/problems/organization_not_found');
+      }
+      await expect(countWhere()).resolves.toEqual({
+        tasks: 0,
+        members: 0,
+        invitations: 0,
+      });
+    });
+
+    it('CA-07: answers 403 forbidden to an admin, and the organization stays', async () => {
+      const res = await remove(admin).expect(403);
+
+      expect(res.body.type).toBe('/problems/forbidden');
+      await http('get', `/${organizationId}`, owner).expect(200);
+    });
+
+    it('answers 404 to someone who is not a member, and once deleted', async () => {
+      const outsider = await remove(await account()).expect(404);
+      await remove(owner).expect(204);
+      const deleted = await remove(owner).expect(404);
+
+      for (const res of [outsider, deleted]) {
+        expect(res.body.type).toBe('/problems/organization_not_found');
+      }
+    });
+
+    it('answers 403 email_unverified to an owner whose email is not verified', async () => {
+      const unverified = await join('owner', { verified: false });
+
+      const res = await remove(unverified).expect(403);
+
+      expect(res.body.type).toBe('/problems/email_unverified');
+    });
+
+    it('answers 401 without a session', async () => {
+      await request(app.getHttpServer())
+        .delete(`/api/v1/organizations/${organizationId}`)
+        .expect(401);
+    });
+  });
+
+  describe('the email to who is removed', () => {
+    it('CA-08: mails the member removed, with who removed them, and not one who leaves', async () => {
+      const bia = member;
+      const caio = await join('member');
+
+      await http(
+        'delete',
+        `/${organizationId}/members/${bia.id}`,
+        owner,
+      ).expect(204);
+      await http('delete', `/${organizationId}/membership`, caio).expect(204);
+
+      const mail = mailbox(app).assertSent({ to: bia.email });
+      expect(mail.subject).toBe('Você foi removido da Acme');
+      expect(mail.text).toContain(owner.email);
+      expect(mail.text).toContain(
+        'Você não vê mais as tarefas da Acme. Para voltar, peça um novo convite a um proprietário ou administrador da organização.',
+      );
+      mailbox(app).assertNotSent({ to: caio.email });
+    });
+
+    it('answers 204 and keeps the removal when the email cannot be sent', async () => {
+      failNextMail();
+
+      await http(
+        'delete',
+        `/${organizationId}/members/${member.id}`,
+        owner,
+      ).expect(204);
+
+      await http('get', `/${organizationId}`, member).expect(404);
     });
   });
 

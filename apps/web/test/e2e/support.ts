@@ -359,6 +359,13 @@ export async function limitInvitationPreviews(): Promise<void> {
   await fakeApi('/__invitations/limit', 'POST');
 }
 
+/** Makes the preview of an invitation answer 503, or answer again. */
+export async function makeInvitationPreviewsUnavailable(
+  unavailable: boolean,
+): Promise<void> {
+  await fakeApi('/__invitations/unavailable', unavailable ? 'POST' : 'DELETE');
+}
+
 /** Makes `email` a member of the organization of `organizationId`, as `role`. */
 export async function addMember(
   organizationId: string,
@@ -511,6 +518,45 @@ export async function chooseOption(page: Page, label: string, name: string) {
   await expect(chosenOption(page, label)).toHaveText(name);
 }
 
+/**
+ * Opens the list of the Select of the field of `label`, in `dialog`, at
+ * 390px and at 1440px, and expects it by the field and inside the dialog,
+ * not moved across the page. Leaves the page at the size it found.
+ */
+export async function expectListByField(
+  page: Page,
+  dialog: Locator,
+  label: string,
+) {
+  const size = page.viewportSize();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openSelect(page, label);
+    await expect(async () => {
+      const [list, trigger, frame] = await Promise.all([
+        page.getByRole('listbox').boundingBox(),
+        field(page, label).boundingBox(),
+        dialog.boundingBox(),
+      ]);
+      if (!list || !trigger || !frame) throw new Error('nothing in sight');
+      // Over the field, or right under or over it.
+      const gap = Math.max(
+        list.y - (trigger.y + trigger.height),
+        trigger.y - (list.y + list.height),
+        0,
+      );
+      expect(gap).toBeLessThanOrEqual(8);
+      expect(list.x).toBeGreaterThanOrEqual(frame.x);
+      expect(list.x + list.width).toBeLessThanOrEqual(frame.x + frame.width);
+      expect(list.x).toBeLessThan(trigger.x + trigger.width);
+      expect(list.x + list.width).toBeGreaterThan(trigger.x);
+    }).toPass({ timeout: 5_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toBeHidden();
+  }
+  if (size) await page.setViewportSize(size);
+}
+
 /** Opens the calendar of the field "Prazo". */
 export const openDueCalendar = (page: Page) =>
   clickUntilVisible(field(page, 'Prazo'), page.getByRole('grid'));
@@ -533,3 +579,126 @@ export async function openDeleteDialog(page: Page, title: string) {
 /** One day before now: a due date that passed. */
 export const yesterday = () =>
   new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+/** The button of the menu "⋯" of the member of `email`, in sight. */
+export const memberMenuButton = (page: Page, email: string) =>
+  main(page)
+    .getByRole('button', { name: `Ações de ${email}`, exact: true })
+    .filter({ visible: true });
+
+/** Opens the menu "⋯" of the member of `email`. The menu. */
+export async function openMemberMenu(page: Page, email: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(memberMenuButton(page, email), menu);
+  return menu;
+}
+
+/**
+ * Chooses `item` in the menu "⋯" of the member of `email`, and waits for
+ * the dialog of `dialogName` it opens. The dialog.
+ */
+export async function openMemberDialog(
+  page: Page,
+  email: string,
+  item: 'Mudar papel' | 'Remover da organização',
+  dialogName: string,
+) {
+  const menu = await openMemberMenu(page, email);
+  await menu.getByRole('menuitem', { name: item }).click();
+  const dialog = page.getByRole(
+    item === 'Mudar papel' ? 'dialog' : 'alertdialog',
+    { name: dialogName },
+  );
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+// ── 08-web-zona-de-perigo ──────────────────────────────────────────────────
+
+/** The name of the active organization, in the sidebar. */
+export const activeOrganization = (page: Page) =>
+  sidebar(page).getByRole('button', { name: /^Organização ativa: / });
+
+/** A card of the tab Danger zone, by its title. */
+export const dangerCard = (page: Page, title: string) =>
+  main(page).getByRole('region', { name: title }).filter({ visible: true });
+
+/**
+ * Opens the dialog of `name`, an alert dialog or not, from the button of
+ * `title` of the card of the same title, in the tab Danger zone. The
+ * dialog.
+ */
+export async function openDangerDialog(
+  page: Page,
+  title: string,
+  name: string,
+  role: 'dialog' | 'alertdialog' = 'dialog',
+) {
+  const dialog = page.getByRole(role, { name });
+  await clickUntilVisible(
+    dangerCard(page, title).getByRole('button', { name: title }),
+    dialog,
+  );
+  return dialog;
+}
+
+// ── 09-web-convites ────────────────────────────────────────────────────────
+
+/** The button "Convidar" of the tab in sight, at the top or in the empty state. */
+export const inviteButton = (page: Page) =>
+  main(page)
+    .getByRole('button', { name: 'Convidar', exact: true })
+    .filter({ visible: true });
+
+/** Opens the dialog "Convidar" of the organization of `name` from its button. The dialog. */
+export async function openInviteDialog(page: Page, name = 'Acme') {
+  const dialog = page.getByRole('dialog', { name: `Convidar para a ${name}` });
+  await clickUntilVisible(inviteButton(page), dialog);
+  return dialog;
+}
+
+/**
+ * Invites `to` as `role` from the dialog "Convidar" of the tab in sight:
+ * opens it, fills it and sends it. The dialog.
+ */
+export async function inviteFromDialog(
+  page: Page,
+  to: string,
+  role?: 'Administrador' | 'Membro',
+) {
+  const dialog = await openInviteDialog(page);
+  await field(page, 'Email').fill(to);
+  if (role) await chooseOption(page, 'Papel', role);
+  await dialog.getByRole('button', { name: 'Convidar', exact: true }).click();
+  return dialog;
+}
+
+/** The button of the menu "⋯" of the invitation of `email`, in sight. */
+export const invitationMenuButton = (page: Page, email: string) =>
+  main(page)
+    .getByRole('button', {
+      name: `Ações do convite para ${email}`,
+      exact: true,
+    })
+    .filter({ visible: true });
+
+/** Opens the menu "⋯" of the invitation of `email`. The menu. */
+export async function openInvitationMenu(page: Page, email: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(invitationMenuButton(page, email), menu);
+  return menu;
+}
+
+/**
+ * Chooses "Cancelar convite" in the menu of the invitation of `email`, and
+ * waits for the alert dialog it opens. The dialog.
+ */
+export async function openCancelInvitationDialog(page: Page, email: string) {
+  const menu = await openInvitationMenu(page, email);
+  await menu.getByRole('menuitem', { name: 'Cancelar convite' }).click();
+  const dialog = page.getByRole('alertdialog', {
+    name: `Cancelar o convite para ${email}?`,
+  });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}

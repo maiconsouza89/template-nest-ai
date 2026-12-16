@@ -17,7 +17,7 @@ O layout de `(app)/` compõe as três features, `shell`, `active-organization` e
 
 | Páginas | Layout | O que têm em volta |
 |---|---|---|
-| `/`, `/tasks`, `/tasks/new`, `/tasks/<id>`, `/organizations`, `/organizations/new`, `/organizations/<id>` e `/account` | `src/app/(app)/layout.tsx` | O shell inteiro, e o [modal](organizacao-ativa.md#modal) de escolha da organização ativa. |
+| `/`, `/tasks`, `/tasks/new`, `/tasks/<id>`, `/organizations`, `/organizations/new`, `/organizations/<id>`, com as abas dela, e `/account` | `src/app/(app)/layout.tsx` | O shell inteiro, e o [modal](organizacao-ativa.md#modal) de escolha da organização ativa. |
 | As [páginas de conta](paginas-de-conta.md): login, cadastro, cadastro a convite, esqueci a senha, redefinir a senha, verificar o email e aceitar convite | `src/app/(auth)/layout.tsx`, sobre o `OutsideAppLayout` | Só o logo e uma coluna estreita (`max-w-sm`). |
 | `/health`, a página não encontrada (`not-found.tsx`) e a de erro (`error.tsx`) | O `OutsideAppLayout`, chamado pela própria página | Só o logo e o conteúdo no centro. |
 
@@ -47,7 +47,7 @@ A `nav` "Navegação principal", de `features/shell/main-nav.tsx` e `main-nav-li
 |---|---|---|
 | **Início** | `House` | `/` |
 | **Tarefas** | `ListTodo` | `/tasks` |
-| **Organização** | `Building2` | A página da organização ativa, `/organizations/<id>`. Sem organização ativa, `/organizations`. |
+| **Organização** | `Building2` | A aba Geral da área da organização ativa, `/organizations/<id>`. Sem organização ativa, `/organizations`. |
 
 - **"Organização" é a organização ativa;** a lista de todas é o item **Gerenciar organizações** do [seletor](#seletor-de-organização).
 - **O link da seção da página tem `aria-current="page"`** e o destaque do item. A seção sai do caminho, por `sectionOf()`, de `features/shell/sections.ts`: `/` é Início; `/tasks` e o que fica abaixo dele, Tarefas; `/organizations` e o que fica abaixo dele, Organização; `/account` e o que fica abaixo dele, Conta. Fora disso, nenhuma: `/taskss` não é Tarefas.
@@ -67,7 +67,7 @@ O `OrganizationSwitcher` fica no topo do menu lateral. O comportamento da troca,
 | Sem organização (`none`) | "—" no avatar e "Sem organização" | Só **Criar organização** e **Gerenciar organizações** |
 | Escolha pendente, API fora do ar ou sem sessão | Nada | — |
 
-- **As letras do avatar** saem de `organizationInitials()`, de `organization-initials.ts`, por code point: um emoji não é cortado ao meio.
+- **O avatar** é o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), de `src/components/identity/organization-avatar.tsx`. As letras saem de `organizationInitials()`, do mesmo arquivo, por code point: um emoji não é cortado ao meio.
 - **O nome acessível do botão vem do conteúdo:** "Organização ativa: `<nome>`", ou "Organização ativa: Sem organização". As letras do avatar ficam fora (`aria-hidden`), e o texto visível entra no nome, como pede o WCAG 2.5.3.
 
 ## Menu da conta
@@ -174,7 +174,7 @@ Abaixo de 768px de largura (`MOBILE_QUERY`, de `src/hooks/use-mobile.ts`), o men
 | A seção de cada caminho e os nomes das seções | `src/features/shell/sections.spec.ts` |
 | Os links, a ordem, o destino de **Organização**, o item marcado e o tooltip com o menu recolhido | `src/features/shell/main-nav-links.spec.tsx` |
 | A leitura do cookie `sidebar_state` | `src/features/shell/sidebar-cookie.spec.ts` |
-| As letras do avatar da organização | `src/features/active-organization/organization-initials.spec.ts` |
+| As letras e o avatar da organização | `src/components/identity/organization-avatar.spec.tsx` |
 | A saudação do Início, com e sem o email | `src/features/home/home-greeting-view.spec.tsx` |
 | O shell nas páginas com sessão, a seção marcada, o destino de **Organização**, as páginas fora do shell e o axe | `test/e2e/shell.e2e-spec.ts` |
 | Recolher pelo botão e pelo atalho, e o estado lembrado em todo quadro de três recargas, com a rede lenta | `test/e2e/shell-collapse.e2e-spec.ts` |

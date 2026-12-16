@@ -199,12 +199,12 @@ GET /api/v1/users?limit=2&cursor=0198c0de-0000-7000-8000-000000000002
 
 | Campo | Conteúdo |
 |---|---|
-| `items` | Os itens da página, em ordem de criação, do mais antigo para o mais novo, salvo na [lista de tarefas](#lista-com-outra-ordenação), que tem ordenação própria. Vazio quando não há mais nada. |
+| `items` | Os itens da página, em ordem de criação, do mais antigo para o mais novo, salvo na [lista de tarefas](#lista-com-outra-ordenação), que tem ordenação própria, e na de membros de uma organização, que segue a entrada na organização. Vazio quando não há mais nada. |
 | `nextCursor` | O valor a mandar em `cursor` para ler a página seguinte, ou `null` na última página. |
 
 - Para ler a lista inteira, o cliente repete a chamada com o `nextCursor` recebido até vir `null`.
-- O cursor é o `id` do último item da página, salvo na lista de tarefas, em que é um texto que leva a ordenação. Em todas, o cliente o trata como opaco: só devolve o que recebeu.
-- `limit` fora da faixa, não inteiro ou vazio, e `cursor` que não é um UUID (na lista de tarefas, que nenhuma página devolveu), respondem 400 [`validation_error`](pipeline-http.md#catálogo), com o campo em `errors`.
+- O cursor é o `id` do último item da página, salvo na lista de tarefas, em que é um texto que leva a ordenação, e na de membros de uma organização, em que é um texto com a entrada do último membro. Em todas, o cliente o trata como opaco: só devolve o que recebeu.
+- `limit` fora da faixa, não inteiro ou vazio, e `cursor` que não é um UUID (nas listas de tarefas e de membros, que nenhuma página devolveu), respondem 400 [`validation_error`](pipeline-http.md#catálogo), com o campo em `errors`.
 - A resposta não traz o total de itens nem o número de páginas.
 
 ### Como a página é lida
@@ -218,7 +218,7 @@ GET /api/v1/users?limit=2&cursor=0198c0de-0000-7000-8000-000000000002
 
 ### Lista com outra ordenação
 
-A [lista de tarefas](tarefas.md#get-tasks) é a única que o cliente ordena, por `?sort=`, e o exemplo de uma lista que não caminha só pelo `id`. O que muda nela:
+A [lista de tarefas](tarefas.md#get-tasks) é a única que o cliente ordena, por `?sort=`, e o exemplo de uma lista que não caminha só pelo `id`. A [lista de membros](organizacoes.md#listas) de uma organização é o exemplo mais simples, com uma ordem só: caminha por `(created_at, user_id)`, com o cursor `{ v, id }` de `apps/api/src/organizations/member-cursor.ts`. O que muda na de tarefas:
 
 | Peça | Como fica |
 |---|---|
@@ -238,10 +238,11 @@ A [lista de tarefas](tarefas.md#get-tasks) é a única que o cliente ordena, por
 | Nome | Arquivo | Papel |
 |---|---|---|
 | `pageQuerySchema`, `PageQuery` | `apps/api/src/http/pagination.ts` | Schema Zod da query string. Usado só por controllers. |
+| `searchQuerySchema` | `apps/api/src/http/pagination.ts` | Schema Zod de `?q=`, a parte de um texto a procurar: sem os espaços das pontas, até 200 caracteres, e vazio é o mesmo que ausente. A lista de tarefas, a contagem delas e a lista de membros o usam: `pageQuerySchema.extend({ q: searchQuerySchema })`. |
 | `pageResponseSchema(item, cursor?)` | `apps/api/src/http/pagination.ts` | Schema Zod de `{ items, nextCursor }`, para declarar a resposta de uma lista no OpenAPI. Usado só por controllers. O `nextCursor` é um UUID; a lista cujo cursor não é o `id` do último item passa o schema dele em `cursor`. |
 | `PageParams` | `apps/api/src/database/page.ts` | `{ limit, cursor? }`: o que services e repositórios recebem. A saída do `pageQuerySchema` tem esse formato. |
 | `Page<T>` | `apps/api/src/database/page.ts` | `{ items, nextCursor }`. |
-| `toPage(rows, limit, cursorOf?)` | `apps/api/src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. O cursor é o `id` da última linha; linhas ordenadas por outra coluna dizem qual em `cursorOf`, como os membros de uma organização: `toPage(rows, limit, (member) => member.userId)`. |
+| `toPage(rows, limit, cursorOf?)` | `apps/api/src/database/page.ts` | Monta a página a partir das `limit + 1` linhas da query. O cursor é o `id` da última linha; linhas ordenadas por outra coluna montam o cursor em `cursorOf`, como os membros de uma organização: `toPage(rows, limit, (row) => encodeMemberCursor({ joinedAt: row.joinedAtText, userId: row.userId }))`. |
 | `mapPage(page, fn)` | `apps/api/src/database/page.ts` | Converte os itens e mantém o cursor. |
 
 Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de linhas da tabela, o service devolve `Page` do tipo que a feature expõe, e o controller devolve `Page` da resposta, pelo mapper.
@@ -252,8 +253,8 @@ Cada camada converte os itens para o seu tipo: o repositório devolve `Page` de 
 |---|---|
 | `GET /users` | Contas; veja [Usuários](usuarios.md#rotas). |
 | `GET /organizations/:organizationId/tasks` | Tarefas da organização, com filtro por `?status=`, busca por `?q=` e ordenação por `?sort=`; o cursor é opaco. Veja [Tarefas](tarefas.md#get-tasks). |
-| `GET /organizations` | Organizações de que a conta é membro, com o papel dela; veja [Organizações](organizacoes.md#listas). |
-| `GET /organizations/:organizationId/members` | Membros da organização, em ordem de `userId`, que é também o cursor; veja [Organizações](organizacoes.md#listas). |
+| `GET /organizations` | Organizações de que a conta é membro, com o papel dela e as contagens de membros e de `owner`s; veja [Organizações](organizacoes.md#listas). |
+| `GET /organizations/:organizationId/members` | Membros da organização, na ordem em que entraram, com busca por `?q=`, uma parte do email; o cursor é opaco. Veja [Organizações](organizacoes.md#listas). |
 | `GET /organizations/:organizationId/invitations` | Convites pendentes da organização que não venceram; veja [Organizações](organizacoes.md#listas). |
 
 Para paginar uma lista nova, veja [Paginar uma lista](../how-to/paginar-uma-lista.md).
