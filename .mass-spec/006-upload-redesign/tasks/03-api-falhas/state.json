@@ -1,7 +1,10 @@
 {
   "task": "03-api-falhas",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "7214b58056907fbf2f95d57e6b636e323d62c67e"
+  },
+  "proposals": [],
+  "last_return": "Commit 7214b58: StorageUnavailableError (503 no put), deleteFile nunca rejeita e loga warn com a chave, S3Disk com timeout 5s e 3 tentativas, 503 no @ImageUpload(), smoke.sh com RustFS e envio; checks todos 0. Desvios: 503 declarado no decorator e não no controller; CA-14/15 afirmam a linha real do log; createTestApp com opção storage; comentário do job image no ci.yml."
 }
