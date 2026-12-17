@@ -22,6 +22,7 @@ import {
   signUpWithoutOrganization,
   storeTheme,
   violationsOf,
+  violationsOnHover,
   visibleText,
 } from './support';
 
@@ -311,5 +312,18 @@ for (const theme of ['light', 'dark'] as const) {
     await page.reload();
     await expect(card(page)).toContainText(SOLE_OWNER);
     expect(await violationsOf(page)).toEqual([]);
+  });
+
+  test(`"Excluir conta" under the pointer keeps the contrast, in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await storeTheme(page, theme);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openDanger(page);
+
+    // The button of the card, then the one of the dialog.
+    expect(await violationsOnHover(page, deleteButton(page))).toEqual([]);
+    const dialog = await openDeleteDialog(page);
+    expect(await violationsOnHover(page, confirmButton(dialog))).toEqual([]);
   });
 }

@@ -1,7 +1,10 @@
 {
   "task": "10-web-zona-de-perigo",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "0fffcfd16ae7bfa1bb9df57ed4d16acb2e7a398e"
+  },
+  "proposals": [],
+  "last_return": "Commit 0fffcfd feat(web): aba Zona de perigo. Cartão lido fora de Suspense; bloqueado mostra SoleOwnerAlert com links e Excluir conta desabilitado; senão o diálogo com a lista, Senha, Voltar e Excluir conta. deleteAccountAction: senha vazia, 204 (apaga o cookie, /login?notice=account-deleted), 422, 409 (relê a prévia, alerta acima do campo), 401. Login com 'Sua conta foi excluída'; DangerCard em src/components/layout/; TRANSFER_CARD_ID em organizations/transfer-card-id.ts. CA-36/37/38 em account-danger, CA-40 em account-a11y, vistos falhar antes. Checks todos 0 (e2e API 272, web 419); simplify e code-review rodados. Desvios: quadros lidos das capturas aprovadas em tasks/01-design/evidence, não pelo MCP do Figma; alerta acima do campo (Q-10-001); contraste do botão destrutivo no tema escuro corrigido só no diálogo de excluir a conta (delete-organization pode ter o mesmo problema, sem teste); mouse afastado dentro de violationsOf() em support.ts, helper compartilhado; EndRefusedSession compartilhado, usado também pela lista de sessões da 09."
 }
