@@ -1,7 +1,7 @@
 {
   "versioned": true,
   "lang": "pt",
-  "active": "005-conta-redesign",
+  "active": "006-upload-redesign",
   "last_destination": "A",
   "spec_branch": "spec/{spec}",
   "task_branch": "task/{spec}/{task}",

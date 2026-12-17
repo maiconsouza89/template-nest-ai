@@ -1,0 +1,20 @@
+{"ts": "2026-12-17T19:46:14Z", "event": "init", "spec": "006-upload-redesign", "detail": "upload-redesign"}
+{"ts": "2026-12-17T19:46:47Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec discover → specify"}
+{"ts": "2026-12-17T19:47:17Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-002 (pergunta)"}
+{"ts": "2026-12-17T19:47:17Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-003 (pergunta)"}
+{"ts": "2026-12-17T19:49:50Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-002"}
+{"ts": "2026-12-17T19:50:47Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-003"}
+{"ts": "2026-12-17T19:52:39Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-004 (gate)"}
+{"ts": "2026-12-17T19:53:36Z", "event": "approve", "spec": "006-upload-redesign", "detail": "spec"}
+{"ts": "2026-12-17T19:53:36Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-004"}
+{"ts": "2026-12-17T19:53:37Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-17T20:09:21Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-005 (pergunta)"}
+{"ts": "2026-12-17T20:09:23Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-005"}
+{"ts": "2026-12-17T20:12:34Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-006 (gate)"}
+{"ts": "2026-12-17T20:15:04Z", "event": "approve", "spec": "006-upload-redesign", "detail": "breakdown"}
+{"ts": "2026-12-17T20:15:04Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-006"}
+{"ts": "2026-12-17T20:15:04Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-17T20:23:56Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-007 (gate)"}
+{"ts": "2026-12-17T20:31:25Z", "event": "approve", "spec": "006-upload-redesign", "detail": "wave-1"}
+{"ts": "2026-12-17T20:31:25Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-007"}
+{"ts": "2026-12-17T20:31:25Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-008 (instrucao)"}

@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `005-conta-redesign`
+**Spec ativa:** `006-upload-redesign`
 
 | Spec | Fase |
 |---|---|
@@ -12,6 +12,7 @@
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
+| `006-upload-redesign` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -138,6 +139,26 @@
 - As abas da área da organização e o hook `useFieldValue` moram dentro da feature `organizations` (`apps/web/src/features/organizations/`, `organization-tabs.tsx` e `rename-organization-form.tsx`).
 - A API falsa não tem como tornar uma conta administradora do sistema: `PATCH /__accounts` só aceita o nome (`apps/web/test/fake-api.ts`).
 - O `apps/web/turbo.json` repassa `E2E_*` ao `test:e2e` (`passThroughEnv`); dois verificadores da onda 2 relataram precisar de `--env-mode=loose` para as portas da task chegarem ao Playwright, o que não foi conferido.
+
+### `discover` · commit `2228fe6` (spec `006-upload-redesign`)
+
+- Desde `68830a1`, nem a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) nem esta skill mudaram (`git diff --stat 68830a1 HEAD`); idioma, documentação de agente e fluxo de spec seguem os das descobertas acima. A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a API não guarda arquivos; nem `@nestjs/storage` nem `sharp` estão instalados, e as tabelas `users` e `organizations` não têm coluna de imagem (`apps/api/package.json`, `apps/api/src/users/users.table.ts`, `apps/api/src/organizations/organizations.table.ts`).
+- Fato relevante ao brief: o `@nestjs/storage` é first-party, com `S3Disk` (fala S3 por `fetch`, sem o SDK da AWS; opções `bucket`, `region`, `endpoint`, `forcePathStyle`, `credentials`, `publicUrl`), `InMemoryDisk` para testes e `uploadToDisk()` para o `FileInterceptor()` do `@nestjs/platform-node`, que confere o tipo pelos primeiros bytes (documentação do Nest, `application/file-storage` e `http/file-upload`, pelo Context7).
+- Fato relevante ao brief: os testes de integração e e2e da API sobem o PostgreSQL em container pelo Testcontainers, uma vez por execução, num global setup do Vitest (`apps/api/test/database/postgres-container.global-setup.ts`, `@testcontainers/postgresql` em `apps/api/package.json`); o `docker-compose.yml` tem só `postgres` e `mailpit`.
+- Fato relevante ao brief: a imagem da API parte de `node:26.15.0-slim` (Debian, glibc) (`apps/api/Dockerfile`).
+- Fato relevante ao brief: o web não define Content-Security-Policy: o `next.config.ts` só põe `Referrer-Policy` nas páginas de token, e o `proxy.ts` não escreve cabeçalho de segurança (`apps/web/next.config.ts`, `apps/web/src/proxy.ts`). O brief (Q10 e Q14) supunha um `img-src` a liberar.
+- Fato relevante ao brief: o web não muda o limite do corpo da Server Action (`experimental` sem `serverActions.bodySizeLimit`, em `apps/web/next.config.ts`).
+- Fato relevante ao brief: o avatar de pessoa e o de organização são `PersonAvatar` e `OrganizationAvatar`, em `apps/web/src/components/identity/`, sobre o `Avatar` do shadcn com Base UI, que já exporta `AvatarImage` e `AvatarFallback` (`apps/web/src/components/ui/avatar.tsx`); hoje só usam o `AvatarFallback`, com as iniciais.
+
+### `breakdown` · commit `2228fe6` (spec `006-upload-redesign`)
+
+- A API tem uma pasta por feature em `apps/api/src/` (`account`, `auth`, `organizations`, `tasks`, `users`) e a infraestrutura em `config/`, `database/`, `http/`, `health/` e `mail/`; a configuração é um arquivo por assunto em `apps/api/src/config/`, validado por `env.schema.ts`.
+- Os projetos do Vitest da API são `unit`, `int` e `e2e`, com um global setup só, o do PostgreSQL (`apps/api/vitest.config.ts`).
+- A imagem de produção da API tem um teste próprio, `apps/api/test/image/smoke.sh`, que o CI roda depois do `docker build`.
+- A API falsa do web tem controles sob `/__*`, entre eles `PATCH /__accounts` e `POST /__organizations` (`apps/web/test/fake-api.ts`); não há `PATCH /__organizations`.
+- O `Avatar` do shadcn tem os tamanhos `sm`, `default` e `lg`, e o `AvatarImage` com `object-cover` (`apps/web/src/components/ui/avatar.tsx`).
+- `OrganizationResponse` traz `id`, `name`, `role`, `memberCount`, `ownerCount`, `createdAt` e `updatedAt`; `UserResponse`, `id`, `email`, `name`, `emailVerified`, `role`, `createdAt` e `updatedAt` (`apps/api/openapi.json`).
 
 ## Convenções
 
