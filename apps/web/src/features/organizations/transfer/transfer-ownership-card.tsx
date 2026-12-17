@@ -1,4 +1,5 @@
-import { DangerCard, TRANSFER_CARD_ID } from '../danger-card';
+import { DangerCard } from '@/components/layout/danger-card';
+import { TRANSFER_CARD_ID } from '../transfer-card-id';
 import type { Organization } from '../organization';
 import type { TransferCandidate } from './list-transfer-candidates.api';
 import { TransferOwnershipDialog } from './transfer-ownership-dialog';

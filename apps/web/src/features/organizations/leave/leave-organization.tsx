@@ -25,7 +25,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { DangerCard, TRANSFER_CARD_ID } from '../danger-card';
+import { DangerCard } from '@/components/layout/danger-card';
+import { TRANSFER_CARD_ID } from '../transfer-card-id';
 import type { Organization } from '../organization';
 import { OrganizationActionError } from '../organization-action-error';
 import { type LeaveState, leaveOrganizationAction } from './actions';

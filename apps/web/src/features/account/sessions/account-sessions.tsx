@@ -1,9 +1,6 @@
-import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { Suspense } from 'react';
-import { accountTabPath } from '@/lib/navigation';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
-import { endSessionPath } from '@/lib/session/safe-next';
+import { EndRefusedSession } from '../end-refused-session';
 import { readSessions } from './read-sessions.api';
 import { SessionList } from './session-list';
 
@@ -18,15 +15,7 @@ export async function AccountSessions() {
   await connection();
   const api = await getAuthenticatedApi();
   const answer = api ? await readSessions(api) : null;
-  if (answer?.status === 401) {
-    // In `<Suspense>`: the response already began, and a redirect there
-    // works without JavaScript too. `/session/end` drops the cookie.
-    return (
-      <Suspense>
-        <EndRefusedSession />
-      </Suspense>
-    );
-  }
+  if (answer?.status === 401) return <EndRefusedSession tab="security" />;
   if (!answer?.ok) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -35,9 +24,4 @@ export async function AccountSessions() {
     );
   }
   return <SessionList sessions={answer.data} now={new Date()} />;
-}
-
-/** Goes to `/session/end`, which drops a session the API refused. */
-async function EndRefusedSession(): Promise<null> {
-  redirect(endSessionPath(accountTabPath('security')));
 }

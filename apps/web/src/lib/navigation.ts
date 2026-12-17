@@ -87,6 +87,12 @@ export const REGISTERED_LOGIN_PATH =
 export const PASSWORD_RESET_LOGIN_PATH =
   `/login?notice=${PASSWORD_RESET_NOTICE}` as Route;
 
+export const ACCOUNT_DELETED_NOTICE = 'account-deleted';
+
+/** The login, telling the account was deleted. */
+export const ACCOUNT_DELETED_LOGIN_PATH =
+  `/login?notice=${ACCOUNT_DELETED_NOTICE}` as Route;
+
 // ── /organizations ─────────────────────────────────────────────────────────
 
 // The name of the organization left goes with the notice: the account is no

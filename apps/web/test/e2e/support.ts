@@ -99,9 +99,12 @@ export const main = (page: Page) => page.getByRole('main');
  * own, which may show after the content of the page: waits for it, and a
  * page with no title still fails here. Also waits for the animations to
  * end: a panel or a menu fades in, and axe would read its colors halfway.
+ * Moves the mouse away first, out of any hover.
  */
 export async function violationsOf(page: Page) {
   await expect(page).toHaveTitle(/\S/);
+  // Away from what was clicked: axe would read the colors of its hover.
+  await page.mouse.move(0, 0);
   // An animation cut short rejects; one that loops never ends.
   await page.evaluate(() =>
     Promise.allSettled(

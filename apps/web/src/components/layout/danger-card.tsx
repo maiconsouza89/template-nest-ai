@@ -7,13 +7,7 @@ import {
 } from '@/components/ui/card';
 
 /**
- * The `id` of the card of transferring the ownership: the dialog of
- * leaving links to it.
- */
-export const TRANSFER_CARD_ID = 'transfer-ownership';
-
-/**
- * A card of the tab Danger zone: its title, what it does, and what goes
+ * A card of a tab Danger zone, of an organization or of the account: its title, what it does, and what goes
  * under them, as the button that opens its dialog. A region named by its
  * title.
  */

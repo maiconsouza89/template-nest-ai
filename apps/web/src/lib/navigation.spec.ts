@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_DELETED_LOGIN_PATH,
   accountTabPath,
   actionRefusedPath,
   invitationResentPath,
@@ -173,5 +174,11 @@ describe('accountTabPath', () => {
 describe('PROFILE_SAVED_PATH', () => {
   it('is the tab Profile, with the notice', () => {
     expect(PROFILE_SAVED_PATH).toBe('/account?notice=profile-saved');
+  });
+});
+
+describe('ACCOUNT_DELETED_LOGIN_PATH', () => {
+  it('is the login, with the notice', () => {
+    expect(ACCOUNT_DELETED_LOGIN_PATH).toBe('/login?notice=account-deleted');
   });
 });

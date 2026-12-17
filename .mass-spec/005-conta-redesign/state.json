@@ -92,9 +92,24 @@
       "branch": "spec/005-conta-redesign",
       "base": "45f604b54c64263f6a13f968939e562d615f5181",
       "merged": true
+    },
+    "10-web-zona-de-perigo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/005-conta-redesign",
+      "base": "55f4ac04655d261be33ae957da9f13b98f51481f",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "10-web-zona-de-perigo",
+      "round": 1,
+      "head": "55f4ac04655d261be33ae957da9f13b98f51481f",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/005-conta-redesign/tasks/10-web-zona-de-perigo/briefings/implement-round-01.md",
+      "at": "2026-12-17T13:45:21Z"
+    }
+  ],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
     "head": "00fd5f40601ca15385927b059a3819d10e6a307b",
@@ -103,7 +118,7 @@
   "next": [
     {
       "task": "10-web-zona-de-perigo",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 10-web-zona-de-perigo"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-web-zona-de-perigo verifying --summary \"...\""
     }
   ]
 }
