@@ -10,6 +10,7 @@ const ACME: Organization = {
   ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  logoUrl: null,
 };
 
 const nameForm = <form aria-label="Renomear" />;

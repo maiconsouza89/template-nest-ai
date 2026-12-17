@@ -26,6 +26,7 @@ import {
   pageQuerySchema,
   pageResponseSchema,
 } from '../http/pagination.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import type { UserAccount } from '../users/users.service.js';
 import {
   type InvitationResponse,
@@ -67,7 +68,10 @@ import { OrganizationsService } from './organizations.service.js';
 @ApiCookieAuth()
 @Can.Anyone()
 export class OrganizationsController {
-  constructor(private readonly organizations: OrganizationsService) {}
+  constructor(
+    private readonly organizations: OrganizationsService,
+    private readonly images: ImageStorageService,
+  ) {}
 
   @Get()
   @ApiOkResponse({
@@ -78,9 +82,8 @@ export class OrganizationsController {
     @CurrentUser() user: UserAccount,
     @Query({ schema: pageQuerySchema }) query: PageQuery,
   ): Promise<Page<OrganizationResponse>> {
-    return mapPage(
-      await this.organizations.list(user, query),
-      toOrganizationResponse,
+    return mapPage(await this.organizations.list(user, query), (organization) =>
+      toOrganizationResponse(organization, this.images.url),
     );
   }
 
@@ -98,6 +101,7 @@ export class OrganizationsController {
   ): Promise<OrganizationResponse> {
     return toOrganizationResponse(
       await this.organizations.create(user, body.name),
+      this.images.url,
     );
   }
 
@@ -113,6 +117,7 @@ export class OrganizationsController {
   ): Promise<OrganizationResponse> {
     return toOrganizationResponse(
       await this.organizations.findOne(user, organizationId),
+      this.images.url,
     );
   }
 
@@ -130,6 +135,7 @@ export class OrganizationsController {
   ): Promise<OrganizationResponse> {
     return toOrganizationResponse(
       await this.organizations.rename(user, organizationId, body.name),
+      this.images.url,
     );
   }
 
@@ -177,6 +183,7 @@ export class OrganizationsController {
         organizationId,
         body.userId,
       ),
+      this.images.url,
     );
   }
 
@@ -198,7 +205,7 @@ export class OrganizationsController {
         ...query,
         after: cursor,
       }),
-      toMemberResponse,
+      (member) => toMemberResponse(member, this.images.url),
     );
   }
 
@@ -222,6 +229,7 @@ export class OrganizationsController {
         userId,
         body.role,
       ),
+      this.images.url,
     );
   }
 
@@ -270,6 +278,7 @@ export class OrganizationsController {
         body.email,
         body.role,
       ),
+      this.images.url,
     );
   }
 
@@ -286,7 +295,7 @@ export class OrganizationsController {
   ): Promise<Page<InvitationResponse>> {
     return mapPage(
       await this.organizations.listInvitations(user, organizationId, query),
-      toInvitationResponse,
+      (invitation) => toInvitationResponse(invitation, this.images.url),
     );
   }
 
@@ -322,6 +331,7 @@ export class OrganizationsController {
   ): Promise<OrganizationResponse> {
     return toOrganizationResponse(
       await this.organizations.acceptInvitation(user, body.token),
+      this.images.url,
     );
   }
 }

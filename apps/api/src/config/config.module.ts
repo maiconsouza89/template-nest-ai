@@ -6,6 +6,7 @@ import { databaseConfig } from './database.config.js';
 import { httpConfig } from './http.config.js';
 import { mailConfig } from './mail.config.js';
 import { organizationsConfig } from './organizations.config.js';
+import { storageConfig } from './storage.config.js';
 
 // Copies `.env` to `process.env` and registers the typed namespaces, which
 // validate it at boot (`loadEnv`). Global: inject a namespace by its `KEY`.
@@ -20,6 +21,7 @@ import { organizationsConfig } from './organizations.config.js';
         httpConfig,
         mailConfig,
         organizationsConfig,
+        storageConfig,
       ],
     }),
   ],

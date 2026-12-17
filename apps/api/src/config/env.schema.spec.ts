@@ -9,12 +9,20 @@ const required = {
   PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
   ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
   ORGANIZATION_URL: 'https://app.example.com/organizations',
+  S3_ENDPOINT: 'http://localhost:9000',
+  S3_REGION: 'us-east-1',
+  S3_BUCKET: 'images',
+  S3_PUBLIC_URL: 'http://localhost:9000/images',
+  S3_FORCE_PATH_STYLE: 'true',
+  S3_ACCESS_KEY_ID: 'key',
+  S3_SECRET_ACCESS_KEY: 'secret',
 };
 
 describe('envSchema', () => {
   it('applies the defaults when only the required variables are set', () => {
     expect(envSchema.parse(required)).toEqual({
       ...required,
+      S3_FORCE_PATH_STYLE: true,
       NODE_ENV: 'development',
       PORT: 4000,
       CORS_ORIGINS: [],
@@ -80,6 +88,16 @@ describe('envSchema', () => {
     ['ORGANIZATION_INVITATION_URL', { ORGANIZATION_INVITATION_URL: undefined }],
     ['ORGANIZATION_URL', { ORGANIZATION_URL: undefined }],
     ['OPENAPI_ENABLED', { OPENAPI_ENABLED: 'maybe' }],
+    ['S3_ENDPOINT', { S3_ENDPOINT: undefined }],
+    ['S3_ENDPOINT', { S3_ENDPOINT: 'localhost:9000' }],
+    ['S3_REGION', { S3_REGION: undefined }],
+    ['S3_BUCKET', { S3_BUCKET: undefined }],
+    ['S3_PUBLIC_URL', { S3_PUBLIC_URL: undefined }],
+    ['S3_PUBLIC_URL', { S3_PUBLIC_URL: 'ftp://cdn.example.com' }],
+    ['S3_FORCE_PATH_STYLE', { S3_FORCE_PATH_STYLE: undefined }],
+    ['S3_FORCE_PATH_STYLE', { S3_FORCE_PATH_STYLE: 'maybe' }],
+    ['S3_ACCESS_KEY_ID', { S3_ACCESS_KEY_ID: undefined }],
+    ['S3_SECRET_ACCESS_KEY', { S3_SECRET_ACCESS_KEY: undefined }],
   ])('rejects an invalid %s', (variable, overrides) => {
     const result = envSchema.safeParse({ ...required, ...overrides });
     expect(result.success).toBe(false);

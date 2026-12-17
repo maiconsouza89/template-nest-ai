@@ -30,6 +30,7 @@ const created = {
   organization: {
     id: '0198c0de-0000-7000-8000-000000000001',
     name: 'Acme',
+    logoKey: null,
     role: 'owner',
     memberCount: 1,
     ownerCount: 1,

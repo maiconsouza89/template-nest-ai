@@ -26,6 +26,7 @@ import {
   sessionCookie,
   signIn,
 } from './create-test-app.js';
+import { uploadPhoto } from './storage/images.js';
 import { testDatabase } from './database/postgres-database.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
@@ -130,6 +131,7 @@ describe('Organizations (e2e)', () => {
           {
             id: organizationId,
             name: 'Acme',
+            logoUrl: null,
             role: 'member',
             memberCount: 3,
             ownerCount: 1,
@@ -165,6 +167,7 @@ describe('Organizations (e2e)', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         name: 'Globex',
+        logoUrl: null,
         role: 'owner',
         memberCount: 1,
         ownerCount: 1,
@@ -330,6 +333,7 @@ describe('Organizations (e2e)', () => {
         userId: owner.id,
         email: owner.email,
         name: null,
+        photoUrl: null,
         role: 'owner',
         joinedAt: expect.any(String),
       });
@@ -366,6 +370,7 @@ describe('Organizations (e2e)', () => {
         userId: member.id,
         email: expect.any(String),
         name: null,
+        photoUrl: null,
         role: 'owner',
         joinedAt: expect.any(String),
       });
@@ -503,7 +508,12 @@ describe('Organizations (e2e)', () => {
           id: expect.any(String),
           email: 'new@example.com',
           role: 'admin',
-          invitedBy: { id: owner.id, email: owner.email, name: null },
+          invitedBy: {
+            id: owner.id,
+            email: owner.email,
+            name: null,
+            photoUrl: null,
+          },
           expiresAt: expect.any(String),
         });
         invitationResponseSchema.parse(res.body);
@@ -600,7 +610,12 @@ describe('Organizations (e2e)', () => {
               id: first.id,
               email: first.invitee.email,
               role: 'member',
-              invitedBy: { id: owner.id, email: owner.email, name: null },
+              invitedBy: {
+                id: owner.id,
+                email: owner.email,
+                name: null,
+                photoUrl: null,
+              },
               expiresAt: expect.any(String),
             },
           ],
@@ -756,6 +771,7 @@ describe('Organizations (e2e)', () => {
         expect(res.body).toEqual({
           id: organizationId,
           name: 'Acme',
+          logoUrl: null,
           role: 'admin',
           memberCount: 4,
           ownerCount: 1,
@@ -961,6 +977,7 @@ describe('Organizations (e2e)', () => {
             userId: bianca.id,
             email: bianca.email,
             name: null,
+            photoUrl: null,
             role: 'member',
             joinedAt: expect.any(String),
           },
@@ -1012,7 +1029,12 @@ describe('Organizations (e2e)', () => {
       expect(invitations.body.items).toEqual([
         expect.objectContaining({
           email: 'eva@example.com',
-          invitedBy: { id: ana.id, email: ana.email, name: null },
+          invitedBy: {
+            id: ana.id,
+            email: ana.email,
+            name: null,
+            photoUrl: null,
+          },
         }),
       ]);
       invitationResponseSchema.array().parse(invitations.body.items);
@@ -1130,12 +1152,55 @@ describe('Organizations (e2e)', () => {
         expect.objectContaining({ userId: bia.id, name: null }),
       ]);
       memberResponseSchema.array().parse(list.body.items);
-      const inviter = { id: ana.id, email: ana.email, name: 'Ana Souza' };
+      const inviter = {
+        id: ana.id,
+        email: ana.email,
+        name: 'Ana Souza',
+        photoUrl: null,
+      };
       expect(sent.body.invitedBy).toEqual(inviter);
       expect(invitations.body.items).toEqual([
         expect.objectContaining({ invitedBy: inviter }),
       ]);
       invitationResponseSchema.array().parse(invitations.body.items);
+    });
+
+    it('CA-24: gives the photo of Ana as a member and as who invited, the photoUrl of her account', async () => {
+      const ana = await named('ana', 'Ana Souza');
+      const bia = await named('bia');
+      const id = await acme([ana, 'owner'], [bia, 'admin']);
+      const photoUrl = await uploadPhoto(app, ana.token);
+      await http('post', `/${id}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      const list = await members(id, '', bia).expect(200);
+      const invitations = await http('get', `/${id}/invitations`, bia).expect(
+        200,
+      );
+      const me = await request(app.getHttpServer())
+        .get('/api/v1/users/me')
+        .set('Cookie', ana.token)
+        .expect(200);
+
+      expect(photoUrl).toMatch(/\/photos\/[0-9a-f-]{36}\.webp$/);
+      expect(list.body.items).toEqual([
+        expect.objectContaining({ userId: ana.id, photoUrl }),
+        expect.objectContaining({ userId: bia.id, photoUrl: null }),
+      ]);
+      memberResponseSchema.array().parse(list.body.items);
+      expect(invitations.body.items).toEqual([
+        expect.objectContaining({
+          invitedBy: {
+            id: ana.id,
+            email: ana.email,
+            name: 'Ana Souza',
+            photoUrl,
+          },
+        }),
+      ]);
+      invitationResponseSchema.array().parse(invitations.body.items);
+      expect(me.body.photoUrl).toBe(photoUrl);
     });
 
     it('CA-21 (005-conta-redesign): names who invites in the email by their name and email, or by the email alone', async () => {
@@ -1179,6 +1244,7 @@ describe('Organizations (e2e)', () => {
         id: admin.id,
         email: admin.email,
         name: null,
+        photoUrl: null,
       });
       invitationResponseSchema.parse(res.body);
     });
@@ -1198,6 +1264,7 @@ describe('Organizations (e2e)', () => {
       expect(res.body).toMatchObject({
         id: organizationId,
         name: 'Acme',
+        logoUrl: null,
         role: 'admin',
       });
       organizationResponseSchema.parse(res.body);

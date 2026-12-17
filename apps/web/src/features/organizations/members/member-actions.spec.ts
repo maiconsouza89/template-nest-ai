@@ -9,6 +9,7 @@ const member = (role: OrganizationRole, userId = 'other'): Member => ({
   name: null,
   role,
   joinedAt: '2026-12-01T12:00:00.000Z',
+  photoUrl: null,
 });
 
 describe('memberActionsOf', () => {

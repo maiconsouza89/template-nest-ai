@@ -43,6 +43,7 @@ describe('UsersRepository', () => {
         passwordHash: 'hash',
         emailVerified: false,
         role: 'user',
+        photoKey: null,
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
       });
@@ -156,6 +157,38 @@ describe('UsersRepository', () => {
     it('resolves with undefined when there is no such user', async () => {
       await expect(
         repository.setName(NO_SUCH_ID, 'Ana'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('setPhotoKey', () => {
+    it('writes the key of that user only, and resolves with the previous one', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      const first = await repository.setPhotoKey(ana.id, 'photos/a.webp');
+      const second = await repository.setPhotoKey(ana.id, 'photos/b.webp');
+      const removed = await repository.setPhotoKey(ana.id, null);
+
+      expect(first).toEqual({
+        previousKey: null,
+        user: {
+          ...ana,
+          photoKey: 'photos/a.webp',
+          updatedAt: expect.any(Date),
+        },
+      });
+      expect(second?.previousKey).toBe('photos/a.webp');
+      expect(removed).toMatchObject({
+        previousKey: 'photos/b.webp',
+        user: { photoKey: null },
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves with undefined when there is no such user', async () => {
+      await expect(
+        repository.setPhotoKey(NO_SUCH_ID, 'photos/a.webp'),
       ).resolves.toBeUndefined();
     });
   });

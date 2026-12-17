@@ -1,6 +1,11 @@
 import { z } from 'zod';
-import type { Person, TaskCounts, TaskWithPeople } from './tasks.repository.js';
-import { personSchema } from '../users/users.mapper.js';
+import type { TaskCounts, TaskWithPeople } from './tasks.repository.js';
+import {
+  type ImageUrl,
+  PHOTO_URL_EXAMPLE,
+  personSchema,
+  toPersonResponse,
+} from '../users/users.mapper.js';
 import { taskStatusSchema } from './tasks.schemas.js';
 
 // The body of the responses, and the OpenAPI component `TaskResponse`; the
@@ -35,11 +40,13 @@ export const taskResponseSchema = z
         id: '0198c0de-0000-7000-8000-000000000001',
         email: 'ana@example.com',
         name: 'Ana Souza',
+        photoUrl: PHOTO_URL_EXAMPLE,
       },
       assignee: {
         id: '0198c0de-0000-7000-8000-000000000003',
         email: 'bia@example.com',
         name: null,
+        photoUrl: null,
       },
       createdAt: '2026-12-01T12:00:00.000Z',
       updatedAt: '2026-12-01T12:00:00.000Z',
@@ -63,20 +70,20 @@ export const taskCountsResponseSchema = z
   });
 export type TaskCountsResponse = z.infer<typeof taskCountsResponseSchema>;
 
-const toPerson = (person: Person | null) =>
-  person && { id: person.id, email: person.email, name: person.name };
-
 // Named fields, so a column added to the table stays out of the responses
 // until it is listed here. The organization is left out: it is in the path.
-export function toTaskResponse(task: TaskWithPeople): TaskResponse {
+export function toTaskResponse(
+  task: TaskWithPeople,
+  imageUrl: ImageUrl,
+): TaskResponse {
   return {
     id: task.id,
     title: task.title,
     description: task.description,
     status: task.status,
     dueAt: task.dueAt?.toISOString() ?? null,
-    author: toPerson(task.author),
-    assignee: toPerson(task.assignee),
+    author: task.author && toPersonResponse(task.author, imageUrl),
+    assignee: task.assignee && toPersonResponse(task.assignee, imageUrl),
     createdAt: task.createdAt.toISOString(),
     updatedAt: task.updatedAt.toISOString(),
   };

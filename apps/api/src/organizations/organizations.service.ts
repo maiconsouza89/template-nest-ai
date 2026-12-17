@@ -389,7 +389,12 @@ export class OrganizationsService {
     // Whoever invites is the caller.
     return {
       ...invitation,
-      inviter: { id: user.id, email: user.email, name: user.name },
+      inviter: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        photoKey: user.photoKey,
+      },
     };
   }
 

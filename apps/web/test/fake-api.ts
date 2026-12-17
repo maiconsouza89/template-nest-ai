@@ -41,6 +41,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               one without, as every person answered: the
 //                               members, the author and the assignee of the
 //                               tasks, and who sent an invitation;
+//                               (02-api-foto) and with `"photoUrl": null`,
+//                               as every person answered; every
+//                               organization with `"logoUrl": null`. No
+//                               route sends a photo or a logo;
 //   PATCH /api/v1/users/me      (02-api-nome) `{ name }` names the account
 //                               of the session, trimmed: 400 for a blank
 //                               one or one over 100 characters;
@@ -735,6 +739,7 @@ const account = (
     id: `0198c0de-0000-7000-8000-${String(index + 1).padStart(12, '0')}`,
     email,
     name,
+    photoUrl: null,
     emailVerified,
     role: 'user',
     createdAt: CREATED_AT,
@@ -840,6 +845,7 @@ export async function startFakeApi(
     id: userIdOf(email),
     email,
     name: nameOf(email),
+    photoUrl: null,
   });
   let tasks: FakeTask[] = [];
   // The tasks created since the last reset: the ids keep growing when one
@@ -963,6 +969,7 @@ export async function startFakeApi(
     return (
       member && {
         ...seen,
+        logoUrl: null,
         role: member.role,
         memberCount: members.length,
         ownerCount: members.filter((each) => each.role === 'owner').length,
@@ -1958,6 +1965,7 @@ export async function startFakeApi(
           userId: userIdOf(email),
           email,
           name: nameOf(email),
+          photoUrl: null,
           role,
           joinedAt,
         }))
@@ -2149,6 +2157,7 @@ export async function startFakeApi(
         userId,
         email: changed.email,
         name: nameOf(changed.email),
+        photoUrl: null,
         role: changed.role,
         joinedAt: changed.joinedAt,
       };

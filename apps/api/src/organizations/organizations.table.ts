@@ -24,6 +24,9 @@ export const organizations = pgTable('organizations', {
     .primaryKey()
     .default(sql`uuidv7()`),
   name: text().notNull(),
+  // The bucket key of the logo (`logos/<uuid>.webp`); `null` without one.
+  // Responses carry the URL, built from it.
+  logoKey: text('logo_key'),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -14,6 +14,7 @@ import {
   type UserResponse,
   userResponseSchema,
 } from '../users/users.mapper.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import type { UserAccount } from '../users/users.service.js';
 import {
   type EmailVerifiedResponse,
@@ -40,7 +41,10 @@ const CREDENTIALS_RATE_LIMIT = { default: { limit: 10, ttl: 60_000 } };
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly images: ImageStorageService,
+  ) {}
 
   @Public()
   @Throttle(CREDENTIALS_RATE_LIMIT)
@@ -53,7 +57,7 @@ export class AuthController {
   async register(
     @Body({ schema: registerSchema }) body: RegisterInput,
   ): Promise<UserResponse> {
-    return toUserResponse(await this.auth.register(body));
+    return toUserResponse(await this.auth.register(body), this.images.url);
   }
 
   @Public()
@@ -68,7 +72,10 @@ export class AuthController {
   async login(
     @Body({ schema: loginSchema }) body: LoginInput,
   ): Promise<UserResponse> {
-    return toUserResponse(await this.auth.login(body.email, body.password));
+    return toUserResponse(
+      await this.auth.login(body.email, body.password),
+      this.images.url,
+    );
   }
 
   @Post('logout')

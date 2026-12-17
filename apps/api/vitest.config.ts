@@ -26,6 +26,15 @@ export default defineConfig({
       PASSWORD_RESET_URL: 'https://app.example.com/reset-password',
       ORGANIZATION_INVITATION_URL: 'https://app.example.com/accept-invitation',
       ORGANIZATION_URL: 'https://app.example.com/organizations',
+      // Nothing listens there either: the e2e tests point the disk at the
+      // container of `test/storage/` (`testStorageConfig`).
+      S3_ENDPOINT: 'http://127.0.0.1:1',
+      S3_REGION: 'us-east-1',
+      S3_BUCKET: 'test-images',
+      S3_PUBLIC_URL: 'http://127.0.0.1:1/test-images',
+      S3_FORCE_PATH_STYLE: 'true',
+      S3_ACCESS_KEY_ID: 'test',
+      S3_SECRET_ACCESS_KEY: 'test',
       // The defaults, whatever the shell and `.env` say.
       CORS_ORIGINS: '',
       OPENAPI_ENABLED: '',
@@ -52,6 +61,11 @@ export default defineConfig({
         test: {
           name: 'e2e',
           ...withDatabase,
+          // The app stores images: RustFS in a container too.
+          globalSetup: [
+            ...withDatabase.globalSetup,
+            './test/storage/rustfs-container.global-setup.ts',
+          ],
           include: ['test/**/*.e2e-spec.ts'],
         },
       },

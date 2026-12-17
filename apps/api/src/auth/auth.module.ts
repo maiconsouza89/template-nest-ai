@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AppStorageModule } from '../storage/storage.module.js';
 import { OrganizationsModule } from '../organizations/organizations.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
@@ -13,7 +14,8 @@ import { DrizzleSessionStore } from './session.store.js';
 
 // The global guard and its options come from `AuthenticationModule`, in `AppModule`.
 @Module({
-  imports: [UsersModule, OrganizationsModule],
+  // `AppStorageModule` for the URL of the photo in the responses.
+  imports: [UsersModule, OrganizationsModule, AppStorageModule],
   controllers: [AuthController],
   providers: [
     AuthService,

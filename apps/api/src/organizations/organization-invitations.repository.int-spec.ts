@@ -84,7 +84,12 @@ describe('OrganizationInvitationsRepository', () => {
           expect.objectContaining({
             email: 'bia@example.com',
             invitedBy: ana,
-            inviter: { id: ana, email: 'ana@example.com', name: null },
+            inviter: {
+              id: ana,
+              email: 'ana@example.com',
+              name: null,
+              photoKey: null,
+            },
           }),
         ],
         nextCursor: null,

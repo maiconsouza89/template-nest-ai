@@ -18,7 +18,12 @@ const ASSIGNEE_ID = '0198c0de-0000-7000-8000-000000000003';
 const task: TaskWithPeople = {
   id: '0198c0de-0000-7000-8000-000000000001',
   organizationId: ORGANIZATION_ID,
-  author: { id: USER_ID, email: 'ana@example.com', name: 'Ana Souza' },
+  author: {
+    id: USER_ID,
+    email: 'ana@example.com',
+    name: 'Ana Souza',
+    photoKey: null,
+  },
   assignee: null,
   title: 'Write the report',
   description: null,
@@ -59,6 +64,7 @@ describe('TasksService', () => {
       userId: USER_ID,
       email: 'ana@example.com',
       name: 'Ana Souza',
+      photoKey: null,
       role: 'member',
       joinedAt: new Date('2026-01-01T00:00:00Z'),
     });

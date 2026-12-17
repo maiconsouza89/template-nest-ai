@@ -16,6 +16,7 @@ const ACME: Organization = {
   ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  logoUrl: null,
 };
 
 const member = (
@@ -28,6 +29,7 @@ const member = (
   name: null,
   role,
   joinedAt: '2026-12-01T12:00:00.000Z',
+  photoUrl: null,
 });
 
 const ANA = member('ana@example.com', 'owner', 1);
