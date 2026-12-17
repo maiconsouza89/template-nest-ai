@@ -45,6 +45,9 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               as every person answered; every
 //                               organization with `"logoUrl": null`. No
 //                               route sends a photo or a logo;
+//                               (05-web-avatar) the ones `PATCH /__accounts`
+//                               and `PATCH /__organizations` give, in place
+//                               of `null`;
 //   PATCH /api/v1/users/me      (02-api-nome) `{ name }` names the account
 //                               of the session, trimmed: 400 for a blank
 //                               one or one over 100 characters;
@@ -214,6 +217,10 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     (08-web-perfil) with `"role"`, `user`
 //                                     or `admin`, its role in the system,
 //                                     and `name` may be left out;
+//                                     (05-web-avatar) with `"photoUrl"`, a
+//                                     URL or `null`, its photo in every
+//                                     person of it, and `name` may be left
+//                                     out;
 //   POST   /__invitations { "email", "organizationId"?, "role"?,
 //            "expiresAt"?, "invitedBy"? }  ana invites `email`, by default
 //                                     to Acme, as a member, for 7 days: the
@@ -235,6 +242,14 @@ import type { components, operations } from '../src/lib/api/schema';
 //            "joinedAt"? }] }         an organization with those members:
 //                                     201 { "id" }, the ids growing in the
 //                                     order of creation;
+//   PATCH  /__organizations { "name", "logoUrl" }  (05-web-avatar) the
+//                                     organization of `name` gets the logo,
+//                                     a URL or `null`: 204; 400 without an
+//                                     organization of that name;
+//   GET    /__images/<name>.webp      (05-web-avatar) the bucket: a WebP of
+//                                     256×256, the same for any name, in
+//                                     any state; 404 for another path under
+//                                     `/__images/`;
 //   POST   /__organizations/limit     (002-criar-organizacao) the next
 //                                     creation answers 429, until it is
 //                                     spent or the next DELETE /__auth;
@@ -370,6 +385,8 @@ export interface FakeMember {
 export interface FakeOrganization {
   id: string;
   name: string;
+  /** (05-web-avatar) The URL of its logo, `null` without one. */
+  logoUrl: string | null;
   createdAt: string;
   updatedAt: string;
   members: FakeMember[];
@@ -390,6 +407,15 @@ export interface FakeAuthReport {
   requests: FakeRequest[];
 }
 
+/**
+ * (05-web-avatar) The image `GET /__images/<name>.webp` answers, whatever
+ * the name: a WebP of 256×256, as the API stores a photo or a logo.
+ */
+const SAMPLE_IMAGE = Buffer.from(
+  'UklGRgoCAABXRUJQVlA4IP4BAABwFgCdASoAAQABPxGIwFosKSakICgBgCIJaW7g2nOLHCUfwgT7R4B//977Nur8lcx7mfIArGlLuoWntk9W+jhBwr3i9aUOGF2O4TYA+s+pxObdOhKFgmE+TgpY8Q5hUc/djyycx5jsyQKoPrhA13NNqJ+TrcFUUDRQr399I61Qmaj2jr/7H3sI18fT4JmEpeOjPfd3RT6XCACRdt8aDbLLD8m4NGCIY9bpvEu3e4gEJ7hg6ofKVgEhl4sLAAD8v5/kl+LP568QnKDsnn9+aMEln7hSr90e+16RKHjBofaXVjnEgU/xr2T9aBwYRZB11WgdTkXqFMBv8a9k/W2htdeDZqavB6vtTukNL+44ZzFoNfukYTRWkdaYVYhFuBSxcVZRDo3g9FyJKybT4SIpCUU6GUtOxyv/79f4RL3TvP/l3+YMacNzgue2YrmpQZ7JUvPUtU2HxzsjPiDXrbHDPJmWrvq/DqvdjKL6BamJuSFPKm63zXUUjUjxUr5OgD9IOO1do5GGPXCWRcS3cgNU5mtIZn5rb6QBLbAeLLdMvUTfnTTMr2z/RDq8GpN3QrEotznFF5untDIZp2Fgxb+2/CR0Atnxq8WYZKNtt8wFRSKxSuZgmtc/o6qGHNzL6OaP0qHTiBKpygNgNDzsQbZA4fjyqjfVk2c3np84vs7iAAA=',
+  'base64',
+);
+
 /** The organization of the scenarios of the specs, of which ana is the owner. */
 export const FAKE_ORGANIZATION = {
   id: '0198c0de-0000-7000-8000-000000000010',
@@ -403,6 +429,7 @@ const CREATED_AT = '2026-12-01T12:00:00.000Z';
 const initialOrganizations = (): FakeOrganization[] => [
   {
     ...FAKE_ORGANIZATION,
+    logoUrl: null,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     members: [
@@ -840,12 +867,15 @@ export async function startFakeApi(
   /** The name of the account of `email`: `null` without one, or no account. */
   const nameOf = (email: string): string | null =>
     accounts.get(email)?.user.name ?? null;
+  /** (05-web-avatar) The photo of the account of `email`: `null` without one, or no account. */
+  const photoOf = (email: string): string | null =>
+    accounts.get(email)?.user.photoUrl ?? null;
   /** The account of `email` as a person: an author, an assignee, who invited. */
   const personOf = (email: string): Person => ({
     id: userIdOf(email),
     email,
     name: nameOf(email),
-    photoUrl: null,
+    photoUrl: photoOf(email),
   });
   let tasks: FakeTask[] = [];
   // The tasks created since the last reset: the ids keep growing when one
@@ -927,19 +957,23 @@ export async function startFakeApi(
   /**
    * (02-api-nome) Gives the account of `email` the name, or none with
    * `null`, and so every person of it the routes answer: as the API, which
-   * reads the name of the account each time.
+   * reads the name of the account each time. (05-web-avatar) The same for
+   * its `photoUrl`.
    */
-  const rename = (email: string, name: string | null) => {
-    const named = accounts.get(email)!;
-    named.user = { ...named.user, name };
+  const updatePerson = (
+    email: string,
+    fields: Partial<Pick<Person, 'name' | 'photoUrl'>>,
+  ) => {
+    const changed = accounts.get(email)!;
+    changed.user = { ...changed.user, ...fields };
     for (const each of tasks) {
       for (const person of [each.author, each.assignee]) {
-        if (person?.email === email) person.name = name;
+        if (person?.email === email) Object.assign(person, fields);
       }
     }
     for (const invitation of invitations.values()) {
       if (invitation.invitedBy?.email === email) {
-        invitation.invitedBy = { ...invitation.invitedBy, name };
+        invitation.invitedBy = { ...invitation.invitedBy, ...fields };
       }
     }
   };
@@ -969,7 +1003,6 @@ export async function startFakeApi(
     return (
       member && {
         ...seen,
-        logoUrl: null,
         role: member.role,
         memberCount: members.length,
         ownerCount: members.filter((each) => each.role === 'owner').length,
@@ -988,6 +1021,7 @@ export async function startFakeApi(
     const created = {
       id: createdOrganizationId(organizations.length - 1),
       name,
+      logoUrl: null,
       createdAt: at,
       updatedAt: at,
       members,
@@ -1181,6 +1215,15 @@ export async function startFakeApi(
       );
 
     // ── The routes the tests drive it through ─────────────────────────────
+    // 05-web-avatar: the bucket, whatever the state of the API.
+    if (path.startsWith('/__images/') && method === 'GET') {
+      if (!/^\/__images\/[^/]+\.webp$/.test(path)) {
+        res.writeHead(404);
+        return void res.end();
+      }
+      res.writeHead(200, { 'Content-Type': 'image/webp' });
+      return void res.end(SAMPLE_IMAGE);
+    }
     if (path === '/__state' && method === 'POST') {
       const next = (await readJson(req)).state;
       if (typeof next !== 'string' || !STATES.includes(next)) {
@@ -1223,20 +1266,34 @@ export async function startFakeApi(
     }
     // 02-api-nome
     if (path === '/__accounts' && method === 'PATCH') {
-      // (08-web-perfil) `role`; `name` may be left out when it comes.
-      const { email, name, role } = await readJson(req);
+      // (08-web-perfil) `role`; (05-web-avatar) `photoUrl`; `name` may be
+      // left out when one of them comes.
+      const { email, name, role, photoUrl } = await readJson(req);
       if (typeof email !== 'string' || !accounts.has(email)) {
         return json(400, { error: `No account: ${String(email)}` });
       }
       if (role !== undefined && role !== 'user' && role !== 'admin') {
         return json(400, { error: 'The role of the system: user or admin.' });
       }
-      if (name !== undefined || role === undefined) {
-        if (name !== null && typeof name !== 'string') {
-          return json(400, { error: 'Name the account, or send null.' });
-        }
-        rename(email, name);
+      if (
+        photoUrl !== undefined &&
+        photoUrl !== null &&
+        typeof photoUrl !== 'string'
+      ) {
+        return json(400, { error: 'A URL for the photo, or null.' });
       }
+      const nameRequired = role === undefined && photoUrl === undefined;
+      if (
+        (name !== undefined || nameRequired) &&
+        name !== null &&
+        typeof name !== 'string'
+      ) {
+        return json(400, { error: 'Name the account, or send null.' });
+      }
+      updatePerson(email, {
+        ...(name !== undefined && { name }),
+        ...(photoUrl !== undefined && { photoUrl }),
+      });
       if (role !== undefined) accounts.get(email)!.user.role = role;
       return json(200, accounts.get(email)!.user);
     }
@@ -1284,6 +1341,19 @@ export async function startFakeApi(
     if (path === '/__organizations/limit' && method === 'POST') {
       limitNextCreation = true;
       return json(200, {});
+    }
+    // 05-web-avatar
+    if (path === '/__organizations' && method === 'PATCH') {
+      const { name, logoUrl } = await readJson(req);
+      const changed = organizations.find((each) => each.name === name);
+      if (!changed || (logoUrl !== null && typeof logoUrl !== 'string')) {
+        return json(400, {
+          error: 'Give the logo, or null, of an organization by name.',
+        });
+      }
+      changed.logoUrl = logoUrl;
+      res.writeHead(204);
+      return void res.end();
     }
     if (path === '/__organizations' && method === 'POST') {
       const { name, members } = await readJson(req);
@@ -1735,7 +1805,7 @@ export async function startFakeApi(
       if (!current) return unauthorized();
       const { name } = await readJson(req);
       if (!isAccountName(name)) return invalid('name');
-      rename(current.user.email, name.trim());
+      updatePerson(current.user.email, { name: name.trim() });
       return json(200, accounts.get(current.user.email)!.user);
     }
 
@@ -1965,7 +2035,7 @@ export async function startFakeApi(
           userId: userIdOf(email),
           email,
           name: nameOf(email),
-          photoUrl: null,
+          photoUrl: photoOf(email),
           role,
           joinedAt,
         }))
@@ -2157,7 +2227,7 @@ export async function startFakeApi(
         userId,
         email: changed.email,
         name: nameOf(changed.email),
-        photoUrl: null,
+        photoUrl: photoOf(changed.email),
         role: changed.role,
         joinedAt: changed.joinedAt,
       };

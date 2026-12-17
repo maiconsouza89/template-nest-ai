@@ -72,4 +72,35 @@ describe('listOrganizations', () => {
 
     expect(await listOrganizations(api)).toEqual({ ok: false });
   });
+
+  it('gives back the logo the fake gives an organization, null for the others (05-web-avatar)', async () => {
+    const globex = await createOrganization('Globex');
+    await fake.setLogo('Acme', fake.imageUrl('acme'));
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await listOrganizations(api);
+
+    expect(answer.ok && answer.data.items).toEqual([
+      expect.objectContaining({
+        id: FAKE_ORGANIZATION.id,
+        logoUrl: fake.imageUrl('acme'),
+      }),
+      expect.objectContaining({ id: globex, logoUrl: null }),
+    ]);
+  });
+
+  it('serves the images of the logos and the photos, and 404 for another path (05-web-avatar)', async () => {
+    const image = await fetch(fake.imageUrl('acme'));
+    const gone = await fetch(
+      fake.imageUrl('acme').replace('/acme', '/gone/acme'),
+    );
+    const bytes = new Uint8Array(await image.arrayBuffer());
+
+    expect(image.status).toBe(200);
+    expect(image.headers.get('content-type')).toBe('image/webp');
+    // A WebP: RIFF, then WEBP.
+    expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe('RIFF');
+    expect(new TextDecoder().decode(bytes.slice(8, 12))).toBe('WEBP');
+    expect(gone.status).toBe(404);
+  });
 });

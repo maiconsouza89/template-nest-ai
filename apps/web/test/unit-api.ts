@@ -88,6 +88,14 @@ export function useFakeApi() {
     /** (07-web-pessoas) Gives the account of `email` the name, or none. */
     nameAccount: (email: string, name: string | null) =>
       drive('PATCH', '/__accounts', { email, name }),
+    /** (05-web-avatar) Gives the account of `email` the photo, or none. */
+    setPhoto: (email: string, photoUrl: string | null) =>
+      drive('PATCH', '/__accounts', { email, photoUrl }),
+    /** (05-web-avatar) Gives the organization of `name` the logo, or none. */
+    setLogo: (name: string, logoUrl: string | null) =>
+      drive('PATCH', '/__organizations', { name, logoUrl }),
+    /** (05-web-avatar) The URL of an image of the bucket of the fake. */
+    imageUrl: (name: string) => `${api.url}/__images/${name}.webp`,
     /**
      * (09-web-seguranca) One more session of `email`, as from another
      * browser: its id.

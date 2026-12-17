@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from 'cn';
 
 /**
@@ -11,14 +11,16 @@ export function organizationInitials(name: string): string {
 }
 
 /**
- * The avatar of an organization: its initials in a square with rounded
- * corners. Hidden from assistive technology: the name is next to it.
+ * The avatar of an organization, in a square with rounded corners: its
+ * logo, when it has one, or its initials while it loads, when it fails,
+ * and without one. Hidden from assistive technology, the logo with an empty
+ * alternative text: the name is next to it.
  */
 export function OrganizationAvatar({
-  name,
+  organization,
   className,
 }: {
-  name: string;
+  organization: { name: string; logoUrl?: string | null };
   className?: string;
 }) {
   return (
@@ -26,8 +28,17 @@ export function OrganizationAvatar({
       aria-hidden="true"
       className={cn('rounded-lg after:rounded-lg', className)}
     >
+      {/* On the muted background, as the initials: a logo may be
+          transparent around it. */}
+      {organization.logoUrl && (
+        <AvatarImage
+          src={organization.logoUrl}
+          alt=""
+          className="rounded-lg bg-muted"
+        />
+      )}
       <AvatarFallback className="rounded-lg">
-        {organizationInitials(name)}
+        {organizationInitials(organization.name)}
       </AvatarFallback>
     </Avatar>
   );
