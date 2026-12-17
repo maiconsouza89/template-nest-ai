@@ -119,3 +119,11 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-4
 - **Resposta:** Aprovar: contrato e plano da 09-web-seguranca, com as duas ações previstas.
 - **Respondida em:** 2026-12-16T19:58:28Z
+
+## Q-017 · gate · plan
+- **Quando:** 2026-12-16T20:39:11Z
+- **Texto:** Onda 5: plano da 10-web-zona-de-perigo (a task não tem contrato), com a ação prevista de mover o DangerCard de organizations para src/components/layout/danger-card.tsx sem mudar o HTML; depois do 204 o web só apaga o cookie e vai para /login?notice=account-deleted; o 409 relê a prévia; bloqueado ou sem prévia, o cartão não abre diálogo; CA-40 num arquivo novo account-a11y.e2e-spec.ts. Roda na worktree principal. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-5
+- **Define:** single_worktree=main
+- **Resposta:** Aprovar: plano da 10-web-zona-de-perigo, com as duas ações previstas, na worktree principal.
+- **Respondida em:** 2026-12-17T13:45:21Z
