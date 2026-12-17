@@ -22,3 +22,10 @@
 {"ts": "2026-12-17T20:32:17Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-009 (pergunta)"}
 {"ts": "2026-12-17T20:34:42Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-009 set destination=A"}
 {"ts": "2026-12-17T20:34:46Z", "event": "worktree", "spec": "006-upload-redesign", "task": "01-design", "commit": "2c73922c3179d48ce699d899126cdca449020f39", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/01-design (task/006-upload-redesign/01-design)"}
+{"ts": "2026-12-17T20:34:47Z", "event": "worktree", "spec": "006-upload-redesign", "task": "02-api-foto", "commit": "58536b4a6a8a8d25a90fa13806aeb74d15c6b5ff", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/02-api-foto (task/006-upload-redesign/02-api-foto)"}
+{"ts": "2026-12-17T20:34:47Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2c73922c3179d48ce699d899126cdca449020f39", "detail": "implement"}
+{"ts": "2026-12-17T20:34:47Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "02-api-foto", "round": 1, "commit": "58536b4a6a8a8d25a90fa13806aeb74d15c6b5ff", "detail": "implement"}
+{"ts": "2026-12-17T20:47:10Z", "event": "return", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516", "detail": "implement"}
+{"ts": "2026-12-17T20:47:10Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516", "detail": "verify"}
+{"ts": "2026-12-17T21:00:34Z", "event": "return", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516", "detail": "verify accepted"}
+{"ts": "2026-12-17T21:10:14Z", "event": "merge", "spec": "006-upload-redesign", "task": "01-design", "commit": "e134a539a3b3ff5e281717bb9fbce2b671b2e961", "detail": "task/006-upload-redesign/01-design → spec/006-upload-redesign"}
