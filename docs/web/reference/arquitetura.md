@@ -7,8 +7,8 @@ Referência de como o código do web é organizado: as pastas de `apps/web/src/`
 | Pasta | O que fica | Importa de |
 |---|---|---|
 | `src/app/` | As rotas, só com os arquivos especiais do Next: `layout.tsx`, `page.tsx`, `route.ts`, `error.tsx`, `not-found.tsx` e `globals.css`. Uma página compõe o que as features exportam. As páginas com sessão ficam no route group `(app)/`, cujo `layout.tsx` é o [shell](shell.md), e as [páginas de conta](paginas-de-conta.md), no `(auth)/`, cujo `layout.tsx` dá o logo e a coluna estreita; os grupos não entram na URL. O layout raiz só tem o documento e o [script do tema](tema.md). Um Route Handler (`route.ts`) só lê a requisição e responde: a lógica dele fica em `features` ou em `lib`, como a de `session/end/route.ts`, que é o `dropRefusedSession()` de `lib/session`. | `features`, `components`, `lib` (menos `lib/api`) |
-| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há nove: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu da conta, cada um num [fluxo](#fluxos-de-uma-feature), e o `AuthPage` e os `AuthLinks`, que as páginas de conta dividem), `account` (o conteúdo de `/account`), `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite), `organizations` (a lista, a criação e a área de uma [organização](organizacoes.md), com as abas dela, também em fluxos), `active-organization` (o seletor de organização, no menu lateral, e o modal de escolha da [organização ativa](organizacao-ativa.md)), `tasks` (a lista, a criação e a página de uma [tarefa](tarefas.md), em fluxos), `shell` (a navegação principal, a barra do topo, o estado do menu lateral, o logo e o layout das páginas fora do app; veja [Shell](shell.md)) e `home` (o Início). | `components`, `lib` |
-| `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-textarea.tsx`, `field-select.tsx`, `field-frame.tsx`, `form-alert.tsx` e `next-input.tsx`, em `identity/`, [como uma pessoa e uma organização aparecem](componentes.md#pessoas-e-organizações): `person.tsx` e `organization-avatar.tsx`, e em `theme/`, o submenu **Tema** do [tema](tema.md). | `lib` (menos `lib/api`), `hooks` |
+| `src/features/<feature>/` | Uma parte do negócio: as funções que chamam a API, as Server Actions, os componentes e os testes dela. Hoje há nove: `health`, `auth` (login, cadastro, verificação de email, redefinição de senha e o menu da conta, cada um num [fluxo](#fluxos-de-uma-feature), e o `AuthPage` e os `AuthLinks`, que as páginas de conta dividem), `account` (a [área da conta](paginas-de-conta.md#área-da-conta), `/account` e as abas dela, em fluxos), `invitations` (o preview e o aceite do convite, e o alerta de `/account` depois do aceite), `organizations` (a lista, a criação e a área de uma [organização](organizacoes.md), com as abas dela, também em fluxos), `active-organization` (o seletor de organização, no menu lateral, e o modal de escolha da [organização ativa](organizacao-ativa.md)), `tasks` (a lista, a criação e a página de uma [tarefa](tarefas.md), em fluxos), `shell` (a navegação principal, a barra do topo, o estado do menu lateral, o logo e o layout das páginas fora do app; veja [Shell](shell.md)) e `home` (o Início). | `components`, `lib` |
+| `src/components/` | Interface que não conhece o domínio. Em `ui/` ficam os [componentes do shadcn/ui](componentes.md), em `form/`, as peças de um [formulário](componentes.md#erros-de-formulário): `form-field.tsx`, `form-textarea.tsx`, `field-select.tsx`, `field-frame.tsx`, `form-alert.tsx` e `next-input.tsx`, em `identity/`, [como uma pessoa e uma organização aparecem](componentes.md#pessoas-e-organizações): `person.tsx`, com as peças dela, e `organization-avatar.tsx`, em `navigation/`, o [`LinkTabs`](componentes.md#abas-que-são-links), as abas que são links, em `layout/`, o [`DangerCard`](componentes.md#cartão-da-zona-de-perigo), e em `theme/`, o submenu **Tema** do [tema](tema.md). | `lib` (menos `lib/api`), `hooks` |
 | `src/hooks/` | Hooks do React que a CLI do shadcn/ui instala com um componente: hoje só o `use-mobile.ts`, que diz se a janela é de celular. | nada do app |
 | `src/lib/` | Infraestrutura: o ambiente (`env.ts`), o cliente da API e as mensagens dos erros dela (`api/`), a [sessão](sessao.md) (`session/`), o [tema](tema.md) (`theme/`) e o que não conhece o domínio: a query string de uma página (`search-params.ts`), o estado de um formulário (`form/`: `form-state.ts`, `use-field-checks.ts` e `form-data.ts`) e os [caminhos com aviso ou com token](#caminhos-com-aviso-ou-com-token) (`navigation.ts`). | nada acima |
 | `src/instrumentation.ts` | Valida o ambiente quando o servidor sobe. | `lib/env` |
@@ -56,15 +56,23 @@ Uma feature com dois ou mais fluxos com Server Actions próprias tem uma subpast
 | `features/auth/email-verification/` | A confirmação do email e o reenvio do link. Ações: `verifyEmail` e `resendEmailVerification`. |
 | `features/auth/password-reset/` | O pedido do link e a troca da senha. Ações: `requestPasswordReset` e `resetPassword`. |
 | `features/auth/user-menu/` | O [menu da conta](shell.md#menu-da-conta), no rodapé do menu lateral. Ação: `logout`. |
+| `features/account/profile/` | A [aba Perfil](paginas-de-conta.md#aba-perfil): o formulário do nome e a data de criação. Ação: `saveProfileAction`. |
+| `features/account/password/` | A [troca de senha](paginas-de-conta.md#trocar-a-senha), na aba Segurança. Ação: `changePasswordAction`. |
+| `features/account/sessions/` | As [sessões ativas](paginas-de-conta.md#sessões-ativas), na aba Segurança, e os dois diálogos de encerrar. Ações: `endSessionAction` e `endOtherSessionsAction`. |
+| `features/account/deletion/` | A [aba Zona de perigo](paginas-de-conta.md#aba-zona-de-perigo): a prévia, o cartão e o diálogo de excluir a conta. Ação: `deleteAccountAction`. |
 
 Os de `organizations` (`list/`, `create/`, `detail/`, `rename/`, `members/`, `invite/`, `leave/`, `transfer/` e `delete/`) e os arquivos da raiz dela estão em [Organizações](organizacoes.md). Os de `tasks` (`list/`, `create/`, `detail/`, `edit/` e `delete/`), a pasta `form/` e os arquivos da raiz dela, em [Tarefas](tarefas.md).
 
 - Cada fluxo tem as Server Actions dele num `actions.ts` próprio, e os arquivos de dados, os componentes, o estado do formulário e as mensagens dos erros da API ao lado.
 - Um fluxo não importa outro. O que dois fluxos dividem fica num arquivo na raiz da feature, sem pasta `shared/`, e esse arquivo não importa de um fluxo. Em `auth`, a raiz tem:
-  - `account-fields.ts`: as mensagens do campo de email e os limites da senha nova, que os formulários importam no navegador;
+  - `account-fields.ts`: as mensagens do campo de email, que os formulários importam no navegador;
   - `account-schemas.ts`: o `emailSchema`, do Zod, que só as Server Actions importam. Fica fora de `account-fields.ts` para o Zod não entrar no bundle do navegador;
   - `link-request-problems.ts`: as mensagens de quando se pede um link de novo, e `isRefusedLinkToken()`, que reconhece o token recusado de um link;
   - `auth-page.tsx` e `auth-links.tsx`: o `AuthPage`, o título, a descrição e o conteúdo de uma página de conta, sem cartão, o `AUTH_ACTION_CLASS`, do botão principal, e os `AuthLinks`, os links abaixo dele. Veja [Páginas de conta](paginas-de-conta.md#o-layout).
+
+  Em `account`, a raiz tem o que as três abas dividem: `account-area.tsx`, `account-header.tsx` e `account-tabs.tsx`, a moldura; `account-tab.tsx`, a página de uma aba; `account-notice.tsx`, o aviso da aba; `account-no-script.tsx`; `account-dialog-error.tsx`, o erro dentro de um diálogo; `end-refused-session.tsx`; e `redirect-to-account.ts`.
+
+  O que duas features dividem não fica em nenhuma delas: a regra do Nome da conta, que o cadastro (`auth`) e o Perfil (`account`) usam, a da senha nova, do cadastro, da redefinição e da troca de senha, e o hook `useFieldValue()`, dos formulários do nome da organização e do Perfil, ficam em `src/lib/form/` (`account-name.ts`, `new-password.ts` e `use-field-value.ts`).
 
   Em `organizations`, o campo Nome saiu de `rename/` para `organization-name.ts`, na raiz, quando o fluxo `create/` passou a usá-lo: a regra `flow-not-to-flow` reprova um fluxo importando do outro.
 
@@ -82,20 +90,20 @@ O porquê está no [ADR 0022](../../adr/0022-organizar-o-web-por-feature-de-domi
 
 ## Caminhos com aviso ou com token
 
-Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fica em `src/lib/navigation.ts`, agrupado pela página de destino. Assim se vê, num arquivo só, o que cada página precisa saber mostrar: os avisos de `/account` vêm de `auth` e de `invitations`. Um link simples, como `'/login'`, continua escrito onde é usado. O caminho do login com `next`, `loginPath()`, fica com a sessão, em `src/lib/session/safe-next.ts`.
+Todo caminho que uma feature monta com um aviso (`?notice=`) ou com um token fica em `src/lib/navigation.ts`, agrupado pela página de destino. Assim se vê, num arquivo só, o que cada página precisa saber mostrar: os avisos de `/account` vêm de `auth`, de `invitations` e da própria `account`. Um link simples, como `'/login'`, continua escrito onde é usado. O caminho do login com `next`, `loginPath()`, fica com a sessão, em `src/lib/session/safe-next.ts`.
 
 | Destino | O que `navigation.ts` exporta |
 |---|---|
 | `/accept-invitation` | `invitationPath(token)` |
-| `/account` | `EMAIL_VERIFIED_ACCOUNT_PATH` e `invitationAcceptedPath(organizationId)`, com os nomes dos avisos |
-| `/login` | `REGISTERED_LOGIN_PATH` e `PASSWORD_RESET_LOGIN_PATH`, com os nomes dos avisos |
+| `/account` e as abas dela | `accountTabPath(tab, params?)`, o caminho de uma aba, e o tipo `AccountTabName`; `EMAIL_VERIFIED_ACCOUNT_PATH`, `invitationAcceptedPath(organizationId)` e `PROFILE_SAVED_PATH`, para a aba Perfil; `PASSWORD_CHANGED_PATH`, `SESSION_ENDED_PATH` e `OTHER_SESSIONS_ENDED_PATH`, para a aba Segurança; com os nomes dos avisos |
+| `/login` | `REGISTERED_LOGIN_PATH`, `PASSWORD_RESET_LOGIN_PATH` e `ACCOUNT_DELETED_LOGIN_PATH`, com os nomes dos avisos |
 | `/organizations` | `leftOrganizationPath(name)` e `organizationDeletedPath(name)`, com os nomes dos avisos |
 | `/organizations/[organizationId]` e as abas dela | `organizationTabPath(organizationId, tab, params?)`, o caminho de uma aba, e o tipo `OrganizationTabName`; `organizationCreatedPath(organizationId, name)` e `organizationSavedPath()`, para a aba Geral; `memberRemovedPath()` e `roleChangedPath()`, para a aba Membros; `invitationSentPath(organizationId, tab, email)`, para a aba de onde o convite saiu; `invitationResentPath()` e `invitationCancelledPath()`, para a aba Convites; `ownershipTransferredPath()`, para a Zona de perigo; e `actionRefusedPath(organizationId, tab, problemCode, email?)`, que troca a aba pela Geral num `forbidden`; todos com os nomes dos avisos |
 | `/register` | `invitationRegisterPath(token)` |
 | `/tasks` | `taskDeletedPath(title)` e `TASK_GONE_PATH`, com os nomes dos avisos |
 | `/tasks/[taskId]` | `taskCreatedPath(taskId, title)`, `taskSavedPath(taskId)` e `taskActionRefusedPath(taskId, problemCode)`, com os nomes dos avisos |
 
-Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso o confere com `hasNotice()`; em `/login`, ele entra no `NOTICES` de `features/auth/login/login-notice.tsx`; na área de uma organização, no `noticeOf()` de `features/organizations/organization-notice.tsx`; na lista de organizações, no `organizationListNoticeOf()` de `features/organizations/list/organization-list-notice.ts`; na página de uma tarefa, no `NOTICES` de `features/tasks/detail/task-notice.tsx`; na lista de tarefas, no `taskListNoticeOf()` de `features/tasks/list/task-list-notice.ts`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas), [Avisos da página](organizacoes.md#avisos-da-página) e [Avisos](tarefas.md#avisos), das tarefas. O link simples para uma tarefa é o `taskPath()`, da feature, e o da edição dela, o `taskEditPath()`: `?edit=1` é um modo da página, e não um aviso.
+Um aviso novo entra no grupo da página de destino, com o nome (`*_NOTICE`) e o caminho. Em `/account`, o componente do aviso de outra feature o confere com `hasNotice()`, e o da própria área da conta entra no `noticeOf()` de `features/account/account-notice.tsx`; em `/login`, ele entra no `NOTICES` de `features/auth/login/login-notice.tsx`; na área de uma organização, no `noticeOf()` de `features/organizations/organization-notice.tsx`; na lista de organizações, no `organizationListNoticeOf()` de `features/organizations/list/organization-list-notice.ts`; na página de uma tarefa, no `NOTICES` de `features/tasks/detail/task-notice.tsx`; na lista de tarefas, no `taskListNoticeOf()` de `features/tasks/list/task-list-notice.ts`. Veja [Avisos entre páginas](paginas-de-conta.md#avisos-entre-páginas), [Avisos da página](organizacoes.md#avisos-da-página) e [Avisos](tarefas.md#avisos), das tarefas. O link simples para uma tarefa é o `taskPath()`, da feature, e o da edição dela, o `taskEditPath()`: `?edit=1` é um modo da página, e não um aviso.
 
 ## Regras do dependency-cruiser
 
@@ -151,18 +159,19 @@ Um `AbortSignal.timeout()` antes do `fetch` não quebra a pré-renderização. `
 
 O que chega por streaming, dentro de `<Suspense>`, não aparece sem JavaScript: o HTML traz o fallback, e um script troca o conteúdo depois. Uma rota que precisa mostrar dados da API sem JavaScript é uma rota bloqueante: lê os dados fora de `<Suspense>`, e o servidor só responde depois de lê-los.
 
-A única hoje é a [área de uma organização](organizacoes.md#área-da-organização), `/organizations/[organizationId]` e as abas dela: o cabeçalho, as abas, o formulário do nome e as listas vêm no HTML.
+Há duas hoje. A [área de uma organização](organizacoes.md#área-da-organização), `/organizations/[organizationId]` e as abas dela: o cabeçalho, as abas, o formulário do nome e as listas vêm no HTML. E a [área da conta](paginas-de-conta.md#área-da-conta), `/account` e as abas dela: o cabeçalho, as abas, os formulários do nome e da senha, as sessões e o cartão de excluir a conta.
 
 | O que a rota faz | Detalhe |
 |---|---|
 | Exporta `instant = false` | Do `layout.tsx` e de cada `page.tsx`: o do layout não vale para as páginas abaixo dele. É como o Next aceita o dado dinâmico fora de `<Suspense>`. |
-| Lê os dados fora de `<Suspense>` | A organização, no layout e na página, e a primeira página de cada lista. As páginas seguintes de uma lista vêm por uma Server Action. |
+| Lê os dados fora de `<Suspense>` | Na área da organização, a organização, no layout e na página, e a primeira página de cada lista; as páginas seguintes de uma lista vêm por uma Server Action. Na área da conta, a conta, as sessões e a prévia da exclusão. |
 | Continua chamando `await connection()` | A regra do componente que lê a API não muda. |
 
 O que ela custa:
 
 - **Sem fallback.** Abrir a rota, ou navegar entre as páginas dela, espera a API, sem `Skeleton`.
 - **O `notFound()` responde HTTP 200**, e não 404: a conferência roda depois de a resposta começar. A página não encontrada leva a meta `robots` em `noindex`, e sem JavaScript sai em branco, porque o Next a mostra pelo navegador.
+- **Um `redirect()` depois de a resposta começar precisa de um `<Suspense>` em volta.** Fora dele, um navegador sem JavaScript recebe a página de erro do Next no lugar do destino. Na área da conta, a ida ao login de uma aba sem sessão (`AccountTab`) e a ida a `/session/end` de um pedaço que recebeu 401 (`EndRefusedSession`) saem de um componente dentro de `<Suspense>`, sem fallback: ali o Next manda um redirecionamento que também funciona sem JavaScript. Na área da organização, a mesma ida sai fora de `<Suspense>`.
 - **O layout não renderiza de novo entre as páginas irmãs.** O que ele mostra da URL é lido no navegador, como a aba marcada, e uma Server Action que muda o que ele mostra chama `refresh()` antes do `redirect()`.
 
 É uma exceção, e não um segundo padrão: uma página nova fica com o `<Suspense>`, e só vira bloqueante quando precisa aparecer sem JavaScript com dados da API. O porquê está no [ADR 0024](../../adr/0024-servir-a-area-da-organizacao-como-rota-bloqueante.md).

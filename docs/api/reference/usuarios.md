@@ -1,6 +1,6 @@
 # Usuários
 
-Referência da feature `users`: as rotas, a tabela, o que o `UsersService` oferece às outras features, os erros e o comando que promove um usuário a administrador. Cadastro e login estão em [Autenticação](autenticacao.md).
+Referência da feature `users`: as rotas, a tabela, o nome da conta, o que o `UsersService` oferece às outras features, os erros e o comando que promove um usuário a administrador. Cadastro e login estão em [Autenticação](autenticacao.md).
 
 ## Rotas
 
@@ -9,14 +9,16 @@ Ficam sob `/api/v1` e exigem a sessão.
 | Rota | Quem pode | Resposta | Erros |
 |---|---|---|---|
 | `GET /users/me` | Qualquer usuário autenticado | 200 com o usuário autenticado | 401 |
+| `PATCH /users/me` | Qualquer usuário autenticado, com o email verificado ou não | 200 com o usuário, já com o nome novo | 400 `validation_error`, 401 |
 | `GET /users` | `admin` | 200 com `{ items, nextCursor }` | 400 `validation_error`, 401, 403 `forbidden` |
 
-Um usuário, nas duas rotas:
+Um usuário, nas três rotas:
 
 ```json
 {
   "id": "0198c0de-0000-7000-8000-000000000001",
   "email": "ana@example.com",
+  "name": "Ana Souza",
   "emailVerified": false,
   "role": "user",
   "createdAt": "2026-12-01T12:00:00.000Z",
@@ -25,8 +27,10 @@ Um usuário, nas duas rotas:
 ```
 
 - A resposta é montada por `toUserResponse`, de `apps/api/src/users/users.mapper.ts`, que lista os campos um a um: o hash da senha nunca sai, e um campo novo da conta só aparece depois de listado no mapper.
-- O formato vem de `userResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `UserResponse`. O tipo `UserResponse` é inferido dele, e as duas rotas e o cadastro o declaram no [OpenAPI](pipeline-http.md#o-que-entra-no-documento); a lista, com `pageResponseSchema(userResponseSchema)`. As datas saem como texto ISO 8601.
+- O formato vem de `userResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `UserResponse`. O tipo `UserResponse` é inferido dele, e as três rotas e o cadastro o declaram no [OpenAPI](pipeline-http.md#o-que-entra-no-documento); a lista, com `pageResponseSchema(userResponseSchema)`. As datas saem como texto ISO 8601.
 - `GET /users/me` devolve a conta que a autenticação já carregou do banco na requisição.
+- `PATCH /users/me` recebe `{ "name" }` e grava o [nome da conta](#nome-da-conta). O corpo é validado por `updateMeSchema`, de `users.schemas.ts`; a rota usa `@Can.Anyone()` e não pede o email verificado, porque o nome é da própria conta.
+- `name` é `null` na conta que ainda não tem nome.
 - `GET /users` lista as contas em ordem de criação e aceita `?limit=&cursor=`; veja [Paginação](banco-de-dados.md#paginação). Quem não é `admin` recebe 403 antes de a query ser validada.
 - Quem pode listar é decidido por `UsersPolicy.list`; veja [Autorização](autorizacao.md#policies).
 
@@ -39,12 +43,29 @@ Declarada em `apps/api/src/users/users.table.ts`.
 | `id` | `uuid` | Chave primária, gerada pelo banco com `uuidv7()`. |
 | `email` | `text` | Obrigatório e único (`users_email_unique`). Só em minúsculas (`users_email_lower_check`). |
 | `password_hash` | `text` | Obrigatório. |
+| `name` | `text` | Opcional. `null` na conta criada antes de o nome existir, até ela gravar um. Criada pela migration `20261216141648_add_name_to_users`. |
 | `email_verified` | `boolean` | Obrigatório; `false` por padrão. |
 | `role` | `text` | `user` ou `admin` (`users_role_check`); `user` por padrão. |
 | `created_at` | `timestamptz` | Obrigatório; hora do banco na criação. |
 | `updated_at` | `timestamptz` | Obrigatório; hora do banco na criação e em toda atualização feita pelo repositório. |
 
 O arquivo também exporta o tipo `User` (uma linha da tabela, com os campos em camelCase), `USER_ROLES` e `UserRole`. O tipo `User` inclui o hash da senha e fica dentro da feature: o `UsersService` nunca o devolve.
+
+## Nome da conta
+
+O nome é como a pessoa se chama: de 1 a 100 caracteres, com os espaços das pontas tirados antes de contar. A regra é `accountNameSchema`, de `apps/api/src/users/users.mapper.ts`, um arquivo público da feature, para o cadastro em `auth` usar a mesma; veja [Cadastro](autenticacao.md#cadastro).
+
+- `PATCH /users/me` responde 400 `validation_error` para o nome vazio, só de espaços, ausente, `null` ou com mais de 100 caracteres.
+- Depois de gravado, o nome não volta a ficar vazio: nenhuma rota o apaga.
+- O nome não identifica ninguém: duas contas podem ter o mesmo. Por isso o email vai junto em toda resposta e em todo email que cita uma pessoa.
+
+### A pessoa nas respostas
+
+Uma conta dentro de outro recurso (um membro, o autor ou o responsável de uma tarefa, quem enviou um convite) sai como `{ id, email, name }`, pelo `personSchema` do mesmo arquivo. `name` é `null` na conta sem nome; a API não põe o email no lugar.
+
+### A pessoa nos emails
+
+`personLabel({ name, email })`, de `users.service.ts`, escreve `Ana Souza (ana@example.com)` para a conta com nome e só `ana@example.com` para a conta sem. É o que os emails de convite, de remoção e de transferência usam; veja [Email](email.md#templates).
 
 ## Email
 
@@ -58,20 +79,28 @@ O banco recusa um email com maiúsculas, com o erro `23514` do PostgreSQL. O rep
 
 | Método | Resultado | Erro |
 |---|---|---|
-| `create({ email, passwordHash })` | A conta criada, com `role: 'user'` e `emailVerified: false`. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
+| `create({ email, passwordHash, name?, emailVerified? })` | A conta criada, com `role: 'user'`. Sem `name`, a conta fica sem nome; sem `emailVerified`, com o email não verificado. | `EmailAlreadyRegisteredError` quando o email já tem conta. |
+| `rename(id, name)` | A conta, com o nome novo. Espera o nome já validado por `accountNameSchema`. | `UserNotFoundError` quando a conta não existe. |
 | `findById(id)` | A conta, ou `undefined`. | |
 | `list({ limit, cursor? })` | Uma página de contas, em ordem de criação: `{ items, nextCursor }`. | |
 | `findCredentialsByEmail(email)` | `{ id, email, passwordHash }` da conta com o email, ou `undefined`. | |
+| `findCredentialsById(id)` | O mesmo, pela chave da conta. | |
 | `setPasswordHash(id, passwordHash)` | Nada; troca o hash da senha da conta. | |
+| `replacePasswordHash(id, currentHash, passwordHash)` | `true` se trocou o hash; `false` se o hash da conta já não é `currentHash`, porque outra requisição o trocou antes. | |
 | `markEmailVerified(id, email)` | `true` se marcou `emailVerified` na conta; `false` se a conta não existe ou o email dela não é mais `email`. | |
+| `delete(id)` | `true` se excluiu a conta; `false` se ela já não existe. | |
 | `promoteToAdmin(email)` | A conta, agora com `role: 'admin'`. | `UserNotFoundError` quando nenhuma conta tem o email. |
 
 O arquivo do service exporta dois tipos:
 
-- `UserAccount`: o usuário sem o hash da senha (`id`, `email`, `emailVerified`, `role`, `createdAt`, `updatedAt`). É o que `create`, `findById`, `list` e `promoteToAdmin` devolvem e o tipo do usuário autenticado; veja [Autenticação](autenticacao.md#usuário-autenticado). Uma coluna nova da tabela só aparece nele depois de listada em `toUserAccount`.
-- `UserCredentials`: `{ id, email, passwordHash }`, só para conferir ou redefinir uma senha. O `email` é o que a conta tem gravado. `findCredentialsByEmail` é o único método que entrega o hash.
+- `UserAccount`: o usuário sem o hash da senha (`id`, `email`, `name`, `emailVerified`, `role`, `createdAt`, `updatedAt`). É o que `create`, `rename`, `findById`, `list` e `promoteToAdmin` devolvem e o tipo do usuário autenticado; veja [Autenticação](autenticacao.md#usuário-autenticado). Uma coluna nova da tabela só aparece nele depois de listada em `toUserAccount`.
+- `UserCredentials`: `{ id, email, passwordHash }`, só para conferir ou redefinir uma senha. O `email` é o que a conta tem gravado. `findCredentialsByEmail` e `findCredentialsById` são os únicos métodos que entregam o hash.
 
-`create` grava só o email e o hash da senha. Qualquer outro campo do objeto recebido é ignorado: papel e verificação de email não são definidos na criação.
+`create` grava só o email, o hash da senha, o nome e a verificação de email. Qualquer outro campo do objeto recebido é ignorado: o papel não é definido na criação.
+
+`replacePasswordHash` é a escrita da troca de senha com a sessão aberta: o hash só muda se ainda for o que a requisição conferiu, e de duas trocas simultâneas só uma grava. `setPasswordHash` continua sendo a escrita da redefinição por link; veja [Autenticação](autenticacao.md#troca-de-senha).
+
+`delete` exclui a conta de vez. Quem o chama roda antes, na mesma transação, o `OrganizationsService.leaveAllForDeletion`: as chaves estrangeiras apagam os vínculos da conta sem conferir se ela é a única proprietária de alguma organização. Veja [Conta](conta.md#exclusão-da-conta).
 
 O email duplicado é decidido pela constraint única, não por uma consulta anterior: de dois cadastros simultâneos com o mesmo email, um cria a conta e o outro recebe `EmailAlreadyRegisteredError`.
 
@@ -90,10 +119,13 @@ O `UsersRepository`, de `apps/api/src/users/users.repository.ts`, é uma classe 
 
 | Método | Comportamento |
 |---|---|
-| `create({ email, passwordHash })` | Um `INSERT ... RETURNING`. A violação de `users_email_unique` vira `EmailAlreadyRegisteredError`, com o erro do driver em `cause`. Outros erros do banco passam como vieram. |
+| `create({ email, passwordHash, name?, emailVerified? })` | Um `INSERT ... RETURNING`, só com esses campos. A violação de `users_email_unique` vira `EmailAlreadyRegisteredError`, com o erro do driver em `cause`. Outros erros do banco passam como vieram. |
 | `findById(id)` e `findByEmail(email)` | Um `SELECT` pela chave primária ou pelo email, já em minúsculas. Devolvem a linha inteira, ou `undefined`. |
 | `findPage({ limit, cursor? })` | Um `SELECT` das contas com `id` maior que o cursor, em ordem de `id`, com uma linha a mais que o `limit`. Devolve `{ items, nextCursor }` com as linhas inteiras. |
 | `setPasswordHash(id, passwordHash)` | Um `UPDATE` do hash da senha. |
+| `replacePasswordHash(id, currentHash, passwordHash)` | Um `UPDATE ... WHERE id = ... AND password_hash = ... RETURNING`. Devolve `true` quando atualizou uma linha. |
+| `setName(id, name)` | Um `UPDATE ... RETURNING`. Devolve o usuário atualizado, ou `undefined` quando a conta não existe. |
+| `delete(id)` | Um `DELETE ... RETURNING`. Devolve `true` quando excluiu uma linha. As chaves estrangeiras apagam os vínculos da conta com organizações e deixam sem autor, sem responsável e sem remetente as tarefas e os convites dela. |
 | `setEmailVerified(id, email)` | Um `UPDATE ... WHERE id = ... AND email = ...`. Devolve `true` quando atualizou uma linha. |
 | `setRoleByEmail(email, role)` | Um `UPDATE ... WHERE email = ... RETURNING`. Devolve o usuário atualizado, ou `undefined` quando nenhuma conta tem o email. |
 
@@ -121,10 +153,11 @@ O email é normalizado pelo service. Só o primeiro argumento é lido. A mensage
 | Arquivo | Papel |
 |---|---|
 | `apps/api/src/users/users.module.ts` | `UsersModule`: registra o controller, o service, a policy e o repositório, e exporta o service. |
-| `apps/api/src/users/users.controller.ts` | As rotas `GET /users/me` e `GET /users`. |
+| `apps/api/src/users/users.controller.ts` | As rotas `GET /users/me`, `PATCH /users/me` e `GET /users`. |
+| `apps/api/src/users/users.schemas.ts` | `updateMeSchema`: o corpo de `PATCH /users/me`. |
 | `apps/api/src/users/users.policy.ts` | `UsersPolicy`: quem pode listar as contas. |
-| `apps/api/src/users/users.mapper.ts` | `userResponseSchema`, com exemplo, e `toUserResponse`: a resposta das rotas de `users` e do cadastro (`POST /auth/register`). |
-| `apps/api/src/users/users.service.ts` | `UsersService` e os tipos `UserAccount` e `UserCredentials`. |
+| `apps/api/src/users/users.mapper.ts` | `userResponseSchema`, com exemplo, e `toUserResponse`: a resposta das rotas de `users` e do cadastro (`POST /auth/register`). Também `accountNameSchema`, a regra do nome, e `personSchema`, a pessoa dentro de outro recurso. |
+| `apps/api/src/users/users.service.ts` | `UsersService`, os tipos `UserAccount` e `UserCredentials` e `personLabel`. |
 | `apps/api/src/users/users.repository.ts` | `UsersRepository`. |
 | `apps/api/src/users/users.table.ts` | Tabela `users` e os tipos `User` e `UserRole`. |
 | `apps/api/src/users/users.errors.ts` | Erros de domínio. |

@@ -72,23 +72,23 @@ O `OrganizationSwitcher` fica no topo do menu lateral. O comportamento da troca,
 
 ## Menu da conta
 
-O `UserMenu`, de `features/auth/user-menu/user-menu.tsx`, fica no rodapé do menu lateral. Ele lê a conta com `getSessionToken()` e `fetchUser()`, e entrega o email ao `UserMenuButton`, de `user-menu-button.tsx`.
+O `UserMenu`, de `features/auth/user-menu/user-menu.tsx`, fica no rodapé do menu lateral. Ele lê a conta com `getSessionToken()` e `fetchUser()`, e entrega o nome e o email ao `UserMenuButton`, de `user-menu-button.tsx`.
 
 | Situação | O botão mostra |
 |---|---|
-| A API respondeu com a conta | A inicial do email, em maiúscula, no avatar, e o email. Nome acessível: "Menu da conta: `<email>`". |
-| A API não respondeu | Um ícone no avatar, sem o email. Nome acessível: "Menu da conta". O **Sair** continua funcionando. |
+| A API respondeu com a conta | O avatar de duas letras, pelo [`PersonAvatar`](componentes.md#pessoas-e-organizações), o nome e, abaixo dele, o email, cada um cortado com reticências quando não cabe. Sem nome, "Sem nome" em cinza no lugar dele. Nome acessível: "Menu da conta: `<nome> <email>`", como "Menu da conta: Ana Souza ana@example.com". |
+| A API não respondeu | Um ícone no avatar, sem o nome e sem o email. Nome acessível: "Menu da conta". O **Sair** continua funcionando. |
 | Sem sessão, ou a API recusou a sessão (401) | Nada: a página, que é fechada, leva ao login. |
 
 O menu abre para cima e tem:
 
 | Item | O que faz |
 |---|---|
-| **Conta** | Leva a `/account`. |
+| **Conta** | Leva a `/account`, a [área da conta](paginas-de-conta.md#área-da-conta). |
 | **Tema** | Abre o submenu Claro, Escuro e Sistema; veja [Tema](tema.md). |
 | **Sair** | Envia o formulário da ação `logout`, que encerra a sessão e leva ao login com `next=/`; veja [Login e logout](sessao.md#login-e-logout). |
 
-A conta ainda não tem nome na API, só o email: por isso o avatar usa a inicial do email.
+Depois de a conta salvar o nome no [Perfil](paginas-de-conta.md#aba-perfil), o menu aparece com o nome novo: a ação chama `refresh()` antes de redirecionar.
 
 ## Recolher o menu lateral
 
@@ -160,11 +160,11 @@ Abaixo de 768px de largura (`MOBILE_QUERY`, de `src/hooks/use-mobile.ts`), o men
 
 | Situação | O que aparece |
 |---|---|
-| Com sessão | O título "Olá!", o email da conta abaixo dele, e o link **Ver a saúde da API**, com "Mostra se a API está no ar e responde.", que leva a `/health`. |
+| Com sessão | O título "Olá, `<primeiro nome>`!", com a primeira palavra do nome da conta, ou "Olá!" para uma conta sem nome, o email da conta abaixo dele, e o link **Ver a saúde da API**, com "Mostra se a API está no ar e responde.", que leva a `/health`. |
 | A API não responde | "Olá!", sem o email, e o link. O shell continua de pé. |
 | A API recusa a sessão (401) | Vai para `/session/end`, que apaga o cookie e leva ao login. |
 
-- **O `HomeGreeting`**, de `features/home/home-greeting.tsx`, faz a checagem de `getCurrentUser()` com `getSessionToken()` e `fetchUser()`, menos o erro da API fora do ar: como o menu da conta, ele só perde o email. A view é o `HomeGreetingView`, testada no Vitest.
+- **O `HomeGreeting`**, de `features/home/home-greeting.tsx`, faz a checagem de `getCurrentUser()` com `getSessionToken()` e `fetchUser()`, menos o erro da API fora do ar: como o menu da conta, ele só perde o nome e o email. A view é o `HomeGreetingView`, testada no Vitest.
 - **Enquanto a conta é lida,** o `HomeGreetingSkeleton` mostra dois blocos do tamanho do título e do email.
 
 ## Testes

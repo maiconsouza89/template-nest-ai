@@ -28,11 +28,13 @@ Uma tarefa, em todas as respostas:
   "dueAt": "2026-12-25T02:59:00.000Z",
   "author": {
     "id": "0198c0de-0000-7000-8000-000000000001",
-    "email": "ana@example.com"
+    "email": "ana@example.com",
+    "name": "Ana Souza"
   },
   "assignee": {
     "id": "0198c0de-0000-7000-8000-000000000003",
-    "email": "bia@example.com"
+    "email": "bia@example.com",
+    "name": null
   },
   "createdAt": "2026-12-01T12:00:00.000Z",
   "updatedAt": "2026-12-01T12:00:00.000Z"
@@ -41,8 +43,8 @@ Uma tarefa, em todas as respostas:
 
 - A resposta é montada por `toTaskResponse`, de `apps/api/src/tasks/tasks.mapper.ts`, que lista os campos um a um: uma coluna nova só aparece depois de listada no mapper.
 - O formato vem de `taskResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `TaskResponse`. O tipo `TaskResponse` é inferido dele, e o controller o declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) em cada rota: `@ApiCreatedResponse` na criação, `@ApiOkResponse` na leitura e na alteração, `pageResponseSchema(taskResponseSchema, z.string())` na lista e `@ApiNoContentResponse` na exclusão. As datas saem como texto ISO 8601.
-- `author` é a conta que criou a tarefa, como `{ id, email }`. Vem `null` depois que essa conta é excluída, e continua vindo, com o email, depois que ela sai da organização.
-- `assignee` é o [responsável](#responsável), como `{ id, email }`, ou `null` quando a tarefa não tem um.
+- `author` é a conta que criou a tarefa, como `{ id, email, name }`, o formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas): `name` é `null` na conta sem nome. Vem `null` depois que essa conta é excluída, e continua vindo, com o email e o nome, depois que ela sai da organização.
+- `assignee` é o [responsável](#responsável), no mesmo formato, ou `null` quando a tarefa não tem um.
 - A resposta não tem `createdBy` nem `assigneeId`: o `id` de cada conta vem dentro de `author` e de `assignee`.
 - A organização não aparece na resposta: é a do caminho.
 - `description` e `dueAt` vêm `null` quando a tarefa não os tem.
@@ -156,7 +158,7 @@ Quem decide é o banco, e não uma consulta antes da escrita: uma participação
 
 As tarefas pertencem à organização, não a quem as criou nem a quem as faz:
 
-- Quem sai ou é removido da organização deixa as tarefas que criou nela, e continua sendo o `author` delas, com o email. Passa a receber 404 `organization_not_found` nas rotas dela.
+- Quem sai ou é removido da organização deixa as tarefas que criou nela, e continua sendo o `author` delas, com o email e o nome. Passa a receber 404 `organization_not_found` nas rotas dela.
 - As tarefas de que ele era o responsável, nessa organização, ficam com `assignee` `null`. As de outras organizações de que ele ainda é membro não mudam.
 - Quando a conta é excluída, as tarefas ficam, com `author` `null` nas que ela criou e `assignee` `null` nas que ela fazia.
 - Quando a [organização é excluída](organizacoes.md#excluir-a-organização), as tarefas vão junto, com ou sem responsável, e ninguém é avisado.

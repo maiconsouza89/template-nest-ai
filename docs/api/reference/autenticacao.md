@@ -1,6 +1,6 @@
 # Autenticação
 
-Referência do cadastro, do login, da sessão, do logout, da verificação de email, da redefinição de senha e de como as rotas são protegidas. A autenticação usa o pacote `@nestjs/authentication`: o `SignInService` e o `SessionCookieProvider` para a sessão, o `EmailVerificationService` para a verificação de email e o `PasswordResetService` para a redefinição de senha. O porquê está no [ADR 0023](../../adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md).
+Referência do cadastro, do login, da sessão, do logout, da verificação de email, da redefinição e da troca de senha e de como as rotas são protegidas. As rotas com que a conta logada cuida da própria segurança (trocar a senha, ver e encerrar sessões, excluir a conta) estão em [Conta](conta.md). A autenticação usa o pacote `@nestjs/authentication`: o `SignInService` e o `SessionCookieProvider` para a sessão, o `EmailVerificationService` para a verificação de email e o `PasswordResetService` para a redefinição de senha. O porquê está no [ADR 0023](../../adr/0023-guardar-a-sessao-do-navegador-no-banco-da-api.md).
 
 ## Rotas
 
@@ -8,7 +8,7 @@ Ficam sob `/api/v1`.
 
 | Rota | Acesso | Body | Resposta | Erros |
 |---|---|---|---|---|
-| `POST /auth/register` | Pública | `{ email, password, organizationName }` ou `{ email, password, invitationToken }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests`; com `invitationToken`, também 403 `invitation_email_mismatch` e 422 `invalid_invitation_token` |
+| `POST /auth/register` | Pública | `{ name, email, password, organizationName? }` ou `{ name, email, password, invitationToken }` | 201 com a conta, no mesmo formato de [`GET /users/me`](usuarios.md#rotas): `{ id, email, name, emailVerified, role, createdAt, updatedAt }` | 400 `validation_error`, 409 `email_already_registered`, 429 `too_many_requests`; com `invitationToken`, também 403 `invitation_email_mismatch` e 422 `invalid_invitation_token` |
 | `POST /auth/login` | Pública | `{ email, password }` | 200 com a conta, no formato de `GET /users/me`, e o cookie da sessão em `Set-Cookie` | 400 `validation_error`, 401 `invalid_credentials`, 403 de outra origem, 429 `too_many_requests` |
 | `POST /auth/logout` | Qualquer usuário autenticado | nenhum | 204, sem corpo, com o `Set-Cookie` que apaga o cookie | 401 `missing_credentials`, 403 de outra origem |
 | `POST /auth/email/verify` | Pública | `{ token }` | 200 com `{ "emailVerified": true }` | 400 `validation_error`, 422 `invalid_email_verification_token` |
@@ -30,17 +30,20 @@ O login responde a conta, e a sessão vai só no `Set-Cookie`. As rotas sem corp
 
 ### Cadastro
 
+- `name`: o [nome da conta](usuarios.md#nome-da-conta), obrigatório nas duas formas: de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. Ausente, vazio, só de espaços ou longo demais responde 400 `validation_error`.
 - `email`: um endereço válido, de até 254 caracteres. É gravado sem espaços nas pontas e em minúsculas; veja [Usuários](usuarios.md#email).
 - `password`: de 12 a 128 caracteres, contados como o JavaScript conta (`String.length`): um emoji conta dois. Não há regra de mistura de letras, números e símbolos.
-- O body tem uma de duas formas, nunca as duas nem nenhuma: com `organizationName`, a conta nasce dona de uma organização nova; com `invitationToken`, nasce membro da organização do convite. Veja [Cadastro a convite](#cadastro-a-convite). Os dois campos juntos, ou nenhum, respondem 400 `validation_error`.
-- `organizationName`: de 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. É o nome da organização criada com a conta; veja [Organizações](organizacoes.md).
+- O body tem uma de duas formas, nunca as duas: sem `invitationToken`, a conta nasce dona de uma organização nova; com ele, nasce membro da organização do convite. Veja [Cadastro a convite](#cadastro-a-convite).
+- `organizationName`: opcional. De 1 a 100 caracteres, sem contar os espaços das pontas, que são removidos. É o nome da organização criada com a conta; sem ele, ela se chama "Minha organização" (`DEFAULT_ORGANIZATION_NAME`, em `auth.service.ts`). Vazio, só de espaços ou longo demais responde 400. Veja [Organizações](organizacoes.md).
+- **Cada forma recusa o campo da outra.** `organizationName` e `invitationToken` juntos respondem 400 `validation_error`, com um erro em cada um dos dois campos. O schema é um `z.xor` em que cada ramo declara o campo do outro como `z.never().optional()`: sem isso, com `organizationName` opcional, o body de um convite casaria também com o primeiro ramo. No OpenAPI, o campo recusado aparece com `not: {}`.
 - `invitationToken`: o token do link do convite, de 1 a 512 caracteres, como no aceite.
 - O `PasswordHasher` recusa uma senha que passa de 4096 bytes depois da normalização NFKC, o que só acontece com caracteres que a normalização expande. O schema não confere isso: o cadastro responde 500, e a redefinição, 422 `invalid_password_reset_token`, sem gastar o token.
-- Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e, com `organizationName`, `emailVerified: false`.
+- Qualquer outro campo do body é ignorado: a conta nasce com `role: 'user'` e, sem `invitationToken`, `emailVerified: false`.
 - O banco guarda só o hash da senha, feito com scrypt pelo `PasswordHasher` do pacote.
 - A conta, a organização e o vínculo da conta como `owner` dela são gravados num único `@Transactional()` (`OrganizationsService.createWithOwner`): quando qualquer escrita falha, nenhuma fica. O hash da senha é feito antes de a transação abrir.
 - **O 409 `email_already_registered` revela que o endereço tem conta.** É um desvio consciente da recomendação da OWASP, de responder igual para um email novo e um já cadastrado. O que o contém é o limite de 10 cadastros por minuto por IP. O motivo é o login automático depois do cadastro, no [web](../../web/reference/paginas-de-conta.md#cadastro): uma resposta sempre igual não diria ao cliente se a conta foi criada. A resposta genérica (sempre 202, com um aviso por email ao dono de um endereço já cadastrado) fica para quando um projeto precisar esconder quem tem conta, e exige abrir mão do login automático.
-- Depois de criar a conta, o cadastro com `organizationName` envia o email de verificação, fora da transação, e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Email no cadastro](#email-no-cadastro).
+- **O cadastro não abre sessão.** Quem se cadastra chama o login em seguida, e é o login que grava a sessão; veja [Login](#login).
+- Depois de criar a conta, o cadastro sem convite envia o email de verificação, fora da transação, e só então responde. Uma falha no envio não desfaz o cadastro. Veja [Email no cadastro](#email-no-cadastro).
 
 #### Cadastro a convite
 
@@ -66,7 +69,8 @@ Com `invitationToken`, o cadastro aceita o convite junto: quem foi convidado e n
 - Email inexistente e senha errada recebem a mesma resposta, 401 `invalid_credentials`, no mesmo tempo: sem conta, a senha é conferida contra um hash fictício.
 - Com a senha certa, o `AuthService` lê a conta e só então abre a sessão, pelo `SignInService.signIn()`. O pacote grava a sessão no banco e põe o cookie na resposta; veja [Sessão](#sessão).
 - **A sessão que a requisição trazia termina.** Um login com o cookie de outra sessão, da mesma conta ou de outra, apaga aquela sessão e abre uma nova, contra fixação de sessão. Um login recusado não mexe nela.
-- Cada login abre uma sessão. Dois logins da mesma conta, em dois navegadores, são duas sessões independentes.
+- Cada login abre uma sessão. Dois logins da mesma conta, em dois navegadores, são duas sessões independentes. A conta as vê e encerra pelas [rotas de sessões](conta.md#sessões).
+- A sessão guarda o user agent e o IP da requisição que a abriu; veja [O que a sessão guarda](#o-que-a-sessão-guarda).
 - Um login que chega de outra origem (com `Origin` ou `Sec-Fetch-Site` de outro site) recebe 403, e nenhuma sessão é aberta; veja [Outra origem](#outra-origem).
 - O login não refaz o hash. Uma mudança no custo do `PasswordHasher` vale só para senhas novas ou redefinidas; as contas antigas seguem com o hash que têm.
 - Uma conta com o email não verificado faz login; veja [Verificação de email](#verificação-de-email).
@@ -85,6 +89,7 @@ Set-Cookie: __Host-sid=ZDAJLsyVBFLs9NJBYeKgqcyue0x1bC64z1gvvKVKvFo; Max-Age=6048
 {
   "id": "0198c0de-0000-7000-8000-000000000000",
   "email": "ana@example.com",
+  "name": "Ana Souza",
   "emailVerified": true,
   "role": "user",
   "createdAt": "2026-12-01T12:00:00.000Z",
@@ -105,8 +110,8 @@ Termina a sessão do cookie: ela é apagada do banco, e o cookie seguinte com o 
 - O valor é um token opaco, de 32 bytes aleatórios em base64url. O banco guarda só o SHA-256 dele, na tabela [`sessions`](#tabela-sessions): o token existe só no cookie.
 - **Dois prazos.** A sessão termina depois de 1 dia sem requisição (`idleTtl`) ou 7 dias depois do login, por mais que seja usada (`absoluteTtl`). Depois disso o usuário faz login de novo.
 - **A atividade é gravada no máximo uma vez por minuto** (`touchInterval`): uma requisição que chega até 1 minuto depois da última gravação não escreve no banco.
-- **Revogar é apagar.** O logout, a [redefinição de senha](#o-que-a-redefinição-faz) e uma conta apagada terminam a sessão na requisição seguinte: não há token que siga valendo até vencer.
-- O cookie não muda enquanto a sessão dura: o pacote não o regrava a cada requisição.
+- **Revogar é apagar.** O logout, a [redefinição de senha](#o-que-a-redefinição-faz), a [troca de senha](#troca-de-senha) (as outras sessões), o [encerramento](conta.md#sessões) pela própria conta e a [exclusão da conta](conta.md#exclusão-da-conta) terminam a sessão na requisição seguinte: não há token que siga valendo até vencer.
+- O cookie não muda enquanto a sessão dura: o pacote não o regrava a cada requisição. A exceção é a troca de senha, que dá à sessão um token novo.
 
 O cliente devolve o cookie em toda requisição a uma rota fechada:
 
@@ -116,6 +121,21 @@ Cookie: __Host-sid=ZDAJLsyVBFLs9NJBYeKgqcyue0x1bC64z1gvvKVKvFo
 ```
 
 O cliente da API é o [servidor do web](../../web/reference/sessao.md), que guarda o token no seu próprio cookie e o reenvia nesse header. O navegador não fala com a API.
+
+### O que a sessão guarda
+
+Toda sessão nova guarda, na coluna `metadata` da tabela [`sessions`](#tabela-sessions), o que a conta precisa para reconhecê-la depois:
+
+| Chave | Valor |
+|---|---|
+| `userAgent` | O header `User-Agent` da requisição que abriu a sessão, cortado em 512 caracteres. |
+| `ip` | O IP do cliente, o que a API resolve pelos [proxies confiáveis](pipeline-http.md#proxies-confiáveis). |
+
+- Quem preenche é `sessionMetadata`, de `apps/api/src/auth/session-metadata.ts`, registrada na opção `session.metadata` do `AuthenticationModule`, em `app.module.ts`. O pacote a chama em todo `signIn`, sem o `AuthService` passar nada.
+- Vale para toda abertura de sessão. Hoje só o login abre uma.
+- O que a requisição não traz fica de fora: sem `User-Agent`, não há a chave `userAgent`.
+- **Nenhum dos dois sai numa resposta.** A lista de sessões devolve só o nome do navegador e o do sistema, lidos do user agent; veja [Conta](conta.md#navegador-e-sistema).
+- **O user agent é o que o cliente declara.** Serve para a pessoa reconhecer as próprias sessões, e não prova nada. Quem chama a API é o servidor do web, que repassa o `User-Agent` do navegador; sem o repasse, toda sessão teria o user agent do Node. Veja [Sessão no web](../../web/reference/sessao.md).
 
 ### Outra origem
 
@@ -236,11 +256,28 @@ Como quem esqueceu a senha define outra.
 
 ### O aviso de senha alterada
 
-O `PasswordChangedNotifier`, de `apps/api/src/auth/password-changed.notifier.ts`, ouve o evento `password-reset` do pacote, em `AuthenticationEvents.events$`, e envia o email. O fluxo do pacote não muda.
+O `PasswordChangedNotifier`, de `apps/api/src/auth/password-changed.notifier.ts`, envia o email nos dois casos em que a senha muda: na redefinição, ouvindo o evento `password-reset` do pacote, em `AuthenticationEvents.events$`, sem mudar o fluxo do pacote; e na [troca de senha](#troca-de-senha), pelo método público `passwordChanged(userId)`, que o `AuthService` chama e que volta na hora, sem esperar o envio.
 
 - O email sai depois da resposta. Uma falha no envio vai para o log (`Could not mail that the password was changed`, com o `userId`); a senha nova continua valendo e a resposta da rota não muda.
 - Usa o template `password-changed`, com o assunto `Sua senha foi alterada`. A hora vai em UTC, com o dia por extenso. Veja [Email](email.md#templates).
 - Ao encerrar, a aplicação espera os envios em andamento.
+
+## Troca de senha
+
+A conta logada troca a própria senha em `POST /users/me/password`, uma rota da feature `account`; a rota, o body e os erros estão em [Conta](conta.md#trocar-a-senha). A regra é do `AuthService.changePassword`:
+
+1. Confere a senha atual contra o hash da conta. Sem credenciais, a senha é conferida contra um hash fictício, como no login. Senha errada: `InvalidPasswordError` (422 `invalid_password`), e nada muda.
+2. Grava o hash da senha nova por `UsersService.replacePasswordHash`, uma escrita condicional: só troca se o hash ainda for o que acabou de ser conferido. De duas trocas simultâneas, uma grava e a outra recebe o mesmo 422.
+3. Pede o [aviso de senha alterada](#o-aviso-de-senha-alterada), por `PasswordChangedNotifier.passwordChanged()`, logo depois da gravação: o que falhar adiante não impede o aviso de uma senha que já mudou.
+4. Dá um token novo à sessão da requisição, por `SignInService.rotateSession()`: a resposta leva o `Set-Cookie` novo, e o cookie antigo deixa de valer.
+5. Termina as outras sessões da conta, por `SessionService.revokeAll(userId, { except })`.
+
+- **Quem troca continua logado, e os outros saem.** É o contrário da [redefinição](#o-que-a-redefinição-faz), que termina todas as sessões e não faz login.
+- A senha nova segue as regras do [cadastro](#cadastro), pelo `newPasswordSchema`; a atual, só o teto de 1024 caracteres, como no login.
+- A senha nova pode ser igual à atual, e a conta com o email não verificado também troca.
+- A troca não mexe na verificação do email nem nos links de redefinição pendentes; um link pendente deixa de valer porque a senha mudou depois do envio. Veja [Token](#token).
+- Se a sessão da requisição terminou no meio (encerrada de outro navegador, ou rotacionada por outra troca), a senha fica trocada, as sessões da conta terminam, o aviso sai, e a resposta é 401 `missing_credentials`.
+- `AuthService.confirmPassword(userId, password)` é a mesma conferência, sem troca: é o que a [exclusão da conta](conta.md#exclusão-da-conta) chama antes de excluir.
 
 ## Armazenamento
 
@@ -252,7 +289,7 @@ Cada store se registra no pacote com `AuthenticationStorage.registerSource`, e s
 | `DrizzleEmailTokenStore` | `apps/api/src/auth/email-token.store.ts` | `{ emailTokens: this }` | Os tokens de email, das duas finalidades. |
 
 - Com `NODE_ENV=production`, a aplicação não sobe se as sessões ou os tokens de email fossem ficar em memória, isto é, sem o store registrado.
-- `user_id` não tem chave estrangeira para `users`, nas duas tabelas. As sessões e os tokens de uma conta apagada ficam até vencer e não servem para nada: a sessão de uma conta que não existe é apagada na requisição que a traz, e um token de email dela não confirma nem troca nada.
+- `user_id` não tem chave estrangeira para `users`, nas duas tabelas. A [exclusão da conta](conta.md#exclusão-da-conta) termina as sessões dela na mesma transação; as que sobrarem de uma conta apagada de outro jeito, e os tokens, ficam até vencer e não servem para nada: a sessão de uma conta que não existe é apagada na requisição que a traz, e um token de email dela não confirma nem troca nada.
 - Os vencidos saem pelo [job de limpeza](#job-de-limpeza).
 
 ### Tabela `sessions`
@@ -267,7 +304,7 @@ Declarada em `apps/api/src/auth/sessions.table.ts`, criada pela migration `20261
 | `expires_at` | O prazo absoluto, 7 dias depois do login. A atividade não o move. |
 | `last_active_at` | A última atividade gravada, de onde conta o prazo de inatividade. |
 | `mfa` | O segundo fator: `pending`, `verified` ou nulo (`sessions_mfa_check`). O template não usa segundo fator, e a coluna fica nula. |
-| `metadata` | Dados da sessão, como o navegador. O template não grava nenhum, e a coluna fica nula. |
+| `metadata` | O user agent e o IP da requisição que abriu a sessão; veja [O que a sessão guarda](#o-que-a-sessão-guarda). |
 
 - O store grava campos nomeados, e o pacote confere o vencimento ao ler: uma sessão vencida pode continuar na tabela até o job de limpeza.
 - A gravação da atividade é um `UPDATE` condicional: só move `last_active_at` para a frente, e só numa sessão que ainda existe. Uma sessão apagada por um logout continua apagada.
@@ -362,7 +399,7 @@ Um cookie que não vale conta como "sem credenciais", e não como erro: os naveg
 
 ## Limite de requisições
 
-O cadastro, o login, o reenvio do email de verificação e o pedido de redefinição de senha têm limite próprio, menor que o padrão; as outras rotas de `/auth` só têm o limite padrão. Os valores e o motivo de cada um estão em [Limites](pipeline-http.md#limites). Não há bloqueio de conta por tentativas de senha.
+O cadastro, o login, o reenvio do email de verificação e o pedido de redefinição de senha têm limite próprio, menor que o padrão; as outras rotas de `/auth` só têm o limite padrão. A troca de senha e a exclusão da conta, em `/users/me`, também têm limite próprio. Os valores e o motivo de cada um estão em [Limites](pipeline-http.md#limites). Não há bloqueio de conta por tentativas de senha.
 
 ## Nos testes
 
@@ -385,20 +422,21 @@ Para testar os emails no ambiente local, sem front end, veja [Testar os emails n
 | `apps/api/src/configure-app.ts` | Liga o `app.enableCsrfProtection()`; veja [Outra origem](#outra-origem). |
 | `apps/api/src/auth/auth.module.ts` | `AuthModule`: as rotas, o service, o provider, os stores, os handlers de email e o job de limpeza. |
 | `apps/api/src/auth/auth.controller.ts` | As rotas de `/auth`. |
-| `apps/api/src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash e cria a conta com a organização dela, por `OrganizationsService.createWithOwner`, e envia o link, ou a partir do convite, por `OrganizationsService.createFromInvitation`; confere a senha e abre a sessão no login; termina a sessão no logout; `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
+| `apps/api/src/auth/auth.service.ts` | `AuthService`: no cadastro, faz o hash e cria a conta com a organização dela, por `OrganizationsService.createWithOwner`, e envia o link, ou a partir do convite, por `OrganizationsService.createFromInvitation`; confere a senha e abre a sessão no login; termina a sessão no logout; `changePassword` e `confirmPassword`, da [troca de senha](#troca-de-senha); `verifyEmail`; `resendEmailVerification` apaga os links pendentes da conta e envia outro; `requestPasswordReset` e `resetPassword`. |
 | `apps/api/src/auth/auth.schemas.ts` | Schemas Zod dos bodies; o do cadastro é um `z.xor` das duas formas. |
-| `apps/api/src/auth/auth.mapper.ts` | Os schemas das respostas, com exemplo. |
-| `apps/api/src/auth/auth.errors.ts` | `InvalidEmailVerificationTokenError` e `InvalidPasswordResetTokenError`. |
+| `apps/api/src/auth/auth.mapper.ts` | Os schemas das respostas, com exemplo, e `newPasswordSchema`, a regra da senha nova, que a feature `account` também usa. |
+| `apps/api/src/auth/auth.errors.ts` | `InvalidEmailVerificationTokenError`, `InvalidPasswordResetTokenError` e `InvalidPasswordError`, o 422 `invalid_password` da troca de senha e da exclusão da conta. |
+| `apps/api/src/auth/session-metadata.ts` | `sessionMetadata`: o user agent e o IP que a sessão nova guarda. |
 | `apps/api/src/auth/session-auth.provider.ts` | `SessionAuthProvider`: autentica o cookie da sessão e carrega o usuário. Declara o tipo do usuário para o pacote. |
 | `apps/api/src/auth/email-verification.handler.ts` | `MailEmailVerificationHandler`: envia o email de verificação e pede ao `UsersService` para marcar a conta. |
 | `apps/api/src/auth/password-reset.handler.ts` | `MailPasswordResetHandler`: acha a conta do email, envia o link e grava o hash novo. |
-| `apps/api/src/auth/password-changed.notifier.ts` | `PasswordChangedNotifier`: envia o aviso de senha alterada no evento `password-reset`. |
+| `apps/api/src/auth/password-changed.notifier.ts` | `PasswordChangedNotifier`: envia o aviso de senha alterada no evento `password-reset` e na troca de senha. |
 | `apps/api/src/auth/session.store.ts` | `DrizzleSessionStore`. |
 | `apps/api/src/auth/sessions.table.ts` | Tabela `sessions`. |
 | `apps/api/src/auth/email-token.store.ts` | `DrizzleEmailTokenStore`. |
 | `apps/api/src/auth/email-tokens.table.ts` | Tabela `email_tokens`. |
 | `apps/api/src/auth/expired-tokens.job.ts` | `ExpiredTokensJob`: o [job de limpeza](#job-de-limpeza). |
-| `apps/api/src/users/users.service.ts` | `markEmailVerified` e `setPasswordHash`; veja [Usuários](usuarios.md#usersservice). |
+| `apps/api/src/users/users.service.ts` | `markEmailVerified`, `setPasswordHash` e `replacePasswordHash`; veja [Usuários](usuarios.md#usersservice). |
 | `apps/api/src/config/auth.config.ts` | Namespace `auth`, o nome do cookie e as constantes das validades. |
 | `apps/api/src/mail/templates/email-verification.html` | O corpo do email de verificação. |
 | `apps/api/src/mail/templates/password-reset.html` | O corpo do email de redefinição. |

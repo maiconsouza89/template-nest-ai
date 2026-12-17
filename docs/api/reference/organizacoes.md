@@ -62,6 +62,7 @@ Um membro:
 {
   "userId": "0198c0de-0000-7000-8000-000000000001",
   "email": "ana@example.com",
+  "name": "Ana Souza",
   "role": "admin",
   "joinedAt": "2026-12-01T12:00:00.000Z"
 }
@@ -70,6 +71,7 @@ Um membro:
 - As respostas são montadas por `toOrganizationResponse` e `toMemberResponse`, de `apps/api/src/organizations/organizations.mapper.ts`, que listam os campos um a um.
 - Os formatos vêm de `organizationResponseSchema` e `memberResponseSchema`, schemas Zod do mesmo arquivo, com um `example` cada, que o documento OpenAPI mostra como os componentes `OrganizationResponse` e `MemberResponse`. Os tipos `OrganizationResponse` e `MemberResponse` são inferidos deles, e o controller os declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) com `@ApiOkResponse({ standardSchema })`, ou `@ApiCreatedResponse`, na criação; as listas, com `pageResponseSchema(item)`. As datas saem como texto ISO 8601.
 - `joinedAt` é quando o usuário entrou na organização, não quando criou a conta.
+- `name` é o [nome da conta](usuarios.md#nome-da-conta), `null` na conta sem nome.
 
 Um convite, na criação e na lista:
 
@@ -80,13 +82,14 @@ Um convite, na criação e na lista:
   "role": "member",
   "invitedBy": {
     "id": "0198c0de-0000-7000-8000-000000000001",
-    "email": "ana@example.com"
+    "email": "ana@example.com",
+    "name": "Ana Souza"
   },
   "expiresAt": "2026-12-22T12:00:00.000Z"
 }
 ```
 
-- `invitedBy` é a conta que convidou, com o `id` e o email. O token do convite nunca sai numa resposta: só no email.
+- `invitedBy` é a conta que convidou, com o `id`, o email e o nome, no formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas). É `null` quando a conta que convidou foi excluída: o convite continua valendo. O token do convite nunca sai numa resposta: só no email.
 - Vem de `toInvitationResponse` e de `invitationResponseSchema` (componente `InvitationResponse` do OpenAPI), no mesmo mapper.
 
 ## Campos
@@ -176,7 +179,8 @@ Um `owner` ou `admin` convida um email para a organização, com um papel. O con
 - Se o envio do convite novo falha, o antigo já foi substituído: não sobra nenhum.
 - O limite é de 10 convites a cada 10 minutos por usuário. Veja [Limites](pipeline-http.md#limites).
 - Se o envio do email falha e o apagar do convite também, a resposta continua sendo 503 `email_delivery_failed`; a falha do apagar vai para o log, e o convite que sobra tem um token que ninguém recebeu e sai no job de limpeza.
-- Um convite vale enquanto quem o enviou pode convidar com aquele papel. Quando essa pessoa é removida ou sai da organização, os convites pendentes que ela enviou são apagados. Quando ela é rebaixada, saem os que o papel novo não permite: um `owner` rebaixado a `admin` perde os convites como `admin` e mantém os como `member`; rebaixado a `member`, perde todos. A conta apagada leva os convites que enviou, pela cascata. Os links desses convites respondem 422 `invalid_invitation_token`.
+- Um convite vale enquanto quem o enviou pode convidar com aquele papel. Quando essa pessoa é removida ou sai da organização, os convites pendentes que ela enviou são apagados. Quando ela é rebaixada, saem os que o papel novo não permite: um `owner` rebaixado a `admin` perde os convites como `admin` e mantém os como `member`; rebaixado a `member`, perde todos. Os links desses convites respondem 422 `invalid_invitation_token`.
+- **A conta excluída não leva os convites que enviou.** O convite é da organização, não de quem o enviou: ele fica, com `invitedBy: null`, e o link continua valendo. Os convites de uma organização excluída junto com a conta vão com ela. Veja [Na exclusão de uma conta](#na-exclusão-de-uma-conta).
 
 ### Listar e cancelar
 
@@ -265,6 +269,32 @@ Rebaixar ou remover o último `owner` de uma organização, ou o último `owner`
 - Uma tarefa criada enquanto a organização é excluída responde 404 `organization_not_found`; veja [Tarefas](tarefas.md#repositório).
 - A rota não tem limite de requisições próprio.
 
+## Na exclusão de uma conta
+
+A exclusão da conta é uma rota da feature `account` (`DELETE /users/me`; veja [Conta](conta.md#exclusão-da-conta)), e o que ela faz com as organizações é regra daqui. Dois métodos do `OrganizationsService` a servem.
+
+`deletionPreview(user)` diz o que a exclusão faria, sem trava:
+
+| Organização da conta | Onde aparece | O que a exclusão faz |
+|---|---|---|
+| A conta é a única integrante | `toDelete` | A organização é excluída, com as tarefas e os convites dela. |
+| A conta é a única `owner`, e há outros membros | `blocking` | Bloqueia: a conta não é excluída enquanto houver uma. |
+| Qualquer outra | Em nenhuma | A conta sai; a organização, as tarefas e os convites ficam. |
+
+`leaveAllForDeletion(user)` tira a conta de todas as organizações, e roda na transação que exclui a conta:
+
+1. Lê as organizações da conta e as percorre por `id`, para duas exclusões simultâneas travarem na mesma ordem e não entrarem em deadlock.
+2. Trava cada uma, com a [trava](#o-último-owner) das outras mudanças, e a lê de novo: a conta pode ter saído enquanto esperava.
+3. Na organização de uma integrante só, apaga os convites (`deleteAllOf`), conta os membros de novo e só então a exclui. A trava não barra a entrada de membros: um aceite em andamento termina antes de os convites saírem, e a recontagem vê quem entrou.
+4. Se a conta é a única `owner` de uma organização com outros membros, lança `SoleOwnerError` (409 `sole_owner`), e a transação desfaz tudo: nenhuma organização é excluída e a conta não sai de nenhuma.
+5. Nas outras, remove o vínculo da conta.
+
+- **A prévia pode envelhecer.** Entre a prévia e a exclusão, alguém pode entrar numa organização de uma integrante só, ou outro `owner` pode sair. Por isso a exclusão confere tudo de novo, sob a trava. Uma organização de uma integrante só em que alguém entrou no meio passa a bloquear, e a resposta é o 409.
+- **O 409 `sole_owner` não traz a lista.** Quem chama lê as organizações que bloqueiam pela prévia.
+- **`sole_owner` não é `last_owner`.** O `last_owner` fala de uma organização: a mudança deixaria aquela sem `owner`. O `sole_owner` fala da conta, que pode bloquear em várias.
+- **Sair não é ser excluída.** Quem sai de uma organização, ou é removido dela, perde os convites que enviou a ela (veja [Convidar](#convidar)); a conta excluída os deixa, com `invitedBy: null`.
+- Quem tem a conta excluída não recebe os [emails de aviso](#emails-de-aviso) de organizações, e os outros membros também não; a conta recebe o email da própria exclusão, que lista as organizações excluídas junto. Veja [Conta](conta.md#o-email-da-exclusão).
+
 ## Emails de aviso
 
 Duas mudanças avisam por email quem as sofreu. Quem envia é o `OrganizationMembershipMailer`, de `apps/api/src/organizations/organization-membership.mailer.ts`.
@@ -274,7 +304,7 @@ Duas mudanças avisam por email quem as sofreu. Quem envia é o `OrganizationMem
 | Removido da organização | Um `owner` ou `admin` remove um membro (`DELETE .../members/:userId`). | Quem foi removido. | `Você foi removido da <organização>` | `organization-member-removed` |
 | Propriedade transferida | Um `owner` transfere a propriedade. | O novo `owner`. | `Você agora é proprietário da <organização>` | `organization-ownership-transferred` |
 
-- Os dois trazem o nome da organização e o email de quem fez a mudança. O da transferência traz também o link para a organização no web, `ORGANIZATION_URL/<id>`; veja [Configuração](configuracao.md).
+- Os dois trazem o nome da organização e quem fez a mudança, pelo `personLabel`: o nome com o email entre parênteses, ou só o email quando a conta não tem nome. O convite cita quem convidou do mesmo jeito. Veja [A pessoa nos emails](usuarios.md#a-pessoa-nos-emails). O da transferência traz também o link para a organização no web, `ORGANIZATION_URL/<id>`; veja [Configuração](configuracao.md).
 - Quem sai por conta própria não recebe email. Quem transferiu também não, nem os membros de uma organização excluída.
 - **O email é um aviso, e não parte da mudança.** Ele sai depois do commit, nunca dentro da transação. Se o envio falha, depois das tentativas do `Mailer`, a falha vai para o log, com o `organizationId` e o `userId` e sem endereço de email, e a mudança continua valendo, com a resposta de sucesso: 204 na remoção, 200 na transferência.
 - É o contrário do [convite](#convidar), que é apagado e responde 503: um convite não serve sem o email, e uma remoção ou uma transferência sem ele continua certa.
@@ -316,13 +346,13 @@ Os convites ainda não aceitos. Aceitar, cancelar ou substituir um convite apaga
 | `organization_id` | `uuid` | Chave estrangeira para `organizations.id`, com `ON DELETE CASCADE`. |
 | `email` | `text` | Obrigatório, em minúsculas (`organization_invitations_email_lower_check`). |
 | `role` | `text` | `admin` ou `member` (`organization_invitations_role_check`). |
-| `invited_by` | `uuid` | Chave estrangeira para `users.id`, com `ON DELETE CASCADE`: a conta apagada leva os convites que enviou. |
+| `invited_by` | `uuid` | Opcional. Chave estrangeira para `users.id`, com `ON DELETE SET NULL`: quando a conta que convidou é excluída, o convite fica, sem remetente. A migration é a `20261216172111_keep_invitations_of_deleted_accounts`. |
 | `token_hash` | `text` | SHA-256 do token, em hexadecimal. Único. |
 | `created_at` | `timestamptz` | Obrigatório; hora do banco na criação ou na substituição. |
 | `expires_at` | `timestamptz` | Obrigatório; vencimento, pelo relógio da aplicação, que também decide se ele passou. |
 
 - `organization_invitations_organization_id_email_unique`, em `(organization_id, email)`: um convite pendente por organização e email.
-- Os índices `organization_invitations_organization_id_id_index` (a lista de uma organização), `organization_invitations_invited_by_index` (a cascata da conta apagada) e `organization_invitations_expires_at_index` (o job de limpeza).
+- Os índices `organization_invitations_organization_id_id_index` (a lista de uma organização), `organization_invitations_invited_by_index` (o `SET NULL` da conta excluída) e `organization_invitations_expires_at_index` (o job de limpeza).
 - O arquivo também exporta `ORGANIZATION_ROLES`, `OrganizationRole`, `INVITATION_ROLES`, `InvitationRole` e os tipos `Organization` e `Invitation`.
 
 ## Erros
@@ -334,6 +364,7 @@ Declarados em `apps/api/src/organizations/organizations.errors.ts`.
 | `OrganizationNotFoundError` | `NotFoundException` | `organization_not_found` | 404 |
 | `MemberNotFoundError` | `NotFoundException` | `member_not_found` | 404 |
 | `LastOwnerError` | `ConflictException` | `last_owner` | 409 |
+| `SoleOwnerError` | `ConflictException` | `sole_owner` | 409 |
 | `AlreadyOwnerError` | `ConflictException` | `already_owner` | 409 |
 | `AlreadyMemberError` | `ConflictException` | `already_member` | 409 |
 | `InvitationNotFoundError` | `NotFoundException` | `invitation_not_found` | 404 |
@@ -363,7 +394,7 @@ Ver a organização, listar os membros e sair dela não têm habilidade: basta s
 
 ## `OrganizationsService`
 
-O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limpeza e pelas tarefas, e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer`, o `OrganizationMembershipMailer` e o namespace `organizations`.
+O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limpeza, pelas tarefas e pela exclusão da conta, e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer`, o `OrganizationMembershipMailer` e o namespace `organizations`.
 
 | Método | Resultado | Erro |
 |---|---|---|
@@ -371,7 +402,7 @@ O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limp
 | `create(user, name)` | A organização nova, com `role: 'owner'` e as duas contagens em 1: a organização e o vínculo `owner` de `user`, num `@Transactional()`, sem trava. | |
 | `list(user, { limit, cursor? })` | Uma página das organizações do usuário. | |
 | `findOne(user, organizationId)` | A organização, com o papel do usuário e as contagens. | `OrganizationNotFoundError`. |
-| `membership(userId, organizationId)` | O membro (`{ userId, email, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
+| `membership(userId, organizationId)` | O membro (`{ userId, email, name, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
 | `rename(user, organizationId, name)` | A organização renomeada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `listMembers(user, organizationId, { limit, q?, after? })` | Uma página dos membros que a busca acha, na ordem de entrada. `after` é o cursor já decodificado (`MemberCursor`): quem decodifica o texto de `?cursor=` é o schema da query. | `OrganizationNotFoundError`. |
 | `changeMemberRole(user, organizationId, userId, role)` | O membro com o papel novo; apaga os convites que ele enviou e o papel novo não permite. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `LastOwnerError`. |
@@ -384,6 +415,8 @@ O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limp
 | `cancelInvitation(user, organizationId, invitationId)` | Nada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `InvitationNotFoundError`. |
 | `acceptInvitation(user, token)` | A organização, com o papel do usuário. `@Transactional()`. | `InvalidInvitationTokenError`, `InvitationEmailMismatchError`. |
 | `deleteExpiredInvitations(now)` | Nada. Chamado pelo job de limpeza. | |
+| `deletionPreview(user)` | `{ blocking, toDelete }`, cada uma com o `id` e o nome das organizações. Uma leitura, sem trava. Veja [Na exclusão de uma conta](#na-exclusão-de-uma-conta). | |
+| `leaveAllForDeletion(user)` | Os nomes das organizações excluídas. `@Transactional()`, com a trava de cada organização; chamado na transação que exclui a conta. | `SoleOwnerError`. |
 
 ## Repositório
 
@@ -395,12 +428,13 @@ O `OrganizationsRepository`, de `apps/api/src/organizations/organizations.reposi
 | `addMember(organizationId, userId, role)` | `INSERT` do vínculo. |
 | `findForMember(organizationId, userId)` | A organização com o papel do usuário e as contagens de membros e de `owner`s, ou `undefined` quando ele não é membro. |
 | `findPageForMember(userId, page)` | As organizações do usuário, por `organization_id`, com o papel e as contagens. |
+| `findAllForMember(userId)` | Todas as organizações do usuário, por `organization_id`, com o papel e as contagens, sem página. É o que a exclusão da conta lê. |
 | `rename(organizationId, name)` | `UPDATE`, sem devolver a linha: o service relê a organização com `findForMember`, sob a trava. |
 | `lock(organizationId, userId)` | `SELECT ... FOR NO KEY UPDATE OF organizations`, juntando o vínculo de `userId`: trava a organização só quando ele é membro, e devolve o nome dela (`undefined` para quem não é membro). Chamado dentro de `@Transactional()`, antes de ler os membros numa query própria. |
 | `addMemberUnlessMember(organizationId, userId, role)` | `INSERT ... ON CONFLICT DO NOTHING` do vínculo: um membro mantém o papel. |
 | `hasMemberWithEmail(organizationId, email)` | Se algum membro tem a conta com o email (em minúsculas). |
-| `findMember(organizationId, userId)` | O membro, com o email da conta, ou `undefined`. |
-| `findMemberPage(organizationId, { limit, q?, after? })` | Os membros cujo email contém `q`, por `(created_at, user_id)`, depois do cursor, com o email da conta e uma linha a mais que o `limit`. O `nextCursor` é o `encodeMemberCursor` da última linha da página. |
+| `findMember(organizationId, userId)` | O membro, com o email e o nome da conta, ou `undefined`. |
+| `findMemberPage(organizationId, { limit, q?, after? })` | Os membros cujo email contém `q`, por `(created_at, user_id)`, depois do cursor, com o email e o nome da conta e uma linha a mais que o `limit`. O `nextCursor` é o `encodeMemberCursor` da última linha da página. |
 | `countOwners(organizationId)` | Quantos `owner`s a organização tem. |
 | `setRole(organizationId, userId, role)` | `UPDATE ... RETURNING` do papel. Devolve `true` quando mudou uma linha. |
 | `removeMember(organizationId, userId)` | `DELETE ... RETURNING` do vínculo. Devolve `true` quando apagou uma linha. |
@@ -411,7 +445,7 @@ O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organizati
 | Método | Comportamento |
 |---|---|
 | `save(invitation)` | `INSERT ... ON CONFLICT (organization_id, email) DO UPDATE`: grava o convite no lugar do pendente para o email, com id e token novos. |
-| `findPendingPage(organizationId, now, page)` | Os convites pendentes da organização, por `id`, cada um com `inviter`, o `id` e o email de quem convidou, por um `INNER JOIN` em `users`: a conta apagada já levou os convites que enviou. |
+| `findPendingPage(organizationId, now, page)` | Os convites pendentes da organização, por `id`, cada um com `inviter`, o `id`, o email e o nome de quem convidou, por um `LEFT JOIN` em `users`: `inviter` é `null` no convite de uma conta excluída. |
 | `delete(organizationId, id)` | `DELETE ... RETURNING`. Devolve `true` quando apagou uma linha. |
 | `consume(tokenHash, email, now)` | `DELETE ... RETURNING` do convite pendente do token, se for para `email`. |
 | `isPending(tokenHash, now)` | Se o token é de um convite pendente. |
@@ -429,8 +463,11 @@ O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organizati
 | `apps/api/src/organizations/organization-invitations.repository.int-spec.ts` | Integração | O que o preview lê: o email, o papel e o vencimento do convite, com o nome da organização; nada para outro token nem depois do vencimento. Na lista, quem enviou cada convite, com o email. |
 | `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado), a criação tudo ou nada (a organização com o `owner`, e nenhuma organização quando o vínculo falha) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. Na transferência e na exclusão, sob a trava: de dois `owner`s que transferem ao mesmo membro ao mesmo tempo, uma transferência vale e a outra o encontra já `owner`; o alvo que sai ao mesmo tempo nunca deixa um `owner` que não é membro, nem a organização sem `owner`; a exclusão durante um aceite de convite termina sem deadlock, e uma remoção simultânea à exclusão acontece antes ou encontra a organização excluída. |
 | `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. Na criação: o 201 com o nome sem os espaços das pontas e quem chama como `owner`, a criação por quem saiu da única organização, o 400 do nome vazio e do longo, o 403 `email_unverified` e o 401, sem gravar nada nas recusas. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, o preview (a resposta, o 422 do token desconhecido, vencido, cancelado, substituído e usado, e o convite que continua pendente), cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. Nas listas: a busca de membros, a caminhada pela entrada, o 400 da busca longa e do cursor que nenhuma página devolveu, as contagens em toda resposta de uma organização e `invitedBy` com o email. Na transferência e na exclusão: cada linha das tabelas das duas, o 401, o 403 `email_unverified`, os convites como `admin` apagados, e as tarefas, os vínculos e os convites que somem do banco. Nos emails de aviso: o do novo `owner`, com o link, o de quem é removido, nenhum para quem sai, e a mudança que vale quando o envio falha. |
-| `apps/api/test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização e recusa o `organizationName` ausente, vazio ou longo. |
+| `apps/api/test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização, com o nome enviado ou "Minha organização", e recusa o `organizationName` vazio ou longo. |
+| `apps/api/test/account-deletion.e2e-spec.ts` | E2E | A exclusão da conta pelas rotas de `account`: o que ela faz com as organizações, os convites que ficam e o 409 `sole_owner`. Veja [Conta](conta.md#testes). |
 | `apps/api/test/http-pipeline.e2e-spec.ts` | E2E | O limite da criação: os headers de 10 em 600 segundos e o 429 na 11ª criação de uma conta. |
+
+O `organizations.service.int-spec.ts` também cobre o `leaveAllForDeletion`: a entrada de um membro numa organização de uma integrante só no meio da exclusão, com o aceite segurado e em corrida; o bloqueio, que não grava nada; e dois `owner`s que excluem a conta ao mesmo tempo.
 
 O teste de concorrência atrasa `countOwners` para que as duas mudanças contem os owners antes de qualquer uma gravar; sem a trava, ele falha.
 

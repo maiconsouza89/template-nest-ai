@@ -25,7 +25,7 @@ A pasta `form/` não é um fluxo: tem os campos que os formulários de criar e d
 | Arquivo de `form/` | O que tem |
 |---|---|
 | `status-select.tsx` | `StatusSelect`: o campo Status, com os três status, sobre o [`FieldSelect`](componentes.md#erros-de-formulário), de `components/form/`. |
-| `assignee-select.tsx` | `AssigneeSelect`: o campo Responsável, com "Sem responsável" e um membro por opção, pelo email, também sobre o `FieldSelect`. |
+| `assignee-select.tsx` | `AssigneeSelect`: o campo Responsável, com "Sem responsável" e um membro por opção, pelo nome, com o email embaixo, também sobre o `FieldSelect`. |
 | `due-field.tsx` | `DueField`: o campo Prazo, com o dia num calendário e a Hora ao lado; veja [Prazo](#prazo). |
 | `list-assignable-members.api.ts` | `listAssignableMembers()`: os membros que o campo Responsável oferece; veja [Responsável](#responsável). |
 
@@ -150,12 +150,12 @@ O `TaskListItems`, de `list/task-list-items.tsx`, renderiza as duas formas, e o 
 
 ### Pessoas
 
-O responsável e o autor aparecem pelo [`Person`](componentes.md#pessoas-e-organizações), de `src/components/identity/person.tsx`, a mesma peça dos membros e dos convites de uma organização: um avatar com a inicial do email, em maiúscula, e o email ao lado.
+O responsável e o autor aparecem pelo [`Person`](componentes.md#pessoas-e-organizações), de `src/components/identity/person.tsx`, a mesma peça dos membros e dos convites de uma organização: o avatar de duas letras, o nome em cima e o email embaixo, menor. Uma conta sem nome mostra "Sem nome" em cinza no lugar dele.
 
-- Um email que não cabe é cortado com reticências e aparece inteiro num tooltip, ao passar o mouse ou ao focar o email pelo teclado: o email é texto, e não um botão, com `tabIndex={0}`, para o Tab chegar a ele. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
-- O avatar é decorativo (`aria-hidden`): repete o email, que é o que um leitor de tela lê.
-- Uma tarefa sem responsável mostra "Sem responsável"; uma cujo autor teve a conta excluída, "Conta excluída".
-- O nome e a imagem da conta não aparecem: a conta ainda não os tem.
+- Um nome ou um email que não cabe é cortado com reticências, e os dois aparecem inteiros num tooltip, ao passar o mouse ou ao focar as linhas pelo teclado: elas são texto, e não um botão, com `tabIndex={0}`, para o Tab chegar a elas. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
+- O avatar é decorativo (`aria-hidden`): repete o nome ou o email, que é o que um leitor de tela lê.
+- Uma tarefa sem responsável mostra "Sem responsável"; uma cujo autor teve a conta excluída, "Conta excluída", o padrão do `Person` sem pessoa.
+- A imagem da conta não aparece: a conta ainda não tem uma.
 
 ### Prazo vencido
 
@@ -220,7 +220,7 @@ A Server Action só recusa, sem chamar a API, o título vazio ou só de espaços
 
 ### Responsável
 
-O campo Responsável lista "Sem responsável" e os membros da organização ativa, pelo email, em ordem alfabética. Quem os lê é `listAssignableMembers()`, por `GET /organizations/<id>/members?limit=100`.
+O campo Responsável lista "Sem responsável" e os membros da organização ativa, na ordem alfabética dos emails. Cada opção mostra o nome, ou "Sem nome", e o email embaixo, menor; no campo fechado, o nome e o email da escolha ficam na mesma linha, para duas contas sem nome não ficarem iguais. As opções saem do `personOption()`, de [`identity/`](componentes.md#pessoas-e-organizações). Quem os lê é `listAssignableMembers()`, por `GET /organizations/<id>/members?limit=100`.
 
 - **São os 100 primeiros membros.** Uma organização com mais membros não oferece os outros: é um limite do exemplo, sem busca de membros nem filtro.
 - **Sem a lista de membros, o formulário continua:** quando a API a recusa ou não responde, o campo só tem "Sem responsável", e a tarefa pode ser criada sem responsável. Um 401 vai para o login.
