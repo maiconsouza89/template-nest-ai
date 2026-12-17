@@ -11,7 +11,7 @@
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
-| `005-conta-redesign` | implement |
+| `005-conta-redesign` | integrate |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
