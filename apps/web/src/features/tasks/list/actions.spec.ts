@@ -20,7 +20,7 @@ vi.mock('@/lib/session/active-organization', () => ({
 
 // As Next: a redirect, or ending the session, ends the action.
 const REDIRECTED = new Error('NEXT_REDIRECT');
-const ACME = { id: FAKE_ORGANIZATION.id, name: 'Acme' };
+const ACME = { id: FAKE_ORGANIZATION.id, name: 'Acme', logoUrl: null };
 
 /** "Carregar mais" in the list of Acme. */
 const loadMore = (filter: TaskListQuery, cursor: string) =>
@@ -157,6 +157,7 @@ describe('loadMoreTasksAction', () => {
     const globex = {
       id: '0198c0de-0000-7000-8000-00000000a002',
       name: 'Globex',
+      logoUrl: null,
     };
     vi.mocked(readActiveOrganization).mockResolvedValue({
       status: 'active',

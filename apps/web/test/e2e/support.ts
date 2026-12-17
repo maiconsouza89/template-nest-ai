@@ -828,3 +828,29 @@ export async function violationsOnHover(page: Page, target: Locator) {
   await expect.poll(background).not.toBe(atRest);
   return violationsOf(page);
 }
+
+// ── 05-web-avatar (006-upload-redesign) ────────────────────────────────────
+
+/** The URL of an image of the bucket of the fake API: a WebP of 256×256. */
+export const imageUrl = (name: string) =>
+  `${process.env.FAKE_API_URL}/__images/${name}.webp`;
+
+/** A URL of the bucket that answers 404: an image that is gone. */
+export const goneImageUrl = (name: string) =>
+  `${process.env.FAKE_API_URL}/__images/gone/${name}.webp`;
+
+/** Gives the account of `email` the photo of `photoUrl`, or none with `null`. */
+export async function setPhoto(
+  email: string,
+  photoUrl: string | null,
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, photoUrl });
+}
+
+/** Gives the organization of `name` the logo of `logoUrl`, or none with `null`. */
+export async function setLogo(
+  name: string,
+  logoUrl: string | null,
+): Promise<void> {
+  await fakeApi('/__organizations', 'PATCH', { name, logoUrl });
+}

@@ -70,7 +70,7 @@ export function OrganizationSwitcher({
               letters of the avatar repeat the name, so they are left out. */}
           <span className="sr-only">Organização ativa: </span>
           {/* Without one, a dash: its initials are itself. */}
-          <OrganizationAvatar name={organization?.name ?? '—'} />
+          <OrganizationAvatar organization={organization ?? { name: '—' }} />
           <span className="min-w-0 flex-1 truncate font-medium">
             {organization?.name ?? 'Sem organização'}
           </span>

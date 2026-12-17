@@ -1,7 +1,11 @@
-/** A person: an account, by its email and its name, `null` for one without. */
+/**
+ * A person: an account, by its email and its name, `null` for one without,
+ * and the URL of its photo, if it has one.
+ */
 export interface PersonAccount {
   email: string;
   name: string | null;
+  photoUrl?: string | null;
 }
 
 /**
