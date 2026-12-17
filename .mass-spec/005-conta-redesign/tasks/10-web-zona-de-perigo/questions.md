@@ -14,3 +14,7 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-10-002 · instrucao · implement
 - **Quando:** 2026-12-17T14:21:26Z
 - **Texto:** Decisão do usuário sobre o achado da rodada 01 (CA-40): o contraste do hover do botão destrutivo no tema escuro é corrigido na variante compartilhada destructive de apps/web/src/components/ui/button.tsx, até passar no AA (4,5:1) no cartão e no diálogo; é uma ação ⚠️ aprovada, que muda a aparência do hover dos botões destrutivos de organizações no tema escuro, e os e2e de organizações rodam de novo sem mudar asserção. O page.mouse.move(0, 0) sai de violationsOf() (docs/web/reference/testes.md, Acessibilidade). Com a variante corrigida, as sobrescritas locais de cor no diálogo de excluir a conta só ficam se ainda forem necessárias. Acrescentar o axe com o botão do cartão e o do diálogo em hover, nos dois temas, como o round-01.md sugere.
+
+## Q-10-003 · decisao · implement
+- **Quando:** 2026-12-17T14:34:36Z
+- **Texto:** A correção da variante destructive compartilhada (Q-10-002, decisão do usuário) muda também o hover escuro do botão destrutivo das páginas de tarefas (delete-task.tsx), que a pergunta ao usuário não citou (ela falava de organizações). O orquestrador a trata como parte da mesma decisão: é a mesma variante, a mudança só clareia o texto no hover do tema escuro para passar no AA, e os e2e de tarefas e de organizações passam sem mudar asserção. Fica para o usuário revisar no relatório final.

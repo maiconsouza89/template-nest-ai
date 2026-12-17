@@ -1,10 +1,11 @@
 {
   "task": "10-web-zona-de-perigo",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "0fffcfd16ae7bfa1bb9df57ed4d16acb2e7a398e"
+    "1": "0fffcfd16ae7bfa1bb9df57ed4d16acb2e7a398e",
+    "2": "82e8ed4a356674598f66e00064338cc4414a7751"
   },
   "proposals": [],
-  "last_return": "Commit 0fffcfd feat(web): aba Zona de perigo. Cartão lido fora de Suspense; bloqueado mostra SoleOwnerAlert com links e Excluir conta desabilitado; senão o diálogo com a lista, Senha, Voltar e Excluir conta. deleteAccountAction: senha vazia, 204 (apaga o cookie, /login?notice=account-deleted), 422, 409 (relê a prévia, alerta acima do campo), 401. Login com 'Sua conta foi excluída'; DangerCard em src/components/layout/; TRANSFER_CARD_ID em organizations/transfer-card-id.ts. CA-36/37/38 em account-danger, CA-40 em account-a11y, vistos falhar antes. Checks todos 0 (e2e API 272, web 419); simplify e code-review rodados. Desvios: quadros lidos das capturas aprovadas em tasks/01-design/evidence, não pelo MCP do Figma; alerta acima do campo (Q-10-001); contraste do botão destrutivo no tema escuro corrigido só no diálogo de excluir a conta (delete-organization pode ter o mesmo problema, sem teste); mouse afastado dentro de violationsOf() em support.ts, helper compartilhado; EndRefusedSession compartilhado, usado também pela lista de sessões da 09."
+  "last_return": "Rodada 2, commit 82e8ed4 fix(web): page.mouse.move(0, 0) fora de violationsOf(); hover escuro da variante destructive de button.tsx com o texto 35% mais perto do foreground (Q-10-002), ~5,3:1 no cartão e ~4,9:1 no popover pelo cálculo do implementador; o diálogo mantém dark:bg-destructive/10 em repouso; axe em hover do botão do cartão e do diálogo, nos dois temas, pelo helper novo violationsOnHover(). Checks todos 0 (e2e API 272, web 421); simplify e code-review rodados. Desvios: a variante muda também o hover dos botões destrutivos de tarefas; tasks-a11y.e2e-spec.ts usa violationsOnHover() no lugar da cópia inline, mesma asserção."
 }

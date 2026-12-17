@@ -100,16 +100,7 @@
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "10-web-zona-de-perigo",
-      "round": 2,
-      "head": "0fffcfd16ae7bfa1bb9df57ed4d16acb2e7a398e",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/005-conta-redesign/tasks/10-web-zona-de-perigo/briefings/implement-round-02.md",
-      "at": "2026-12-17T14:21:27Z"
-    }
-  ],
+  "in_flight": [],
   "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
   "baseline": {
     "head": "00fd5f40601ca15385927b059a3819d10e6a307b",
@@ -118,7 +109,7 @@
   "next": [
     {
       "task": "10-web-zona-de-perigo",
-      "do": "Implementador da rodada 2 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-web-zona-de-perigo verifying --summary \"...\""
+      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-web-zona-de-perigo merged"
     }
   ]
 }
