@@ -1,6 +1,6 @@
 # Páginas de conta
 
-Referência das páginas da autenticação e do convite no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a sessão recusada estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
+Referência das páginas da autenticação, do convite e da área da conta no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a sessão recusada estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
 
 | Página | Caminho | Acesso | Server Action |
 |---|---|---|---|
@@ -11,15 +11,17 @@ Referência das páginas da autenticação e do convite no web: o que cada uma m
 | Esqueci a senha | `/forgot-password` | pública | `requestPasswordReset` |
 | Redefinir a senha | `/reset-password?token=` | pública | `resetPassword` |
 | Aceitar convite | `/accept-invitation?token=` | pública | `acceptInvitation` e `signOutAndContinue` |
-| Conta | `/account` | exige sessão | `resendEmailVerification` |
+| Conta, aba Perfil | `/account` | exige sessão | `saveProfileAction` e `resendEmailVerification` |
+| Conta, aba Segurança | `/account/security` | exige sessão | `changePasswordAction`, `endSessionAction` e `endOtherSessionsAction` |
+| Conta, aba Zona de perigo | `/account/danger` | exige sessão | `deleteAccountAction` |
 
-Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`.
+Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/auth/` tem as ações dele num `actions.ts`: `login/`, `register/`, `email-verification/` e `password-reset/`. As do convite ficam em `apps/web/src/features/invitations/actions.ts`, e as da área da conta, nos fluxos de `apps/web/src/features/account/`: `profile/`, `password/`, `sessions/` e `deletion/`.
 
 As páginas de organizações estão em [Organizações](organizacoes.md).
 
 ## O layout
 
-As páginas, menos `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL, fora do [shell](shell.md). O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy). `/account` fica no shell, no grupo `(app)/`.
+As páginas, menos as de `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL, fora do [shell](shell.md). O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy). A [área da conta](#área-da-conta) fica no shell, no grupo `(app)/`.
 
 | Parte | Onde | O que é |
 |---|---|---|
@@ -47,11 +49,15 @@ Os links de cada página:
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
+| Nome | `autocomplete="name"`, até 100 caracteres | "Informe o seu nome", "Use um nome de 1 a 100 caracteres" |
 | Email | `type="email"`, `autocomplete="email"`, até 254 caracteres | "Informe seu email", "Informe um email válido" |
-| Senha | `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
-| Nome da organização | `autocomplete="organization"`, até 100 caracteres | "Informe o nome da organização", "Use um nome de 1 a 100 caracteres" |
+| Senha | `autocomplete="new-password"`, de 12 a 128 caracteres, com a descrição "De 12 a 128 caracteres." | "Crie uma senha", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
 
-Os limites repetem os da API e ficam em `REGISTER_LIMITS`, de `register/register-form-state.ts`. A Server Action só confere que os campos vieram preenchidos e que o email tem forma de email: uma senha curta ou um nome só com espaços chega à API, e o 400 dela vira o erro do campo.
+Os limites repetem os da API e ficam em `REGISTER_LIMITS`, de `register/register-form-state.ts`, que usa a regra do Nome e a da senha nova de [`src/lib/form/`](componentes.md#erros-de-formulário). A Server Action só confere que os campos vieram preenchidos e que o email tem forma de email: uma senha curta chega à API, e o 400 dela vira o erro do campo.
+
+- **O formulário não pede a organização.** A conta nasce proprietária de uma organização chamada "Minha organização", que a API cria por não receber `organizationName`; o nome muda depois, na [aba Geral](organizacoes.md#aba-geral) dela.
+- **"Informe o seu nome" aparece só com o campo vazio.** Um nome só de espaços vai à API, e o 400 dela vira "Use um nome de 1 a 100 caracteres" no campo. No [Perfil](#aba-perfil), o mesmo nome mostra "Informe o seu nome", sem chamar a API.
+- **O alerta dos campos inválidos** tem o título "Corrija os campos para criar a conta".
 
 O que a ação `register` faz:
 
@@ -59,7 +65,7 @@ O que a ação `register` faz:
 |---|---|
 | A API cria a conta (201) e aceita o login em seguida | Grava o cookie da sessão nova, cujo login encerrou na API a que o navegador já tinha, e vai para `/account`. |
 | A API cria a conta e o login falha (429, ou a API caiu no meio) | Encerra a sessão anterior na API, apaga o cookie e vai para `/login?notice=registered`, que mostra "Conta criada. Entre com sua senha". |
-| 409 `email_already_registered` | Alerta "Já existe uma conta com este email", com os links **Entrar**, para `/login`, e **Esqueci a senha**, para `/forgot-password`. Email e nome da organização continuam preenchidos; a senha, não. |
+| 409 `email_already_registered` | Alerta "Já existe uma conta com este email", com os links **Entrar**, para `/login`, e **Esqueci a senha**, para `/forgot-password`. Nome e email continuam preenchidos; a senha, não. |
 | 400 `validation_error` | Erro no campo de cada `errors[].path`, e uma linha no alerta do topo com link para o campo. |
 | 429 `too_many_requests` | Alerta "Muitas tentativas. Aguarde um minuto e tente de novo." |
 | A API não responde | Alerta "Algo deu errado. Tente de novo." |
@@ -78,12 +84,12 @@ A cada requisição, a página pede o preview do convite, pelo `PreviewedInvitat
 
 | Estado | O que aparece |
 |---|---|
-| Convite pendente | "Crie sua conta para entrar na **`<organização>`**", o campo Email com o email do convite, que não pode ser editado (`readOnly`), o campo Senha e o botão **Criar conta**. Não há campo de organização. |
+| Convite pendente | "Crie sua conta para entrar na **`<organização>`**", o campo Nome, o campo Email com o email do convite, que não pode ser editado (`readOnly`) e traz a descrição "O email do convite.", o campo Senha e o botão **Criar conta**. Não há campo de organização. |
 | Preview com 422, o 400 de um token malformado, ou link sem token | O alerta "Este convite não vale mais", com "Peça um novo a quem convidou.", e nenhum formulário. É o mesmo `InvitationUnavailable` de `/accept-invitation`. |
 | Preview com 429 | O alerta "Não foi possível abrir o convite", com o pedido para aguardar. |
 | A API não responde ao preview | O alerta "Não foi possível carregar o convite agora.", com "Tente de novo em instantes.", e o botão **Tentar de novo**, como em [`/accept-invitation`](#aceitar-convite). O link dele é o da própria página, `/register?invitation=<token>`. |
 
-O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitation-register-form.tsx`, com as regras e as mensagens do campo Senha do [cadastro](#cadastro). O que a ação `registerFromInvitation` faz:
+O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitation-register-form.tsx`, com as regras e as mensagens dos campos Nome e Senha do [cadastro](#cadastro). Depois de uma recusa do servidor, o nome continua preenchido. O que a ação `registerFromInvitation` faz:
 
 | Situação | Resultado |
 |---|---|
@@ -95,7 +101,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 | 400, 429 ou a API não responde | Como no cadastro. |
 
 - **Um link para esta página é um `<a>`, e não um `<Link>`**, como o **Criar conta** de `/accept-invitation`. Numa navegação sem recarregar, o roteador do navegador mostraria a casca de `/register` que o Partial Prefetching já buscou, pelo link **Criar conta** do login: ele não conhece o rewrite que serve `?invitation=` com outra página. O carregamento do documento passa pelo servidor, que aplica o rewrite.
-- **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `register/actions.ts`; muda só o body, com `invitationToken` no lugar de `organizationName`.
+- **O cadastro e o login são os do cadastro comum**, pela mesma função `signUp()`, de `register/actions.ts`; muda só o body, que leva também o `invitationToken`.
 - **O id da organização do alerta** vem de `GET /organizations`, com a sessão nova: a conta acabou de nascer e tem só a organização do convite. Se a API não responder, a ação vai para `/account` sem o alerta.
 - **A resposta traz `Referrer-Policy: no-referrer`**, por uma regra de `headers` com `has` de query no `apps/web/next.config.ts`, só quando há `invitation`, e pela lista `TOKEN_PAGES`, que inclui `/register/invitation`, para quem abre a página pelo caminho dela. O `/register` comum não recebe o header: com `no-referrer`, o navegador envia o formulário sem JavaScript com `Origin: null`, e o Next recusa a Server Action.
 - **A página precisa de JavaScript,** como `/accept-invitation`: o formulário depende do preview. Sem JavaScript, aparece um aviso para ligá-lo.
@@ -149,7 +155,7 @@ O botão **Enviar link** dispara a ação `requestPasswordReset`, que manda o em
 | Senha nova | `type="password"`, `autocomplete="new-password"`, de 12 a 128 caracteres | "Crie uma senha nova", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
 | Confirme a senha nova | `type="password"`, `autocomplete="new-password"`, até 128 caracteres | "Confirme a senha nova", "As senhas não conferem" |
 
-Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset/password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `account-fields.ts`, o mesmo do cadastro. A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
+Os limites repetem os da API e ficam em `RESET_PASSWORD_LIMITS`, de `password-reset/password-reset-form-state.ts`, que usa o `NEW_PASSWORD_LIMITS` de `src/lib/form/new-password.ts`, o mesmo do cadastro e da [troca de senha](#trocar-a-senha). A confirmação é a única regra que só o web confere, na Server Action: a API recebe uma senha só. Nenhum dos dois campos volta preenchido depois da resposta do servidor.
 
 O botão **Trocar senha** dispara a ação `resetPassword`, que manda o token e a senha em `POST /auth/password/reset`.
 
@@ -216,23 +222,166 @@ O que a ação `acceptInvitation` faz:
 
 O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem o preenche é o `EmailFromQuery`, de `apps/web/src/features/auth/login/email-from-query.tsx`, um componente do navegador dentro de `<Suspense>`, como o `NextInput`: assim o formulário continua na página pré-renderizada. Sem JavaScript, o campo fica vazio.
 
-## Conta
+## Área da conta
 
-`/account` mostra o email, o papel e a data de criação da conta. O que muda com a verificação do email:
+`/account` é a área da conta: um cabeçalho e três abas, cada uma uma página. O que ela mostra fica em `apps/web/src/features/account/`.
 
-| Estado da conta | O que aparece |
+| Aba | Caminho | O que tem |
+|---|---|---|
+| Perfil | `/account` | O nome, o email e a data de criação da conta. |
+| Segurança | `/account/security` | A troca de senha e as sessões ativas. |
+| Zona de perigo | `/account/danger` | A exclusão da conta. |
+
+| Parte | Onde | O que é |
+|---|---|---|
+| Moldura | `AccountArea`, de `account-area.tsx`, no `layout.tsx` de `(app)/account/` | O cabeçalho e as abas em volta da página da aba. Sem sessão, com uma que a API recusou ou com a API fora do ar, só a página. |
+| Cabeçalho | `AccountHeader`, de `account-header.tsx` | A pessoa da conta pelo [`Person`](componentes.md#pessoas-e-organizações), no tamanho `lg`: o avatar de duas letras, o nome, ou "Sem nome" em cinza, e o email embaixo, cada linha cortada com reticências quando não cabe. O título "Sua conta" é um `h1` só para leitor de tela. |
+| Selos | No cabeçalho | "Administrador do sistema", ao lado do nome, para uma conta `admin`; "Email não verificado", ao lado do email, enquanto `emailVerified` é `false`. O papel `user` não aparece. |
+| Abas | `AccountTabs`, de `account-tabs.tsx`, sobre o [`LinkTabs`](componentes.md#abas-que-são-links) | Uma navegação "Seções da conta", com um link por aba e a da página marcada com `aria-current="page"`. |
+| Página da aba | `AccountTab`, de `account-tab.tsx` | Confere a sessão, mostra o aviso da aba e o que as outras features dizem no topo, e entrega a conta ao conteúdo. |
+
+- **A área é uma [rota bloqueante](arquitetura.md#rota-bloqueante).** O layout e as três páginas exportam `instant = false`, e a conta, as sessões e a prévia da exclusão são lidas fora de `<Suspense>`: o cabeçalho, as abas, os formulários e as listas vêm no HTML e aparecem sem JavaScript.
+- **Sem sessão, ou com uma que a API recusou, a aba vai para o login,** que volta à mesma aba. O redirecionamento sai de dentro de um `<Suspense>`, pelo `getCurrentUser()`: a resposta já começou, e ali ele vira um redirecionamento que também funciona sem JavaScript.
+- **Um pedaço da aba que recebe 401 depois dessa conferência,** como a lista de sessões, vai para `/session/end` pelo `EndRefusedSession`, de `end-refused-session.tsx`, do mesmo jeito.
+- **Depois de uma ação que muda o que o layout mostra,** o `redirectToAccount()`, de `redirect-to-account.ts`, chama `refresh()` antes do `redirect()`: o cabeçalho da área e o [menu da conta](shell.md#menu-da-conta) aparecem com o dado novo.
+- **Sem JavaScript,** as abas Segurança e Zona de perigo mostram "Para gerenciar a conta, ligue o JavaScript do navegador.", pelo `AccountNoScript`: os diálogos delas precisam dele. A aba Perfil não tem diálogo e não mostra o aviso.
+
+### Aba Perfil
+
+`/account`. A página compõe o `ProfileForm`, de `profile/profile-form.tsx`, e a data, pelo `AccountProfile`.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Nome | `autocomplete="name"`, até 100 caracteres; vazio para uma conta sem nome | "Informe o seu nome", "Use um nome de 1 a 100 caracteres" |
+| Email | Só leitura (`disabled` e `readOnly`), com a descrição "Ainda não é possível trocar o email." | Não é enviado nem conferido. |
+
+Abaixo do formulário, "Conta criada em `<dd/mm/aaaa>`", o dia no fuso de São Paulo.
+
+O botão **Salvar** dispara a ação `saveProfileAction`, que manda o nome em `PATCH /users/me`:
+
+| Situação | Resultado |
 |---|---|
-| `emailVerified: false` | O selo "Email não verificado" ao lado do email, e o alerta "Confirme seu email", com o botão **Reenviar**. |
+| 200 | Volta para `/account?notice=profile-saved`, com o aviso "Perfil salvo" e o nome novo no cabeçalho, no menu da conta e na saudação do [Início](shell.md#início). |
+| Nome vazio ou só de espaços | "Informe o seu nome" no campo, sem chamar a API: depois de preenchido, o nome não volta a ficar vazio. |
+| 400 `validation_error` | "Use um nome de 1 a 100 caracteres" no campo. |
+| Sem sessão, ou 401 | Vai para o login, que volta à aba; veja [Sessão recusada](sessao.md#sessão-recusada). |
+| Outro erro, ou a API não responde | Alerta "Não foi possível salvar o perfil", com o motivo. |
+
+- **Salvar fica desabilitado enquanto o nome é o que a conta já tem,** pelo `useFieldValue()`, de `src/lib/form/`. No HTML do servidor o botão vem habilitado: o formulário funciona sem JavaScript.
+- **O alerta do campo inválido** tem o título "Corrija o campo para salvar o perfil", no singular: o formulário só tem um campo que se edita.
+- **A regra do Nome** é a do cadastro: `ACCOUNT_NAME_LIMITS` e `ACCOUNT_NAME_MESSAGES`, de `src/lib/form/account-name.ts`.
+
+O que as outras features mostram no topo da aba, que a página passa ao `AccountTab` em `notices`:
+
+| Estado | O que aparece |
+|---|---|
+| `emailVerified: false` | O alerta "Confirme seu email", com o botão **Reenviar**; veja [Reenviar o link](#reenviar-o-link). |
 | `emailVerified: true`, chegando por `?notice=email-verified` | O alerta "Email confirmado". |
-| `emailVerified: true` | Nada além dos dados. |
+| Chegando por `?notice=invitation-accepted&organization=<id>` | O alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. |
 
-O alerta de sucesso só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve.
+O alerta "Email confirmado" só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve. No alerta do convite, uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. Ele fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado. A feature `account` não importa `auth` nem `invitations`: quem junta os três é a página.
 
-Chegando por `?notice=invitation-accepted&organization=<id>`, `/account` mostra o alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. Uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. O alerta fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado.
+### Aba Segurança
+
+`/account/security`, com dois blocos: **Senha** e **Sessões ativas**.
+
+#### Trocar a senha
+
+O formulário é o `ChangePasswordForm`, de `password/change-password-form.tsx`.
+
+| Campo | Atributos | Mensagens |
+|---|---|---|
+| Senha atual | `type="password"`, `autocomplete="current-password"`, até 1024 caracteres | "Informe a senha atual", "Senha atual incorreta" |
+| Nova senha | `type="password"`, `autocomplete="new-password"`, de 12 a 128 caracteres, com a descrição "De 12 a 128 caracteres." | "Crie uma senha nova", "Use pelo menos 12 caracteres", "Use de 12 a 128 caracteres" |
+| Confirmar nova senha | `type="password"`, `autocomplete="new-password"`, até 128 caracteres | "Confirme a senha nova", "As senhas não conferem" |
+
+O botão **Alterar senha** dispara a ação `changePasswordAction`, que manda a senha atual e a nova em `POST /users/me/password`:
+
+| Situação | Resultado |
+|---|---|
+| 204, com o cookie da sessão nova | Grava o cookie e volta para `/account/security?notice=password-changed`, com o aviso "Senha alterada". A conta continua com sessão neste navegador. |
+| 204, sem cookie novo | Apaga o cookie e vai para o login: a sessão que o navegador tinha terminou com as outras. |
+| As senhas não conferem | "As senhas não conferem" abaixo de "Confirmar nova senha", sem chamar a API. |
+| 422 `invalid_password` | "Senha atual incorreta" no campo "Senha atual". |
+| 400 `validation_error` | Erro no campo de cada `errors[].path`. |
+| Sem sessão, ou 401 | Vai para o login, que volta à aba. |
+| Outro erro, ou a API não responde | Alerta "Não foi possível alterar a senha", com o motivo. |
+
+- **A troca encerra as outras sessões da conta,** e a API avisa por email; veja [Autenticação](../../api/reference/autenticacao.md).
+- **Nenhum campo volta preenchido** depois da resposta do servidor: o formulário só tem senhas.
+- **O alerta dos campos inválidos** tem o título "Corrija os campos para alterar a senha".
+- **A senha atual aceita até 1024 caracteres,** como a do login: uma senha criada sob regras antigas ainda prova a conta.
+- **O formulário funciona sem JavaScript.**
+
+#### Sessões ativas
+
+O `AccountSessions`, de `sessions/account-sessions.tsx`, pede as sessões em `GET /users/me/sessions` a cada requisição, e o `SessionList` as mostra na ordem da API: a deste navegador primeiro.
+
+| Parte da linha | O que mostra |
+|---|---|
+| Nome | "`<navegador>` no `<sistema>`", como "Chrome no Windows"; "Dispositivo desconhecido" quando a API não reconheceu um dos dois. |
+| Datas | "Último acesso há 5 minutos · Iniciada em 15/12/2026". |
+| Fim da linha | O selo "Esta sessão", na sessão deste navegador; o botão **Encerrar**, nas outras. |
+
+- **O último acesso é relativo ao instante em que o servidor leu a lista:** "Último acesso agora" com menos de um minuto; depois em minutos até 59, em horas até 23 e em dias, sempre arredondado para baixo. Não se atualiza sozinho.
+- **Iniciada em** é o dia no fuso de São Paulo.
+- **Encerrar as outras** aparece acima da lista só quando há outra sessão.
+- **No celular,** as partes de cada linha ficam uma abaixo da outra.
+- **A lista que a API não devolveu** mostra "Não foi possível carregar as sessões.", e o resto da aba continua.
+- **O navegador e o sistema vêm do `User-Agent`,** que o web repassa à API; veja [Sessão](sessao.md#user-agent).
+
+Os dois diálogos são [diálogos de alerta](componentes.md#diálogo-de-alerta), com **Voltar** e o botão que confirma:
+
+| Diálogo | Título e descrição | Confirma | Ação |
+|---|---|---|---|
+| **Encerrar**, de uma linha | "Encerrar a sessão do `<nome da sessão>`?" e "O `<nome da sessão>` volta para o login na próxima página que abrir." | **Encerrar sessão** | `endSessionAction`, com `DELETE /users/me/sessions/:sessionId` |
+| **Encerrar as outras** | "Encerrar as outras sessões?" e "Os outros navegadores voltam para o login na próxima página que abrirem. Esta sessão continua." | **Encerrar as outras** | `endOtherSessionsAction`, com `DELETE /users/me/sessions` |
+
+| Situação | Resultado |
+|---|---|
+| 204 | Volta para a aba com `?notice=session-ended`, "Sessão encerrada", ou `?notice=other-sessions-ended`, "Outras sessões encerradas". |
+| 404 `session_not_found`, em **Encerrar** | O mesmo aviso "Sessão encerrada": a sessão já tinha terminado, e o que foi pedido vale. |
+| Sem sessão, ou 401 | Vai para o login, que volta à aba. |
+| Outro erro, ou a API não responde | O diálogo continua aberto, com o alerta "Não foi possível encerrar a sessão" ou "Não foi possível encerrar as outras sessões", pelo `AccountDialogError`. |
+
+O id da sessão é opaco para o web. A ação só recusa, sem chamar a API, um id que não seja um segmento de caminho (vazio, com `/` ou com `.`): um id vazio faria da chamada a de encerrar todas as outras.
+
+### Aba Zona de perigo
+
+`/account/danger`, com o cartão **Excluir conta**, um [`DangerCard`](componentes.md#cartão-da-zona-de-perigo) com a descrição "Apaga a sua conta e os dados dela para sempre. Não dá para desfazer.". O `AccountDanger`, de `deletion/account-danger.tsx`, pede a prévia em `GET /users/me/deletion` a cada requisição e decide o que vai no cartão:
+
+| Prévia | O que o cartão mostra |
+|---|---|
+| Alguma organização bloqueia (`blockingOrganizations`) | O alerta "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.", com um link por organização para a [Zona de perigo](organizacoes.md#aba-zona-de-perigo) dela, e **Excluir conta** desabilitado. Não há diálogo. |
+| Nenhuma bloqueia | O botão **Excluir conta**, que abre o diálogo. |
+| A API não devolveu a prévia | "Não foi possível carregar a Zona de perigo.", sem botão. |
+
+O diálogo é um `Dialog` com formulário, o `DeleteAccount`, de `deletion/delete-account.tsx`, montado a cada abertura:
+
+| Parte | O que mostra |
+|---|---|
+| Título e descrição | "Excluir a sua conta?" e "A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer." |
+| Organizações que somem junto | Quando a prévia traz `organizationsToDelete`: "Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas:" e a lista dos nomes. |
+| Campo | **Senha**, `type="password"`, `autocomplete="current-password"`, até 1024 caracteres. |
+| Botões | **Voltar** e **Excluir conta**. |
+
+O que a ação `deleteAccountAction` faz, com a senha em `DELETE /users/me`:
+
+| Situação | Resultado |
+|---|---|
+| Senha vazia | "Informe sua senha" no campo, sem chamar a API. |
+| 204 | Apaga o cookie da sessão e vai para `/login?notice=account-deleted`, com o aviso "Sua conta foi excluída". Não chama o logout: a API já encerrou todas as sessões da conta. |
+| 422 `invalid_password` | "Senha incorreta" no campo. |
+| 409 `sole_owner` | A ação lê a prévia de novo, porque o 409 não traz a lista, e o diálogo mostra o alerta do único proprietário acima do campo Senha, que continua, com **Excluir conta** desabilitado. Sem bloqueio na prévia nova, vira o erro do formulário. |
+| Sem sessão, ou 401 | Vai para o login, que volta à aba. |
+| Outro erro, ou a API não responde | O diálogo continua aberto, com o alerta "Não foi possível excluir a conta". |
+
+- **O cartão aparece sem JavaScript;** o diálogo precisa dele.
+- **A senha e a recusa de uma abertura não aparecem na seguinte:** o formulário é montado de novo.
 
 ## Reenviar o link
 
-A ação `resendEmailVerification` é a do botão **Reenviar**, em `/account` e em `/verify-email`. É uma ação fechada: chama `POST /auth/email/verification` com a sessão. Ela não chama `getCurrentUser()`: a única coisa que faz é essa chamada, e o 401 dela é a checagem real.
+A ação `resendEmailVerification` é a do botão **Reenviar**, na aba Perfil de `/account` e em `/verify-email`. É uma ação fechada: chama `POST /auth/email/verification` com a sessão. Ela não chama `getCurrentUser()`: a única coisa que faz é essa chamada, e o 401 dela é a checagem real.
 
 O botão só aparece para uma conta com o email não verificado: para uma verificada, a API responde 202 e não envia nada.
 
@@ -246,18 +395,23 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). `/account` confere o aviso com `hasNotice()`, de `apps/web/src/lib/search-params.ts`, e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login/login-notice.tsx`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). Os avisos de `auth` e de `invitations` em `/account` são conferidos com `hasNotice()`, de `apps/web/src/lib/search-params.ts`; os da própria área da conta, pelo `noticeOf()` de `apps/web/src/features/account/account-notice.tsx`, que o `AccountTab` mostra no topo de cada aba; e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login/login-notice.tsx`.
 
 | Caminho | Aviso | Quem redireciona |
 |---|---|---|
 | `/login?notice=registered` | "Conta criada. Entre com sua senha" | `register`, quando o login automático falha |
 | `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | `resetPassword` |
+| `/login?notice=account-deleted` | "Sua conta foi excluída" | `deleteAccountAction` |
 | `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
 | `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation` e `registerFromInvitation`; o nome vem da API |
+| `/account?notice=profile-saved` | "Perfil salvo" | `saveProfileAction` |
+| `/account/security?notice=password-changed` | "Senha alterada" | `changePasswordAction` |
+| `/account/security?notice=session-ended` | "Sessão encerrada" | `endSessionAction` |
+| `/account/security?notice=other-sessions-ended` | "Outras sessões encerradas" | `endOtherSessionsAction` |
 
 Um `notice` que a página não conhece não mostra nada.
 
-Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso não aparece: o que chega por streaming fica escondido.
+Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso do login não aparece: o que chega por streaming fica escondido. Os da área da conta aparecem, porque ela é uma rota bloqueante.
 
 ## Mensagens dos erros da API
 
@@ -276,7 +430,17 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 |---|---|
 | A mensagem de cada código | `src/features/auth/login/login-problems.spec.ts`, `src/features/auth/register/register-problems.spec.ts` e `src/features/auth/link-request-problems.spec.ts` |
 | O token recusado de um link (`isRefusedLinkToken()`) | `src/features/auth/link-request-problems.spec.ts` |
-| O selo "Email não verificado" | `src/features/account/account-details-view.spec.tsx` |
+| O cabeçalho da área: o nome, "Sem nome", o email e os selos "Email não verificado" e "Administrador do sistema" | `src/features/account/account-header.spec.tsx` |
+| O aviso de cada aba | `src/features/account/account-notice.spec.tsx` |
+| A aba Perfil: a view, a ação e a chamada | `src/features/account/profile/account-profile.spec.tsx`, `actions.spec.ts` e `rename-account.api.spec.ts`, na mesma pasta |
+| A troca de senha: a ação e a chamada | `src/features/account/password/actions.spec.ts` e `change-password.api.spec.ts` |
+| As sessões: o nome, o último acesso e a data, as ações e as chamadas | `src/features/account/sessions/session.spec.ts`, `actions.spec.ts` e os `*.api.spec.ts` da pasta |
+| A exclusão: a ação, as chamadas e o alerta do único proprietário | `src/features/account/deletion/actions.spec.ts`, os `*.api.spec.ts` da pasta e `sole-owner-alert.spec.tsx` |
+| O aviso do login, inclusive "Sua conta foi excluída" | `src/features/auth/login/login-notice.spec.tsx` |
+| A aba Perfil no navegador: as abas, salvar o nome, a conta sem nome, o papel no sistema e o alerta de email | `test/e2e/account-profile.e2e-spec.ts` |
+| A aba Segurança no navegador: a troca de senha, as sessões, os dois diálogos, sem JavaScript, e o axe nos dois temas | `test/e2e/account-security.e2e-spec.ts` |
+| A aba Zona de perigo no navegador: o bloqueio, a exclusão com e sem organizações, a senha errada, o 409 dentro do diálogo, e o axe nos dois temas, também com o ponteiro sobre **Excluir conta** | `test/e2e/account-danger.e2e-spec.ts` |
+| A acessibilidade da área da conta e dos dois cadastros, de ponta a ponta | `test/e2e/account-a11y.e2e-spec.ts` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
 | Os links entre o login e o cadastro, a ordem dos links do login, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |

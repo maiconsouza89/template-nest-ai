@@ -8,11 +8,13 @@ import {
 import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
+  FAKE_API_SESSION_COOKIE,
   FAKE_ORGANIZATION,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
   type FakeMember,
+  type FakeSessionAgent,
   type FakeTask,
 } from '../fake-api';
 
@@ -197,24 +199,19 @@ export const emailsTo = async (to: string, kind: FakeEmail['kind']) =>
 export const formAlert = (page: Page) =>
   page.locator('form [data-slot="alert"]').filter({ visible: true });
 
-// The sign-up form.
-export const organizationName = (page: Page) =>
-  field(page, 'Nome da organização');
+// The sign-up forms.
+export const accountName = (page: Page) => field(page, 'Nome');
 export const signUpSubmit = (page: Page) =>
   page.getByRole('main').getByRole('button', { name: 'Criar conta' });
 
 /** Fills the sign-up form of the page the browser is on, and submits it. */
 export async function fillSignUp(
   page: Page,
-  {
-    account = CARLA,
-    secret = CARLA_PASSWORD,
-    organization = 'Oficina da Carla',
-  } = {},
+  { account = CARLA, secret = CARLA_PASSWORD, name = 'Carla Dias' } = {},
 ) {
+  await accountName(page).fill(name);
   await email(page).fill(account);
   await password(page).fill(secret);
-  await organizationName(page).fill(organization);
   await signUpSubmit(page).click();
 }
 
@@ -257,6 +254,8 @@ export interface InviteOptions {
   role?: Invitation['role'];
   /** By default, one week after now. */
   expiresAt?: string;
+  /** (07-web-pessoas) `null`: sent by an account that was deleted. */
+  invitedBy?: null;
 }
 
 /**
@@ -500,7 +499,7 @@ export const chosenOption = (page: Page, label: string) =>
  * Clicks `trigger` until `target` shows: before React takes the page over,
  * a click does nothing.
  */
-async function clickUntilVisible(trigger: Locator, target: Locator) {
+export async function clickUntilVisible(trigger: Locator, target: Locator) {
   await expect(async () => {
     await trigger.click();
     await expect(target).toBeVisible({ timeout: 1_000 });
@@ -701,4 +700,131 @@ export async function openCancelInvitationDialog(page: Page, email: string) {
   });
   await expect(dialog).toBeVisible();
   return dialog;
+}
+
+// ── 06-web-cadastro ────────────────────────────────────────────────────────
+
+/**
+ * Signs up through the form, as `signUp()`, then takes the account out of
+ * the "Minha organização" the sign-up gave it: an account of no
+ * organization, on the account page.
+ */
+export async function signUpWithoutOrganization(
+  page: Page,
+  account: string = CARLA,
+) {
+  await signUp(page, account);
+  const { memberships } = await readAuth();
+  for (const { organizationId } of memberships.filter(
+    (membership) => membership.email === account,
+  )) {
+    await dropMember(organizationId, account);
+  }
+  await page.goto('/account');
+}
+
+// ── 07-web-pessoas ─────────────────────────────────────────────────────────
+
+/** Gives the account of `email` the name, or none with `null`. */
+export async function nameAccount(
+  email: string,
+  name: string | null,
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, name });
+}
+
+/** Expects `below` under `top`, on the page: the email under a name. */
+export async function expectBelow(top: Locator, below: Locator) {
+  const [topBox, belowBox] = await Promise.all([
+    top.boundingBox(),
+    below.boundingBox(),
+  ]);
+  expect(belowBox!.y).toBeGreaterThanOrEqual(topBox!.y + topBox!.height);
+}
+
+// ── 08-web-perfil ──────────────────────────────────────────────────────────
+
+/** Makes the account of `email` `role` in the system: `admin` or `user`. */
+export async function setSystemRole(
+  email: string,
+  role: components['schemas']['UserResponse']['role'],
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, role });
+}
+
+// ── 09-web-seguranca ───────────────────────────────────────────────────────
+
+/** What a session of another browser has, as the list of the account shows it. */
+export interface OtherSessionOptions {
+  browser?: string;
+  os?: string;
+  /** When it was last used: now, by default. */
+  lastActiveAt?: Date;
+}
+
+/**
+ * One more session of the account of `email`, as from another browser,
+ * with the browser and the system the API would read. Its id and token.
+ */
+export async function openOtherSession(
+  email: string,
+  { browser, os, lastActiveAt }: OtherSessionOptions = {},
+): Promise<{ id: string; token: string }> {
+  const response = await fakeApi('/__sessions', 'POST', {
+    email,
+    browser,
+    os,
+    lastActiveAt: lastActiveAt?.toISOString(),
+  });
+  return response.json() as Promise<{ id: string; token: string }>;
+}
+
+/** Every session the fake API opened, with the `User-Agent` of its login. */
+export async function readSessions(): Promise<FakeSessionAgent[]> {
+  return (await fakeApi('/__sessions', 'GET')).json() as Promise<
+    FakeSessionAgent[]
+  >;
+}
+
+/** Ends the session of `token`, as its own browser signing out does. */
+export async function endSessionBehind(token: string): Promise<void> {
+  const response = await fetch(
+    `${process.env.FAKE_API_URL}/api/v1/auth/logout`,
+    {
+      method: 'POST',
+      headers: { Cookie: `${FAKE_API_SESSION_COOKIE}=${token}` },
+    },
+  );
+  expect(response.status).toBe(204);
+}
+
+/** The moment `minutes` minutes ago. */
+export const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000);
+
+/**
+ * Signs ana in through the form in a browser without JavaScript, which
+ * lands on the account: not `signIn()`, which waits on what needs it.
+ */
+export async function signInWithoutJavaScript(page: Page) {
+  await page.goto('/login');
+  await fillLogin(page, ANA);
+  await expect(page).toHaveURL('/account');
+}
+
+// ── 10-web-zona-de-perigo ──────────────────────────────────────────────────
+
+/**
+ * What axe finds wrong in the page with the pointer over `target`: waits
+ * for the color of its hover, and not the one at rest, before reading it.
+ */
+export async function violationsOnHover(page: Page, target: Locator) {
+  const background = () =>
+    target.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const atRest = await background();
+
+  await target.hover();
+
+  await expect.poll(background).not.toBe(atRest);
+  return violationsOf(page);
 }

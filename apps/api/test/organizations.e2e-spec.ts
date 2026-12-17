@@ -329,6 +329,7 @@ describe('Organizations (e2e)', () => {
       expect(page.body.items[0]).toEqual({
         userId: owner.id,
         email: owner.email,
+        name: null,
         role: 'owner',
         joinedAt: expect.any(String),
       });
@@ -364,6 +365,7 @@ describe('Organizations (e2e)', () => {
       expect(res.body).toEqual({
         userId: member.id,
         email: expect.any(String),
+        name: null,
         role: 'owner',
         joinedAt: expect.any(String),
       });
@@ -501,7 +503,7 @@ describe('Organizations (e2e)', () => {
           id: expect.any(String),
           email: 'new@example.com',
           role: 'admin',
-          invitedBy: { id: owner.id, email: owner.email },
+          invitedBy: { id: owner.id, email: owner.email, name: null },
           expiresAt: expect.any(String),
         });
         invitationResponseSchema.parse(res.body);
@@ -598,7 +600,7 @@ describe('Organizations (e2e)', () => {
               id: first.id,
               email: first.invitee.email,
               role: 'member',
-              invitedBy: { id: owner.id, email: owner.email },
+              invitedBy: { id: owner.id, email: owner.email, name: null },
               expiresAt: expect.any(String),
             },
           ],
@@ -815,7 +817,7 @@ describe('Organizations (e2e)', () => {
       const register = (email: string, invitationToken: string) =>
         request(app.getHttpServer())
           .post('/api/v1/auth/register')
-          .send({ email, password: PASSWORD, invitationToken });
+          .send({ name: 'Eva', email, password: PASSWORD, invitationToken });
       const accountOf = (email: string) =>
         app.get(UsersService).findCredentialsByEmail(email);
       const organizationsOf = async (user: { id: string; email: string }) => {
@@ -829,7 +831,11 @@ describe('Organizations (e2e)', () => {
 
         const res = await register(email.toUpperCase(), token).expect(201);
 
-        expect(res.body).toMatchObject({ email, emailVerified: true });
+        expect(res.body).toMatchObject({
+          email,
+          name: 'Eva',
+          emailVerified: true,
+        });
         userResponseSchema.parse(res.body);
         await expect(organizationsOf(res.body)).resolves.toEqual([
           expect.objectContaining({ id: organizationId, role: 'admin' }),
@@ -895,9 +901,15 @@ describe('Organizations (e2e)', () => {
 
   describe('Lists of members, counts and inviters', () => {
     // An account whose email starts with `name`, unique across the tests.
-    const named = async (name: string): Promise<Caller> => {
+    // With `accountName`, the account has that name; without, none.
+    const named = async (
+      name: string,
+      accountName?: string,
+    ): Promise<Caller> => {
       const email = `${name}.${++emails}@example.com`;
-      const { userId, cookie } = await signIn(app, email);
+      const { userId, cookie } = await signIn(app, email, {
+        name: accountName,
+      });
       return { id: userId, email: email.toLowerCase(), token: cookie };
     };
     // A new organization "Acme" with `members`, joined in this order.
@@ -948,6 +960,7 @@ describe('Organizations (e2e)', () => {
           {
             userId: bianca.id,
             email: bianca.email,
+            name: null,
             role: 'member',
             joinedAt: expect.any(String),
           },
@@ -999,7 +1012,7 @@ describe('Organizations (e2e)', () => {
       expect(invitations.body.items).toEqual([
         expect.objectContaining({
           email: 'eva@example.com',
-          invitedBy: { id: ana.id, email: ana.email },
+          invitedBy: { id: ana.id, email: ana.email, name: null },
         }),
       ]);
       invitationResponseSchema.array().parse(invitations.body.items);
@@ -1099,12 +1112,74 @@ describe('Organizations (e2e)', () => {
       }
     });
 
+    it('CA-05 (005-conta-redesign): gives the name of the members and of who invited, `null` for an account without one', async () => {
+      const ana = await named('ana', 'Ana Souza');
+      const bia = await named('bia');
+      const id = await acme([ana, 'owner'], [bia, 'member']);
+      const sent = await http('post', `/${id}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+
+      const list = await members(id, '', ana).expect(200);
+      const invitations = await http('get', `/${id}/invitations`, ana).expect(
+        200,
+      );
+
+      expect(list.body.items).toEqual([
+        expect.objectContaining({ userId: ana.id, name: 'Ana Souza' }),
+        expect.objectContaining({ userId: bia.id, name: null }),
+      ]);
+      memberResponseSchema.array().parse(list.body.items);
+      const inviter = { id: ana.id, email: ana.email, name: 'Ana Souza' };
+      expect(sent.body.invitedBy).toEqual(inviter);
+      expect(invitations.body.items).toEqual([
+        expect.objectContaining({ invitedBy: inviter }),
+      ]);
+      invitationResponseSchema.array().parse(invitations.body.items);
+    });
+
+    it('CA-21 (005-conta-redesign): names who invites in the email by their name and email, or by the email alone', async () => {
+      const ana = await named('ana', 'Ana Souza');
+      const bia = await named('bia');
+      const id = await acme([ana, 'owner'], [bia, 'owner']);
+
+      await http('post', `/${id}/invitations`, ana)
+        .send({ email: 'eva@example.com', role: 'member' })
+        .expect(201);
+      await http('post', `/${id}/invitations`, bia)
+        .send({ email: 'caio@example.com', role: 'member' })
+        .expect(201);
+
+      const toEva = mailbox(app).assertSent({ to: 'eva@example.com' });
+      const toCaio = mailbox(app).assertSent({ to: 'caio@example.com' });
+      expect(toEva.text).toContain(`Ana Souza (${ana.email}) convidou você`);
+      expect(toEva.html).toContain(`Ana Souza (${ana.email})`);
+      expect(toCaio.text).toContain(`${bia.email} convidou você`);
+      expect(toCaio.text).not.toContain(`(${bia.email})`);
+      expect(toCaio.text).not.toContain('Sem nome');
+    });
+
+    it('names who removes a member by their name and email in the email', async () => {
+      const ana = await named('ana', 'Ana Souza');
+      const bia = await named('bia');
+      const id = await acme([ana, 'owner'], [bia, 'member']);
+
+      await http('delete', `/${id}/members/${bia.id}`, ana).expect(204);
+
+      const mail = mailbox(app).assertSent({ to: bia.email });
+      expect(mail.text).toContain(`Ana Souza (${ana.email})`);
+    });
+
     it('gives who invited, with their email, in the response of the invitation', async () => {
       const res = await http('post', `/${organizationId}/invitations`, admin)
         .send({ email: 'eva@example.com', role: 'member' })
         .expect(201);
 
-      expect(res.body.invitedBy).toEqual({ id: admin.id, email: admin.email });
+      expect(res.body.invitedBy).toEqual({
+        id: admin.id,
+        email: admin.email,
+        name: null,
+      });
       invitationResponseSchema.parse(res.body);
     });
   });

@@ -1,0 +1,10 @@
+{
+  "task": "08-web-perfil",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "8d944d430da76c2416bc85b142f6814222db0ad8"
+  },
+  "proposals": [],
+  "last_return": "Commit 8d944d4: /account como área bloqueante com cabeçalho (avatar, nome ou 'Sem nome', email, selos) e abas Perfil, /account/security e /account/danger; aba Perfil salva o nome, email só leitura, 'Conta criada em dd/mm/aaaa', aviso 'Perfil salvo'; LinkTabs, useFieldValue e ACCOUNT_NAME_* compartilhados; PATCH /__accounts aceita role. CA-24/25/26/28 em account-profile.e2e-spec.ts. Checks todos 0 (e2e API 272, web 385); simplify sem aplicar, code-review só docs. Textos do alerta aprovados na Q-08-001. Desvios: selos no cabeçalho e Email dentro do formulário, seguindo os quadros, com slots nameEnd/emailEnd no Person; redirect do login de dentro de Suspense no AccountTab (a área da organização tem o mesmo defeito sem JavaScript, sem teste); wrap-anywhere no alerta 'Confirme seu email'; testes de aceitação escritos depois do código."
+}

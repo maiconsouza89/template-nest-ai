@@ -1,9 +1,9 @@
 import type { FieldMessages, FormState } from '@/lib/form/form-state';
 import {
-  EMAIL_MESSAGES,
   NEW_PASSWORD_LIMITS,
   NEW_PASSWORD_MESSAGES,
-} from '../account-fields';
+} from '@/lib/form/new-password';
+import { EMAIL_MESSAGES } from '../account-fields';
 
 // ── Asking for the link ─────────────────────────────────────────────────
 

@@ -4,8 +4,10 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { userResponseSchema } from '../src/users/users.mapper.js';
+import { UsersService } from '../src/users/users.service.js';
 import { PasswordChangedNotifier } from '../src/auth/password-changed.notifier.js';
 import {
+  cookieOf,
   createTestApp,
   logs,
   mailbox,
@@ -29,19 +31,16 @@ describe('Authentication (e2e)', () => {
     return req.send(body);
   };
   const register = (email: string, password = PASSWORD) =>
-    post('register', { email, password, organizationName: 'Acme' });
+    post('register', {
+      name: 'Ana Souza',
+      email,
+      password,
+      organizationName: 'Acme',
+    });
   const login = (email: string, password = PASSWORD) =>
     post('login', { email, password });
   const me = (cookie: string) =>
     request(app.getHttpServer()).get('/api/v1/users/me').set('Cookie', cookie);
-  // The session cookie a response sets, as the web keeps it: without its
-  // attributes.
-  const cookieOf = (res: request.Response): string => {
-    const setCookie = [res.headers['set-cookie'] ?? []].flat() as string[];
-    const session = setCookie.find((line) => line.startsWith('__Host-sid='));
-    if (!session) throw new Error('No session cookie in the response.');
-    return session.split(';')[0]!;
-  };
   // The token of the link to `page` in the latest mail sent to the address.
   const mailedToken = (email: string, page: string): string =>
     mailbox(app)
@@ -56,6 +55,9 @@ describe('Authentication (e2e)', () => {
   // The notice of a new password is sent after the answer too.
   const passwordChangedMailsSent = () =>
     app.get(PasswordChangedNotifier).onModuleDestroy();
+
+  const accountOf = (email: string) =>
+    app.get(UsersService).findCredentialsByEmail(email);
 
   beforeAll(async () => {
     app = await createTestApp({ imports: [AppModule] });
@@ -76,6 +78,7 @@ describe('Authentication (e2e)', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         email: 'ana@example.com',
+        name: 'Ana Souza',
         emailVerified: false,
         role: 'user',
         createdAt: expect.any(String),
@@ -107,6 +110,7 @@ describe('Authentication (e2e)', () => {
 
     it('creates an organization the account owns, named as sent', async () => {
       const { body: user } = await post('register', {
+        name: 'Ana Souza',
         email: 'org@example.com',
         password: PASSWORD,
         organizationName: '  Acme  ',
@@ -133,6 +137,7 @@ describe('Authentication (e2e)', () => {
       'answers 400 on the organization name alone %s',
       async (_, organization) => {
         const res = await post('register', {
+          name: 'Ana Souza',
           email: 'no-org@example.com',
           password: PASSWORD,
           ...organization,
@@ -152,30 +157,94 @@ describe('Authentication (e2e)', () => {
       ],
     ])('answers 400 with %s', async (_, rest) => {
       const res = await post('register', {
+        name: 'Ana Souza',
         email: 'form@example.com',
         password: PASSWORD,
         ...rest,
       }).expect(400);
 
+      // Each form refuses the field of the other.
       expect(res.body.type).toBe('/problems/validation_error');
       expect(res.body.errors).toEqual([
-        { path: 'body', message: expect.any(String) },
+        { path: 'invitationToken', message: expect.any(String) },
+        { path: 'organizationName', message: expect.any(String) },
+      ]);
+      await expect(accountOf('form@example.com')).resolves.toBeUndefined();
+    });
+
+    it('CA-01 (005-conta-redesign): answers 201 to a sign-up with a name and no organization name, and the account owns "Minha organização"', async () => {
+      const res = await post('register', {
+        name: 'Ana Souza',
+        email: 'minha@example.com',
+        password: PASSWORD,
+      }).expect(201);
+      const cookie = await sessionCookie(app, res.body.id);
+
+      const me = await request(app.getHttpServer())
+        .get('/api/v1/users/me')
+        .set('Cookie', cookie)
+        .expect(200);
+      const organizations = await request(app.getHttpServer())
+        .get('/api/v1/organizations')
+        .set('Cookie', cookie)
+        .expect(200);
+
+      expect(me.body).toMatchObject({
+        email: 'minha@example.com',
+        name: 'Ana Souza',
+      });
+      expect(organizations.body.items).toEqual([
+        expect.objectContaining({
+          name: 'Minha organização',
+          role: 'owner',
+          memberCount: 1,
+        }),
       ]);
     });
 
-    it('answers 400 on both fields of the two forms without either', async () => {
+    it('CA-02 (005-conta-redesign): answers 400 to a sign-up without a name, and creates no account', async () => {
       const res = await post('register', {
-        email: 'form@example.com',
+        email: 'nameless@example.com',
+        password: PASSWORD,
+        organizationName: 'Acme',
+      }).expect(400);
+
+      expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+      expect(res.body.type).toBe('/problems/validation_error');
+      expect(res.body.errors).toEqual([
+        { path: 'name', message: expect.any(String) },
+      ]);
+      await expect(accountOf('nameless@example.com')).resolves.toBeUndefined();
+    });
+
+    it.each([
+      ['blank', '   '],
+      ['over 100 characters', 'a'.repeat(101)],
+    ])('answers 400 on the name when it is %s', async (_, name) => {
+      const res = await post('register', {
+        name,
+        email: 'bad-name@example.com',
         password: PASSWORD,
       }).expect(400);
 
-      expect(res.body.errors.map(({ path }: { path: string }) => path)).toEqual(
-        ['organizationName', 'invitationToken'],
-      );
+      expect(res.body.errors).toEqual([
+        { path: 'name', message: expect.any(String) },
+      ]);
+    });
+
+    it('stores the name trimmed', async () => {
+      const res = await post('register', {
+        name: '  Ana Souza  ',
+        email: 'trimmed@example.com',
+        password: PASSWORD,
+      }).expect(201);
+
+      expect(res.body.name).toBe('Ana Souza');
     });
 
     it('answers 400 on the field, from an invitation too', async () => {
       const res = await post('register', {
+        name: 'Ana Souza',
         email: 'short@example.com',
         password: 'a'.repeat(11),
         invitationToken: 'token',

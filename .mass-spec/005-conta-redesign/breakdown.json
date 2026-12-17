@@ -1,0 +1,266 @@
+{
+  "tasks": [
+    {
+      "id": "01-design",
+      "title": "Desenhar o fluxo da conta no Figma, no computador e no celular",
+      "scenarios": [
+        "CA-41"
+      ],
+      "depends_on": [],
+      "areas": []
+    },
+    {
+      "id": "02-api-nome",
+      "title": "O nome da conta: cadastro com nome e 'Minha organização', alterar o nome e o nome das pessoas nas respostas e nos emails, na API",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
+        "CA-05",
+        "CA-21"
+      ],
+      "depends_on": [],
+      "areas": [
+        "apps/api/src/users/",
+        "apps/api/src/auth/auth.schemas.ts",
+        "apps/api/src/auth/auth.service.ts",
+        "apps/api/src/organizations/",
+        "apps/api/src/tasks/",
+        "apps/api/src/mail/templates/",
+        "apps/api/drizzle/",
+        "apps/api/test/",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/src/features/auth/register/",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "03-api-senha",
+      "title": "Trocar a senha com a sessão aberta, na API",
+      "scenarios": [
+        "CA-06",
+        "CA-07",
+        "CA-08",
+        "CA-09"
+      ],
+      "depends_on": [],
+      "areas": [
+        "apps/api/src/account/",
+        "apps/api/src/app.module.ts",
+        "apps/api/src/auth/",
+        "apps/api/src/http/",
+        "apps/api/test/account-password.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "04-api-sessoes",
+      "title": "Gravar o navegador da sessão, listar as sessões ativas e encerrá-las, na API",
+      "scenarios": [
+        "CA-10",
+        "CA-11",
+        "CA-12",
+        "CA-13"
+      ],
+      "depends_on": [
+        {
+          "task": "03-api-senha",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/api/src/account/",
+        "apps/api/src/auth/",
+        "apps/api/package.json",
+        "pnpm-lock.yaml",
+        "apps/api/test/account-sessions.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "05-api-exclusao",
+      "title": "Excluir a conta: a prévia, a exclusão sob a trava, os convites que ficam e o email 'Sua conta foi excluída', na API",
+      "scenarios": [
+        "CA-14",
+        "CA-15",
+        "CA-16",
+        "CA-17",
+        "CA-18",
+        "CA-19",
+        "CA-20"
+      ],
+      "depends_on": [
+        {
+          "task": "01-design",
+          "type": "merge"
+        },
+        {
+          "task": "02-api-nome",
+          "type": "merge"
+        },
+        {
+          "task": "03-api-senha",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/api/src/account/",
+        "apps/api/src/organizations/",
+        "apps/api/src/users/",
+        "apps/api/src/mail/templates/",
+        "apps/api/drizzle/",
+        "apps/api/test/account-deletion.e2e-spec.ts",
+        "apps/api/openapi.json",
+        "apps/web/src/lib/api/schema.d.ts",
+        "apps/web/src/features/organizations/invite/",
+        "apps/web/test/fake-api.ts"
+      ]
+    },
+    {
+      "id": "06-web-cadastro",
+      "title": "O cadastro e o cadastro a convite com o Nome, sem o nome da organização",
+      "scenarios": [
+        "CA-22",
+        "CA-23"
+      ],
+      "depends_on": [
+        {
+          "task": "01-design",
+          "type": "merge"
+        },
+        {
+          "task": "02-api-nome",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/auth/register/",
+        "apps/web/src/features/auth/account-fields.ts",
+        "apps/web/src/features/auth/account-schemas.ts",
+        "apps/web/test/e2e/sign-up.e2e-spec.ts",
+        "apps/web/test/e2e/sign-up-from-invitation.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "07-web-pessoas",
+      "title": "As pessoas pelo nome no web: avatar de duas letras, 'Sem nome', 'Conta excluída', menu da conta e saudação do Início",
+      "scenarios": [
+        "CA-27",
+        "CA-29",
+        "CA-30"
+      ],
+      "depends_on": [
+        {
+          "task": "01-design",
+          "type": "merge"
+        },
+        {
+          "task": "02-api-nome",
+          "type": "merge"
+        },
+        {
+          "task": "05-api-exclusao",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/components/identity/",
+        "apps/web/src/features/auth/user-menu/",
+        "apps/web/src/features/home/",
+        "apps/web/src/features/tasks/",
+        "apps/web/src/features/organizations/members/",
+        "apps/web/src/features/organizations/invite/",
+        "apps/web/src/features/organizations/transfer/",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "08-web-perfil",
+      "title": "A área da conta com as três abas e a aba Perfil",
+      "scenarios": [
+        "CA-24",
+        "CA-25",
+        "CA-26",
+        "CA-28"
+      ],
+      "depends_on": [
+        {
+          "task": "07-web-pessoas",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/account/",
+        "apps/web/src/features/account/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "09-web-seguranca",
+      "title": "A aba Segurança: trocar a senha, a lista de sessões e encerrá-las, e o navegador repassado à API",
+      "scenarios": [
+        "CA-31",
+        "CA-32",
+        "CA-33",
+        "CA-34",
+        "CA-35",
+        "CA-39"
+      ],
+      "depends_on": [
+        {
+          "task": "04-api-sessoes",
+          "type": "merge"
+        },
+        {
+          "task": "08-web-perfil",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/account/security/",
+        "apps/web/src/features/account/",
+        "apps/web/src/lib/api/request-api.ts",
+        "apps/web/src/lib/session/",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    },
+    {
+      "id": "10-web-zona-de-perigo",
+      "title": "A Zona de perigo da conta: o bloqueio, a exclusão pelo diálogo e a acessibilidade da área",
+      "scenarios": [
+        "CA-36",
+        "CA-37",
+        "CA-38",
+        "CA-40"
+      ],
+      "depends_on": [
+        {
+          "task": "05-api-exclusao",
+          "type": "merge"
+        },
+        {
+          "task": "09-web-seguranca",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/account/danger/",
+        "apps/web/src/features/account/",
+        "apps/web/src/features/auth/login/login-notice.tsx",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/"
+      ]
+    }
+  ]
+}

@@ -24,15 +24,16 @@ O cookie da sessão é o `__Host-Http-session`. O web guarda mais um, o `__Host-
 
 ## Para a API
 
-Toda chamada que o servidor do web faz à API sai do [`getRequestApi()`](cliente-da-api.md#getrequestapi). Com a sessão, ela leva só dois headers do navegador:
+Toda chamada que o servidor do web faz à API sai do [`getRequestApi()`](cliente-da-api.md#getrequestapi). Com a sessão, ela leva só três headers do navegador:
 
 | Header | Valor | Por quê |
 |---|---|---|
 | `Cookie` | `__Host-sid=<token>`, o cookie que a API lê | A API autentica pelo [`SessionCookieProvider`](../../api/reference/autenticacao.md#sessão), que só lê cookie. |
 | `X-Forwarded-For` | O que o web recebeu | O [limite por IP](../../api/reference/pipeline-http.md#limites) da API vê o usuário, e não o web. |
+| `User-Agent` | O do navegador, cortado em 512 caracteres | A sessão que a API abre guarda o navegador e o sistema de quem entrou, e não os do servidor do web; veja [`User-Agent`](#user-agent). |
 
 - **Nada mais do navegador vai à API**, em especial o `Origin` e o `Sec-Fetch-Site`. A API recusa com 403 uma escrita que traga um deles de outro site (`app.enableCsrfProtection()`); o `fetch` do servidor não manda nenhum dos dois, e a chamada passa.
-- O contrato do cookie da API fica em `apps/web/src/lib/api/session-cookie.ts`: o nome `__Host-sid`, o que vale como token e a leitura do `Set-Cookie` do login.
+- O contrato do cookie da API fica em `apps/web/src/lib/api/session-cookie.ts`: o nome `__Host-sid`, o que vale como token e a leitura do `Set-Cookie` de uma chamada que abre sessão, o login ou a troca de senha, pelo `issuedSessionOf()`.
 - **Token.** O web aceita no cookie só base64url de até 512 caracteres, o que cabe sem risco num header `Cookie`. Se o token é válido, quem diz é a API.
 
 ## `src/lib/session/`
@@ -63,8 +64,8 @@ Todos os arquivos que leem cookie ou chamam a API são `server-only`.
 | `signIn(credentials)` | O login: chama `POST /auth/login` com a sessão que o navegador já tinha, que a API encerra, e grava o cookie da nova. | sim |
 | `openSession(api, credentials)` | A chamada de `signIn()`: a sessão do `Set-Cookie` da API, ou a recusa dela. | sim |
 | `signOut()` | Encerra a sessão na API (`POST /auth/logout`) e apaga o cookie **mesmo se a API falhar**. Espera a API por até 3 s. | sim |
-| `writeSession(session)` | Grava o cookie de uma sessão que a API abriu. | não |
-| `deleteSession()` | Apaga o cookie. | não |
+| `writeSession(session)` | Grava o cookie de uma sessão que a API abriu: a do login, ou a que a [troca de senha](paginas-de-conta.md#trocar-a-senha) devolve no lugar da anterior. | não |
+| `deleteSession()` | Apaga o cookie. É o que a [exclusão da conta](paginas-de-conta.md#aba-zona-de-perigo) faz depois do 204, sem chamar o logout: a API já encerrou as sessões. | não |
 
 - `signIn()`, `signOut()`, `writeSession()`, `deleteSession()`, `endRefusedSession()` e `dropRefusedSession()` só funcionam onde o Next deixa gravar cookie: numa Server Action ou num Route Handler. Um Server Component não grava.
 - As chamadas a `GET /users/me` de uma renderização, a do menu da conta e a da página, viram uma só (`cache()` do React, pelo token).
@@ -133,6 +134,8 @@ O login fica em `apps/web/src/features/auth/login/actions.ts`, e o logout, em `a
 - **O login não confia no cookie da organização ativa que o navegador já tinha:** ele pode ser de outra sessão. Com uma organização só, ela vira a ativa; com várias, a página de destino abre o modal de escolha. Veja [Quando a organização ativa muda](organizacao-ativa.md#quando-a-organização-ativa-muda).
 - Com a API travada, o logout espera até 3 s antes de apagar o cookie. A sessão que ficou na API termina quando vencer.
 - Os erros do formulário seguem o [padrão de erros](componentes.md#erros-de-formulário).
+- **A troca de senha mantém a sessão deste navegador.** A API encerra as outras sessões da conta e devolve, no `Set-Cookie`, a deste navegador sob um token novo, que a ação grava com `writeSession()`. Se a resposta vier sem ele, a ação apaga o cookie e vai para o login.
+- **A exclusão da conta apaga o cookie** e vai para `/login?notice=account-deleted`.
 
 ## Parâmetro `next`
 
@@ -157,10 +160,19 @@ Toda chamada do web à API repete o `X-Forwarded-For` que o web recebeu, inclusi
 - A API só usa o header se confiar no web, pelo `TRUST_PROXY`; veja [Rodar a imagem de produção](../how-to/rodar-a-imagem-de-producao.md#em-produção).
 - Sem um proxy na frente, o servidor do Next preenche o header com o endereço da conexão.
 
+## `User-Agent`
+
+Toda chamada do web à API repete o `User-Agent` que o navegador mandou ao web, cortado em 512 caracteres, que é o que a API guarda.
+
+- Sem o header, toda sessão que a API abre seria a do servidor do web: um dispositivo desconhecido na lista de [sessões ativas](paginas-de-conta.md#sessões-ativas).
+- A API lê dele o navegador e o sistema de cada sessão; veja [Autenticação](../../api/reference/autenticacao.md).
+- Uma requisição sem `User-Agent` não ganha um: o header só vai quando o navegador o mandou.
+
 ## Testes
 
 | O quê | Onde |
 |---|---|
+| O `X-Forwarded-For` e o `User-Agent` repassados, e o corte em 512 caracteres | `src/lib/api/request-api.spec.ts` |
 | O contrato do cookie da API: o que vale como token, o header `Cookie` e a leitura do `Set-Cookie` | `src/lib/api/session-cookie.spec.ts` |
 | `openSession()` contra a [API falsa](testes.md#api-falsa): a sessão do `Set-Cookie`, a sessão anterior encerrada, a recusa e a API fora do ar | `src/lib/session/sign-in.spec.ts` |
 | `safeNext()`, `loginPath()` e `endSessionPath()` | `src/lib/session/safe-next.spec.ts` |

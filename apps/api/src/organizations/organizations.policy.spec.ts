@@ -6,6 +6,7 @@ import type { OrganizationRole } from './organizations.table.js';
 const user: UserAccount = {
   id: '0198c0de-0000-7000-8000-000000000000',
   email: 'ana@example.com',
+  name: 'Ana Souza',
   emailVerified: true,
   role: 'user',
   createdAt: new Date('2026-01-01T00:00:00Z'),
@@ -15,6 +16,7 @@ const user: UserAccount = {
 const as = (role: OrganizationRole): Member => ({
   userId: user.id,
   email: user.email,
+  name: user.name,
   role,
   joinedAt: new Date('2026-01-01T00:00:00Z'),
 });

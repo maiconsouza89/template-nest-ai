@@ -39,6 +39,7 @@ describe('UsersRepository', () => {
       expect(user).toEqual({
         id: expect.any(String),
         email: 'ana@example.com',
+        name: null,
         passwordHash: 'hash',
         emailVerified: false,
         role: 'user',
@@ -129,6 +130,36 @@ describe('UsersRepository', () => {
     });
   });
 
+  describe('create with a name', () => {
+    it('stores the name', async () => {
+      const user = await repository.create({
+        email: 'ana@example.com',
+        passwordHash: 'hash',
+        name: 'Ana Souza',
+      });
+
+      expect(user.name).toBe('Ana Souza');
+    });
+  });
+
+  describe('setName', () => {
+    it('names that user only, and resolves with them', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(
+        repository.setName(ana.id, 'Ana Souza'),
+      ).resolves.toMatchObject({ id: ana.id, name: 'Ana Souza' });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves with undefined when there is no such user', async () => {
+      await expect(
+        repository.setName(NO_SUCH_ID, 'Ana'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
   describe('setPasswordHash', () => {
     it('replaces the hash of that user only', async () => {
       const ana = await create('ana@example.com');
@@ -140,6 +171,43 @@ describe('UsersRepository', () => {
         passwordHash: 'new',
       });
       await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+  });
+
+  describe('replacePasswordHash', () => {
+    it('replaces the hash of that user only, while it is the one read', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'hash', 'new'),
+      ).resolves.toBe(true);
+
+      await expect(repository.findById(ana.id)).resolves.toMatchObject({
+        passwordHash: 'new',
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves false and changes nothing once the hash changed', async () => {
+      const ana = await create('ana@example.com');
+
+      await expect(
+        repository.replacePasswordHash(ana.id, 'stale', 'new'),
+      ).resolves.toBe(false);
+
+      await expect(repository.findById(ana.id)).resolves.toEqual(ana);
+    });
+
+    it('lets only one of two simultaneous changes from the same hash through', async () => {
+      const ana = await create('ana@example.com');
+
+      const results = await Promise.all([
+        repository.replacePasswordHash(ana.id, 'hash', 'first'),
+        repository.replacePasswordHash(ana.id, 'hash', 'second'),
+      ]);
+
+      expect(results.filter(Boolean)).toHaveLength(1);
     });
   });
 
@@ -158,6 +226,20 @@ describe('UsersRepository', () => {
       await expect(
         repository.setRoleByEmail('ghost@example.com', 'admin'),
       ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('delete', () => {
+    it('deletes that user only, and resolves false once they are gone', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      await expect(repository.delete(ana.id)).resolves.toBe(true);
+
+      await expect(repository.findById(ana.id)).resolves.toBeUndefined();
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+      await expect(repository.delete(ana.id)).resolves.toBe(false);
+      await expect(repository.delete(NO_SUCH_ID)).resolves.toBe(false);
     });
   });
 });

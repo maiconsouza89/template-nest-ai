@@ -8,6 +8,7 @@ import type { Page, PageParams } from '../database/page.js';
 import {
   type NewUser,
   normalizeEmail,
+  personLabel,
   type UserAccount,
   UsersService,
 } from '../users/users.service.js';
@@ -28,6 +29,7 @@ import {
   LastOwnerError,
   MemberNotFoundError,
   OrganizationNotFoundError,
+  SoleOwnerError,
 } from './organizations.errors.js';
 import {
   invitationRolesOf,
@@ -47,6 +49,36 @@ import {
 } from './organizations.table.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** An organization named in what the deletion of an account does. */
+export interface NamedOrganization {
+  id: string;
+  name: string;
+}
+
+/** What deleting an account would do to its organizations. */
+export interface AccountDeletionPreview {
+  /** Where it is the only owner, with other members: they block it. */
+  blocking: NamedOrganization[];
+  /** Where it is the only member: they are deleted with it. */
+  toDelete: NamedOrganization[];
+}
+
+// The account is the only owner of an organization with other members: it
+// would be left without an owner.
+const blocksDeletion = (organization: MemberOrganization) =>
+  organization.role === 'owner' &&
+  organization.ownerCount === 1 &&
+  organization.memberCount > 1;
+
+// The account is the only member: the organization goes with it.
+const goesWithDeletion = (organization: MemberOrganization) =>
+  organization.memberCount === 1;
+
+const named = ({ id, name }: MemberOrganization): NamedOrganization => ({
+  id,
+  name,
+});
 
 // Only the hash is stored: a leaked table lets no one accept an invitation.
 const hashToken = (token: string) =>
@@ -191,7 +223,7 @@ export class OrganizationsService {
         this.membershipMailer.sendMemberRemoved({
           to: email,
           organizationName,
-          removedBy: user.email,
+          removedBy: personLabel(user),
         }),
       'Could not mail a member that they were removed',
       { organizationId, userId },
@@ -220,7 +252,7 @@ export class OrganizationsService {
           to: newOwnerEmail,
           organizationId,
           organizationName: organization.name,
-          transferredBy: user.email,
+          transferredBy: personLabel(user),
         }),
       'Could not mail the new owner of an organization',
       { organizationId, userId },
@@ -259,6 +291,58 @@ export class OrganizationsService {
   }
 
   /**
+   * What deleting the account of `user` would do to their organizations. A
+   * read, with no lock: the deletion checks again.
+   */
+  async deletionPreview(user: UserAccount): Promise<AccountDeletionPreview> {
+    const all = await this.organizations.findAllForMember(user.id);
+    return {
+      blocking: all.filter(blocksDeletion).map(named),
+      toDelete: all.filter(goesWithDeletion).map(named),
+    };
+  }
+
+  /**
+   * Takes `user` out of every organization, for the deletion of their
+   * account: the ones they are the only member of are deleted, with their
+   * tasks and invitations; they leave the others, and the invitations they
+   * sent stay. Rejects with `SoleOwnerError`, and writes nothing, when they
+   * are the only owner of one with other members. Resolves the names of the
+   * organizations deleted. Run it in the transaction that deletes the
+   * account, so the locks hold until the account is gone.
+   */
+  @Transactional()
+  async leaveAllForDeletion(user: UserAccount): Promise<string[]> {
+    const deleted: string[] = [];
+    // By id: two deletions at once lock in the same order, and do not
+    // deadlock.
+    for (const { id } of await this.organizations.findAllForMember(user.id)) {
+      if (!(await this.organizations.lock(id, user.id))) continue;
+      // Read after the lock: they may have left while it waited.
+      let organization = await this.organizations.findForMember(id, user.id);
+      if (!organization) continue;
+      if (goesWithDeletion(organization)) {
+        // The invitations first, as `delete` does: an acceptance holding one
+        // finishes before, and the count below sees its member. The lock
+        // does not keep members out.
+        await this.invitations.deleteAllOf(id);
+        // Locked, and still a member: never `undefined`.
+        organization = (await this.organizations.findForMember(id, user.id))!;
+        if (goesWithDeletion(organization)) {
+          await this.organizations.delete(id);
+          deleted.push(organization.name);
+          continue;
+        }
+      }
+      if (blocksDeletion(organization)) throw new SoleOwnerError();
+      // The invitations they sent stay, unlike when a member leaves: the
+      // invitation is the organization's.
+      await this.organizations.removeMember(id, user.id);
+    }
+    return deleted;
+  }
+
+  /**
    * Invites `email` with `role`, in place of the pending invitation the
    * organization has for it, and mails the link once that is committed. When
    * the email cannot be sent the invitation is deleted, and the call rejects
@@ -286,7 +370,7 @@ export class OrganizationsService {
         token,
         role,
         organizationName,
-        invitedBy: user.email,
+        invitedBy: personLabel(user),
       });
     } catch (error) {
       // By id: an invitation that has replaced this one meanwhile stays. If
@@ -303,7 +387,10 @@ export class OrganizationsService {
       throw new EmailDeliveryFailedError(error);
     }
     // Whoever invites is the caller.
-    return { ...invitation, inviter: { id: user.id, email: user.email } };
+    return {
+      ...invitation,
+      inviter: { id: user.id, email: user.email, name: user.name },
+    };
   }
 
   /** The pending invitations that have not expired. */

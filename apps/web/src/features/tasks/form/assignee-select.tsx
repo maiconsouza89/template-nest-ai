@@ -5,19 +5,18 @@ import {
   FieldSelect,
   type FieldSelectProps,
 } from '@/components/form/field-select';
+import type { PersonAccount } from '@/components/identity/person-account';
+import { personOption } from '@/components/identity/person-option';
 
-/** A member the field offers: the account and its email. */
-export interface AssigneeOption {
-  id: string;
-  email: string;
-}
+/** A member the field offers: the account, its email and its name. */
+export type AssigneeOption = PersonAccount & { id: string };
 
 // The choice of no assignee: the form sends it empty.
 const NO_ASSIGNEE = { value: '', label: 'Sem responsável' };
 
 /**
  * The field of the assignee of a task: "Sem responsável" and each member of
- * `members`, by the email. `defaultValue` is the id of the account, or
+ * `members`, by the name, or "Sem nome", with the email below it. `defaultValue` is the id of the account, or
  * `null` for no assignee.
  */
 export function AssigneeSelect({
@@ -28,10 +27,7 @@ export function AssigneeSelect({
   members: readonly AssigneeOption[];
   defaultValue: string | null;
 }) {
-  const items = [
-    NO_ASSIGNEE,
-    ...members.map(({ id, email }) => ({ value: id, label: email })),
-  ];
+  const items = [NO_ASSIGNEE, ...members.map(personOption)];
   return (
     <FieldSelect
       {...props}

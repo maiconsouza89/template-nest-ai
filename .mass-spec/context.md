@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `004-organizacao-redesign`
+**Spec ativa:** `005-conta-redesign`
 
 | Spec | Fase |
 |---|---|
@@ -11,6 +11,7 @@
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
+| `005-conta-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -109,6 +110,35 @@
 - O `invitedBy` da resposta do convite nunca é nulo (`InvitationResponse`, em `apps/web/src/lib/api/schema.d.ts`).
 - Três testes do e2e `organization-roles` usam a seção "Convites pendentes" e o formulário de convidar de hoje: "a member only sees and leaves", "an admin invites only as a member" e "an invitation refused by a role that changed". Os testes do e2e `organization-invitations` trazem os IDs `CA-21` a `CA-26` da spec que os criou.
 
+### `discover` · commit `68830a1` (spec `005-conta-redesign`)
+
+- Desde `1da495f`, a documentação de agente só mudou numa linha de `apps/web/AGENTS.md`, e esta skill não mudou; idioma, documentação de agente e fluxo de spec seguem os das descobertas acima (`git diff --stat 1da495f HEAD`). A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a conta não tem nome nem rota de escrita; a API só tem `GET /users/me` e, para administradores, `GET /users` (`apps/api/src/users/users.controller.ts`, `users.table.ts`).
+- Fato relevante ao brief: o CLI de usuários não cria contas: `users:promote <email>` torna `admin` uma conta que já existe (`apps/api/src/users/users.cli.ts`). O brief (Q16 e Q18) supunha um CLI que cria contas; ele não muda nesta spec, e o administrador do sistema que se exclui é reposto promovendo outra conta.
+- Fato relevante ao brief: a sessão é gravada pela tabela `sessions` com a coluna `metadata` (jsonb), que ninguém preenche hoje; o login chama `SignInService.signIn(user.id, { method: 'password' })` sem metadata (`apps/api/src/auth/sessions.table.ts`, `auth.service.ts`). O `SessionService` do `@nestjs/authentication` tem `list(userId)`, `revoke(sessionId, { userId })`, `revokeAll(userId, { except })` e `rotate()` (`apps/api/node_modules/@nestjs/authentication/dist/session/session.service.d.ts`).
+- Fato relevante ao brief: o web repassa à API o `X-Forwarded-For` que recebeu, e não o `User-Agent` do navegador (`apps/web/src/lib/api/request-api.ts`); o login e o cadastro do web abrem a sessão por `src/lib/session/sign-in.ts`.
+- Fato relevante ao brief: a sessão não tem chave estrangeira para `users`; as sessões de uma conta excluída ficam até vencer e não autenticam ninguém, porque `SessionAuthProvider.validate()` carrega a conta a cada requisição (`apps/api/src/auth/sessions.table.ts`, `session-auth.provider.ts`).
+- Fato relevante ao brief: excluir uma conta hoje cascateia o vínculo (`organization_members.user_id`, `on delete cascade`) e os convites que ela enviou (`organization_invitations.invited_by`, `on delete cascade`); o autor e o responsável da tarefa ficam `null` (`apps/api/src/organizations/organizations.table.ts`, `apps/api/src/tasks/tasks.table.ts`). Nenhuma rota exclui conta.
+- Fato relevante ao brief: o cadastro aceita `organizationName` (obrigatório, de 1 a 100) ou `invitationToken`, um dos dois (`z.xor`, em `apps/api/src/auth/auth.schemas.ts`); o formulário do web pede Nome da organização (`apps/web/src/features/auth/register/register-form.tsx`).
+- Fato relevante ao brief: os emails da API são `email-verification`, `password-reset`, `password-changed`, `organization-invitation`, `organization-member-removed` e `organization-ownership-transferred` (`apps/api/src/mail/templates/`); não há "conta excluída".
+- Fato relevante ao brief: no web, `/account` é uma página só, dentro do shell, com `AccountDetails` (`apps/web/src/app/(app)/account/page.tsx`, `apps/web/src/features/account/`).
+
+### `plan`, onda 2 · commit `1d6dcbf` (spec `005-conta-redesign`)
+
+- Só o login abre sessão: o `register` não chama `signInService.signIn` (`apps/api/src/auth/auth.service.ts`). O contrato da `04-api-sessoes` diz "no login e nos dois cadastros".
+- O `@nestjs/authentication` 1.0.0 instalado aceita `session.metadata` na configuração do `AuthenticationModule` (tipos do pacote e `sign-in.service.js`, em `apps/api/node_modules/@nestjs/authentication/`).
+- O `Person` já existe, com uma linha (inicial e email), e as telas de pessoas já passam por ele (`apps/web/src/components/identity/person.tsx`).
+- A API falsa não cria organização quando o cadastro traz `organizationName`, e não guarda o body das chamadas (`apps/web/test/fake-api.ts`).
+- A trava da organização não barra a entrada de membros, e quem sai de uma organização perde os convites que enviou (`apps/api/src/organizations/`).
+- O `newPasswordSchema` mora em `apps/api/src/auth/auth.mapper.ts` desde a `03-api-senha`, porque `*.schemas.ts` é privado da feature (`apps/api/.dependency-cruiser.cjs`).
+
+### `plan`, onda 3 · commit `e7f966b` (spec `005-conta-redesign`)
+
+- A regra do Nome da conta (`NAME_LIMITS`, `NAME_MESSAGES`) mora na feature `auth`, que a feature `account` não pode importar (`apps/web/src/features/auth/account-fields.ts`; `apps/web/.dependency-cruiser.cjs`).
+- As abas da área da organização e o hook `useFieldValue` moram dentro da feature `organizations` (`apps/web/src/features/organizations/`, `organization-tabs.tsx` e `rename-organization-form.tsx`).
+- A API falsa não tem como tornar uma conta administradora do sistema: `PATCH /__accounts` só aceita o nome (`apps/web/test/fake-api.ts`).
+- O `apps/web/turbo.json` repassa `E2E_*` ao `test:e2e` (`passThroughEnv`); dois verificadores da onda 2 relataram precisar de `--env-mode=loose` para as portas da task chegarem ao Playwright, o que não foi conferido.
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -139,6 +169,7 @@
 - `process.env` só em `src/config/env.schema.ts`; a configuração é lida pelo namespace (`docs/api/reference/arquitetura.md`, Regras do oxlint e Configuração).
 - Log com `new Logger(Classe.name)` e parâmetros estruturados, sem segredo (`docs/api/reference/arquitetura.md`, Erros e logs).
 - O revisor confere o diff contra o `REVIEW.md` e os Casos aceitos de `docs/api/reference/arquitetura.md`.
+- `apps/api/src/mail/templates/` fica fora do Prettier e não é reformatada; um template novo segue os vizinhos, com os estilos inline numa linha (`.prettierignore`). Regra acrescentada na onda 2 da spec `005-conta-redesign`.
 - O escopo do commit é a pasta de `src/` tocada; mudança incompatível de contrato HTTP leva `!` e o rodapé `BREAKING CHANGE:` (`CONTRIBUTING.md`, Escopos e Mudanças incompatíveis).
 
 ### `apps/web` · commit `a2231bf`, revisto em `9baeba8` (spec `002-redesign-saas`)
@@ -205,3 +236,8 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **Na pilha real, esperar a lista e não o Skeleton** (spec `003-tarefas-redesign`). O Skeleton da lista também tem linhas e abas, e um script que espera só `tbody tr` lê o carregamento. Espere um link de tarefa e a rede parada.
 - **Texto de um quadro do Figma implementado antes do gate do design é conferido contra o quadro aprovado** (spec `004-organizacao-redesign`). Os dois e-mails novos da API saíram na onda 1, antes do gate do design, com textos diferentes dos quadros, e a diferença só apareceu na verificação da integração. No merge da onda seguinte ao gate, confira o texto contra o quadro aprovado; melhor ainda, o teste do cenário afirma o texto do quadro.
 - **Script de evidência da pilha real não deixa estado de sessão na pasta da spec** (spec `004-organizacao-redesign`). Um script que grava contas ou cookies de sessão em `evidence/support/` é limpo antes do commit, ou guarda esse estado fora da pasta da spec.
+- **O filtro `-t` do Vitest é uma regex** (spec `005-conta-redesign`). Parênteses no nome do teste precisam de escape, senão o filtro não casa com nada e o comando sai com 0. Confira `1 passed` na saída, e não só o código de saída.
+- **Na pilha real, subir a API com `TRUST_PROXY=loopback`** (spec `005-conta-redesign`). Sem isso, todas as chamadas do web chegam com o mesmo IP, e o limite por IP trava os scripts de evidência.
+- **O formato de um dado gerado por biblioteca se confere no pacote instalado** (spec `005-conta-redesign`). O contrato da `04` dava o ID da sessão em hexadecimal, e o `@nestjs/authentication` instalado gera base64url de 43 caracteres (Q-04-003). Ao escrever o contrato, leia o formato em `node_modules`, e não na memória.
+- **Depois de um merge que deixa um lado "só para compilar", rodar o e2e do cenário da outra task** (spec `005-conta-redesign`). No merge da `07` sobre a `05`, as duas views de convites compilavam e tinham perdido o "Conta excluída" de "Convidado por" (Q-07-003). O conflito semântico não aparece no `git merge` nem no `tsc`.
+- **O plano lista os textos sem fonte na spec** (spec `005-conta-redesign`). Título de diálogo, mensagem de erro e rótulo que nem a spec nem o Figma dão vão numa tabela do plano, para o usuário decidir no gate da onda. Na `08`, sem a lista, o implementador bloqueou (Q-08-001); na `09` e na `10`, com ela, não.

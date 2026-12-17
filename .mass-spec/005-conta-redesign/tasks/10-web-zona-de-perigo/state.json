@@ -1,0 +1,11 @@
+{
+  "task": "10-web-zona-de-perigo",
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "0fffcfd16ae7bfa1bb9df57ed4d16acb2e7a398e",
+    "2": "82e8ed4a356674598f66e00064338cc4414a7751"
+  },
+  "proposals": [],
+  "last_return": "Rodada 2, commit 82e8ed4 fix(web): page.mouse.move(0, 0) fora de violationsOf(); hover escuro da variante destructive de button.tsx com o texto 35% mais perto do foreground (Q-10-002), ~5,3:1 no cartão e ~4,9:1 no popover pelo cálculo do implementador; o diálogo mantém dark:bg-destructive/10 em repouso; axe em hover do botão do cartão e do diálogo, nos dois temas, pelo helper novo violationsOnHover(). Checks todos 0 (e2e API 272, web 421); simplify e code-review rodados. Desvios: a variante muda também o hover dos botões destrutivos de tarefas; tasks-a11y.e2e-spec.ts usa violationsOnHover() no lugar da cópia inline, mesma asserção."
+}

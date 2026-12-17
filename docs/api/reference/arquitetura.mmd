@@ -1,6 +1,7 @@
 flowchart LR
 
 subgraph src["src"]
+  src_account["account"]
   src_app_module_ts["app.module.ts"]
   src_auth["auth"]
   src_config["config"]
@@ -10,10 +11,15 @@ subgraph src["src"]
   src_http["http"]
   src_mail["mail"]
   src_main_ts["main.ts"]
+  src_openapi_cli_ts["openapi.cli.ts"]
   src_organizations["organizations"]
   src_tasks["tasks"]
   src_users["users"]
 end
+src_account-->src_users
+src_account-->src_organizations
+src_account-->src_auth
+src_app_module_ts-->src_account
 src_app_module_ts-->src_auth
 src_app_module_ts-->src_config
 src_app_module_ts-->src_database
@@ -32,13 +38,17 @@ src_configure_app_ts-->src_http
 src_database-->src_config
 src_health-->src_config
 src_health-->src_database
+src_http-->src_config
 src_mail-->src_config
 src_main_ts-->src_app_module_ts
 src_main_ts-->src_config
 src_main_ts-->src_configure_app_ts
-src_organizations-->src_users
+src_openapi_cli_ts-->src_app_module_ts
+src_openapi_cli_ts-->src_configure_app_ts
+src_openapi_cli_ts-->src_http
 src_organizations-->src_config
 src_organizations-->src_database
+src_organizations-->src_users
 src_organizations-->src_http
 src_tasks-->src_organizations
 src_tasks-->src_database

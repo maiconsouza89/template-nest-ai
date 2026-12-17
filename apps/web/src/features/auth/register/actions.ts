@@ -38,24 +38,25 @@ import {
 
 // Only the shape, and what stops a call that cannot work: a short password
 // or a name of spaces goes to the API, whose 400 becomes the error of the
-// field.
+// field. Without an organization name, the API gives the account "Minha
+// organização".
 const registerSchema = z.object({
+  name: z
+    .string(REGISTER_MESSAGES.name.missing)
+    .min(1, REGISTER_MESSAGES.name.missing),
   email: emailSchema,
   password: z
     .string(REGISTER_MESSAGES.password.missing)
     .min(1, REGISTER_MESSAGES.password.missing),
-  organizationName: z
-    .string(REGISTER_MESSAGES.organizationName.missing)
-    .min(1, REGISTER_MESSAGES.organizationName.missing),
 });
 
 // The email is the one of the invitation, which the field shows and the API
 // checks against it. The token is the API's to refuse: a form without one
 // goes to it as empty, and its 400 on the token tells the invitation is no
 // longer valid.
-const invitationRegisterSchema = registerSchema
-  .omit({ organizationName: true })
-  .extend({ invitationToken: z.string().catch('') });
+const invitationRegisterSchema = registerSchema.extend({
+  invitationToken: z.string().catch(''),
+});
 
 /**
  * Asks the API for the account and signs in with the same credentials, as
@@ -104,16 +105,16 @@ function refusedSignUp<Field extends RegisterField>(
 }
 
 /**
- * Signs up with an organization of its own: checks the form, and goes to
- * the account once signed in.
+ * Signs up with an organization of its own, "Minha organização": checks the
+ * form, and goes to the account once signed in.
  */
 export async function register(
   _previous: RegisterFormState,
   formData: FormData,
 ): Promise<RegisterFormState> {
   const values = {
+    name: textOf(formData, 'name'),
     email: textOf(formData, 'email'),
-    organizationName: textOf(formData, 'organizationName'),
   };
 
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
@@ -143,12 +144,13 @@ export async function registerFromInvitation(
   _previous: InvitationRegisterFormState,
   formData: FormData,
 ): Promise<InvitationRegisterFormState> {
+  const values = { name: textOf(formData, 'name') };
   const parsed = invitationRegisterSchema.safeParse(
     Object.fromEntries(formData),
   );
   if (!parsed.success) {
     return {
-      values: {},
+      values,
       fieldErrors: issueFieldErrors(
         parsed.error.issues,
         INVITATION_REGISTER_FIELDS,
@@ -163,12 +165,12 @@ export async function registerFromInvitation(
       isRefusedLinkToken(refused, 'invalid_invitation_token', 'invitationToken')
     ) {
       return {
-        values: {},
+        values,
         formError: INVITATION_REGISTER_PROBLEMS.invalid_invitation_token,
       };
     }
     return {
-      values: {},
+      values,
       ...refusedSignUp(
         result.refused,
         INVITATION_REGISTER_FIELDS,

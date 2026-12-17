@@ -1,6 +1,10 @@
 import { CircleCheckIcon } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
-import { PASSWORD_RESET_NOTICE, REGISTERED_NOTICE } from '@/lib/navigation';
+import {
+  ACCOUNT_DELETED_NOTICE,
+  PASSWORD_RESET_NOTICE,
+  REGISTERED_NOTICE,
+} from '@/lib/navigation';
 import type { SearchParams } from '@/lib/search-params';
 
 // What the login tells by the notice of the redirect that led to it.
@@ -10,6 +14,8 @@ const NOTICES = new Map([
   [REGISTERED_NOTICE, 'Conta criada. Entre com sua senha'],
   // Who has just set a new password: the reset does not sign in.
   [PASSWORD_RESET_NOTICE, 'Senha alterada. Entre com a senha nova'],
+  // Who has just deleted the account: the session went with it.
+  [ACCOUNT_DELETED_NOTICE, 'Sua conta foi excluída'],
 ]);
 
 /** The success alert of the login, when the page was reached with one. */

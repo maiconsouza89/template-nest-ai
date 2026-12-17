@@ -9,6 +9,7 @@ const EVA: Invitation = {
   invitedBy: {
     id: '0198c0de-0000-7000-8000-000000000001',
     email: 'ana@example.com',
+    name: null,
   },
   expiresAt: '2026-12-22T12:00:00.000Z',
 };
@@ -17,6 +18,11 @@ const FELIPE: Invitation = {
   id: '0198c0de-0000-7000-9000-000000000002',
   email: 'felipe@example.com',
   role: 'admin',
+  invitedBy: {
+    id: '0198c0de-0000-7000-8000-000000000002',
+    email: 'bia@example.com',
+    name: 'Bia Lima',
+  },
 };
 
 const itemOf = (email: string) =>
@@ -43,7 +49,12 @@ describe('InvitationCards', () => {
     expect(second.querySelector('[data-slot=badge]')?.textContent).toBe(
       'Membro',
     );
-    expect(third.textContent).toBe('Convidado porAana@example.com');
+    expect(third.textContent).toBe('Convidado porANSem nome ana@example.com');
+  });
+
+  it('shows who invited by the name, with the email below it', () => {
+    const [, , third] = itemOf(FELIPE.email).children;
+    expect(third.textContent).toBe('Convidado porBLBia Lima bia@example.com');
   });
 
   it('has no menu in an item without it', () => {

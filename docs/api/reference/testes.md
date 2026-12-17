@@ -84,12 +84,13 @@ Todas vêm de `apps/api/test/database/postgres-database.ts`.
 
 ```ts
 function createTestApp(metadata: ModuleMetadata, options?: { http?: Partial<HttpConfig>; rateLimit?: boolean }): Promise<NestNodeApplication>
-function signIn(app, email: string, options?: { verified?: boolean }): Promise<TokenPair>
+function signIn(app, email: string, options?: { verified?: boolean; name?: string }): Promise<TokenPair>
+function cookieOf(res): string
 function mailbox(app): InMemoryMailTransport
 ```
 
 - `createTestApp` cria a aplicação como o `main.ts`; veja [Pipeline HTTP](pipeline-http.md#nos-testes).
-- `signIn` cria uma conta e abre uma sessão dela com `SessionService.create`, sem passar pelo cadastro nem pelo login, e devolve `{ cookie, userId }`; o teste manda `.set('Cookie', cookie)`. `sessionCookie(app, userId)` abre uma sessão de uma conta que já existe. O email fica verificado, salvo com `{ verified: false }`. Só `apps/api/test/auth.e2e-spec.ts` entra pelo login real.
+- `signIn` cria uma conta e abre uma sessão dela com `SessionService.create`, sem passar pelo cadastro nem pelo login, e devolve `{ cookie, userId }`; o teste manda `.set('Cookie', cookie)`. `sessionCookie(app, userId)` abre uma sessão de uma conta que já existe. O email fica verificado, salvo com `{ verified: false }`, e a conta fica sem nome, como uma de antes de o nome existir, salvo com `{ name }`. `cookieOf(res)` devolve o cookie da sessão que uma resposta define, sem os atributos, como o web o guarda: é como um teste segue com a sessão depois de um login real ou de uma troca de senha. Só `apps/api/test/auth.e2e-spec.ts` entra pelo login real.
 - `mailbox` devolve a [caixa de teste](email.md#nos-testes).
 
 ## Arquivos
@@ -97,7 +98,7 @@ function mailbox(app): InMemoryMailTransport
 | Arquivo | Papel |
 |---|---|
 | `apps/api/vitest.config.ts` | Os três projetos, o ambiente e a cobertura. |
-| `apps/api/test/create-test-app.ts` | `createTestApp`, `signIn`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
+| `apps/api/test/create-test-app.ts` | `createTestApp`, `signIn`, `cookieOf`, `mailbox` e `PROBLEM_JSON` (o `Content-Type` das respostas de erro). |
 | `apps/api/test/database/postgres-database.ts` | `testDatabaseUrl`, `useTestDatabase`, `createTestDatabaseModule` e `testDatabase`. |
 | `apps/api/test/authentication-storage.ts` | `authenticationStorageProvider`. |
 | `apps/api/test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |

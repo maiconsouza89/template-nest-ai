@@ -22,9 +22,12 @@ export type InvitationPreview = Pick<
   'email' | 'role' | 'expiresAt'
 > & { organizationName: string };
 
-/** An invitation with who sent it: a member, or someone who was one. */
+/**
+ * An invitation with who sent it: a member, or someone who was one; `null`
+ * once their account is deleted.
+ */
 export type InvitationWithInviter = Invitation & {
-  inviter: { id: string; email: string };
+  inviter: { id: string; email: string; name: string | null } | null;
 };
 
 // An invitation is pending until it expires, at the instant it expires.
@@ -75,14 +78,14 @@ export class OrganizationInvitationsRepository {
     now: Date,
     { limit, cursor }: PageParams,
   ): Promise<Page<InvitationWithInviter>> {
-    // An inner join: a deleted account takes the invitations it sent along.
+    // A left join: the invitation of a deleted account stays, with no inviter.
     const rows = await this.txHost.tx
       .select({
         ...getColumns(organizationInvitations),
-        inviter: { id: users.id, email: users.email },
+        inviter: { id: users.id, email: users.email, name: users.name },
       })
       .from(organizationInvitations)
-      .innerJoin(users, eq(users.id, organizationInvitations.invitedBy))
+      .leftJoin(users, eq(users.id, organizationInvitations.invitedBy))
       .where(
         and(
           eq(organizationInvitations.organizationId, organizationId),

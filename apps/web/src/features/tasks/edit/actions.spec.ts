@@ -107,7 +107,11 @@ describe('updateTaskAction', () => {
 
     await save(task, { assigneeId: bia });
 
-    expect((await taskOf(task.id)).assignee).toEqual({ id: bia, email: BIA });
+    expect((await taskOf(task.id)).assignee).toEqual({
+      id: bia,
+      email: BIA,
+      name: null,
+    });
   });
 
   it('CA-24: sends no assignee as null, which takes it out', async () => {

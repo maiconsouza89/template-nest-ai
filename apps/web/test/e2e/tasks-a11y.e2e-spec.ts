@@ -9,6 +9,7 @@ import {
   signIn,
   storeTheme,
   violationsOf,
+  violationsOnHover,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -73,14 +74,7 @@ for (const theme of ['light', 'dark'] as const) {
     await signIn(page);
     await page.goto('/tasks');
     const newTask = main(page).getByRole('link', { name: 'Nova tarefa' });
-    const background = () =>
-      newTask.evaluate((link) => getComputedStyle(link).backgroundColor);
-    const atRest = await background();
 
-    await newTask.hover();
-
-    // The color of the hover, and not the one at rest, is what axe reads.
-    await expect.poll(background).not.toBe(atRest);
-    expect(await violationsOf(page)).toEqual([]);
+    expect(await violationsOnHover(page, newTask)).toEqual([]);
   });
 }

@@ -1,0 +1,11 @@
+{
+  "task": "02-api-nome",
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "7b4489c81097e3d2b7c74ba340193ba8a3a6eb55",
+    "2": "204184a2dfe6402dfe2cd201719d7a8125dc7bd4"
+  },
+  "proposals": [],
+  "last_return": "Rodada 2, commit 204184a fix(mail): os sete templates de apps/api/src/mail/templates/ voltaram ao estado de 251568c (diff vazio); dois comentários acima de 80 colunas requebrados (auth.service.ts, tasks.repository.ts). Checks todos 0; simplify pulado (só revert e comentários), code-review sem achados. Sem desvios. Retorno registrado após redisparo, porque as duas primeiras respostas não listavam todos os itens de leitura."
+}

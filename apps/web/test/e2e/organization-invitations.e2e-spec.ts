@@ -153,7 +153,7 @@ test('CA-23: the table of the invitations, and sending one again', async ({
   await expect(row(page, EVA).getByRole('cell')).toHaveText([
     EVA,
     'Membro',
-    `A${ANA}`,
+    `ANSem nome ${ANA}`,
     dayOf(before.expiresAt),
     '',
   ]);
@@ -499,4 +499,18 @@ test.describe('accessibility of the tab', () => {
       expect(await violationsOf(page)).toEqual([]);
     });
   }
+});
+
+test('CA-30 (005-conta-redesign): the invitation of an account that was deleted', async ({
+  page,
+}) => {
+  await invite(EVA, { invitedBy: null });
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await open(page, invitationsPath());
+
+  const invitedBy = row(page, EVA).getByRole('cell').nth(2);
+  await expect(invitedBy).toHaveText('Conta excluída');
+  await expect(invitedBy.locator('[data-slot="avatar"]')).toHaveCount(0);
+  expect(await violationsOf(page)).toEqual([]);
 });

@@ -5,12 +5,14 @@ import { MemberCards } from './member-cards';
 const ANA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: 'Ana Souza',
   role: 'owner',
   joinedAt: '2026-12-01T12:00:00.000Z',
 };
 const BIA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000002',
   email: 'bia@example.com',
+  name: null,
   role: 'member',
   joinedAt: '2026-12-01T12:00:00.000Z',
 };
@@ -35,7 +37,7 @@ describe('MemberCards', () => {
 
   it('shows each member in two lines: the person and the menu, then the role and the day', () => {
     const [first, second] = itemOf(BIA.email).children;
-    expect(first.textContent).toBe('Bbia@example.comMenu');
+    expect(first.textContent).toBe('BISem nome bia@example.comMenu');
     expect(second.textContent).toBe('MembroDesde 01/12/2026');
     expect(second.querySelector('[data-slot=badge]')?.textContent).toBe(
       'Membro',
@@ -43,7 +45,9 @@ describe('MemberCards', () => {
   });
 
   it('shows "(você)" in the item of who sees it, with no menu without one', () => {
-    expect(itemOf(ANA.email).textContent).toContain('ana@example.com(você)');
+    expect(itemOf(ANA.email).textContent).toContain(
+      'ASAna Souza ana@example.com(você)',
+    );
     expect(within(itemOf(ANA.email)).queryByRole('button')).toBeNull();
     expect(within(itemOf(BIA.email)).queryByText('(você)')).toBeNull();
   });

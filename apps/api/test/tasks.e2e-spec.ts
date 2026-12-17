@@ -53,7 +53,10 @@ describe('Tasks (e2e)', () => {
       [method](`/api/v1/organizations/${organization}/tasks${path}`)
       .set('Cookie', token);
 
-  const account = async (options?: { verified: boolean }): Promise<Caller> => {
+  const account = async (options?: {
+    verified?: boolean;
+    name?: string;
+  }): Promise<Caller> => {
     const email = `user${++emails}@example.com`;
     const { userId, cookie } = await signIn(app, email, options);
     return { id: userId, email, token: cookie };
@@ -84,7 +87,12 @@ describe('Tasks (e2e)', () => {
     return res.body as TaskResponse;
   };
 
-  const person = ({ id, email }: Caller) => ({ id, email });
+  // An account of the tests has no name, unless given one.
+  const person = ({ id, email }: Caller, name: string | null = null) => ({
+    id,
+    email,
+    name,
+  });
 
   // Follows `nextCursor` to the end, and gives back the titles in order.
   const walk = async (query: string) => {
@@ -374,6 +382,22 @@ describe('Tasks (e2e)', () => {
       expect(res.body).not.toHaveProperty('createdBy');
       taskResponseSchema.parse(res.body);
       await call('get', `/${res.body.id}`, member).expect(200, res.body);
+    });
+
+    it('CA-05 (005-conta-redesign): gives the name of the author and of the assignee, `null` for an account without one', async () => {
+      const ana = await account({ name: 'Ana Souza' });
+      await app
+        .get(OrganizationsRepository)
+        .addMember(organizationId, ana.id, 'owner');
+      const task = await createTask(ana, { assigneeId: member.id });
+
+      const res = await call('get', `/${task.id}`, owner).expect(200);
+
+      expect(res.body).toMatchObject({
+        author: person(ana, 'Ana Souza'),
+        assignee: person(member, null),
+      });
+      taskResponseSchema.parse(res.body);
     });
 
     it('CA-02: answers 422 assignee_not_member for an account outside the organization, or none, and writes nothing', async () => {

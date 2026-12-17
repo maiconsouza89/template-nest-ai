@@ -57,6 +57,12 @@ export function RegisterForm() {
         </FormAlert>
 
         <FormField
+          {...fieldProps('name')}
+          {...REGISTER_LIMITS.name}
+          autoComplete="name"
+          defaultValue={state.values.name}
+        />
+        <FormField
           {...fieldProps('email')}
           {...REGISTER_LIMITS.email}
           type="email"
@@ -69,13 +75,6 @@ export function RegisterForm() {
           type="password"
           autoComplete="new-password"
           description="De 12 a 128 caracteres."
-        />
-        <FormField
-          {...fieldProps('organizationName')}
-          {...REGISTER_LIMITS.organizationName}
-          autoComplete="organization"
-          description="A organização criada com a sua conta."
-          defaultValue={state.values.organizationName}
         />
 
         <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>

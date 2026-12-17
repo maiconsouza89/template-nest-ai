@@ -1,11 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  accountName,
   BIA,
   cancelInvitations,
   EDU,
   EDU_PASSWORD,
   email,
   emailsTo,
+  field,
   fieldError,
   formAlert,
   hasAccount,
@@ -15,8 +17,8 @@ import {
   main,
   makeInvitationPreviewsUnavailable,
   membersOfAcme,
-  organizationName,
   password,
+  requestsTo,
   resetAuth,
   setApiState,
   submit,
@@ -52,6 +54,26 @@ async function openSignUp(page: Page, to = EDU) {
 }
 
 test.describe('signing up from an invitation', () => {
+  test('CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed', async ({
+    page,
+  }) => {
+    const eva = 'eva@example.com';
+    await openSignUp(page, eva);
+
+    await expect(accountName(page)).toBeVisible();
+    await expect(password(page)).toBeVisible();
+    await expect(email(page)).toHaveValue(eva);
+    await expect(email(page)).not.toBeEditable();
+
+    await password(page).fill(EDU_PASSWORD);
+    await createAccount(page).click();
+
+    await expect(fieldError(page, 'Nome')).toHaveText('Informe o seu nome');
+    await expect(accountName(page)).toHaveAttribute('aria-invalid', 'true');
+    expect(await requestsTo('/api/v1/auth/register')).toHaveLength(0);
+    expect(await hasAccount(eva)).toBe(false);
+  });
+
   test('from the page of the link, joins the organization with the email verified', async ({
     page,
   }) => {
@@ -67,7 +89,8 @@ test.describe('signing up from an invitation', () => {
     );
     await expect(email(page)).toHaveValue(EDU);
     await expect(email(page)).not.toBeEditable();
-    await expect(organizationName(page)).toHaveCount(0);
+    await expect(field(page, 'Nome da organização')).toHaveCount(0);
+    await accountName(page).fill('Edu Lima');
     await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
 
@@ -124,10 +147,13 @@ test.describe('signing up from an invitation', () => {
     await openSignUp(page);
     await cancelInvitations();
 
+    await accountName(page).fill('Edu Lima');
     await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
 
     await expect(formAlert(page)).toContainText(NO_LONGER_VALID);
+    // The refusal of the server keeps the name.
+    await expect(accountName(page)).toHaveValue('Edu Lima');
     expect(await hasAccount(EDU)).toBe(false);
   });
 
@@ -135,13 +161,16 @@ test.describe('signing up from an invitation', () => {
     page,
   }) => {
     await openSignUp(page);
+    await accountName(page).fill('Edu Lima');
+    await password(page).fill(EDU_PASSWORD);
+    // After the fields: leaving one renders the form again, which gives the
+    // input its token back.
     await page
       .locator('input[name="invitationToken"]')
       .evaluate((input: HTMLInputElement) => {
         input.value = '';
       });
 
-    await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
 
     await expect(formAlert(page)).toContainText(NO_LONGER_VALID);
@@ -153,6 +182,7 @@ test.describe('signing up from an invitation', () => {
   }) => {
     const link = await openSignUp(page, BIA);
 
+    await accountName(page).fill('Bia Rocha');
     await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
     await expect(formAlert(page)).toContainText(
@@ -170,6 +200,7 @@ test.describe('signing up from an invitation', () => {
   test('a short password is an error of its field', async ({ page }) => {
     await openSignUp(page);
 
+    await accountName(page).fill('Edu Lima');
     await password(page).fill('curta');
     await createAccount(page).click();
 
@@ -215,12 +246,13 @@ test.describe('signing up from an invitation', () => {
     expect(response?.headers()['referrer-policy']).toBeUndefined();
   });
 
-  test('the sign-up without an invitation still asks for the organization', async ({
+  test('the sign-up without an invitation is not the one of an invitation', async ({
     page,
   }) => {
     await page.goto('/register');
 
-    await expect(organizationName(page)).toBeVisible();
+    await expect(accountName(page)).toBeVisible();
+    await expect(email(page)).toBeEditable();
     await expect(main(page)).not.toContainText('Crie sua conta para entrar');
   });
 });
@@ -246,6 +278,7 @@ test.describe('accessibility', () => {
     page,
   }) => {
     await openSignUp(page, BIA);
+    await accountName(page).fill('Bia Rocha');
     await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
     await expect(formAlert(page)).toContainText('Já existe uma conta');

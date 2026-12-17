@@ -53,6 +53,7 @@ export function InvitationTable({ invitations, menu }: InvitationListProps) {
               <Badge variant="outline">{roleBadgeLabel(invitation.role)}</Badge>
             </TableCell>
             <TableCell>
+              {/* Empty for an account deleted since: "Conta excluída" is 07-web-pessoas. */}
               <Person person={invitation.invitedBy} />
             </TableCell>
             <TableCell>

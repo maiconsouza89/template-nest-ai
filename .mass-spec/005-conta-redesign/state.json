@@ -1,0 +1,125 @@
+{
+  "spec": "005-conta-redesign",
+  "title": "Fatia Conta do redesign: perfil com nome, troca de senha, sessões ativas e exclusão da conta",
+  "phase": "done",
+  "wave": 5,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/005-conta-redesign",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-007",
+      "at": "2026-12-16T13:30:10Z"
+    },
+    "breakdown": {
+      "question": "Q-009",
+      "at": "2026-12-16T14:05:51Z"
+    },
+    "wave-1": {
+      "question": "Q-010",
+      "at": "2026-12-16T14:08:46Z"
+    },
+    "wave-2": {
+      "question": "Q-012",
+      "at": "2026-12-16T17:18:37Z"
+    },
+    "wave-3": {
+      "question": "Q-014",
+      "at": "2026-12-16T19:07:47Z"
+    },
+    "wave-4": {
+      "question": "Q-016",
+      "at": "2026-12-16T19:58:28Z"
+    },
+    "wave-5": {
+      "question": "Q-017",
+      "at": "2026-12-17T13:45:21Z"
+    },
+    "final": {
+      "question": "Q-018",
+      "at": "2026-12-17T16:33:26Z"
+    }
+  },
+  "tasks": {
+    "01-design": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/01-design",
+      "branch": "task/005-conta-redesign/01-design",
+      "base": "0c456843ffa8eb1845fe308c47c1bd44c6a8e742",
+      "merged": true
+    },
+    "02-api-nome": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/02-api-nome",
+      "branch": "task/005-conta-redesign/02-api-nome",
+      "base": "251568c091708de05d523b1a0909e715da304623",
+      "merged": true
+    },
+    "03-api-senha": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/03-api-senha",
+      "branch": "task/005-conta-redesign/03-api-senha",
+      "base": "9e5a384e5f7c148f731437b3647487123830bb10",
+      "merged": true
+    },
+    "04-api-sessoes": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/04-api-sessoes",
+      "branch": "task/005-conta-redesign/04-api-sessoes",
+      "base": "9383bd4a28f700e7e67fe45591c2acf38acafca8",
+      "merged": true
+    },
+    "05-api-exclusao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/05-api-exclusao",
+      "branch": "task/005-conta-redesign/05-api-exclusao",
+      "base": "c431b60f1de53ba8ad7adeed9b6ae1b051578352",
+      "merged": true
+    },
+    "06-web-cadastro": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/06-web-cadastro",
+      "branch": "task/005-conta-redesign/06-web-cadastro",
+      "base": "7bde7bcde0e87f347cd09083ce8735bdba3d3f0d",
+      "merged": true
+    },
+    "07-web-pessoas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/005-conta-redesign/07-web-pessoas",
+      "branch": "task/005-conta-redesign/07-web-pessoas",
+      "base": "74b238243c9e970fb9747d79a8e4916b465e1df4",
+      "merged": true
+    },
+    "08-web-perfil": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/005-conta-redesign",
+      "base": "f9f2b73685eb28812367bdee182c825563852f6e",
+      "merged": true
+    },
+    "09-web-seguranca": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/005-conta-redesign",
+      "base": "45f604b54c64263f6a13f968939e562d615f5181",
+      "merged": true
+    },
+    "10-web-zona-de-perigo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/005-conta-redesign",
+      "base": "55f4ac04655d261be33ae957da9f13b98f51481f",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "68830a1ff4a5b50cbb8977e22164ca944242978a",
+  "baseline": {
+    "head": "00fd5f40601ca15385927b059a3819d10e6a307b",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "c8b724c6005ad29fab36621ba4e2af4c352e00f4"
+    }
+  }
+}

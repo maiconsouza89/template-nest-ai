@@ -56,11 +56,11 @@ test.describe('the theme', () => {
     await openHome(page);
 
     await expect(accountMenu(page)).toHaveAccessibleName(
-      `Menu da conta: ${ANA}`,
+      `Menu da conta: Sem nome ${ANA}`,
     );
     await expect(accountMenu(page)).toContainText(ANA);
     await expect(accountMenu(page).locator('[data-slot="avatar"]')).toHaveText(
-      'A',
+      'AN',
     );
     await openAccountMenu(page);
 

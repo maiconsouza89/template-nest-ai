@@ -1,10 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  accountName,
+  activeOrganization,
   ANA,
   CARLA,
   CARLA_PASSWORD,
   email,
   emailsTo,
+  field,
   fieldError,
   fieldHref,
   fillLogin,
@@ -12,7 +15,6 @@ import {
   formAlert,
   header,
   main,
-  organizationName,
   password,
   readAuth,
   refuseNextLogin,
@@ -53,6 +55,29 @@ async function signOutOfPage(page: Page) {
 const verifications = () => requestsTo('/api/v1/auth/email/verify');
 
 test.describe('signing up', () => {
+  test('CA-22 (005-conta-redesign): asks for the name and not the organization, which is "Minha organização"', async ({
+    page,
+  }) => {
+    await page.goto('/register');
+
+    await expect(field(page, 'Nome da organização')).toHaveCount(0);
+    await accountName(page).fill('Ana Souza');
+    await email(page).fill(CARLA);
+    await password(page).fill(CARLA_PASSWORD);
+    await signUpSubmit(page).click();
+
+    await expect(page).toHaveURL('/account');
+    // The fake API keeps no body: the organization it made is the proof
+    // that no `organizationName` was sent.
+    await expect(activeOrganization(page)).toHaveAccessibleName(
+      'Organização ativa: Minha organização',
+    );
+    await expect(header(page)).toContainText(CARLA);
+    expect(
+      (await readAuth()).memberships.filter(({ email }) => email === CARLA),
+    ).toEqual([expect.objectContaining({ role: 'owner' })]);
+  });
+
   test('creates the account and signs in', async ({ page, context }) => {
     await page.goto('/register');
 
@@ -88,8 +113,8 @@ test.describe('signing up', () => {
     await expect(
       formAlert(page).getByRole('link', { name: 'Entrar' }),
     ).toHaveAttribute('href', '/login');
+    await expect(accountName(page)).toHaveValue('Carla Dias');
     await expect(email(page)).toHaveValue(ANA);
-    await expect(organizationName(page)).toHaveValue('Oficina da Carla');
     await expect(password(page)).toHaveValue('');
     await expect(page).toHaveURL('/register');
   });
@@ -100,7 +125,9 @@ test.describe('signing up', () => {
     await page.goto('/register');
 
     await password(page).fill('curta');
-    await password(page).press('Tab');
+    // Back to the field before it: the next one is the submit button, which
+    // checks nothing on its own.
+    await password(page).press('Shift+Tab');
 
     await expect(fieldError(page, 'Senha')).toHaveText(
       'Use pelo menos 12 caracteres',
@@ -127,9 +154,10 @@ test.describe('signing up', () => {
         name: 'Senha: Use pelo menos 12 caracteres',
       }),
     ).toBeVisible();
-    await expect(fieldError(page, 'Nome da organização')).toHaveText(
-      'Informe o nome da organização',
-    );
+    await expect(
+      formAlert(page).getByRole('link', { name: 'Nome: Informe o seu nome' }),
+    ).toHaveAttribute('href', await fieldHref(page, 'Nome'));
+    await expect(fieldError(page, 'Nome')).toHaveText('Informe o seu nome');
     expect(await requestsTo('/api/v1/auth/register')).toHaveLength(0);
   });
 
@@ -195,14 +223,14 @@ test.describe('signing up', () => {
     }) => {
       await page.goto('/register');
 
-      await fillSignUp(page, { organization: '   ' });
+      await fillSignUp(page, { name: '   ' });
 
-      await expect(fieldError(page, 'Nome da organização')).toHaveText(
+      await expect(fieldError(page, 'Nome')).toHaveText(
         'Use um nome de 1 a 100 caracteres',
       );
       await expect(
-        formAlert(page).getByRole('link', { name: /^Nome da organização: / }),
-      ).toHaveAttribute('href', await fieldHref(page, 'Nome da organização'));
+        formAlert(page).getByRole('link', { name: /^Nome: / }),
+      ).toHaveAttribute('href', await fieldHref(page, 'Nome'));
       await expect(email(page)).toHaveValue(CARLA);
       expect(await requestsTo('/api/v1/auth/register')).toHaveLength(1);
     });

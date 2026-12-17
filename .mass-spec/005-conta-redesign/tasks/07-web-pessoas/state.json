@@ -1,0 +1,10 @@
+{
+  "task": "07-web-pessoas",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "533a7adadef240eb975393cd400de29466b7dea4"
+  },
+  "proposals": [],
+  "last_return": "Commit 533a7ad: peças da pessoa em components/identity (personInitials, PersonAvatar, person-account, personOption, Person de duas linhas com tooltip, 'Conta excluída' por padrão, tamanhos default e lg); membros, convites e tarefas com nome e email; 'Olá, <primeiro nome>!'; menu da conta com avatar, nome e email; FieldSelect com description opcional, sem mudar ui/select.tsx; stub de POST /__invitations com invitedBy null. CA-27 unitário, CA-29 e CA-30 e2e, vistos falhar antes. Checks todos 0; simplify e code-review rodados. Desvios: 'Sem nome' não fica cinza nos seletores; no gatilho o email usa a cor normal (a muted reprovou no contraste do axe no tema escuro); o caso 'Conta excluída' de Convidado por só é coberto pelo CA-30 e pelo person.spec; nome acessível do menu sem vírgula."
+}

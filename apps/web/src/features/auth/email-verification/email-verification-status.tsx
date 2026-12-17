@@ -24,7 +24,8 @@ export async function EmailVerificationStatus({
       <Alert role="status">
         <AlertTitle>Confirme seu email</AlertTitle>
         <AlertDescription>
-          <p>
+          {/* A long email breaks anywhere, not past the page on a phone. */}
+          <p className="wrap-anywhere">
             Enviamos um link para {user.email}. Se ele não chegou ou venceu,
             peça outro.
           </p>

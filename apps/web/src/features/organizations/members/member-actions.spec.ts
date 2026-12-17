@@ -6,6 +6,7 @@ const VIEWER = '0198c0de-0000-7000-8000-000000000001';
 const member = (role: OrganizationRole, userId = 'other'): Member => ({
   userId,
   email: 'bia@example.com',
+  name: null,
   role,
   joinedAt: '2026-12-01T12:00:00.000Z',
 });

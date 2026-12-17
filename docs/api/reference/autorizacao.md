@@ -25,7 +25,8 @@ O `AuthorizationModule`, registrado no `AppModule` depois do `AuthenticationModu
 |---|---|
 | `POST /auth/register`, `POST /auth/login`, `POST /auth/email/verify`, `POST /auth/password/forgot`, `POST /auth/password/reset` | `@Public()` |
 | `POST /auth/logout`, `POST /auth/email/verification` | `@Can.Anyone()` |
-| `GET /users/me` | `@Can.Anyone()` |
+| `GET /users/me`, `PATCH /users/me` | `@Can.Anyone()` |
+| `POST /users/me/password`, as três rotas de `/users/me/sessions`, `GET /users/me/deletion` e `DELETE /users/me` | `@Can.Anyone()`: são da própria conta, com o email verificado ou não. Veja [Conta](conta.md). |
 | `GET /users` | `@Can(UsersPolicy, 'list')`: só `admin` |
 | `POST`, `GET /organizations/:organizationId/tasks`, e `GET`, `PATCH`, `DELETE /organizations/:organizationId/tasks/:id` | `@Can.Anyone()`, no controller: toda conta autenticada; o service atende só membros da organização, de qualquer papel. O controller também exige email verificado; veja [Tarefas](tarefas.md#quem-pode-chamar). |
 | `POST` e `GET /organizations`, as onze rotas de `/organizations/:organizationId` e `POST /organizations/invitations/accept` | `@Can.Anyone()`, no controller. O service confere o vínculo e as habilidades da `OrganizationsPolicy`; veja [Recursos de uma organização](#recursos-de-uma-organização). |

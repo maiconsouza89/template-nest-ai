@@ -5,10 +5,12 @@ import { TaskSummaryView } from './task-summary';
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: 'Ana Souza',
 };
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'bia@example.com',
+  name: null,
 };
 
 // The task of CA-21: due at 09:00 of 24/12/2026, in Brasília.
@@ -38,9 +40,9 @@ describe('TaskSummaryView', () => {
     );
 
     expect(valueOf('Status')).toBe('Em andamento');
-    expect(valueOf('Responsável')).toBe('Bbia@example.com');
+    expect(valueOf('Responsável')).toBe('BISem nome bia@example.com');
     expect(valueOf('Prazo')).toBe('24/12/2026 09:00');
-    expect(valueOf('Autor')).toBe('Aana@example.com');
+    expect(valueOf('Autor')).toBe('ASAna Souza ana@example.com');
     expect(valueOf('Criada em')).toBe('18/12/2026 10:30');
     expect(valueOf('Descrição')).toBe('Até sexta');
     expect(

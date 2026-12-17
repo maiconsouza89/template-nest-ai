@@ -1,4 +1,5 @@
 import type { TestingModule } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import {
   createTestDatabaseModule,
   testDatabase,
@@ -83,11 +84,27 @@ describe('OrganizationInvitationsRepository', () => {
           expect.objectContaining({
             email: 'bia@example.com',
             invitedBy: ana,
-            inviter: { id: ana, email: 'ana@example.com' },
+            inviter: { id: ana, email: 'ana@example.com', name: null },
           }),
         ],
         nextCursor: null,
       });
+    });
+
+    it('keeps the invitation of a deleted account, with no inviter', async () => {
+      await db.delete(users).where(eq(users.id, ana));
+
+      const page = await repository.findPendingPage(organizationId, now, {
+        limit: 10,
+      });
+
+      expect(page.items).toEqual([
+        expect.objectContaining({
+          email: 'bia@example.com',
+          invitedBy: null,
+          inviter: null,
+        }),
+      ]);
     });
   });
 });

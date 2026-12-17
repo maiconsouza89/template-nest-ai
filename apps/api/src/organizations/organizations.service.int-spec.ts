@@ -19,6 +19,7 @@ import {
   LastOwnerError,
   MemberNotFoundError,
   OrganizationNotFoundError,
+  SoleOwnerError,
 } from './organizations.errors.js';
 import { OrganizationsModule } from './organizations.module.js';
 import { OrganizationsRepository } from './organizations.repository.js';
@@ -311,6 +312,187 @@ describe('OrganizationsService', () => {
         expect.objectContaining({ id: organizationId }),
       );
       await expect(roles()).resolves.toEqual({});
+    });
+  });
+
+  describe('leaveAllForDeletion', () => {
+    // Every organization with members has an owner.
+    const everyOrganizationHasAnOwner = async () => {
+      const members = await db.select().from(organizationMembers);
+      const ids = new Set(members.map((row) => row.organizationId));
+      for (const id of ids) {
+        expect(
+          members.some(
+            (row) => row.organizationId === id && row.role === 'owner',
+          ),
+        ).toBe(true);
+      }
+    };
+    const organizationNames = async () =>
+      (await db.select().from(organizations)).map((row) => row.name).sort();
+
+    it('deletes the organizations of one member, leaves the others and keeps the invitations sent, resolving the names deleted', async () => {
+      const { owner: ana } = await signUp('ana@example.com', 'Solo');
+      const { owner: caio, organization: beta } = await signUp(
+        'caio@example.com',
+        'Beta',
+      );
+      await repository.addMember(beta.id, ana.id, 'admin');
+      await service.invite(ana, beta.id, 'eva@example.com', 'member');
+
+      await expect(service.leaveAllForDeletion(ana)).resolves.toEqual(['Solo']);
+
+      await expect(organizationNames()).resolves.toEqual(['Beta']);
+      await expect(repository.findMember(beta.id, ana.id)).resolves.toBe(
+        undefined,
+      );
+      await expect(repository.findMember(beta.id, caio.id)).resolves.toEqual(
+        expect.objectContaining({ role: 'owner' }),
+      );
+      await expect(db.select().from(organizationInvitations)).resolves.toEqual([
+        expect.objectContaining({
+          email: 'eva@example.com',
+          invitedBy: ana.id,
+        }),
+      ]);
+    });
+
+    it('CA-16 (005-conta-redesign): writes nothing when one organization blocks, even after the others were handled', async () => {
+      // Created first: smaller ids, handled before the one that blocks.
+      const { owner: ana, organization: solo } = await signUp(
+        'ana@example.com',
+        'Solo',
+      );
+      const { organization: beta } = await signUp('caio@example.com', 'Beta');
+      await repository.addMember(beta.id, ana.id, 'owner');
+      const { owner: bia } = await signUp('bia@example.com', 'Bia');
+      const acme = await service.create(ana, 'Acme');
+      await repository.addMember(acme.id, bia.id, 'member');
+
+      await expect(service.deletionPreview(ana)).resolves.toEqual({
+        blocking: [{ id: acme.id, name: 'Acme' }],
+        toDelete: [{ id: solo.id, name: 'Solo' }],
+      });
+      await expect(service.leaveAllForDeletion(ana)).rejects.toThrow(
+        SoleOwnerError,
+      );
+
+      await expect(organizationNames()).resolves.toEqual([
+        'Acme',
+        'Beta',
+        'Bia',
+        'Solo',
+      ]);
+      for (const organizationId of [solo.id, beta.id, acme.id]) {
+        await expect(
+          repository.findMember(organizationId, ana.id),
+        ).resolves.toEqual(expect.objectContaining({ role: 'owner' }));
+      }
+      await expect(repository.countOwners(beta.id)).resolves.toBe(2);
+    });
+
+    it('CA-18 (005-conta-redesign): counts again the members an acceptance under way added, and rejects instead of deleting', async () => {
+      const { owner: ana, organization: solo } = await signUp(
+        'ana@example.com',
+        'Solo',
+      );
+      await service.invite(ana, solo.id, 'bia@example.com', 'member');
+      const token = invitationToken('bia@example.com');
+      const { owner: bia } = await signUp('bia@example.com', 'Bia');
+      // Holds the acceptance between spending the invitation and adding the
+      // member: the deletion starts in between, and waits on the invitation.
+      const addMember = repository.addMemberUnlessMember.bind(repository);
+      vi.spyOn(repository, 'addMemberUnlessMember').mockImplementation(
+        async (...args) => {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          return addMember(...args);
+        },
+      );
+
+      const accepting = service.acceptInvitation(bia, token);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const results = await Promise.allSettled([
+        accepting,
+        service.leaveAllForDeletion(ana),
+      ]);
+
+      expect(results[0].status).toBe('fulfilled');
+      expect(results[1]).toMatchObject({
+        status: 'rejected',
+        reason: expect.any(SoleOwnerError),
+      });
+      await expect(repository.findMember(solo.id, bia.id)).resolves.toEqual(
+        expect.objectContaining({ role: 'member' }),
+      );
+      await expect(repository.findMember(solo.id, ana.id)).resolves.toEqual(
+        expect.objectContaining({ role: 'owner' }),
+      );
+    });
+
+    it('CA-18 (005-conta-redesign): with an acceptance at once, either rejects with both members in, or deletes and the acceptance finds no invitation', async () => {
+      for (let round = 0; round < 5; round++) {
+        await db.delete(users);
+        await db.delete(organizations);
+        mail.clear();
+        const { owner: ana, organization: solo } = await signUp(
+          'ana@example.com',
+          'Solo',
+        );
+        await service.invite(ana, solo.id, 'bia@example.com', 'member');
+        const token = invitationToken('bia@example.com');
+        const { owner: bia } = await signUp('bia@example.com', 'Bia');
+
+        const [accepted, left] = await Promise.allSettled([
+          service.acceptInvitation(bia, token),
+          service.leaveAllForDeletion(ana),
+        ]);
+
+        if (accepted.status === 'fulfilled') {
+          expect(left).toMatchObject({
+            status: 'rejected',
+            reason: expect.any(SoleOwnerError),
+          });
+          await expect(
+            repository.findForMember(solo.id, bia.id),
+          ).resolves.toMatchObject({ name: 'Solo', memberCount: 2 });
+        } else {
+          expect(accepted.reason).toBeInstanceOf(InvalidInvitationTokenError);
+          expect(left).toEqual({ status: 'fulfilled', value: ['Solo'] });
+          await expect(
+            repository.findForMember(solo.id, bia.id),
+          ).resolves.toBeUndefined();
+        }
+        await everyOrganizationHasAnOwner();
+      }
+    });
+
+    it('never leaves an organization without an owner when its two owners delete their accounts at once', async () => {
+      const { owner: ana, organization } = await signUp('ana@example.com');
+      const { owner: bia } = await signUp('bia@example.com', 'Bia');
+      const { owner: caio } = await signUp('caio@example.com', 'Caio');
+      await repository.addMember(organization.id, bia.id, 'owner');
+      await repository.addMember(organization.id, caio.id, 'member');
+      // Holds each deletion open after reading the organization, so the
+      // other would read two owners too, were they not taking turns.
+      const findForMember = repository.findForMember.bind(repository);
+      vi.spyOn(repository, 'findForMember').mockImplementation(
+        async (...args) => {
+          const found = await findForMember(...args);
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return found;
+        },
+      );
+
+      const results = await Promise.allSettled([
+        service.leaveAllForDeletion(ana),
+        service.leaveAllForDeletion(bia),
+      ]);
+
+      const rejected = results.filter((result) => result.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(SoleOwnerError);
+      await expect(repository.countOwners(organization.id)).resolves.toBe(1);
+      await everyOrganizationHasAnOwner();
     });
   });
 

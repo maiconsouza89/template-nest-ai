@@ -32,6 +32,7 @@ export type MemberOrganization = Organization & {
 export interface Member {
   userId: string;
   email: string;
+  name: string | null;
   role: OrganizationRole;
   joinedAt: Date;
 }
@@ -72,6 +73,7 @@ const membershipOf = (organizationId: string, userId: string) =>
 const memberColumns = {
   userId: organizationMembers.userId,
   email: users.email,
+  name: users.name,
   role: organizationMembers.role,
   joinedAt: organizationMembers.createdAt,
 };
@@ -154,6 +156,19 @@ export class OrganizationsRepository {
       .orderBy(asc(organizationMembers.organizationId))
       .limit(limit + 1);
     return toPage(rows, limit);
+  }
+
+  /** Every organization of the member, by id: no page. */
+  async findAllForMember(userId: string): Promise<MemberOrganization[]> {
+    return this.txHost.tx
+      .select(memberOrganizationColumns)
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizations.id, organizationMembers.organizationId),
+      )
+      .where(eq(organizationMembers.userId, userId))
+      .orderBy(asc(organizationMembers.organizationId));
   }
 
   async rename(organizationId: string, name: string): Promise<void> {
@@ -248,9 +263,10 @@ export class OrganizationsRepository {
     const page = toPage(rows, limit, (row) =>
       encodeMemberCursor({ joinedAt: row.joinedAtText, userId: row.userId }),
     );
-    return mapPage(page, ({ userId, email, role, joinedAt }) => ({
+    return mapPage(page, ({ userId, email, name, role, joinedAt }) => ({
       userId,
       email,
+      name,
       role,
       joinedAt,
     }));

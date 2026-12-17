@@ -125,15 +125,27 @@ export async function sessionCookie(
   return cookie.split(';')[0]!;
 }
 
+/**
+ * The session cookie a response sets, as the web keeps it: without its
+ * attributes.
+ */
+export function cookieOf(res: { headers: Record<string, unknown> }): string {
+  const setCookie = [res.headers['set-cookie'] ?? []].flat() as string[];
+  const session = setCookie.find((line) => line.startsWith('__Host-sid='));
+  if (!session) throw new Error('No session cookie in the response.');
+  return session.split(';')[0]!;
+}
+
 // An account and its session, without the cost of the sign-up and login
-// routes. `cookie` goes in the `Cookie` header.
+// routes. `cookie` goes in the `Cookie` header. Without `name`, the account
+// has none, as one from before names.
 export async function signIn(
   app: INestApplicationContext,
   email: string,
-  { verified = true } = {},
+  { verified = true, name }: { verified?: boolean; name?: string } = {},
 ): Promise<{ cookie: string; userId: string }> {
   const users = app.get(UsersService, { strict: false });
-  const user = await users.create({ email, passwordHash: 'hash' });
+  const user = await users.create({ email, passwordHash: 'hash', name });
   if (verified) await users.markEmailVerified(user.id, email);
   return { cookie: await sessionCookie(app, user.id), userId: user.id };
 }

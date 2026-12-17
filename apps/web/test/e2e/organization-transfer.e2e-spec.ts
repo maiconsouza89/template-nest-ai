@@ -8,9 +8,11 @@ import {
   chosenOption,
   dangerCard,
   dropMember,
+  expectBelow,
   expectListByField,
   main,
   membersOf,
+  nameAccount,
   openDangerDialog,
   openSelect,
   resetAuth,
@@ -31,6 +33,9 @@ const CAIO = 'caio@example.com';
 const TRANSFER = 'Transferir a propriedade';
 const DIALOG = 'Transferir a propriedade da Acme';
 const NEW_OWNER = 'Novo proprietário';
+// The options of the members, by the name, or "Sem nome", and the email.
+const BIA_OPTION = `Sem nome ${BIA}`;
+const CAIO_OPTION = `Sem nome ${CAIO}`;
 
 test.beforeEach(async () => {
   await setApiState('ok');
@@ -71,20 +76,30 @@ test('CA-27: transfers the ownership to the member chosen', async ({
   page,
 }) => {
   await acmeWithCandidates();
+  await nameAccount(BIA, 'Bia Lima');
   const dialog = await askToTransfer(page);
   await expect(dialog).toContainText(
     'Quem você escolher vira proprietário, e você passa a ser administrador.',
   );
-  // The first candidate, in the order of the emails.
-  await expect(chosenOption(page, NEW_OWNER)).toHaveText(BIA);
+  // The first candidate, in the order of the emails: the name and the
+  // email on one line.
+  await expect(chosenOption(page, NEW_OWNER)).toHaveText(`Bia Lima ${BIA}`);
   expect(await violationsOf(page)).toEqual([]);
   await expectListByField(page, dialog, NEW_OWNER);
 
   await openSelect(page, NEW_OWNER);
-  await expect(page.getByRole('option')).toHaveText([BIA, CAIO]);
+  // Each by the name, or "Sem nome", with the email below it.
+  await expect(page.getByRole('option')).toHaveText([
+    `Bia Lima ${BIA}`,
+    CAIO_OPTION,
+  ]);
+  await expectBelow(
+    page.getByRole('option').getByText('Sem nome'),
+    page.getByRole('option').getByText(CAIO),
+  );
   expect(await violationsOf(page)).toEqual([]);
   await page.keyboard.press('Escape');
-  await chooseOption(page, NEW_OWNER, CAIO);
+  await chooseOption(page, NEW_OWNER, CAIO_OPTION);
   await confirm(dialog).click();
 
   await expect(visibleAlert(page, 'status')).toHaveText(
@@ -138,7 +153,7 @@ test('to one who left by another page, goes back to the tab telling it', async (
 }) => {
   await acmeWithCandidates();
   const dialog = await askToTransfer(page);
-  await chooseOption(page, NEW_OWNER, CAIO);
+  await chooseOption(page, NEW_OWNER, CAIO_OPTION);
   await dropMember(ACME, CAIO);
 
   await confirm(dialog).click();
@@ -156,7 +171,7 @@ test('to one who became an owner, goes back to the tab telling it', async ({
 }) => {
   await acmeWithCandidates();
   const dialog = await askToTransfer(page);
-  await chooseOption(page, NEW_OWNER, CAIO);
+  await chooseOption(page, NEW_OWNER, CAIO_OPTION);
   await setMemberRole(ACME, CAIO, 'owner');
 
   await confirm(dialog).click();
@@ -169,7 +184,7 @@ test('to one who became an owner, goes back to the tab telling it', async ({
   // The candidates of now: bia only.
   const again = await openDangerDialog(page, TRANSFER, DIALOG);
   await openSelect(page, NEW_OWNER);
-  await expect(page.getByRole('option')).toHaveText([BIA]);
+  await expect(page.getByRole('option')).toHaveText([BIA_OPTION]);
   await page.keyboard.press('Escape');
   await expect(again).toBeVisible();
 });

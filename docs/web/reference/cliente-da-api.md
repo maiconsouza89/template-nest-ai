@@ -34,7 +34,7 @@ const { data, error, response } = await api.GET('/health', {
 });
 ```
 
-- É o cliente para atender uma requisição do web: toda chamada dele repete o `X-Forwarded-For` que o web recebeu; veja [Sessão](sessao.md#x-forwarded-for).
+- É o cliente para atender uma requisição do web: toda chamada dele repete o `X-Forwarded-For` e o `User-Agent` que o web recebeu; veja [Sessão](sessao.md#x-forwarded-for).
 - `getRequestApi(sessionToken)` manda também a sessão, no header `Cookie: __Host-sid=<token>`, o cookie que a API lê. Uma feature não passa o token à mão: usa [`getAuthenticatedApi()`](sessao.md#srclibsession), que o tira do cookie do web.
 - Nenhum outro header do navegador vai à API, em especial o `Origin`: a API recusaria a escrita com 403. Veja [Sessão](sessao.md#para-a-api).
 - O cliente é criado a cada chamada e nunca guardado: os headers são de quem está pedindo.

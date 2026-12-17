@@ -34,7 +34,7 @@ Na raiz da feature fica o que os fluxos dividem:
 | `organization.ts` | Os tipos `Organization`, `OrganizationRole`, `Member` e `Invitation`, do schema da API; `organizationPath(id, params?)`, o caminho da aba Geral, e `organizationTabPath(id, tab, params?)`, o de qualquer aba, este reexportado de `src/lib/navigation.ts`; `roleLabel()`, `roleBadgeLabel()` e `ORGANIZATION_ROLES`; `formatDate()`. |
 | `organization-abilities.ts` | O que cada papel vê; veja [O que cada papel vê](#o-que-cada-papel-vê). |
 | `read-organization.ts` e `find-organization.api.ts` | `readOrganization(id)`, a leitura da organização da URL, uma vez por requisição, e o `GET` que ela faz; veja [Área da organização](#área-da-organização). |
-| `organization-area.tsx`, `organization-header.tsx` e `organization-tabs.tsx` | `OrganizationArea`, o que o layout da área mostra em volta de toda aba: o `OrganizationHeader` e as `OrganizationTabs`. |
+| `organization-area.tsx`, `organization-header.tsx` e `organization-tabs.tsx` | `OrganizationArea`, o que o layout da área mostra em volta de toda aba: o `OrganizationHeader` e as `OrganizationTabs`, sobre o [`LinkTabs`](componentes.md#abas-que-são-links). |
 | `organization-tab.tsx` | `OrganizationTab`, que toda página de aba compõe: confere a sessão, a organização e o papel, e mostra o aviso da página, o aviso sem JavaScript e o conteúdo da aba. |
 | `organization-notice.tsx` | `OrganizationNotice` e `noticeOf()`; veja [Avisos da página](#avisos-da-página). |
 | `organization-no-script.tsx` | `OrganizationNoScript`; veja [Sem JavaScript](#sem-javascript). |
@@ -44,7 +44,7 @@ Na raiz da feature fica o que os fluxos dividem:
 | `organization-dialog-error.tsx` | `DialogError`, o alerta com a recusa da API dentro de um diálogo, o tipo `DialogActionState` e o `INITIAL_DIALOG_STATE`, de um diálogo sem campos. |
 | `organization-viewer.ts` | `viewerIdOf()`: o id da conta que vê a página, ou `null` sem sessão ou com `GET /users/me` fora do ar. |
 | `append-page.ts` | `appendPage(shown, page, idOf)`: junta uma página trazida por **Carregar mais** às que já estão na tela, sem repetir item; veja [Carregar mais](#carregar-mais). |
-| `danger-card.tsx` | `DangerCard`, um cartão da Zona de perigo, e o `TRANSFER_CARD_ID`, o `id` do cartão de transferir, para onde o diálogo de sair leva. |
+| `transfer-card-id.ts` | O `TRANSFER_CARD_ID`, o `id` do cartão de transferir, para onde o diálogo de sair leva. O cartão em si, o [`DangerCard`](componentes.md#cartão-da-zona-de-perigo), fica em `src/components/layout/`, porque a área da conta também o usa. |
 
 - **Papéis.** Num badge e numa opção de `Select`, `owner` aparece como "Proprietário", `admin` como "Administrador" e `member` como "Membro" (`roleBadgeLabel()`). Numa frase, em minúsculas (`roleLabel()`).
 - **Datas.** `formatDate()` mostra o dia no Brasil (`America/Sao_Paulo`), como `dd/mm/aaaa`.
@@ -211,12 +211,12 @@ O campo tem o texto de exemplo e o nome acessível "Buscar membros", e o botão 
 
 | Coluna | O que mostra |
 |---|---|
-| Membro | O avatar com a inicial do email e o email, cortado com reticências e inteiro num tooltip, como nas [tarefas](tarefas.md#pessoas). A linha de quem vê a página leva "(você)" ao lado. |
+| Membro | O avatar de duas letras, o nome e, embaixo, o email, cortados com reticências e inteiros num tooltip, como nas [tarefas](tarefas.md#pessoas). Sem nome, "Sem nome" em cinza. A linha de quem vê a página leva "(você)" ao lado. |
 | Papel | O papel, num badge. |
 | Desde | A data de entrada na organização, `dd/mm/aaaa`. |
 | (sem título visível) | O menu "⋯" das ações, quando há alguma. |
 
-No celular, abaixo de 768px, o `MemberCards` mostra cada membro num item de duas linhas: o email e o menu "⋯" na primeira, o papel e "Desde `<data>`" na segunda.
+No celular, abaixo de 768px, o `MemberCards` mostra cada membro num item de duas linhas: a pessoa, com o nome e o email, e o menu "⋯" na primeira, o papel e "Desde `<data>`" na segunda.
 
 ### Menu das ações
 
@@ -305,7 +305,7 @@ O `owner` escolhe entre "Administrador" e "Membro"; o `admin` só tem "Membro". 
 |---|---|
 | Email | O email convidado, cortado com reticências quando não cabe. |
 | Papel | O papel do convite, num badge. |
-| Convidado por | Quem convidou, com avatar e email, pelo `invitedBy` da API. |
+| Convidado por | Quem convidou, com o avatar, o nome e o email, pelo `invitedBy` da API. Quando ele é `null`, porque quem convidou excluiu a conta, "Conta excluída", em cinza, sem email. |
 | Vence em | O vencimento, `dd/mm/aaaa`. |
 | (sem título visível) | O menu "⋯" das ações. |
 
@@ -346,7 +346,7 @@ O título do alerta do diálogo é "Não foi possível cancelar o convite". Aqui
 
 ## Aba Zona de perigo
 
-`/organizations/<id>/danger`. Três cartões, cada um um `DangerCard`, com título, explicação e o botão que abre o diálogo dele. Todo papel vê a aba; **Transferir a propriedade** e **Excluir a organização** só aparecem para o `owner` (`canManageOwnership()`).
+`/organizations/<id>/danger`. Três cartões, cada um um [`DangerCard`](componentes.md#cartão-da-zona-de-perigo), com título, explicação e o botão que abre o diálogo dele. Todo papel vê a aba; **Transferir a propriedade** e **Excluir a organização** só aparecem para o `owner` (`canManageOwnership()`).
 
 | Cartão | Quem vê | Botão |
 |---|---|---|
@@ -389,7 +389,7 @@ Só o `owner` vê. O `TransferOwnership`, de `transfer/transfer-ownership.tsx`, 
 | Ninguém pode receber | "Convide alguém ou promova um membro antes de transferir.", sem botão. |
 | A leitura dos membros falhou | "Não foi possível carregar os membros.", sem botão. |
 
-O botão abre um [diálogo](#diálogos) com o título "Transferir a propriedade da `<organização>`", "Quem você escolher vira proprietário, e você passa a ser administrador.", o campo **Novo proprietário**, um `Select` com os emails, que começa no primeiro, e os botões **Cancelar** e **Transferir**.
+O botão abre um [diálogo](#diálogos) com o título "Transferir a propriedade da `<organização>`", "Quem você escolher vira proprietário, e você passa a ser administrador.", o campo **Novo proprietário**, um `Select` com um membro por opção, o nome, ou "Sem nome", e o email embaixo, que começa no primeiro, e os botões **Cancelar** e **Transferir**.
 
 | Situação | Resultado |
 |---|---|

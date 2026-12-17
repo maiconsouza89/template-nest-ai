@@ -30,7 +30,7 @@ O `pnpm build` também verifica uma regra. Ele compila `apps/api/src/` sem os `*
 |---|---|
 | Módulo de infraestrutura | Uma destas pastas de `apps/api/src/`: `config`, `database`, `http`, `mail`, `health`. A lista é a constante `INFRA` do `apps/api/.dependency-cruiser.cjs`. |
 | Feature | Qualquer outra pasta de `apps/api/src/`. |
-| Arquivo público de uma feature | `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. O mapper é público porque o formato de resposta de um recurso é um só: o cadastro, em `auth`, responde com o `toUserResponse` de `users`. |
+| Arquivo público de uma feature | `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. O mapper é público porque o formato de resposta de um recurso é um só: o cadastro, em `auth`, responde com o `toUserResponse` de `users`. Os schemas (`*.schemas.ts`) são privados; veja o caso aceito [Regra de entrada num mapper](#regra-de-entrada-num-mapper). |
 | Código de teste | `*.spec.ts`, `*-spec.ts`, tudo em `apps/api/test/` e os `vitest.config.*`. |
 
 As regras reconhecem a camada de um arquivo pelo sufixo do nome (`*.controller.ts`, `*.service.ts`, `*.repository.ts`): um arquivo com outro sufixo escapa das regras de camada. O `import type` também conta.
@@ -279,9 +279,9 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 
 ### Métodos de `UsersService` que devolvem `undefined`
 
-- **Onde:** `findById` e `findCredentialsByEmail` em `apps/api/src/users/users.service.ts`.
+- **Onde:** `findById`, `findCredentialsByEmail` e `findCredentialsById` em `apps/api/src/users/users.service.ts`.
 - **Antipattern:** service que devolve `null` para o controller traduzir.
-- **Por que é aceito:** nenhum controller os chama. O `SessionAuthProvider` recusa a sessão de uma conta apagada quando não recebe conta. O login e o `findUser` do handler de redefinição precisam seguir sem conta, para conferir a senha contra o hash fictício e para não revelar quais emails existem.
+- **Por que é aceito:** nenhum controller os chama. O `SessionAuthProvider` recusa a sessão de uma conta apagada quando não recebe conta. O login, a troca de senha e o `findUser` do handler de redefinição precisam seguir sem conta, para conferir a senha contra o hash fictício e para não revelar quais emails existem.
 - **Volta a ser problema se:** um controller chamar um deles e traduzir o `undefined` numa resposta.
 
 ### Classes que estendem as bases dos pacotes
@@ -311,3 +311,17 @@ Código que parece cair num antipattern acima, ou contrariar uma recomendação 
 - **Antipattern:** nenhum desta lista. A skill oficial `nestjs-auth` recomenda limitar o login por IP **e por conta**.
 - **Por que é aceito:** o login conta só por endereço, e uma requisição recusada com 401 não é contada ([Limite de requisições](pipeline-http.md#limite-de-requisições)). A proteção contra volume fica com o proxy na frente da aplicação.
 - **Volta a ser problema se:** a aplicação for exposta sem um proxy que limite o volume, ou a conta precisar de bloqueio por tentativas.
+
+### Regra de entrada num mapper
+
+- **Onde:** `newPasswordSchema` em `apps/api/src/auth/auth.mapper.ts`, usado pelo `changePasswordSchema` de `apps/api/src/account/account.schemas.ts`; e `accountNameSchema` em `apps/api/src/users/users.mapper.ts`, usado pelo `registerSchema` de `apps/api/src/auth/auth.schemas.ts`.
+- **Antipattern:** nenhum desta lista. A convenção põe no mapper o formato da **resposta**, e estes dois são regras de **entrada**.
+- **Por que é aceito:** `*.schemas.ts` é privado da feature (`feature-public-files-only`), e a regra precisa ser uma só nas duas features: a senha nova da troca é a do cadastro, e o nome do cadastro é o do `PATCH /users/me`. O mapper é o arquivo público que já guarda schemas Zod. Repetir a regra em cada feature deixaria as duas divergirem.
+- **Volta a ser problema se:** uma terceira regra de entrada precisar cruzar features. Nesse caso, crie um sufixo público próprio para as regras compartilhadas e inclua-o em `feature-public-files-only`, em vez de crescer os mappers.
+
+### Organização vazia quando a conta cria uma no instante em que é excluída
+
+- **Onde:** `AccountService.writeDeletion` em `apps/api/src/account/account.service.ts`, com `OrganizationsService.leaveAllForDeletion` e `create`, em `apps/api/src/organizations/organizations.service.ts`.
+- **Antipattern:** testar uma escrita que depende de estado só com chamadas em sequência.
+- **Por que é aceito:** a exclusão lê as organizações da conta e trava cada uma, mas não trava a linha da conta. Uma organização que a própria conta cria depois dessa leitura e antes do `DELETE` perde o vínculo pela cascata e fica sem nenhum membro. São duas requisições da mesma conta no mesmo instante, a organização vazia não é vista por ninguém, e a regra "nunca sem `owner`" protege organizações com membros. Travar a linha da conta mexeria também na criação de organização, fora da feature `account`.
+- **Volta a ser problema se:** uma organização sem membros passar a aparecer para alguém (um painel de administração, uma cobrança por organização), ou a criação de organização passar a acontecer fora de uma requisição da própria conta.

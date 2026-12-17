@@ -71,7 +71,7 @@ export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
               <TaskDue task={task} now={now} />
             </TableCell>
             <TableCell>
-              <Person person={task.author} empty="Conta excluída" />
+              <Person person={task.author} />
             </TableCell>
           </TableRow>
         ))}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { personSchema } from '../users/users.mapper.js';
 import type {
   InvitationPreview,
   InvitationWithInviter,
@@ -47,6 +48,7 @@ export const memberResponseSchema = z
   .object({
     userId: z.uuid(),
     email: z.email(),
+    name: personSchema.shape.name,
     role: organizationRoleSchema,
     joinedAt: z.iso.datetime().describe('When they joined the organization.'),
   })
@@ -55,6 +57,7 @@ export const memberResponseSchema = z
     example: {
       userId: '0198c0de-0000-7000-8000-000000000001',
       email: 'ana@example.com',
+      name: 'Ana Souza',
       role: 'admin',
       joinedAt: '2026-12-01T12:00:00.000Z',
     },
@@ -67,9 +70,9 @@ export const invitationResponseSchema = z
     id: z.uuid(),
     email: z.email(),
     role: invitationRoleSchema,
-    invitedBy: z
-      .object({ id: z.uuid(), email: z.email() })
-      .describe('The member who invited.'),
+    invitedBy: personSchema
+      .nullable()
+      .describe('Who invited; `null` once their account is deleted.'),
     expiresAt: z.iso.datetime(),
   })
   .meta({
@@ -81,6 +84,7 @@ export const invitationResponseSchema = z
       invitedBy: {
         id: '0198c0de-0000-7000-8000-000000000001',
         email: 'ana@example.com',
+        name: 'Ana Souza',
       },
       expiresAt: '2026-12-22T12:00:00.000Z',
     },
@@ -128,6 +132,7 @@ export function toMemberResponse(member: Member): MemberResponse {
   return {
     userId: member.userId,
     email: member.email,
+    name: member.name,
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
   };
@@ -140,9 +145,10 @@ export function toInvitationResponse(
     id: invitation.id,
     email: invitation.email,
     role: invitation.role,
-    invitedBy: {
+    invitedBy: invitation.inviter && {
       id: invitation.inviter.id,
       email: invitation.inviter.email,
+      name: invitation.inviter.name,
     },
     expiresAt: invitation.expiresAt.toISOString(),
   };

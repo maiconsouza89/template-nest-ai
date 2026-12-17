@@ -17,7 +17,7 @@ import {
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { DangerCard } from '../danger-card';
+import { DangerCard } from '@/components/layout/danger-card';
 import type { Organization } from '../organization';
 import { canManageOwnership } from '../organization-abilities';
 import { OrganizationActionError } from '../organization-action-error';

@@ -16,14 +16,14 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md) e os [diálogos](organizacoes.md#diálogos) da área de uma organização, e o `DropdownMenu`, o seletor de organização, o menu da conta e o menu "⋯" das linhas de membros e de convites. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e a inicial de uma pessoa, pelas peças de [`identity/`](#pessoas-e-organizações). O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
+Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md) e os [diálogos](organizacoes.md#diálogos) da área de uma organização, e o `DropdownMenu`, o seletor de organização, o menu da conta e o menu "⋯" das linhas de membros e de convites. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e as de uma pessoa, pelas peças de [`identity/`](#pessoas-e-organizações). O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
 
 Os que entraram com as [páginas de tarefas](tarefas.md), e onde as de [organizações](organizacoes.md) também os usam:
 
 | Componente | Onde é usado |
 |---|---|
 | `Table` | As tabelas das listas de tarefas, de organizações, de membros e de convites, e as linhas do Skeleton das duas primeiras. |
-| `Tabs` | As abas por status da lista de tarefas, cada uma um link. As abas da área de uma organização usam só o estilo dele (`tabsListVariants`), num `<nav>` de links. |
+| `Tabs` | As abas por status da lista de tarefas, cada uma um link. As abas da área de uma organização e da área da conta usam só o estilo dele (`tabsListVariants`), num `<nav>` de links, pelo [`LinkTabs`](#abas-que-são-links). |
 | `InputGroup` | O campo da busca, com o ícone, na lista de tarefas e na aba Membros. |
 | `Empty` | Os estados vazios: "Nenhuma tarefa ainda", "Nenhuma tarefa encontrada", "Você não participa de nenhuma organização", "Nenhum membro encontrado", "Nenhum convite pendente" e "Organização não encontrada". |
 | `Select` | Os campos Status e Responsável das tarefas, e Papel e Novo proprietário das organizações, pelo [`FieldSelect`](#erros-de-formulário). |
@@ -39,13 +39,14 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 | Arquivo | Mudança | Por quê |
 |---|---|---|
 | `button.tsx` | Na variante `default`, `hover:bg-primary/90`, e não os 80% da CLI | Com os 80%, o texto do botão primário em hover fica em 4,15:1 no tema Claro, abaixo do AA; com os 90%, 5,14:1 no Claro e 6,28:1 no Escuro. |
+| `button.tsx` | Na variante `destructive`, no tema Escuro, o texto em hover 35% mais perto do `foreground` (`dark:hover:text-[color-mix(in_oklch,var(--destructive),var(--foreground)_35%)]`) | Com o preenchimento de 30% do hover, o texto ficava abaixo do AA sobre um cartão (3,89:1) e sobre um diálogo (3,48:1); com o texto mais claro, 4,9:1 sobre o diálogo. Vale para todo botão destrutivo: os das Zonas de perigo da conta e das organizações e o de excluir uma tarefa. |
 | `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
 | `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
 | `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
 | `dialog.tsx` | O botão de fechar com "Fechar", no canto e no `DialogFooter` | Texto em pt-BR. |
 | `dialog.tsx` | O `DialogContent` centralizado pelas margens (`fixed inset-0 m-auto h-fit`), e não pelo `translate` da CLI (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) | Um `transform` faz do diálogo o bloco de referência da lista `position: fixed` de um `Select` dentro dele, e a lista abre longe do campo. É o caso dos campos Papel e Novo proprietário. Com a mudança, um diálogo mais alto que a janela transborda só para baixo; nenhum de hoje chega perto disso. |
 | `dropdown-menu.tsx` | A prop `container` no `DropdownMenuContent`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre | Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O seletor de organização e o menu da conta passam um elemento do menu lateral, e o submenu **Tema** recebe o mesmo, pelo `DropdownMenuSubContent`, que repassa as props ao `DropdownMenuContent`. Os menus "⋯" das linhas de membros e de convites passam um elemento do `<main>`, fora da tabela, que os cortaria. |
-| `tooltip.tsx` | A prop `container` no `TooltipContent`, repassada ao `Portal` | O mesmo motivo. Os tooltips da navegação abrem dentro da `nav`, o do botão da barra do topo, dentro da barra, e o do email de uma [pessoa](#pessoas-e-organizações), dentro do `<main>`. |
+| `tooltip.tsx` | A prop `container` no `TooltipContent`, repassada ao `Portal` | O mesmo motivo. Os tooltips da navegação abrem dentro da `nav`, o do botão da barra do topo, dentro da barra, e o de uma [pessoa](#pessoas-e-organizações), dentro do `<main>`. |
 | `select.tsx` | A prop `container` no `SelectContent`, repassada ao `Portal` | O mesmo motivo. A lista de um `FieldSelect` abre dentro do próprio campo, também quando o campo está num diálogo. |
 | `popover.tsx` | A prop `container` no `PopoverContent`, repassada ao `Portal` | O mesmo motivo. O calendário do campo Prazo abre dentro do próprio campo. |
 | `alert-dialog.tsx` | O `AlertDialogFooter` sem preenchimento: saiu o fundo `muted` da CLI | É o frame do Figma, e o fundo `muted` escurecia o texto de uma ação destrutiva abaixo do contraste AA. |
@@ -75,18 +76,55 @@ Um componente próprio que não conhece o domínio fica em `src/components/`, fo
 
 ## Pessoas e organizações
 
-`apps/web/src/components/identity/` tem como uma pessoa e uma organização aparecem em qualquer página. As features `tasks`, `organizations` e `active-organization` as mostram e não se importam: por isso as peças ficam em `components/`.
+`apps/web/src/components/identity/` tem como uma pessoa e uma organização aparecem em qualquer página. As features `tasks`, `organizations`, `active-organization`, `account` e `auth` as mostram e não se importam: por isso as peças ficam em `components/`.
 
 | Arquivo | O que tem | Quem usa |
 |---|---|---|
-| `person.tsx` | `Person`: um avatar com a inicial do email, em maiúscula, e o email, cortado com reticências quando não cabe e inteiro num tooltip. Sem pessoa (`null`), mostra só o texto de `empty`, como "Sem responsável". O tipo `PersonAccount` é `{ id, email }`. | O responsável e o autor de uma [tarefa](tarefas.md#pessoas), o membro de uma organização e quem enviou um convite. |
+| `person.tsx` | `Person`: o avatar de duas letras, o nome em cima e o email embaixo, menor. Sem nome, "Sem nome" em cinza no lugar dele, nunca o email. As duas linhas são cortadas com reticências quando não cabem e aparecem inteiras num tooltip. Sem pessoa (`null`), mostra só o texto de `empty`: "Conta excluída", por padrão, ou "Sem responsável". | O responsável e o autor de uma [tarefa](tarefas.md#pessoas), o membro de uma organização, quem enviou um convite e o cabeçalho da [área da conta](paginas-de-conta.md#área-da-conta). |
+| `person-account.ts` | O tipo `PersonAccount`, `{ email, name }`, com `name` `null` para uma conta sem nome, e `personName()`, que devolve o nome ou "Sem nome". | As peças desta pasta e o [menu da conta](shell.md#menu-da-conta). |
+| `person-initials.ts` | `personInitials()`: as duas letras do avatar, em maiúsculas. | O `PersonAvatar`. |
+| `person-avatar.tsx` | `PersonAvatar`: as duas letras num círculo. | O `Person` e o botão do menu da conta. |
+| `person-option.ts` | `personOption()`: a escolha de uma conta num campo de pessoas, com o nome, ou "Sem nome", como `label` e o email como `description`. | Os campos [Responsável](tarefas.md#pessoas) e Novo proprietário, pelo [`FieldSelect`](#erros-de-formulário). |
 | `organization-avatar.tsx` | `OrganizationAvatar`: as duas primeiras letras do nome, em maiúsculas, num quadrado de cantos arredondados; e `organizationInitials(name)`, que as calcula por code point, sem cortar um emoji ao meio. | O [seletor de organização](organizacao-ativa.md#seletor-de-organização), o cabeçalho da área de uma organização e a lista de organizações. |
+
+As letras do avatar de uma pessoa:
+
+| A conta | Letras | Exemplo |
+|---|---|---|
+| Nome de duas palavras ou mais | A inicial da primeira e a da última palavra | "Ana Souza" dá "AS"; "Ana Maria Souza", "AS" |
+| Nome de uma palavra | As duas primeiras letras dela | "Ana" dá "AN" |
+| Sem nome | As duas primeiras letras do email | `bia@example.com` dá "BI" |
+
+O `Person` tem dois tamanhos e dois encaixes:
+
+| Prop | O que faz |
+|---|---|
+| `size` | `default`, numa linha de tabela, num cartão ou num resumo; `lg`, no cabeçalho da área da conta, com o nome no tamanho de um título. |
+| `nameEnd` e `emailEnd` | O que vai ao fim da linha do nome e da linha do email, como um selo. O cabeçalho da área da conta põe ali "Administrador do sistema" e "Email não verificado". |
+| `empty` | O texto de quando não há pessoa. |
 
 - **O avatar da organização é quadrado, de cantos arredondados, em todo lugar**; o da pessoa é redondo. Nos frames do Figma do cabeçalho da área e da lista de organizações ele aparece redondo: é uma diferença aceita, a acertar no Figma.
 - **Os dois avatares são decorativos** (`aria-hidden`): repetem o nome ou o email, que está ao lado e é o que um leitor de tela lê.
-- **O email é texto, e não um botão**, com `tabIndex={0}`, para o Tab chegar a ele e abrir o tooltip. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](#o-que-o-template-mudou).
-- **O tamanho vem de quem usa**, pelo `className` do `OrganizationAvatar`: `size-10` no cabeçalho da área, `size-6` na lista.
-- O nome e a imagem da conta não aparecem: a conta ainda não os tem.
+- **As duas linhas da pessoa são texto, e não um botão**, com `tabIndex={0}`, para o Tab chegar a elas e abrir o tooltip, que traz o nome, quando há, e o email, inteiros. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](#o-que-o-template-mudou).
+- **"Sem nome" nunca dá lugar ao email:** duas contas sem nome se distinguem pelo email, na linha de baixo.
+- **Num campo de pessoas, a cor é a do texto.** Na lista de um `FieldSelect`, cada opção tem o nome e, embaixo, o email, menor e em cinza; no campo fechado, o nome e o email ficam na mesma linha, na cor normal, e "Sem nome" não fica em cinza. No tema Escuro, o cinza dentro do campo ficava abaixo do contraste AA.
+- **O tamanho do avatar da organização vem de quem usa**, pelo `className` do `OrganizationAvatar`: `size-10` no cabeçalho da área, `size-6` na lista.
+- A imagem da conta não aparece: a conta ainda não tem uma.
+
+## Abas que são links
+
+`apps/web/src/components/navigation/link-tabs.tsx` tem o `LinkTabs`: abas em que cada uma é um link para uma página própria, com o visual do `Tabs` do shadcn/ui.
+
+- **É uma navegação** (`<nav>`) com o nome da prop `label`, e a aba da página leva `aria-current="page"`.
+- **Quem usa diz qual é a aba da página,** em `current`: o `LinkTabs` não lê a URL.
+- **As abas rolam para o lado quando não cabem,** como no celular.
+- **Quem usa:** as `OrganizationTabs`, da [área de uma organização](organizacoes.md#área-da-organização), e as `AccountTabs`, da [área da conta](paginas-de-conta.md#área-da-conta).
+
+## Cartão da Zona de perigo
+
+`apps/web/src/components/layout/danger-card.tsx` tem o `DangerCard`: um cartão com título, a explicação do que a ação faz e, abaixo, o que a feature puser, como o botão que abre o diálogo. É uma região (`role="region"`) com o nome do título.
+
+Os três cartões da [Zona de perigo de uma organização](organizacoes.md#aba-zona-de-perigo) e o da [conta](paginas-de-conta.md#aba-zona-de-perigo) o usam.
 
 ## Erros de formulário
 
@@ -98,13 +136,16 @@ Os formulários de login e de cadastro, `login/login-form.tsx` e `register/regis
 | `src/components/form/field-frame.tsx` | `FieldFrame`: o que todo campo tem em volta do controle, qualquer que ele seja: o rótulo, a descrição e o erro, e o `id`, o `aria-invalid` e o `aria-describedby` que o controle recebe. |
 | `src/components/form/form-field.tsx` | `FormField`: um campo com um `<input>`, sobre o `FieldFrame`. |
 | `src/components/form/form-textarea.tsx` | `FormTextarea`: um campo com um `<textarea>`, o `Textarea` do shadcn/ui. |
-| `src/components/form/field-select.tsx` | `FieldSelect`: uma escolha com rótulo e erro, sobre o [`Select`](#shadcnui) e o `FieldFrame`. Envia o valor da escolha com o formulário, pelo `name`. A prop opcional `onValueChange` diz ao formulário cada escolha, para o que ele mostra por ela. |
+| `src/components/form/field-select.tsx` | `FieldSelect`: uma escolha com rótulo e erro, sobre o [`Select`](#shadcnui) e o `FieldFrame`. Envia o valor da escolha com o formulário, pelo `name`. A prop opcional `onValueChange` diz ao formulário cada escolha, para o que ele mostra por ela. Um item com `description` a mostra abaixo do `label` na lista e ao lado dele no campo fechado, como o email de uma [pessoa](#pessoas-e-organizações). |
 | `src/components/form/form-alert.tsx` | `FormAlert`: o alerta do topo, com a lista dos campos inválidos ou o erro do formulário. |
 | `src/lib/form/form-state.ts` | `FormState`, o que a Server Action devolve, `FieldMessages`, e `issueFieldErrors()` e `refusedMessages()`, que montam os erros por campo do Zod e da API. |
 | `src/lib/form/form-data.ts` | `textOf()`, o texto de um campo do `FormData` na Server Action. |
+| `src/lib/form/account-name.ts` | `ACCOUNT_NAME_LIMITS` e `ACCOUNT_NAME_MESSAGES`: o limite e as mensagens do Nome da conta, no cadastro e no Perfil. |
+| `src/lib/form/new-password.ts` | `NEW_PASSWORD_LIMITS` e `NEW_PASSWORD_MESSAGES`: os limites e as mensagens de uma senha nova, no cadastro, na redefinição e na troca de senha. |
+| `src/lib/form/use-field-value.ts` | O hook `useFieldValue()`: o que um campo tem agora, como foi digitado, mesmo antes de o React hidratar a página; `null` no HTML do servidor. Os formulários do nome da organização e do Perfil o usam para desabilitar **Salvar** enquanto nada mudou. |
 | `src/components/form/next-input.tsx` | `NextInput`: o `next` da URL num campo escondido, dentro do próprio `<Suspense>`. |
 
-Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-form-state.ts`, na feature, que o navegador e a Server Action importam. As mensagens que os formulários da conta repetem, as do email e os limites da senha nova, ficam em `features/auth/account-fields.ts`.
+Cada formulário declara os campos, os rótulos e as mensagens num arquivo `*-form-state.ts`, na feature, que o navegador e a Server Action importam. As mensagens do email, que só os formulários de `auth` repetem, ficam em `features/auth/account-fields.ts`. As regras que duas features dividem, a do Nome da conta e a da senha nova, ficam em `src/lib/form/`: uma feature não importa outra.
 
 | Situação | Como aparece |
 |---|---|
@@ -151,8 +192,9 @@ Uma ação destrutiva pergunta antes, num diálogo de alerta: o `AlertDialog` do
 | A [remoção de um membro](organizacoes.md#remover-um-membro) | `features/organizations/members/remove-member-dialog.tsx` |
 | O [cancelamento de um convite](organizacoes.md#cancelar-um-convite) | `features/organizations/invite/cancel-invitation-dialog.tsx` |
 | A [saída de uma organização](organizacoes.md#sair-da-organização) | `features/organizations/leave/leave-organization.tsx` |
+| O [encerramento de uma sessão e das outras](paginas-de-conta.md#sessões-ativas) | `features/account/sessions/end-session.tsx` e `end-other-sessions.tsx` |
 
-Quando a confirmação pede mais que um clique, o diálogo é um `Dialog` comum, com um formulário: a [exclusão de uma organização](organizacoes.md#excluir-a-organização) pede o nome dela, e a [transferência da propriedade](organizacoes.md#transferir-a-propriedade), a escolha de um membro.
+Quando a confirmação pede mais que um clique, o diálogo é um `Dialog` comum, com um formulário: a [exclusão de uma organização](organizacoes.md#excluir-a-organização) pede o nome dela, a [transferência da propriedade](organizacoes.md#transferir-a-propriedade), a escolha de um membro, e a [exclusão da conta](paginas-de-conta.md#aba-zona-de-perigo), a senha.
 
 ### Diálogo de alerta
 
@@ -160,9 +202,9 @@ O `AlertDialog` não tem um componente próprio do template por cima: a feature 
 
 - **O gatilho** é o botão da ação (`AlertDialogTrigger`), ou um item de um menu, que abre o diálogo pelo estado `open`, como o menu "⋯" das linhas de membros e de convites.
 - **O título** é a pergunta, montada com dados da API, e a descrição diz a consequência.
-- **O rodapé** tem o `AlertDialogCancel`, com **Cancelar**, e o `AlertDialogAction`, com `type="submit"` e a variante `destructive`, dentro de um `<form>` cuja `action` é a Server Action. O que a ação lê vai em campos escondidos. No cancelamento de um convite, o botão que fecha é **Voltar**.
+- **O rodapé** tem o `AlertDialogCancel`, com **Cancelar**, e o `AlertDialogAction`, com `type="submit"` e a variante `destructive`, dentro de um `<form>` cuja `action` é a Server Action. O que a ação lê vai em campos escondidos. No cancelamento de um convite e nos diálogos da área da conta, o botão que fecha é **Voltar**.
 - **Enquanto a ação é enviada**, o botão que confirma fica desabilitado, com o `Spinner`.
-- **A recusa da API** aparece de um de dois jeitos. Na exclusão de uma tarefa, a ação redireciona para a mesma página, com o motivo num alerta, e o diálogo fecha quando a ação termina (`useFormStatus()`): aberto, ele cobriria o alerta. Nos diálogos de organizações, a ação devolve o erro por `useActionState()`, e o diálogo continua aberto, com o motivo dentro dele; veja [Diálogos](organizacoes.md#diálogos).
+- **A recusa da API** aparece de um de dois jeitos. Na exclusão de uma tarefa, a ação redireciona para a mesma página, com o motivo num alerta, e o diálogo fecha quando a ação termina (`useFormStatus()`): aberto, ele cobriria o alerta. Nos diálogos de organizações e da área da conta, a ação devolve o erro por `useActionState()`, e o diálogo continua aberto, com o motivo dentro dele; veja [Diálogos](organizacoes.md#diálogos). Os da conta mostram o motivo pelo `AccountDialogError`, de `features/account/account-dialog-error.tsx`.
 
 ## Acessibilidade
 

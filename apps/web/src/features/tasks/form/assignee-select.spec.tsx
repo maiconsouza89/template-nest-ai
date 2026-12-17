@@ -4,10 +4,12 @@ import { AssigneeSelect } from './assignee-select';
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  name: 'Ana Souza',
 };
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'bia@example.com',
+  name: null,
 };
 
 /** The value the form sends of the field `name`. */
@@ -33,7 +35,7 @@ describe('AssigneeSelect', () => {
     expect(sent(container, 'assigneeId')).toBe('');
   });
 
-  it('offers no assignee and each member, by the email', async () => {
+  it('offers no assignee and each member, by the name or "Sem nome", with the email below it', async () => {
     render(
       <AssigneeSelect
         name="assigneeId"
@@ -47,9 +49,15 @@ describe('AssigneeSelect', () => {
     const options = await screen.findAllByRole('option');
     expect(options.map((option) => option.textContent)).toEqual([
       'Sem responsável',
-      'ana@example.com',
+      'Ana Souza ana@example.com',
+      'Sem nome bia@example.com',
+    ]);
+    const lines = options[2].querySelectorAll('span > span');
+    expect([...lines].map((line) => line.textContent)).toEqual([
+      'Sem nome',
       'bia@example.com',
     ]);
+    expect(lines[1].classList).toContain('text-muted-foreground');
     expect(
       screen
         .getByRole('option', { name: 'Sem responsável' })
@@ -66,8 +74,20 @@ describe('AssigneeSelect', () => {
       />,
     );
 
-    expect(shown('Responsável')).toBe('bia@example.com');
+    expect(shown('Responsável')).toBe('Sem nome bia@example.com');
     expect(sent(container, 'assigneeId')).toBe(BIA.id);
+  });
+
+  it('shows the name and the email of the member chosen on one line', () => {
+    render(
+      <AssigneeSelect
+        name="assigneeId"
+        members={[ANA, BIA]}
+        defaultValue={ANA.id}
+      />,
+    );
+
+    expect(shown('Responsável')).toBe('Ana Souza ana@example.com');
   });
 
   it('ties the error to the control', () => {

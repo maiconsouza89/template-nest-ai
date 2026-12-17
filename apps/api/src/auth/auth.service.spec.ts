@@ -4,6 +4,7 @@ import {
   EmailVerificationService,
   PasswordHasher,
   PasswordResetService,
+  SessionService,
   SignInService,
 } from '@nestjs/authentication';
 import { Logger } from '@nestjs/common';
@@ -12,9 +13,11 @@ import { OrganizationsService } from '../organizations/organizations.service.js'
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import {
   InvalidEmailVerificationTokenError,
+  InvalidPasswordError,
   InvalidPasswordResetTokenError,
 } from './auth.errors.js';
 import { AuthService } from './auth.service.js';
+import { PasswordChangedNotifier } from './password-changed.notifier.js';
 
 const PASSWORD = 'correct horse battery';
 const account = {
@@ -41,6 +44,8 @@ describe('AuthService', () => {
   const users = {
     findCredentialsByEmail: vi.fn<UsersService['findCredentialsByEmail']>(),
     findById: vi.fn<UsersService['findById']>(),
+    findCredentialsById: vi.fn<UsersService['findCredentialsById']>(),
+    replacePasswordHash: vi.fn<UsersService['replacePasswordHash']>(),
   };
   const organizations = {
     createWithOwner: vi.fn<OrganizationsService['createWithOwner']>(),
@@ -49,6 +54,11 @@ describe('AuthService', () => {
   const signInService = {
     signIn: vi.fn<SignInService['signIn']>(),
     signOut: vi.fn<SignInService['signOut']>(),
+    rotateSession: vi.fn<SignInService['rotateSession']>(),
+  };
+  const sessions = { revokeAll: vi.fn<SessionService['revokeAll']>() };
+  const passwordChangedNotifier = {
+    passwordChanged: vi.fn<PasswordChangedNotifier['passwordChanged']>(),
   };
   const emailVerification = {
     send: vi.fn<EmailVerificationService['send']>(),
@@ -69,6 +79,11 @@ describe('AuthService', () => {
         { provide: EmailVerificationService, useValue: emailVerification },
         { provide: AuthenticationStorage, useValue: { emailTokens } },
         { provide: PasswordResetService, useValue: passwordReset },
+        { provide: SessionService, useValue: sessions },
+        {
+          provide: PasswordChangedNotifier,
+          useValue: passwordChangedNotifier,
+        },
       ],
     }).compile();
     service = moduleRef.get(AuthService);
@@ -80,6 +95,7 @@ describe('AuthService', () => {
 
   describe('register', () => {
     const signUp = {
+      name: 'Ana Souza',
       email: account.email,
       password: PASSWORD,
       organizationName: 'Acme',
@@ -92,10 +108,23 @@ describe('AuthService', () => {
 
       const [owner, name] = organizations.createWithOwner.mock.calls[0];
       expect(name).toBe('Acme');
+      expect(owner).toMatchObject({ name: 'Ana Souza', email: account.email });
       await expect(
         passwordHasher.verify(PASSWORD, owner.passwordHash),
       ).resolves.toBe(true);
       expect(emailVerification.send).toHaveBeenCalledExactlyOnceWith(account);
+    });
+
+    it('CA-01 (005-conta-redesign): names the organization "Minha organização" when the sign-up names none', async () => {
+      organizations.createWithOwner.mockResolvedValue(created);
+      const { organizationName: _organizationName, ...unnamed } = signUp;
+
+      await service.register(unnamed);
+
+      expect(organizations.createWithOwner).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ name: 'Ana Souza' }),
+        'Minha organização',
+      );
     });
 
     it('mails nothing when the account is not created', async () => {
@@ -120,6 +149,7 @@ describe('AuthService', () => {
 
       await expect(
         service.register({
+          name: 'Eva',
           email: account.email,
           password: PASSWORD,
           invitationToken: 'invitation',
@@ -128,6 +158,7 @@ describe('AuthService', () => {
 
       const [created, token] = organizations.createFromInvitation.mock.calls[0];
       expect(token).toBe('invitation');
+      expect(created.name).toBe('Eva');
       await expect(
         passwordHasher.verify(PASSWORD, created.passwordHash),
       ).resolves.toBe(true);
@@ -230,6 +261,144 @@ describe('AuthService', () => {
       await expect(service.resetPassword('token', PASSWORD)).rejects.toThrow(
         InvalidPasswordResetTokenError,
       );
+    });
+  });
+
+  describe('changePassword', () => {
+    const NEW_PASSWORD = 'another long passphrase';
+    const rotated = {
+      session: { id: 'rotated-session-id' },
+      token: 'token',
+      cookie: '__Host-sid=token',
+    } as Awaited<ReturnType<SignInService['rotateSession']>>;
+    let currentHash: string;
+
+    beforeAll(async () => {
+      currentHash = await passwordHasher.hash(PASSWORD);
+    });
+
+    beforeEach(() => {
+      users.findCredentialsById.mockResolvedValue({
+        id: account.id,
+        email: account.email,
+        passwordHash: currentHash,
+      });
+      users.replacePasswordHash.mockResolvedValue(true);
+      signInService.rotateSession.mockResolvedValue(rotated);
+      sessions.revokeAll.mockResolvedValue();
+    });
+
+    it('checks the current password, stores a hash of the new one over it, tells the account, rotates the session, then ends the others', async () => {
+      await service.changePassword(account, PASSWORD, NEW_PASSWORD);
+
+      const [id, readHash, newHash] = users.replacePasswordHash.mock.calls[0]!;
+      expect([id, readHash]).toEqual([account.id, currentHash]);
+      await expect(passwordHasher.verify(NEW_PASSWORD, newHash)).resolves.toBe(
+        true,
+      );
+      expect(sessions.revokeAll).toHaveBeenCalledWith(account.id, {
+        except: 'rotated-session-id',
+      });
+      expect(passwordChangedNotifier.passwordChanged).toHaveBeenCalledWith(
+        account.id,
+      );
+      const order = (mock: { mock: { invocationCallOrder: number[] } }) =>
+        mock.mock.invocationCallOrder[0];
+      expect(order(users.replacePasswordHash)).toBeLessThan(
+        order(passwordChangedNotifier.passwordChanged)!,
+      );
+      expect(order(passwordChangedNotifier.passwordChanged)).toBeLessThan(
+        order(signInService.rotateSession)!,
+      );
+      expect(order(signInService.rotateSession)).toBeLessThan(
+        order(sessions.revokeAll)!,
+      );
+    });
+
+    it('rejects a wrong current password, and changes nothing', async () => {
+      await expect(
+        service.changePassword(account, 'not the password', NEW_PASSWORD),
+      ).rejects.toThrow(InvalidPasswordError);
+
+      expect(users.replacePasswordHash).not.toHaveBeenCalled();
+      expect(signInService.rotateSession).not.toHaveBeenCalled();
+      expect(sessions.revokeAll).not.toHaveBeenCalled();
+      expect(passwordChangedNotifier.passwordChanged).not.toHaveBeenCalled();
+    });
+
+    it('checks the password against a dummy hash when the account has no credentials, and rejects', async () => {
+      users.findCredentialsById.mockResolvedValue(undefined);
+      const verify = vi.spyOn(passwordHasher, 'verify');
+
+      await expect(
+        service.changePassword(account, PASSWORD, NEW_PASSWORD),
+      ).rejects.toThrow(InvalidPasswordError);
+
+      expect(verify).toHaveBeenCalledWith(PASSWORD, undefined);
+      expect(users.replacePasswordHash).not.toHaveBeenCalled();
+      verify.mockRestore();
+    });
+
+    it('rejects when another change replaced the hash meanwhile, and goes no further', async () => {
+      users.replacePasswordHash.mockResolvedValue(false);
+
+      await expect(
+        service.changePassword(account, PASSWORD, NEW_PASSWORD),
+      ).rejects.toThrow(InvalidPasswordError);
+
+      expect(signInService.rotateSession).not.toHaveBeenCalled();
+      expect(passwordChangedNotifier.passwordChanged).not.toHaveBeenCalled();
+    });
+
+    it('ends every session and tells the account, then answers 401, when the session of the request ended meanwhile', async () => {
+      signInService.rotateSession.mockResolvedValue(null);
+
+      await expect(
+        service.changePassword(account, PASSWORD, NEW_PASSWORD),
+      ).rejects.toThrow(AuthenticationError);
+
+      expect(sessions.revokeAll).toHaveBeenCalledWith(account.id, {
+        except: undefined,
+      });
+      expect(passwordChangedNotifier.passwordChanged).toHaveBeenCalledWith(
+        account.id,
+      );
+    });
+  });
+
+  describe('confirmPassword', () => {
+    beforeEach(async () => {
+      users.findCredentialsById.mockResolvedValue({
+        id: account.id,
+        email: account.email,
+        passwordHash: await passwordHasher.hash(PASSWORD),
+      });
+    });
+
+    it('resolves for the password of the account', async () => {
+      await expect(
+        service.confirmPassword(account.id, PASSWORD),
+      ).resolves.toBeUndefined();
+
+      expect(users.findCredentialsById).toHaveBeenCalledWith(account.id);
+    });
+
+    it('rejects another password', async () => {
+      await expect(
+        service.confirmPassword(account.id, 'not the password'),
+      ).rejects.toThrow(InvalidPasswordError);
+    });
+
+    it('checks the password against a dummy hash when the account has no credentials, and rejects', async () => {
+      users.findCredentialsById.mockResolvedValue(undefined);
+      const verify = vi.spyOn(passwordHasher, 'verify');
+
+      await expect(
+        service.confirmPassword(account.id, PASSWORD),
+      ).rejects.toThrow(InvalidPasswordError);
+
+      expect(verify).toHaveBeenCalledWith(PASSWORD, undefined);
+      verify.mockRestore();
     });
   });
 });

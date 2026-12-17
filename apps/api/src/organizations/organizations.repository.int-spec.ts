@@ -96,6 +96,7 @@ describe('OrganizationsRepository', () => {
           {
             userId: ana,
             email: 'ana@example.com',
+            name: null,
             role: 'owner',
             joinedAt: expect.any(Date),
           },
