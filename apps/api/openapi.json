@@ -38,7 +38,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The app can serve requests: the database answers.",
+            "description": "The app can serve requests: the database answers. The bucket of the images is not checked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -605,6 +605,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`storage_unavailable`: the bucket did not store the image, and nothing changed. Try again later.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }

@@ -1,7 +1,15 @@
-import { InMemoryDisk } from '@nestjs/storage';
+import { Logger } from '@nestjs/common';
+import { InMemoryDisk, StorageServiceError } from '@nestjs/storage';
 import sharp from 'sharp';
-import { ImageStorageService } from './image-storage.service.js';
-import { InvalidImageError } from './storage.errors.js';
+import { bucketDown } from '../../test/storage/bucket-down.js';
+import {
+  ImageStorageService,
+  type SaveImageKey,
+} from './image-storage.service.js';
+import {
+  InvalidImageError,
+  StorageUnavailableError,
+} from './storage.errors.js';
 
 const PUBLIC_URL = 'https://cdn.example.com/images';
 
@@ -22,6 +30,14 @@ describe('ImageStorageService', () => {
     disk.clear();
     await disk.put('photos/old.webp', 'old');
   });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The warning of a file the bucket kept, without writing it.
+  const spyWarn = () =>
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
 
   describe('replace', () => {
     it('stores the processed image under a new key, saves it, then deletes the previous file', async () => {
@@ -81,6 +97,35 @@ describe('ImageStorageService', () => {
       expect(disk.keys()).toEqual(['photos/old.webp']);
     });
 
+    it('answers storage unavailable, and saves nothing, when the bucket does not store', async () => {
+      const failure = bucketDown('put');
+      vi.spyOn(disk, 'put').mockRejectedValue(failure);
+      const saveKey = vi.fn();
+
+      const replacing = images.replace('photo', png, saveKey);
+
+      await expect(replacing).rejects.toThrow(StorageUnavailableError);
+      await expect(replacing).rejects.toMatchObject({ cause: failure });
+      expect(saveKey).not.toHaveBeenCalled();
+    });
+
+    it('rethrows the error of saving, and logs the new key, when deleting the new file fails too', async () => {
+      const failure = new Error('database down');
+      vi.spyOn(disk, 'delete').mockRejectedValue(bucketDown('delete'));
+      const warn = spyWarn();
+      const saveKey = vi.fn((_key: string | null) => Promise.reject(failure));
+
+      await expect(images.replace('photo', png, saveKey)).rejects.toBe(failure);
+
+      expect(warn).toHaveBeenCalledWith(
+        {
+          err: expect.any(StorageServiceError),
+          key: saveKey.mock.calls[0]![0],
+        },
+        'Could not delete a stored file',
+      );
+    });
+
     it('stores and saves nothing for an invalid image', async () => {
       const saveKey = vi.fn();
 
@@ -111,6 +156,31 @@ describe('ImageStorageService', () => {
       expect(disk.keys()).toEqual(['photos/old.webp']);
     });
   });
+
+  // Both delete the file of the previous key once the new one is saved.
+  it.each([
+    [
+      'replace',
+      (save: SaveImageKey<string>) => images.replace('photo', png, save),
+    ],
+    ['remove', (save: SaveImageKey<string>) => images.remove(save)],
+  ])(
+    '%s logs the key of the previous file, and resolves, when deleting it fails',
+    async (_method, run) => {
+      vi.spyOn(disk, 'delete').mockRejectedValue(bucketDown('delete'));
+      const warn = spyWarn();
+
+      await expect(
+        run(async () => ({ previousKey: 'photos/old.webp', saved: 'row' })),
+      ).resolves.toBe('row');
+
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn).toHaveBeenCalledWith(
+        { err: expect.any(StorageServiceError), key: 'photos/old.webp' },
+        'Could not delete a stored file',
+      );
+    },
+  );
 
   describe('url', () => {
     it('is the public URL of the key', () => {

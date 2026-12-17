@@ -933,7 +933,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The app can serve requests: the database answers. */
+            /** @description The app can serve requests: the database answers. The bucket of the images is not checked. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1317,6 +1317,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description `storage_unavailable`: the bucket did not store the image, and nothing changed. Try again later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Any error, as RFC 9457 problem details. */

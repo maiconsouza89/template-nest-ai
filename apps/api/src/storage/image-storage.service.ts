@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
-import { InjectDisk, StorageDisk } from '@nestjs/storage';
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectDisk, StorageDisk, StorageServiceError } from '@nestjs/storage';
 import { type ImageKind, processImage } from './image.js';
+import { StorageUnavailableError } from './storage.errors.js';
 
 /** The disk of the images, registered by `StorageModule`. */
 export const IMAGES_DISK = 'images';
@@ -31,15 +32,20 @@ export type SaveImageKey<T> = (key: string | null) => Promise<SavedImageKey<T>>;
  * The images in the bucket: the account photo and the organization logo. The
  * feature that owns an image keeps its key in a column and saves it through a
  * `SaveImageKey`; the file of the previous key goes only after that commit.
+ * A file the bucket fails to delete is logged with its key and left behind:
+ * the change holds.
  */
 @Injectable()
 export class ImageStorageService {
+  private readonly logger = new Logger(ImageStorageService.name);
+
   constructor(@InjectDisk(IMAGES_DISK) private readonly disk: StorageDisk) {}
 
   /**
    * Stores `image`, processed by the rule of `kind`, under a new key; saves
-   * that key; then deletes the file of the previous one. When saving fails,
-   * the new file is deleted and the error rethrown.
+   * that key; then deletes the file of the previous one. When the bucket does
+   * not store it, rejects with `StorageUnavailableError` and saves nothing.
+   * When saving fails, the new file is deleted and the error rethrown.
    */
   async replace<T>(
     kind: ImageKind,
@@ -48,15 +54,22 @@ export class ImageStorageService {
   ): Promise<T> {
     const processed = await processImage(image, kind);
     const key = `${FOLDER[kind]}/${randomUUID()}.webp`;
-    await this.disk.put(key, processed, {
-      contentType: 'image/webp',
-      cacheControl: CACHE_CONTROL,
-    });
+    try {
+      await this.disk.put(key, processed, {
+        contentType: 'image/webp',
+        cacheControl: CACHE_CONTROL,
+      });
+    } catch (error) {
+      if (error instanceof StorageServiceError) {
+        throw new StorageUnavailableError(error);
+      }
+      throw error;
+    }
     let saved: SavedImageKey<T>;
     try {
       saved = await saveKey(key);
     } catch (error) {
-      await this.disk.delete(key);
+      await this.deleteFile(key);
       throw error;
     }
     await this.deleteFile(saved.previousKey);
@@ -74,7 +87,13 @@ export class ImageStorageService {
   readonly url = (key: string | null): string | null =>
     key === null ? null : this.disk.url(key);
 
+  // Never rejects: the database already holds the change.
   private async deleteFile(key: string | null): Promise<void> {
-    if (key !== null) await this.disk.delete(key);
+    if (key === null) return;
+    try {
+      await this.disk.delete(key);
+    } catch (error) {
+      this.logger.warn({ err: error, key }, 'Could not delete a stored file');
+    }
   }
 }
