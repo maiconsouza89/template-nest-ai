@@ -163,3 +163,5 @@
 {"ts": "2026-12-17T14:49:52Z", "event": "return", "spec": "005-conta-redesign", "task": "10-web-zona-de-perigo", "round": 2, "commit": "82e8ed4a356674598f66e00064338cc4414a7751", "detail": "verify accepted"}
 {"ts": "2026-12-17T14:49:52Z", "event": "merge", "spec": "005-conta-redesign", "task": "10-web-zona-de-perigo", "commit": "b50e2df694554be38dbbaa911ae3cbc3c940cacb", "detail": "spec/005-conta-redesign → spec/005-conta-redesign"}
 {"ts": "2026-12-17T14:49:52Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec implement → integrate"}
+{"ts": "2026-12-17T14:57:10Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "integration", "round": 1, "commit": "c8b724c6005ad29fab36621ba4e2af4c352e00f4", "detail": "verify"}
+{"ts": "2026-12-17T15:19:06Z", "event": "return", "spec": "005-conta-redesign", "task": "integration", "round": 1, "commit": "c8b724c6005ad29fab36621ba4e2af4c352e00f4", "detail": "verify accepted"}
