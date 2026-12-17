@@ -46,3 +46,5 @@
 {"ts": "2026-12-17T21:44:22Z", "event": "approve", "spec": "006-upload-redesign", "detail": "wave-2"}
 {"ts": "2026-12-17T21:44:22Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-013"}
 {"ts": "2026-12-17T21:44:23Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec plan → implement (onda 2)"}
+{"ts": "2026-12-17T21:44:23Z", "event": "worktree", "spec": "006-upload-redesign", "task": "03-api-falhas", "commit": "5202090f7e833ac06280595fdfced92682eff1c3", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/03-api-falhas (task/006-upload-redesign/03-api-falhas)"}
+{"ts": "2026-12-17T21:44:23Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "5202090f7e833ac06280595fdfced92682eff1c3", "detail": "implement"}
