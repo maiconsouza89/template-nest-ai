@@ -23,10 +23,10 @@ A `07-web-logo` monta o bloco do logo com `kind="logo"`, os rótulos do logo e a
 PUT /api/v1/users/me/photo      multipart "image" → 200 com o usuário e "photoUrl": "http://127.0.0.1:4926/__images/<uuid>.webp"
 DELETE /api/v1/users/me/photo   → 204
 POST /__uploads/next            { "status": 422 } | { "status": 503 } | { "delayMs": 2000 }  → 204: vale para o próximo envio, de foto ou de logo
-GET /__uploads/last             → 200 { "width": 512, "height": 512, "type": "image/webp", "transparentRows": { "top": false, "bottom": false } }
+GET /__uploads/last             → 200 com os bytes da última imagem recebida e o `Content-Type` dela (`image/webp` ou `image/png`); 404 sem nenhuma
 ```
 
-`/__uploads/last` descreve a última imagem recebida, para o CA-39 conferir o recorte do logo.
+`/__uploads/last` devolve a última imagem recebida, e o teste a lê na página do Playwright (tamanho e pixels), para o CA-38 e o CA-39 conferirem o recorte. A API falsa não decodifica a imagem: ela só importa tipos e o web não tem biblioteca de imagem.
 
 ## Consome
 

@@ -57,3 +57,5 @@
 {"ts": "2026-12-17T22:20:00Z", "event": "return", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "7214b58056907fbf2f95d57e6b636e323d62c67e", "detail": "verify accepted"}
 {"ts": "2026-12-17T22:21:09Z", "event": "return", "spec": "006-upload-redesign", "task": "05-web-avatar", "round": 1, "commit": "0b7b50ac046e0de4e0752231d2278bf829a4f96e", "detail": "verify accepted"}
 {"ts": "2026-12-17T22:28:06Z", "event": "merge", "spec": "006-upload-redesign", "task": "03-api-falhas", "commit": "cfc869a6d6d73ee87a0decdd45c6401d58dce09c", "detail": "task/006-upload-redesign/03-api-falhas → spec/006-upload-redesign"}
+{"ts": "2026-12-17T22:28:08Z", "event": "worktree", "spec": "006-upload-redesign", "task": "03-api-falhas", "detail": "remove"}
+{"ts": "2026-12-17T22:36:18Z", "event": "merge", "spec": "006-upload-redesign", "task": "05-web-avatar", "commit": "9fda6291851f3d542899616db21d48c2bb6189a7", "detail": "task/006-upload-redesign/05-web-avatar → spec/006-upload-redesign"}

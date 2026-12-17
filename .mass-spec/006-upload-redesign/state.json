@@ -49,7 +49,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/05-web-avatar",
       "branch": "task/006-upload-redesign/05-web-avatar",
       "base": "4c995b81bfe4dea0acfe4bd8774707ddfd600d42",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -60,8 +60,7 @@
   },
   "next": [
     {
-      "task": "05-web-avatar",
-      "do": "Fazer o merge de task/006-upload-redesign/05-web-avatar em spec/006-upload-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-web-avatar merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
