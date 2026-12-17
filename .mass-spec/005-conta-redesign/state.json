@@ -1,7 +1,7 @@
 {
   "spec": "005-conta-redesign",
   "title": "Fatia Conta do redesign: perfil com nome, troca de senha, sessões ativas e exclusão da conta",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 5,
   "lean": false,
   "destination": "A",
@@ -36,6 +36,10 @@
     "wave-5": {
       "question": "Q-017",
       "at": "2026-12-17T13:45:21Z"
+    },
+    "final": {
+      "question": "Q-018",
+      "at": "2026-12-17T16:33:26Z"
     }
   },
   "tasks": {
@@ -108,7 +112,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {

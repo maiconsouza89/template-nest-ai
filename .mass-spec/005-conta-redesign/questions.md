@@ -127,3 +127,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** Aprovar: plano da 10-web-zona-de-perigo, com as duas ações previstas, na worktree principal.
 - **Respondida em:** 2026-12-17T13:45:21Z
+
+## Q-018 · gate · integrate
+- **Quando:** 2026-12-17T15:19:14Z
+- **Texto:** Entrega final da spec 005-conta-redesign: os 41 cenários atendidos na verificação da integração (report.md), as decisões do orquestrador Q-03-001, Q-05-002, Q-07-003 e Q-10-003, e as pendências fora do escopo levadas ao usuário.
+- **Gate:** final
+- **Resposta:** Sim: entrega final aprovada, e as cinco lições do relatório sobem para o context.md. As pendências fora do escopo ficam com o usuário.
+- **Respondida em:** 2026-12-17T16:33:26Z

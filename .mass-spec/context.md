@@ -11,7 +11,7 @@
 | `002-redesign-saas` | done |
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
-| `005-conta-redesign` | integrate |
+| `005-conta-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -236,3 +236,8 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **Na pilha real, esperar a lista e não o Skeleton** (spec `003-tarefas-redesign`). O Skeleton da lista também tem linhas e abas, e um script que espera só `tbody tr` lê o carregamento. Espere um link de tarefa e a rede parada.
 - **Texto de um quadro do Figma implementado antes do gate do design é conferido contra o quadro aprovado** (spec `004-organizacao-redesign`). Os dois e-mails novos da API saíram na onda 1, antes do gate do design, com textos diferentes dos quadros, e a diferença só apareceu na verificação da integração. No merge da onda seguinte ao gate, confira o texto contra o quadro aprovado; melhor ainda, o teste do cenário afirma o texto do quadro.
 - **Script de evidência da pilha real não deixa estado de sessão na pasta da spec** (spec `004-organizacao-redesign`). Um script que grava contas ou cookies de sessão em `evidence/support/` é limpo antes do commit, ou guarda esse estado fora da pasta da spec.
+- **O filtro `-t` do Vitest é uma regex** (spec `005-conta-redesign`). Parênteses no nome do teste precisam de escape, senão o filtro não casa com nada e o comando sai com 0. Confira `1 passed` na saída, e não só o código de saída.
+- **Na pilha real, subir a API com `TRUST_PROXY=loopback`** (spec `005-conta-redesign`). Sem isso, todas as chamadas do web chegam com o mesmo IP, e o limite por IP trava os scripts de evidência.
+- **O formato de um dado gerado por biblioteca se confere no pacote instalado** (spec `005-conta-redesign`). O contrato da `04` dava o ID da sessão em hexadecimal, e o `@nestjs/authentication` instalado gera base64url de 43 caracteres (Q-04-003). Ao escrever o contrato, leia o formato em `node_modules`, e não na memória.
+- **Depois de um merge que deixa um lado "só para compilar", rodar o e2e do cenário da outra task** (spec `005-conta-redesign`). No merge da `07` sobre a `05`, as duas views de convites compilavam e tinham perdido o "Conta excluída" de "Convidado por" (Q-07-003). O conflito semântico não aparece no `git merge` nem no `tsc`.
+- **O plano lista os textos sem fonte na spec** (spec `005-conta-redesign`). Título de diálogo, mensagem de erro e rótulo que nem a spec nem o Figma dão vão numa tabela do plano, para o usuário decidir no gate da onda. Na `08`, sem a lista, o implementador bloqueou (Q-08-001); na `09` e na `10`, com ela, não.

@@ -165,3 +165,7 @@
 {"ts": "2026-12-17T14:49:52Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec implement → integrate"}
 {"ts": "2026-12-17T14:57:10Z", "event": "dispatch", "spec": "005-conta-redesign", "task": "integration", "round": 1, "commit": "c8b724c6005ad29fab36621ba4e2af4c352e00f4", "detail": "verify"}
 {"ts": "2026-12-17T15:19:06Z", "event": "return", "spec": "005-conta-redesign", "task": "integration", "round": 1, "commit": "c8b724c6005ad29fab36621ba4e2af4c352e00f4", "detail": "verify accepted"}
+{"ts": "2026-12-17T15:19:14Z", "event": "question", "spec": "005-conta-redesign", "detail": "Q-018 (gate)"}
+{"ts": "2026-12-17T16:33:26Z", "event": "approve", "spec": "005-conta-redesign", "detail": "final"}
+{"ts": "2026-12-17T16:33:26Z", "event": "answer", "spec": "005-conta-redesign", "detail": "Q-018"}
+{"ts": "2026-12-17T16:33:26Z", "event": "transition", "spec": "005-conta-redesign", "detail": "spec integrate → done"}
