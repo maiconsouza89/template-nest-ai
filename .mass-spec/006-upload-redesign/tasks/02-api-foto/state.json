@@ -1,7 +1,10 @@
 {
   "task": "02-api-foto",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "71ef0b5a519e21a51b5dbff91c3abcfce45d3b7d"
+  },
+  "proposals": [],
+  "last_return": "Commit 71ef0b5: feature storage (S3Disk, sharp, ImageStorageService), PUT/DELETE /users/me/photo, photoUrl/logoUrl, migration add_image_keys, RustFS no Compose e Testcontainers; checks todos 0. Desvios: rustfs-setup fica de pé com healthcheck (não é de uso único); mappers recebem resolvedor de URL (Auth e Tasks importam AppStorageModule); fixtures dos specs do web tocadas; testes escritos junto com o código. CA-28 manual com log em scratchpad/CA-28.log."
 }
