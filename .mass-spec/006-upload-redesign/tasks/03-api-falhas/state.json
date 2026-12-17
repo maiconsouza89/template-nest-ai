@@ -1,6 +1,6 @@
 {
   "task": "03-api-falhas",
-  "status": "verified",
+  "status": "merged",
   "round": 1,
   "commits": {
     "1": "7214b58056907fbf2f95d57e6b636e323d62c67e"

@@ -43,19 +43,16 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/03-api-falhas",
       "branch": "task/006-upload-redesign/03-api-falhas",
       "base": "5202090f7e833ac06280595fdfced92682eff1c3",
+      "merged": true
+    },
+    "05-web-avatar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/05-web-avatar",
+      "branch": "task/006-upload-redesign/05-web-avatar",
+      "base": "4c995b81bfe4dea0acfe4bd8774707ddfd600d42",
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "03-api-falhas",
-      "round": 1,
-      "head": "5202090f7e833ac06280595fdfced92682eff1c3",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/03-api-falhas/.mass-spec/006-upload-redesign/tasks/03-api-falhas/briefings/implement-round-01.md",
-      "at": "2026-12-17T21:44:23Z"
-    }
-  ],
+  "in_flight": [],
   "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
   "baseline": {
     "head": "0277368e7f395c2d1e64bdfd2604873780eab1b6",
@@ -63,12 +60,8 @@
   },
   "next": [
     {
-      "task": "03-api-falhas",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-api-falhas verifying --summary \"...\""
-    },
-    {
       "task": "05-web-avatar",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-web-avatar"
+      "do": "Fazer o merge de task/006-upload-redesign/05-web-avatar em spec/006-upload-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-web-avatar merged"
     }
   ]
 }

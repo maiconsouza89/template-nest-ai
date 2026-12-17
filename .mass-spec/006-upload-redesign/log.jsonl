@@ -48,3 +48,12 @@
 {"ts": "2026-12-17T21:44:23Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec plan → implement (onda 2)"}
 {"ts": "2026-12-17T21:44:23Z", "event": "worktree", "spec": "006-upload-redesign", "task": "03-api-falhas", "commit": "5202090f7e833ac06280595fdfced92682eff1c3", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/03-api-falhas (task/006-upload-redesign/03-api-falhas)"}
 {"ts": "2026-12-17T21:44:23Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "5202090f7e833ac06280595fdfced92682eff1c3", "detail": "implement"}
+{"ts": "2026-12-17T21:44:23Z", "event": "worktree", "spec": "006-upload-redesign", "task": "05-web-avatar", "commit": "4c995b81bfe4dea0acfe4bd8774707ddfd600d42", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/05-web-avatar (task/006-upload-redesign/05-web-avatar)"}
+{"ts": "2026-12-17T21:44:23Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "05-web-avatar", "round": 1, "commit": "4c995b81bfe4dea0acfe4bd8774707ddfd600d42", "detail": "implement"}
+{"ts": "2026-12-17T22:06:13Z", "event": "return", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "7214b58056907fbf2f95d57e6b636e323d62c67e", "detail": "implement"}
+{"ts": "2026-12-17T22:06:13Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "7214b58056907fbf2f95d57e6b636e323d62c67e", "detail": "verify"}
+{"ts": "2026-12-17T22:08:16Z", "event": "return", "spec": "006-upload-redesign", "task": "05-web-avatar", "round": 1, "commit": "0b7b50ac046e0de4e0752231d2278bf829a4f96e", "detail": "implement"}
+{"ts": "2026-12-17T22:08:16Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "05-web-avatar", "round": 1, "commit": "0b7b50ac046e0de4e0752231d2278bf829a4f96e", "detail": "verify"}
+{"ts": "2026-12-17T22:20:00Z", "event": "return", "spec": "006-upload-redesign", "task": "03-api-falhas", "round": 1, "commit": "7214b58056907fbf2f95d57e6b636e323d62c67e", "detail": "verify accepted"}
+{"ts": "2026-12-17T22:21:09Z", "event": "return", "spec": "006-upload-redesign", "task": "05-web-avatar", "round": 1, "commit": "0b7b50ac046e0de4e0752231d2278bf829a4f96e", "detail": "verify accepted"}
+{"ts": "2026-12-17T22:28:06Z", "event": "merge", "spec": "006-upload-redesign", "task": "03-api-falhas", "commit": "cfc869a6d6d73ee87a0decdd45c6401d58dce09c", "detail": "task/006-upload-redesign/03-api-falhas → spec/006-upload-redesign"}
