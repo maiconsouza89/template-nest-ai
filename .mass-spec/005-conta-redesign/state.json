@@ -97,7 +97,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
       "branch": "spec/005-conta-redesign",
       "base": "55f4ac04655d261be33ae957da9f13b98f51481f",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -108,8 +108,7 @@
   },
   "next": [
     {
-      "task": "10-web-zona-de-perigo",
-      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-web-zona-de-perigo merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }
