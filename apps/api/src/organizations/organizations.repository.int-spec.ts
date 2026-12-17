@@ -63,6 +63,7 @@ describe('OrganizationsRepository', () => {
         {
           id: created[0],
           name: 'a',
+          logoKey: null,
           role: 'owner',
           memberCount: 1,
           ownerCount: 1,
@@ -97,6 +98,7 @@ describe('OrganizationsRepository', () => {
             userId: ana,
             email: 'ana@example.com',
             name: null,
+            photoKey: null,
             role: 'owner',
             joinedAt: expect.any(Date),
           },

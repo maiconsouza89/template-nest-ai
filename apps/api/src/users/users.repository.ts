@@ -109,6 +109,30 @@ export class UsersRepository {
     return updated;
   }
 
+  /**
+   * Writes the key of the photo, `null` for none, and returns the one the
+   * row held; `undefined` when there is no such account. The row stays
+   * locked until the transaction ends, so two writes read the key one after
+   * the other: the file of each previous key is deleted once.
+   */
+  async setPhotoKey(
+    id: string,
+    photoKey: string | null,
+  ): Promise<{ previousKey: string | null; user: User } | undefined> {
+    const [current] = await this.txHost.tx
+      .select({ photoKey: users.photoKey })
+      .from(users)
+      .where(eq(users.id, id))
+      .for('update');
+    if (!current) return undefined;
+    const [user] = await this.txHost.tx
+      .update(users)
+      .set({ photoKey })
+      .where(eq(users.id, id))
+      .returning();
+    return { previousKey: current.photoKey, user };
+  }
+
   async setEmailVerified(id: string, email: string): Promise<boolean> {
     // One conditional write: a link mailed to an address the user has since
     // changed verifies nothing.

@@ -164,6 +164,22 @@ export interface paths {
         patch: operations["UsersController_updateMe_api_v1"];
         trace?: never;
     };
+    "/api/v1/users/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UsersController_setPhoto_api_v1"];
+        post?: never;
+        delete: operations["UsersController_removePhoto_api_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -521,6 +537,7 @@ export interface components {
          *       "id": "0198c0de-0000-7000-8000-000000000001",
          *       "email": "ana@example.com",
          *       "name": "Ana Souza",
+         *       "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp",
          *       "emailVerified": true,
          *       "role": "user",
          *       "createdAt": "2026-12-01T12:00:00.000Z",
@@ -534,6 +551,11 @@ export interface components {
             email: string;
             /** @description `null` when the account has no name. */
             name: string | null;
+            /**
+             * Format: uri
+             * @description The public URL of the photo, a WebP of 256×256; `null` when the account has none.
+             */
+            photoUrl: string | null;
             emailVerified: boolean;
             /**
              * @description The role in the whole system.
@@ -567,6 +589,7 @@ export interface components {
          * @example {
          *       "id": "0198c0de-0000-7000-8000-000000000010",
          *       "name": "Acme",
+         *       "logoUrl": null,
          *       "role": "owner",
          *       "memberCount": 3,
          *       "ownerCount": 2,
@@ -578,6 +601,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /**
+             * Format: uri
+             * @description The public URL of the logo, a WebP of 256×256; `null` when it has none.
+             */
+            logoUrl: string | null;
             /**
              * @description The caller's role in it.
              * @enum {string}
@@ -597,6 +625,7 @@ export interface components {
          *       "userId": "0198c0de-0000-7000-8000-000000000001",
          *       "email": "ana@example.com",
          *       "name": "Ana Souza",
+         *       "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp",
          *       "role": "admin",
          *       "joinedAt": "2026-12-01T12:00:00.000Z"
          *     }
@@ -608,6 +637,11 @@ export interface components {
             email: string;
             /** @description `null` when the account has no name. */
             name: string | null;
+            /**
+             * Format: uri
+             * @description The public URL of the photo, a WebP of 256×256; `null` when the account has none.
+             */
+            photoUrl: string | null;
             /** @enum {string} */
             role: "owner" | "admin" | "member";
             /**
@@ -624,7 +658,8 @@ export interface components {
          *       "invitedBy": {
          *         "id": "0198c0de-0000-7000-8000-000000000001",
          *         "email": "ana@example.com",
-         *         "name": "Ana Souza"
+         *         "name": "Ana Souza",
+         *         "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
          *       },
          *       "expiresAt": "2026-12-22T12:00:00.000Z"
          *     }
@@ -644,6 +679,11 @@ export interface components {
                 email: string;
                 /** @description `null` when the account has no name. */
                 name: string | null;
+                /**
+                 * Format: uri
+                 * @description The public URL of the photo, a WebP of 256×256; `null` when the account has none.
+                 */
+                photoUrl: string | null;
             } | null;
             /** Format: date-time */
             expiresAt: string;
@@ -678,12 +718,14 @@ export interface components {
          *       "author": {
          *         "id": "0198c0de-0000-7000-8000-000000000001",
          *         "email": "ana@example.com",
-         *         "name": "Ana Souza"
+         *         "name": "Ana Souza",
+         *         "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
          *       },
          *       "assignee": {
          *         "id": "0198c0de-0000-7000-8000-000000000003",
          *         "email": "bia@example.com",
-         *         "name": null
+         *         "name": null,
+         *         "photoUrl": null
          *       },
          *       "createdAt": "2026-12-01T12:00:00.000Z",
          *       "updatedAt": "2026-12-01T12:00:00.000Z"
@@ -706,6 +748,11 @@ export interface components {
                 email: string;
                 /** @description `null` when the account has no name. */
                 name: string | null;
+                /**
+                 * Format: uri
+                 * @description The public URL of the photo, a WebP of 256×256; `null` when the account has none.
+                 */
+                photoUrl: string | null;
             } | null;
             /** @description Who does it, a member of the organization; `null` when nobody. */
             assignee: {
@@ -715,6 +762,11 @@ export interface components {
                 email: string;
                 /** @description `null` when the account has no name. */
                 name: string | null;
+                /**
+                 * Format: uri
+                 * @description The public URL of the photo, a WebP of 256×256; `null` when the account has none.
+                 */
+                photoUrl: string | null;
             } | null;
             /** Format: date-time */
             createdAt: string;
@@ -1227,6 +1279,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
                 };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UsersController_setPhoto_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description A JPEG, PNG or WebP of up to 2 MB, told by its bytes. Stored as a WebP of 256×256, without metadata.
+                     */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The caller's account, with the URL of the new photo. The previous photo is deleted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Any error, as RFC 9457 problem details. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UsersController_removePhoto_api_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo is deleted, or there was none. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Any error, as RFC 9457 problem details. */
             default: {

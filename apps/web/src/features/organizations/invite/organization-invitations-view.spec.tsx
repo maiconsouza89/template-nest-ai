@@ -17,6 +17,7 @@ const ACME: Organization = {
   ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  logoUrl: null,
 };
 
 const invitation = (
@@ -31,6 +32,7 @@ const invitation = (
     id: '0198c0de-0000-7000-8000-000000000001',
     email: 'ana@example.com',
     name: null,
+    photoUrl: null,
   },
   expiresAt: '2026-12-22T12:00:00.000Z',
 });

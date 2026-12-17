@@ -34,8 +34,18 @@ describe('TasksRepository', () => {
   let acme: string;
   let globex: string;
   // Ana has a name, Bia none.
-  const ANA = () => ({ id: ana, email: 'ana@example.com', name: 'Ana Souza' });
-  const BIA = () => ({ id: bia, email: 'bia@example.com', name: null });
+  const ANA = () => ({
+    id: ana,
+    email: 'ana@example.com',
+    name: 'Ana Souza',
+    photoKey: null,
+  });
+  const BIA = () => ({
+    id: bia,
+    email: 'bia@example.com',
+    name: null,
+    photoKey: null,
+  });
 
   const removeMember = (organizationId: string, userId: string) =>
     db

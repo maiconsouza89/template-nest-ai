@@ -22,6 +22,14 @@ ENVIRONMENT=(
   -e PASSWORD_RESET_URL=https://app.example.com/reset-password
   -e ORGANIZATION_INVITATION_URL=https://app.example.com/accept-invitation
   -e ORGANIZATION_URL=https://app.example.com/organizations
+  # The bucket is not reached at boot: an address nothing listens on will do.
+  -e S3_ENDPOINT=http://localhost:9000
+  -e S3_REGION=us-east-1
+  -e S3_BUCKET=images
+  -e S3_PUBLIC_URL=http://localhost:9000/images
+  -e S3_FORCE_PATH_STYLE=true
+  -e S3_ACCESS_KEY_ID=smoke
+  -e S3_SECRET_ACCESS_KEY=smoke
   # Also loads the OpenAPI packages, off by default in production.
   -e OPENAPI_ENABLED=true
 )

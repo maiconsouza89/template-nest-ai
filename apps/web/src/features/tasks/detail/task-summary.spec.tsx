@@ -6,11 +6,13 @@ const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
   email: 'ana@example.com',
   name: 'Ana Souza',
+  photoUrl: null,
 };
 const BIA = {
   id: '0198c0de-0000-7000-8000-000000000003',
   email: 'bia@example.com',
   name: null,
+  photoUrl: null,
 };
 
 // The task of CA-21: due at 09:00 of 24/12/2026, in Brasília.

@@ -396,6 +396,18 @@ describe('HTTP pipeline (e2e)', () => {
       },
     );
 
+    it('gives PUT /users/me/photo a limit of 10 requests a minute', async () => {
+      const { cookie } = await signIn(app, 'photo-limit@x.test');
+
+      // No file: the limit counts before the body is read.
+      const res = await http()
+        .put('/api/v1/users/me/photo')
+        .set('Cookie', cookie);
+
+      expect(res.headers['x-ratelimit-limit']).toBe('10');
+      expect(Number(res.headers['x-ratelimit-reset'])).toBeLessThanOrEqual(60);
+    });
+
     it('CA-05: answers 429 to the 11th organization a user creates in 10 minutes', async () => {
       const { cookie } = await signIn(app, 'creator@example.com');
       const create = () =>

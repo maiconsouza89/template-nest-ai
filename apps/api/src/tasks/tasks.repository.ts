@@ -21,7 +21,9 @@ import { containsPattern } from '../database/like.js';
 import { type Page, toPage } from '../database/page.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { OrganizationNotFoundError } from '../organizations/organizations.errors.js';
-import { users } from '../users/users.table.js';
+import { type Person, users } from '../users/users.table.js';
+
+export type { Person };
 import {
   encodeTaskCursor,
   type TaskCursor,
@@ -50,13 +52,6 @@ export interface NewTask {
 export type TaskChanges = Partial<Omit<NewTask, 'assigneeId'>> & {
   assigneeId?: string | null;
 };
-
-/** An account a task refers to: its author or its assignee. */
-export interface Person {
-  id: string;
-  email: string;
-  name: string | null;
-}
 
 /**
  * A task with its author, `null` once their account is deleted, and its
@@ -234,7 +229,8 @@ export class TasksRepository {
     return deleted.length === 1;
   }
 
-  // The task, with the email and the name of its author and of its assignee.
+  // The task, with the email, the name and the photo of its author and of its
+  // assignee.
   // An account that is not there leaves the person `null`: Drizzle empties the
   // object of a left join that found no row.
   private selectWithPeople() {
@@ -248,11 +244,17 @@ export class TasksRepository {
         dueAt: tasks.dueAt,
         createdAt: tasks.createdAt,
         updatedAt: tasks.updatedAt,
-        author: { id: author.id, email: author.email, name: author.name },
+        author: {
+          id: author.id,
+          email: author.email,
+          name: author.name,
+          photoKey: author.photoKey,
+        },
         assignee: {
           id: assignee.id,
           email: assignee.email,
           name: assignee.name,
+          photoKey: assignee.photoKey,
         },
       })
       .from(tasks)

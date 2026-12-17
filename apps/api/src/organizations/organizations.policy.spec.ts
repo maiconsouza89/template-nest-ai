@@ -9,6 +9,7 @@ const user: UserAccount = {
   name: 'Ana Souza',
   emailVerified: true,
   role: 'user',
+  photoKey: null,
   createdAt: new Date('2026-01-01T00:00:00Z'),
   updatedAt: new Date('2026-01-01T00:00:00Z'),
 };
@@ -17,6 +18,7 @@ const as = (role: OrganizationRole): Member => ({
   userId: user.id,
   email: user.email,
   name: user.name,
+  photoKey: null,
   role,
   joinedAt: new Date('2026-01-01T00:00:00Z'),
 });

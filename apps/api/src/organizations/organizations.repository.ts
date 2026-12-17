@@ -33,6 +33,7 @@ export interface Member {
   userId: string;
   email: string;
   name: string | null;
+  photoKey: string | null;
   role: OrganizationRole;
   joinedAt: Date;
 }
@@ -56,6 +57,7 @@ const membersOfRow = (owners?: 'owners') =>
 const memberOrganizationColumns = {
   id: organizations.id,
   name: organizations.name,
+  logoKey: organizations.logoKey,
   role: organizationMembers.role,
   memberCount: membersOfRow(),
   ownerCount: membersOfRow('owners'),
@@ -74,6 +76,7 @@ const memberColumns = {
   userId: organizationMembers.userId,
   email: users.email,
   name: users.name,
+  photoKey: users.photoKey,
   role: organizationMembers.role,
   joinedAt: organizationMembers.createdAt,
 };
@@ -263,13 +266,17 @@ export class OrganizationsRepository {
     const page = toPage(rows, limit, (row) =>
       encodeMemberCursor({ joinedAt: row.joinedAtText, userId: row.userId }),
     );
-    return mapPage(page, ({ userId, email, name, role, joinedAt }) => ({
-      userId,
-      email,
-      name,
-      role,
-      joinedAt,
-    }));
+    return mapPage(
+      page,
+      ({ userId, email, name, photoKey, role, joinedAt }) => ({
+        userId,
+        email,
+        name,
+        photoKey,
+        role,
+        joinedAt,
+      }),
+    );
   }
 
   async countOwners(organizationId: string): Promise<number> {

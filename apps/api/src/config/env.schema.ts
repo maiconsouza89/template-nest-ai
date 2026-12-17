@@ -6,8 +6,9 @@ const csv = (value: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-// The front-end pages that the links of the emails open, with `?token=...`.
-const pageUrl = z.url({ protocol: /^https?$/, hostname: /.+/ });
+// An http(s) URL: the front-end pages the links of the emails open (with
+// `?token=...`), and the addresses of the bucket.
+const httpUrl = z.url({ protocol: /^https?$/, hostname: /.+/ });
 
 /**
  * Every environment variable the app reads. Add a variable here, in
@@ -22,11 +23,24 @@ export const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
   SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }),
   MAIL_FROM: z.string(),
-  EMAIL_VERIFICATION_URL: pageUrl,
-  PASSWORD_RESET_URL: pageUrl,
-  ORGANIZATION_INVITATION_URL: pageUrl,
+  EMAIL_VERIFICATION_URL: httpUrl,
+  PASSWORD_RESET_URL: httpUrl,
+  ORGANIZATION_INVITATION_URL: httpUrl,
   // The page of the organizations; one is at `<ORGANIZATION_URL>/<id>`.
-  ORGANIZATION_URL: pageUrl,
+  ORGANIZATION_URL: httpUrl,
+  // The S3-compatible bucket of the images: AWS S3, Cloudflare R2 or the
+  // RustFS of docker-compose.yml. The credentials come only from these
+  // variables, never from `AWS_*`.
+  S3_ENDPOINT: httpUrl,
+  S3_REGION: z.string().min(1),
+  S3_BUCKET: z.string().min(1),
+  // Where a browser downloads an image from: the bucket's address or a CDN's.
+  S3_PUBLIC_URL: httpUrl,
+  // `true` for `<endpoint>/<bucket>/<key>`, as RustFS needs; `false` for
+  // `<bucket>.<endpoint>/<key>`.
+  S3_FORCE_PATH_STYLE: z.stringbool(),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
   // Origins a browser may call the API from. Empty allows none.
   CORS_ORIGINS: z.string().default('').transform(csv),
   // Unset, the documentation is served everywhere but in production.

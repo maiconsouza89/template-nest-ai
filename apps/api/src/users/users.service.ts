@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
 import { mapPage, type Page, type PageParams } from '../database/page.js';
+import {
+  ImageStorageService,
+  type SavedImageKey,
+} from '../storage/image-storage.service.js';
 import { UserNotFoundError } from './users.errors.js';
 import { type NewUser, UsersRepository } from './users.repository.js';
 import type { User } from './users.table.js';
@@ -38,6 +43,7 @@ function toUserAccount(user: User): UserAccount {
     name: user.name,
     emailVerified: user.emailVerified,
     role: user.role,
+    photoKey: user.photoKey,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
@@ -49,7 +55,10 @@ function toUserCredentials(user: User): UserCredentials {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly images: ImageStorageService,
+  ) {}
 
   async create(user: NewUser): Promise<UserAccount> {
     const created = await this.users.create({
@@ -66,6 +75,35 @@ export class UsersService {
     const user = await this.users.setName(id, name);
     if (!user) throw new UserNotFoundError();
     return toUserAccount(user);
+  }
+
+  /**
+   * Stores `image` as the photo of the account, in place of the one it had,
+   * whose file is deleted. Throws `InvalidImageError` for a file that is no
+   * JPEG, PNG or WebP.
+   */
+  setPhoto(id: string, image: Buffer): Promise<UserAccount> {
+    return this.images.replace('photo', image, (key) =>
+      this.writePhotoKey(id, key),
+    );
+  }
+
+  /** Takes the photo away, if any, and deletes its file. */
+  removePhoto(id: string): Promise<UserAccount> {
+    return this.images.remove((key) => this.writePhotoKey(id, key));
+  }
+
+  @Transactional()
+  private async writePhotoKey(
+    id: string,
+    key: string | null,
+  ): Promise<SavedImageKey<UserAccount>> {
+    const written = await this.users.setPhotoKey(id, key);
+    if (!written) throw new UserNotFoundError();
+    return {
+      previousKey: written.previousKey,
+      saved: toUserAccount(written.user),
+    };
   }
 
   async findById(id: string): Promise<UserAccount | undefined> {

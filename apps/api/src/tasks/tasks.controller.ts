@@ -20,6 +20,7 @@ import {
 import { mapPage, type Page } from '../database/page.js';
 import { z } from 'zod';
 import { pageResponseSchema } from '../http/pagination.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import {
   type TaskCountsResponse,
   type TaskResponse,
@@ -50,7 +51,10 @@ import { TasksService } from './tasks.service.js';
 @Authenticate({ verifiedEmail: true })
 @Can.Anyone()
 export class TasksController {
-  constructor(private readonly tasks: TasksService) {}
+  constructor(
+    private readonly tasks: TasksService,
+    private readonly images: ImageStorageService,
+  ) {}
 
   @Post()
   @ApiCreatedResponse({
@@ -65,6 +69,7 @@ export class TasksController {
   ): Promise<TaskResponse> {
     return toTaskResponse(
       await this.tasks.create(userId, organizationId, body),
+      this.images.url,
     );
   }
 
@@ -86,7 +91,7 @@ export class TasksController {
         ...query,
         after: cursor,
       }),
-      toTaskResponse,
+      (task) => toTaskResponse(task, this.images.url),
     );
   }
 
@@ -118,7 +123,10 @@ export class TasksController {
     organizationId: string,
     @Param('id', { schema: taskIdSchema }) id: string,
   ): Promise<TaskResponse> {
-    return toTaskResponse(await this.tasks.findOne(userId, organizationId, id));
+    return toTaskResponse(
+      await this.tasks.findOne(userId, organizationId, id),
+      this.images.url,
+    );
   }
 
   @Patch(':id')
@@ -135,6 +143,7 @@ export class TasksController {
   ): Promise<TaskResponse> {
     return toTaskResponse(
       await this.tasks.update(userId, organizationId, id, body),
+      this.images.url,
     );
   }
 

@@ -574,6 +574,89 @@
         ]
       }
     },
+    "/api/v1/users/me/photo": {
+      "put": {
+        "operationId": "UsersController_setPhoto_api_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "A JPEG, PNG or WebP of up to 2 MB, told by its bytes. Stored as a WebP of 256×256, without metadata."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's account, with the URL of the new photo. The previous photo is deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error, as RFC 9457 problem details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_removePhoto_api_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "The photo is deleted, or there was none."
+          },
+          "default": {
+            "description": "Any error, as RFC 9457 problem details.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "UsersController_list_api_v1",
@@ -2393,6 +2476,12 @@
             "description": "`null` when the account has no name.",
             "type": "string"
           },
+          "photoUrl": {
+            "nullable": true,
+            "description": "The public URL of the photo, a WebP of 256×256; `null` when the account has none.",
+            "type": "string",
+            "format": "uri"
+          },
           "emailVerified": {
             "type": "boolean"
           },
@@ -2419,6 +2508,7 @@
           "id",
           "email",
           "name",
+          "photoUrl",
           "emailVerified",
           "role",
           "createdAt",
@@ -2429,6 +2519,7 @@
           "id": "0198c0de-0000-7000-8000-000000000001",
           "email": "ana@example.com",
           "name": "Ana Souza",
+          "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp",
           "emailVerified": true,
           "role": "user",
           "createdAt": "2026-12-01T12:00:00.000Z",
@@ -2482,6 +2573,12 @@
           "name": {
             "type": "string"
           },
+          "logoUrl": {
+            "nullable": true,
+            "description": "The public URL of the logo, a WebP of 256×256; `null` when it has none.",
+            "type": "string",
+            "format": "uri"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -2517,6 +2614,7 @@
         "required": [
           "id",
           "name",
+          "logoUrl",
           "role",
           "memberCount",
           "ownerCount",
@@ -2527,6 +2625,7 @@
         "example": {
           "id": "0198c0de-0000-7000-8000-000000000010",
           "name": "Acme",
+          "logoUrl": null,
           "role": "owner",
           "memberCount": 3,
           "ownerCount": 2,
@@ -2552,6 +2651,12 @@
             "description": "`null` when the account has no name.",
             "type": "string"
           },
+          "photoUrl": {
+            "nullable": true,
+            "description": "The public URL of the photo, a WebP of 256×256; `null` when the account has none.",
+            "type": "string",
+            "format": "uri"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -2571,6 +2676,7 @@
           "userId",
           "email",
           "name",
+          "photoUrl",
           "role",
           "joinedAt"
         ],
@@ -2579,6 +2685,7 @@
           "userId": "0198c0de-0000-7000-8000-000000000001",
           "email": "ana@example.com",
           "name": "Ana Souza",
+          "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp",
           "role": "admin",
           "joinedAt": "2026-12-01T12:00:00.000Z"
         }
@@ -2622,12 +2729,19 @@
                 "nullable": true,
                 "description": "`null` when the account has no name.",
                 "type": "string"
+              },
+              "photoUrl": {
+                "nullable": true,
+                "description": "The public URL of the photo, a WebP of 256×256; `null` when the account has none.",
+                "type": "string",
+                "format": "uri"
               }
             },
             "required": [
               "id",
               "email",
-              "name"
+              "name",
+              "photoUrl"
             ],
             "additionalProperties": false
           },
@@ -2652,7 +2766,8 @@
           "invitedBy": {
             "id": "0198c0de-0000-7000-8000-000000000001",
             "email": "ana@example.com",
-            "name": "Ana Souza"
+            "name": "Ana Souza",
+            "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
           },
           "expiresAt": "2026-12-22T12:00:00.000Z"
         }
@@ -2744,12 +2859,19 @@
                 "nullable": true,
                 "description": "`null` when the account has no name.",
                 "type": "string"
+              },
+              "photoUrl": {
+                "nullable": true,
+                "description": "The public URL of the photo, a WebP of 256×256; `null` when the account has none.",
+                "type": "string",
+                "format": "uri"
               }
             },
             "required": [
               "id",
               "email",
-              "name"
+              "name",
+              "photoUrl"
             ],
             "additionalProperties": false
           },
@@ -2772,12 +2894,19 @@
                 "nullable": true,
                 "description": "`null` when the account has no name.",
                 "type": "string"
+              },
+              "photoUrl": {
+                "nullable": true,
+                "description": "The public URL of the photo, a WebP of 256×256; `null` when the account has none.",
+                "type": "string",
+                "format": "uri"
               }
             },
             "required": [
               "id",
               "email",
-              "name"
+              "name",
+              "photoUrl"
             ],
             "additionalProperties": false
           },
@@ -2813,12 +2942,14 @@
           "author": {
             "id": "0198c0de-0000-7000-8000-000000000001",
             "email": "ana@example.com",
-            "name": "Ana Souza"
+            "name": "Ana Souza",
+            "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
           },
           "assignee": {
             "id": "0198c0de-0000-7000-8000-000000000003",
             "email": "bia@example.com",
-            "name": null
+            "name": null,
+            "photoUrl": null
           },
           "createdAt": "2026-12-01T12:00:00.000Z",
           "updatedAt": "2026-12-01T12:00:00.000Z"

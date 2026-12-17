@@ -111,6 +111,7 @@ describe('updateTaskAction', () => {
       id: bia,
       email: BIA,
       name: null,
+      photoUrl: null,
     });
   });
 
