@@ -38,10 +38,14 @@ export class HealthController {
     return this.health.check([]);
   }
 
+  // The bucket of the images stays out on purpose: without it only the
+  // uploads fail (503 `storage_unavailable`), while taking the app out of the
+  // load balancer would take every other route with them.
   @Get('ready')
   @HealthCheck({ swaggerDocumentation: false })
   @ApiOkResponse({
-    description: 'The app can serve requests: the database answers.',
+    description:
+      'The app can serve requests: the database answers. The bucket of the images is not checked.',
     standardSchema: readinessResponseSchema,
   })
   ready(): Promise<HealthCheckResult> {

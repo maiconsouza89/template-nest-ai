@@ -5,7 +5,10 @@ import { Test } from '@nestjs/testing';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { type HttpConfig, httpConfig } from '../src/config/http.config.js';
-import { storageConfig } from '../src/config/storage.config.js';
+import {
+  type StorageConfig,
+  storageConfig,
+} from '../src/config/storage.config.js';
 import { configureApp, createHttpAdapter } from '../src/configure-app.js';
 import { LOG_DESTINATION } from '../src/http/logging.module.js';
 import { UsersService } from '../src/users/users.service.js';
@@ -15,6 +18,7 @@ import { testStorageConfig } from './storage/test-storage.js';
 export interface TestAppOptions {
   http?: Partial<HttpConfig>;
   rateLimit?: boolean;
+  storage?: Partial<StorageConfig>;
 }
 
 /** The `Content-Type` of every error response. */
@@ -24,11 +28,12 @@ export const PROBLEM_JSON = /^application\/problem\+json/;
  * Builds an initialized app the way `main.ts` does, on the database of the
  * test file and the bucket of the test run. Mail goes to memory (`mailbox(app)`), log lines too
  * (`logs(app)`, shared by the apps of the file), and the rate limit is off
- * unless `rateLimit` is set. `http` replaces values of the `http` namespace.
+ * unless `rateLimit` is set. `http` and `storage` replace values of their
+ * namespaces.
  */
 export async function createTestApp(
   metadata: ModuleMetadata,
-  { http = {}, rateLimit = false }: TestAppOptions = {},
+  { http = {}, rateLimit = false, storage = {} }: TestAppOptions = {},
 ): Promise<NestNodeApplication> {
   const config = { ...httpConfig(), ...http };
   const builder = useTestDatabase(Test.createTestingModule(metadata))
@@ -44,7 +49,7 @@ export async function createTestApp(
     .useValue(logCapture)
     // The bucket of the RustFS container of the test run.
     .overrideProvider(storageConfig.KEY)
-    .useValue(testStorageConfig());
+    .useValue({ ...testStorageConfig(), ...storage });
   // A suite makes more requests from one address than a client may.
   if (!rateLimit) {
     builder

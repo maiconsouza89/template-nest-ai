@@ -8,8 +8,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-node';
-import { ApiBody, ApiConsumes } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiServiceUnavailableResponse,
+} from '@nestjs/swagger';
 import type { Observable } from 'rxjs';
+import { PROBLEM_DETAILS_CONTENT } from '../http/openapi.js';
 import { ValidationException } from '../http/validation.pipe.js';
 import { InvalidImageError } from './storage.errors.js';
 
@@ -65,7 +70,9 @@ class ImageUploadInterceptor extends MulterImageInterceptor {
 
 /**
  * A route that takes an image in the `image` field of a
- * `multipart/form-data` body, of up to 2 MB. Read it with `@UploadedImage()`.
+ * `multipart/form-data` body, of up to 2 MB, and stores it in the bucket. Read
+ * it with `@UploadedImage()`. Documents the 503 `storage_unavailable` of a
+ * bucket that does not answer.
  */
 export const ImageUpload = () =>
   applyDecorators(
@@ -85,6 +92,11 @@ export const ImageUpload = () =>
           },
         },
       },
+    }),
+    ApiServiceUnavailableResponse({
+      description:
+        '`storage_unavailable`: the bucket did not store the image, and nothing changed. Try again later.',
+      content: PROBLEM_DETAILS_CONTENT,
     }),
   );
 
