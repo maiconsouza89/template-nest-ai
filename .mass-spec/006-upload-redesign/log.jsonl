@@ -29,3 +29,8 @@
 {"ts": "2026-12-17T20:47:10Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516", "detail": "verify"}
 {"ts": "2026-12-17T21:00:34Z", "event": "return", "spec": "006-upload-redesign", "task": "01-design", "round": 1, "commit": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516", "detail": "verify accepted"}
 {"ts": "2026-12-17T21:10:14Z", "event": "merge", "spec": "006-upload-redesign", "task": "01-design", "commit": "e134a539a3b3ff5e281717bb9fbce2b671b2e961", "detail": "task/006-upload-redesign/01-design → spec/006-upload-redesign"}
+{"ts": "2026-12-17T21:10:17Z", "event": "worktree", "spec": "006-upload-redesign", "task": "01-design", "detail": "remove"}
+{"ts": "2026-12-17T21:10:22Z", "event": "return", "spec": "006-upload-redesign", "task": "02-api-foto", "round": 1, "commit": "71ef0b5a519e21a51b5dbff91c3abcfce45d3b7d", "detail": "implement"}
+{"ts": "2026-12-17T21:10:22Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "02-api-foto", "round": 1, "commit": "71ef0b5a519e21a51b5dbff91c3abcfce45d3b7d", "detail": "verify"}
+{"ts": "2026-12-17T21:26:23Z", "event": "return", "spec": "006-upload-redesign", "task": "02-api-foto", "round": 1, "commit": "71ef0b5a519e21a51b5dbff91c3abcfce45d3b7d", "detail": "verify accepted"}
+{"ts": "2026-12-17T21:33:57Z", "event": "merge", "spec": "006-upload-redesign", "task": "02-api-foto", "commit": "54338f6d0db385d445f976675266a496c19cc78e", "detail": "task/006-upload-redesign/02-api-foto → spec/006-upload-redesign"}

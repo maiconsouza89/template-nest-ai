@@ -33,19 +33,10 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/02-api-foto",
       "branch": "task/006-upload-redesign/02-api-foto",
       "base": "58536b4a6a8a8d25a90fa13806aeb74d15c6b5ff",
-      "merged": false
+      "merged": true
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "02-api-foto",
-      "round": 1,
-      "head": "58536b4a6a8a8d25a90fa13806aeb74d15c6b5ff",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/02-api-foto/.mass-spec/006-upload-redesign/tasks/02-api-foto/briefings/implement-round-01.md",
-      "at": "2026-12-17T20:34:47Z"
-    }
-  ],
+  "in_flight": [],
   "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
   "baseline": {
     "head": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
@@ -53,8 +44,7 @@
   },
   "next": [
     {
-      "task": "02-api-foto",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 02-api-foto verifying --summary \"...\""
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
