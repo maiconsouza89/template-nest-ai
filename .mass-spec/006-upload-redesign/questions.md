@@ -64,3 +64,34 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** destination=A
 - **Resposta:** A: branch da spec
 - **Respondida em:** 2026-12-17T20:34:42Z
+
+## Q-010 · pergunta · plan
+- **Quando:** 2026-12-17T21:37:15Z
+- **Texto:** Onda 2, 05-web-avatar: o spec.md (Avatar no web) diz que o avatar mostra a imagem 'onde já aparece hoje' e cita o campo Responsável, o seletor de 'Transferir a propriedade' e o diálogo 'Escolha a organização', que hoje não têm avatar nem frame com imagem. O que vale?
+- **Opções:** (a) os três ficam só com texto, como hoje | (b) ganham avatar com imagem: desenho novo na 01-design e mudança no plano da 05
+- **Recomendada:** (a)
+- **Resposta:** (a) só texto, como hoje
+- **Respondida em:** 2026-12-17T21:44:22Z
+
+## Q-011 · pergunta · plan
+- **Quando:** 2026-12-17T21:37:16Z
+- **Texto:** Design da 01-design: nos quadros dialog-error (426:15147 e 426:16421) o FormAlert de erro mostra o ícone de sucesso (circle-check); o form-alert.tsx do web não tem ícone. O que o web segue?
+- **Opções:** (a) sem ícone, como o form-alert.tsx; corrigir os dois quadros antes da onda 3 | (b) seguir o quadro, com ícone
+- **Recomendada:** (a)
+- **Resposta:** (b) seguir o quadro, com ícone: o alerta de erro do diálogo ganha o ícone do quadro
+- **Respondida em:** 2026-12-17T21:44:22Z
+
+## Q-012 · pergunta · plan
+- **Quando:** 2026-12-17T21:37:16Z
+- **Texto:** Design da 01-design, textos e estado sem fonte no spec.md: títulos dos diálogos 'Recortar a foto' e 'Recortar o logo', e o Cancelar desabilitado enquanto 'Salvando…'. Valem?
+- **Opções:** (a) valem os dois títulos e o Cancelar desabilitado ao salvar | (b) outro texto ou comportamento
+- **Recomendada:** (a)
+- **Resposta:** (a) valem os dois títulos e o Cancelar desabilitado ao salvar
+- **Respondida em:** 2026-12-17T21:44:22Z
+
+## Q-013 · gate · plan
+- **Quando:** 2026-12-17T21:37:16Z
+- **Texto:** Aprovar a onda 2 da 006-upload-redesign: o design da 01-design no arquivo Figma (seções 'Upload · foto da conta e logo da organização', 19 quadros de 1440 e 4 de 390; desvios: sem quadros '/ dark' duplicados, dois nomes pelo Conventions, bloco de envio lado a lado no celular, botões no rodapé do diálogo, ImageUpload reaproveitado, caso mais largo não desenhado) e os contratos e planos de 03-api-falhas (503 storage_unavailable no envio, falha ao apagar arquivo vira linha de log warn com a chave, timeout por tentativa no S3Disk sem variável nova, bucket fora da prontidão, smoke.sh da imagem com RustFS e um envio de foto) e de 05-web-avatar (photoUrl e logoUrl nas peças de identidade com o AvatarImage do Base UI, OrganizationAvatar passa a receber organization, API falsa com /__images e os controles; contrato ajustado: PATCH /__accounts responde 200 com a conta, como hoje). Nenhuma regra nova em context.md, Convenções. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-2
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-17T21:44:22Z

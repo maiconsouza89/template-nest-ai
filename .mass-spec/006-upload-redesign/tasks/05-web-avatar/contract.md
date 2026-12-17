@@ -18,7 +18,7 @@ A pessoa e a organização das peças de `src/components/identity/` ganham `phot
 
 ```http
 GET /__images/<nome>.webp      → 200 image/webp, uma imagem de amostra de 256×256 servida pela própria API falsa
-PATCH /__accounts               { "email": "ana@example.com", "photoUrl": "http://127.0.0.1:4925/__images/ana.webp" }  → 204
+PATCH /__accounts               { "email": "ana@example.com", "photoUrl": "http://127.0.0.1:4925/__images/ana.webp" }  → 200, com a conta, como o controle já responde
 PATCH /__organizations          { "name": "Acme", "logoUrl": "http://127.0.0.1:4925/__images/acme.webp" }             → 204
 ```
 
