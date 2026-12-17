@@ -18,3 +18,6 @@
 {"ts": "2026-12-17T20:31:25Z", "event": "approve", "spec": "006-upload-redesign", "detail": "wave-1"}
 {"ts": "2026-12-17T20:31:25Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-007"}
 {"ts": "2026-12-17T20:31:25Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-008 (instrucao)"}
+{"ts": "2026-12-17T20:32:06Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-17T20:32:17Z", "event": "question", "spec": "006-upload-redesign", "detail": "Q-009 (pergunta)"}
+{"ts": "2026-12-17T20:34:42Z", "event": "answer", "spec": "006-upload-redesign", "detail": "Q-009 set destination=A"}

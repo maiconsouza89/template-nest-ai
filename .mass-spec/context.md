@@ -12,7 +12,7 @@
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
-| `006-upload-redesign` | plan |
+| `006-upload-redesign` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta

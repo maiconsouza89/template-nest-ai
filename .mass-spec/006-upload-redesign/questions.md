@@ -55,3 +55,12 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-008 · instrucao · plan
 - **Quando:** 2026-12-17T20:31:25Z
 - **Texto:** Parar depois do gate da onda 1: não iniciar a implementação; só criar a branch spec/006-upload-redesign e commitar o planejamento.
+
+## Q-009 · pergunta · implement
+- **Quando:** 2026-12-17T20:32:17Z
+- **Texto:** Destino dos merges da 006-upload-redesign: (A) a branch da spec spec/006-upload-redesign, já criada, que vira um PR para aprovar; (B) direto na branch principal.
+- **Opções:** (A) branch da spec, PR no fim | (B) direto na main
+- **Recomendada:** (A)
+- **Define:** destination=A
+- **Resposta:** A: branch da spec
+- **Respondida em:** 2026-12-17T20:34:42Z
