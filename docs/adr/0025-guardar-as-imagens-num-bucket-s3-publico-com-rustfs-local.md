@@ -30,7 +30,7 @@ Escolhido o **S3 em todos os ambientes, com o RustFS local**, porque o desenvolv
 - Bom: produção aceita AWS S3, Cloudflare R2 ou o próprio RustFS só trocando as variáveis `S3_*`.
 - Ruim: quem tem a URL de uma imagem a vê sem sessão até ela ser trocada ou removida; um arquivo privado de um projeto derivado precisa de outro bucket.
 - Ruim: a API ganha sete variáveis obrigatórias, e o e2e, um segundo container; a versão do RustFS fica fixada em três lugares (`docker-compose.yml`, o global setup dos testes e o `smoke.sh`) que mudam juntos.
-- Ruim: o `rustfs-setup` do Compose fica rodando depois de criar o bucket, porque o `docker compose up --wait` falha num serviço que termina.
+- Ruim: o bucket local é criado pelo entrypoint da imagem do RustFS, a partir de arquivos que o Compose monta por `configs` com `content`, o que exige o Docker Compose 2.23.1 ou mais novo; o nome do bucket se repete quatro vezes no `docker-compose.yml`.
 
 ## Referências
 

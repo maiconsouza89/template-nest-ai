@@ -135,12 +135,12 @@ Declarados em `apps/api/src/storage/storage.errors.ts`.
 
 ## Ambiente local
 
-O `docker compose up -d` sobe dois serviços, e o bucket fica pronto sem passo manual.
+O `docker compose up -d --wait` sobe um serviço, e o bucket fica pronto sem passo manual.
 
 | Serviço | O que faz |
 |---|---|
-| `rustfs` | O servidor S3, imagem `rustfs/rustfs:1.0.7`, com os dados no volume `rustfs-data` e as credenciais `rustfs-dev` e `rustfs-dev-secret`, as do `apps/api/.env.example`. Fica saudável quando `/health/ready` responde. |
-| `rustfs-setup` | Depois de o `rustfs` ficar saudável, cria o bucket `template-nest-ai-images` e aplica a leitura pública (só `s3:GetObject`), com o `rc` da própria imagem. Os dois passos podem se repetir a cada `up`. Depois fica parado e saudável, porque o `docker compose up --wait` falha num serviço que termina, mesmo com código 0. |
+| `rustfs` | O servidor S3, imagem `rustfs/rustfs:1.0.7`, com os dados no volume `rustfs-data` e as credenciais `rustfs-dev` e `rustfs-dev-secret`, as do `apps/api/.env.example`. Ao subir, o entrypoint da imagem cria o bucket `template-nest-ai-images` e aplica a leitura pública (só `s3:GetObject`), a partir de três arquivos que o Compose monta em `/etc/rustfs/bootstrap/` (`buckets.json`, `public-access-block.json` e a política do bucket); os passos podem se repetir a cada `up`. Fica saudável quando a leitura anônima de uma chave que não existe responde 404, isto é, com o bucket já público. |
+
 
 | Parâmetro | Valor |
 |---|---|
@@ -174,4 +174,4 @@ A versão do RustFS fica fixada em três lugares, que mudam juntos: o `docker-co
 | `apps/api/src/storage/storage.errors.ts` | `InvalidImageError` e `StorageUnavailableError`. |
 | `apps/api/src/config/storage.config.ts` | Namespace `storage`. |
 | `apps/api/src/http/openapi.ts` | `PROBLEM_DETAILS_CONTENT`, o corpo de erro que o `@ImageUpload()` declara no 503. |
-| `docker-compose.yml` | Serviços `rustfs` e `rustfs-setup`. |
+| `docker-compose.yml` | Serviço `rustfs` e os três `configs` do bucket. |

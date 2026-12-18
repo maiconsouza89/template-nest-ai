@@ -79,7 +79,7 @@ wait_for docker exec "$POSTGRES" pg_isready -h 127.0.0.1 -U app -d app ||
   fail 'PostgreSQL did not start'
 wait_for docker exec "$RUSTFS" curl -fsS http://127.0.0.1:9000/health/ready ||
   fail 'RustFS did not start'
-# The bucket and its public read, with the commands of docker-compose.yml.
+# The bucket and its public read, with the policy of docker-compose.yml.
 docker exec \
   -e "RC_HOST_local=http://$S3_ACCESS_KEY:$S3_SECRET_KEY@127.0.0.1:9000" \
   "$RUSTFS" /bin/sh -ec "

@@ -44,6 +44,17 @@ services:
       # default, rustfsadmin, is only for a first try.
       RUSTFS_ACCESS_KEY: rustfs-dev
       RUSTFS_SECRET_KEY: rustfs-dev-secret
+      # With a bucket in buckets.json, the image's entrypoint starts the
+      # server, waits for it here, creates the bucket and applies its policy;
+      # each step may repeat on every `up`.
+      RUSTFS_BOOTSTRAP_ENDPOINT: http://127.0.0.1:9000
+    configs:
+      - source: rustfs-buckets
+        target: /etc/rustfs/bootstrap/buckets.json
+      - source: rustfs-public-access-block
+        target: /etc/rustfs/bootstrap/public-access-block.json
+      - source: rustfs-images-policy
+        target: /etc/rustfs/bootstrap/policies/template-nest-ai-images.json
     ports:
       # Set RUSTFS_PORT or RUSTFS_CONSOLE_PORT when the default is taken on the
       # host, and use the same S3 port in S3_ENDPOINT and S3_PUBLIC_URL.
@@ -53,43 +64,32 @@ services:
       # A named volume: the server runs as the user 10001, which owns it.
       - rustfs-data:/data
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/health/ready']
+      # Healthy once the bucket is public, so `up --wait` returns with it
+      # ready: an anonymous read of a key that does not exist answers 404;
+      # before the bucket and its policy, 403.
+      test:
+        - CMD-SHELL
+        - '[ "$$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:9000/template-nest-ai-images/.ready)" = 404 ]'
       interval: 5s
       timeout: 3s
       retries: 10
       start_period: 30s
       start_interval: 1s
 
-  # Creates the bucket of S3_BUCKET and lets anyone read its objects, but
-  # neither list nor write them; both steps are idempotent. It then idles and
-  # reports healthy, because `docker compose up --wait` fails on a service
-  # that exits, even with 0.
-  rustfs-setup:
-    image: rustfs/rustfs:1.0.7
-    depends_on:
-      rustfs:
-        condition: service_healthy
-    environment:
-      RC_HOST_local: http://rustfs-dev:rustfs-dev-secret@rustfs:9000
-    entrypoint: ['/bin/sh', '-ec']
-    command:
-      - |
-        rm -f /tmp/ready
-        rc bucket create local/template-nest-ai-images --ignore-existing
-        cat > /tmp/policy.json <<'POLICY'
-        {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::template-nest-ai-images/*"]}]}
-        POLICY
-        rc bucket anonymous set-json /tmp/policy.json local/template-nest-ai-images
-        touch /tmp/ready
-        trap 'exit 0' TERM INT
-        sleep infinity & wait
-    healthcheck:
-      test: ['CMD', 'test', '-f', '/tmp/ready']
-      interval: 5s
-      timeout: 3s
-      retries: 10
-      start_period: 30s
-      start_interval: 1s
+# Inline `content` needs Docker Compose 2.23.1 or later.
+configs:
+  # The bucket of S3_BUCKET. Its name is also in the target of the policy
+  # above, in the policy itself and in the healthcheck.
+  rustfs-buckets:
+    content: '["template-nest-ai-images"]'
+  # The image's default blocks public policies, and the bootstrap would fail.
+  rustfs-public-access-block:
+    content: |
+      {"block_public_acls":true,"ignore_public_acls":true,"block_public_policy":false,"restrict_public_buckets":false}
+  # Anyone reads the objects of the bucket, but neither lists nor writes them.
+  rustfs-images-policy:
+    content: |
+      {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::template-nest-ai-images/*"]}]}
 
 volumes:
   postgres-data:

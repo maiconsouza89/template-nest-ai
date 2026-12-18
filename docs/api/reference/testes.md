@@ -87,7 +87,7 @@ O projeto `e2e` sobe também um RustFS, o mesmo servidor S3 do `docker-compose.y
 | Comportamento | Detalhe |
 |---|---|
 | Container | Imagem `rustfs/rustfs:1.0.7`, a mesma versão do `docker-compose.yml` e do teste de fumaça: mude as três juntas. Sobe uma vez por execução, com o console desligado, e espera `/health/ready`. |
-| Bucket | `test-images`, criado com o `rc` da própria imagem e com a mesma política do `rustfs-setup`: qualquer um lê um objeto, ninguém lista nem grava sem as credenciais. |
+| Bucket | `test-images`, criado com o `rc` da própria imagem e com a mesma política do bucket do `docker-compose.yml`: qualquer um lê um objeto, ninguém lista nem grava sem as credenciais. |
 | Credenciais | `rustfs-test` e `rustfs-test-secret`, de `apps/api/test/storage/test-storage.ts`. |
 | Na aplicação | `createTestApp` sobrescreve o namespace `storageConfig.KEY` com `testStorageConfig()`, que lê o endereço do container (`inject('s3Endpoint')`). A opção `storage` troca campos dele, como um `endpoint` onde nada escuta, para o bucket fora do ar. |
 | Entre os testes | O bucket é um só para a execução: um teste não conta os arquivos do bucket inteiro, e sim confere as chaves que ele mesmo gravou. |

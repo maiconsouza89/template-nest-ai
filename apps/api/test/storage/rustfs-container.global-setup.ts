@@ -32,8 +32,8 @@ const READ_ONLY_POLICY = JSON.stringify({
 
 /**
  * Runs once per project in a test run: starts RustFS in a container, creates
- * the public bucket of the images, as `rustfs-setup` of docker-compose.yml
- * does, and provides the endpoint (`testStorageConfig`).
+ * the public bucket of the images, with the policy of the bucket of
+ * docker-compose.yml, and provides the endpoint (`testStorageConfig`).
  */
 export default async function startRustfs(project: TestProject) {
   const container = await new GenericContainer(IMAGE)
