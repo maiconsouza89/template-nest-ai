@@ -1,7 +1,10 @@
 {
   "task": "01-design",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "fc360dbd7ed972d2494b78495f141840f3553dd4"
+  },
+  "proposals": [],
+  "last_return": "Layout novo desenhado no Figma andaime-ai: 11 componentes do contrato, 39 frames no computador e 7 no celular, tokens shell/frame e shell/panel; versões nomeadas salvas; checks passando; 8 desvios e textos sem fonte no relatório, para o gate da onda 2."
 }

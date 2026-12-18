@@ -8,8 +8,8 @@ Tudo acontece no arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), 
 |---|---|
 | Fundamentos | Duas variáveis semânticas novas, que só apontam para as que existem: `shell/frame` (claro: `sidebar`; escuro: `background`) e `shell/panel` (claro: `background`; escuro: `card`). É o uso no escuro que a Q-005 decidiu; nenhum valor de cor muda. |
 | Componentes (`22:4`) | Os componentes do contrato, seção Componentes: os novos e os ajustados (Tabs com a variante sublinhada, Danger Zone em caixa única). Os que existem ganham variante; nenhum é desanexado nas telas que já os usam. |
-| Telas no computador (`22:5`) | Seção nova "Layout moderno", com os frames 1440 (e os de 1280 e 800 do contrato). |
-| Telas no celular (`22:6`) | Seção nova "Layout moderno", com os frames 390. |
+| Telas no computador (`22:5`) | Os frames 1440 (e os de 1280 e 800 do contrato) nas seções de assunto, no lugar dos antigos; os frames de estado redesenhados no lugar; duas seções novas, da paleta e dos primeiros passos (`contract.md`, Onde ficam os frames). |
+| Telas no celular (`22:6`) | O mesmo, com os frames 390. |
 
 **Fontes da direção:**
 - O protótipo do canvas `https://claude.ai/artifact/LrQskh8q8JCSzHqG9WTSq8` (brief), lido pela ferramenta de artifacts, se ela estiver disponível. É direção, e não design: medidas, cores e tokens vêm dos Fundamentos do arquivo.
@@ -65,6 +65,21 @@ Tudo acontece no arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), 
     - o retorno traz a tabela frame → node id → cenários, que o orquestrador grava no `report.md`;
     - todo cenário de CA-01 a CA-71 que mostra uma tela aparece em algum frame;
     - os textos que nem o `spec.md` nem o web dão vão numa tabela à parte, para o gate da onda 2.
+
+11. **Trocar no lugar e redesenhar os estados** (rodada 2; `task.md`, Limites, Q-01-001 e Q-01-002). A rodada 1 deixou os frames novos numa seção "Layout moderno" ao lado das seções antigas. Uma seção de assunto por vez, primeiro no computador e depois no celular:
+    - Mover cada frame da seção "Layout moderno" para a seção do assunto dele, na posição do frame antigo da mesma página e estado, e remover o antigo. Os frames sem seção de assunto vão para as duas seções novas do contrato.
+    - Redesenhar cada frame de estado que sobrou no layout antigo: partir de uma cópia do frame novo da mesma página, aplicar o conteúdo do estado que o frame antigo mostra (os mesmos textos, erros, menus e diálogos) e remover o antigo. Os diálogos e os menus ficam sobre a página no layout novo.
+    - Onde duas seções antigas têm a mesma página e o mesmo estado (por exemplo `account-profile / unverified` em "Conta" e em "Upload"), fica um frame só, com o conteúdo da seção mais recente.
+    - Alinhar o nome da página dos estados ao do contrato (`task / edit` vira `task-detail / edit`).
+    - Remover a seção "Layout moderno" das duas páginas, vazia.
+    - Atualizar o frame "Conventions" para a montagem nova.
+    - Salvar a versão nomeada "layout moderno — rodada 02" ao fim. A "antes do layout moderno" guarda o layout antigo.
+
+    Ao fim, conferido por script sobre as duas páginas de telas:
+    - nenhum nome de frame se repete numa página;
+    - não há seção "Layout moderno";
+    - nenhum frame de página do shell fica sem instância do Shell Frame, e nenhum frame de página de conta sem o Auth Split, salvo as páginas que o `spec.md` deixa fora dos dois moldes, listadas no retorno;
+    - o passo 10 vale para todos os frames, e a tabela frame → node id → cenários do `report.md` traz os ids novos.
 
 ## Convenções
 

@@ -1,6 +1,6 @@
 # Contrato de 01-design
 
-O que a task expõe são frames do arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), numa seção "Layout moderno" de "Telas no computador" e outra de "Telas no celular", e os componentes novos ou mudados da página Componentes. Os nomes seguem o frame "Conventions" (`154:7`): `página / estado / largura`; se ele pedir outra grafia, vale a dele, e o relatório diz a diferença. O `report.md` da task registra o node id de cada frame; as tasks do web abrem os frames por ele.
+O que a task expõe são frames do arquivo Figma `andaime-ai` (fileKey `8SjHWJkycDnfMhSkUfLpI2`), nas seções de assunto de "Telas no computador" e de "Telas no celular" (seção Onde ficam os frames), e os componentes novos ou mudados da página Componentes. Os nomes seguem o frame "Conventions" (`154:7`): `página / estado / largura`; se ele pedir outra grafia, vale a dele, e o relatório diz a diferença. O `report.md` da task registra o node id de cada frame; as tasks do web abrem os frames por ele.
 
 ## Expõe
 
@@ -90,6 +90,20 @@ organization-members / owner / 1440 / dark
 account-security / default / 1440 / dark
 command-palette / empty / 1440 / dark
 login / default / 1440 / dark
+```
+
+### Onde ficam os frames
+
+A regra é a de `task.md`, Limites (Q-01-001 e Q-01-002). O que ela dá às tasks do web:
+
+```
+seções de assunto        as que o arquivo já tem ("Tarefas · …", "Organização · …", "Conta · …", "Upload · …", "Shell · …", "Autenticação · …"); cada frame das listas acima fica na do assunto dele
+seções novas             "Paleta de comandos · paleta e atalhos" e "Primeiros passos · etapas e cartão", nas duas páginas de telas, para os frames sem seção de assunto
+"Layout moderno"         não existe
+nome da página           o das listas acima vale para todos os estados dela: `tasks`, `task-new`, `task-detail`, `organizations-list`; o estado mantém o nome que tinha
+um frame por página e estado   nenhum nome se repete numa página de telas; `tasks / with-data / 1440` toma o lugar de `tasks / 1440`, e assim por diante
+frames de estado         todos os que as seções de assunto já tinham (loading, invalid, submitting, diálogos, menus, 404, erro) existem no layout novo, com o mesmo conteúdo de estado
+"Conventions" (`154:7`)  descreve a montagem nova: Shell Frame, Page Bar, as larguras 1240 e 760, o Auth Split
 ```
 
 ## Consome
