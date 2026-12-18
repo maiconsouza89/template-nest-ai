@@ -48,6 +48,18 @@ import type { components, operations } from '../src/lib/api/schema';
 //                               (05-web-avatar) the ones `PATCH /__accounts`
 //                               and `PATCH /__organizations` give, in place
 //                               of `null`;
+//   PUT  /api/v1/users/me/photo (06-web-foto) the `image` of a
+//                               `multipart/form-data` body becomes the last
+//                               image received, and the account gets a new
+//                               `photoUrl` under `/__images/`: 200 with the
+//                               account; 400 without the field; 403
+//                               email_unverified for an account not
+//                               verified; then what `/__uploads/next` asked
+//                               for. The bytes are not decoded: the API
+//                               checks them, the fake only keeps them;
+//   DELETE /api/v1/users/me/photo  (06-web-foto) the account has no photo:
+//                               204, also without one; 403 email_unverified
+//                               for an account not verified;
 //   PATCH /api/v1/users/me      (02-api-nome) `{ name }` names the account
 //                               of the session, trimmed: 400 for a blank
 //                               one or one over 100 characters;
@@ -250,6 +262,16 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     256×256, the same for any name, in
 //                                     any state; 404 for another path under
 //                                     `/__images/`;
+//   POST   /__uploads/next { "status": 422 | 503 } | { "delayMs" }
+//                                     (06-web-foto) the next upload, of a
+//                                     photo or of a logo, answers 422
+//                                     invalid_image or 503
+//                                     storage_unavailable, or answers after
+//                                     `delayMs`: 204; once, or until the
+//                                     next DELETE /__auth;
+//   GET    /__uploads/last            (06-web-foto) the bytes of the last
+//                                     image received, with its
+//                                     `Content-Type`; 404 without one;
 //   POST   /__organizations/limit     (002-criar-organizacao) the next
 //                                     creation answers 429, until it is
 //                                     spent or the next DELETE /__auth;
@@ -826,6 +848,53 @@ function invalidSignUpFields(body: Record<string, unknown>): string[] {
   return invalid;
 }
 
+/** (06-web-foto) The statuses `/__uploads/next` may refuse an upload with. */
+type UploadRefusal = 422 | 503;
+
+/** (06-web-foto) The code and the detail of each, as the API. */
+const UPLOAD_REFUSALS: Record<UploadRefusal, [string, string]> = {
+  422: [
+    'invalid_image',
+    'The image must be a JPEG, PNG or WebP file of up to 2 MB',
+  ],
+  503: [
+    'storage_unavailable',
+    'The file storage is unavailable; try again later',
+  ],
+};
+
+/** (06-web-foto) What `/__uploads/next` asks of the next upload. */
+type NextUpload = { status: UploadRefusal } | { delayMs: number };
+
+/** (06-web-foto) An image an upload received, as it came. */
+interface ReceivedImage {
+  bytes: Buffer;
+  type: string;
+}
+
+/**
+ * (06-web-foto) The file of the field `image` of a `multipart/form-data`
+ * body, or `undefined` without one.
+ */
+async function readImage(
+  req: IncomingMessage,
+): Promise<ReceivedImage | undefined> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const form = await new Response(Buffer.concat(chunks), {
+    headers: { 'Content-Type': req.headers['content-type'] ?? '' },
+  })
+    .formData()
+    .catch(() => undefined);
+  const image = form?.get('image');
+  if (!(image instanceof Blob)) return undefined;
+  return { bytes: Buffer.from(await image.arrayBuffer()), type: image.type };
+}
+
+/** (06-web-foto) Where the bucket of the fake is, as the request reached it. */
+const imagesUrl = (req: IncomingMessage) =>
+  `http://${req.headers.host ?? '127.0.0.1'}/__images`;
+
 async function readJson(
   req: IncomingMessage,
 ): Promise<Record<string, unknown>> {
@@ -932,6 +1001,10 @@ export async function startFakeApi(
   let unavailablePreviews = false;
   // The next creation of an organization answers 429, until the next reset.
   let limitNextCreation = false;
+  // (06-web-foto) What the next upload answers, once, until the next reset.
+  let nextUpload: NextUpload | null = null;
+  // (06-web-foto) The last image an upload received, until the next reset.
+  let lastUpload: ReceivedImage | null = null;
   let resetRequests = 0;
   // By the token of an invitation still pending: who it is for.
   const invitations = new Map<string, Invitation>();
@@ -1161,6 +1234,19 @@ export async function startFakeApi(
       problem(401, 'missing_credentials', 'Authentication is required.');
     const tooManyRequests = () =>
       problem(429, 'too_many_requests', 'Too many requests.');
+    /**
+     * (06-web-foto) Spends what `/__uploads/next` asked for: waits its
+     * delay, and gives back the status of the refusal, if any.
+     */
+    const takeNextUpload = async (): Promise<UploadRefusal | undefined> => {
+      const next = nextUpload;
+      nextUpload = null;
+      if (next && 'delayMs' in next) {
+        await new Promise((resolve) => setTimeout(resolve, next.delayMs));
+        return undefined;
+      }
+      return next?.status;
+    };
     /** The 422 of a token of an invitation that is not pending. */
     const invalidInvitationToken = () =>
       problem(
@@ -1338,6 +1424,21 @@ export async function startFakeApi(
       invitations.clear();
       return json(200, {});
     }
+    // 06-web-foto
+    if (path === '/__uploads/next' && method === 'POST') {
+      const { status, delayMs } = await readJson(req);
+      if (status === 422 || status === 503) nextUpload = { status };
+      else if (typeof delayMs === 'number') nextUpload = { delayMs };
+      else
+        return json(400, { error: 'Give a status, 422 or 503, or a delayMs.' });
+      res.writeHead(204);
+      return void res.end();
+    }
+    if (path === '/__uploads/last' && method === 'GET') {
+      if (!lastUpload) return json(404, { error: 'No image received.' });
+      res.writeHead(200, { 'Content-Type': lastUpload.type });
+      return void res.end(lastUpload.bytes);
+    }
     if (path === '/__organizations/limit' && method === 'POST') {
       limitNextCreation = true;
       return json(200, {});
@@ -1466,6 +1567,8 @@ export async function startFakeApi(
         limitPreviews = false;
         unavailablePreviews = false;
         limitNextCreation = false;
+        nextUpload = null;
+        lastUpload = null;
         invitations.clear();
         failNextInvitation = false;
         resetRequests = 0;
@@ -1795,6 +1898,35 @@ export async function startFakeApi(
       if (!ended)
         return problem(404, 'session_not_found', 'Session not found.');
       ended.ended = true;
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 06-web-foto. In the order of the API: the session, the verified
+    // email, then the body.
+    if (path === '/api/v1/users/me/photo' && method === 'PUT') {
+      const uploading = authenticate();
+      if (!uploading) return unauthorized();
+      if (!uploading.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const image = await readImage(req);
+      if (!image) return invalid('image');
+      const refused = await takeNextUpload();
+      if (refused) return problem(refused, ...UPLOAD_REFUSALS[refused]);
+      lastUpload = image;
+      updatePerson(uploading.user.email, {
+        photoUrl: `${imagesUrl(req)}/${randomUUID()}.webp`,
+      });
+      return json(200, accounts.get(uploading.user.email)!.user);
+    }
+    if (path === '/api/v1/users/me/photo' && method === 'DELETE') {
+      const removing = authenticate();
+      if (!removing) return unauthorized();
+      if (!removing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      updatePerson(removing.user.email, { photoUrl: null });
       res.writeHead(204);
       return void res.end();
     }

@@ -854,3 +854,53 @@ export async function setLogo(
 ): Promise<void> {
   await fakeApi('/__organizations', 'PATCH', { name, logoUrl });
 }
+
+// ── 06-web-foto (006-upload-redesign) ──────────────────────────────────────
+
+/**
+ * What the next upload, of a photo or of a logo, answers: a 422
+ * invalid_image or a 503 storage_unavailable, or the upload after
+ * `delayMs`.
+ */
+export async function setNextUpload(
+  next: { status: 422 | 503 } | { delayMs: number },
+): Promise<void> {
+  await fakeApi('/__uploads/next', 'POST', next);
+}
+
+/** The last image the fake API received, as it came: base64 and its type. */
+export async function lastUpload(): Promise<{ base64: string; type: string }> {
+  const response = await fakeApi('/__uploads/last', 'GET');
+  return {
+    base64: Buffer.from(await response.arrayBuffer()).toString('base64'),
+    type: response.headers.get('content-type') ?? '',
+  };
+}
+
+/** A JPEG of `width`×`height`, drawn in the browser of `page`, in colors. */
+export async function jpegOf(
+  page: Page,
+  width: number,
+  height: number,
+): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
+  const dataUrl = await page.evaluate(
+    ([w, h]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext('2d')!;
+      const gradient = context.createLinearGradient(0, 0, w, h);
+      gradient.addColorStop(0, '#d0453a');
+      gradient.addColorStop(1, '#3a6fd0');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', 0.9);
+    },
+    [width, height],
+  );
+  return {
+    name: 'foto.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+  };
+}

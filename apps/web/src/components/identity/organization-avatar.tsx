@@ -1,5 +1,6 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from 'cn';
+import type { ComponentProps } from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 /**
  * The letters of the avatar of the organization of `name`: its first two,
@@ -18,13 +19,16 @@ export function organizationInitials(name: string): string {
  */
 export function OrganizationAvatar({
   organization,
+  size = 'default',
   className,
 }: {
   organization: { name: string; logoUrl?: string | null };
+  size?: ComponentProps<typeof Avatar>['size'];
   className?: string;
 }) {
   return (
     <Avatar
+      size={size}
       aria-hidden="true"
       className={cn('rounded-lg after:rounded-lg', className)}
     >

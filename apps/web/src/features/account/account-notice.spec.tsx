@@ -8,6 +8,13 @@ describe('noticeOf', () => {
   });
 
   it.each([
+    ['photo-saved', 'Foto salva'],
+    ['photo-removed', 'Foto removida'],
+  ])('tells the notice %s of the photo', (notice, text) => {
+    expect(noticeOf({ notice })).toEqual({ text });
+  });
+
+  it.each([
     ['password-changed', 'Senha alterada'],
     ['session-ended', 'Sessão encerrada'],
     ['other-sessions-ended', 'Outras sessões encerradas'],
