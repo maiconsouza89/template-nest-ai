@@ -59,19 +59,16 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/04-api-logo",
       "branch": "task/006-upload-redesign/04-api-logo",
       "base": "25018a8aa586863fccd37ba6dbf7be4abb9ba07f",
+      "merged": true
+    },
+    "06-web-foto": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/06-web-foto",
+      "branch": "task/006-upload-redesign/06-web-foto",
+      "base": "cbd17a3716bbeedaf8d9ba20001298470c338005",
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "04-api-logo",
-      "round": 1,
-      "head": "25018a8aa586863fccd37ba6dbf7be4abb9ba07f",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/04-api-logo/.mass-spec/006-upload-redesign/tasks/04-api-logo/briefings/implement-round-01.md",
-      "at": "2026-12-18T01:20:31Z"
-    }
-  ],
+  "in_flight": [],
   "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
   "baseline": {
     "head": "f2c5b49194e4eea14663fe6d13ac3e1a1ad0989b",
@@ -79,12 +76,8 @@
   },
   "next": [
     {
-      "task": "04-api-logo",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-api-logo verifying --summary \"...\""
-    },
-    {
       "task": "06-web-foto",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-foto"
+      "do": "Fazer o merge de task/006-upload-redesign/06-web-foto em spec/006-upload-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-foto merged"
     }
   ]
 }

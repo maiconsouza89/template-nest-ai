@@ -73,3 +73,12 @@
 {"ts": "2026-12-18T01:20:30Z", "event": "transition", "spec": "006-upload-redesign", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-18T01:20:31Z", "event": "worktree", "spec": "006-upload-redesign", "task": "04-api-logo", "commit": "25018a8aa586863fccd37ba6dbf7be4abb9ba07f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/04-api-logo (task/006-upload-redesign/04-api-logo)"}
 {"ts": "2026-12-18T01:20:31Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "04-api-logo", "round": 1, "commit": "25018a8aa586863fccd37ba6dbf7be4abb9ba07f", "detail": "implement"}
+{"ts": "2026-12-18T01:20:31Z", "event": "worktree", "spec": "006-upload-redesign", "task": "06-web-foto", "commit": "cbd17a3716bbeedaf8d9ba20001298470c338005", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/06-web-foto (task/006-upload-redesign/06-web-foto)"}
+{"ts": "2026-12-18T01:20:31Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "06-web-foto", "round": 1, "commit": "cbd17a3716bbeedaf8d9ba20001298470c338005", "detail": "implement"}
+{"ts": "2026-12-18T01:45:38Z", "event": "return", "spec": "006-upload-redesign", "task": "04-api-logo", "round": 1, "commit": "bbdeea5f0cc050f23f25f6c2fd8c6aa485f95573", "detail": "implement"}
+{"ts": "2026-12-18T01:45:38Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "04-api-logo", "round": 1, "commit": "bbdeea5f0cc050f23f25f6c2fd8c6aa485f95573", "detail": "verify"}
+{"ts": "2026-12-18T01:52:04Z", "event": "return", "spec": "006-upload-redesign", "task": "06-web-foto", "round": 1, "commit": "32882cf21b84adc3c8c9199712d1864bc42bec09", "detail": "implement"}
+{"ts": "2026-12-18T01:52:04Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "06-web-foto", "round": 1, "commit": "32882cf21b84adc3c8c9199712d1864bc42bec09", "detail": "verify"}
+{"ts": "2026-12-18T02:02:36Z", "event": "return", "spec": "006-upload-redesign", "task": "04-api-logo", "round": 1, "commit": "bbdeea5f0cc050f23f25f6c2fd8c6aa485f95573", "detail": "verify accepted"}
+{"ts": "2026-12-18T02:07:40Z", "event": "return", "spec": "006-upload-redesign", "task": "06-web-foto", "round": 1, "commit": "32882cf21b84adc3c8c9199712d1864bc42bec09", "detail": "verify accepted"}
+{"ts": "2026-12-18T02:10:48Z", "event": "merge", "spec": "006-upload-redesign", "task": "04-api-logo", "commit": "bc6adec835d51f1a8bec7552718f2d21f7a97cb5", "detail": "task/006-upload-redesign/04-api-logo → spec/006-upload-redesign"}
