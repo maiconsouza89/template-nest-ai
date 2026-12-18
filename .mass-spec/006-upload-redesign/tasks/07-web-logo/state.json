@@ -1,7 +1,10 @@
 {
   "task": "07-web-logo",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "393f5aff3ead7e3d385af8401b6711db64659dc5"
+  },
+  "proposals": [],
+  "last_return": "Commit 393f5af: fluxo organizations/logo (arquivos de dados, ações, bloco com kind logo e editable=canRename), avisos, API falsa com PUT/DELETE do logo, e2e organization-logo (CA-39 a 42) e upload-a11y (CA-47, 16 execuções); checks todos 0 (web e2e 442). Desvios: ações com .bind(null, organizationId) em vez de campo escondido; mensagens 422/503 movidas para IMAGE_PROBLEMS em components/image-upload; Bia faz o papel de Duda no e2e; pngOf em support.ts."
 }
