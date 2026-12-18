@@ -42,7 +42,7 @@ Na raiz da feature fica o que os fluxos dividem:
 | `organization-name.ts` | O campo Nome, que os formulários de criar e de renomear dividem: `NAME_FIELDS`, o tipo `NameField`, `NAME_LABELS`, `NAME_LIMITS` e `NAME_MESSAGES`. |
 | `organization-problems.ts` | `ORGANIZATION_PROBLEMS`, o tipo `OrganizationActionState`, `refusedState()`, `redirectToArea()` e `redirectIfForbidden()`; veja [Mensagens dos erros da API](#mensagens-dos-erros-da-api) e [Diálogos](#diálogos). |
 | `organization-action-error.tsx` | `OrganizationActionError`, o erro de um formulário ou de um diálogo, com o link **Ir para a conta** quando o email não está verificado. |
-| `organization-dialog-error.tsx` | `DialogError`, o alerta com a recusa da API dentro de um diálogo, o tipo `DialogActionState` e o `INITIAL_DIALOG_STATE`, de um diálogo sem campos. |
+| `organization-dialog-error.tsx` | `OrganizationDialogError`, o alerta com a recusa da API dentro de um diálogo, o tipo `DialogActionState` e o `INITIAL_DIALOG_STATE`, de um diálogo sem campos. |
 | `organization-viewer.ts` | `viewerIdOf()`: o id da conta que vê a página, ou `null` sem sessão ou com `GET /users/me` fora do ar. |
 | `append-page.ts` | `appendPage(shown, page, idOf)`: junta uma página trazida por **Carregar mais** às que já estão na tela, sem repetir item; veja [Carregar mais](#carregar-mais). |
 | `transfer-card-id.ts` | O `TRANSFER_CARD_ID`, o `id` do cartão de transferir, para onde o diálogo de sair leva. O cartão em si, o [`DangerCard`](componentes.md#cartão-da-zona-de-perigo), fica em `src/components/layout/`, porque a área da conta também o usa. |
@@ -467,7 +467,7 @@ Toda confirmação e todo formulário de ação da área é um diálogo sobre a 
 O padrão, igual em todos:
 
 - **Cada diálogo é um Client Component com uma Server Action**, por `useActionState()`. Enquanto a ação é enviada, o botão que confirma fica desabilitado, com o `Spinner`.
-- **Na recusa, o diálogo continua aberto** e mostra, num alerta, a mensagem que `organization-problems.ts` dá ao código, com o link **Ir para a conta** quando o email não está verificado. Os diálogos de `members/` e o de cancelar um convite montam esse alerta com o `DialogError`; os de `leave/`, `transfer/` e `delete/`, com o `Alert` e o `OrganizationActionError` direto; o de convidar, com o `FormAlert`, por ter um campo que o navegador confere.
+- **Na recusa, o diálogo continua aberto** e mostra, num alerta, a mensagem que `organization-problems.ts` dá ao código, com o link **Ir para a conta** quando o email não está verificado. Os diálogos de `members/` e o de cancelar um convite montam esse alerta com o `OrganizationDialogError`; os de `leave/`, `transfer/` e `delete/`, com o `Alert` e o `OrganizationActionError` direto; o de convidar, com o `FormAlert`, por ter um campo que o navegador confere.
 - **No sucesso, a ação redireciona para a aba com `?notice=`**, pelo `organizationTabPath()`, e o aviso aparece entre as abas e o conteúdo. A aba lida de novo fecha o diálogo.
 - **A recusa que diz que a página envelheceu também redireciona:** `forbidden`, e o alvo que não existe mais; veja [Quando o estado mudou](#quando-o-estado-mudou).
 - **O título e a pergunta são montados com dados da API**, o email e o nome que a página leu, e nunca com a query string.

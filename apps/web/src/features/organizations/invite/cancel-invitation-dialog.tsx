@@ -14,7 +14,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import type { Invitation, Organization } from '../organization';
 import {
-  DialogError,
+  OrganizationDialogError,
   INITIAL_DIALOG_STATE,
 } from '../organization-dialog-error';
 import { cancelInvitationAction } from './actions';
@@ -48,7 +48,7 @@ export function CancelInvitationDialog({
             O link do convite deixa de funcionar.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <DialogError
+        <OrganizationDialogError
           title="Não foi possível cancelar o convite"
           state={state}
         />

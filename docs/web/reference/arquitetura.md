@@ -76,7 +76,7 @@ Os de `organizations` (`list/`, `create/`, `detail/`, `rename/`, `members/`, `in
 
   Em `organizations`, o campo Nome saiu de `rename/` para `organization-name.ts`, na raiz, quando o fluxo `create/` passou a usá-lo: a regra `flow-not-to-flow` reprova um fluxo importando do outro.
 
-  A raiz de `organizations` tem também o que toda aba da área divide: a leitura da organização (`read-organization.ts`), o cabeçalho, as abas, o `OrganizationTab`, que cada página de aba compõe, e o aviso da página. O `DialogError`, o alerta com a recusa da API dentro de um diálogo, fica em `organization-dialog-error.tsx`, na raiz, porque `members/` e `invite/` o usam.
+  A raiz de `organizations` tem também o que toda aba da área divide: a leitura da organização (`read-organization.ts`), o cabeçalho, as abas, o `OrganizationTab`, que cada página de aba compõe, e o aviso da página. O `OrganizationDialogError`, o alerta com a recusa da API dentro de um diálogo, fica em `organization-dialog-error.tsx`, na raiz, porque `members/` e `invite/` o usam.
 
   Em `tasks`, a raiz tem também as peças que a lista e a página da tarefa mostram do mesmo jeito (`task-status-badge.tsx` e `task-due.tsx`) e o `task-page.ts`, com o caminho e a query do modo de edição, que `detail/` e `edit/` leem.
 

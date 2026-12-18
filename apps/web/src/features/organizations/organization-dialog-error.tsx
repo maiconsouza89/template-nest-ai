@@ -13,7 +13,7 @@ export type DialogActionState = OrganizationActionState<never, object>;
 export const INITIAL_DIALOG_STATE: DialogActionState = { values: {} };
 
 /** Why the API refused the action of a dialog, inside it: nothing before a refusal. */
-export function DialogError({
+export function OrganizationDialogError({
   title,
   state,
 }: {

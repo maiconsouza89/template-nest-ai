@@ -15,7 +15,7 @@ import { Spinner } from '@/components/ui/spinner';
 import type { Member, Organization } from '../organization';
 import { removeMemberAction } from './actions';
 import {
-  DialogError,
+  OrganizationDialogError,
   INITIAL_DIALOG_STATE,
 } from '../organization-dialog-error';
 
@@ -48,7 +48,10 @@ export function RemoveMemberDialog({
             {`${member.email} deixa de ver as tarefas e os membros da ${organization.name} e recebe um e-mail avisando.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <DialogError title="Não foi possível remover o membro" state={state} />
+        <OrganizationDialogError
+          title="Não foi possível remover o membro"
+          state={state}
+        />
         <form action={formAction} className="contents">
           <input type="hidden" name="organizationId" value={organization.id} />
           <input type="hidden" name="userId" value={member.userId} />
