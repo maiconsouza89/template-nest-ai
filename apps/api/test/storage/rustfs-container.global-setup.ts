@@ -30,22 +30,45 @@ const READ_ONLY_POLICY = JSON.stringify({
   ],
 });
 
+// The server answers within a second or two. Now and then, with the
+// machine busy, a container never answers on its mapped port: the cause is
+// unknown, and the next container does. A start that fails is tried again,
+// with a short wait, rather than failing the whole run.
+const START_ATTEMPTS = 3;
+const START_TIMEOUT_MS = 30_000;
+
+async function startContainer() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      // A start that fails stops its own container.
+      return await new GenericContainer(IMAGE)
+        .withExposedPorts(S3_PORT)
+        .withEnvironment({
+          RUSTFS_ACCESS_KEY: TEST_ACCESS_KEY,
+          RUSTFS_SECRET_KEY: TEST_SECRET_KEY,
+          RUSTFS_CONSOLE_ENABLE: 'false',
+        })
+        // With the default log level the server prints almost nothing.
+        .withWaitStrategy(Wait.forHttp('/health/ready', S3_PORT))
+        .withStartupTimeout(START_TIMEOUT_MS)
+        .start();
+    } catch (error) {
+      if (attempt === START_ATTEMPTS) throw error;
+      console.warn(
+        `RustFS did not start (attempt ${attempt} of ${START_ATTEMPTS}); trying again.`,
+        error,
+      );
+    }
+  }
+}
+
 /**
  * Runs once per project in a test run: starts RustFS in a container, creates
  * the public bucket of the images, with the policy of the bucket of
  * docker-compose.yml, and provides the endpoint (`testStorageConfig`).
  */
 export default async function startRustfs(project: TestProject) {
-  const container = await new GenericContainer(IMAGE)
-    .withExposedPorts(S3_PORT)
-    .withEnvironment({
-      RUSTFS_ACCESS_KEY: TEST_ACCESS_KEY,
-      RUSTFS_SECRET_KEY: TEST_SECRET_KEY,
-      RUSTFS_CONSOLE_ENABLE: 'false',
-    })
-    // With the default log level the server prints almost nothing.
-    .withWaitStrategy(Wait.forHttp('/health/ready', S3_PORT))
-    .start();
+  const container = await startContainer();
   try {
     const setup = await container.exec(
       [
