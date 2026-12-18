@@ -53,6 +53,20 @@ export const PROFILE_SAVED_PATH = accountTabPath('profile', {
   notice: PROFILE_SAVED_NOTICE,
 });
 
+export const PHOTO_SAVED_NOTICE = 'photo-saved';
+
+/** The tab Profile, telling the photo was saved. */
+export const PHOTO_SAVED_PATH = accountTabPath('profile', {
+  notice: PHOTO_SAVED_NOTICE,
+});
+
+export const PHOTO_REMOVED_NOTICE = 'photo-removed';
+
+/** The tab Profile, telling the photo was removed. */
+export const PHOTO_REMOVED_PATH = accountTabPath('profile', {
+  notice: PHOTO_REMOVED_NOTICE,
+});
+
 export const PASSWORD_CHANGED_NOTICE = 'password-changed';
 
 /** The tab Security, telling the password was changed. */

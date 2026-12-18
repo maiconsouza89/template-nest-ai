@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AccountTab } from '@/features/account/account-tab';
+import { AccountPhoto } from '@/features/account/profile/account-photo';
 import { AccountProfile } from '@/features/account/profile/account-profile';
 import { ProfileForm } from '@/features/account/profile/profile-form';
 import { EmailVerificationStatus } from '@/features/auth/email-verification/email-verification-status';
@@ -26,6 +27,7 @@ export default function AccountProfilePage({
       {(user) => (
         <AccountProfile
           createdAt={user.createdAt}
+          photo={<AccountPhoto user={user} />}
           nameForm={
             // A new name is a new form: the field and Save start from it.
             <ProfileForm key={user.name} name={user.name} email={user.email} />

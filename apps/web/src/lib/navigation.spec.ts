@@ -6,6 +6,8 @@ import {
   invitationSentPath,
   LEFT_ORGANIZATION_NOTICE,
   leftOrganizationPath,
+  PHOTO_REMOVED_PATH,
+  PHOTO_SAVED_PATH,
   PROFILE_SAVED_PATH,
   TASK_ACTION_REFUSED_NOTICE,
   TASK_CREATED_NOTICE,
@@ -174,6 +176,13 @@ describe('accountTabPath', () => {
 describe('PROFILE_SAVED_PATH', () => {
   it('is the tab Profile, with the notice', () => {
     expect(PROFILE_SAVED_PATH).toBe('/account?notice=profile-saved');
+  });
+});
+
+describe('PHOTO_SAVED_PATH and PHOTO_REMOVED_PATH', () => {
+  it('are the tab Profile, with the notice', () => {
+    expect(PHOTO_SAVED_PATH).toBe('/account?notice=photo-saved');
+    expect(PHOTO_REMOVED_PATH).toBe('/account?notice=photo-removed');
   });
 });
 

@@ -1,5 +1,4 @@
-import { CircleAlertIcon } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { DialogError } from '@/components/form/dialog-error';
 
 /**
  * What the Server Action of a dialog of the account gives back to it: why
@@ -20,12 +19,5 @@ export function AccountDialogError({
   title: string;
   state: AccountDialogState;
 }) {
-  if (!state.formError) return null;
-  return (
-    <Alert variant="destructive">
-      <CircleAlertIcon />
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{state.formError}</AlertDescription>
-    </Alert>
-  );
+  return <DialogError title={title} error={state.formError} />;
 }
