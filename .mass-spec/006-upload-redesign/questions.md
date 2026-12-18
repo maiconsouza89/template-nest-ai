@@ -126,3 +126,27 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** Aprovo
 - **Respondida em:** 2026-12-18T01:20:30Z
+
+## Q-018 · pergunta · plan
+- **Quando:** 2026-12-18T02:19:16Z
+- **Texto:** Onda 4, 07-web-logo, texto sem fonte no spec.md: título do alerta de erro no diálogo de recorte do logo, 'Não foi possível salvar o logo', por paralelo com o da foto (Q-016).
+- **Opções:** (a) vale | (b) outro texto
+- **Recomendada:** (a)
+- **Resposta:** (a) vale
+- **Respondida em:** 2026-12-18T02:31:01Z
+
+## Q-019 · gate · plan
+- **Quando:** 2026-12-18T02:19:16Z
+- **Texto:** Aprovar a onda 4 da 006-upload-redesign: o plano de 07-web-logo (sem contrato: é a última task do web). Fluxo novo features/organizations/logo com os arquivos de dados e as ações das rotas do logo; bloco do logo com o ImageUploadBlock e o ImageCropDialog da 06-web-foto, kind logo, editável pela mesma habilidade do formulário do Nome; avisos 'Logo salvo' e 'Logo removido'; API falsa com PUT/DELETE do logo; e2e organization-logo (CA-39 a CA-42) e upload-a11y (CA-47, dezesseis execuções do axe). Nenhuma regra nova em context.md, Convenções. Onda de uma task só. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-4
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-18T02:31:01Z
+
+## Q-020 · pergunta · plan
+- **Quando:** 2026-12-18T02:19:16Z
+- **Texto:** Onda 4 tem uma task só (07-web-logo): ela roda numa worktree própria ou na worktree principal, na própria branch da spec?
+- **Opções:** (a) worktree principal | (b) worktree própria
+- **Recomendada:** (a)
+- **Define:** single_worktree=main
+- **Resposta:** (a) worktree principal
+- **Respondida em:** 2026-12-18T02:31:01Z

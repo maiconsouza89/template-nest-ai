@@ -30,7 +30,7 @@
 | Botões | "Enviar logo", "Trocar logo", "Remover" | `spec.md`, Envio no web |
 | Avisos | "Logo salvo", "Logo removido" | `spec.md`, Envio no web |
 | Título do diálogo | "Recortar o logo" | Q-012 |
-| Título do alerta de erro no diálogo | "Não foi possível salvar o logo" | sem fonte: proposto por paralelo com o da foto (Q-016), para o gate desta onda |
+| Título do alerta de erro no diálogo | "Não foi possível salvar o logo" | Q-018 |
 
 ## Passos
 
