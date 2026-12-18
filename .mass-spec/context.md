@@ -13,7 +13,7 @@
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
-| `007-layout-moderno` | plan |
+| `007-layout-moderno` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta

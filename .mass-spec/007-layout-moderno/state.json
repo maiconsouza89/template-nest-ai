@@ -1,13 +1,13 @@
 {
   "spec": "007-layout-moderno",
   "title": "Refatoração do layout no Figma e no web",
-  "phase": "plan",
+  "phase": "implement",
   "wave": 1,
   "lean": false,
-  "destination": null,
-  "integration_branch": null,
+  "destination": "A",
+  "integration_branch": "spec/007-layout-moderno",
   "execution": "subagents",
-  "single_worktree": null,
+  "single_worktree": "main",
   "approvals": {
     "spec": {
       "question": "Q-010",
@@ -22,7 +22,9 @@
       "at": "2026-12-18T16:46:46Z"
     }
   },
-  "tasks": {},
+  "tasks": {
+    "01-design": {}
+  },
   "in_flight": [],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
@@ -31,7 +33,8 @@
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to implement"
+      "task": "01-design",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-design"
     }
   ]
 }

@@ -11,7 +11,7 @@
   "scenario_cap": 5,
   "max_parallel": 3,
   "model": {
-    "implementer": "claude opus 5.5 medium effort",
+    "implementer": "claude opus 5.5 high effort",
     "verifier": "claude opus 5.5 high effort"
   },
   "commit_message": "chore(mass-spec): {what}"

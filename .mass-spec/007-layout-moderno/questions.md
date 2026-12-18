@@ -99,3 +99,22 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-1
 - **Resposta:** sim, aprovo, mas não implemente ainda
 - **Respondida em:** 2026-12-18T16:46:46Z
+
+## Q-014 · instrucao · plan
+- **Quando:** 2026-12-18T16:48:37Z
+- **Texto:** implemente mas use o modelo high do opus
+- **Define:** model.implementer=claude opus 5.5 high effort
+
+## Q-015 · pergunta · implement
+- **Quando:** 2026-12-18T16:48:45Z
+- **Texto:** Destino dos merges: A (branch da spec spec/007-layout-moderno, vira um PR) ou B (direto na main)? Recomendado: A.
+- **Define:** destination=A
+- **Resposta:** A: branch da spec
+- **Respondida em:** 2026-12-18T16:48:58Z
+
+## Q-016 · pergunta · implement
+- **Quando:** 2026-12-18T16:48:45Z
+- **Texto:** A onda 1 tem uma task só (01-design, que no repositório só escreve na pasta da spec): roda na worktree principal ou numa worktree própria? Recomendado: principal.
+- **Define:** single_worktree=main
+- **Resposta:** Worktree principal
+- **Respondida em:** 2026-12-18T16:48:58Z
