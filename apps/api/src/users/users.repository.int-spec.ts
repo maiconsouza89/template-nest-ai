@@ -263,16 +263,22 @@ describe('UsersRepository', () => {
   });
 
   describe('delete', () => {
-    it('deletes that user only, and resolves false once they are gone', async () => {
+    it('deletes that user only, resolving the key of their photo, and undefined once they are gone', async () => {
       const ana = await create('ana@example.com');
       const bia = await create('bia@example.com');
+      await repository.setPhotoKey(ana.id, 'photos/ana.webp');
 
-      await expect(repository.delete(ana.id)).resolves.toBe(true);
+      await expect(repository.delete(ana.id)).resolves.toEqual({
+        photoKey: 'photos/ana.webp',
+      });
 
       await expect(repository.findById(ana.id)).resolves.toBeUndefined();
       await expect(repository.findById(bia.id)).resolves.toEqual(bia);
-      await expect(repository.delete(ana.id)).resolves.toBe(false);
-      await expect(repository.delete(NO_SUCH_ID)).resolves.toBe(false);
+      await expect(repository.delete(ana.id)).resolves.toBeUndefined();
+      await expect(repository.delete(NO_SUCH_ID)).resolves.toBeUndefined();
+      await expect(repository.delete(bia.id)).resolves.toEqual({
+        photoKey: null,
+      });
     });
   });
 });

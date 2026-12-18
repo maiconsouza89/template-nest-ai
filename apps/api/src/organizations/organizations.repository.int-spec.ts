@@ -1,9 +1,11 @@
 import type { TestingModule } from '@nestjs/testing';
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { eq } from 'drizzle-orm';
 import {
   createTestDatabaseModule,
   testDatabase,
 } from '../../test/database/postgres-database.js';
-import type { Database } from '../database/database.js';
+import type { Database, DatabaseAdapter } from '../database/database.js';
 import { users } from '../users/users.table.js';
 import { decodeMemberCursor } from './member-cursor.js';
 import { OrganizationsRepository } from './organizations.repository.js';
@@ -75,6 +77,77 @@ describe('OrganizationsRepository', () => {
       expect(first.nextCursor).toBe(created[1]);
       expect(second.items.map((item) => item.id)).toEqual(created.slice(2));
       expect(second.nextCursor).toBeNull();
+    });
+  });
+
+  describe('setLogoKey', () => {
+    it('writes the key of that organization only, and resolves with the previous one', async () => {
+      const acme = await repository.create('Acme');
+      const other = await repository.create('Other');
+
+      const first = await repository.setLogoKey(acme.id, 'logos/a.webp');
+      const second = await repository.setLogoKey(acme.id, 'logos/b.webp');
+      const removed = await repository.setLogoKey(acme.id, null);
+
+      expect(first).toEqual({
+        previousKey: null,
+        organization: {
+          ...acme,
+          logoKey: 'logos/a.webp',
+          updatedAt: expect.any(Date),
+        },
+      });
+      expect(second?.previousKey).toBe('logos/a.webp');
+      expect(removed).toMatchObject({
+        previousKey: 'logos/b.webp',
+        organization: { logoKey: null },
+      });
+      const [untouched] = await db
+        .select()
+        .from(organizations)
+        .where(eq(organizations.id, other.id));
+      expect(untouched).toEqual(other);
+    });
+
+    it('resolves with undefined when there is no such organization', async () => {
+      await expect(
+        repository.setLogoKey(
+          '0198c0de-0000-7000-8000-00000000dead',
+          'logos/a.webp',
+        ),
+      ).resolves.toBeUndefined();
+    });
+
+    it('makes two writes in transactions at once read the key one after the other', async () => {
+      const { id } = await repository.create('Acme');
+      const txHost =
+        module.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
+      let commitFirst!: () => void;
+      const firstHeld = new Promise<void>((resolve) => (commitFirst = resolve));
+      let firstWritten!: () => void;
+      const written = new Promise<void>((resolve) => (firstWritten = resolve));
+
+      const first = txHost.withTransaction(async () => {
+        const result = await repository.setLogoKey(id, 'logos/a.webp');
+        firstWritten();
+        await firstHeld;
+        return result;
+      });
+      await written;
+      let secondDone = false;
+      const second = txHost
+        .withTransaction(() => repository.setLogoKey(id, 'logos/b.webp'))
+        .finally(() => (secondDone = true));
+      // The second waits on the row the first holds.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(secondDone).toBe(false);
+      commitFirst();
+
+      await expect(first).resolves.toMatchObject({ previousKey: null });
+      await expect(second).resolves.toMatchObject({
+        previousKey: 'logos/a.webp',
+        organization: { logoKey: 'logos/b.webp' },
+      });
     });
   });
 

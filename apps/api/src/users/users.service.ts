@@ -146,11 +146,13 @@ export class UsersService {
   }
 
   /**
-   * Deletes the account for good; `false` when it is gone already. Call
+   * Deletes the account for good; `undefined` when it is gone already.
+   * Resolves the key of its photo, as the deleted row held it: delete its
+   * file with `ImageStorageService.discard` once that is committed. Call
    * `OrganizationsService.leaveAllForDeletion` first, in the same
    * transaction: a membership the delete cascades to has no owner check.
    */
-  delete(id: string): Promise<boolean> {
+  delete(id: string): Promise<{ photoKey: string | null } | undefined> {
     return this.users.delete(id);
   }
 

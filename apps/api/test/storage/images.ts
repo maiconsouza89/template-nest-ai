@@ -54,3 +54,32 @@ export async function uploadPhoto(
     .expect(200);
   return (res.body as { photoUrl: string }).photoUrl;
 }
+
+/**
+ * Sends a logo for the organization through
+ * `PUT /organizations/:organizationId/logo` and resolves with its `logoUrl`.
+ */
+export async function uploadLogo(
+  app: INestApplication,
+  cookie: string,
+  organizationId: string,
+): Promise<string> {
+  const logo = await solid(64, 64).png().toBuffer();
+  const res = await request(app.getHttpServer())
+    .put(`/api/v1/organizations/${organizationId}/logo`)
+    .set('Cookie', cookie)
+    .attach('image', logo, 'logo.png')
+    .expect(200);
+  return (res.body as { logoUrl: string }).logoUrl;
+}
+
+/** Downloads a URL of the bucket the way a browser does: without the session. */
+export async function download(url: string) {
+  const res = await fetch(url);
+  return {
+    status: res.status,
+    contentType: res.headers.get('content-type'),
+    cacheControl: res.headers.get('cache-control'),
+    body: Buffer.from(await res.arrayBuffer()),
+  };
+}

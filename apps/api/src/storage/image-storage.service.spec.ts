@@ -182,6 +182,39 @@ describe('ImageStorageService', () => {
     },
   );
 
+  describe('discard', () => {
+    it('deletes the file of each key, and skips null', async () => {
+      await disk.put('logos/a.webp', 'a');
+      await disk.put('logos/kept.webp', 'kept');
+
+      await images.discard(['photos/old.webp', null, 'logos/a.webp']);
+
+      expect(disk.keys()).toEqual(['logos/kept.webp']);
+    });
+
+    it('logs the key of a file it could not delete, deletes the others and resolves', async () => {
+      await disk.put('logos/a.webp', 'a');
+      const remove = disk.delete.bind(disk);
+      vi.spyOn(disk, 'delete').mockImplementation((key) =>
+        key === 'photos/old.webp'
+          ? Promise.reject(bucketDown('delete'))
+          : remove(key),
+      );
+      const warn = spyWarn();
+
+      await expect(
+        images.discard(['photos/old.webp', 'logos/a.webp']),
+      ).resolves.toBeUndefined();
+
+      expect(disk.keys()).toEqual(['photos/old.webp']);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn).toHaveBeenCalledWith(
+        { err: expect.any(StorageServiceError), key: 'photos/old.webp' },
+        'Could not delete a stored file',
+      );
+    });
+  });
+
   describe('url', () => {
     it('is the public URL of the key', () => {
       expect(images.url('photos/a.webp')).toBe(`${PUBLIC_URL}/photos/a.webp`);
