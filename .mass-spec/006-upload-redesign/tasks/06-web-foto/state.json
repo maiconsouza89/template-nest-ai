@@ -1,7 +1,10 @@
 {
   "task": "06-web-foto",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "32882cf21b84adc3c8c9199712d1864bc42bec09"
+  },
+  "proposals": [],
+  "last_return": "Commit 32882cf: ImageUploadBlock e ImageCropDialog com react-easy-crop, Slider do shadcn, recorte 512x512, ações e arquivos de dados da foto, avisos, bodySizeLimit 2mb, API falsa com rotas da foto e /__uploads; checks todos 0 (web e2e 437). Desvios do contrato: hasImage virou imageUrl, unavailable virou editable+notice, labels = {send, change, cropTitle, saveErrorTitle}; peças novas: Avatar xl editado à mão, size no OrganizationAvatar, components/form/dialog-error.tsx, lib/api/image-body.ts; testes das ações em photo-actions.spec.ts."
 }
