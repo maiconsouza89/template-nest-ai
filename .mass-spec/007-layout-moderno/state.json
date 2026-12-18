@@ -27,7 +27,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
       "branch": "spec/007-layout-moderno",
       "base": "14a80af02e6a828ed931d874d3f99ff3267f599c",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -38,8 +38,7 @@
   },
   "next": [
     {
-      "task": "01-design",
-      "do": "A task rodou na própria branch de integração: não há merge. Rode os cenários dela e os checks como regressão; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 01-design merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }

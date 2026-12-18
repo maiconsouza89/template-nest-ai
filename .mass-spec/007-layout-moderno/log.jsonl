@@ -47,3 +47,4 @@
 {"ts": "2026-12-18T18:29:15Z", "event": "return", "spec": "007-layout-moderno", "task": "01-design", "round": 2, "commit": "e93e819916c839e73d71bb349d0ab268b97c1408", "detail": "implement"}
 {"ts": "2026-12-18T18:29:15Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "01-design", "round": 2, "commit": "e93e819916c839e73d71bb349d0ab268b97c1408", "detail": "verify"}
 {"ts": "2026-12-18T18:45:05Z", "event": "return", "spec": "007-layout-moderno", "task": "01-design", "round": 2, "commit": "e93e819916c839e73d71bb349d0ab268b97c1408", "detail": "verify accepted"}
+{"ts": "2026-12-18T18:45:18Z", "event": "merge", "spec": "007-layout-moderno", "task": "01-design", "commit": "04bec144959fb5b5669223446b8fcbfb701c8240", "detail": "spec/007-layout-moderno → spec/007-layout-moderno"}
