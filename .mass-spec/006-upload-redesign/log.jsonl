@@ -82,3 +82,5 @@
 {"ts": "2026-12-18T02:02:36Z", "event": "return", "spec": "006-upload-redesign", "task": "04-api-logo", "round": 1, "commit": "bbdeea5f0cc050f23f25f6c2fd8c6aa485f95573", "detail": "verify accepted"}
 {"ts": "2026-12-18T02:07:40Z", "event": "return", "spec": "006-upload-redesign", "task": "06-web-foto", "round": 1, "commit": "32882cf21b84adc3c8c9199712d1864bc42bec09", "detail": "verify accepted"}
 {"ts": "2026-12-18T02:10:48Z", "event": "merge", "spec": "006-upload-redesign", "task": "04-api-logo", "commit": "bc6adec835d51f1a8bec7552718f2d21f7a97cb5", "detail": "task/006-upload-redesign/04-api-logo → spec/006-upload-redesign"}
+{"ts": "2026-12-18T02:10:50Z", "event": "worktree", "spec": "006-upload-redesign", "task": "04-api-logo", "detail": "remove"}
+{"ts": "2026-12-18T02:19:13Z", "event": "merge", "spec": "006-upload-redesign", "task": "06-web-foto", "commit": "c122bc69acafa9643a826684f70896494b051c64", "detail": "task/006-upload-redesign/06-web-foto → spec/006-upload-redesign"}

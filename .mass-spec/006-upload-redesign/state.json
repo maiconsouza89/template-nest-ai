@@ -65,7 +65,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/06-web-foto",
       "branch": "task/006-upload-redesign/06-web-foto",
       "base": "cbd17a3716bbeedaf8d9ba20001298470c338005",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -76,8 +76,7 @@
   },
   "next": [
     {
-      "task": "06-web-foto",
-      "do": "Fazer o merge de task/006-upload-redesign/06-web-foto em spec/006-upload-redesign seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-web-foto merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
