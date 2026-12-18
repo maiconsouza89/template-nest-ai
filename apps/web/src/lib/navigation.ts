@@ -228,6 +228,22 @@ export const organizationSavedPath = (organizationId: string) =>
     notice: ORGANIZATION_SAVED_NOTICE,
   });
 
+export const LOGO_SAVED_NOTICE = 'logo-saved';
+
+/** The organization of `organizationId`, telling its logo was saved. */
+export const logoSavedPath = (organizationId: string) =>
+  organizationTabPath(organizationId, 'general', {
+    notice: LOGO_SAVED_NOTICE,
+  });
+
+export const LOGO_REMOVED_NOTICE = 'logo-removed';
+
+/** The organization of `organizationId`, telling its logo was removed. */
+export const logoRemovedPath = (organizationId: string) =>
+  organizationTabPath(organizationId, 'general', {
+    notice: LOGO_REMOVED_NOTICE,
+  });
+
 // The email of the new owner goes with the notice, and the page shows it
 // only as text.
 export const OWNERSHIP_TRANSFERRED_NOTICE = 'ownership-transferred';

@@ -70,9 +70,24 @@
       "branch": "task/006-upload-redesign/06-web-foto",
       "base": "cbd17a3716bbeedaf8d9ba20001298470c338005",
       "merged": true
+    },
+    "07-web-logo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/006-upload-redesign",
+      "base": "254f3af99231858363387ec427da18f5b9f910d4",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "07-web-logo",
+      "round": 1,
+      "head": "254f3af99231858363387ec427da18f5b9f910d4",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/006-upload-redesign/tasks/07-web-logo/briefings/implement-round-01.md",
+      "at": "2026-12-18T02:31:01Z"
+    }
+  ],
   "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
   "baseline": {
     "head": "e9c538afc1ce6b704978dd4447662e9a55fae446",
@@ -81,7 +96,7 @@
   "next": [
     {
       "task": "07-web-logo",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-web-logo"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-web-logo verifying --summary \"...\""
     }
   ]
 }

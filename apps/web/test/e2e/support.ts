@@ -877,14 +877,15 @@ export async function lastUpload(): Promise<{ base64: string; type: string }> {
   };
 }
 
-/** A JPEG of `width`×`height`, drawn in the browser of `page`, in colors. */
-export async function jpegOf(
+/** An image file of `type`, `width`×`height`, drawn in the browser of `page`, opaque, in colors. */
+async function imageFileOf(
   page: Page,
   width: number,
   height: number,
+  type: 'image/jpeg' | 'image/png',
 ): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
   const dataUrl = await page.evaluate(
-    ([w, h]) => {
+    ([w, h, mime]) => {
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
@@ -894,13 +895,23 @@ export async function jpegOf(
       gradient.addColorStop(1, '#3a6fd0');
       context.fillStyle = gradient;
       context.fillRect(0, 0, w, h);
-      return canvas.toDataURL('image/jpeg', 0.9);
+      return canvas.toDataURL(mime, 0.9);
     },
-    [width, height],
+    [width, height, type] as const,
   );
   return {
-    name: 'foto.jpg',
-    mimeType: 'image/jpeg',
+    name: type === 'image/png' ? 'imagem.png' : 'foto.jpg',
+    mimeType: type,
     buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
   };
 }
+
+/** A JPEG of `width`×`height`, drawn in the browser of `page`, in colors. */
+export const jpegOf = (page: Page, width: number, height: number) =>
+  imageFileOf(page, width, height, 'image/jpeg');
+
+// ── 07-web-logo (006-upload-redesign) ──────────────────────────────────────
+
+/** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
+export const pngOf = (page: Page, width: number, height: number) =>
+  imageFileOf(page, width, height, 'image/png');

@@ -20,3 +20,14 @@ export type ImageUploadAction = (
 ) => Promise<ImageUploadState>;
 
 export const INITIAL_IMAGE_UPLOAD_STATE: ImageUploadState = {};
+
+/**
+ * What the dialog of the crop tells of a refusal of the API, by its code,
+ * for `problemMessage()`: the same for a photo and a logo. The 429 and the
+ * rest, as every form.
+ */
+export const IMAGE_PROBLEMS = {
+  invalid_image: 'Use uma imagem JPEG, PNG ou WebP.',
+  storage_unavailable:
+    'Não foi possível salvar a imagem agora. Tente de novo em instantes.',
+};

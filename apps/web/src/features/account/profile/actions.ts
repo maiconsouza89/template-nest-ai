@@ -1,7 +1,10 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import type { ImageUploadState } from '@/components/image-upload/image-kind';
+import {
+  IMAGE_PROBLEMS,
+  type ImageUploadState,
+} from '@/components/image-upload/image-kind';
 import { problemFieldErrors, problemMessage } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
 import { refusedMessages } from '@/lib/form/form-state';
@@ -62,14 +65,6 @@ export async function saveProfileAction(
   redirectToAccount(PROFILE_SAVED_PATH);
 }
 
-// What the dialog of the photo tells of a refusal of the API, by its code;
-// the 429 and the rest, as every form.
-const PHOTO_MESSAGES = {
-  invalid_image: 'Use uma imagem JPEG, PNG ou WebP.',
-  storage_unavailable:
-    'Não foi possível salvar a imagem agora. Tente de novo em instantes.',
-};
-
 /**
  * Makes the `image` of the dialog of the crop the photo of the account,
  * and shows the tab Profile again with the new photo, in its block, its
@@ -83,7 +78,7 @@ export async function uploadPhotoAction(
 ): Promise<ImageUploadState> {
   const image = formData.get('image');
   if (!(image instanceof Blob)) {
-    return { error: PHOTO_MESSAGES.invalid_image };
+    return { error: IMAGE_PROBLEMS.invalid_image };
   }
   const page = accountTabPath('profile');
   const api = await getAuthenticatedApi();
@@ -91,7 +86,7 @@ export async function uploadPhotoAction(
   const answer = await uploadPhoto(api, image);
   if (answer.status === 401) await endRefusedSession(page);
   if (answer.ok) redirectToAccount(PHOTO_SAVED_PATH);
-  return { error: problemMessage(answer.problem, PHOTO_MESSAGES) };
+  return { error: problemMessage(answer.problem, IMAGE_PROBLEMS) };
 }
 
 /**

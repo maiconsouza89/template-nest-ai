@@ -113,6 +113,13 @@ describe('noticeOf', () => {
     });
   });
 
+  it.each([
+    ['logo-saved', 'Logo salvo'],
+    ['logo-removed', 'Logo removido'],
+  ])('tells the %s of the logo', (notice, text) => {
+    expect(noticeOf({ notice })).toEqual({ variant: 'success', text });
+  });
+
   it('CA-27: tells to whom the ownership was transferred', () => {
     expect(noticeOf({ notice: 'ownership-transferred', email: CARLA })).toEqual(
       {

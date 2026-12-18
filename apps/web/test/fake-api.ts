@@ -122,6 +122,18 @@ import type { components, operations } from '../src/lib/api/schema';
 //   DELETE /api/v1/organizations/:id  (03-api-propriedade) deletes it, as
 //                               an owner, with its members, invitations and
 //                               tasks: 204; 403 forbidden for another role;
+//   PUT  /api/v1/organizations/:id/logo  (07-web-logo) the `image` of a
+//                               `multipart/form-data` body becomes the last
+//                               image received, and the organization gets a
+//                               new `logoUrl` under `/__images/`: 200 with
+//                               it, as the PATCH; 403 email_unverified for
+//                               an account not verified; 400 without the
+//                               field; 404 organization_not_found for who is
+//                               not a member, 403 forbidden for a member;
+//                               then what `/__uploads/next` asked for;
+//   DELETE /api/v1/organizations/:id/logo  (07-web-logo) the organization
+//                               has no logo: 204, also without one; the
+//                               same 403 and 404;
 //   POST /api/v1/organizations/:id/transfer  (03-api-propriedade) `{ userId }`
 //                               becomes an owner and the caller an admin,
 //                               whose invitations as admin go: 200 with
@@ -2088,6 +2100,45 @@ export async function startFakeApi(
       organizations = organizations.filter((each) => each !== read.found);
       tasks = tasks.filter((each) => each.organizationId !== read.found.id);
       dropInvitationsWhere((each) => each.organizationId === read.found.id);
+      res.writeHead(204);
+      return void res.end();
+    }
+
+    // 07-web-logo. In the order of the API: the session, the verified
+    // email, the body, the membership, the role, then the bucket.
+    const logo = /^\/api\/v1\/organizations\/([^/]+)\/logo$/.exec(path);
+    if (logo && method === 'PUT') {
+      const uploading = authenticate();
+      if (!uploading) return unauthorized();
+      if (!uploading.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const image = await readImage(req);
+      if (!image) return invalid('image');
+      const read = readOrganization(logo[1]);
+      if (!read) return;
+      if (read.viewed.role === 'member') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      const refused = await takeNextUpload();
+      if (refused) return problem(refused, ...UPLOAD_REFUSALS[refused]);
+      lastUpload = image;
+      read.found.logoUrl = `${imagesUrl(req)}/${randomUUID()}.webp`;
+      read.found.updatedAt = new Date().toISOString();
+      return json(200, asSeenBy(read.found, uploading.user.email));
+    }
+    if (logo && method === 'DELETE') {
+      const removing = authenticate();
+      if (!removing) return unauthorized();
+      if (!removing.user.emailVerified) {
+        return problem(403, 'email_unverified', 'Email is not verified.');
+      }
+      const read = readOrganization(logo[1]);
+      if (!read) return;
+      if (read.viewed.role === 'member') {
+        return problem(403, 'forbidden', 'Forbidden.');
+      }
+      read.found.logoUrl = null;
       res.writeHead(204);
       return void res.end();
     }
