@@ -15,7 +15,7 @@
 - `crop-image.ts`: do arquivo, da área recortada e do `kind`, o quadrado de 512×512 num `canvas`, em WebP (`canvas.toBlob(…, 'image/webp')`) ou, quando o navegador devolve outro tipo, como o Safari, em PNG. No `logo`, o que a moldura mostra fora da imagem fica transparente.
 - `image-file.ts`: a regra do arquivo aceito no navegador (tipo JPEG, PNG ou WebP e até 10 MB), função pura.
 - **Salvar** monta um `FormData` com o campo `image` e chama a Server Action por `useActionState`, dentro de uma transição: enquanto ela não volta, **Salvar** mostra "Salvando…" e fica desabilitado, e **Cancelar** também (Q-012). Com `error` na resposta, o diálogo continua aberto com a mensagem; o sucesso é um redirecionamento da ação.
-- **O erro no diálogo** segue o alerta dos diálogos da conta que já existe (`features/account/account-dialog-error.tsx`: `Alert` destrutivo com o ícone de alerta). O usuário decidiu que o alerta tem ícone (Q-011); o ícone de sucesso que está nos dois quadros `dialog-error` é um erro do desenho, levado ao gate desta onda.
+- **O erro no diálogo** segue o alerta dos diálogos da conta que já existe (`features/account/account-dialog-error.tsx`: `Alert` destrutivo com o ícone de alerta). O usuário decidiu que o alerta tem ícone (Q-011) e que é o ícone de alerta dos diálogos de hoje, e não o de sucesso que está nos dois quadros `dialog-error` (Q-015).
 - `src/components/ui/slider.tsx`: entra pelo CLI do shadcn (`pnpm dlx shadcn@latest add slider`, de `apps/web/`), seguido de `pnpm format`.
 - **Sem JavaScript**, o bloco mostra o avatar e a frase do `spec.md` num `<noscript>`, e os botões não aparecem: saem do HTML do servidor ou ficam escondidos até a hidratação, pelo meio que `docs/web/reference/componentes.md` já usa para o que precisa de JavaScript; o implementador diz qual no retorno. O formulário do Nome não muda.
 
@@ -36,9 +36,9 @@
 - `POST /__uploads/next`: a próxima resposta de um envio, de foto ou de logo: `{ status: 422 }`, `{ status: 503 }` ou `{ delayMs }`; vale uma vez.
 - `GET /__uploads/last`: os bytes e o tipo da última imagem recebida.
 
-**Textos sem fonte no `spec.md`**, para o gate desta onda (Lições, "O plano lista os textos sem fonte na spec"):
+**Textos sem fonte no `spec.md`**, aprovados no gate desta onda (Q-016):
 
-| Onde | Texto proposto |
+| Onde | Texto |
 |---|---|
 | Título do diálogo da foto | "Recortar a foto" (aprovado, Q-012) |
 | Nome acessível do controle de zoom | "Zoom" |
@@ -76,4 +76,4 @@
 
 ## Ações ⚠️ previstas
 
-- **Adicionar a biblioteca de recorte `react-easy-crop`** ao `apps/web`, que nem a skill `shadcn` nem a documentação do Next recomendam (`spec.md`, Limites, "Pergunte antes"). O que as fontes dão: o shadcn/ui não tem componente de recorte, e o Next não trata do assunto. A alternativa é escrever o recorte à mão (arrasto, pinça, teclado e zoom sobre um `canvas`), umas centenas de linhas com a acessibilidade por nossa conta. A biblioteca custa uma dependência pequena (uma dependência transitiva, `normalize-wheel`) e fica restrita a um arquivo, `image-crop-dialog.tsx`, de onde sai sem mexer no resto. Vai ao usuário no gate desta onda.
+- **Adicionar a biblioteca de recorte `react-easy-crop`** ao `apps/web`, que nem a skill `shadcn` nem a documentação do Next recomendam (`spec.md`, Limites, "Pergunte antes"). O que as fontes dão: o shadcn/ui não tem componente de recorte, e o Next não trata do assunto. A alternativa é escrever o recorte à mão (arrasto, pinça, teclado e zoom sobre um `canvas`), umas centenas de linhas com a acessibilidade por nossa conta. A biblioteca custa uma dependência pequena (uma dependência transitiva, `normalize-wheel`) e fica restrita a um arquivo, `image-crop-dialog.tsx`, de onde sai sem mexer no resto. Aprovada pelo usuário no gate desta onda (Q-014).

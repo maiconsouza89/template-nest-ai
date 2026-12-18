@@ -95,3 +95,34 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** Aprovo
 - **Respondida em:** 2026-12-17T21:44:22Z
+
+## Q-014 · pergunta · plan
+- **Quando:** 2026-12-17T22:36:21Z
+- **Texto:** Onda 3, 06-web-foto (ação ⚠️ dos Limites): adicionar a biblioteca de recorte react-easy-crop 6.2.5 ao web. Nem a skill shadcn nem a documentação do Next recomendam uma: o shadcn/ui não tem componente de recorte. A alternativa é escrever o recorte à mão (arrasto, pinça, teclado, zoom), com a acessibilidade por nossa conta.
+- **Opções:** (a) react-easy-crop, restrita a um arquivo | (b) recorte escrito à mão, sem dependência
+- **Recomendada:** (a)
+- **Resposta:** (a) react-easy-crop, restrita a um arquivo
+- **Respondida em:** 2026-12-18T01:20:30Z
+
+## Q-015 · pergunta · plan
+- **Quando:** 2026-12-17T22:36:21Z
+- **Texto:** Onda 3, 06-web-foto: o alerta de erro do diálogo de recorte usa qual ícone? Os quadros dialog-error mostram o circle-check (sucesso); os diálogos da conta que já existem no web (account-dialog-error.tsx) usam o ícone de alerta (circle-alert).
+- **Opções:** (a) o ícone de alerta dos diálogos de hoje; os dois quadros são corrigidos no Figma | (b) o circle-check, como está no quadro
+- **Recomendada:** (a)
+- **Resposta:** (a) o ícone de alerta dos diálogos de hoje; os dois quadros dialog-error ficam para corrigir no Figma
+- **Respondida em:** 2026-12-18T01:20:30Z
+
+## Q-016 · pergunta · plan
+- **Quando:** 2026-12-17T22:36:21Z
+- **Texto:** Onda 3, 06-web-foto, textos sem fonte no spec.md: nome acessível do zoom 'Zoom'; título do alerta de erro no diálogo 'Não foi possível salvar a foto'; descrição do diálogo para leitores de tela 'Arraste a imagem e ajuste o zoom para escolher o recorte.'
+- **Opções:** (a) valem os três | (b) outro texto
+- **Recomendada:** (a)
+- **Resposta:** (a) valem os três
+- **Respondida em:** 2026-12-18T01:20:30Z
+
+## Q-017 · gate · plan
+- **Quando:** 2026-12-17T22:36:21Z
+- **Texto:** Aprovar a onda 3 da 006-upload-redesign: contratos e planos de 04-api-logo (rotas PUT/DELETE /organizations/:organizationId/logo com a policy conferida antes do envio ao bucket e de novo na transação; limite somado com a foto; ImageStorageService.discard para as exclusões; excluir a organização e a conta apaga logo e foto depois do commit; teste de corrida do setLogoKey no repositório) e de 06-web-foto (bloco do envio e diálogo de recorte em src/components/image-upload, recorte de 512x512 em WebP ou PNG, Slider do shadcn, ações e arquivos de dados da foto em account/profile, avisos 'Foto salva' e 'Foto removida', bodySizeLimit de 2 MB, API falsa com as rotas da foto e os controles /__uploads). Contrato da 06 ajustado: GET /__uploads/last devolve os bytes da última imagem, e o teste a decodifica na página, porque a API falsa não tem biblioteca de imagem. Nenhuma regra nova em context.md, Convenções. Modelos: implementador claude opus 5.5 medium effort, verificador claude opus 5.5 high effort.
+- **Gate:** wave-3
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-18T01:20:30Z

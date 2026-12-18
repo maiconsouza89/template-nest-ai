@@ -2,7 +2,7 @@
   "spec": "006-upload-redesign",
   "title": "Fatia Upload do redesign: foto da conta e logo da organização, com recorte no web e armazenamento S3",
   "phase": "implement",
-  "wave": 2,
+  "wave": 3,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/006-upload-redesign",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-013",
       "at": "2026-12-17T21:44:22Z"
+    },
+    "wave-3": {
+      "question": "Q-017",
+      "at": "2026-12-18T01:20:30Z"
     }
   },
   "tasks": {
@@ -55,12 +59,17 @@
   "in_flight": [],
   "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
   "baseline": {
-    "head": "0277368e7f395c2d1e64bdfd2604873780eab1b6",
+    "head": "f2c5b49194e4eea14663fe6d13ac3e1a1ad0989b",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "04-api-logo",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-api-logo"
+    },
+    {
+      "task": "06-web-foto",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-web-foto"
     }
   ]
 }
