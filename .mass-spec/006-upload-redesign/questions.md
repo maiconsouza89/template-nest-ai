@@ -150,3 +150,15 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** (a) worktree principal
 - **Respondida em:** 2026-12-18T02:31:01Z
+
+## Q-021 · pergunta · integrate
+- **Quando:** 2026-12-18T03:18:53Z
+- **Texto:** Fase integrate: achado ao documentar, conferido no código. Com o bucket mudo, a API espera até 15 s (3 tentativas de 5 s, storage.module.ts). No web, a remoção da foto e do logo corta a chamada em 5 s (remove-photo.api.ts, remove-logo.api.ts) e mostra erro para uma remoção que valeu (CA-14 pelo web); o envio corta em 15 s (upload-photo.api.ts, upload-logo.api.ts), o mesmo tempo da API, e pode mostrar a mensagem genérica no lugar da do 503 (CA-36). Corrigir antes da verificação da integração?
+- **Opções:** (a) subir os quatro timeouts do web para 20 s, acima do pior caso da API, com um implementador de correção, antes do verificador | (b) baixar o orçamento da API (por exemplo 2 tentativas de 3 s) e ajustar o web | (c) não corrigir agora; registrar como limitação conhecida
+- **Recomendada:** (a)
+- **Resposta:** (a) subir os quatro timeouts do web para 20 s, com um implementador de correção, antes do verificador
+- **Respondida em:** 2026-12-18T03:27:22Z
+
+## Q-022 · decisao · integrate
+- **Quando:** 2026-12-18T03:27:22Z
+- **Texto:** Correção na integração, antes do verificador (Q-021): os timeouts de upload-photo.api.ts, upload-logo.api.ts, remove-photo.api.ts e remove-logo.api.ts passam a 20 s, acima do pior caso da API com o bucket mudo (15 s), e o comentário do docker compose no README.md da raiz passa a citar o RustFS. Feita por um implementador de correção, com os docs que citam esses tempos ajustados.
