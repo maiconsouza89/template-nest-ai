@@ -1,0 +1,31 @@
+{"ts": "2026-12-18T15:31:42Z", "event": "init", "spec": "007-layout-moderno", "detail": "layout-moderno"}
+{"ts": "2026-12-18T15:32:03Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec discover → specify"}
+{"ts": "2026-12-18T15:32:47Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-002 (pergunta)"}
+{"ts": "2026-12-18T15:32:47Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-003 (pergunta)"}
+{"ts": "2026-12-18T15:32:47Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-004 (pergunta)"}
+{"ts": "2026-12-18T15:32:47Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-005 (pergunta)"}
+{"ts": "2026-12-18T15:32:47Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-006 (pergunta)"}
+{"ts": "2026-12-18T16:30:42Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-002"}
+{"ts": "2026-12-18T16:30:42Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-003"}
+{"ts": "2026-12-18T16:30:43Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-004"}
+{"ts": "2026-12-18T16:30:43Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-005"}
+{"ts": "2026-12-18T16:31:05Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-007 (pergunta)"}
+{"ts": "2026-12-18T16:31:05Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-008 (pergunta)"}
+{"ts": "2026-12-18T16:31:06Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-009 (pergunta)"}
+{"ts": "2026-12-18T16:31:33Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-006"}
+{"ts": "2026-12-18T16:31:33Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-007"}
+{"ts": "2026-12-18T16:31:33Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-008"}
+{"ts": "2026-12-18T16:31:33Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-009"}
+{"ts": "2026-12-18T16:35:00Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-010 (gate)"}
+{"ts": "2026-12-18T16:35:38Z", "event": "approve", "spec": "007-layout-moderno", "detail": "spec"}
+{"ts": "2026-12-18T16:35:38Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-010"}
+{"ts": "2026-12-18T16:35:38Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-18T16:36:51Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-011 (pergunta)"}
+{"ts": "2026-12-18T16:39:37Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-012 (gate)"}
+{"ts": "2026-12-18T16:41:19Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-011"}
+{"ts": "2026-12-18T16:41:19Z", "event": "approve", "spec": "007-layout-moderno", "detail": "breakdown"}
+{"ts": "2026-12-18T16:41:19Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-012"}
+{"ts": "2026-12-18T16:41:19Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-18T16:42:00Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-013 (gate)"}
+{"ts": "2026-12-18T16:46:46Z", "event": "approve", "spec": "007-layout-moderno", "detail": "wave-1"}
+{"ts": "2026-12-18T16:46:46Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-013"}

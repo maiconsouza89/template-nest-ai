@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `006-upload-redesign`
+**Spec ativa:** `007-layout-moderno`
 
 | Spec | Fase |
 |---|---|
@@ -13,6 +13,7 @@
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
+| `007-layout-moderno` | plan |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -159,6 +160,17 @@
 - A API falsa do web tem controles sob `/__*`, entre eles `PATCH /__accounts` e `POST /__organizations` (`apps/web/test/fake-api.ts`); não há `PATCH /__organizations`.
 - O `Avatar` do shadcn tem os tamanhos `sm`, `default` e `lg`, e o `AvatarImage` com `object-cover` (`apps/web/src/components/ui/avatar.tsx`).
 - `OrganizationResponse` traz `id`, `name`, `role`, `memberCount`, `ownerCount`, `createdAt` e `updatedAt`; `UserResponse`, `id`, `email`, `name`, `emailVerified`, `role`, `createdAt` e `updatedAt` (`apps/api/openapi.json`).
+
+### `discover` · commit `38c8f8a` (spec `007-layout-moderno`)
+
+- Desde `2228fe6`, a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) e esta skill não mudaram; só o `docs/glossario.md` mudou (`git diff --stat 2228fe6 HEAD`). Idioma, documentação de agente e fluxo de spec seguem os das descobertas acima, e a convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: o protótipo do brief fica fora do repositório, no canvas `https://claude.ai/artifact/LrQskh8q8JCSzHqG9WTSq8`, feito nesta conversa com os tokens de `apps/web/src/app/globals.css`; os achados da auditoria que o motivaram estão na conversa, não em `docs/`.
+- Fato relevante ao brief: todas as páginas do shell ficam numa coluna de `max-w-3xl` (`apps/web/src/app/(app)/layout.tsx`, linha 86), e a barra do topo fica fora do `SidebarInset`, com só o botão de recolher e o nome da seção (mesmo arquivo; `docs/web/reference/shell.md`, Partes do shell).
+- Fato relevante ao brief: o `Sidebar` do shadcn instalado já tem as variantes `sidebar`, `floating` e `inset`, e o `SidebarInset` já arredonda e dá sombra com `peer-data-[variant=inset]` (`apps/web/src/components/ui/sidebar.tsx`, linhas 166 e 326); hoje o layout usa a variante padrão.
+- Fato relevante ao brief: as abas das áreas de organização e de conta são links com a aparência do `Tabs` do shadcn (`apps/web/src/components/navigation/link-tabs.tsx`), as mesmas pílulas das abas de status da lista de tarefas.
+- Fato relevante ao brief: as páginas de conta usam o `OutsideAppLayout` com uma coluna de `max-w-sm` (`apps/web/src/app/(auth)/layout.tsx`, `apps/web/src/features/shell/outside-app-layout.tsx`).
+- Fato relevante ao brief: o web não tem toast, `Kbd` nem `Command` instalados (`apps/web/src/components/ui/`); os avisos de sucesso vêm da query string (`?notice=…`), como em `docs/web/reference/componentes.md`.
+- Fato relevante ao brief: os tokens de cor seguem `.mass-spec/002-redesign-saas/design/tokens.md`, com o `--sidebar` (0,215) mais claro que o `--background` (0,17) no modo escuro (`apps/web/src/app/globals.css`).
 
 ## Convenções
 

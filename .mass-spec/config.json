@@ -1,7 +1,7 @@
 {
   "versioned": true,
   "lang": "pt",
-  "active": "006-upload-redesign",
+  "active": "007-layout-moderno",
   "last_destination": "A",
   "spec_branch": "spec/{spec}",
   "task_branch": "task/{spec}/{task}",

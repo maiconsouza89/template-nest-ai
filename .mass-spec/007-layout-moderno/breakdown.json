@@ -1,0 +1,303 @@
+{
+  "tasks": [
+    {
+      "id": "01-design",
+      "title": "O layout novo no Figma",
+      "scenarios": [
+        "CA-72"
+      ],
+      "depends_on": [],
+      "areas": []
+    },
+    {
+      "id": "02-shell",
+      "title": "A moldura inset, a barra do topo com breadcrumb e a largura por página",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
+        "CA-05",
+        "CA-06",
+        "CA-08",
+        "CA-21",
+        "CA-22"
+      ],
+      "depends_on": [
+        {
+          "task": "01-design",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/features/shell/",
+        "apps/web/src/components/ui/sidebar.tsx",
+        "apps/web/src/components/layout/",
+        "apps/web/src/features/tasks/task-page.ts",
+        "apps/web/src/features/tasks/detail/task-header.tsx",
+        "apps/web/src/features/tasks/detail/task-actions.tsx",
+        "apps/web/src/features/tasks/list/task-list.tsx",
+        "apps/web/src/features/organizations/organization-header.tsx",
+        "apps/web/src/features/organizations/organization-area.tsx",
+        "apps/web/src/features/account/account-header.tsx",
+        "apps/web/src/features/account/account-area.tsx",
+        "apps/web/test/e2e/shell.e2e-spec.ts",
+        "apps/web/test/e2e/shell-layout.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "03-paginas-de-conta",
+      "title": "As páginas de conta em duas metades, com mostrar senha",
+      "scenarios": [
+        "CA-27",
+        "CA-28",
+        "CA-29",
+        "CA-30",
+        "CA-31",
+        "CA-32",
+        "CA-33",
+        "CA-34",
+        "CA-35"
+      ],
+      "depends_on": [
+        {
+          "task": "01-design",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(auth)/",
+        "apps/web/src/features/auth/auth-page.tsx",
+        "apps/web/src/features/auth/auth-links.tsx",
+        "apps/web/src/features/auth/login/",
+        "apps/web/src/features/auth/register/",
+        "apps/web/src/features/auth/password-reset/",
+        "apps/web/src/features/auth/email-verification/verify-email.tsx",
+        "apps/web/src/features/auth/email-verification/verify-email-form.tsx",
+        "apps/web/src/features/invitations/",
+        "apps/web/src/features/account/password/change-password-form.tsx",
+        "apps/web/src/components/form/password-input.tsx",
+        "apps/web/src/components/form/form-field.tsx",
+        "apps/web/src/features/shell/outside-app-layout.tsx",
+        "apps/web/test/e2e/auth-layout.e2e-spec.ts",
+        "apps/web/test/e2e/password-visibility.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "04-tarefas-lista",
+      "title": "A lista de tarefas larga, com chips, linha clicável, celular e primeiro uso",
+      "scenarios": [
+        "CA-07",
+        "CA-10",
+        "CA-11",
+        "CA-12",
+        "CA-13",
+        "CA-24",
+        "CA-25",
+        "CA-26",
+        "CA-36",
+        "CA-37"
+      ],
+      "depends_on": [
+        {
+          "task": "02-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/list/task-list-view.tsx",
+        "apps/web/src/features/tasks/list/task-table.tsx",
+        "apps/web/src/features/tasks/list/task-cards.tsx",
+        "apps/web/src/features/tasks/list/task-list-items.tsx",
+        "apps/web/src/features/tasks/list/task-search.tsx",
+        "apps/web/src/features/tasks/list/task-sort.tsx",
+        "apps/web/src/features/tasks/list/task-list-skeleton.tsx",
+        "apps/web/src/components/ui/table.tsx",
+        "apps/web/src/components/navigation/status-chips.tsx",
+        "apps/web/test/e2e/tasks-layout.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "05-tarefa-detalhe",
+      "title": "O detalhe da tarefa em duas colunas",
+      "scenarios": [
+        "CA-15",
+        "CA-16",
+        "CA-17"
+      ],
+      "depends_on": [
+        {
+          "task": "02-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/features/tasks/detail/task-detail.tsx",
+        "apps/web/src/features/tasks/detail/task-summary.tsx",
+        "apps/web/test/e2e/task-detail-layout.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "06-toasts",
+      "title": "Os avisos de sucesso como toast",
+      "scenarios": [
+        "CA-38",
+        "CA-39",
+        "CA-40",
+        "CA-41",
+        "CA-42"
+      ],
+      "depends_on": [
+        {
+          "task": "02-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/package.json",
+        "pnpm-lock.yaml",
+        "apps/web/src/app/(app)/layout.tsx",
+        "apps/web/src/components/ui/sonner.tsx",
+        "apps/web/src/components/feedback/",
+        "apps/web/src/features/tasks/detail/task-notice.tsx",
+        "apps/web/src/features/tasks/list/task-list-notice.ts",
+        "apps/web/src/features/organizations/organization-notice.tsx",
+        "apps/web/src/features/organizations/list/organization-list-notice.ts",
+        "apps/web/src/features/account/account-notice.tsx",
+        "apps/web/src/features/invitations/invitation-accepted-notice.tsx",
+        "apps/web/test/e2e/toasts.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "07-organizacao-e-conta",
+      "title": "As áreas da organização e da conta com abas sublinhadas, cards, zona de perigo e alvos de 44px",
+      "scenarios": [
+        "CA-09",
+        "CA-14",
+        "CA-18",
+        "CA-19",
+        "CA-20",
+        "CA-23"
+      ],
+      "depends_on": [
+        {
+          "task": "04-tarefas-lista",
+          "type": "merge"
+        },
+        {
+          "task": "03-paginas-de-conta",
+          "type": "merge"
+        },
+        {
+          "task": "06-toasts",
+          "type": "contract"
+        }
+      ],
+      "areas": [
+        "apps/web/src/components/navigation/link-tabs.tsx",
+        "apps/web/src/components/layout/danger-card.tsx",
+        "apps/web/src/components/layout/settings-card.tsx",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/features/account/",
+        "apps/web/src/components/image-upload/image-upload-block.tsx",
+        "apps/web/test/e2e/organization-account-layout.e2e-spec.ts",
+        "apps/web/test/e2e/mobile-targets.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "08-paleta",
+      "title": "A paleta ⌘K e os atalhos de teclado",
+      "scenarios": [
+        "CA-43",
+        "CA-44",
+        "CA-45",
+        "CA-46",
+        "CA-47",
+        "CA-48",
+        "CA-49",
+        "CA-50",
+        "CA-51",
+        "CA-52",
+        "CA-53",
+        "CA-54"
+      ],
+      "depends_on": [
+        {
+          "task": "02-shell",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/package.json",
+        "pnpm-lock.yaml",
+        "apps/web/src/components/ui/command.tsx",
+        "apps/web/src/components/ui/kbd.tsx",
+        "apps/web/src/features/command-palette/",
+        "apps/web/src/app/(app)/layout.tsx",
+        "apps/web/test/e2e/command-palette.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "09-primeiros-passos",
+      "title": "O fluxo de primeiros passos depois de confirmar o email",
+      "scenarios": [
+        "CA-55",
+        "CA-56",
+        "CA-57",
+        "CA-58",
+        "CA-59",
+        "CA-60",
+        "CA-61",
+        "CA-62",
+        "CA-63",
+        "CA-64",
+        "CA-65",
+        "CA-66"
+      ],
+      "depends_on": [
+        {
+          "task": "03-paginas-de-conta",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(onboarding)/",
+        "apps/web/src/features/onboarding/",
+        "apps/web/src/features/auth/email-verification/actions.ts",
+        "apps/web/src/lib/session/route-access.ts",
+        "apps/web/src/lib/navigation.ts",
+        "apps/web/test/e2e/getting-started.e2e-spec.ts"
+      ]
+    },
+    {
+      "id": "10-cartao-primeiros-passos",
+      "title": "O cartão de primeiros passos no menu lateral",
+      "scenarios": [
+        "CA-67",
+        "CA-68",
+        "CA-69",
+        "CA-70",
+        "CA-71"
+      ],
+      "depends_on": [
+        {
+          "task": "08-paleta",
+          "type": "merge"
+        },
+        {
+          "task": "09-primeiros-passos",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/src/app/(app)/layout.tsx",
+        "apps/web/src/features/onboarding/getting-started-card.tsx",
+        "apps/web/src/features/onboarding/actions.ts",
+        "apps/web/src/lib/session/cookie.ts",
+        "apps/web/test/e2e/getting-started-card.e2e-spec.ts"
+      ]
+    }
+  ]
+}
