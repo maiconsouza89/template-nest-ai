@@ -1,8 +1,7 @@
 import 'server-only';
 import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
-
-const TIMEOUT_MS = 5_000;
+import { STORAGE_CALL_TIMEOUT_MS } from '@/lib/api/storage-timeout';
 
 /**
  * Takes the photo of the account of `api` away: 204, also without one. A
@@ -12,6 +11,6 @@ const TIMEOUT_MS = 5_000;
 export const removePhoto = (api: ApiClient): Promise<ApiAnswer<undefined>> =>
   answerOf(
     api.DELETE('/api/v1/users/me/photo', {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
     }),
   );

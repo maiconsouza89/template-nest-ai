@@ -3,11 +3,9 @@ import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
 import { imageBody } from '@/lib/api/image-body';
 import type { components } from '@/lib/api/schema';
+import { STORAGE_CALL_TIMEOUT_MS } from '@/lib/api/storage-timeout';
 
 type Account = components['schemas']['UserResponse'];
-
-// The API waits on the bucket: longer than the other calls.
-const TIMEOUT_MS = 15_000;
 
 /**
  * Makes `image` the photo of the account of `api`: the account, with the
@@ -23,6 +21,6 @@ export const uploadPhoto = (
   answerOf(
     api.PUT('/api/v1/users/me/photo', {
       ...imageBody(image),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
     }),
   );

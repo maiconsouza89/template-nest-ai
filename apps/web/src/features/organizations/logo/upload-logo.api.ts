@@ -2,10 +2,8 @@ import 'server-only';
 import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
 import { imageBody } from '@/lib/api/image-body';
+import { STORAGE_CALL_TIMEOUT_MS } from '@/lib/api/storage-timeout';
 import type { Organization } from '../organization';
-
-// The API waits on the bucket: longer than the other calls.
-const TIMEOUT_MS = 15_000;
 
 /**
  * Makes `image` the logo of the organization of `organizationId`: the
@@ -24,6 +22,6 @@ export const uploadLogo = (
     api.PUT('/api/v1/organizations/{organizationId}/logo', {
       params: { path: { organizationId } },
       ...imageBody(image),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
     }),
   );

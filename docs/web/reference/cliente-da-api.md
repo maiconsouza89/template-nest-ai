@@ -13,6 +13,7 @@ Referência do `fetch` tipado com que o web chama a API: de onde vêm os tipos, 
 | `apps/web/src/lib/api/answer.ts` | `ApiAnswer` e `answerOf()`, o resultado de uma chamada, sem exceção, que os arquivos de dados devolvem. |
 | `apps/web/src/lib/api/problems.ts` | As mensagens em pt-BR dos erros da API; veja [Componentes](componentes.md#erros-de-formulário). |
 | `apps/web/src/lib/api/image-body.ts` | `imageBody()`, o corpo `multipart/form-data` do envio de uma imagem; veja [Envio de arquivo](#envio-de-arquivo). |
+| `apps/web/src/lib/api/storage-timeout.ts` | `STORAGE_CALL_TIMEOUT_MS`, o timeout das chamadas da foto e do logo; veja [Envio de arquivo](#envio-de-arquivo). |
 
 ## Gerar os tipos
 
@@ -99,12 +100,12 @@ export const uploadPhoto = (api: ApiClient, image: Blob) =>
   answerOf(
     api.PUT('/api/v1/users/me/photo', {
       ...imageBody(image),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
     }),
   );
 ```
 
-O timeout do envio é de 15 segundos, mais longo que o das outras chamadas: a API espera o bucket, com até 3 tentativas de 5 segundos. A remoção usa 5 segundos. Veja [Armazenamento](../../api/reference/armazenamento.md#falhas-do-bucket).
+O envio e a remoção da foto e do logo esperam até 20 segundos, com `STORAGE_CALL_TIMEOUT_MS`, de `apps/web/src/lib/api/storage-timeout.ts`, mais que as outras chamadas. Com o bucket mudo, a API espera até 15 segundos, em 3 tentativas de 5, antes de responder: o envio com o 503 `storage_unavailable`, e a remoção com o 204, porque a imagem saiu do banco. Um timeout menor ou igual a esse cortaria a chamada antes da resposta e mostraria um erro genérico, ou um erro para uma remoção que valeu. Veja [Armazenamento](../../api/reference/armazenamento.md#falhas-do-bucket).
 
 ## Sem `client.use()`
 

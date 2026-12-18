@@ -1,8 +1,7 @@
 import 'server-only';
 import { type ApiAnswer, answerOf } from '@/lib/api/answer';
 import type { ApiClient } from '@/lib/api/client';
-
-const TIMEOUT_MS = 5_000;
+import { STORAGE_CALL_TIMEOUT_MS } from '@/lib/api/storage-timeout';
 
 /**
  * Takes the logo of the organization of `organizationId` away: 204, also
@@ -16,6 +15,6 @@ export const removeLogo = (
   answerOf(
     api.DELETE('/api/v1/organizations/{organizationId}/logo', {
       params: { path: { organizationId } },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
     }),
   );

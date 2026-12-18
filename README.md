@@ -39,7 +39,7 @@ pnpm install
 
 cp apps/api/.env.example apps/api/.env
 
-docker compose up -d --wait   # PostgreSQL e Mailpit
+docker compose up -d --wait   # PostgreSQL, Mailpit e RustFS
 pnpm db:migrate               # cria as tabelas
 
 cp apps/web/.env.example apps/web/.env.local
