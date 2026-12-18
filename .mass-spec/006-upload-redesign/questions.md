@@ -162,3 +162,18 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-022 · decisao · integrate
 - **Quando:** 2026-12-18T03:27:22Z
 - **Texto:** Correção na integração, antes do verificador (Q-021): os timeouts de upload-photo.api.ts, upload-logo.api.ts, remove-photo.api.ts e remove-logo.api.ts passam a 20 s, acima do pior caso da API com o bucket mudo (15 s), e o comentário do docker compose no README.md da raiz passa a citar o RustFS. Feita por um implementador de correção, com os docs que citam esses tempos ajustados.
+
+## Q-023 · pergunta · integrate
+- **Quando:** 2026-12-18T03:50:23Z
+- **Texto:** Gate final: quais lições do report.md sobem para a seção Lições do context.md? (1) bucket fora do ar conferido pelo web na pilha real com docker pause, e timeout de quem chama contra o pior caso de quem é chamado; (2) lint e test da raiz podem vir do cache do Turborepo: ler a linha Cached e repetir com --force; (3) clone novo para o cenário do Compose sobrescreve só as portas ocupadas; (4) no zsh, set -- $var não separa palavras: laço de evidência em script bash.
+- **Opções:** qualquer subconjunto de 1 a 4
+- **Recomendada:** 1, 2 e 3
+- **Resposta:** as quatro: 1, 2, 3 e 4
+- **Respondida em:** 2026-12-18T12:24:45Z
+
+## Q-024 · gate · integrate
+- **Quando:** 2026-12-18T03:50:23Z
+- **Texto:** Aprovar a entrega final da 006-upload-redesign na branch spec/006-upload-redesign (HEAD a3dbcfc mais os commits da skill): 48 cenários (CA-01 a CA-48) atendidos na verificação da integração, sem achados; os cinco checks com saída 0 sem cache; documentação em docs/ com o ADR 0025; correção dos timeouts do web (Q-022). Pendências conhecidas, fora das tasks: os dois quadros dialog-error do Figma com o ícone de sucesso; o caso mais largo (nome de 100 caracteres, erros a 390) não desenhado; os passos de AWS do how-to de produção não conferidos contra a documentação; dois componentes chamados DialogError; a corrida da foto só com teste e2e. O merge na main é um PR do usuário.
+- **Gate:** final
+- **Resposta:** Aprovo
+- **Respondida em:** 2026-12-18T12:24:45Z

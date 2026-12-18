@@ -12,7 +12,7 @@
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
-| `006-upload-redesign` | integrate |
+| `006-upload-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -262,3 +262,7 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **O formato de um dado gerado por biblioteca se confere no pacote instalado** (spec `005-conta-redesign`). O contrato da `04` dava o ID da sessão em hexadecimal, e o `@nestjs/authentication` instalado gera base64url de 43 caracteres (Q-04-003). Ao escrever o contrato, leia o formato em `node_modules`, e não na memória.
 - **Depois de um merge que deixa um lado "só para compilar", rodar o e2e do cenário da outra task** (spec `005-conta-redesign`). No merge da `07` sobre a `05`, as duas views de convites compilavam e tinham perdido o "Conta excluída" de "Convidado por" (Q-07-003). O conflito semântico não aparece no `git merge` nem no `tsc`.
 - **O plano lista os textos sem fonte na spec** (spec `005-conta-redesign`). Título de diálogo, mensagem de erro e rótulo que nem a spec nem o Figma dão vão numa tabela do plano, para o usuário decidir no gate da onda. Na `08`, sem a lista, o implementador bloqueou (Q-08-001); na `09` e na `10`, com ela, não.
+- **Timeout de quem chama contra o pior caso de quem é chamado** (spec `006-upload-redesign`). Cenário com o bucket fora do ar se confere também pelo web, na pilha real, com `docker pause` no RustFS: a API falsa responde 503 na hora, e o e2e da API simula a falha com um spy no disco, então nenhum teste mostrou que a API esperava 15 s e o web cortava em 5 s e 15 s (Q-021). Quando um app chama outro que espera um serviço externo, o timeout de quem chama fica acima do pior caso de quem é chamado.
+- **`pnpm lint` e `pnpm test` da raiz podem vir inteiros do cache do Turborepo** (spec `006-upload-redesign`). Leia a linha `Cached:` da saída; se tudo veio do cache, repita com `pnpm exec turbo run … --force`. Vale para o `test` o que a lição do `--force` já diz do lint.
+- **Clone novo para o cenário do Compose sobrescreve só as portas ocupadas** (spec `006-upload-redesign`). Use um `COMPOSE_PROJECT_NAME` próprio e troque só `POSTGRES_PORT`, `MAILPIT_*`, `RUSTFS_PORT` e `RUSTFS_CONSOLE_PORT`, e as mesmas portas no `.env`; o resto do `.env.example` fica como está, e o Compose do checkout principal não é parado.
+- **Laço de evidência em script `bash`** (spec `006-upload-redesign`). No zsh do terminal do agente, `set -- $var` não separa palavras, e o laço passa o par inteiro como um argumento só.
