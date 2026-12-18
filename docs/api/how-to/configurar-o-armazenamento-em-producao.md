@@ -10,8 +10,8 @@ O bucket fica assim:
 
 ## AWS S3
 
-1. Crie o bucket, por exemplo `acme-images`, na região da API.
-2. Em **Permissions › Block public access**, desligue o bloqueio de políticas públicas do bucket, para a política do passo 3 valer. A propriedade dos objetos pode ficar em **Bucket owner enforced**: a API não usa ACL.
+1. Crie o bucket, por exemplo `acme-images`, na região da API. Use um nome sem ponto: o certificado da AWS não cobre `<bucket>.s3.<região>.amazonaws.com` quando o nome tem ponto.
+2. Em **Permissions › Block public access (bucket settings)**, escolha **Edit**, desmarque **Block all public access** e deixe marcadas só as duas opções de ACL. As duas opções de políticas (as que citam _bucket or access point policies_) ficam desmarcadas: uma faz o S3 recusar a política do passo 3, a outra faz ele ignorá-la para quem não tem credencial. Se o Block Public Access também estiver ligado na conta ou na organização, vale o mais restritivo: libere as mesmas duas opções lá. A propriedade dos objetos pode ficar em **Bucket owner enforced**, o padrão: a API não usa ACL.
 3. Em **Permissions › Bucket policy**, dê a leitura dos objetos a qualquer um, sem a lista:
 
    ```json
@@ -60,8 +60,8 @@ O bucket fica assim:
 ## Cloudflare R2
 
 1. Crie o bucket, por exemplo `acme-images`.
-2. Em **Settings** do bucket, ligue o acesso público por um domínio seu (**Custom Domains**), como `images.example.com`. O endereço `r2.dev` serve para testar, mas a Cloudflare o limita e o reserva para desenvolvimento.
-3. Em **R2 › Manage API tokens**, crie um token com a permissão **Object Read & Write** e **Apply to specific buckets only**, só com esse bucket. Guarde o **Access Key ID** e o **Secret Access Key**: o segredo não aparece de novo.
+2. Em **Settings** do bucket, em **Custom Domains**, escolha **Add** e ligue o acesso público por um domínio seu, como `images.example.com`; o domínio precisa estar na mesma conta da Cloudflare. O endereço `r2.dev` (**Public Development URL**) serve para testar, mas a Cloudflare o limita e o reserva para desenvolvimento.
+3. Em **R2 › Overview**, em **API Tokens**, escolha **Manage** e depois **Create Account API token**. Dê a permissão **Object Read & Write** e marque **Apply to specific buckets only**, só com esse bucket. Essa é a menor permissão do R2 que grava: ela também lê e lista os objetos do bucket, o que a API não usa. Guarde o **Access Key ID** e o **Secret Access Key**: o segredo não aparece de novo.
 4. Configure as variáveis da API:
 
    ```
@@ -74,7 +74,7 @@ O bucket fica assim:
    S3_SECRET_ACCESS_KEY=<o Secret Access Key do token>
    ```
 
-   O endpoint aparece na confirmação do token e na página **Overview** do R2. O domínio público serve o bucket na raiz: `S3_PUBLIC_URL` não leva o nome do bucket.
+   O endpoint aparece na confirmação do token e na página **Overview** do R2. Um bucket criado numa jurisdição usa o endpoint dela, como `https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com`. A região é sempre `auto`. O R2 aceita os dois estilos de endereço, e `S3_FORCE_PATH_STYLE=true` chama `<endpoint>/<bucket>/<chave>`. O domínio público serve o bucket na raiz: `S3_PUBLIC_URL` não leva o nome do bucket.
 
 ## Uma CDN à frente do bucket
 
@@ -84,7 +84,7 @@ A CDN é opcional. Com ela, o navegador baixa a imagem da CDN, e a API continua 
 - Troque `S3_PUBLIC_URL` pelo endereço da CDN, com o caminho que corresponde à raiz do bucket. Uma imagem fica em `<S3_PUBLIC_URL>/<chave>`, como `photos/<uuid>.webp`.
 - Deixe a CDN respeitar o `Cache-Control` dos arquivos, `public, max-age=31536000, immutable`: uma chave nunca muda de conteúdo, porque trocar a imagem gera uma chave nova.
 
-No R2, o domínio próprio do passo 2 já passa pela CDN da Cloudflare.
+No R2, o domínio próprio do passo 2 já passa pelo cache da Cloudflare, que guarda `.webp` por padrão e segue o `Cache-Control` dos arquivos. O endereço `r2.dev` não tem cache.
 
 A URL é montada a cada resposta, a partir de `S3_PUBLIC_URL` e da chave que o banco guarda: trocar o endereço e reiniciar a API muda a URL de todas as imagens, inclusive as antigas, sem migrar nada.
 
