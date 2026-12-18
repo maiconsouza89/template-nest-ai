@@ -1,9 +1,10 @@
 import type { TestingModule } from '@nestjs/testing';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import {
   createTestDatabaseModule,
   testDatabase,
 } from '../../test/database/postgres-database.js';
-import type { Database } from '../database/database.js';
+import type { Database, DatabaseAdapter } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
 import { type NewUser, UsersRepository } from './users.repository.js';
 import { users } from './users.table.js';
@@ -190,6 +191,38 @@ describe('UsersRepository', () => {
       await expect(
         repository.setPhotoKey(NO_SUCH_ID, 'photos/a.webp'),
       ).resolves.toBeUndefined();
+    });
+
+    it('makes two writes in transactions at once read the key one after the other', async () => {
+      const { id } = await create('ana@example.com');
+      const txHost =
+        module.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
+      let commitFirst!: () => void;
+      const firstHeld = new Promise<void>((resolve) => (commitFirst = resolve));
+      let firstWritten!: () => void;
+      const written = new Promise<void>((resolve) => (firstWritten = resolve));
+
+      const first = txHost.withTransaction(async () => {
+        const result = await repository.setPhotoKey(id, 'photos/a.webp');
+        firstWritten();
+        await firstHeld;
+        return result;
+      });
+      await written;
+      let secondDone = false;
+      const second = txHost
+        .withTransaction(() => repository.setPhotoKey(id, 'photos/b.webp'))
+        .finally(() => (secondDone = true));
+      // The second waits on the row the first holds.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(secondDone).toBe(false);
+      commitFirst();
+
+      await expect(first).resolves.toMatchObject({ previousKey: null });
+      await expect(second).resolves.toMatchObject({
+        previousKey: 'photos/a.webp',
+        user: { photoKey: 'photos/b.webp' },
+      });
     });
   });
 
