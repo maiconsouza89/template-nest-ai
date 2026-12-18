@@ -1,6 +1,6 @@
 # Rodar a imagem de produção
 
-Como construir a imagem Docker da aplicação, aplicar as migrations com ela e subir um container, na sua máquina ou numa plataforma de deploy. O exemplo usa o PostgreSQL e o Mailpit do `docker-compose.yml`.
+Como construir a imagem Docker da aplicação, aplicar as migrations com ela e subir um container, na sua máquina ou numa plataforma de deploy. O exemplo usa o PostgreSQL, o Mailpit e o RustFS do `docker-compose.yml`.
 
 Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 
@@ -20,9 +20,16 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
    PASSWORD_RESET_URL=http://localhost:3000/reset-password
    ORGANIZATION_INVITATION_URL=http://localhost:3000/accept-invitation
    ORGANIZATION_URL=http://localhost:3000/organizations
+   S3_ENDPOINT=http://rustfs:9000
+   S3_REGION=us-east-1
+   S3_BUCKET=template-nest-ai-images
+   S3_PUBLIC_URL=http://localhost:9000/template-nest-ai-images
+   S3_FORCE_PATH_STYLE=true
+   S3_ACCESS_KEY_ID=rustfs-dev
+   S3_SECRET_ACCESS_KEY=rustfs-dev-secret
    ```
 
-   O arquivo é lido pelo Docker, que não interpreta aspas: escreva os valores sem elas. A lista completa das variáveis está em [Configuração](../reference/configuracao.md).
+   `S3_ENDPOINT` é o endereço que a aplicação alcança, pelo nome do serviço na rede do Compose; `S3_PUBLIC_URL` é o que o navegador alcança, pela porta publicada na sua máquina. O arquivo é lido pelo Docker, que não interpreta aspas: escreva os valores sem elas. A lista completa das variáveis está em [Configuração](../reference/configuracao.md).
 
 3. Aplique as migrations. É o passo de release: roda uma vez por versão, antes de subir a aplicação.
 
@@ -67,7 +74,7 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 
 ## Numa plataforma de deploy
 
-- Configure as variáveis de ambiente na plataforma, com `DATABASE_URL` e `SMTP_URL` dos serviços de produção. `NODE_ENV=production` já vem na imagem.
+- Configure as variáveis de ambiente na plataforma, com `DATABASE_URL`, `SMTP_URL` e as `S3_*` dos serviços de produção; o bucket está em [Configurar o armazenamento em produção](configurar-o-armazenamento-em-producao.md). `NODE_ENV=production` já vem na imagem.
 - Rode `node dist/database/migrate.cli.js` como comando de release, com a mesma imagem e as mesmas variáveis, antes de trocar as instâncias. Se ele falhar (código 1), não suba a versão nova. Dois releases ao mesmo tempo não se atrapalham: o segundo espera o primeiro.
 - Use `GET /health` como verificação de vida e `GET /ready` como verificação de prontidão.
 - Dê ao container um prazo de encerramento maior que os 5 segundos da espera do encerramento; veja [Saúde e encerramento](../reference/saude.md#encerramento).
@@ -79,7 +86,9 @@ Antes de começar, suba os serviços locais (`docker compose up -d --wait`).
 |---|---|
 | `Config validation error` e o container termina com código 1 | Corrija a variável citada na mensagem. |
 | O passo de release termina com código 1 e um erro de conexão (`ECONNREFUSED`, `ENOTFOUND`) | Confira `DATABASE_URL`: o host precisa ser alcançável de dentro do container. |
-| `/ready` responde 503 | O banco não responde; a causa está no log do container. |
+| `/ready` responde 503 | O banco não responde; a causa está no log do container. O bucket não entra nessa verificação. |
+| O envio de uma foto responde 503 `storage_unavailable` | O bucket não responde: confira `S3_ENDPOINT` e as credenciais, alcançáveis de dentro do container. |
+| A foto é gravada, mas a imagem não carrega no navegador | Confira `S3_PUBLIC_URL`, que o navegador precisa alcançar, e a leitura pública do bucket. |
 | O container termina com código 137 ao parar | O prazo de encerramento é menor que a espera. Aumente o `-t` do `docker stop`. |
 
 O conteúdo da imagem e os comandos que ela roda estão em [Imagem de produção](../../reference/entrega.md#imagem-de-produção).

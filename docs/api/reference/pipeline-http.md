@@ -14,7 +14,9 @@ Referência de como a aplicação sobe e do que toda requisição atravessa: [in
 | `apps/api/src/http/logging.module.ts` | `LoggingModule`: o Pino, pelo `nestjs-pino`, com o mascaramento dos headers, as verificações de saúde fora da linha por requisição e o destino `LOG_DESTINATION`. |
 | `apps/api/src/http/rate-limit.module.ts` | `RateLimitModule`: registra o `ThrottlerModule`, com o limite padrão e quem é o cliente (`getTracker`), e o guard global. |
 | `apps/api/src/auth/auth.controller.ts` | Os limites de `register`, `login`, `email/verification` e `password/forgot`, com `@Throttle()`. |
-| `apps/api/src/organizations/organizations.controller.ts` e `invitation-preview.controller.ts` | Os limites da criação de uma organização, do convite e do preview dele, com `@Throttle()`. |
+| `apps/api/src/organizations/organizations.controller.ts` e `invitation-preview.controller.ts` | Os limites da criação de uma organização, do envio do logo, do convite e do preview dele, com `@Throttle()`. |
+| `apps/api/src/users/users.controller.ts` | O limite do envio da foto da conta, com `@Throttle(IMAGE_UPLOAD_RATE_LIMIT)`. |
+| `apps/api/src/storage/image-upload.ts` | `IMAGE_UPLOAD_RATE_LIMIT`, o limite dos envios de imagem, e `@ImageUpload()`, o corpo `multipart/form-data` com o limite do arquivo. Veja [Armazenamento](armazenamento.md#envio-da-imagem). |
 | `apps/api/src/health/health.controller.ts` | `@SkipThrottle()` nas verificações de saúde. |
 | `apps/api/src/http/validation.pipe.ts` | `ValidationPipe` e `ValidationException`. |
 | `apps/api/src/http/problem-details.filter.ts` | `ProblemDetailsFilter`, o filtro global de erros. |
@@ -191,6 +193,8 @@ Uma origem de `CORS_ORIGINS` também passa pela [proteção contra CSRF](#prote�
 
 O corpo de uma requisição, em JSON ou `application/x-www-form-urlencoded`, pode ter até 100 kB (102 400 bytes), medidos depois de descomprimido. Acima disso a resposta é 413, com o problema [`payload_too_large`](#catálogo). É o limite padrão do `NodeAdapter`; `configureApp` não o altera.
 
+Um corpo `multipart/form-data` não passa por esse limite: só as rotas com `@ImageUpload()` o aceitam, e o Multer delas, em memória, aceita um arquivo de até 2 MB no campo `image` e até 5 campos de texto pequenos (1 KB cada, 6 partes no total), que a rota ignora. O arquivo acima de 2 MB responde 422 [`invalid_image`](#catálogo), e não 413; mais de 5 campos de texto, 400. Veja [Armazenamento](armazenamento.md#envio-da-imagem).
+
 ### Proxies confiáveis
 
 Atrás de um load balancer ou proxy reverso, a conexão chega do proxy, e o endereço do cliente vem no header `X-Forwarded-For`. A variável `TRUST_PROXY` diz de quais proxies a aplicação aceita os headers `X-Forwarded-*`. A opção é aplicada em `createHttpAdapter`; veja [Adaptador HTTP](#adaptador-http).
@@ -227,14 +231,15 @@ O limite usa o pacote `@nestjs/throttler`.
 | `POST /organizations` | 10 a cada 10 minutos | usuário |
 | `POST /organizations/:organizationId/invitations` | 10 a cada 10 minutos | usuário |
 | `POST /organizations/invitations/preview` | 10 por minuto | endereço IP |
+| `PUT /users/me/photo` e `PUT /organizations/:organizationId/logo`, somados | 10 por minuto | usuário |
 | `GET /health` e `GET /ready` | sem limite | |
 
-- O contador é por rota e por cliente, o padrão do `@nestjs/throttler`: 100 chamadas a uma rota não gastam o limite de outra.
+- O contador é por rota e por cliente, o padrão do `@nestjs/throttler`: 100 chamadas a uma rota não gastam o limite de outra. A exceção são os dois envios de imagem, que dividem um contador por conta: a chave de `IMAGE_UPLOAD_RATE_LIMIT` (`image-upload:<cliente>`) deixa a rota de fora. Seis fotos e cinco logos num minuto dão 429 no 11º envio.
 - Uma rota com limite próprio troca o limite padrão pelo dela.
 - `/docs` e `/docs-json` não passam pelo limite.
-- Os valores são constantes do código: o padrão está em `apps/api/src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `apps/api/src/auth/auth.controller.ts`, o da troca de senha e o da exclusão da conta, em `apps/api/src/account/account-password.controller.ts` e `account-deletion.controller.ts`, os da criação de uma organização e do convite, em `apps/api/src/organizations/organizations.controller.ts`, e o do preview, em `apps/api/src/organizations/invitation-preview.controller.ts`. Não há variável de ambiente.
+- Os valores são constantes do código: o padrão está em `apps/api/src/http/rate-limit.module.ts`, os das rotas de `auth` estão em `apps/api/src/auth/auth.controller.ts`, o da troca de senha e o da exclusão da conta, em `apps/api/src/account/account-password.controller.ts` e `account-deletion.controller.ts`, os da criação de uma organização e do convite, em `apps/api/src/organizations/organizations.controller.ts`, o dos envios de imagem, em `apps/api/src/storage/image-upload.ts`, e o do preview, em `apps/api/src/organizations/invitation-preview.controller.ts`. Não há variável de ambiente.
 
-O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. A troca de senha e a exclusão da conta, pelo mesmo custo e porque cada chamada é uma tentativa de adivinhar a senha da conta: o limite conta pela conta, de qualquer endereço. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela. O preview do convite é público e não gasta nada: o limite impede alguém de testar tokens em massa. A [criação de uma organização](organizacoes.md#criar-uma-organização), para conter o que uma conta acumula. A transferência da propriedade e a exclusão de uma organização não têm limite próprio.
+O cadastro e o login têm limite próprio porque cada chamada custa um hash de senha, cerca de 0,3 s e 128 MiB numa das 4 threads da threadpool do libuv. A troca de senha e a exclusão da conta, pelo mesmo custo e porque cada chamada é uma tentativa de adivinhar a senha da conta: o limite conta pela conta, de qualquer endereço. O reenvio do email de verificação e o pedido de redefinição de senha, porque cada chamada pode enviar um email: o login não exige email verificado, e sem o limite uma conta mandaria emails à vontade para um endereço que não é dela. O preview do convite é público e não gasta nada: o limite impede alguém de testar tokens em massa. A [criação de uma organização](organizacoes.md#criar-uma-organização), para conter o que uma conta acumula. O envio de uma foto ou de um logo, porque cada chamada decodifica e reprocessa uma imagem e grava um arquivo no bucket; remover a imagem só tem o limite padrão. A transferência da propriedade e a exclusão de uma organização não têm limite próprio.
 
 Para dar um limite próprio a uma rota, veja [Limitar as requisições de uma rota](../how-to/limitar-requisicoes-de-uma-rota.md).
 
@@ -460,10 +465,12 @@ Os problemas que a API pode responder hoje. Cada `errorCode` de erro de domínio
 | `/problems/invalid_password` | 422 | A senha que confirma a troca de senha ou a exclusão da conta não é a da conta; nada muda. Veja [Conta](conta.md). |
 | `/problems/invalid_email_verification_token` | 422 | O token de verificação de email é desconhecido, já foi usado, venceu ou é de um endereço que a conta não tem mais. Veja [Autenticação](autenticacao.md#confirmar). |
 | `/problems/invalid_password_reset_token` | 422 | O token de redefinição de senha é desconhecido, já foi usado, venceu ou é de uma conta que trocou de email ou de senha. Veja [Autenticação](autenticacao.md#trocar-a-senha). |
+| `/problems/invalid_image` | 422 | O arquivo enviado como foto ou logo não é JPEG, PNG nem WebP pelos bytes, não se decodifica, passa de 25 megapixels ou de 2 MB; nada muda. Veja [Armazenamento](armazenamento.md#tratamento-da-imagem). |
 | `/problems/invalid_invitation_token` | 422 | O token do convite é desconhecido, venceu, foi cancelado, substituído ou já usado. Veja [Aceitar](organizacoes.md#aceitar). |
 | `/problems/too_many_requests` | 429 | O cliente passou do limite de requisições. Traz o header `Retry-After`. Veja [Resposta ao limite](#resposta-ao-limite). |
 | `/problems/internal_server_error` | 500 | Erro inesperado. |
 | `/problems/email_delivery_failed` | 503 | O email do convite não saiu; o convite foi apagado e quem convidou tenta de novo. Veja [Convidar](organizacoes.md#convidar). |
+| `/problems/storage_unavailable` | 503 | O bucket não guardou a foto ou o logo enviado; nada muda, e o cliente tenta de novo. Veja [Falhas do bucket](armazenamento.md#falhas-do-bucket). |
 | `/problems/service_unavailable` | 503 | `/health` ou `/ready` durante o encerramento, ou `/ready` com o banco fora do ar. Veja [Saúde e encerramento](saude.md). |
 
 Outras exceções HTTP do Nest respondem com o código derivado do nome do status, conforme [De onde vem cada resposta](#de-onde-vem-cada-resposta).
@@ -658,6 +665,7 @@ O que muda em relação a `main.ts`:
 | Destino do log | Um `LogCapture` em memória no lugar de stdout, lido com `logs(app)`; veja abaixo. |
 | Limite de requisições | Desligado, porque uma suíte faz, de um endereço só, mais requisições do que um cliente pode. |
 | Transporte de email | Um em memória, lido com `mailbox(app)`. Veja [Email](email.md). |
+| Bucket das imagens | O RustFS do container da execução, no lugar do de `S3_*`, sobrescrevendo o namespace `storageConfig.KEY`; a opção `storage` troca campos dele. Veja [Testes](testes.md#bucket-dos-testes-e2e). |
 | `PasswordHasher` | Um de custo baixo. Veja [Autenticação](autenticacao.md#nos-testes). |
 | Banco | O do arquivo de teste, no lugar do de `DATABASE_URL`, sobrescrevendo o namespace `databaseConfig.KEY`. Veja [Testes](testes.md#banco-dos-testes-de-integração-e-e2e). |
 
@@ -679,7 +687,7 @@ const line = await logs(app).waitForLine('req-1');
 expect(line).toMatchObject({ req: { url: '/api/v1/widgets/x' }, res: { statusCode: 200 } });
 ```
 
-Para testar com o limite de requisições ligado, passe `rateLimit: true`: `createTestApp({ imports: [AppModule] }, { rateLimit: true })`. É o que faz `apps/api/test/http-pipeline.e2e-spec.ts`, que cobre o 429 com `Retry-After`, a contagem por usuário, o limite padrão e o de cada rota de `/auth` (pelos headers `X-RateLimit-Limit` e `X-RateLimit-Reset`) e as verificações de saúde sem limite. Os contadores duram enquanto a aplicação de teste existir, e todas as requisições de um arquivo saem do mesmo endereço: um teste que esgota um limite usa uma rota ou um usuário só dele.
+Para testar com o limite de requisições ligado, passe `rateLimit: true`: `createTestApp({ imports: [AppModule] }, { rateLimit: true })`. É o que faz `apps/api/test/http-pipeline.e2e-spec.ts`, que cobre o 429 com `Retry-After`, a contagem por usuário, o limite padrão, o de cada rota de `/auth` e o do envio da foto (pelos headers `X-RateLimit-Limit` e `X-RateLimit-Reset`) e as verificações de saúde sem limite. Os contadores duram enquanto a aplicação de teste existir, e todas as requisições de um arquivo saem do mesmo endereço: um teste que esgota um limite usa uma rota ou um usuário só dele.
 
 ## Decisões
 

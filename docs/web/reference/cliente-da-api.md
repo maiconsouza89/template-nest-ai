@@ -12,6 +12,7 @@ Referência do `fetch` tipado com que o web chama a API: de onde vêm os tipos, 
 | `apps/web/src/lib/api/request-api.ts` | `getRequestApi()`, o cliente da requisição que o web está atendendo. |
 | `apps/web/src/lib/api/answer.ts` | `ApiAnswer` e `answerOf()`, o resultado de uma chamada, sem exceção, que os arquivos de dados devolvem. |
 | `apps/web/src/lib/api/problems.ts` | As mensagens em pt-BR dos erros da API; veja [Componentes](componentes.md#erros-de-formulário). |
+| `apps/web/src/lib/api/image-body.ts` | `imageBody()`, o corpo `multipart/form-data` do envio de uma imagem; veja [Envio de arquivo](#envio-de-arquivo). |
 
 ## Gerar os tipos
 
@@ -88,6 +89,22 @@ export const sendResetLink = (api: ApiClient, email: string) =>
 | Conexão recusada, DNS, timeout | `{ ok: false }`, sem `status`. |
 
 Quem recebe o resultado decide pelo `ok` e pelo `status`, como o 401 de uma ação fechada, e passa o `problem` a `problemMessage()` ou `problemFieldErrors()`. Sem resposta, o `problem` é `undefined`, e a mensagem é a genérica.
+
+## Envio de arquivo
+
+As rotas da foto e do logo recebem o arquivo no campo `image` de um corpo `multipart/form-data`. O `schema.d.ts` tipa um campo binário como texto, e por isso `imageBody(image)`, de `apps/web/src/lib/api/image-body.ts`, devolve as duas opções da chamada: um `body` que só satisfaz o tipo e um `bodySerializer` que monta o `FormData` com o arquivo.
+
+```ts
+export const uploadPhoto = (api: ApiClient, image: Blob) =>
+  answerOf(
+    api.PUT('/api/v1/users/me/photo', {
+      ...imageBody(image),
+      signal: AbortSignal.timeout(15_000),
+    }),
+  );
+```
+
+O timeout do envio é de 15 segundos, mais longo que o das outras chamadas: a API espera o bucket, com até 3 tentativas de 5 segundos. A remoção usa 5 segundos. Veja [Armazenamento](../../api/reference/armazenamento.md#falhas-do-bucket).
 
 ## Sem `client.use()`
 

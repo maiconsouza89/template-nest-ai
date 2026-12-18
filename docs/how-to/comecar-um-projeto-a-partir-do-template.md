@@ -59,6 +59,7 @@ Depois crie o repositório no GitHub e envie a `main` (`gh repo create minha-org
 | `package.json` (raiz) | `name` e `version` | `minha-api` e `0.0.0`. O `pnpm-lock.yaml` não guarda o nome do pacote e não muda. |
 | `apps/api/package.json` | `description`, `author` e `version` | Uma frase sobre o projeto, você e `0.0.0`. O `name` continua `api`: é o nome do app em todo projeto, usado em `pnpm --filter api`. |
 | `apps/api/.env.example` | `MAIL_FROM` | O remetente dos emails do seu projeto (`Minha API <no-reply@seu-dominio>`). Se já criou o `apps/api/.env`, troque nele também. Veja [Email](../api/reference/email.md). |
+| `docker-compose.yml`, `apps/api/.env.example` e `apps/api/src/users/users.mapper.ts` | O bucket local das imagens, `template-nest-ai-images`: no `rustfs-setup`, em `S3_BUCKET` e `S3_PUBLIC_URL`, e no exemplo do `photoUrl` (`PHOTO_URL_EXAMPLE`) | `minha-api-images`. Rode `pnpm generate` depois de trocar o exemplo, e `docker compose up -d --wait` para criar o bucket novo. Veja [Armazenamento](../api/reference/armazenamento.md#ambiente-local). |
 | `apps/api/src/http/openapi.ts` | `.setTitle('Template Nest AI')` | O nome do projeto, que o Swagger UI mostra em `/docs`. Veja [OpenAPI](../api/reference/pipeline-http.md#openapi). |
 | `apps/web/src/features/shell/logo.tsx` e `apps/web/src/app/layout.tsx` | O logo, com o símbolo e o nome "Andaime", e o `title` e a `description` do `metadata` | A marca e o nome do projeto. O logo aparece nas páginas fora do app, como o login; veja [Shell](../web/reference/shell.md#dentro-e-fora-do-shell). As cores ficam nos tokens; veja [Tema](../web/reference/tema.md#tokens-e-o-figma). |
 | `README.md` | Título, parágrafo de abertura, URL do badge de CI e URL e pasta do `git clone` | O nome do projeto, o que ele faz e `minha-org/minha-api`. A seção "O que vem pronto" descreve o template: reescreva-a ou apague-a. |
@@ -85,7 +86,7 @@ Com `version` em `0.0.0`, a primeira versão que você lançar, seguindo [Versõ
 - `docs/adr/`: as decisões do template continuam valendo para o projeto. Uma decisão que você mudar ganha um ADR novo, que substitui o antigo.
 - `docs/api/`, `docs/reference/`, `docs/how-to/`, `docs/glossario.md`, os dois `AGENTS.md` (raiz e `apps/api/`) e as skills (`.claude/skills/`): descrevem o código que veio junto e orientam os agentes. Atualize-os conforme o projeto evolui.
 - `apps/api/src/tasks/`: a feature de referência, que o `AGENTS.md` e [Criar uma feature](../api/how-to/criar-uma-feature.md) mandam copiar. Para removê-la depois, tire também essas referências.
-- `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template. Se uma porta padrão estiver ocupada na sua máquina, crie um `.env` na raiz só com `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_UI_PORT`, e use a mesma porta no `apps/api/.env`.
+- `docker-compose.yml`: o usuário e o banco locais se chamam `app`, sem o nome do template. Se uma porta padrão estiver ocupada na sua máquina, crie um `.env` na raiz só com `POSTGRES_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT`, `RUSTFS_PORT` ou `RUSTFS_CONSOLE_PORT`, e use a mesma porta no `apps/api/.env`. O `docker compose up -d --wait` sobe também o RustFS, o armazenamento das imagens, e cria o bucket sem passo manual.
 
 ## 3. Configurar o repositório no GitHub
 

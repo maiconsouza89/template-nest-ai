@@ -16,7 +16,7 @@ Ao terminar, você terá visto, funcionando, o caminho que toda página do web s
 
    Ele tem uma variável só, já preenchida: `API_URL=http://localhost:4000` diz ao servidor do web onde está a API.
 
-2. Suba o PostgreSQL e o Mailpit, e depois os dois apps:
+2. Suba o PostgreSQL, o Mailpit e o RustFS, e depois os dois apps:
 
    ```bash
    docker compose up -d --wait

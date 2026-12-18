@@ -63,11 +63,11 @@ O `OrganizationSwitcher` fica no topo do menu lateral. O comportamento da troca,
 
 | Estado | O botão mostra | O menu tem |
 |---|---|---|
-| Com organização ativa | As duas primeiras letras do nome, em maiúsculas, no avatar, e o nome | O rótulo "Organizações", as organizações da conta com a ativa marcada, e os itens **Criar organização** (`/organizations/new`) e **Gerenciar organizações** (`/organizations`) |
+| Com organização ativa | O logo, ou as duas primeiras letras do nome, em maiúsculas, no avatar, e o nome | O rótulo "Organizações", as organizações da conta com a ativa marcada, e os itens **Criar organização** (`/organizations/new`) e **Gerenciar organizações** (`/organizations`) |
 | Sem organização (`none`) | "—" no avatar e "Sem organização" | Só **Criar organização** e **Gerenciar organizações** |
 | Escolha pendente, API fora do ar ou sem sessão | Nada | — |
 
-- **O avatar** é o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), de `src/components/identity/organization-avatar.tsx`. As letras saem de `organizationInitials()`, do mesmo arquivo, por code point: um emoji não é cortado ao meio.
+- **O avatar** é o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), de `src/components/identity/organization-avatar.tsx`. Mostra o logo da organização quando ela tem um, e as letras enquanto ele carrega, quando não carrega e sem ele. As letras saem de `organizationInitials()`, do mesmo arquivo, por code point: um emoji não é cortado ao meio.
 - **O nome acessível do botão vem do conteúdo:** "Organização ativa: `<nome>`", ou "Organização ativa: Sem organização". As letras do avatar ficam fora (`aria-hidden`), e o texto visível entra no nome, como pede o WCAG 2.5.3.
 
 ## Menu da conta
@@ -76,7 +76,7 @@ O `UserMenu`, de `features/auth/user-menu/user-menu.tsx`, fica no rodapé do men
 
 | Situação | O botão mostra |
 |---|---|
-| A API respondeu com a conta | O avatar de duas letras, pelo [`PersonAvatar`](componentes.md#pessoas-e-organizações), o nome e, abaixo dele, o email, cada um cortado com reticências quando não cabe. Sem nome, "Sem nome" em cinza no lugar dele. Nome acessível: "Menu da conta: `<nome> <email>`", como "Menu da conta: Ana Souza ana@example.com". |
+| A API respondeu com a conta | O avatar, com a foto da conta ou as duas letras, pelo [`PersonAvatar`](componentes.md#pessoas-e-organizações), o nome e, abaixo dele, o email, cada um cortado com reticências quando não cabe. Sem nome, "Sem nome" em cinza no lugar dele. Nome acessível: "Menu da conta: `<nome> <email>`", como "Menu da conta: Ana Souza ana@example.com". |
 | A API não respondeu | Um ícone no avatar, sem o nome e sem o email. Nome acessível: "Menu da conta". O **Sair** continua funcionando. |
 | Sem sessão, ou a API recusou a sessão (401) | Nada: a página, que é fechada, leva ao login. |
 

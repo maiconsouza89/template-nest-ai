@@ -28,7 +28,7 @@ O `pnpm build` também verifica uma regra. Ele compila `apps/api/src/` sem os `*
 
 | Conceito | Definição |
 |---|---|
-| Módulo de infraestrutura | Uma destas pastas de `apps/api/src/`: `config`, `database`, `http`, `mail`, `health`. A lista é a constante `INFRA` do `apps/api/.dependency-cruiser.cjs`. |
+| Módulo de infraestrutura | Uma destas pastas de `apps/api/src/`: `config`, `database`, `http`, `mail`, `health`, `storage`. A lista é a constante `INFRA` do `apps/api/.dependency-cruiser.cjs`. |
 | Feature | Qualquer outra pasta de `apps/api/src/`. |
 | Arquivo público de uma feature | `*.module.ts`, `*.service.ts`, `*.table.ts`, `*.errors.ts` e `*.mapper.ts`. O mapper é público porque o formato de resposta de um recurso é um só: o cadastro, em `auth`, responde com o `toUserResponse` de `users`. Os schemas (`*.schemas.ts`) são privados; veja o caso aceito [Regra de entrada num mapper](#regra-de-entrada-num-mapper). |
 | Código de teste | `*.spec.ts`, `*-spec.ts`, tudo em `apps/api/test/` e os `vitest.config.*`. |

@@ -13,6 +13,8 @@ As duas rotas ficam na raiz, fora de `/api/v1`, e são públicas: o controller �
 
 As duas rotas não têm [limite de requisições](pipeline-http.md#limite-de-requisições): as verificações vêm sempre dos mesmos poucos endereços.
 
+**O bucket das imagens fica fora da prontidão.** Com ele fora do ar, `/ready` continua respondendo 200: só o envio de uma foto ou de um logo falha, com 503 `storage_unavailable`, e o resto da API atende. Tirar a aplicação do balanceador por causa do bucket levaria todas as outras rotas junto. Veja [Armazenamento](armazenamento.md#falhas-do-bucket).
+
 Use `/health` como verificação de vida (reiniciar o processo não conserta um banco fora do ar) e `/ready` como verificação de prontidão (enquanto ela falha, o balanceador não envia tráfego).
 
 As respostas levam `Cache-Control: no-cache, no-store, must-revalidate`.

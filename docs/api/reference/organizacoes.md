@@ -9,7 +9,7 @@ Um usuário pode ser membro de várias organizações, com um papel na organiza�
 | Papel | O que pode |
 |---|---|
 | `owner` | Tudo o que o `admin` pode, mais convidar como `admin`, mudar o papel de qualquer membro (inclusive o próprio), remover qualquer membro, transferir a propriedade e excluir a organização. |
-| `admin` | Renomear a organização, convidar como `member`, listar e cancelar convites e remover membros com o papel `member`. |
+| `admin` | Renomear a organização, enviar e remover o [logo](#logo-da-organização), convidar como `member`, listar e cancelar convites e remover membros com o papel `member`. |
 | `member` | Ver a organização e os membros, e sair dela. |
 
 - O papel do sistema (`users.role`: `user`/`admin`) não dá nada dentro de uma organização: um `admin` do sistema só alcança as organizações de que é membro, com o papel que tem nelas.
@@ -25,6 +25,8 @@ Ficam sob `/api/v1`. Todas exigem a sessão, salvo o preview do convite, que é 
 | `GET /organizations` | `?limit=&cursor=` | Qualquer usuário | não | 200 com `{ items, nextCursor }` das organizações de que é membro | 400 `validation_error` |
 | `GET /organizations/:organizationId` | | Qualquer membro | não | 200 com a organização | 400 `validation_error`, 404 `organization_not_found` |
 | `PATCH /organizations/:organizationId` | `{ name }` | `owner`, `admin` | sim | 200 com a organização | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` |
+| `PUT /organizations/:organizationId/logo` | `multipart/form-data`, com o arquivo em `image` | `owner`, `admin` | sim | 200 com a organização, já com o logo novo | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found`, 422 `invalid_image`, 429 `too_many_requests`, 503 `storage_unavailable` |
+| `DELETE /organizations/:organizationId/logo` | | `owner`, `admin` | sim | 204, sem corpo, também quando não há logo | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` |
 | `DELETE /organizations/:organizationId` | | `owner` | sim | 204, sem corpo | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` |
 | `POST /organizations/:organizationId/transfer` | `{ userId }` | `owner` | sim | 200 com a organização, com `role: "admin"` | 400 `validation_error`, 403 `forbidden`, 404 `organization_not_found` ou `member_not_found`, 409 `already_owner` |
 | `GET /organizations/:organizationId/members` | `?limit=&cursor=&q=` | Qualquer membro | não | 200 com `{ items, nextCursor }` dos membros | 400 `validation_error`, 404 `organization_not_found` |
@@ -45,6 +47,7 @@ Uma organização, em todas as respostas, com o papel de quem chama:
 {
   "id": "0198c0de-0000-7000-8000-000000000010",
   "name": "Acme",
+  "logoUrl": null,
   "role": "owner",
   "memberCount": 3,
   "ownerCount": 2,
@@ -54,6 +57,7 @@ Uma organização, em todas as respostas, com o papel de quem chama:
 ```
 
 - `memberCount` é quantos membros a organização tem, contando quem chama, e `ownerCount`, quantos deles são `owner`. Os dois vêm em toda resposta de uma organização: na lista, no detalhe, na criação, no rename, na transferência e no aceite de um convite.
+- `logoUrl` é a URL pública do [logo da organização](#logo-da-organização), ou `null` sem logo. Vem em toda resposta de uma organização, como as contagens, e também no envio do logo.
 - As contagens são lidas com a organização, numa subconsulta por linha sobre a chave primária de `organization_members`. A lista de membros é outra leitura: um membro que entra ou sai entre as duas faz a contagem e a lista discordarem por um instante.
 
 Um membro:
@@ -63,6 +67,7 @@ Um membro:
   "userId": "0198c0de-0000-7000-8000-000000000001",
   "email": "ana@example.com",
   "name": "Ana Souza",
+  "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp",
   "role": "admin",
   "joinedAt": "2026-12-01T12:00:00.000Z"
 }
@@ -71,7 +76,7 @@ Um membro:
 - As respostas são montadas por `toOrganizationResponse` e `toMemberResponse`, de `apps/api/src/organizations/organizations.mapper.ts`, que listam os campos um a um.
 - Os formatos vêm de `organizationResponseSchema` e `memberResponseSchema`, schemas Zod do mesmo arquivo, com um `example` cada, que o documento OpenAPI mostra como os componentes `OrganizationResponse` e `MemberResponse`. Os tipos `OrganizationResponse` e `MemberResponse` são inferidos deles, e o controller os declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) com `@ApiOkResponse({ standardSchema })`, ou `@ApiCreatedResponse`, na criação; as listas, com `pageResponseSchema(item)`. As datas saem como texto ISO 8601.
 - `joinedAt` é quando o usuário entrou na organização, não quando criou a conta.
-- `name` é o [nome da conta](usuarios.md#nome-da-conta), `null` na conta sem nome.
+- `name` é o [nome da conta](usuarios.md#nome-da-conta), `null` na conta sem nome, e `photoUrl`, a URL da [foto da conta](usuarios.md#foto-da-conta), `null` sem foto.
 
 Um convite, na criação e na lista:
 
@@ -83,13 +88,14 @@ Um convite, na criação e na lista:
   "invitedBy": {
     "id": "0198c0de-0000-7000-8000-000000000001",
     "email": "ana@example.com",
-    "name": "Ana Souza"
+    "name": "Ana Souza",
+    "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
   },
   "expiresAt": "2026-12-22T12:00:00.000Z"
 }
 ```
 
-- `invitedBy` é a conta que convidou, com o `id`, o email e o nome, no formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas). É `null` quando a conta que convidou foi excluída: o convite continua valendo. O token do convite nunca sai numa resposta: só no email.
+- `invitedBy` é a conta que convidou, com o `id`, o email, o nome e a foto, no formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas). É `null` quando a conta que convidou foi excluída: o convite continua valendo. O token do convite nunca sai numa resposta: só no email.
 - Vem de `toInvitationResponse` e de `invitationResponseSchema` (componente `InvitationResponse` do OpenAPI), no mesmo mapper.
 
 ## Campos
@@ -250,6 +256,23 @@ Rebaixar ou remover o último `owner` de uma organização, ou o último `owner`
 - **O novo `owner` é avisado por email**, depois do commit; veja [Emails de aviso](#emails-de-aviso).
 - A rota não tem limite de requisições próprio.
 
+## Logo da organização
+
+O logo da organização é a imagem que um `owner` ou `admin` envia para o avatar da organização; não é o logo do produto. A API guarda o arquivo no bucket de imagens e, na organização, só a chave dele, na coluna `logo_key`; toda resposta leva a URL completa em `logoUrl`. O envio, o tratamento da imagem e as falhas do bucket estão em [Armazenamento](armazenamento.md).
+
+| Rota | Comportamento |
+|---|---|
+| `PUT /organizations/:organizationId/logo` | Recebe o arquivo no campo `image` de um corpo `multipart/form-data`, grava o logo novo e apaga o arquivo do anterior depois do commit. Responde 200 com a organização, como o `PATCH` dela. |
+| `DELETE /organizations/:organizationId/logo` | Grava a organização sem logo e apaga o arquivo depois do commit. Responde 204, também quando não havia logo. |
+
+- Quem pode é quem pode renomear: a habilidade `rename` da `OrganizationsPolicy`, `owner` e `admin`. O `member` recebe 403 `forbidden`, e quem não é membro, 404 `organization_not_found`, na ordem de [Quem pode chamar](#quem-pode-chamar). As duas rotas exigem o email verificado.
+- O `PUT` confere a habilidade antes de a imagem chegar ao bucket, e de novo, com a organização travada, na transação que grava a chave: o papel pode ter mudado no meio. Uma recusa nessa segunda conferência apaga o arquivo novo.
+- O `PUT` sem o campo `image` responde 400 `validation_error`; um arquivo que não é JPEG, PNG ou WebP pelos bytes, ou maior que 2 MB, responde 422 `invalid_image`, e o logo fica.
+- O logo é gravado como um WebP de 256×256: a imagem cabe inteira no quadrado, centralizada, com o fundo transparente. Um logo largo não é cortado.
+- O `PUT` tem o limite de 10 envios por minuto por conta, somado ao da foto da conta; o `DELETE`, só o limite global. Veja [Limite de requisições](pipeline-http.md#limite-de-requisições).
+- Dois envios ao mesmo tempo para a mesma organização terminam com um logo só: `OrganizationsRepository.setLogoKey` lê a chave antiga com a linha travada, o último a gravar vale, e o arquivo do outro sai do bucket.
+- Excluir a organização apaga o arquivo do logo, também quando ela sai junto com a [exclusão de uma conta](#na-exclusão-de-uma-conta).
+
 ## Excluir a organização
 
 `DELETE /organizations/:organizationId` apaga a organização e responde 204, sem corpo. Qualquer `owner` chama, com o email verificado, mesmo quando há outros `owner`s e sem a aprovação deles.
@@ -264,7 +287,8 @@ Rebaixar ou remover o último `owner` de uma organização, ou o último `owner`
 - **As tarefas, os vínculos e os convites vão junto**, pela cascata das chaves estrangeiras (`ON DELETE CASCADE`); veja [Tabelas](#tabelas) e [Tarefas](tarefas.md#tabela-tasks).
 - **A API não pede o nome da organização.** A confirmação por nome é do web; veja [Organizações no web](../../web/reference/organizacoes.md#excluir-a-organização).
 - **Ninguém é avisado por email.**
-- `OrganizationsService.delete` roda num `@Transactional()` com a trava, confere a habilidade `delete` e apaga os convites da organização (`deleteAllOf`) antes da organização. Os convites saem primeiro, enquanto a trava ainda deixa um membro entrar: um aceite em andamento, que segura o convite dele, termina antes. Se a cascata os apagasse, a exclusão já teria travado a organização contra a entrada de membros, e as duas transações ficariam em deadlock.
+- **O arquivo do logo sai do bucket depois do commit.** Uma falha ao apagá-lo vai para o log, com a chave, e a resposta continua 204; veja [Armazenamento](armazenamento.md#falhas-do-bucket).
+- `OrganizationsService.delete` grava num `@Transactional()` com a trava (`writeOrganizationDeletion`), confere a habilidade `delete` e apaga os convites da organização (`deleteAllOf`) antes da organização. Os convites saem primeiro, enquanto a trava ainda deixa um membro entrar: um aceite em andamento, que segura o convite dele, termina antes. Se a cascata os apagasse, a exclusão já teria travado a organização contra a entrada de membros, e as duas transações ficariam em deadlock.
 - Uma mudança que esperava a trava encontra a organização excluída e responde 404 `organization_not_found`. Uma remoção simultânea acontece antes da exclusão ou recebe o 404.
 - Uma tarefa criada enquanto a organização é excluída responde 404 `organization_not_found`; veja [Tarefas](tarefas.md#repositório).
 - A rota não tem limite de requisições próprio.
@@ -285,7 +309,7 @@ A exclusão da conta é uma rota da feature `account` (`DELETE /users/me`; veja 
 
 1. Lê as organizações da conta e as percorre por `id`, para duas exclusões simultâneas travarem na mesma ordem e não entrarem em deadlock.
 2. Trava cada uma, com a [trava](#o-último-owner) das outras mudanças, e a lê de novo: a conta pode ter saído enquanto esperava.
-3. Na organização de uma integrante só, apaga os convites (`deleteAllOf`), conta os membros de novo e só então a exclui. A trava não barra a entrada de membros: um aceite em andamento termina antes de os convites saírem, e a recontagem vê quem entrou.
+3. Na organização de uma integrante só, apaga os convites (`deleteAllOf`), conta os membros de novo e só então a exclui, guardando a chave do logo dela. A trava não barra a entrada de membros: um aceite em andamento termina antes de os convites saírem, e a recontagem vê quem entrou.
 4. Se a conta é a única `owner` de uma organização com outros membros, lança `SoleOwnerError` (409 `sole_owner`), e a transação desfaz tudo: nenhuma organização é excluída e a conta não sai de nenhuma.
 5. Nas outras, remove o vínculo da conta.
 
@@ -293,6 +317,7 @@ A exclusão da conta é uma rota da feature `account` (`DELETE /users/me`; veja 
 - **O 409 `sole_owner` não traz a lista.** Quem chama lê as organizações que bloqueiam pela prévia.
 - **`sole_owner` não é `last_owner`.** O `last_owner` fala de uma organização: a mudança deixaria aquela sem `owner`. O `sole_owner` fala da conta, que pode bloquear em várias.
 - **Sair não é ser excluída.** Quem sai de uma organização, ou é removido dela, perde os convites que enviou a ela (veja [Convidar](#convidar)); a conta excluída os deixa, com `invitedBy: null`.
+- Os arquivos dos logos das organizações excluídas saem do bucket depois do commit, junto com a foto da conta; veja [Conta](conta.md#exclusão-da-conta).
 - Quem tem a conta excluída não recebe os [emails de aviso](#emails-de-aviso) de organizações, e os outros membros também não; a conta recebe o email da própria exclusão, que lista as organizações excluídas junto. Veja [Conta](conta.md#o-email-da-exclusão).
 
 ## Emails de aviso
@@ -320,6 +345,7 @@ Declaradas em `apps/api/src/organizations/organizations.table.ts`.
 |---|---|---|
 | `id` | `uuid` | Chave primária, gerada pelo banco com `uuidv7()`. |
 | `name` | `text` | Obrigatório. O limite de tamanho é do schema. |
+| `logo_key` | `text` | Opcional. A chave do logo no bucket (`logos/<uuid>.webp`), ou `null` sem logo; as respostas levam a URL, e não a chave. Criada pela migration `20261217204024_add_image_keys`. |
 | `created_at` | `timestamptz` | Obrigatório; hora do banco na criação. |
 | `updated_at` | `timestamptz` | Obrigatório; hora do banco na criação e em toda atualização feita pelo repositório. |
 
@@ -394,7 +420,7 @@ Ver a organização, listar os membros e sair dela não têm habilidade: basta s
 
 ## `OrganizationsService`
 
-O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limpeza, pelas tarefas e pela exclusão da conta, e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer`, o `OrganizationMembershipMailer` e o namespace `organizations`.
+O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limpeza, pelas tarefas e pela exclusão da conta, e importa o `UsersModule`. Todo método de rota recebe o usuário autenticado como primeiro argumento. O service também injeta o `OrganizationInvitationMailer`, o `OrganizationMembershipMailer`, o `ImageStorageService` e o namespace `organizations`.
 
 | Método | Resultado | Erro |
 |---|---|---|
@@ -402,13 +428,15 @@ O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limp
 | `create(user, name)` | A organização nova, com `role: 'owner'` e as duas contagens em 1: a organização e o vínculo `owner` de `user`, num `@Transactional()`, sem trava. | |
 | `list(user, { limit, cursor? })` | Uma página das organizações do usuário. | |
 | `findOne(user, organizationId)` | A organização, com o papel do usuário e as contagens. | `OrganizationNotFoundError`. |
-| `membership(userId, organizationId)` | O membro (`{ userId, email, name, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
+| `membership(userId, organizationId)` | O membro (`{ userId, email, name, photoKey, role, joinedAt }`). É o que outra feature chama antes de tocar em dados da organização, como as [tarefas](tarefas.md#quem-pode-chamar). | `OrganizationNotFoundError` quando `userId` não é membro, igual para uma organização que não existe. |
 | `rename(user, organizationId, name)` | A organização renomeada. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `listMembers(user, organizationId, { limit, q?, after? })` | Uma página dos membros que a busca acha, na ordem de entrada. `after` é o cursor já decodificado (`MemberCursor`): quem decodifica o texto de `?cursor=` é o schema da query. | `OrganizationNotFoundError`. |
 | `changeMemberRole(user, organizationId, userId, role)` | O membro com o papel novo; apaga os convites que ele enviou e o papel novo não permite. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `LastOwnerError`. |
 | `removeMember(user, organizationId, userId)` | Nada; apaga os convites que o membro enviou, num `@Transactional()` com a trava (`writeRemoval`), e envia o [aviso](#emails-de-aviso) a quem foi removido depois do commit. | Os mesmos de `changeMemberRole`. |
 | `transferOwnership(user, organizationId, userId)` | A organização, com o papel novo de quem chamou, `admin`. Grava num `@Transactional()` com a trava (`writeTransfer`) e envia o aviso ao novo `owner` depois do commit. | `OrganizationNotFoundError`, `AuthorizationError`, `MemberNotFoundError`, `AlreadyOwnerError`. |
-| `delete(user, organizationId)` | Nada; apaga os convites e a organização, com o que a cascata leva. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `AuthorizationError`. |
+| `setLogo(user, organizationId, image)` | A organização, com o logo novo. Confere a habilidade, trata a imagem, grava o arquivo e grava a chave num `@Transactional()` com a trava (`writeLogoKey`), conferindo a habilidade de novo; depois apaga o arquivo do logo anterior. | `OrganizationNotFoundError`, `AuthorizationError`, `InvalidImageError`, `StorageUnavailableError`. |
+| `removeLogo(user, organizationId)` | A organização, sem logo. Grava a chave `null` do mesmo jeito e apaga o arquivo do logo anterior, se havia. | `OrganizationNotFoundError`, `AuthorizationError`. |
+| `delete(user, organizationId)` | Nada; apaga os convites e a organização, com o que a cascata leva, num `@Transactional()` com a trava (`writeOrganizationDeletion`), e o arquivo do logo depois do commit. | `OrganizationNotFoundError`, `AuthorizationError`. |
 | `leave(user, organizationId)` | Nada; apaga os convites que o usuário enviou. `@Transactional()`, com a trava. | `OrganizationNotFoundError`, `LastOwnerError`. |
 | `invite(user, organizationId, email, role)` | O convite, com quem convidou (`inviter`). Grava num `@Transactional()`, com a trava, e envia o email depois do commit. | `OrganizationNotFoundError`, `AuthorizationError`, `AlreadyMemberError`, `EmailDeliveryFailedError`. |
 | `listInvitations(user, organizationId, page)` | Uma página dos convites pendentes, cada um com quem convidou. | `OrganizationNotFoundError`, `AuthorizationError`. |
@@ -416,7 +444,7 @@ O `OrganizationsModule` exporta o service, usado pelo cadastro, pelo job de limp
 | `acceptInvitation(user, token)` | A organização, com o papel do usuário. `@Transactional()`. | `InvalidInvitationTokenError`, `InvitationEmailMismatchError`. |
 | `deleteExpiredInvitations(now)` | Nada. Chamado pelo job de limpeza. | |
 | `deletionPreview(user)` | `{ blocking, toDelete }`, cada uma com o `id` e o nome das organizações. Uma leitura, sem trava. Veja [Na exclusão de uma conta](#na-exclusão-de-uma-conta). | |
-| `leaveAllForDeletion(user)` | Os nomes das organizações excluídas. `@Transactional()`, com a trava de cada organização; chamado na transação que exclui a conta. | `SoleOwnerError`. |
+| `leaveAllForDeletion(user)` | As organizações excluídas, cada uma com o nome e a chave do logo (`DeletedOrganization`): quem chama apaga os arquivos com `ImageStorageService.discard` depois do commit. `@Transactional()`, com a trava de cada organização; chamado na transação que exclui a conta. | `SoleOwnerError`. |
 
 ## Repositório
 
@@ -438,14 +466,15 @@ O `OrganizationsRepository`, de `apps/api/src/organizations/organizations.reposi
 | `countOwners(organizationId)` | Quantos `owner`s a organização tem. |
 | `setRole(organizationId, userId, role)` | `UPDATE ... RETURNING` do papel. Devolve `true` quando mudou uma linha. |
 | `removeMember(organizationId, userId)` | `DELETE ... RETURNING` do vínculo. Devolve `true` quando apagou uma linha. |
-| `delete(organizationId)` | `DELETE ... RETURNING` da organização: os vínculos, as tarefas e os convites vão pela cascata. Devolve `true` quando apagou uma linha. |
+| `setLogoKey(organizationId, logoKey)` | `SELECT ... FOR NO KEY UPDATE` da chave atual e `UPDATE ... RETURNING`. Devolve `{ previousKey, organization }`, ou `undefined` quando a organização não existe. A linha fica travada até o fim da transação: de duas escritas, a segunda lê a chave que a primeira gravou. A trava é a mesma de `lock`, que não impede a entrada de membros. |
+| `delete(organizationId)` | `DELETE ... RETURNING` da organização: os vínculos, as tarefas e os convites vão pela cascata. Devolve `{ logoKey }` da linha apagada, ou `undefined` quando nenhuma foi apagada. |
 
 O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organization-invitations.repository.ts`, tem as queries dos convites. Um convite está pendente até o instante em que vence.
 
 | Método | Comportamento |
 |---|---|
 | `save(invitation)` | `INSERT ... ON CONFLICT (organization_id, email) DO UPDATE`: grava o convite no lugar do pendente para o email, com id e token novos. |
-| `findPendingPage(organizationId, now, page)` | Os convites pendentes da organização, por `id`, cada um com `inviter`, o `id`, o email e o nome de quem convidou, por um `LEFT JOIN` em `users`: `inviter` é `null` no convite de uma conta excluída. |
+| `findPendingPage(organizationId, now, page)` | Os convites pendentes da organização, por `id`, cada um com `inviter`, o `id`, o email, o nome e a chave da foto de quem convidou, por um `LEFT JOIN` em `users`: `inviter` é `null` no convite de uma conta excluída. |
 | `delete(organizationId, id)` | `DELETE ... RETURNING`. Devolve `true` quando apagou uma linha. |
 | `consume(tokenHash, email, now)` | `DELETE ... RETURNING` do convite pendente do token, se for para `email`. |
 | `isPending(tokenHash, now)` | Se o token é de um convite pendente. |
@@ -463,6 +492,7 @@ O `OrganizationInvitationsRepository`, de `apps/api/src/organizations/organizati
 | `apps/api/src/organizations/organization-invitations.repository.int-spec.ts` | Integração | O que o preview lê: o email, o papel e o vencimento do convite, com o nome da organização; nada para outro token nem depois do vencimento. Na lista, quem enviou cada convite, com o email. |
 | `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | O cadastro tudo ou nada (a falha de cada escrita, o email já usado), a criação tudo ou nada (a organização com o `owner`, e nenhuma organização quando o vínculo falha) e o último owner sob concorrência: dois owners que se rebaixam, se removem ou saem ao mesmo tempo. Na remoção mútua, o segundo, quando pega a trava, já não é membro e recebe `OrganizationNotFoundError`. Nos convites: dois convites simultâneos do mesmo email deixam um, e dois aceites simultâneos do mesmo token criam um único vínculo. Na transferência e na exclusão, sob a trava: de dois `owner`s que transferem ao mesmo membro ao mesmo tempo, uma transferência vale e a outra o encontra já `owner`; o alvo que sai ao mesmo tempo nunca deixa um `owner` que não é membro, nem a organização sem `owner`; a exclusão durante um aceite de convite termina sem deadlock, e uma remoção simultânea à exclusão acontece antes ou encontra a organização excluída. |
 | `apps/api/test/organizations.e2e-spec.ts` | E2E | De cada rota, o caso permitido e o negado de cada regra, o 404 igual para quem não é membro e para o ID que não existe, o `admin` do sistema, o 403 `email_unverified` e o 409 `last_owner`. Na criação: o 201 com o nome sem os espaços das pontas e quem chama como `owner`, a criação por quem saiu da única organização, o 400 do nome vazio e do longo, o 403 `email_unverified` e o 401, sem gravar nada nas recusas. As respostas passam nos schemas do mapper, e o documento OpenAPI traz o schema e o exemplo das respostas de sucesso. Nos convites: quem convida com cada papel, o `owner` recusado, o email do convite (assunto, papel, link), o 409 `already_member`, a substituição, o 503 com o convite apagado, a lista paginada sem os vencidos, o cancelamento, o preview (a resposta, o 422 do token desconhecido, vencido, cancelado, substituído e usado, e o convite que continua pendente), cada linha da tabela do aceite e os convites de quem é removido, sai ou é rebaixado. Nas listas: a busca de membros, a caminhada pela entrada, o 400 da busca longa e do cursor que nenhuma página devolveu, as contagens em toda resposta de uma organização e `invitedBy` com o email. Na transferência e na exclusão: cada linha das tabelas das duas, o 401, o 403 `email_unverified`, os convites como `admin` apagados, e as tarefas, os vínculos e os convites que somem do banco. Nos emails de aviso: o do novo `owner`, com o link, o de quem é removido, nenhum para quem sai, e a mudança que vale quando o envio falha. |
+| `apps/api/test/organizations-logo.e2e-spec.ts` | E2E | As duas rotas do logo contra o RustFS do container: o envio como `admin`, com o `logoUrl` sob `S3_PUBLIC_URL`; o logo largo inteiro no quadrado, com o fundo transparente; o `member` recusado e quem não é membro com 404, sem nada chegar ao bucket; a remoção, também sem logo; a troca, que apaga o arquivo anterior; o mesmo `logoUrl` na lista e no detalhe; a exclusão da organização, que apaga o arquivo; o 422 `invalid_image`; e o 429 no 11º envio de uma conta num minuto, somando a foto e o logo. |
 | `apps/api/test/auth.e2e-spec.ts` | E2E | O cadastro cria a organização, com o nome enviado ou "Minha organização", e recusa o `organizationName` vazio ou longo. |
 | `apps/api/test/account-deletion.e2e-spec.ts` | E2E | A exclusão da conta pelas rotas de `account`: o que ela faz com as organizações, os convites que ficam e o 409 `sole_owner`. Veja [Conta](conta.md#testes). |
 | `apps/api/test/http-pipeline.e2e-spec.ts` | E2E | O limite da criação: os headers de 10 em 600 segundos e o 429 na 11ª criação de uma conta. |
@@ -476,7 +506,7 @@ O teste de concorrência atrasa `countOwners` para que as duas mudanças contem 
 | Arquivo | Papel |
 |---|---|
 | `apps/api/src/organizations/organizations.module.ts` | `OrganizationsModule`: registra o controller, o service, a policy e o repositório; exporta o service. |
-| `apps/api/src/organizations/organizations.controller.ts` | As catorze rotas que exigem a sessão. |
+| `apps/api/src/organizations/organizations.controller.ts` | As dezesseis rotas que exigem a sessão. |
 | `apps/api/src/organizations/invitation-preview.controller.ts` | O preview do convite, a única rota pública, à parte: o `@ApiCookieAuth()` do outro controller vale para todas as rotas dele. |
 | `apps/api/src/organizations/organizations.schemas.ts` | Schemas Zod dos IDs da rota, do nome (`organizationNameSchema`, da criação e do rename), do papel, da query da lista de membros (`listMembersQuerySchema`), da transferência, do convite e do aceite. |
 | `apps/api/src/organizations/member-cursor.ts` | O cursor da lista de membros: `MemberCursor`, `encodeMemberCursor` e `decodeMemberCursor`. |

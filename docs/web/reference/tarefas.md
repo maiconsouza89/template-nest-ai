@@ -150,10 +150,10 @@ O `TaskListItems`, de `list/task-list-items.tsx`, renderiza as duas formas, e o 
 
 ### Pessoas
 
-O responsável e o autor aparecem pelo [`Person`](componentes.md#pessoas-e-organizações), de `src/components/identity/person.tsx`, a mesma peça dos membros e dos convites de uma organização: o avatar de duas letras, o nome em cima e o email embaixo, menor. Uma conta sem nome mostra "Sem nome" em cinza no lugar dele.
+O responsável e o autor aparecem pelo [`Person`](componentes.md#pessoas-e-organizações), de `src/components/identity/person.tsx`, a mesma peça dos membros e dos convites de uma organização: o avatar, com a foto da conta ou as duas letras, o nome em cima e o email embaixo, menor. Uma conta sem nome mostra "Sem nome" em cinza no lugar dele.
 
 - Um nome ou um email que não cabe é cortado com reticências, e os dois aparecem inteiros num tooltip, ao passar o mouse ou ao focar as linhas pelo teclado: elas são texto, e não um botão, com `tabIndex={0}`, para o Tab chegar a elas. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](componentes.md#o-que-o-template-mudou).
-- O avatar é decorativo (`aria-hidden`): repete o nome ou o email, que é o que um leitor de tela lê.
+- O avatar é decorativo (`aria-hidden`), e a foto tem o texto alternativo vazio: repete o nome ou o email, que é o que um leitor de tela lê. O campo Responsável mostra só o texto, sem a foto.
 - Uma tarefa sem responsável mostra "Sem responsável"; uma cujo autor teve a conta excluída, "Conta excluída", o padrão do `Person` sem pessoa.
 - A imagem da conta não aparece: a conta ainda não tem uma.
 

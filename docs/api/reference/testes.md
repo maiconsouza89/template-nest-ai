@@ -1,16 +1,16 @@
 # Testes
 
-Referência das camadas de teste, dos comandos, dos bancos que cada camada usa e das funções de apoio.
+Referência das camadas de teste, dos comandos, dos bancos e do bucket que cada camada usa e das funções de apoio.
 
 ## Camadas
 
 O Vitest roda um projeto por camada. O sufixo do arquivo define a camada.
 
-| Camada | Comando | Arquivos | Banco | Precisa de Docker |
-|---|---|---|---|---|
-| Unitária | `pnpm test` | `apps/api/src/**/*.spec.ts` | nenhum | não |
-| Integração | `pnpm test:int` | `apps/api/src/**/*.int-spec.ts` | PostgreSQL 19 em container | sim |
-| E2E | `pnpm test:e2e` | `apps/api/test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | sim |
+| Camada | Comando | Arquivos | Banco | Bucket das imagens | Precisa de Docker |
+|---|---|---|---|---|---|
+| Unitária | `pnpm test` | `apps/api/src/**/*.spec.ts` | nenhum | `InMemoryDisk` do `@nestjs/storage`, criado pelo teste | não |
+| Integração | `pnpm test:int` | `apps/api/src/**/*.int-spec.ts` | PostgreSQL 19 em container | nenhum | sim |
+| E2E | `pnpm test:e2e` | `apps/api/test/**/*.e2e-spec.ts` | PostgreSQL 19 em container | RustFS em container | sim |
 
 Um teste unitário ou de integração fica ao lado do código que exercita: `users.repository.int-spec.ts` ao lado de `users.repository.ts`.
 
@@ -80,10 +80,26 @@ Todas vêm de `apps/api/test/database/postgres-database.ts`.
 
 `@Transactional()` usa o `TransactionHost` da última aplicação ou módulo criado no processo. Num arquivo de teste, mantenha uma aplicação viva por vez quando o código exercitado abre transação: com duas, a transação de uma roda no pool da mais nova.
 
+## Bucket dos testes e2e
+
+O projeto `e2e` sobe também um RustFS, o mesmo servidor S3 do `docker-compose.yml`, num container do Testcontainers, pelo global setup `apps/api/test/storage/rustfs-container.global-setup.ts`.
+
+| Comportamento | Detalhe |
+|---|---|
+| Container | Imagem `rustfs/rustfs:1.0.7`, a mesma versão do `docker-compose.yml` e do teste de fumaça: mude as três juntas. Sobe uma vez por execução, com o console desligado, e espera `/health/ready`. |
+| Bucket | `test-images`, criado com o `rc` da própria imagem e com a mesma política do `rustfs-setup`: qualquer um lê um objeto, ninguém lista nem grava sem as credenciais. |
+| Credenciais | `rustfs-test` e `rustfs-test-secret`, de `apps/api/test/storage/test-storage.ts`. |
+| Na aplicação | `createTestApp` sobrescreve o namespace `storageConfig.KEY` com `testStorageConfig()`, que lê o endereço do container (`inject('s3Endpoint')`). A opção `storage` troca campos dele, como um `endpoint` onde nada escuta, para o bucket fora do ar. |
+| Entre os testes | O bucket é um só para a execução: um teste não conta os arquivos do bucket inteiro, e sim confere as chaves que ele mesmo gravou. |
+
+As camadas unitária e de integração não alcançam o bucket. O unitário de `ImageStorageService` e dos services que o usam monta o serviço sobre um `InMemoryDisk`, como recomenda a documentação do `@nestjs/storage`; os repositórios, na integração, só gravam a chave.
+
+Para simular uma falha do bucket sem parar o container, o teste espiona o disco da aplicação e rejeita com `bucketDown(operação)`, de `apps/api/test/storage/bucket-down.ts`, o `StorageServiceError` que o `@nestjs/storage` lança. As imagens de teste saem de `apps/api/test/storage/images.ts`: `solid` e `halves` criam imagens com o `sharp`, `colorAt` lê a cor de um pixel, `uploadPhoto` e `uploadLogo` chamam as rotas, e `download` baixa um arquivo pela URL pública, sem sessão.
+
 ## Funções de apoio dos testes e2e
 
 ```ts
-function createTestApp(metadata: ModuleMetadata, options?: { http?: Partial<HttpConfig>; rateLimit?: boolean }): Promise<NestNodeApplication>
+function createTestApp(metadata: ModuleMetadata, options?: { http?: Partial<HttpConfig>; rateLimit?: boolean; storage?: Partial<StorageConfig> }): Promise<NestNodeApplication>
 function signIn(app, email: string, options?: { verified?: boolean; name?: string }): Promise<TokenPair>
 function cookieOf(res): string
 function mailbox(app): InMemoryMailTransport
@@ -102,6 +118,10 @@ function mailbox(app): InMemoryMailTransport
 | `apps/api/test/database/postgres-database.ts` | `testDatabaseUrl`, `useTestDatabase`, `createTestDatabaseModule` e `testDatabase`. |
 | `apps/api/test/authentication-storage.ts` | `authenticationStorageProvider`. |
 | `apps/api/test/database/postgres-container.global-setup.ts` | Sobe o container e cria o banco modelo. |
+| `apps/api/test/storage/rustfs-container.global-setup.ts` | Sobe o RustFS do projeto `e2e` e cria o bucket público. |
+| `apps/api/test/storage/test-storage.ts` | `testStorageConfig`, o namespace `storage` apontado para o container, e as credenciais dele. |
+| `apps/api/test/storage/images.ts` | As imagens de teste e as chamadas das rotas de envio. |
+| `apps/api/test/storage/bucket-down.ts` | `bucketDown`, o erro de um bucket que não responde. |
 | `apps/api/src/database/migrations.ts` | `applyMigrations`: aplica as migrations de `apps/api/drizzle/` ao banco modelo, com o mesmo código do passo de release. |
 | `apps/api/test/image/smoke.sh` | Teste de fumaça da imagem de produção, fora do Vitest. Veja [Teste de fumaça](../../reference/entrega.md#teste-de-fumaça). |
 
