@@ -99,3 +99,4 @@
 {"ts": "2026-12-18T02:49:37Z", "event": "return", "spec": "006-upload-redesign", "task": "07-web-logo", "round": 1, "commit": "393f5aff3ead7e3d385af8401b6711db64659dc5", "detail": "implement"}
 {"ts": "2026-12-18T02:49:37Z", "event": "dispatch", "spec": "006-upload-redesign", "task": "07-web-logo", "round": 1, "commit": "393f5aff3ead7e3d385af8401b6711db64659dc5", "detail": "verify"}
 {"ts": "2026-12-18T03:06:17Z", "event": "return", "spec": "006-upload-redesign", "task": "07-web-logo", "round": 1, "commit": "393f5aff3ead7e3d385af8401b6711db64659dc5", "detail": "verify accepted"}
+{"ts": "2026-12-18T03:06:17Z", "event": "merge", "spec": "006-upload-redesign", "task": "07-web-logo", "commit": "9df7bb71155a38a796d99a7780c9bfa822ad5c7c", "detail": "spec/006-upload-redesign → spec/006-upload-redesign"}
