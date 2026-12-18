@@ -1,10 +1,11 @@
 {
   "task": "01-design",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "fc360dbd7ed972d2494b78495f141840f3553dd4"
+    "1": "fc360dbd7ed972d2494b78495f141840f3553dd4",
+    "2": "e93e819916c839e73d71bb349d0ab268b97c1408"
   },
   "proposals": [],
-  "last_return": "Layout novo desenhado no Figma andaime-ai: 11 componentes do contrato, 39 frames no computador e 7 no celular, tokens shell/frame e shell/panel; versões nomeadas salvas; checks passando; 8 desvios e textos sem fonte no relatório, para o gate da onda 2."
+  "last_return": "Rodada 2: achado 1 corrigido (Person em Convidado por e nos itens do celular, papéis e avatar alinhados); frames novos no lugar dos antigos nas seções de assunto, seção Layout moderno removida, estados redesenhados (157 frames no computador, 62 no celular, sem nome repetido), duas seções novas, Conventions atualizado, versões nomeadas salvas; checks passando; desvios (estados fundidos, renomes, campos de 36px no Auth Split e no celular) para o gate da onda 2."
 }
