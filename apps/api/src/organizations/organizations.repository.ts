@@ -182,6 +182,33 @@ export class OrganizationsRepository {
   }
 
   /**
+   * Writes the key of the logo, `null` for none, and returns the one the row
+   * held; `undefined` when there is no such organization. The row stays
+   * locked until the transaction ends, so two writes read the key one after
+   * the other: the file of each previous key is deleted once.
+   */
+  async setLogoKey(
+    organizationId: string,
+    logoKey: string | null,
+  ): Promise<
+    { previousKey: string | null; organization: Organization } | undefined
+  > {
+    const [current] = await this.txHost.tx
+      .select({ logoKey: organizations.logoKey })
+      .from(organizations)
+      .where(eq(organizations.id, organizationId))
+      // As `lock` does: members can still be added meanwhile.
+      .for('no key update');
+    if (!current) return undefined;
+    const [organization] = await this.txHost.tx
+      .update(organizations)
+      .set({ logoKey })
+      .where(eq(organizations.id, organizationId))
+      .returning();
+    return { previousKey: current.logoKey, organization };
+  }
+
+  /**
    * Locks the organization until the transaction ends, so the changes to it
    * and its members happen one at a time: the roles read after the lock are
    * still the roles when the change is written. Locks only when `userId` is a
@@ -305,13 +332,19 @@ export class OrganizationsRepository {
     return updated.length === 1;
   }
 
-  /** The members, tasks and invitations go with it: the foreign keys cascade. */
-  async delete(organizationId: string): Promise<boolean> {
-    const deleted = await this.txHost.tx
+  /**
+   * The members, tasks and invitations go with it: the foreign keys cascade.
+   * Resolves the key of the logo the row held, whose file is then the
+   * caller's to delete; `undefined` when there is no such organization.
+   */
+  async delete(
+    organizationId: string,
+  ): Promise<{ logoKey: string | null } | undefined> {
+    const [deleted] = await this.txHost.tx
       .delete(organizations)
       .where(eq(organizations.id, organizationId))
-      .returning({ id: organizations.id });
-    return deleted.length === 1;
+      .returning({ logoKey: organizations.logoKey });
+    return deleted;
   }
 
   async removeMember(organizationId: string, userId: string): Promise<boolean> {

@@ -83,6 +83,17 @@ export class ImageStorageService {
     return saved;
   }
 
+  /**
+   * Deletes the files of keys no row holds anymore, as those of a deleted
+   * account or organization; skips `null`. Call it after the commit that
+   * dropped them. Never rejects: a file the bucket keeps is logged with its
+   * key, and the others still go.
+   */
+  async discard(keys: readonly (string | null)[]): Promise<void> {
+    // At once: a bucket that does not answer costs the wait of one file.
+    await Promise.all(keys.map((key) => this.deleteFile(key)));
+  }
+
   /** The public URL of the image at `key`; `null` without one. */
   readonly url = (key: string | null): string | null =>
     key === null ? null : this.disk.url(key);

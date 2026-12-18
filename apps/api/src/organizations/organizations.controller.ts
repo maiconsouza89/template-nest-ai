@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -27,6 +28,11 @@ import {
   pageResponseSchema,
 } from '../http/pagination.js';
 import { ImageStorageService } from '../storage/image-storage.service.js';
+import {
+  IMAGE_UPLOAD_RATE_LIMIT,
+  ImageUpload,
+  UploadedImage,
+} from '../storage/image-upload.js';
 import type { UserAccount } from '../users/users.service.js';
 import {
   type InvitationResponse,
@@ -152,6 +158,43 @@ export class OrganizationsController {
     organizationId: string,
   ): Promise<void> {
     return this.organizations.delete(user, organizationId);
+  }
+
+  // For an owner or an admin, as the name. Each upload processes an image;
+  // the logo and the photo of the account share the limit.
+  @Put(':organizationId/logo')
+  @Authenticate({ verifiedEmail: true })
+  @Throttle(IMAGE_UPLOAD_RATE_LIMIT)
+  @ImageUpload()
+  @ApiOkResponse({
+    description:
+      'The organization, with the URL of the new logo. The previous logo is deleted.',
+    standardSchema: organizationResponseSchema,
+  })
+  async setLogo(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+    @UploadedImage() image: Buffer,
+  ): Promise<OrganizationResponse> {
+    return toOrganizationResponse(
+      await this.organizations.setLogo(user, organizationId, image),
+      this.images.url,
+    );
+  }
+
+  @Delete(':organizationId/logo')
+  @Authenticate({ verifiedEmail: true })
+  @HttpCode(204)
+  @ApiNoContentResponse({
+    description: 'The logo is deleted, or there was none.',
+  })
+  async removeLogo(
+    @CurrentUser() user: UserAccount,
+    @Param('organizationId', { schema: organizationIdSchema })
+    organizationId: string,
+  ): Promise<void> {
+    await this.organizations.removeLogo(user, organizationId);
   }
 
   @Post(':organizationId/transfer')

@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { AuthorizationModule } from '@nestjs/authorization';
+import { AuthorizationError, AuthorizationModule } from '@nestjs/authorization';
 import {
   FileTemplateEngine,
   InMemoryMailTransport,
@@ -11,6 +11,7 @@ import {
   testDatabase,
 } from '../../test/database/postgres-database.js';
 import type { Database } from '../database/database.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import { EmailAlreadyRegisteredError } from '../users/users.errors.js';
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import { users } from '../users/users.table.js';
@@ -315,6 +316,31 @@ describe('OrganizationsService', () => {
     });
   });
 
+  describe('the logo', () => {
+    it('checks the role again when it writes the key: an admin made a member while the image was sent writes nothing', async () => {
+      const { owner: ana, organization } = await signUp('ana@example.com');
+      const { owner: caio } = await signUp('caio@example.com', 'Caio');
+      await repository.addMember(organization.id, caio.id, 'admin');
+      await repository.setLogoKey(organization.id, 'logos/old.webp');
+      // In place of the bucket: the role changes between the upload and the
+      // write of the key, which the service passes.
+      vi.spyOn(module.get(ImageStorageService), 'replace').mockImplementation(
+        async (_kind, _image, saveKey) => {
+          await repository.setRole(organization.id, caio.id, 'member');
+          return (await saveKey('logos/new.webp')).saved;
+        },
+      );
+
+      await expect(
+        service.setLogo(caio, organization.id, Buffer.from('image')),
+      ).rejects.toThrow(AuthorizationError);
+
+      await expect(
+        repository.findForMember(organization.id, ana.id),
+      ).resolves.toMatchObject({ logoKey: 'logos/old.webp' });
+    });
+  });
+
   describe('leaveAllForDeletion', () => {
     // Every organization with members has an owner.
     const everyOrganizationHasAnOwner = async () => {
@@ -331,8 +357,12 @@ describe('OrganizationsService', () => {
     const organizationNames = async () =>
       (await db.select().from(organizations)).map((row) => row.name).sort();
 
-    it('deletes the organizations of one member, leaves the others and keeps the invitations sent, resolving the names deleted', async () => {
-      const { owner: ana } = await signUp('ana@example.com', 'Solo');
+    it('deletes the organizations of one member, leaves the others and keeps the invitations sent, resolving the names and logos deleted', async () => {
+      const { owner: ana, organization: solo } = await signUp(
+        'ana@example.com',
+        'Solo',
+      );
+      await repository.setLogoKey(solo.id, 'logos/solo.webp');
       const { owner: caio, organization: beta } = await signUp(
         'caio@example.com',
         'Beta',
@@ -340,7 +370,9 @@ describe('OrganizationsService', () => {
       await repository.addMember(beta.id, ana.id, 'admin');
       await service.invite(ana, beta.id, 'eva@example.com', 'member');
 
-      await expect(service.leaveAllForDeletion(ana)).resolves.toEqual(['Solo']);
+      await expect(service.leaveAllForDeletion(ana)).resolves.toEqual([
+        { name: 'Solo', logoKey: 'logos/solo.webp' },
+      ]);
 
       await expect(organizationNames()).resolves.toEqual(['Beta']);
       await expect(repository.findMember(beta.id, ana.id)).resolves.toBe(

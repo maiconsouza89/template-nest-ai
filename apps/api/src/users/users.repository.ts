@@ -145,15 +145,17 @@ export class UsersRepository {
   }
 
   /**
-   * `false` when there is no such account. Its memberships go, its tasks lose
-   * their author and its invitations who sent them: the foreign keys.
+   * `undefined` when there is no such account. Its memberships go, its tasks
+   * lose their author and its invitations who sent them: the foreign keys.
+   * Resolves the key of the photo the row held, whose file is then the
+   * caller's to delete.
    */
-  async delete(id: string): Promise<boolean> {
-    const deleted = await this.txHost.tx
+  async delete(id: string): Promise<{ photoKey: string | null } | undefined> {
+    const [deleted] = await this.txHost.tx
       .delete(users)
       .where(eq(users.id, id))
-      .returning({ id: users.id });
-    return deleted.length === 1;
+      .returning({ photoKey: users.photoKey });
+    return deleted;
   }
 
   async setRoleByEmail(

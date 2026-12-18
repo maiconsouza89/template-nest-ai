@@ -5,6 +5,7 @@ import { InvalidPasswordError } from '../auth/auth.errors.js';
 import { AuthService } from '../auth/auth.service.js';
 import { SoleOwnerError } from '../organizations/organizations.errors.js';
 import { OrganizationsService } from '../organizations/organizations.service.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import { type UserAccount, UsersService } from '../users/users.service.js';
 import { AccountDeletedMailer } from './account-deleted.mailer.js';
 import { AccountService } from './account.service.js';
@@ -33,6 +34,7 @@ describe('AccountService', () => {
     signOutEverywhere: vi.fn<SignInService['signOutEverywhere']>(),
   };
   const mailer = { send: vi.fn<AccountDeletedMailer['send']>() };
+  const images = { discard: vi.fn<ImageStorageService['discard']>() };
   let service: AccountService;
 
   beforeAll(async () => {
@@ -44,6 +46,7 @@ describe('AccountService', () => {
         { provide: UsersService, useValue: users },
         { provide: SignInService, useValue: signInService },
         { provide: AccountDeletedMailer, useValue: mailer },
+        { provide: ImageStorageService, useValue: images },
       ],
     }).compile();
     service = moduleRef.get(AccountService);
@@ -52,10 +55,14 @@ describe('AccountService', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     auth.confirmPassword.mockResolvedValue();
-    organizations.leaveAllForDeletion.mockResolvedValue(['Solo']);
-    users.delete.mockResolvedValue(true);
+    organizations.leaveAllForDeletion.mockResolvedValue([
+      { name: 'Solo', logoKey: 'logos/solo.webp' },
+      { name: 'Bare', logoKey: null },
+    ]);
+    users.delete.mockResolvedValue({ photoKey: 'photos/ana.webp' });
     signInService.signOutEverywhere.mockResolvedValue();
     mailer.send.mockResolvedValue();
+    images.discard.mockResolvedValue();
   });
 
   describe('delete', () => {
@@ -68,7 +75,7 @@ describe('AccountService', () => {
       expect(signInService.signOutEverywhere).toHaveBeenCalledWith(account.id);
       expect(mailer.send).toHaveBeenCalledWith({
         to: 'ana@example.com',
-        deletedOrganizations: ['Solo'],
+        deletedOrganizations: ['Solo', 'Bare'],
       });
       const order = (mock: { mock: { invocationCallOrder: number[] } }) =>
         mock.mock.invocationCallOrder[0]!;
@@ -81,6 +88,47 @@ describe('AccountService', () => {
       expect(order(signInService.signOutEverywhere)).toBeLessThan(
         order(mailer.send),
       );
+    });
+
+    it('CA-26: deletes the file of the photo of the row deleted and those of the logos of the organizations deleted, after the writes', async () => {
+      // The session's copy of the account, older than the row.
+      await service.delete(
+        { ...account, photoKey: 'photos/stale.webp' },
+        PASSWORD,
+      );
+
+      expect(images.discard).toHaveBeenCalledExactlyOnceWith([
+        'photos/ana.webp',
+        'logos/solo.webp',
+        null,
+      ]);
+      const order = (mock: { mock: { invocationCallOrder: number[] } }) =>
+        mock.mock.invocationCallOrder[0]!;
+      expect(order(signInService.signOutEverywhere)).toBeLessThan(
+        order(images.discard),
+      );
+    });
+
+    it('mails even when a file is not deleted, and deletes the files even when the mail fails', async () => {
+      const log = vi
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => {});
+      mailer.send.mockRejectedValue(new Error('SMTP down'));
+
+      await expect(service.delete(account, PASSWORD)).resolves.toBeUndefined();
+
+      expect(images.discard).toHaveBeenCalledOnce();
+      expect(mailer.send).toHaveBeenCalledOnce();
+      log.mockRestore();
+    });
+
+    it('deletes no file when the account is gone already', async () => {
+      users.delete.mockResolvedValue(undefined);
+
+      await expect(service.delete(account, PASSWORD)).rejects.toThrow();
+
+      expect(images.discard).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
 
     it('writes nothing and mails nothing for a wrong password', async () => {
@@ -105,6 +153,7 @@ describe('AccountService', () => {
 
       expect(users.delete).not.toHaveBeenCalled();
       expect(mailer.send).not.toHaveBeenCalled();
+      expect(images.discard).not.toHaveBeenCalled();
     });
 
     it('logs a failure to mail, with the id and not the email, and resolves', async () => {

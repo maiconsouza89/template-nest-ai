@@ -12,7 +12,7 @@ import {
   signIn,
 } from './create-test-app.js';
 import { bucketDown } from './storage/bucket-down.js';
-import { BLUE, colorAt, halves, solid } from './storage/images.js';
+import { BLUE, colorAt, download, halves, solid } from './storage/images.js';
 import { testStorageConfig } from './storage/test-storage.js';
 
 const INVALID_IMAGE = {
@@ -22,17 +22,6 @@ const INVALID_IMAGE = {
   detail: 'The image must be a JPEG, PNG or WebP file of up to 2 MB',
   instance: '/api/v1/users/me/photo',
 };
-
-/** Downloads a URL the way a browser does: without the session. */
-async function download(url: string) {
-  const res = await fetch(url);
-  return {
-    status: res.status,
-    contentType: res.headers.get('content-type'),
-    cacheControl: res.headers.get('cache-control'),
-    body: Buffer.from(await res.arrayBuffer()),
-  };
-}
 
 describe('Account photo (e2e)', () => {
   let app: NestNodeApplication;
