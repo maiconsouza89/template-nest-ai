@@ -35,3 +35,5 @@
 {"ts": "2026-12-18T16:48:45Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-016 (pergunta)"}
 {"ts": "2026-12-18T16:48:58Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-015 set destination=A"}
 {"ts": "2026-12-18T16:48:58Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-016 set single_worktree=main"}
+{"ts": "2026-12-18T16:49:00Z", "event": "worktree", "spec": "007-layout-moderno", "task": "01-design", "commit": "14a80af02e6a828ed931d874d3f99ff3267f599c", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai (spec/007-layout-moderno)"}
+{"ts": "2026-12-18T16:49:00Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "01-design", "round": 1, "commit": "14a80af02e6a828ed931d874d3f99ff3267f599c", "detail": "implement"}
