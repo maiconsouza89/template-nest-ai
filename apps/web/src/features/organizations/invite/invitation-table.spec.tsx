@@ -11,6 +11,7 @@ const EVA: Invitation = {
     id: '0198c0de-0000-7000-8000-000000000001',
     email: 'ana@example.com',
     name: null,
+    photoUrl: null,
   },
   expiresAt: '2026-12-22T12:00:00.000Z',
 };
@@ -23,6 +24,7 @@ const FELIPE: Invitation = {
     id: '0198c0de-0000-7000-8000-000000000002',
     email: 'bia@example.com',
     name: 'Bia Lima',
+    photoUrl: null,
   },
 };
 

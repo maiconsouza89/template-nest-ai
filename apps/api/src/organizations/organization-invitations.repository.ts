@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, asc, eq, getColumns, gt, inArray, lte, sql } from 'drizzle-orm';
 import type { DatabaseAdapter } from '../database/database.js';
 import { type Page, type PageParams, toPage } from '../database/page.js';
-import { users } from '../users/users.table.js';
+import { type Person, users } from '../users/users.table.js';
 import {
   type Invitation,
   type InvitationRole,
@@ -27,7 +27,7 @@ export type InvitationPreview = Pick<
  * once their account is deleted.
  */
 export type InvitationWithInviter = Invitation & {
-  inviter: { id: string; email: string; name: string | null } | null;
+  inviter: Person | null;
 };
 
 // An invitation is pending until it expires, at the instant it expires.
@@ -82,7 +82,12 @@ export class OrganizationInvitationsRepository {
     const rows = await this.txHost.tx
       .select({
         ...getColumns(organizationInvitations),
-        inviter: { id: users.id, email: users.email, name: users.name },
+        inviter: {
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          photoKey: users.photoKey,
+        },
       })
       .from(organizationInvitations)
       .leftJoin(users, eq(users.id, organizationInvitations.invitedBy))

@@ -3,7 +3,7 @@
 // Explained in docs/api/reference/arquitetura.md.
 
 // Infrastructure modules. Every other folder of src/ is a feature.
-const INFRA = 'config|database|http|mail|health';
+const INFRA = 'config|database|http|mail|health|storage';
 const FEATURE = `^src/(?!(?:${INFRA})/)([^/]+)/`;
 
 // Test code: unit specs beside the code, the suites in test/, Vitest configs.
@@ -34,7 +34,7 @@ module.exports = {
     {
       name: 'infra-not-to-feature',
       comment:
-        'Infrastructure modules (config, database, http, mail, health) do not know the features.',
+        'Infrastructure modules (config, database, http, mail, health, storage) do not know the features.',
       severity: 'error',
       from: { path: `^src/(${INFRA})/` },
       to: { path: FEATURE },

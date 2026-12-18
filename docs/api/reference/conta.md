@@ -1,8 +1,8 @@
 # Conta
 
-Referência da feature `account`: as rotas com que a conta logada cuida da própria segurança, todas sob `/users/me`. Ela troca a senha, vê e encerra as sessões e exclui a conta. O nome da conta e `GET /users/me` são da feature `users`; veja [Usuários](usuarios.md). O login, o cadastro e a redefinição de senha por link estão em [Autenticação](autenticacao.md).
+Referência da feature `account`: as rotas com que a conta logada cuida da própria segurança, todas sob `/users/me`. Ela troca a senha, vê e encerra as sessões e exclui a conta. O nome e a foto da conta e `GET /users/me` são da feature `users`; veja [Usuários](usuarios.md). O login, o cadastro e a redefinição de senha por link estão em [Autenticação](autenticacao.md).
 
-A feature não tem tabela nem repositório: usa os arquivos públicos de `auth`, `users` e `organizations` e os services do `@nestjs/authentication`. Nenhuma feature a importa.
+A feature não tem tabela nem repositório: usa os arquivos públicos de `auth`, `users` e `organizations`, o `ImageStorageService` de `storage` e os services do `@nestjs/authentication`. Nenhuma feature a importa.
 
 ## Rotas
 
@@ -139,13 +139,14 @@ O que a exclusão faz:
 
 | Efeito | Detalhe |
 |---|---|
-| Exclui as organizações de uma integrante só | Com as tarefas e os convites delas. |
+| Exclui as organizações de uma integrante só | Com as tarefas e os convites delas, e o arquivo do logo de cada uma. |
 | Tira a conta das outras organizações | A organização, as tarefas e os convites ficam. |
 | Deixa as tarefas sem a pessoa | `author` fica `null` nas que a conta criou, e `assignee`, nas que ela fazia; veja [Tarefas](tarefas.md#quando-um-membro-sai). |
 | Deixa os convites que a conta enviou | Com `invitedBy: null`; os links continuam valendo. Veja [Convidar](organizacoes.md#convidar). |
 | Apaga a conta | O email fica livre para um cadastro novo. |
 | Termina as sessões | Todas, de todos os navegadores. |
 | Avisa por email | "Sua conta foi excluída", para o endereço que a conta tinha; veja [O email da exclusão](#o-email-da-exclusão). |
+| Apaga os arquivos | A foto da conta e o logo de cada organização excluída junto saem do bucket; veja [Os arquivos da exclusão](#os-arquivos-da-exclusão). |
 
 - **A senha é conferida antes de a transação abrir**, por `AuthService.confirmPassword`: o hash é lento, e a transação segura uma conexão enquanto está aberta.
 - **Tudo ou nada.** A saída das organizações (`OrganizationsService.leaveAllForDeletion`), o `DELETE` da conta (`UsersService.delete`) e o fim das sessões (`SignInService.signOutEverywhere`) rodam num único `@Transactional()`, o `writeDeletion` do `AccountService`. O `DrizzleSessionStore` grava pela transação: as sessões terminam com a conta, ou ficam com ela.
@@ -154,6 +155,13 @@ O que a exclusão faz:
 - **A exclusão é definitiva:** não há lixeira nem prazo para desfazer, e a API não guarda cópia da conta.
 - A conta com o email não verificado também se exclui.
 - O administrador do sistema se exclui como qualquer conta. Outro é criado promovendo uma conta que existe; veja [Usuários](usuarios.md#comando-userspromote).
+
+### Os arquivos da exclusão
+
+A transação da exclusão devolve as chaves que as linhas apagadas tinham: a da foto, lida da linha da conta excluída, e não da conta da sessão, que pode ser mais velha que uma foto enviada no meio, e a do logo de cada organização excluída junto (`DeletedOrganization`). Depois do commit e da tentativa de envio do email, o `AccountService` as entrega a `ImageStorageService.discard`, que apaga os arquivos ao mesmo tempo.
+
+- **Os arquivos saem depois do email.** Um bucket que não responde atrasaria o aviso; ele só atrasa a resposta.
+- **A falha ao apagar não muda nada.** O arquivo que o bucket não apaga vai para o log, com a chave, os outros saem, a conta continua excluída e a resposta é o 204. Veja [Armazenamento](armazenamento.md#falhas-do-bucket).
 
 ### O email da exclusão
 
@@ -191,14 +199,14 @@ Cada chamada custa um hash de senha e é uma tentativa de adivinhar a senha da c
 |---|---|---|
 | `apps/api/src/account/user-agent.spec.ts` | Unitário | Cada navegador e cada sistema, a ordem das regras e o que não é reconhecido. |
 | `apps/api/src/account/account-sessions.service.spec.ts` | Unitário | A ordem da lista, com a sessão da requisição primeiro, e os dois erros de encerrar. |
-| `apps/api/src/account/account.service.spec.ts` | Unitário | A exclusão: o que ela chama e o email com os nomes das organizações; a senha errada e o bloqueio, que não gravam nem enviam nada; a falha do email no log, com o `userId` e sem o endereço. |
+| `apps/api/src/account/account.service.spec.ts` | Unitário | A exclusão: o que ela chama, o email com os nomes das organizações e os arquivos da foto da linha excluída e dos logos; a senha errada e o bloqueio, que não gravam nem enviam nada; a falha do email no log, com o `userId` e sem o endereço. |
 | `apps/api/src/auth/session-metadata.spec.ts` | Unitário | O user agent cortado em 512 caracteres e o que a requisição não traz. |
 | `apps/api/src/auth/auth.service.spec.ts` | Unitário | A troca de senha: a ordem dos passos, a senha errada, a conta sem credenciais, o hash trocado por outra requisição e a sessão que terminou no meio; e o `confirmPassword`. |
 | `apps/api/src/users/users.repository.int-spec.ts` | Integração | `replacePasswordHash`, com duas trocas em corrida, e `delete`. |
 | `apps/api/src/organizations/organizations.service.int-spec.ts` | Integração | `leaveAllForDeletion`, com as corridas; veja [Organizações](organizacoes.md#testes). |
 | `apps/api/test/account-password.e2e-spec.ts` | E2E | A troca: o cookie novo, as outras sessões encerradas, o email, o 422 que não muda nada, o 400, o 401 e o 429 na 11ª chamada, de endereços diferentes. |
 | `apps/api/test/account-sessions.e2e-spec.ts` | E2E | A lista, com o navegador e o sistema; encerrar uma sessão e as outras; o 400 `current_session`, o 404 e o 400 do ID malformado; a sessão sem user agent guardado. |
-| `apps/api/test/account-deletion.e2e-spec.ts` | E2E | A prévia; a exclusão, com o que fica e o que vai; o 409 `sole_owner` e o 422, que não mudam nada; o email, com e sem organizações, e a falha do envio; as sessões encerradas; o email livre para um cadastro novo; o 429. |
+| `apps/api/test/account-deletion.e2e-spec.ts` | E2E | A prévia; a exclusão, com o que fica e o que vai, inclusive os arquivos da foto e do logo da organização excluída junto, no RustFS do container; o 409 `sole_owner` e o 422, que não mudam nada; o email, com e sem organizações, e a falha do envio; as sessões encerradas; o email livre para um cadastro novo; o 429. |
 
 Os e2e de limite sobem a aplicação com o `ThrottlerGuard` de verdade, que os outros testes desligam.
 
@@ -206,12 +214,12 @@ Os e2e de limite sobem a aplicação com o `ThrottlerGuard` de verdade, que os o
 
 | Arquivo | Papel |
 |---|---|
-| `apps/api/src/account/account.module.ts` | `AccountModule`: importa o `AuthModule`, o `OrganizationsModule` e o `UsersModule`, e registra os três controllers, os dois services e o mailer. |
+| `apps/api/src/account/account.module.ts` | `AccountModule`: importa o `AuthModule`, o `OrganizationsModule`, o `UsersModule` e o `AppStorageModule`, e registra os três controllers, os dois services e o mailer. |
 | `apps/api/src/account/account-password.controller.ts` | `POST /users/me/password`. |
 | `apps/api/src/account/account-sessions.controller.ts` | As três rotas de `/users/me/sessions`. |
 | `apps/api/src/account/account-deletion.controller.ts` | `GET /users/me/deletion` e `DELETE /users/me`. |
 | `apps/api/src/account/account-sessions.service.ts` | `AccountSessionsService`: a lista ordenada e os encerramentos, pelo `SessionService` do pacote. |
-| `apps/api/src/account/account.service.ts` | `AccountService`: a prévia e a exclusão da conta. |
+| `apps/api/src/account/account.service.ts` | `AccountService`: a prévia e a exclusão da conta, com os arquivos dela. |
 | `apps/api/src/account/account-deleted.mailer.ts` | `AccountDeletedMailer`: o email da exclusão. |
 | `apps/api/src/account/account.schemas.ts` | `changePasswordSchema`, `deleteAccountSchema` e `sessionIdSchema`. |
 | `apps/api/src/account/account.mapper.ts` | Os schemas das respostas, com exemplo, `toSessionResponse` e `toAccountDeletionPreviewResponse`. |

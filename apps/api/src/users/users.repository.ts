@@ -109,6 +109,30 @@ export class UsersRepository {
     return updated;
   }
 
+  /**
+   * Writes the key of the photo, `null` for none, and returns the one the
+   * row held; `undefined` when there is no such account. The row stays
+   * locked until the transaction ends, so two writes read the key one after
+   * the other: the file of each previous key is deleted once.
+   */
+  async setPhotoKey(
+    id: string,
+    photoKey: string | null,
+  ): Promise<{ previousKey: string | null; user: User } | undefined> {
+    const [current] = await this.txHost.tx
+      .select({ photoKey: users.photoKey })
+      .from(users)
+      .where(eq(users.id, id))
+      .for('update');
+    if (!current) return undefined;
+    const [user] = await this.txHost.tx
+      .update(users)
+      .set({ photoKey })
+      .where(eq(users.id, id))
+      .returning();
+    return { previousKey: current.photoKey, user };
+  }
+
   async setEmailVerified(id: string, email: string): Promise<boolean> {
     // One conditional write: a link mailed to an address the user has since
     // changed verifies nothing.
@@ -121,15 +145,17 @@ export class UsersRepository {
   }
 
   /**
-   * `false` when there is no such account. Its memberships go, its tasks lose
-   * their author and its invitations who sent them: the foreign keys.
+   * `undefined` when there is no such account. Its memberships go, its tasks
+   * lose their author and its invitations who sent them: the foreign keys.
+   * Resolves the key of the photo the row held, whose file is then the
+   * caller's to delete.
    */
-  async delete(id: string): Promise<boolean> {
-    const deleted = await this.txHost.tx
+  async delete(id: string): Promise<{ photoKey: string | null } | undefined> {
+    const [deleted] = await this.txHost.tx
       .delete(users)
       .where(eq(users.id, id))
-      .returning({ id: users.id });
-    return deleted.length === 1;
+      .returning({ photoKey: users.photoKey });
+    return deleted;
   }
 
   async setRoleByEmail(

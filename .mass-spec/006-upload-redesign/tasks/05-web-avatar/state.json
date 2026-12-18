@@ -1,0 +1,10 @@
+{
+  "task": "05-web-avatar",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "0b7b50ac046e0de4e0752231d2278bf829a4f96e"
+  },
+  "proposals": [],
+  "last_return": "Commit 0b7b50a: PersonAvatar e OrganizationAvatar com AvatarImage (alt vazio), OrganizationAvatar recebe organization, logoUrl/photoUrl passados nas features, API falsa com /__images e os controles; checks todos 0 (web e2e 425). Desvios: testes dos controles em list-members/list-organizations.api.spec.ts; falha prévia de CA-45/46 não observada (modo serial); pnpm install na worktree. Frames 104:266 e 426:16813 conferidos."
+}

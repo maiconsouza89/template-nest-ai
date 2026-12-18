@@ -2,6 +2,8 @@
 export interface ActiveOrganization {
   id: string;
   name: string;
+  /** The URL of its logo, `null` without one. */
+  logoUrl: string | null;
 }
 
 /** What the organizations of the account and the cookie say of the active one. */

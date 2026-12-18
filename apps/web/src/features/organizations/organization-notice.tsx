@@ -7,6 +7,8 @@ import {
   INVITATION_CANCELLED_NOTICE,
   INVITATION_RESENT_NOTICE,
   INVITATION_SENT_NOTICE,
+  LOGO_REMOVED_NOTICE,
+  LOGO_SAVED_NOTICE,
   MEMBER_REMOVED_NOTICE,
   ORGANIZATION_CREATED_NOTICE,
   ORGANIZATION_SAVED_NOTICE,
@@ -65,6 +67,10 @@ export function noticeOf(query: Query): Notice | null {
     }
     case ORGANIZATION_SAVED_NOTICE:
       return { variant: 'success', text: 'Organização salva' };
+    case LOGO_SAVED_NOTICE:
+      return { variant: 'success', text: 'Logo salvo' };
+    case LOGO_REMOVED_NOTICE:
+      return { variant: 'success', text: 'Logo removido' };
     case INVITATION_CANCELLED_NOTICE:
       return email
         ? { variant: 'success', text: `Convite para ${email} cancelado` }

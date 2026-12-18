@@ -1,9 +1,10 @@
 import type { TestingModule } from '@nestjs/testing';
+import { TransactionHost } from '@nestjs-cls/transactional';
 import {
   createTestDatabaseModule,
   testDatabase,
 } from '../../test/database/postgres-database.js';
-import type { Database } from '../database/database.js';
+import type { Database, DatabaseAdapter } from '../database/database.js';
 import { EmailAlreadyRegisteredError } from './users.errors.js';
 import { type NewUser, UsersRepository } from './users.repository.js';
 import { users } from './users.table.js';
@@ -43,6 +44,7 @@ describe('UsersRepository', () => {
         passwordHash: 'hash',
         emailVerified: false,
         role: 'user',
+        photoKey: null,
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
       });
@@ -160,6 +162,70 @@ describe('UsersRepository', () => {
     });
   });
 
+  describe('setPhotoKey', () => {
+    it('writes the key of that user only, and resolves with the previous one', async () => {
+      const ana = await create('ana@example.com');
+      const bia = await create('bia@example.com');
+
+      const first = await repository.setPhotoKey(ana.id, 'photos/a.webp');
+      const second = await repository.setPhotoKey(ana.id, 'photos/b.webp');
+      const removed = await repository.setPhotoKey(ana.id, null);
+
+      expect(first).toEqual({
+        previousKey: null,
+        user: {
+          ...ana,
+          photoKey: 'photos/a.webp',
+          updatedAt: expect.any(Date),
+        },
+      });
+      expect(second?.previousKey).toBe('photos/a.webp');
+      expect(removed).toMatchObject({
+        previousKey: 'photos/b.webp',
+        user: { photoKey: null },
+      });
+      await expect(repository.findById(bia.id)).resolves.toEqual(bia);
+    });
+
+    it('resolves with undefined when there is no such user', async () => {
+      await expect(
+        repository.setPhotoKey(NO_SUCH_ID, 'photos/a.webp'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('makes two writes in transactions at once read the key one after the other', async () => {
+      const { id } = await create('ana@example.com');
+      const txHost =
+        module.get<TransactionHost<DatabaseAdapter>>(TransactionHost);
+      let commitFirst!: () => void;
+      const firstHeld = new Promise<void>((resolve) => (commitFirst = resolve));
+      let firstWritten!: () => void;
+      const written = new Promise<void>((resolve) => (firstWritten = resolve));
+
+      const first = txHost.withTransaction(async () => {
+        const result = await repository.setPhotoKey(id, 'photos/a.webp');
+        firstWritten();
+        await firstHeld;
+        return result;
+      });
+      await written;
+      let secondDone = false;
+      const second = txHost
+        .withTransaction(() => repository.setPhotoKey(id, 'photos/b.webp'))
+        .finally(() => (secondDone = true));
+      // The second waits on the row the first holds.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(secondDone).toBe(false);
+      commitFirst();
+
+      await expect(first).resolves.toMatchObject({ previousKey: null });
+      await expect(second).resolves.toMatchObject({
+        previousKey: 'photos/a.webp',
+        user: { photoKey: 'photos/b.webp' },
+      });
+    });
+  });
+
   describe('setPasswordHash', () => {
     it('replaces the hash of that user only', async () => {
       const ana = await create('ana@example.com');
@@ -230,16 +296,22 @@ describe('UsersRepository', () => {
   });
 
   describe('delete', () => {
-    it('deletes that user only, and resolves false once they are gone', async () => {
+    it('deletes that user only, resolving the key of their photo, and undefined once they are gone', async () => {
       const ana = await create('ana@example.com');
       const bia = await create('bia@example.com');
+      await repository.setPhotoKey(ana.id, 'photos/ana.webp');
 
-      await expect(repository.delete(ana.id)).resolves.toBe(true);
+      await expect(repository.delete(ana.id)).resolves.toEqual({
+        photoKey: 'photos/ana.webp',
+      });
 
       await expect(repository.findById(ana.id)).resolves.toBeUndefined();
       await expect(repository.findById(bia.id)).resolves.toEqual(bia);
-      await expect(repository.delete(ana.id)).resolves.toBe(false);
-      await expect(repository.delete(NO_SUCH_ID)).resolves.toBe(false);
+      await expect(repository.delete(ana.id)).resolves.toBeUndefined();
+      await expect(repository.delete(NO_SUCH_ID)).resolves.toBeUndefined();
+      await expect(repository.delete(bia.id)).resolves.toEqual({
+        photoKey: null,
+      });
     });
   });
 });

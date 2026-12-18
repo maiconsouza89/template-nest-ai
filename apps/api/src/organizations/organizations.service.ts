@@ -6,6 +6,10 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { organizationsConfig } from '../config/organizations.config.js';
 import type { Page, PageParams } from '../database/page.js';
 import {
+  ImageStorageService,
+  type SavedImageKey,
+} from '../storage/image-storage.service.js';
+import {
   type NewUser,
   normalizeEmail,
   personLabel,
@@ -56,6 +60,13 @@ export interface NamedOrganization {
   name: string;
 }
 
+/** An organization deleted with an account, for what follows the commit. */
+export interface DeletedOrganization {
+  name: string;
+  /** The key of its logo: its file is the caller's to delete. */
+  logoKey: string | null;
+}
+
 /** What deleting an account would do to its organizations. */
 export interface AccountDeletionPreview {
   /** Where it is the only owner, with other members: they block it. */
@@ -98,6 +109,7 @@ export class OrganizationsService {
     private readonly authorization: AuthorizationService,
     private readonly invitationMailer: OrganizationInvitationMailer,
     private readonly membershipMailer: OrganizationMembershipMailer,
+    private readonly images: ImageStorageService,
     @Inject(organizationsConfig.KEY)
     private readonly config: ConfigType<typeof organizationsConfig>,
   ) {}
@@ -171,6 +183,35 @@ export class OrganizationsService {
     await this.organizations.rename(organizationId, name);
     // Locked: the organization the membership was found in is still there.
     return (await this.organizations.findForMember(organizationId, user.id))!;
+  }
+
+  /**
+   * Stores `image` as the logo of the organization, in place of the one it
+   * had, whose file is deleted: for an owner or an admin. Who may is checked
+   * before the image reaches the bucket, and again with the organization
+   * locked. Throws `InvalidImageError` for a file that is no JPEG, PNG or
+   * WebP.
+   */
+  async setLogo(
+    user: UserAccount,
+    organizationId: string,
+    image: Buffer,
+  ): Promise<MemberOrganization> {
+    await this.authorizeLogo(user, organizationId);
+    return this.images.replace('logo', image, (key) =>
+      this.writeLogoKey(user, organizationId, key),
+    );
+  }
+
+  /** Takes the logo away, if any, and deletes its file. */
+  async removeLogo(
+    user: UserAccount,
+    organizationId: string,
+  ): Promise<MemberOrganization> {
+    await this.authorizeLogo(user, organizationId);
+    return this.images.remove((key) =>
+      this.writeLogoKey(user, organizationId, key),
+    );
   }
 
   async listMembers(
@@ -262,10 +303,21 @@ export class OrganizationsService {
 
   /**
    * Deletes the organization for good, with its members, tasks and
-   * invitations. A change waiting on the lock then finds it gone: 404.
+   * invitations, then the file of its logo. A change waiting on the lock then
+   * finds it gone: 404.
    */
-  @Transactional()
   async delete(user: UserAccount, organizationId: string): Promise<void> {
+    const logoKey = await this.writeOrganizationDeletion(user, organizationId);
+    await this.images.discard([logoKey]);
+  }
+
+  // The part of `delete` that writes, in a transaction that ends before the
+  // file of the logo is deleted. Resolves the key of the logo.
+  @Transactional()
+  private async writeOrganizationDeletion(
+    user: UserAccount,
+    organizationId: string,
+  ): Promise<string | null> {
     const { membership } = await this.lockedOrganization(user, organizationId);
     await this.authorization.authorize(
       OrganizationsPolicy,
@@ -278,7 +330,8 @@ export class OrganizationsService {
     // the cascade, which would lock the organization against it.
     await this.invitations.deleteAllOf(organizationId);
     // Locked: the organization the membership was found in is still there.
-    await this.organizations.delete(organizationId);
+    const deleted = (await this.organizations.delete(organizationId))!;
+    return deleted.logoKey;
   }
 
   /** Any member leaves, unless they are its last owner. */
@@ -307,13 +360,15 @@ export class OrganizationsService {
    * account: the ones they are the only member of are deleted, with their
    * tasks and invitations; they leave the others, and the invitations they
    * sent stay. Rejects with `SoleOwnerError`, and writes nothing, when they
-   * are the only owner of one with other members. Resolves the names of the
-   * organizations deleted. Run it in the transaction that deletes the
-   * account, so the locks hold until the account is gone.
+   * are the only owner of one with other members. Resolves the organizations
+   * deleted, with the keys of their logos: delete the files with
+   * `ImageStorageService.discard` once that is committed. Run it in the
+   * transaction that deletes the account, so the locks hold until the
+   * account is gone.
    */
   @Transactional()
-  async leaveAllForDeletion(user: UserAccount): Promise<string[]> {
-    const deleted: string[] = [];
+  async leaveAllForDeletion(user: UserAccount): Promise<DeletedOrganization[]> {
+    const deleted: DeletedOrganization[] = [];
     // By id: two deletions at once lock in the same order, and do not
     // deadlock.
     for (const { id } of await this.organizations.findAllForMember(user.id)) {
@@ -329,8 +384,8 @@ export class OrganizationsService {
         // Locked, and still a member: never `undefined`.
         organization = (await this.organizations.findForMember(id, user.id))!;
         if (goesWithDeletion(organization)) {
-          await this.organizations.delete(id);
-          deleted.push(organization.name);
+          const { logoKey } = (await this.organizations.delete(id))!;
+          deleted.push({ name: organization.name, logoKey });
           continue;
         }
       }
@@ -389,7 +444,12 @@ export class OrganizationsService {
     // Whoever invites is the caller.
     return {
       ...invitation,
-      inviter: { id: user.id, email: user.email, name: user.name },
+      inviter: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        photoKey: user.photoKey,
+      },
     };
   }
 
@@ -590,6 +650,46 @@ export class OrganizationsService {
       user.id,
     ))!;
     return { organization, newOwnerEmail: member.email };
+  }
+
+  // Writes the key of the logo, in a transaction of its own, after the image
+  // reached the bucket: the role is checked again under the lock, since it
+  // may have changed meanwhile. A refusal here deletes the new file.
+  @Transactional()
+  private async writeLogoKey(
+    user: UserAccount,
+    organizationId: string,
+    key: string | null,
+  ): Promise<SavedImageKey<MemberOrganization>> {
+    await this.authorizeLogo(user, organizationId, 'locked');
+    // Locked: the organization the membership was found in is still there.
+    const { previousKey } = (await this.organizations.setLogoKey(
+      organizationId,
+      key,
+    ))!;
+    return {
+      previousKey,
+      saved: (await this.organizations.findForMember(organizationId, user.id))!,
+    };
+  }
+
+  // The logo is part of how the organization shows, as its name: whoever may
+  // rename it may change it. `locked` takes the lock first, inside a
+  // transaction.
+  private async authorizeLogo(
+    user: UserAccount,
+    organizationId: string,
+    locked?: 'locked',
+  ): Promise<void> {
+    const membership = locked
+      ? await this.lockedMembership(user, organizationId)
+      : await this.membership(user.id, organizationId);
+    await this.authorization.authorize(
+      OrganizationsPolicy,
+      'rename',
+      user,
+      membership,
+    );
   }
 
   // Deletes the pending invitation of the token, when it is for `email`, and

@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { personSchema } from '../users/users.mapper.js';
+import {
+  type ImageUrl,
+  imageUrlSchema,
+  PHOTO_URL_EXAMPLE,
+  personSchema,
+  photoUrlSchema,
+  toPersonResponse,
+} from '../users/users.mapper.js';
 import type {
   InvitationPreview,
   InvitationWithInviter,
@@ -18,6 +25,7 @@ export const organizationResponseSchema = z
   .object({
     id: z.uuid(),
     name: z.string(),
+    logoUrl: imageUrlSchema('logo', 'it'),
     role: organizationRoleSchema.describe("The caller's role in it."),
     memberCount: z
       .int()
@@ -35,6 +43,7 @@ export const organizationResponseSchema = z
     example: {
       id: '0198c0de-0000-7000-8000-000000000010',
       name: 'Acme',
+      logoUrl: null,
       role: 'owner',
       memberCount: 3,
       ownerCount: 2,
@@ -49,6 +58,7 @@ export const memberResponseSchema = z
     userId: z.uuid(),
     email: z.email(),
     name: personSchema.shape.name,
+    photoUrl: photoUrlSchema,
     role: organizationRoleSchema,
     joinedAt: z.iso.datetime().describe('When they joined the organization.'),
   })
@@ -58,6 +68,7 @@ export const memberResponseSchema = z
       userId: '0198c0de-0000-7000-8000-000000000001',
       email: 'ana@example.com',
       name: 'Ana Souza',
+      photoUrl: PHOTO_URL_EXAMPLE,
       role: 'admin',
       joinedAt: '2026-12-01T12:00:00.000Z',
     },
@@ -85,6 +96,7 @@ export const invitationResponseSchema = z
         id: '0198c0de-0000-7000-8000-000000000001',
         email: 'ana@example.com',
         name: 'Ana Souza',
+        photoUrl: PHOTO_URL_EXAMPLE,
       },
       expiresAt: '2026-12-22T12:00:00.000Z',
     },
@@ -116,10 +128,12 @@ export type InvitationPreviewResponse = z.infer<
 // until it is listed here.
 export function toOrganizationResponse(
   organization: MemberOrganization,
+  imageUrl: ImageUrl,
 ): OrganizationResponse {
   return {
     id: organization.id,
     name: organization.name,
+    logoUrl: imageUrl(organization.logoKey),
     role: organization.role,
     memberCount: organization.memberCount,
     ownerCount: organization.ownerCount,
@@ -128,11 +142,15 @@ export function toOrganizationResponse(
   };
 }
 
-export function toMemberResponse(member: Member): MemberResponse {
+export function toMemberResponse(
+  member: Member,
+  imageUrl: ImageUrl,
+): MemberResponse {
   return {
     userId: member.userId,
     email: member.email,
     name: member.name,
+    photoUrl: imageUrl(member.photoKey),
     role: member.role,
     joinedAt: member.joinedAt.toISOString(),
   };
@@ -140,16 +158,14 @@ export function toMemberResponse(member: Member): MemberResponse {
 
 export function toInvitationResponse(
   invitation: InvitationWithInviter,
+  imageUrl: ImageUrl,
 ): InvitationResponse {
   return {
     id: invitation.id,
     email: invitation.email,
     role: invitation.role,
-    invitedBy: invitation.inviter && {
-      id: invitation.inviter.id,
-      email: invitation.inviter.email,
-      name: invitation.inviter.name,
-    },
+    invitedBy:
+      invitation.inviter && toPersonResponse(invitation.inviter, imageUrl),
     expiresAt: invitation.expiresAt.toISOString(),
   };
 }

@@ -9,6 +9,13 @@ import { z } from 'zod';
 import { SESSION_COOKIE_NAME } from '../config/auth.config.js';
 import { problemDetailsSchema } from './problem-details.schema.js';
 
+/** The `content` of an error response: a problem of `ProblemDetails`. */
+export const PROBLEM_DETAILS_CONTENT = {
+  'application/problem+json': {
+    schema: { $ref: '#/components/schemas/ProblemDetails' },
+  },
+};
+
 /** Where Swagger UI is served; its static files are mounted under it. */
 export const OPENAPI_PATH = '/docs';
 
@@ -29,11 +36,7 @@ export function createOpenApiDocument(app: NestNodeApplication): OpenAPIObject {
     .addGlobalResponse({
       status: 'default',
       description: 'Any error, as RFC 9457 problem details.',
-      content: {
-        'application/problem+json': {
-          schema: { $ref: '#/components/schemas/ProblemDetails' },
-        },
-      },
+      content: PROBLEM_DETAILS_CONTENT,
     })
     .build();
   return withProblemDetailsSchema(

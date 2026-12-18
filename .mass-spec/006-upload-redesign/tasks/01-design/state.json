@@ -1,0 +1,10 @@
+{
+  "task": "01-design",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "2d2bdfb2e596ffdbad757fc7c8cf573b3685b516"
+  },
+  "proposals": [],
+  "last_return": "Commit vazio 2d2bdfb; seção Upload no Figma (19 frames 1440, 4 de 390), Avatar com shape, ImageUpload ajustado, Slider e ImageCropper novos. Desvios: sem frames Dark duplicados (modo da página), dois nomes de frame pelo Conventions, ImageUpload reaproveitado, bloco lado a lado no celular, botões no dialog-footer; títulos do diálogo sem fonte no spec."
+}

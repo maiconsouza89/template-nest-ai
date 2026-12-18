@@ -29,6 +29,9 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     emailVerified: boolean('email_verified').notNull().default(false),
     role: text({ enum: USER_ROLES }).notNull().default('user'),
+    // The bucket key of the photo (`photos/<uuid>.webp`); `null` without one.
+    // Responses carry the URL, built from it.
+    photoKey: text('photo_key'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -51,3 +54,6 @@ export const users = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
+
+/** An account inside another resource: an author, a member, who invited. */
+export type Person = Pick<User, 'id' | 'email' | 'name' | 'photoKey'>;

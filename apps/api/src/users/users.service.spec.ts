@@ -1,8 +1,18 @@
+import { InMemoryDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
+import { solid } from '../../test/storage/images.js';
+import { ImageStorageService } from '../storage/image-storage.service.js';
 import { UserNotFoundError } from './users.errors.js';
 import { UsersRepository } from './users.repository.js';
 import { personLabel, UsersService } from './users.service.js';
 import type { User } from './users.table.js';
+
+// `@Transactional()` needs the plugin of a database module; the transaction
+// itself is tested in the integration tests.
+vi.mock('@nestjs-cls/transactional', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@nestjs-cls/transactional')>()),
+  Transactional: () => () => {},
+}));
 
 const user: User = {
   id: '0198c0de-0000-7000-8000-000000000000',
@@ -11,6 +21,7 @@ const user: User = {
   passwordHash: 'hash',
   emailVerified: false,
   role: 'user',
+  photoKey: null,
   createdAt: new Date('2026-01-01T00:00:00Z'),
   updatedAt: new Date('2026-01-01T00:00:00Z'),
 };
@@ -25,7 +36,9 @@ describe('UsersService', () => {
     setEmailVerified: vi.fn<UsersRepository['setEmailVerified']>(),
     setRoleByEmail: vi.fn<UsersRepository['setRoleByEmail']>(),
     setName: vi.fn<UsersRepository['setName']>(),
+    setPhotoKey: vi.fn<UsersRepository['setPhotoKey']>(),
   };
+  const disk = new InMemoryDisk({ publicUrl: 'https://cdn.example.com' });
   let service: UsersService;
 
   beforeAll(async () => {
@@ -33,6 +46,10 @@ describe('UsersService', () => {
       providers: [
         UsersService,
         { provide: UsersRepository, useValue: repository },
+        {
+          provide: ImageStorageService,
+          useValue: new ImageStorageService(disk),
+        },
       ],
     }).compile();
     service = moduleRef.get(UsersService);
@@ -40,6 +57,7 @@ describe('UsersService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    disk.clear();
   });
 
   describe('create', () => {
@@ -153,6 +171,48 @@ describe('UsersService', () => {
       await expect(service.rename(user.id, 'Ana')).rejects.toThrow(
         UserNotFoundError,
       );
+    });
+  });
+
+  describe('setPhoto and removePhoto', () => {
+    let image: Buffer;
+
+    beforeAll(async () => {
+      image = await solid(8, 8).png().toBuffer();
+    });
+
+    it('saves the key of the new photo and deletes the file of the previous one', async () => {
+      await disk.put('photos/old.webp', 'old');
+      repository.setPhotoKey.mockImplementation(async (_id, key) => ({
+        previousKey: 'photos/old.webp',
+        user: { ...user, photoKey: key },
+      }));
+
+      const updated = await service.setPhoto(user.id, image);
+
+      expect(updated.photoKey).toMatch(/^photos\/[0-9a-f-]{36}\.webp$/);
+      expect(disk.keys()).toEqual([updated.photoKey]);
+    });
+
+    it('rejects when the account is gone, and deletes the new file', async () => {
+      repository.setPhotoKey.mockResolvedValue(undefined);
+
+      await expect(service.setPhoto(user.id, image)).rejects.toThrow(
+        UserNotFoundError,
+      );
+      expect(disk.keys()).toEqual([]);
+    });
+
+    it('removes the key, and deletes the file', async () => {
+      await disk.put('photos/old.webp', 'old');
+      repository.setPhotoKey.mockResolvedValue({
+        previousKey: 'photos/old.webp',
+        user: { ...user, photoKey: null },
+      });
+
+      await expect(service.removePhoto(user.id)).resolves.toEqual(account);
+      expect(repository.setPhotoKey).toHaveBeenCalledWith(user.id, null);
+      expect(disk.keys()).toEqual([]);
     });
   });
 });

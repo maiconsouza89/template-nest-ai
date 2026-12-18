@@ -8,6 +8,7 @@ const ANA: Member = {
   name: 'Ana Souza',
   role: 'owner',
   joinedAt: '2026-12-01T12:00:00.000Z',
+  photoUrl: null,
 };
 const BIA: Member = {
   userId: '0198c0de-0000-7000-8000-000000000002',
@@ -16,6 +17,7 @@ const BIA: Member = {
   role: 'admin',
   // The 1st in Brazil, the 2nd in UTC.
   joinedAt: '2026-12-02T02:00:00.000Z',
+  photoUrl: null,
 };
 
 const rowOf = (email: string) =>

@@ -44,6 +44,7 @@ Para mudar: `pnpm --filter web dev --port 3001`, ou a variável `PORT`. A conven
 | `turbopack.rules` | `*.css` com o loader `@tailwindcss/turbopack` | O Tailwind CSS 4 no Turbopack, sem `postcss.config.mjs`. |
 | `experimental.agentUpgrade` | `false` | Sem lembretes de upgrade no `next dev` e no `next build`. As versões novas chegam pelo Dependabot. |
 | `experimental.agentFeedback` | `false` | O `next dev` não escreve instruções para agentes prepararem relatos de problemas do Next. |
+| `experimental.serverActions.bodySizeLimit` | `'2mb'` | O corpo de uma Server Action pode ter até 2 MB, e não o 1 MB padrão: o recorte da foto e do logo vai por uma, até os 2 MB que a API aceita. Veja [Envio de imagem](componentes.md#envio-de-imagem). |
 | `agentRules` | padrão (ligado) | O `next dev` mantém o bloco de regras do Next no `apps/web/AGENTS.md`. |
 
 O React Compiler está desligado. As regras dele no ESLint, que vêm no `eslint-config-next`, ficam ativas.

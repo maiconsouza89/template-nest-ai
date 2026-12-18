@@ -11,6 +11,7 @@ import {
   taskResponseSchema,
 } from '../src/tasks/tasks.mapper.js';
 import { createTestApp, PROBLEM_JSON, signIn } from './create-test-app.js';
+import { uploadPhoto } from './storage/images.js';
 
 const NO_SUCH_ID = '0198c0de-0000-7000-8000-000000000000';
 const TASK_NOT_FOUND = { type: '/problems/task_not_found', status: 404 };
@@ -92,6 +93,7 @@ describe('Tasks (e2e)', () => {
     id,
     email,
     name,
+    photoUrl: null,
   });
 
   // Follows `nextCursor` to the end, and gives back the titles in order.
@@ -445,6 +447,18 @@ describe('Tasks (e2e)', () => {
         .expect(200);
 
       expect(res.body.assignee).toEqual(person(member));
+    });
+
+    it('CA-24: gives the photo of the author and of the assignee', async () => {
+      const photoUrl = await uploadPhoto(app, owner.token);
+      const task = await createTask(owner, { assigneeId: owner.id });
+
+      const res = await call('get', `/${task.id}`, member).expect(200);
+
+      expect(photoUrl).toMatch(/\/photos\/[0-9a-f-]{36}\.webp$/);
+      expect(res.body.author).toEqual({ ...person(owner), photoUrl });
+      expect(res.body.assignee).toEqual({ ...person(owner), photoUrl });
+      taskResponseSchema.parse(res.body);
     });
 
     it('CA-04: leaves the tasks of a member who leaves without an assignee, and keeps them as the author', async () => {

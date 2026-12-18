@@ -10,13 +10,20 @@ const ACME: Organization = {
   ownerCount: 1,
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  logoUrl: null,
 };
 
 const nameForm = <form aria-label="Renomear" />;
 
 describe('OrganizationGeneral', () => {
   it('CA-14: shows a member the name as text, and when it was created', () => {
-    render(<OrganizationGeneral organization={ACME} nameForm={nameForm} />);
+    render(
+      <OrganizationGeneral
+        organization={ACME}
+        logo={null}
+        nameForm={nameForm}
+      />,
+    );
 
     expect(screen.getByText('Acme', { exact: true })).toBeDefined();
     expect(screen.queryByRole('form')).toBeNull();
@@ -29,6 +36,7 @@ describe('OrganizationGeneral', () => {
       render(
         <OrganizationGeneral
           organization={{ ...ACME, role }}
+          logo={null}
           nameForm={nameForm}
         />,
       );

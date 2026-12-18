@@ -100,7 +100,7 @@ O `ActiveOrganizationName`, de `active-organization-name.tsx`, fica no topo do m
 
 | Estado | O seletor |
 |---|---|
-| `active` | O botão com as duas primeiras letras do nome no avatar, o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), e o nome, cortado quando é longo, e o nome acessível "Organização ativa: `<nome>`". O menu tem o rótulo "Organizações", as organizações da conta, a ativa marcada (`menuitemradio`), e os itens **Criar organização** e **Gerenciar organizações**. |
+| `active` | O botão com o logo, ou as duas primeiras letras do nome, no avatar, o [`OrganizationAvatar`](componentes.md#pessoas-e-organizações), e o nome, cortado quando é longo, e o nome acessível "Organização ativa: `<nome>`". O menu tem o rótulo "Organizações", as organizações da conta, a ativa marcada (`menuitemradio`), e os itens **Criar organização** e **Gerenciar organizações**. |
 | `none` | O botão com "—" no avatar e "Sem organização", e o nome acessível "Organização ativa: Sem organização". O menu tem só **Criar organização** e **Gerenciar organizações**. |
 | `choose`, `unavailable` ou `signed-out` | Nada. |
 

@@ -14,7 +14,11 @@ export function AccountHeader({ user }: { user: CurrentUser }) {
       <h1 className="sr-only">Sua conta</h1>
       <Person
         size="lg"
-        person={{ email: user.email, name: user.name }}
+        person={{
+          email: user.email,
+          name: user.name,
+          photoUrl: user.photoUrl,
+        }}
         nameEnd={
           user.role === 'admin' && (
             <Badge variant="outline">Administrador do sistema</Badge>

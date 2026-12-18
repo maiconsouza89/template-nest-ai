@@ -6,7 +6,7 @@ Referência das páginas de organizações do web: a lista, a criação e a áre
 |---|---|---|---|
 | Lista | `/organizations` | toda conta com sessão | `loadMoreOrganizationsAction` |
 | Criar organização | `/organizations/new` | toda conta com sessão | `createOrganizationAction` |
-| Aba Geral | `/organizations/<id>` | todo membro | `renameOrganizationAction` |
+| Aba Geral | `/organizations/<id>` | todo membro | `renameOrganizationAction`, `uploadLogoAction` e `removeLogoAction` |
 | Aba Membros | `/organizations/<id>/members` | todo membro | `loadMoreMembersAction`, `changeRoleAction`, `removeMemberAction` e `inviteAction` |
 | Aba Convites | `/organizations/<id>/invitations` | `owner` e `admin` | `inviteAction`, `resendInvitationAction`, `cancelInvitationAction` e `loadMoreInvitationsAction` |
 | Aba Zona de perigo | `/organizations/<id>/danger` | todo membro; transferir e excluir, só `owner` | `leaveOrganizationAction`, `transferOwnershipAction` e `deleteOrganizationAction` |
@@ -21,6 +21,7 @@ O código fica na feature `apps/web/src/features/organizations/`, com um [fluxo]
 | `create/` | O formulário de `/organizations/new` e a conferência da sessão da página. | `createOrganizationAction` |
 | `detail/` | O conteúdo da aba Geral: o nome, em formulário ou em texto, e a data de criação. | — |
 | `rename/` | O formulário do nome, da aba Geral. | `renameOrganizationAction` |
+| `logo/` | O bloco do logo, da aba Geral, e as chamadas de envio e de remoção. | `uploadLogoAction` e `removeLogoAction` |
 | `members/` | A aba Membros: a busca, a tabela, a lista do celular, o menu "⋯" de cada linha e os diálogos de mudar o papel e de remover. | `loadMoreMembersAction`, `changeRoleAction` e `removeMemberAction` |
 | `invite/` | O botão **Convidar**, com o diálogo dele, e a aba Convites: a tabela, a lista do celular, o menu "⋯", o reenvio e o diálogo de cancelar. | `inviteAction`, `resendInvitationAction`, `cancelInvitationAction` e `loadMoreInvitationsAction` |
 | `leave/` | O cartão **Sair da organização**, da Zona de perigo, e os dois diálogos dele. | `leaveOrganizationAction` |
@@ -41,14 +42,14 @@ Na raiz da feature fica o que os fluxos dividem:
 | `organization-name.ts` | O campo Nome, que os formulários de criar e de renomear dividem: `NAME_FIELDS`, o tipo `NameField`, `NAME_LABELS`, `NAME_LIMITS` e `NAME_MESSAGES`. |
 | `organization-problems.ts` | `ORGANIZATION_PROBLEMS`, o tipo `OrganizationActionState`, `refusedState()`, `redirectToArea()` e `redirectIfForbidden()`; veja [Mensagens dos erros da API](#mensagens-dos-erros-da-api) e [Diálogos](#diálogos). |
 | `organization-action-error.tsx` | `OrganizationActionError`, o erro de um formulário ou de um diálogo, com o link **Ir para a conta** quando o email não está verificado. |
-| `organization-dialog-error.tsx` | `DialogError`, o alerta com a recusa da API dentro de um diálogo, o tipo `DialogActionState` e o `INITIAL_DIALOG_STATE`, de um diálogo sem campos. |
+| `organization-dialog-error.tsx` | `OrganizationDialogError`, o alerta com a recusa da API dentro de um diálogo, o tipo `DialogActionState` e o `INITIAL_DIALOG_STATE`, de um diálogo sem campos. |
 | `organization-viewer.ts` | `viewerIdOf()`: o id da conta que vê a página, ou `null` sem sessão ou com `GET /users/me` fora do ar. |
 | `append-page.ts` | `appendPage(shown, page, idOf)`: junta uma página trazida por **Carregar mais** às que já estão na tela, sem repetir item; veja [Carregar mais](#carregar-mais). |
 | `transfer-card-id.ts` | O `TRANSFER_CARD_ID`, o `id` do cartão de transferir, para onde o diálogo de sair leva. O cartão em si, o [`DangerCard`](componentes.md#cartão-da-zona-de-perigo), fica em `src/components/layout/`, porque a área da conta também o usa. |
 
 - **Papéis.** Num badge e numa opção de `Select`, `owner` aparece como "Proprietário", `admin` como "Administrador" e `member` como "Membro" (`roleBadgeLabel()`). Numa frase, em minúsculas (`roleLabel()`).
 - **Datas.** `formatDate()` mostra o dia no Brasil (`America/Sao_Paulo`), como `dd/mm/aaaa`.
-- **Pessoas e avatares.** O membro e quem convidou aparecem pelo `Person`, e a organização, pelo `OrganizationAvatar`, os dois de [`src/components/identity/`](componentes.md#pessoas-e-organizações). Membros e quem convidou aparecem pelo email: a conta ainda não tem nome.
+- **Pessoas e avatares.** O membro e quem convidou aparecem pelo `Person`, com a foto ou as letras, e a organização, pelo `OrganizationAvatar`, com o logo ou as letras, os dois de [`src/components/identity/`](componentes.md#pessoas-e-organizações).
 - **A feature não importa `invitations`, `auth`, `tasks` nem `active-organization`.** Os rótulos "administrador" e "membro" se repetem em `features/invitations/invitation.ts`, de propósito: uma feature não importa outra.
 
 ## Lista
@@ -110,7 +111,7 @@ O campo é o do [rename](#aba-geral), de `organization-name.ts`. A Server Action
 
 | Aba | Caminho | Quem vê | O que tem |
 |---|---|---|---|
-| Geral | `/organizations/<id>` | todos | O nome, que `owner` e `admin` editam, e a data de criação; veja [Aba Geral](#aba-geral). |
+| Geral | `/organizations/<id>` | todos | O logo e o nome, que `owner` e `admin` editam, e a data de criação; veja [Aba Geral](#aba-geral). |
 | Membros | `/organizations/<id>/members` | todos | A tabela de membros, a busca e as ações sobre cada um; veja [Aba Membros](#aba-membros). |
 | Convites | `/organizations/<id>/invitations` | `owner` e `admin` | Os convites pendentes; veja [Aba Convites](#aba-convites). |
 | Zona de perigo | `/organizations/<id>/danger` | todos | Sair, transferir a propriedade e excluir; veja [Aba Zona de perigo](#aba-zona-de-perigo). |
@@ -120,7 +121,7 @@ As peças, do layout à página:
 | Peça | Onde | O que faz |
 |---|---|---|
 | `OrganizationArea` | O `layout.tsx` de `[organizationId]/` | Lê a organização e mostra o cabeçalho e as abas em volta da página. Quando a organização não veio, mostra só a página, que diz por quê. |
-| `OrganizationHeader` | Dentro da área | O avatar com as duas primeiras letras do nome, o nome, no `<h1>`, cortado com reticências quando é longo, e o papel de quem vê, num badge. |
+| `OrganizationHeader` | Dentro da área | O avatar com o logo ou as duas primeiras letras do nome, o nome, no `<h1>`, cortado com reticências quando é longo, e o papel de quem vê, num badge. |
 | `OrganizationTabs` | Dentro da área | Um `<nav>` com o nome "Seções da organização" e um link por aba que o papel vê. A aba da página leva `aria-current="page"`. No celular, as abas rolam para o lado quando não cabem. |
 | `OrganizationTab` | Cada `page.tsx` de aba | Confere a sessão, a organização e o papel; mostra o [aviso da página](#avisos-da-página), entre as abas e o conteúdo, o [aviso sem JavaScript](#sem-javascript), salvo na aba Geral, e o conteúdo, que a página passa como uma função em `children`, com a organização. |
 
@@ -157,11 +158,11 @@ A visibilidade sai só de `organization-abilities.ts`, que espelha a `Organizati
 
 O papel vem de `GET /organizations/<id>`, e não da sessão: o papel da conta na API (`user` ou `admin`) não vale dentro de uma organização.
 
-Um `member` vê o nome, os membros, sem menu em nenhuma linha, e o cartão **Sair da organização**.
+Um `member` vê o logo, sem os botões, o nome, os membros, sem menu em nenhuma linha, e o cartão **Sair da organização**.
 
 ## Aba Geral
 
-`/organizations/<id>`. O conteúdo é o `OrganizationGeneral`, de `detail/organization-general.tsx`, que recebe da página o formulário do nome.
+`/organizations/<id>`. O conteúdo é o `OrganizationGeneral`, de `detail/organization-general.tsx`, que recebe da página o [bloco do logo](#logo-da-organização) e o formulário do nome.
 
 | Quem vê | O que aparece |
 |---|---|
@@ -185,6 +186,32 @@ O campo vem de `organization-name.ts`, na raiz da feature, e é o mesmo de [Cria
 - **O título do alerta** é "Não foi possível salvar o nome"; com erro de campo, "Corrija o campo para salvar o nome".
 - **Salvar fica desabilitado enquanto o nome não muda**, depois que o React assume a página. No HTML do servidor o botão vem habilitado: o formulário funciona sem JavaScript.
 - **Depois de salvar, o formulário é montado de novo**, com o nome novo no campo: a página dá ao formulário o nome como `key`.
+
+### Logo da organização
+
+Acima do nome, o bloco do logo: o `OrganizationLogo`, de `logo/organization-logo.tsx`, sobre o [`ImageUploadBlock`](componentes.md#envio-de-imagem), com o `OrganizationAvatar` no tamanho `xl` e os textos do logo.
+
+| Quem vê | O que o bloco mostra |
+|---|---|
+| `owner` e `admin`, sem logo | O avatar com as letras, **Enviar logo** e a nota "JPEG, PNG ou WebP, até 10 MB.". |
+| `owner` e `admin`, com logo | O avatar com o logo, **Trocar logo**, **Remover** e a nota. |
+| `member` | Só o avatar, com o logo ou as letras, sem botões nem nota. É o `canRename(role)`. |
+| Sem JavaScript | O avatar e "Para enviar uma imagem, ligue o JavaScript do navegador."; o formulário do nome continua funcionando. |
+
+Escolher o arquivo abre o diálogo "Recortar o logo", com a moldura quadrada e o fundo quadriculado: um logo largo cabe inteiro, e a sobra fica transparente. As ações ficam em `logo/actions.ts` e recebem o id da organização ligado pelo bloco (`uploadLogoAction.bind(null, organization.id)`), como os diálogos das outras abas. **Salvar** chama `uploadLogoAction`, que manda o recorte em `PUT /organizations/<id>/logo`, por `logo/upload-logo.api.ts`; **Remover** chama `removeLogoAction`, que chama `DELETE /organizations/<id>/logo`, por `logo/remove-logo.api.ts`.
+
+| Situação | Resultado |
+|---|---|
+| 200 no envio | Vai para a aba Geral com `?notice=logo-saved`: o alerta "Logo salvo", e o logo novo no bloco, no cabeçalho da área e no seletor de organização. |
+| 204 na remoção | Vai para a aba Geral com `?notice=logo-removed`: o alerta "Logo removido", e as letras no lugar do logo. |
+| 422 `invalid_image` | "Use uma imagem JPEG, PNG ou WebP." no diálogo, que fica aberto. |
+| 503 `storage_unavailable` | "Não foi possível salvar a imagem agora. Tente de novo em instantes." no diálogo. |
+| 403 `email_unverified` | "Confirme seu email para mudar a organização." no diálogo. |
+| 403 `forbidden` | Vai para a aba Geral com o aviso "Você não tem mais permissão para isso."; veja [Quando o estado mudou](#quando-o-estado-mudou). |
+| Sem sessão, ou 401 | Vai para o login, com `next` de volta para a aba. |
+| Outra recusa, ou a API não responde | A mensagem do código, no diálogo, ou, na remoção, no lugar da nota. |
+
+O alerta do diálogo tem o título "Não foi possível salvar o logo". As mensagens do diálogo juntam `ORGANIZATION_PROBLEMS` e `IMAGE_PROBLEMS`, de `components/image-upload/image-kind.ts`, as mesmas da foto da conta.
 
 ## Aba Membros
 
@@ -440,7 +467,7 @@ Toda confirmação e todo formulário de ação da área é um diálogo sobre a 
 O padrão, igual em todos:
 
 - **Cada diálogo é um Client Component com uma Server Action**, por `useActionState()`. Enquanto a ação é enviada, o botão que confirma fica desabilitado, com o `Spinner`.
-- **Na recusa, o diálogo continua aberto** e mostra, num alerta, a mensagem que `organization-problems.ts` dá ao código, com o link **Ir para a conta** quando o email não está verificado. Os diálogos de `members/` e o de cancelar um convite montam esse alerta com o `DialogError`; os de `leave/`, `transfer/` e `delete/`, com o `Alert` e o `OrganizationActionError` direto; o de convidar, com o `FormAlert`, por ter um campo que o navegador confere.
+- **Na recusa, o diálogo continua aberto** e mostra, num alerta, a mensagem que `organization-problems.ts` dá ao código, com o link **Ir para a conta** quando o email não está verificado. Os diálogos de `members/` e o de cancelar um convite montam esse alerta com o `OrganizationDialogError`; os de `leave/`, `transfer/` e `delete/`, com o `Alert` e o `OrganizationActionError` direto; o de convidar, com o `FormAlert`, por ter um campo que o navegador confere.
 - **No sucesso, a ação redireciona para a aba com `?notice=`**, pelo `organizationTabPath()`, e o aviso aparece entre as abas e o conteúdo. A aba lida de novo fecha o diálogo.
 - **A recusa que diz que a página envelheceu também redireciona:** `forbidden`, e o alvo que não existe mais; veja [Quando o estado mudou](#quando-o-estado-mudou).
 - **O título e a pergunta são montados com dados da API**, o email e o nome que a página leu, e nunca com a query string.
@@ -458,6 +485,8 @@ Uma ação que deu certo redireciona para a página com o nome do aviso na query
 | `/organizations?notice=organization-deleted&name=<nome>` | "`<nome>` foi excluída" | `deleteOrganizationAction` |
 | `/organizations/<id>?notice=organization-created&name=<nome>` | "Organização `<nome>` criada" | `createOrganizationAction` |
 | `/organizations/<id>?notice=organization-saved` | "Organização salva" | `renameOrganizationAction` |
+| `/organizations/<id>?notice=logo-saved` | "Logo salvo" | `uploadLogoAction` |
+| `/organizations/<id>?notice=logo-removed` | "Logo removido" | `removeLogoAction` |
 | `/organizations/<id>/members?notice=role-changed&email=<email>` | "Papel de `<email>` alterado" | `changeRoleAction` |
 | `/organizations/<id>/members?notice=member-removed&email=<email>` | "`<email>` foi removido da organização" | `removeMemberAction` |
 | `/organizations/<id>/members?notice=invitation-sent&email=<email>`, ou em `/invitations` | "Convite enviado para `<email>`" | `inviteAction`, para a aba de onde o diálogo foi aberto |
@@ -499,7 +528,7 @@ O papel de quem vê, um membro ou um convite podem mudar entre abrir a página e
 
 | Recusa | Quem a recebe | Para onde vai |
 |---|---|---|
-| 403 `forbidden` | Renomear, mudar papel, remover, convidar, reenviar, cancelar um convite, transferir e excluir | A aba Geral, com "Você não tem mais permissão para isso." e o papel de agora no cabeçalho. É o `redirectIfForbidden()`. |
+| 403 `forbidden` | Renomear, enviar e remover o logo, mudar papel, remover, convidar, reenviar, cancelar um convite, transferir e excluir | A aba Geral, com "Você não tem mais permissão para isso." e o papel de agora no cabeçalho. É o `redirectIfForbidden()`. |
 | 404 `member_not_found` | Mudar papel e remover | A aba Membros, com "`<email>` não está mais na organização." |
 | 404 `member_not_found` e 409 `already_owner` | Transferir | A aba Zona de perigo, com a mensagem do código e os candidatos de agora. |
 | 404 `invitation_not_found` | Cancelar um convite | A aba Convites, com "O convite não existe mais." |
@@ -532,7 +561,7 @@ As três listas usam a [paginação por cursor](../../api/reference/banco-de-dad
 |---|---|
 | `/organizations` | Só "Para ver e gerir as organizações, ligue o JavaScript do navegador.", num `<noscript>` fora do `<Suspense>`: a lista depende da API e chega por streaming, como [`/verify-email`](paginas-de-conta.md#verificar-o-email). |
 | `/organizations/new` | O formulário funciona: ele não depende da API, fica fora do `<Suspense>`, no HTML pré-renderizado, e não tem `<noscript>`. A Server Action confere a sessão antes de chamar a API. |
-| Aba Geral | O cabeçalho, as abas, o nome e a data aparecem, e o formulário do nome funciona, com o botão **Salvar** habilitado. Não há aviso. |
+| Aba Geral | O cabeçalho, as abas, o logo, o nome e a data aparecem, e o formulário do nome funciona, com o botão **Salvar** habilitado. O bloco do logo pede o JavaScript, sem os botões; não há o aviso da área. |
 | Abas Membros, Convites e Zona de perigo | O cabeçalho, as abas e as listas aparecem, com "Para gerenciar a organização, ligue o JavaScript do navegador." acima do conteúdo, num `<noscript>` (`OrganizationNoScript`). Os botões e os menus "⋯" aparecem e não fazem nada: os diálogos são componentes do navegador. **Carregar mais** também não funciona; a busca dos membros, um formulário `GET`, funciona. |
 | "Organização não encontrada" | A página sai em branco; veja [Área da organização](#área-da-organização). |
 
@@ -548,6 +577,7 @@ A área aparece sem JavaScript porque é uma [rota bloqueante](arquitetura.md#ro
 | A leitura da organização da área, quem vê a página, o cabeçalho, as mensagens (com o mapa de `problems`), os avisos e a junção das páginas | `read-organization.spec.ts`, `organization-viewer.spec.ts`, `organization-header.spec.tsx`, `organization-problems.spec.ts`, `organization-notice.spec.tsx`, `list/organization-list-notice.spec.ts` e `append-page.spec.ts` |
 | A lista: a view, a tabela, a lista do celular e **Carregar mais** | `list/organization-list-view.spec.tsx`, `list/organization-table.spec.tsx`, `list/organization-cards.spec.tsx` e `list/organization-list-items.spec.tsx` |
 | A aba Geral para cada papel | `detail/organization-general.spec.tsx` |
+| O bloco do logo para cada papel, as ações e as chamadas | `logo/organization-logo.spec.tsx`, `logo/logo-actions.spec.ts`, `logo/upload-logo.api.spec.ts` e `logo/remove-logo.api.spec.ts` |
 | A aba Membros: a busca da URL, o que o menu oferece, a view, a tabela, a lista do celular e o diálogo do papel | `members/member-list-query.spec.ts`, `members/member-actions.spec.ts`, `members/organization-members-view.spec.tsx`, `members/member-table.spec.tsx`, `members/member-cards.spec.tsx` e `members/change-role-dialog.spec.tsx` |
 | A aba Convites: o que o menu oferece, a view, a tabela, a lista do celular e a resposta do convite | `invite/invitation-actions.spec.ts`, `invite/organization-invitations-view.spec.tsx`, `invite/invitation-table.spec.tsx`, `invite/invitation-cards.spec.tsx` e `invite/invite-answer.spec.ts` |
 | A Zona de perigo: o único `owner`, os diálogos de sair e de excluir e o cartão de transferir | `leave/only-owner.spec.ts`, `leave/leave-organization.spec.tsx`, `delete/delete-organization.spec.tsx` e `transfer/transfer-ownership-card.spec.tsx` |
@@ -556,6 +586,7 @@ A área aparece sem JavaScript porque é uma [rota bloqueante](arquitetura.md#ro
 | Criar: o botão na lista vazia, o sucesso com o aviso, o nome de espaços, o email não verificado, o limite, **Cancelar** e a ida ao login e a volta | `test/e2e/organization-create.e2e-spec.ts` |
 | A área: as abas por papel, a aba Geral de um `member`, a não encontrada, a API fora do ar, a sessão e a área sem JavaScript | `test/e2e/organization-detail.e2e-spec.ts` |
 | Renomear, com e sem JavaScript | `test/e2e/organization-rename.e2e-spec.ts` |
+| O logo no navegador: o logo largo inteiro na moldura quadrada, enviado com as faixas transparentes, o envio com o logo no cabeçalho e no seletor, a remoção e o `member` sem os botões | `test/e2e/organization-logo.e2e-spec.ts` |
 | A aba Membros: a tabela, a busca, **Carregar mais**, o celular, mudar o papel e remover pelos diálogos | `test/e2e/organization-members.e2e-spec.ts` |
 | Convidar pelo diálogo, a aba Convites, reenviar e cancelar | `test/e2e/organization-invitations.e2e-spec.ts` |
 | Sair, e o diálogo do único `owner` | `test/e2e/organization-leave.e2e-spec.ts` |

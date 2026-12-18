@@ -11,6 +11,7 @@ const ANA: Member = {
   name: null,
   role: 'owner',
   joinedAt: '2026-12-01T12:00:00.000Z',
+  photoUrl: null,
 };
 const BIA: Member = {
   ...ANA,

@@ -15,11 +15,20 @@ Referência das variáveis de ambiente, de como elas são validadas e de como o 
 | `PASSWORD_RESET_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de redefinição de senha abre. No `.env.example`, `http://localhost:3000/reset-password`. Veja [Autenticação](autenticacao.md#configuração). |
 | `ORGANIZATION_INVITATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que o link de convite para uma organização abre, com `?token=`. No `.env.example`, `http://localhost:3000/accept-invitation`. Veja [Convites](organizacoes.md#convites). |
 | `ORGANIZATION_URL` | URL `http://` ou `https://`, com host | obrigatória | Página do front end que lista as organizações. O email ao novo `owner` de uma organização leva o link `ORGANIZATION_URL/<id da organização>`. No `.env.example`, `http://localhost:3000/organizations`. Veja [Emails de aviso](organizacoes.md#emails-de-aviso). |
+| `S3_ENDPOINT` | URL `http://` ou `https://`, com host | obrigatória | Endereço do serviço compatível com S3 que guarda as imagens. No `.env.example`, o RustFS do `docker-compose.yml`: `http://localhost:9000`. Na AWS, o endpoint da região (`https://s3.us-east-1.amazonaws.com`): vazio não vale. Veja [Armazenamento](armazenamento.md). |
+| `S3_REGION` | texto, não vazio | obrigatória | Região do bucket. No `.env.example`, `us-east-1`; no Cloudflare R2, `auto`. |
+| `S3_BUCKET` | texto, não vazio | obrigatória | Nome do bucket, de leitura pública e só com as imagens. No `.env.example`, `template-nest-ai-images`. |
+| `S3_PUBLIC_URL` | URL `http://` ou `https://`, com host | obrigatória | Endereço de onde o navegador baixa uma imagem: o público do bucket ou o de uma CDN à frente dele. Uma imagem fica em `<S3_PUBLIC_URL>/<chave>`. No `.env.example`, `http://localhost:9000/template-nest-ai-images`. |
+| `S3_FORCE_PATH_STYLE` | `true` ou `false` | obrigatória | `true` para `<endpoint>/<bucket>/<chave>`, como o RustFS pede; `false` para `<bucket>.<endpoint>/<chave>`. No `.env.example`, `true`. |
+| `S3_ACCESS_KEY_ID` | texto, não vazio | obrigatória | Chave de acesso com permissão de gravar e apagar no bucket. No `.env.example`, a do RustFS local, `rustfs-dev`. |
+| `S3_SECRET_ACCESS_KEY` | texto, não vazio | obrigatória | Segredo da chave de acesso. No `.env.example`, `rustfs-dev-secret`. |
 | `CORS_ORIGINS` | lista separada por vírgula | vazia | Origens de onde um navegador pode chamar a API. Veja [Pipeline HTTP](pipeline-http.md#cors). |
 | `OPENAPI_ENABLED` | `true` ou `false` | `true` fora de produção, `false` com `NODE_ENV=production` | Serve a documentação em `/docs` e `/docs-json`. Veja [OpenAPI](pipeline-http.md#openapi). |
 | `TRUST_PROXY` | `true`, `false` ou lista separada por vírgula | `false` | Proxies cujos headers `X-Forwarded-*` são aceitos. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis). |
 
 Uma variável sem padrão é obrigatória: sem ela a aplicação não sobe.
+
+As credenciais do bucket vêm só de `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY`, passadas ao disco do `@nestjs/storage` uma a uma: as variáveis `AWS_*` do ambiente não são lidas.
 
 O schema não confere o formato de cada item de `CORS_ORIGINS` e de `TRUST_PROXY`: uma origem escrita errado só não libera nada, e um proxy que não é nome, endereço nem sub-rede é recusado pelo adaptador HTTP, que interrompe o boot. Veja [Pipeline HTTP](pipeline-http.md#proxies-confiáveis).
 
@@ -52,6 +61,7 @@ Variáveis que o schema não declara (`PATH`, `HOME` e outras) são ignoradas. U
 | `apps/api/src/config/http.config.ts` | Namespace `http` e o tipo `HttpConfig`. |
 | `apps/api/src/config/mail.config.ts` | Namespace `mail`. |
 | `apps/api/src/config/organizations.config.ts` | Namespace `organizations`. |
+| `apps/api/src/config/storage.config.ts` | Namespace `storage` e o tipo `StorageConfig`. |
 | `apps/api/src/config/config.module.ts` | `AppConfigModule`: registra o `ConfigModule` como global, com os namespaces. |
 | `apps/api/.env.example` | Lista de todas as variáveis, com comentário. |
 
@@ -79,6 +89,13 @@ Um namespace agrupa valores de configuração já convertidos, com nomes em came
 | `organizations` | `apps/api/src/config/organizations.config.ts` | `invitationUrl` | `string` | `ORGANIZATION_INVITATION_URL` |
 | `organizations` | `apps/api/src/config/organizations.config.ts` | `organizationUrl` | `string`, sem barra no fim | `ORGANIZATION_URL` |
 | `organizations` | `apps/api/src/config/organizations.config.ts` | `invitationTtlDays` | `number` (`7`) | nenhuma: é fixo |
+| `storage` | `apps/api/src/config/storage.config.ts` | `endpoint` | `string` | `S3_ENDPOINT` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `region` | `string` | `S3_REGION` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `bucket` | `string` | `S3_BUCKET` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `publicUrl` | `string`, sem barra no fim | `S3_PUBLIC_URL` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `forcePathStyle` | `boolean` | `S3_FORCE_PATH_STYLE` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `accessKeyId` | `string` | `S3_ACCESS_KEY_ID` |
+| `storage` | `apps/api/src/config/storage.config.ts` | `secretAccessKey` | `string` | `S3_SECRET_ACCESS_KEY` |
 
 Injeção numa classe:
 
@@ -110,7 +127,7 @@ O adaptador HTTP é criado antes da aplicação, então `main.ts` não tem de on
 
 ## Nos testes
 
-O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL`, `ORGANIZATION_INVITATION_URL` (`https://app.example.com/accept-invitation`) e `ORGANIZATION_URL` (`https://app.example.com/organizations`) com valores fixos, no campo `env` de `apps/api/vitest.config.ts`, que vencem os do shell e os do `apps/api/.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `apps/api/.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco nem o servidor de email de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
+O Vitest define `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `EMAIL_VERIFICATION_URL`, `PASSWORD_RESET_URL`, `ORGANIZATION_INVITATION_URL` (`https://app.example.com/accept-invitation`), `ORGANIZATION_URL` (`https://app.example.com/organizations`) e as variáveis `S3_*`, apontadas para `http://127.0.0.1:1`, onde nada escuta, com valores fixos, no campo `env` de `apps/api/vitest.config.ts`, que vencem os do shell e os do `apps/api/.env`. Ele também fixa `CORS_ORIGINS`, `OPENAPI_ENABLED` e `TRUST_PROXY` nos padrões. Assim os testes rodam sem `apps/api/.env`, não dependem do ambiente de quem os roda e nunca alcançam o banco, o servidor de email nem o bucket de desenvolvimento. Os projetos de teste herdam essa configuração. Como o env é lido uma vez por processo, um teste que precisa de outro valor troca o namespace (`overrideProvider(httpConfig.KEY)` e `overrideProvider(storageConfig.KEY)`, como faz o `createTestApp`) em vez de mudar a variável depois de carregar a aplicação. O banco que cada camada usa está em [Testes](testes.md).
 
 ## Restrições
 

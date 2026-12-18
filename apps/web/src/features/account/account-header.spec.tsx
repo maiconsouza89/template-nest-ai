@@ -10,6 +10,7 @@ const ANA: CurrentUser = {
   role: 'user',
   createdAt: '2026-12-01T12:00:00.000Z',
   updatedAt: '2026-12-01T12:00:00.000Z',
+  photoUrl: null,
 };
 
 const renderHeader = (user: CurrentUser) =>

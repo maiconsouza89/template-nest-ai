@@ -13,7 +13,7 @@ export function OrganizationHeader({
 }) {
   return (
     <header className="flex min-w-0 items-center gap-3">
-      <OrganizationAvatar name={organization.name} className="size-10" />
+      <OrganizationAvatar organization={organization} className="size-10" />
       <h1 className="min-w-0 truncate text-3xl font-semibold">
         {organization.name}
       </h1>

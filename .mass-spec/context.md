@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `005-conta-redesign`
+**Spec ativa:** `006-upload-redesign`
 
 | Spec | Fase |
 |---|---|
@@ -12,6 +12,7 @@
 | `003-tarefas-redesign` | done |
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
+| `006-upload-redesign` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -139,6 +140,26 @@
 - A API falsa não tem como tornar uma conta administradora do sistema: `PATCH /__accounts` só aceita o nome (`apps/web/test/fake-api.ts`).
 - O `apps/web/turbo.json` repassa `E2E_*` ao `test:e2e` (`passThroughEnv`); dois verificadores da onda 2 relataram precisar de `--env-mode=loose` para as portas da task chegarem ao Playwright, o que não foi conferido.
 
+### `discover` · commit `2228fe6` (spec `006-upload-redesign`)
+
+- Desde `68830a1`, nem a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) nem esta skill mudaram (`git diff --stat 68830a1 HEAD`); idioma, documentação de agente e fluxo de spec seguem os das descobertas acima. A convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: a API não guarda arquivos; nem `@nestjs/storage` nem `sharp` estão instalados, e as tabelas `users` e `organizations` não têm coluna de imagem (`apps/api/package.json`, `apps/api/src/users/users.table.ts`, `apps/api/src/organizations/organizations.table.ts`).
+- Fato relevante ao brief: o `@nestjs/storage` é first-party, com `S3Disk` (fala S3 por `fetch`, sem o SDK da AWS; opções `bucket`, `region`, `endpoint`, `forcePathStyle`, `credentials`, `publicUrl`), `InMemoryDisk` para testes e `uploadToDisk()` para o `FileInterceptor()` do `@nestjs/platform-node`, que confere o tipo pelos primeiros bytes (documentação do Nest, `application/file-storage` e `http/file-upload`, pelo Context7).
+- Fato relevante ao brief: os testes de integração e e2e da API sobem o PostgreSQL em container pelo Testcontainers, uma vez por execução, num global setup do Vitest (`apps/api/test/database/postgres-container.global-setup.ts`, `@testcontainers/postgresql` em `apps/api/package.json`); o `docker-compose.yml` tem só `postgres` e `mailpit`.
+- Fato relevante ao brief: a imagem da API parte de `node:26.15.0-slim` (Debian, glibc) (`apps/api/Dockerfile`).
+- Fato relevante ao brief: o web não define Content-Security-Policy: o `next.config.ts` só põe `Referrer-Policy` nas páginas de token, e o `proxy.ts` não escreve cabeçalho de segurança (`apps/web/next.config.ts`, `apps/web/src/proxy.ts`). O brief (Q10 e Q14) supunha um `img-src` a liberar.
+- Fato relevante ao brief: o web não muda o limite do corpo da Server Action (`experimental` sem `serverActions.bodySizeLimit`, em `apps/web/next.config.ts`).
+- Fato relevante ao brief: o avatar de pessoa e o de organização são `PersonAvatar` e `OrganizationAvatar`, em `apps/web/src/components/identity/`, sobre o `Avatar` do shadcn com Base UI, que já exporta `AvatarImage` e `AvatarFallback` (`apps/web/src/components/ui/avatar.tsx`); hoje só usam o `AvatarFallback`, com as iniciais.
+
+### `breakdown` · commit `2228fe6` (spec `006-upload-redesign`)
+
+- A API tem uma pasta por feature em `apps/api/src/` (`account`, `auth`, `organizations`, `tasks`, `users`) e a infraestrutura em `config/`, `database/`, `http/`, `health/` e `mail/`; a configuração é um arquivo por assunto em `apps/api/src/config/`, validado por `env.schema.ts`.
+- Os projetos do Vitest da API são `unit`, `int` e `e2e`, com um global setup só, o do PostgreSQL (`apps/api/vitest.config.ts`).
+- A imagem de produção da API tem um teste próprio, `apps/api/test/image/smoke.sh`, que o CI roda depois do `docker build`.
+- A API falsa do web tem controles sob `/__*`, entre eles `PATCH /__accounts` e `POST /__organizations` (`apps/web/test/fake-api.ts`); não há `PATCH /__organizations`.
+- O `Avatar` do shadcn tem os tamanhos `sm`, `default` e `lg`, e o `AvatarImage` com `object-cover` (`apps/web/src/components/ui/avatar.tsx`).
+- `OrganizationResponse` traz `id`, `name`, `role`, `memberCount`, `ownerCount`, `createdAt` e `updatedAt`; `UserResponse`, `id`, `email`, `name`, `emailVerified`, `role`, `createdAt` e `updatedAt` (`apps/api/openapi.json`).
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -241,3 +262,7 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **O formato de um dado gerado por biblioteca se confere no pacote instalado** (spec `005-conta-redesign`). O contrato da `04` dava o ID da sessão em hexadecimal, e o `@nestjs/authentication` instalado gera base64url de 43 caracteres (Q-04-003). Ao escrever o contrato, leia o formato em `node_modules`, e não na memória.
 - **Depois de um merge que deixa um lado "só para compilar", rodar o e2e do cenário da outra task** (spec `005-conta-redesign`). No merge da `07` sobre a `05`, as duas views de convites compilavam e tinham perdido o "Conta excluída" de "Convidado por" (Q-07-003). O conflito semântico não aparece no `git merge` nem no `tsc`.
 - **O plano lista os textos sem fonte na spec** (spec `005-conta-redesign`). Título de diálogo, mensagem de erro e rótulo que nem a spec nem o Figma dão vão numa tabela do plano, para o usuário decidir no gate da onda. Na `08`, sem a lista, o implementador bloqueou (Q-08-001); na `09` e na `10`, com ela, não.
+- **Timeout de quem chama contra o pior caso de quem é chamado** (spec `006-upload-redesign`). Cenário com o bucket fora do ar se confere também pelo web, na pilha real, com `docker pause` no RustFS: a API falsa responde 503 na hora, e o e2e da API simula a falha com um spy no disco, então nenhum teste mostrou que a API esperava 15 s e o web cortava em 5 s e 15 s (Q-021). Quando um app chama outro que espera um serviço externo, o timeout de quem chama fica acima do pior caso de quem é chamado.
+- **`pnpm lint` e `pnpm test` da raiz podem vir inteiros do cache do Turborepo** (spec `006-upload-redesign`). Leia a linha `Cached:` da saída; se tudo veio do cache, repita com `pnpm exec turbo run … --force`. Vale para o `test` o que a lição do `--force` já diz do lint.
+- **Clone novo para o cenário do Compose sobrescreve só as portas ocupadas** (spec `006-upload-redesign`). Use um `COMPOSE_PROJECT_NAME` próprio e troque só `POSTGRES_PORT`, `MAILPIT_*`, `RUSTFS_PORT` e `RUSTFS_CONSOLE_PORT`, e as mesmas portas no `.env`; o resto do `.env.example` fica como está, e o Compose do checkout principal não é parado.
+- **Laço de evidência em script `bash`** (spec `006-upload-redesign`). No zsh do terminal do agente, `set -- $var` não separa palavras, e o laço passa o par inteiro como um argumento só.

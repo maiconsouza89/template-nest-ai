@@ -12,6 +12,8 @@ Referência do `fetch` tipado com que o web chama a API: de onde vêm os tipos, 
 | `apps/web/src/lib/api/request-api.ts` | `getRequestApi()`, o cliente da requisição que o web está atendendo. |
 | `apps/web/src/lib/api/answer.ts` | `ApiAnswer` e `answerOf()`, o resultado de uma chamada, sem exceção, que os arquivos de dados devolvem. |
 | `apps/web/src/lib/api/problems.ts` | As mensagens em pt-BR dos erros da API; veja [Componentes](componentes.md#erros-de-formulário). |
+| `apps/web/src/lib/api/image-body.ts` | `imageBody()`, o corpo `multipart/form-data` do envio de uma imagem; veja [Envio de arquivo](#envio-de-arquivo). |
+| `apps/web/src/lib/api/storage-timeout.ts` | `STORAGE_CALL_TIMEOUT_MS`, o timeout das chamadas da foto e do logo; veja [Envio de arquivo](#envio-de-arquivo). |
 
 ## Gerar os tipos
 
@@ -88,6 +90,22 @@ export const sendResetLink = (api: ApiClient, email: string) =>
 | Conexão recusada, DNS, timeout | `{ ok: false }`, sem `status`. |
 
 Quem recebe o resultado decide pelo `ok` e pelo `status`, como o 401 de uma ação fechada, e passa o `problem` a `problemMessage()` ou `problemFieldErrors()`. Sem resposta, o `problem` é `undefined`, e a mensagem é a genérica.
+
+## Envio de arquivo
+
+As rotas da foto e do logo recebem o arquivo no campo `image` de um corpo `multipart/form-data`. O `schema.d.ts` tipa um campo binário como texto, e por isso `imageBody(image)`, de `apps/web/src/lib/api/image-body.ts`, devolve as duas opções da chamada: um `body` que só satisfaz o tipo e um `bodySerializer` que monta o `FormData` com o arquivo.
+
+```ts
+export const uploadPhoto = (api: ApiClient, image: Blob) =>
+  answerOf(
+    api.PUT('/api/v1/users/me/photo', {
+      ...imageBody(image),
+      signal: AbortSignal.timeout(STORAGE_CALL_TIMEOUT_MS),
+    }),
+  );
+```
+
+O envio e a remoção da foto e do logo esperam até 20 segundos, com `STORAGE_CALL_TIMEOUT_MS`, de `apps/web/src/lib/api/storage-timeout.ts`, mais que as outras chamadas. Com o bucket mudo, a API espera até 15 segundos, em 3 tentativas de 5, antes de responder: o envio com o 503 `storage_unavailable`, e a remoção com o 204, porque a imagem saiu do banco. Um timeout menor ou igual a esse cortaria a chamada antes da resposta e mostraria um erro genérico, ou um erro para uma remoção que valeu. Veja [Armazenamento](../../api/reference/armazenamento.md#falhas-do-bucket).
 
 ## Sem `client.use()`
 

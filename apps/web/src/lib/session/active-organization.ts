@@ -45,7 +45,13 @@ async function fetchOrganizations(): Promise<
       signal: AbortSignal.timeout(TIMEOUT_MS),
     }),
   );
-  if (answer.ok) return answer.data.items.map(({ id, name }) => ({ id, name }));
+  if (answer.ok) {
+    return answer.data.items.map(({ id, name, logoUrl }) => ({
+      id,
+      name,
+      logoUrl,
+    }));
+  }
   return { status: answer.status === 401 ? 'signed-out' : 'unavailable' };
 }
 

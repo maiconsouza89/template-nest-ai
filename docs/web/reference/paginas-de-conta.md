@@ -228,14 +228,14 @@ O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem
 
 | Aba | Caminho | O que tem |
 |---|---|---|
-| Perfil | `/account` | O nome, o email e a data de criação da conta. |
+| Perfil | `/account` | A foto, o nome, o email e a data de criação da conta. |
 | Segurança | `/account/security` | A troca de senha e as sessões ativas. |
 | Zona de perigo | `/account/danger` | A exclusão da conta. |
 
 | Parte | Onde | O que é |
 |---|---|---|
 | Moldura | `AccountArea`, de `account-area.tsx`, no `layout.tsx` de `(app)/account/` | O cabeçalho e as abas em volta da página da aba. Sem sessão, com uma que a API recusou ou com a API fora do ar, só a página. |
-| Cabeçalho | `AccountHeader`, de `account-header.tsx` | A pessoa da conta pelo [`Person`](componentes.md#pessoas-e-organizações), no tamanho `lg`: o avatar de duas letras, o nome, ou "Sem nome" em cinza, e o email embaixo, cada linha cortada com reticências quando não cabe. O título "Sua conta" é um `h1` só para leitor de tela. |
+| Cabeçalho | `AccountHeader`, de `account-header.tsx` | A pessoa da conta pelo [`Person`](componentes.md#pessoas-e-organizações), no tamanho `lg`: o avatar, com a foto ou as duas letras, o nome, ou "Sem nome" em cinza, e o email embaixo, cada linha cortada com reticências quando não cabe. O título "Sua conta" é um `h1` só para leitor de tela. |
 | Selos | No cabeçalho | "Administrador do sistema", ao lado do nome, para uma conta `admin`; "Email não verificado", ao lado do email, enquanto `emailVerified` é `false`. O papel `user` não aparece. |
 | Abas | `AccountTabs`, de `account-tabs.tsx`, sobre o [`LinkTabs`](componentes.md#abas-que-são-links) | Uma navegação "Seções da conta", com um link por aba e a da página marcada com `aria-current="page"`. |
 | Página da aba | `AccountTab`, de `account-tab.tsx` | Confere a sessão, mostra o aviso da aba e o que as outras features dizem no topo, e entrega a conta ao conteúdo. |
@@ -244,11 +244,11 @@ O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem
 - **Sem sessão, ou com uma que a API recusou, a aba vai para o login,** que volta à mesma aba. O redirecionamento sai de dentro de um `<Suspense>`, pelo `getCurrentUser()`: a resposta já começou, e ali ele vira um redirecionamento que também funciona sem JavaScript.
 - **Um pedaço da aba que recebe 401 depois dessa conferência,** como a lista de sessões, vai para `/session/end` pelo `EndRefusedSession`, de `end-refused-session.tsx`, do mesmo jeito.
 - **Depois de uma ação que muda o que o layout mostra,** o `redirectToAccount()`, de `redirect-to-account.ts`, chama `refresh()` antes do `redirect()`: o cabeçalho da área e o [menu da conta](shell.md#menu-da-conta) aparecem com o dado novo.
-- **Sem JavaScript,** as abas Segurança e Zona de perigo mostram "Para gerenciar a conta, ligue o JavaScript do navegador.", pelo `AccountNoScript`: os diálogos delas precisam dele. A aba Perfil não tem diálogo e não mostra o aviso.
+- **Sem JavaScript,** as abas Segurança e Zona de perigo mostram "Para gerenciar a conta, ligue o JavaScript do navegador.", pelo `AccountNoScript`: os diálogos delas precisam dele. A aba Perfil não mostra esse aviso: o formulário do nome funciona sem JavaScript, e só o [bloco da foto](#foto-da-conta) pede o JavaScript, com a frase dele.
 
 ### Aba Perfil
 
-`/account`. A página compõe o `ProfileForm`, de `profile/profile-form.tsx`, e a data, pelo `AccountProfile`.
+`/account`. A página compõe o bloco da foto, `AccountPhoto`, de `profile/account-photo.tsx`, o `ProfileForm`, de `profile/profile-form.tsx`, e a data, pelo `AccountProfile`.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -270,6 +270,32 @@ O botão **Salvar** dispara a ação `saveProfileAction`, que manda o nome em `P
 - **Salvar fica desabilitado enquanto o nome é o que a conta já tem,** pelo `useFieldValue()`, de `src/lib/form/`. No HTML do servidor o botão vem habilitado: o formulário funciona sem JavaScript.
 - **O alerta do campo inválido** tem o título "Corrija o campo para salvar o perfil", no singular: o formulário só tem um campo que se edita.
 - **A regra do Nome** é a do cadastro: `ACCOUNT_NAME_LIMITS` e `ACCOUNT_NAME_MESSAGES`, de `src/lib/form/account-name.ts`.
+
+#### Foto da conta
+
+Acima do campo Nome, o bloco da foto: o [`ImageUploadBlock`](componentes.md#envio-de-imagem), com o `PersonAvatar` no tamanho `xl` e os textos da foto.
+
+| Situação | O que o bloco mostra |
+|---|---|
+| Sem foto | O avatar com as letras, **Enviar foto** e a nota "JPEG, PNG ou WebP, até 10 MB.". |
+| Com foto | O avatar com a foto, **Trocar foto**, **Remover** e a nota. |
+| `emailVerified: false` | O avatar e "Verifique o seu email para enviar uma foto", no lugar dos botões e da nota: a API exige o email verificado. |
+| Sem JavaScript | O avatar e "Para enviar uma imagem, ligue o JavaScript do navegador."; o formulário do nome continua funcionando. |
+
+Escolher o arquivo abre o diálogo "Recortar a foto", com a moldura redonda. **Salvar** chama `uploadPhotoAction`, de `profile/actions.ts`, que manda o recorte em `PUT /users/me/photo`, pelo `uploadPhoto` de `upload-photo.api.ts`; **Remover** chama `removePhotoAction`, que chama `DELETE /users/me/photo`, pelo `removePhoto` de `remove-photo.api.ts`.
+
+| Situação | Resultado |
+|---|---|
+| 200 no envio | Volta para `/account?notice=photo-saved`, com o aviso "Foto salva" e a foto nova no bloco, no cabeçalho e no menu da conta. |
+| 204 na remoção | Volta para `/account?notice=photo-removed`, com o aviso "Foto removida" e as letras no lugar da foto. |
+| 422 `invalid_image` | "Use uma imagem JPEG, PNG ou WebP." no diálogo, que fica aberto. |
+| 503 `storage_unavailable` | "Não foi possível salvar a imagem agora. Tente de novo em instantes." no diálogo. |
+| 429 | A mensagem de hoje para o limite, no diálogo. |
+| Sem o campo `image` no corpo | "Use uma imagem JPEG, PNG ou WebP.", sem chamar a API. |
+| Sem sessão, ou 401 | Vai para o login, que volta à aba. |
+| Outro erro, ou a API não responde | "Algo deu errado. Tente de novo." no diálogo, ou, na remoção, no lugar da nota. |
+
+O alerta do diálogo tem o título "Não foi possível salvar a foto". O que o bloco e o diálogo fazem no navegador está em [Envio de imagem](componentes.md#envio-de-imagem).
 
 O que as outras features mostram no topo da aba, que a página passa ao `AccountTab` em `notices`:
 
@@ -405,6 +431,8 @@ Um sucesso que muda de página aparece na página de destino. O redirecionamento
 | `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
 | `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation` e `registerFromInvitation`; o nome vem da API |
 | `/account?notice=profile-saved` | "Perfil salvo" | `saveProfileAction` |
+| `/account?notice=photo-saved` | "Foto salva" | `uploadPhotoAction` |
+| `/account?notice=photo-removed` | "Foto removida" | `removePhotoAction` |
 | `/account/security?notice=password-changed` | "Senha alterada" | `changePasswordAction` |
 | `/account/security?notice=session-ended` | "Sessão encerrada" | `endSessionAction` |
 | `/account/security?notice=other-sessions-ended` | "Outras sessões encerradas" | `endOtherSessionsAction` |
@@ -433,6 +461,11 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | O cabeçalho da área: o nome, "Sem nome", o email e os selos "Email não verificado" e "Administrador do sistema" | `src/features/account/account-header.spec.tsx` |
 | O aviso de cada aba | `src/features/account/account-notice.spec.tsx` |
 | A aba Perfil: a view, a ação e a chamada | `src/features/account/profile/account-profile.spec.tsx`, `actions.spec.ts` e `rename-account.api.spec.ts`, na mesma pasta |
+| A foto: as ações e as chamadas | `src/features/account/profile/photo-actions.spec.ts`, `upload-photo.api.spec.ts` e `remove-photo.api.spec.ts` |
+| O bloco do envio e o arquivo que o navegador aceita | `src/components/image-upload/image-upload-block.spec.tsx` e `image-file.spec.ts` |
+| A foto no navegador: o envio pelo diálogo de recorte, "Salvando…", trocar e remover, o arquivo recusado no bloco, o 422 e o 503 no diálogo, a conta sem email verificado, a foto larga cobrindo a moldura, sem JavaScript, e o axe nos dois temas | `test/e2e/account-photo.e2e-spec.ts` |
+| A foto e o logo nos avatares: as letras quando a imagem não carrega, a aba Membros e a lista, o texto alternativo vazio, o menu lateral e os cabeçalhos | `test/e2e/avatars.e2e-spec.ts` |
+| O axe nas abas Perfil e Geral e nos dois diálogos de recorte | `test/e2e/upload-a11y.e2e-spec.ts` |
 | A troca de senha: a ação e a chamada | `src/features/account/password/actions.spec.ts` e `change-password.api.spec.ts` |
 | As sessões: o nome, o último acesso e a data, as ações e as chamadas | `src/features/account/sessions/session.spec.ts`, `actions.spec.ts` e os `*.api.spec.ts` da pasta |
 | A exclusão: a ação, as chamadas e o alerta do único proprietário | `src/features/account/deletion/actions.spec.ts`, os `*.api.spec.ts` da pasta e `sole-owner-alert.spec.tsx` |

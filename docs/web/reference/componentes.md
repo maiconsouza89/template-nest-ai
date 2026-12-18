@@ -16,7 +16,7 @@ Os componentes vêm do [shadcn/ui](https://ui.shadcn.com), sobre o [Base UI](htt
 
 Para o agente, a skill `shadcn`, em `.claude/skills/`, traz as regras de uso dos componentes e da CLI, e o MCP `shadcn`, do `.mcp.json` da raiz, busca, mostra e instala componentes do registro; veja [Monorepo](../../reference/monorepo.md).
 
-Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md) e os [diálogos](organizacoes.md#diálogos) da área de uma organização, e o `DropdownMenu`, o seletor de organização, o menu da conta e o menu "⋯" das linhas de membros e de convites. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra as letras da organização e as de uma pessoa, pelas peças de [`identity/`](#pessoas-e-organizações). O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
+Os que existem hoje: `Alert`, `AlertDialog`, `Avatar`, `Badge`, `Button`, `Calendar`, `Card`, `Dialog`, `DropdownMenu`, `Empty`, `Field`, `Input`, `InputGroup`, `Label`, `NativeSelect`, `Popover`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Slider`, `Spinner`, `Table`, `Tabs`, `Textarea` e `Tooltip`. O `Label` e o `Separator` entraram como dependências do `Field`. O `Dialog` é o modal da [organização ativa](organizacao-ativa.md) e os [diálogos](organizacoes.md#diálogos) da área de uma organização, e o `DropdownMenu`, o seletor de organização, o menu da conta e o menu "⋯" das linhas de membros e de convites. O `Sidebar` é o menu lateral do [shell](shell.md), e trouxe o `Sheet`, o painel do celular, o `Skeleton` e o `Tooltip`; o `Avatar` mostra a foto ou as letras de uma pessoa e o logo ou as letras de uma organização, pelas peças de [`identity/`](#pessoas-e-organizações). O `Slider` é o controle de zoom do [diálogo de recorte](#envio-de-imagem). O `Textarea` é o controle do `FormTextarea`, e o `NativeSelect`, o `<select>` do navegador, não tem uso hoje.
 
 Os que entraram com as [páginas de tarefas](tarefas.md), e onde as de [organizações](organizacoes.md) também os usam:
 
@@ -43,6 +43,7 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 | `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
 | `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
 | `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
+| `avatar.tsx` | O tamanho `xl`, de 64px (`data-[size=xl]:size-16`), com as letras em `text-xl` e `font-semibold` | O avatar grande do [bloco do envio](#envio-de-imagem) da foto e do logo; a CLI só traz `sm`, `default` e `lg`. |
 | `dialog.tsx` | O botão de fechar com "Fechar", no canto e no `DialogFooter` | Texto em pt-BR. |
 | `dialog.tsx` | O `DialogContent` centralizado pelas margens (`fixed inset-0 m-auto h-fit`), e não pelo `translate` da CLI (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) | Um `transform` faz do diálogo o bloco de referência da lista `position: fixed` de um `Select` dentro dele, e a lista abre longe do campo. É o caso dos campos Papel e Novo proprietário. Com a mudança, um diálogo mais alto que a janela transborda só para baixo; nenhum de hoje chega perto disso. |
 | `dropdown-menu.tsx` | A prop `container` no `DropdownMenuContent`, repassada ao `Portal` do Base UI: o elemento dentro do qual o menu abre | Sem ela, o menu abre no `<body>`, fora de todo landmark, e o axe acusa conteúdo fora de landmark. O seletor de organização e o menu da conta passam um elemento do menu lateral, e o submenu **Tema** recebe o mesmo, pelo `DropdownMenuSubContent`, que repassa as props ao `DropdownMenuContent`. Os menus "⋯" das linhas de membros e de convites passam um elemento do `<main>`, fora da tabela, que os cortaria. |
@@ -81,11 +82,11 @@ Um componente próprio que não conhece o domínio fica em `src/components/`, fo
 | Arquivo | O que tem | Quem usa |
 |---|---|---|
 | `person.tsx` | `Person`: o avatar de duas letras, o nome em cima e o email embaixo, menor. Sem nome, "Sem nome" em cinza no lugar dele, nunca o email. As duas linhas são cortadas com reticências quando não cabem e aparecem inteiras num tooltip. Sem pessoa (`null`), mostra só o texto de `empty`: "Conta excluída", por padrão, ou "Sem responsável". | O responsável e o autor de uma [tarefa](tarefas.md#pessoas), o membro de uma organização, quem enviou um convite e o cabeçalho da [área da conta](paginas-de-conta.md#área-da-conta). |
-| `person-account.ts` | O tipo `PersonAccount`, `{ email, name }`, com `name` `null` para uma conta sem nome, e `personName()`, que devolve o nome ou "Sem nome". | As peças desta pasta e o [menu da conta](shell.md#menu-da-conta). |
+| `person-account.ts` | O tipo `PersonAccount`, `{ email, name, photoUrl? }`, com `name` `null` para uma conta sem nome e `photoUrl`, a URL da foto, `null` ou ausente sem ela, e `personName()`, que devolve o nome ou "Sem nome". | As peças desta pasta e o [menu da conta](shell.md#menu-da-conta). |
 | `person-initials.ts` | `personInitials()`: as duas letras do avatar, em maiúsculas. | O `PersonAvatar`. |
-| `person-avatar.tsx` | `PersonAvatar`: as duas letras num círculo. | O `Person` e o botão do menu da conta. |
+| `person-avatar.tsx` | `PersonAvatar`: a foto da conta, ou as duas letras, num círculo. | O `Person`, o botão do menu da conta e o bloco da foto da [aba Perfil](paginas-de-conta.md#foto-da-conta). |
 | `person-option.ts` | `personOption()`: a escolha de uma conta num campo de pessoas, com o nome, ou "Sem nome", como `label` e o email como `description`. | Os campos [Responsável](tarefas.md#pessoas) e Novo proprietário, pelo [`FieldSelect`](#erros-de-formulário). |
-| `organization-avatar.tsx` | `OrganizationAvatar`: as duas primeiras letras do nome, em maiúsculas, num quadrado de cantos arredondados; e `organizationInitials(name)`, que as calcula por code point, sem cortar um emoji ao meio. | O [seletor de organização](organizacao-ativa.md#seletor-de-organização), o cabeçalho da área de uma organização e a lista de organizações. |
+| `organization-avatar.tsx` | `OrganizationAvatar`: o logo da organização, ou as duas primeiras letras do nome, em maiúsculas, num quadrado de cantos arredondados; e `organizationInitials(name)`, que as calcula por code point, sem cortar um emoji ao meio. Recebe `organization`, `{ name, logoUrl? }`. | O [seletor de organização](organizacao-ativa.md#seletor-de-organização), o cabeçalho da área de uma organização, a lista de organizações e o bloco do logo da [aba Geral](organizacoes.md#logo-da-organização). |
 
 As letras do avatar de uma pessoa:
 
@@ -104,12 +105,69 @@ O `Person` tem dois tamanhos e dois encaixes:
 | `empty` | O texto de quando não há pessoa. |
 
 - **O avatar da organização é quadrado, de cantos arredondados, em todo lugar**; o da pessoa é redondo. Nos frames do Figma do cabeçalho da área e da lista de organizações ele aparece redondo: é uma diferença aceita, a acertar no Figma.
-- **Os dois avatares são decorativos** (`aria-hidden`): repetem o nome ou o email, que está ao lado e é o que um leitor de tela lê.
+- **O avatar mostra a imagem quando há uma, e as letras quando não.** A foto e o logo vêm pelo `AvatarImage` do shadcn/ui, um `<img>` simples com a URL do bucket, sem o otimizador do `next/image` e sem passar pelo servidor do web. Enquanto a imagem carrega, e quando ela não carrega, como uma URL quebrada ou o bucket fora do ar, o `AvatarFallback` mostra as letras.
+- **O logo fica sobre o fundo `muted`**, o mesmo das letras: um logo pode ser transparente em volta.
+- **Os dois avatares são decorativos** (`aria-hidden`), e a imagem tem o texto alternativo vazio (`alt=""`): repetem o nome ou o email, que está ao lado e é o que um leitor de tela lê. O texto alternativo nunca traz o nome nem o email.
 - **As duas linhas da pessoa são texto, e não um botão**, com `tabIndex={0}`, para o Tab chegar a elas e abrir o tooltip, que traz o nome, quando há, e o email, inteiros. O tooltip abre dentro do `<main>` da página, pela prop `container` do [`TooltipContent`](#o-que-o-template-mudou).
 - **"Sem nome" nunca dá lugar ao email:** duas contas sem nome se distinguem pelo email, na linha de baixo.
 - **Num campo de pessoas, a cor é a do texto.** Na lista de um `FieldSelect`, cada opção tem o nome e, embaixo, o email, menor e em cinza; no campo fechado, o nome e o email ficam na mesma linha, na cor normal, e "Sem nome" não fica em cinza. No tema Escuro, o cinza dentro do campo ficava abaixo do contraste AA.
-- **O tamanho do avatar da organização vem de quem usa**, pelo `className` do `OrganizationAvatar`: `size-10` no cabeçalho da área, `size-6` na lista.
-- A imagem da conta não aparece: a conta ainda não tem uma.
+- **O tamanho do avatar da organização vem de quem usa**, pelo `className` do `OrganizationAvatar`: `size-10` no cabeçalho da área, `size-6` na lista; ou pela prop `size`, como o `xl` do bloco do logo.
+- **Onde a imagem não aparece:** o campo Responsável de uma tarefa, o campo Novo proprietário e o diálogo "Escolha a organização" mostram só o texto. O tipo deles herda o `photoUrl` de `PersonAccount` sem usá-lo.
+
+## Envio de imagem
+
+`apps/web/src/components/image-upload/` tem o envio de uma imagem com recorte: o bloco que fica acima do campo Nome nas abas Perfil (a foto) e Geral (o logo). As peças não conhecem o domínio: a feature passa o tipo, o avatar, os textos e as Server Actions.
+
+| Arquivo | O que tem |
+|---|---|
+| `image-upload-block.tsx` | `ImageUploadBlock`: o avatar grande e os botões, a nota e o diálogo. |
+| `image-crop-dialog.tsx` | `ImageCropDialog`: o diálogo de recorte, sobre o `Cropper` da biblioteca `react-easy-crop` e o `Slider` do shadcn/ui. |
+| `crop-image.ts` | `cropImage(src, area)`: desenha o quadrado escolhido num `<canvas>` de 512×512 e o exporta em WebP, ou em PNG onde o navegador não gera WebP, como o Safari. A API aceita os dois. |
+| `image-file.ts` | `IMAGE_TYPES`, `MAX_IMAGE_BYTES`, `isAcceptedImage()` e os textos `IMAGE_NOTE` e `IMAGE_REFUSED`: o que o navegador aceita recortar. |
+| `image-kind.ts` | O tipo `ImageKind` (`photo` ou `logo`), o estado e o tipo das Server Actions do bloco (`ImageUploadState`, `ImageUploadAction`) e `IMAGE_PROBLEMS`, as mensagens de `invalid_image` e `storage_unavailable` no diálogo, as mesmas para a foto e o logo. |
+
+As props do `ImageUploadBlock`:
+
+| Prop | O que é |
+|---|---|
+| `kind` | `photo`, com a moldura redonda, ou `logo`, com a quadrada. |
+| `avatar` | O `PersonAvatar` ou o `OrganizationAvatar`, no tamanho `xl`. |
+| `imageUrl` | A URL da imagem, `null` sem ela: decide entre **Enviar** e **Trocar** e **Remover**. |
+| `labels` | Os textos do tipo: `send` ("Enviar foto"), `change` ("Trocar foto"), `cropTitle` ("Recortar a foto") e `saveErrorTitle` ("Não foi possível salvar a foto"). |
+| `upload` e `remove` | As Server Actions do envio, que recebe o recorte no campo `image`, e da remoção. |
+| `editable` | Se quem vê pode trocar a imagem; `false` tira os botões e a nota. O padrão é `true`. |
+| `notice` | O que aparece no lugar dos botões quando `editable` é `false`, como o aviso da conta sem email verificado. |
+
+O bloco:
+
+| Situação | O que mostra |
+|---|---|
+| Sem imagem | **Enviar foto** (**Enviar logo**) e, abaixo, a nota "JPEG, PNG ou WebP, até 10 MB.". |
+| Com imagem | **Trocar foto** (**Trocar logo**) e **Remover**, e a nota. |
+| Arquivo que o navegador recusa | "Use uma imagem JPEG, PNG ou WebP de até 10 MB." no lugar da nota, em vermelho, e nenhum diálogo. |
+| `editable` falso | Só o avatar e o `notice`, quando há. |
+| Sem JavaScript | O avatar e "Para enviar uma imagem, ligue o JavaScript do navegador.", sem os botões: o recorte precisa de JavaScript. |
+
+- **O navegador aceita** JPEG, PNG e WebP de até 10 MB, pelo tipo que ele dá ao arquivo. Não é a garantia: a API confere os bytes do que chega.
+- **Os botões não estão no HTML do servidor.** O bloco só os mostra depois de o React hidratar a página; antes, o HTML traz a frase sem JavaScript num `<noscript>`.
+- **Remover não pede confirmação.** O botão envia o formulário da Server Action `remove`, com o `Spinner` enquanto espera; uma recusa aparece no lugar da nota.
+- **A nota é a descrição do botão** (`aria-describedby`) e é anunciada quando vira um erro (`aria-live="polite"`).
+- **Um sucesso redireciona** para a página com a imagem nova e o aviso: o bloco recomeça, com o diálogo fechado e sem erro.
+
+O diálogo de recorte:
+
+| Peça | Foto | Logo |
+|---|---|---|
+| Moldura | Redonda. | Quadrada, sobre um fundo quadriculado que mostra a transparência. |
+| Imagem | Cobre a moldura em qualquer zoom, e não sai dela. | Abre inteira na moldura, solta para arrastar; o que sobra fica transparente. |
+| Zoom | De 1 a 3. | Do encaixe inteiro até 3 vezes ele. |
+
+- **O título** é o do tipo ("Recortar a foto", "Recortar o logo"), e a descrição, só para leitores de tela, "Arraste a imagem e ajuste o zoom para escolher o recorte.". O controle de zoom tem o nome "Zoom" e anda pelas setas do teclado.
+- **Salvar** recorta no navegador e envia o quadrado à Server Action no campo `image`, mostrando "Salvando…" enquanto espera, com **Cancelar** desabilitado e o diálogo sem fechar. Fica desabilitado até a imagem carregar.
+- **Uma recusa deixa o diálogo aberto**, com o alerta `DialogError` de título "Não foi possível salvar a foto" ("…o logo") e a mensagem: a de `IMAGE_PROBLEMS` para `invalid_image` e `storage_unavailable`, a de hoje para o 429 e "Algo deu errado. Tente de novo." para o resto. Um arquivo que o navegador não consegue desenhar mostra a mesma mensagem do arquivo recusado.
+- **Cada arquivo escolhido monta um diálogo novo**: o recorte, o zoom e o erro recomeçam. A URL local do arquivo é liberada quando o diálogo fecha.
+
+O corpo do envio, de até 2 MB, passa do 1 MB padrão das Server Actions: o `next.config.ts` o sobe para `2mb` (`experimental.serverActions.bodySizeLimit`), o limite da API. A chamada à API manda o arquivo em `multipart/form-data` pelo `imageBody()`; veja [Cliente da API](cliente-da-api.md#envio-de-arquivo).
 
 ## Abas que são links
 
@@ -204,7 +262,7 @@ O `AlertDialog` não tem um componente próprio do template por cima: a feature 
 - **O título** é a pergunta, montada com dados da API, e a descrição diz a consequência.
 - **O rodapé** tem o `AlertDialogCancel`, com **Cancelar**, e o `AlertDialogAction`, com `type="submit"` e a variante `destructive`, dentro de um `<form>` cuja `action` é a Server Action. O que a ação lê vai em campos escondidos. No cancelamento de um convite e nos diálogos da área da conta, o botão que fecha é **Voltar**.
 - **Enquanto a ação é enviada**, o botão que confirma fica desabilitado, com o `Spinner`.
-- **A recusa da API** aparece de um de dois jeitos. Na exclusão de uma tarefa, a ação redireciona para a mesma página, com o motivo num alerta, e o diálogo fecha quando a ação termina (`useFormStatus()`): aberto, ele cobriria o alerta. Nos diálogos de organizações e da área da conta, a ação devolve o erro por `useActionState()`, e o diálogo continua aberto, com o motivo dentro dele; veja [Diálogos](organizacoes.md#diálogos). Os da conta mostram o motivo pelo `AccountDialogError`, de `features/account/account-dialog-error.tsx`.
+- **A recusa da API** aparece de um de dois jeitos. Na exclusão de uma tarefa, a ação redireciona para a mesma página, com o motivo num alerta, e o diálogo fecha quando a ação termina (`useFormStatus()`): aberto, ele cobriria o alerta. Nos diálogos de organizações e da área da conta, a ação devolve o erro por `useActionState()`, e o diálogo continua aberto, com o motivo dentro dele; veja [Diálogos](organizacoes.md#diálogos). Os da conta mostram o motivo pelo `AccountDialogError`, de `features/account/account-dialog-error.tsx`, sobre o `DialogError`, de `components/form/dialog-error.tsx`: um `Alert` destrutivo, com o ícone de alerta, o título e a mensagem, e nada sem erro. O [diálogo de recorte](#envio-de-imagem) usa o mesmo `DialogError`.
 
 ## Acessibilidade
 

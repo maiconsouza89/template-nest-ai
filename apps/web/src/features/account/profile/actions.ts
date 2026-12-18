@@ -1,10 +1,19 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import {
+  IMAGE_PROBLEMS,
+  type ImageUploadState,
+} from '@/components/image-upload/image-kind';
 import { problemFieldErrors, problemMessage } from '@/lib/api/problems';
 import { textOf } from '@/lib/form/form-data';
 import { refusedMessages } from '@/lib/form/form-state';
-import { accountTabPath, PROFILE_SAVED_PATH } from '@/lib/navigation';
+import {
+  accountTabPath,
+  PHOTO_REMOVED_PATH,
+  PHOTO_SAVED_PATH,
+  PROFILE_SAVED_PATH,
+} from '@/lib/navigation';
 import {
   endRefusedSession,
   getAuthenticatedApi,
@@ -16,7 +25,9 @@ import {
   PROFILE_MESSAGES,
   type ProfileFormState,
 } from './profile-form-state';
+import { removePhoto } from './remove-photo.api';
 import { renameAccount } from './rename-account.api';
+import { uploadPhoto } from './upload-photo.api';
 
 /**
  * Saves the name of the account, and shows the tab Profile again with the
@@ -52,4 +63,43 @@ export async function saveProfileAction(
       : { values, formError: problemMessage(answer.problem) };
   }
   redirectToAccount(PROFILE_SAVED_PATH);
+}
+
+/**
+ * Makes the `image` of the dialog of the crop the photo of the account,
+ * and shows the tab Profile again with the new photo, in its block, its
+ * header and the account menu, and the notice. A refusal stays in the
+ * dialog. The crop of the browser is not the guarantee: the API checks the
+ * file.
+ */
+export async function uploadPhotoAction(
+  _previous: ImageUploadState,
+  formData: FormData,
+): Promise<ImageUploadState> {
+  const image = formData.get('image');
+  if (!(image instanceof Blob)) {
+    return { error: IMAGE_PROBLEMS.invalid_image };
+  }
+  const page = accountTabPath('profile');
+  const api = await getAuthenticatedApi();
+  if (!api) redirect(loginPath(page));
+  const answer = await uploadPhoto(api, image);
+  if (answer.status === 401) await endRefusedSession(page);
+  if (answer.ok) redirectToAccount(PHOTO_SAVED_PATH);
+  return { error: problemMessage(answer.problem, IMAGE_PROBLEMS) };
+}
+
+/**
+ * Takes the photo of the account away, with no confirmation, and shows the
+ * tab Profile again with the initials and the notice. A refusal shows in
+ * the block.
+ */
+export async function removePhotoAction(): Promise<ImageUploadState> {
+  const page = accountTabPath('profile');
+  const api = await getAuthenticatedApi();
+  if (!api) redirect(loginPath(page));
+  const answer = await removePhoto(api);
+  if (answer.status === 401) await endRefusedSession(page);
+  if (answer.ok) redirectToAccount(PHOTO_REMOVED_PATH);
+  return { error: problemMessage(answer.problem) };
 }

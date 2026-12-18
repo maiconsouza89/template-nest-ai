@@ -828,3 +828,90 @@ export async function violationsOnHover(page: Page, target: Locator) {
   await expect.poll(background).not.toBe(atRest);
   return violationsOf(page);
 }
+
+// ── 05-web-avatar (006-upload-redesign) ────────────────────────────────────
+
+/** The URL of an image of the bucket of the fake API: a WebP of 256×256. */
+export const imageUrl = (name: string) =>
+  `${process.env.FAKE_API_URL}/__images/${name}.webp`;
+
+/** A URL of the bucket that answers 404: an image that is gone. */
+export const goneImageUrl = (name: string) =>
+  `${process.env.FAKE_API_URL}/__images/gone/${name}.webp`;
+
+/** Gives the account of `email` the photo of `photoUrl`, or none with `null`. */
+export async function setPhoto(
+  email: string,
+  photoUrl: string | null,
+): Promise<void> {
+  await fakeApi('/__accounts', 'PATCH', { email, photoUrl });
+}
+
+/** Gives the organization of `name` the logo of `logoUrl`, or none with `null`. */
+export async function setLogo(
+  name: string,
+  logoUrl: string | null,
+): Promise<void> {
+  await fakeApi('/__organizations', 'PATCH', { name, logoUrl });
+}
+
+// ── 06-web-foto (006-upload-redesign) ──────────────────────────────────────
+
+/**
+ * What the next upload, of a photo or of a logo, answers: a 422
+ * invalid_image or a 503 storage_unavailable, or the upload after
+ * `delayMs`.
+ */
+export async function setNextUpload(
+  next: { status: 422 | 503 } | { delayMs: number },
+): Promise<void> {
+  await fakeApi('/__uploads/next', 'POST', next);
+}
+
+/** The last image the fake API received, as it came: base64 and its type. */
+export async function lastUpload(): Promise<{ base64: string; type: string }> {
+  const response = await fakeApi('/__uploads/last', 'GET');
+  return {
+    base64: Buffer.from(await response.arrayBuffer()).toString('base64'),
+    type: response.headers.get('content-type') ?? '',
+  };
+}
+
+/** An image file of `type`, `width`×`height`, drawn in the browser of `page`, opaque, in colors. */
+async function imageFileOf(
+  page: Page,
+  width: number,
+  height: number,
+  type: 'image/jpeg' | 'image/png',
+): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
+  const dataUrl = await page.evaluate(
+    ([w, h, mime]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext('2d')!;
+      const gradient = context.createLinearGradient(0, 0, w, h);
+      gradient.addColorStop(0, '#d0453a');
+      gradient.addColorStop(1, '#3a6fd0');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, w, h);
+      return canvas.toDataURL(mime, 0.9);
+    },
+    [width, height, type] as const,
+  );
+  return {
+    name: type === 'image/png' ? 'imagem.png' : 'foto.jpg',
+    mimeType: type,
+    buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+  };
+}
+
+/** A JPEG of `width`×`height`, drawn in the browser of `page`, in colors. */
+export const jpegOf = (page: Page, width: number, height: number) =>
+  imageFileOf(page, width, height, 'image/jpeg');
+
+// ── 07-web-logo (006-upload-redesign) ──────────────────────────────────────
+
+/** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
+export const pngOf = (page: Page, width: number, height: number) =>
+  imageFileOf(page, width, height, 'image/png');

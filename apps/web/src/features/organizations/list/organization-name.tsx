@@ -5,16 +5,17 @@ import { type Organization, organizationPath } from '../organization';
 
 /** The avatar, the name of an organization, a link to it, and its badge when it is the active one. */
 export function OrganizationName({
-  organization: { id, name },
+  organization,
   active,
 }: {
   organization: Organization;
   active: boolean;
 }) {
+  const { id, name } = organization;
   return (
     <div className="flex min-w-0 items-center gap-2">
       <OrganizationAvatar
-        name={name}
+        organization={organization}
         className="size-6 *:data-[slot=avatar-fallback]:text-xs"
       />
       <Link

@@ -62,6 +62,11 @@ const nextConfig: NextConfig = {
     // `next build`: an agent runs them, and upgrades come from Dependabot.
     agentUpgrade: false,
     agentFeedback: false,
+    serverActions: {
+      // The crop of a photo or of a logo goes through a Server Action: up
+      // to the 2 MB the API takes, over the 1 MB of Next.
+      bodySizeLimit: '2mb',
+    },
   },
 };
 

@@ -53,6 +53,20 @@ export const PROFILE_SAVED_PATH = accountTabPath('profile', {
   notice: PROFILE_SAVED_NOTICE,
 });
 
+export const PHOTO_SAVED_NOTICE = 'photo-saved';
+
+/** The tab Profile, telling the photo was saved. */
+export const PHOTO_SAVED_PATH = accountTabPath('profile', {
+  notice: PHOTO_SAVED_NOTICE,
+});
+
+export const PHOTO_REMOVED_NOTICE = 'photo-removed';
+
+/** The tab Profile, telling the photo was removed. */
+export const PHOTO_REMOVED_PATH = accountTabPath('profile', {
+  notice: PHOTO_REMOVED_NOTICE,
+});
+
 export const PASSWORD_CHANGED_NOTICE = 'password-changed';
 
 /** The tab Security, telling the password was changed. */
@@ -212,6 +226,22 @@ export const ORGANIZATION_SAVED_NOTICE = 'organization-saved';
 export const organizationSavedPath = (organizationId: string) =>
   organizationTabPath(organizationId, 'general', {
     notice: ORGANIZATION_SAVED_NOTICE,
+  });
+
+export const LOGO_SAVED_NOTICE = 'logo-saved';
+
+/** The organization of `organizationId`, telling its logo was saved. */
+export const logoSavedPath = (organizationId: string) =>
+  organizationTabPath(organizationId, 'general', {
+    notice: LOGO_SAVED_NOTICE,
+  });
+
+export const LOGO_REMOVED_NOTICE = 'logo-removed';
+
+/** The organization of `organizationId`, telling its logo was removed. */
+export const logoRemovedPath = (organizationId: string) =>
+  organizationTabPath(organizationId, 'general', {
+    notice: LOGO_REMOVED_NOTICE,
   });
 
 // The email of the new owner goes with the notice, and the page shows it

@@ -3,8 +3,16 @@ import {
   organizationToKeep,
 } from './active-organization-choice';
 
-const ACME = { id: '0198c0de-0000-7000-8000-000000000010', name: 'Acme' };
-const GLOBEX = { id: '0198c0de-0000-7000-8000-0000000000a1', name: 'Globex' };
+const ACME = {
+  id: '0198c0de-0000-7000-8000-000000000010',
+  name: 'Acme',
+  logoUrl: null,
+};
+const GLOBEX = {
+  id: '0198c0de-0000-7000-8000-0000000000a1',
+  name: 'Globex',
+  logoUrl: null,
+};
 const OTHER = '0198c0de-0000-7000-8000-00000000dead';
 
 describe('activeOrganizationOf', () => {

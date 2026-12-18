@@ -25,7 +25,7 @@ import {
 } from '../organization';
 import { changeRoleAction } from './actions';
 import {
-  DialogError,
+  OrganizationDialogError,
   INITIAL_DIALOG_STATE,
 } from '../organization-dialog-error';
 
@@ -77,7 +77,10 @@ export function ChangeRoleDialog({
           <input type="hidden" name="organizationId" value={organization.id} />
           <input type="hidden" name="userId" value={member.userId} />
           <input type="hidden" name="email" value={member.email} />
-          <DialogError title="Não foi possível mudar o papel" state={state} />
+          <OrganizationDialogError
+            title="Não foi possível mudar o papel"
+            state={state}
+          />
           <FieldSelect
             label="Papel"
             name="role"

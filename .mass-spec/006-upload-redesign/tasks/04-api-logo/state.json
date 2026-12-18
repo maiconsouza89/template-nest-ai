@@ -1,0 +1,10 @@
+{
+  "task": "04-api-logo",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "bbdeea5f0cc050f23f25f6c2fd8c6aa485f95573"
+  },
+  "proposals": [],
+  "last_return": "Commit bbdeea5: rotas PUT/DELETE do logo com a policy antes do envio e de novo sob a trava, limite somado, setLogoKey, ImageStorageService.discard, exclusão da organização e da conta apagam os arquivos depois do commit; checks todos 0 (api e2e 309). Desvios: setLogoKey trava com FOR NO KEY UPDATE (como lock()), e não FOR UPDATE; /simplify com 1 agente; testes existentes ajustados só no tipo de retorno."
+}

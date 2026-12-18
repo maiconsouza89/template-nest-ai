@@ -23,6 +23,7 @@ import {
   signIn,
 } from './create-test-app.js';
 import { testDatabase } from './database/postgres-database.js';
+import { download, uploadLogo, uploadPhoto } from './storage/images.js';
 
 const PASSWORD = 'correct horse battery';
 
@@ -284,6 +285,19 @@ describe('Account deletion (e2e)', () => {
     expect(mail.html).toMatch(
       /A sua conta foi excluída em \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} \(UTC\)\./,
     );
+  });
+
+  it('CA-26: deleting the account deletes the file of its photo and the one of the logo of the organization that goes with it', async () => {
+    const ana = await account('ana');
+    const solo = await organization('Solo', [[ana, 'owner']]);
+    const photoUrl = await uploadPhoto(app, ana.cookie);
+    const logoUrl = await uploadLogo(app, ana.cookie, solo);
+    const status = async (url: string) => (await download(url)).status;
+    expect([await status(photoUrl), await status(logoUrl)]).toEqual([200, 200]);
+
+    await remove(ana.cookie, { password: PASSWORD }).expect(204);
+
+    expect([await status(photoUrl), await status(logoUrl)]).toEqual([404, 404]);
   });
 
   it('mails no list when no organization went with the account', async () => {

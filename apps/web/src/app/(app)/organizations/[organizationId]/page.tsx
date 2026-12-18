@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { OrganizationGeneral } from '@/features/organizations/detail/organization-general';
+import { OrganizationLogo } from '@/features/organizations/logo/organization-logo';
 import { OrganizationTab } from '@/features/organizations/organization-tab';
 import { RenameOrganizationForm } from '@/features/organizations/rename/rename-organization-form';
 
@@ -16,6 +17,7 @@ export default function OrganizationGeneralPage({
       {(organization) => (
         <OrganizationGeneral
           organization={organization}
+          logo={<OrganizationLogo organization={organization} />}
           nameForm={
             // A new name is a new form: the field and Save start from it.
             <RenameOrganizationForm

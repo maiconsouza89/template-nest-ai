@@ -129,4 +129,20 @@ describe('listMembers', () => {
 
     expect(answer).toEqual({ ok: false });
   });
+
+  it('gives back the photo the fake gives an account, null for the others (05-web-avatar)', async () => {
+    await fake.addMember('bia@example.com', 'member');
+    await fake.setPhoto('ana@example.com', fake.imageUrl('ana'));
+    const api = fake.client(await fake.signIn('ana@example.com'));
+
+    const answer = await listMembers(api, FAKE_ORGANIZATION.id);
+
+    expect(answer.ok && answer.data.items).toEqual([
+      expect.objectContaining({
+        email: 'ana@example.com',
+        photoUrl: fake.imageUrl('ana'),
+      }),
+      expect.objectContaining({ email: 'bia@example.com', photoUrl: null }),
+    ]);
+  });
 });

@@ -13,12 +13,14 @@ subgraph src["src"]
   src_main_ts["main.ts"]
   src_openapi_cli_ts["openapi.cli.ts"]
   src_organizations["organizations"]
+  src_storage["storage"]
   src_tasks["tasks"]
   src_users["users"]
 end
 src_account-->src_users
 src_account-->src_organizations
 src_account-->src_auth
+src_account-->src_storage
 src_app_module_ts-->src_account
 src_app_module_ts-->src_auth
 src_app_module_ts-->src_config
@@ -31,6 +33,7 @@ src_app_module_ts-->src_tasks
 src_app_module_ts-->src_users
 src_auth-->src_organizations
 src_auth-->src_users
+src_auth-->src_storage
 src_auth-->src_database
 src_auth-->src_config
 src_configure_app_ts-->src_config
@@ -48,12 +51,17 @@ src_openapi_cli_ts-->src_configure_app_ts
 src_openapi_cli_ts-->src_http
 src_organizations-->src_config
 src_organizations-->src_database
+src_organizations-->src_storage
 src_organizations-->src_users
 src_organizations-->src_http
+src_storage-->src_config
+src_storage-->src_http
 src_tasks-->src_organizations
+src_tasks-->src_storage
 src_tasks-->src_database
 src_tasks-->src_http
 src_tasks-->src_users
 src_users-->src_database
+src_users-->src_storage
 src_users-->src_http
 src_users-->src_config

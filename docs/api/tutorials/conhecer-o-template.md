@@ -26,7 +26,7 @@ O tutorial supõe que você já conhece NestJS. Ele mostra *como* as coisas func
 
    As variáveis do exemplo já servem para o ambiente local.
 
-3. Suba o PostgreSQL e o Mailpit, e crie as tabelas:
+3. Suba o PostgreSQL, o Mailpit e o RustFS, que guarda as imagens, e crie as tabelas:
 
    ```bash
    docker compose up -d --wait

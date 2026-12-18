@@ -1,0 +1,103 @@
+{
+  "spec": "006-upload-redesign",
+  "title": "Fatia Upload do redesign: foto da conta e logo da organização, com recorte no web e armazenamento S3",
+  "phase": "done",
+  "wave": 4,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/006-upload-redesign",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-004",
+      "at": "2026-12-17T19:53:36Z"
+    },
+    "breakdown": {
+      "question": "Q-006",
+      "at": "2026-12-17T20:15:04Z"
+    },
+    "wave-1": {
+      "question": "Q-007",
+      "at": "2026-12-17T20:31:25Z"
+    },
+    "wave-2": {
+      "question": "Q-013",
+      "at": "2026-12-17T21:44:22Z"
+    },
+    "wave-3": {
+      "question": "Q-017",
+      "at": "2026-12-18T01:20:30Z"
+    },
+    "wave-4": {
+      "question": "Q-019",
+      "at": "2026-12-18T02:31:01Z"
+    },
+    "final": {
+      "question": "Q-024",
+      "at": "2026-12-18T12:24:45Z"
+    }
+  },
+  "tasks": {
+    "01-design": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/01-design",
+      "branch": "task/006-upload-redesign/01-design",
+      "base": "2c73922c3179d48ce699d899126cdca449020f39",
+      "merged": true
+    },
+    "02-api-foto": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/02-api-foto",
+      "branch": "task/006-upload-redesign/02-api-foto",
+      "base": "58536b4a6a8a8d25a90fa13806aeb74d15c6b5ff",
+      "merged": true
+    },
+    "03-api-falhas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/03-api-falhas",
+      "branch": "task/006-upload-redesign/03-api-falhas",
+      "base": "5202090f7e833ac06280595fdfced92682eff1c3",
+      "merged": true
+    },
+    "05-web-avatar": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/05-web-avatar",
+      "branch": "task/006-upload-redesign/05-web-avatar",
+      "base": "4c995b81bfe4dea0acfe4bd8774707ddfd600d42",
+      "merged": true
+    },
+    "04-api-logo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/04-api-logo",
+      "branch": "task/006-upload-redesign/04-api-logo",
+      "base": "25018a8aa586863fccd37ba6dbf7be4abb9ba07f",
+      "merged": true
+    },
+    "06-web-foto": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/006-upload-redesign/06-web-foto",
+      "branch": "task/006-upload-redesign/06-web-foto",
+      "base": "cbd17a3716bbeedaf8d9ba20001298470c338005",
+      "merged": true
+    },
+    "07-web-logo": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/006-upload-redesign",
+      "base": "254f3af99231858363387ec427da18f5b9f910d4",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "2228fe6aee5f8ddb1c9256f1dccb348b719d02bd",
+  "baseline": {
+    "head": "e9c538afc1ce6b704978dd4447662e9a55fae446",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "a3dbcfc99bf95ba10b3889191bcadc5a763c2e41"
+    }
+  }
+}

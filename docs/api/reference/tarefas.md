@@ -29,12 +29,14 @@ Uma tarefa, em todas as respostas:
   "author": {
     "id": "0198c0de-0000-7000-8000-000000000001",
     "email": "ana@example.com",
-    "name": "Ana Souza"
+    "name": "Ana Souza",
+    "photoUrl": "http://localhost:9000/template-nest-ai-images/photos/0198c0de-7a1e-7000-8000-00000000f070.webp"
   },
   "assignee": {
     "id": "0198c0de-0000-7000-8000-000000000003",
     "email": "bia@example.com",
-    "name": null
+    "name": null,
+    "photoUrl": null
   },
   "createdAt": "2026-12-01T12:00:00.000Z",
   "updatedAt": "2026-12-01T12:00:00.000Z"
@@ -43,7 +45,7 @@ Uma tarefa, em todas as respostas:
 
 - A resposta é montada por `toTaskResponse`, de `apps/api/src/tasks/tasks.mapper.ts`, que lista os campos um a um: uma coluna nova só aparece depois de listada no mapper.
 - O formato vem de `taskResponseSchema`, schema Zod do mesmo arquivo, com um `example`, que o documento OpenAPI mostra como o componente `TaskResponse`. O tipo `TaskResponse` é inferido dele, e o controller o declara no [OpenAPI](pipeline-http.md#o-que-entra-no-documento) em cada rota: `@ApiCreatedResponse` na criação, `@ApiOkResponse` na leitura e na alteração, `pageResponseSchema(taskResponseSchema, z.string())` na lista e `@ApiNoContentResponse` na exclusão. As datas saem como texto ISO 8601.
-- `author` é a conta que criou a tarefa, como `{ id, email, name }`, o formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas): `name` é `null` na conta sem nome. Vem `null` depois que essa conta é excluída, e continua vindo, com o email e o nome, depois que ela sai da organização.
+- `author` é a conta que criou a tarefa, como `{ id, email, name, photoUrl }`, o formato da [pessoa nas respostas](usuarios.md#a-pessoa-nas-respostas): `name` é `null` na conta sem nome, e `photoUrl`, na conta sem foto. Vem `null` depois que essa conta é excluída, e continua vindo, com o email e o nome, depois que ela sai da organização.
 - `assignee` é o [responsável](#responsável), no mesmo formato, ou `null` quando a tarefa não tem um.
 - A resposta não tem `createdBy` nem `assigneeId`: o `id` de cada conta vem dentro de `author` e de `assignee`.
 - A organização não aparece na resposta: é a do caminho.
@@ -265,7 +267,7 @@ O mapper e os schemas não têm spec próprio: o e2e compara o corpo inteiro da 
 
 | Arquivo | Papel |
 |---|---|
-| `apps/api/src/tasks/tasks.module.ts` | `TasksModule`: importa o `OrganizationsModule` e registra o controller, o service e o repositório. |
+| `apps/api/src/tasks/tasks.module.ts` | `TasksModule`: importa o `OrganizationsModule` e o `AppStorageModule`, que dá a URL da foto do autor e do responsável, e registra o controller, o service e o repositório. |
 | `apps/api/src/tasks/tasks.controller.ts` | As seis rotas. |
 | `apps/api/src/tasks/tasks.schemas.ts` | Schemas Zod do `:id`, do `:organizationId`, do status, do body de criação, do body de alteração, da query da lista e da query da contagem. |
 | `apps/api/src/tasks/tasks.cursor.ts` | `TASK_SORTS`, `TaskSort`, `TaskCursor`, `encodeTaskCursor` e `decodeTaskCursor`: as ordenações e o cursor da lista. |

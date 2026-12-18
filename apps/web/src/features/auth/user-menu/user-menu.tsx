@@ -18,6 +18,14 @@ export async function UserMenu() {
   if (user === null) return null;
 
   return (
-    <UserMenuButton user={user && { email: user.email, name: user.name }} />
+    <UserMenuButton
+      user={
+        user && {
+          email: user.email,
+          name: user.name,
+          photoUrl: user.photoUrl,
+        }
+      }
+    />
   );
 }

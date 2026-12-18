@@ -75,6 +75,23 @@ describe('Health (e2e)', () => {
     await http().get('/health').expect(200);
   });
 
+  it('CA-18: GET /ready answers 200 when the database answers and the bucket does not', async () => {
+    await app.close();
+    // A port where nothing listens.
+    app = await createTestApp(
+      { imports: [AppModule] },
+      { storage: { endpoint: 'http://127.0.0.1:9' } },
+    );
+
+    const res = await http().get('/ready').expect(200);
+
+    expect(res.body).toMatchObject({
+      status: 'ok',
+      details: { database: { status: 'up' } },
+    });
+    expect(Object.keys(res.body.details)).toEqual(['database']);
+  });
+
   it('writes no request line for the probes, polled every few seconds', async () => {
     await http().get('/health').set('X-Request-Id', 'req-probe').expect(200);
     await http().get('/ready').set('X-Request-Id', 'req-probe').expect(200);
