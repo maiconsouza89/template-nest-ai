@@ -17,8 +17,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import type { ActiveOrganization } from '@/lib/session/active-organization-choice';
+import { switchDestination } from '@/lib/session/switch-destination';
 import { chooseOrganizationAction } from './actions';
-import { switchDestination } from './switch-destination';
 
 /** The items of the menu are 32px high, as in the frames of the design. */
 const ITEM = 'h-8';
