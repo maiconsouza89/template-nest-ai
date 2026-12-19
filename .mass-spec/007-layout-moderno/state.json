@@ -66,9 +66,24 @@
       "branch": "task/007-layout-moderno/06-toasts",
       "base": "b79257fcf323df2db17a61186333e4d51e258d81",
       "merged": true
+    },
+    "08-paleta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/08-paleta",
+      "branch": "task/007-layout-moderno/08-paleta",
+      "base": "2470887af52671e6844bb96218f59cf11ac317b8",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "08-paleta",
+      "round": 1,
+      "head": "2470887af52671e6844bb96218f59cf11ac317b8",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/08-paleta/.mass-spec/007-layout-moderno/tasks/08-paleta/briefings/implement-round-01.md",
+      "at": "2026-12-19T18:38:35Z"
+    }
+  ],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
     "head": "aea359026bc043a8e54ff0174ceadd38b3b2f1cc",
@@ -77,7 +92,7 @@
   "next": [
     {
       "task": "08-paleta",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-paleta"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-paleta verifying --summary \"...\""
     },
     {
       "task": "09-primeiros-passos",
