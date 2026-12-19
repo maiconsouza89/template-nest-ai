@@ -27,12 +27,15 @@ Os node ids que as tasks do web abrem. Os quadros de estado, 157 no computador e
 | `task-detail / no-description / 1440` | `454:16519` | CA-16 |
 | `task-detail / long-title / 1280` | `454:16671` | CA-06 |
 | `task-detail / narrow / 800` | `454:16828` | CA-17 |
-| `organization-general / owner / 1440` | `457:17761` | CA-04, CA-19 |
+| `organization-general / owner / 1440` | `457:17761` | CA-04 |
+| `organization-general / no-logo / 1440` | `480:46932` | CA-19 |
 | `organization-members / owner / 1440` | `457:18050` | CA-09, CA-14 |
 | `organization-invitations / owner / 1440` | `457:19077` | aba Convites |
 | `organization-danger / owner / 1440` | `457:19511` | CA-20 |
 | `organizations-list / default / 1440` | `457:16963` | lista de organizações |
 | `account-profile / default / 1440` | `459:18437` | aba Perfil |
+| `account-profile / no-photo / 1440` | `480:33479` | CA-73 |
+| `account-profile / photo-menu / 1440` | `551:32820` | CA-74 |
 | `account-security / default / 1440` | `459:18788` | CA-05, CA-18, CA-34 |
 | `account-danger / default / 1440` | `459:19097` | zona de perigo da conta |
 | `home / default / 1440` | `459:19308` | Início |
@@ -63,7 +66,7 @@ Os node ids que as tasks do web abrem. Os quadros de estado, 157 no computador e
 | `getting-started / invitations / 390` | `464:2891` | CA-59 |
 | `shell / menu-open / 390` | `465:3254` | CA-67 |
 
-Os cenários de CA-01 a CA-71 que não estão na tabela não têm tela própria: são comportamento (clique, teclado, tempo, recarga, sem JavaScript) ou a ausência de algo que outro quadro já mostra (`reviews/round-01.md`, O que passou).
+Os cenários de CA-01 a CA-71, o CA-73 e o CA-74 que não estão na tabela não têm tela própria: são comportamento (clique, teclado, tempo, recarga, sem JavaScript) ou a ausência de algo que outro quadro já mostra (`reviews/round-01.md`, O que passou).
 
 ## Checks
 
@@ -215,3 +218,35 @@ Todos passaram nas duas páginas (`evidence/figma/avatar-button/output.md`):
 - **"Remover" fora das abas Perfil e Geral:** a conferência do texto "Remover" fora de menu vale só para as abas Perfil e Geral. Nas outras abas, "Remover" é a ação de outros diálogos, como o de remover membro, e não da imagem.
 - **Restos internos de cards removidos:** o `getInstancesAsync` do `ImageUpload` intermediário ainda achava 33 instâncias, todas fora de qualquer página: são restos do slot dos cards removidos, que a API não deixou apagar. Elas não aparecem em nenhuma página, e o conjunto foi removido.
 - **Frames de documentação em Componentes:** os que estão à direita do "Area Header" foram deslocados para a direita para não sobrepor o frame, que ficou mais largo. As sobreposições que já existiam entre Icons, Button, Input, Textarea, Label, Select, Separator, Alert e Table, de antes do passo, continuam.
+
+### Correção da verificação
+
+A verificação do passo 14 (`reviews/avatar-button.md`) reprovou por um achado, que foi corrigido junto com a observação 7. As conferências e as capturas estão em `evidence/figma/avatar-button-fix/` (`output.md`).
+
+**Versões nomeadas:**
+- "layout moderno — botão do avatar, antes da correção" (`2434491952430497494`);
+- "layout moderno — botão do avatar, correção" (`2434517059732486613`).
+
+**Achado 1, "Sem nome" em cinza:**
+- O `AccountHeader` (`557:2725`) ganhou o eixo `name` (set, empty) e agora tem 28 variantes. As 14 de antes passaram a `name=set`, com os mesmos node ids.
+- As 14 novas, de `name=empty`, trazem "Sem nome" em `muted-foreground`, com o tamanho do nome, como o `Person` do web:
+  - `570:2536`, `570:2548`, `570:2560`, `570:2575`, `570:2590`, `570:2606`, `570:2622`;
+  - `570:2635`, `570:2648`, `570:2664`, `570:2680`, `570:2696`, `570:2713`, `570:2730`.
+- O cabeçalho de `account-profile / no-name / 1440` (`480:36618`) passou a `name=empty`. Nenhum outro quadro das duas páginas tem a conta sem nome no cabeçalho.
+- No mesmo quadro, o "Sem nome" do menu da conta, no menu lateral, passou de `sidebar-foreground` a `muted-foreground`, como em `home / no-name` e `home / account-menu-no-name`.
+
+**Observação 7, fotos de exemplo:**
+- Nos quadros da conta, o cabeçalho e o menu lateral mostram a mesma imagem.
+- **Com a foto da Ana:**
+  - `account-profile / default`, `saved`, `invalid`, `submitting`, `system-admin`, `with-photo` e `photo-menu`;
+  - todos os `account-security / *` e `account-danger / *`, que antes mostravam "AS" no computador e no celular.
+- **Sem imagem:** `no-name`, `unverified`, `no-photo`, `crop-photo`, `saving`, `dialog-error`, `file-refused`, `removed` e `no-javascript`.
+- `account-profile / with-photo / 390` tinha a imagem genérica da Biblioteca no cabeçalho e passou a ter a foto da Ana.
+
+**Cenários:** na tabela de frames, o CA-19 passou para `organization-general / no-logo / 1440` (`480:46932`), e entraram o CA-73 (`480:33479`) e o CA-74 (`551:32820`).
+
+**Checks:** todos os do passo 14, e os dos passos 11 a 13, passaram de novo nas duas páginas. A parte nova também passou:
+- nenhum "Sem nome" fora de `name=empty` e de `muted-foreground`;
+- nenhum "Sem nome" do menu da conta fora de `muted-foreground`;
+- nenhum quadro da conta com a foto do cabeçalho diferente da do menu lateral.
+
