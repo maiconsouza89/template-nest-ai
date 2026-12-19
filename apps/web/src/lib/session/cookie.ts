@@ -1,4 +1,5 @@
 import 'server-only';
+import { z } from 'zod';
 import { isSessionToken } from '../api/session-cookie';
 import type { SessionState } from './route-access';
 
@@ -45,6 +46,46 @@ export const EXPIRED_ORGANIZATION_COOKIE = [
   '',
   { ...SESSION_COOKIE_OPTIONS, maxAge: 0 },
 ] as const;
+
+/**
+ * The cookie of the getting started: the ids of the organizations in which
+ * the account closed the card, in this browser, separated by dots. Nothing
+ * else: the steps are told by the data of the organization.
+ */
+export const GETTING_STARTED_CLOSED_COOKIE =
+  '__Host-Http-getting-started-closed';
+
+/** A year, in seconds: closing the card is not tied to a session. */
+export const GETTING_STARTED_CLOSED_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+
+/** How many organizations it keeps: the ones closed last. */
+const MAX_CLOSED_ORGANIZATIONS = 50;
+
+const organizationId = z.uuid();
+
+/**
+ * The ids of the organizations the value of the cookie has the card closed
+ * in. What is not an id, as a value edited by hand, is left out, and so are
+ * the repeated ones.
+ */
+export function closedOrganizationsOf(value: string | undefined): string[] {
+  const ids = (value ?? '')
+    .split('.')
+    .filter((part) => organizationId.safeParse(part).success);
+  return [...new Set(ids)];
+}
+
+/**
+ * The value of the cookie with the card closed in the organization of `id`
+ * too: at the end, without repeating it, keeping the last 50.
+ */
+export function withClosedOrganization(
+  value: string | undefined,
+  id: string,
+): string {
+  const ids = closedOrganizationsOf(value).filter((closed) => closed !== id);
+  return [...ids, id].slice(-MAX_CLOSED_ORGANIZATIONS).join('.');
+}
 
 /**
  * What the value of the cookie says of the session, with no call to the
