@@ -1,10 +1,11 @@
 import { expect, type Locator, test } from '@playwright/test';
 import {
+  email,
   main,
+  password,
   resetAuth,
   setApiState,
   signUp,
-  submit,
   violationsOf,
   visibleText,
 } from './support';
@@ -35,10 +36,14 @@ async function comesAfter(later: Locator, earlier: Locator) {
 test('CA-22 the login and the sign-up lead to each other', async ({ page }) => {
   await page.goto('/login');
 
-  await main(page).getByRole('link', { name: 'Criar conta' }).click();
+  // (007-layout-moderno) At the top of the page, over the form.
+  await page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Criar conta' })
+    .click();
 
   await expect(page).toHaveURL('/register');
-  const signIn = main(page).getByRole('link', { name: 'Entrar' });
+  const signIn = page.getByRole('banner').getByRole('link', { name: 'Entrar' });
   await expect(signIn).toHaveAttribute('href', '/login');
 
   await signIn.click();
@@ -46,13 +51,16 @@ test('CA-22 the login and the sign-up lead to each other', async ({ page }) => {
   await expect(page).toHaveURL('/login');
 });
 
-test('the links of the login come after its button, and the pages have no violations', async ({
+test('"Esqueci a senha" comes between the email and the password, and the pages have no violations', async ({
   page,
 }) => {
   await page.goto('/login');
 
+  // (007-layout-moderno) On the line of the label of the password, before
+  // its field: no longer after the button.
   const forgot = main(page).getByRole('link', { name: 'Esqueci a senha' });
-  expect(await comesAfter(forgot, submit(page))).toBe(true);
+  expect(await comesAfter(forgot, email(page))).toBe(true);
+  expect(await comesAfter(password(page), forgot)).toBe(true);
   expect(await violationsOf(page)).toEqual([]);
 
   await page.goto('/register');

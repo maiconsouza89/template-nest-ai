@@ -1,16 +1,10 @@
 'use client';
 
 import { Trash2Icon, UploadIcon } from 'lucide-react';
-import {
-  useActionState,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { ImageCropDialog } from './image-crop-dialog';
 import {
   IMAGE_NOTE,
@@ -58,16 +52,6 @@ type ActionsProps = Omit<ImageUploadBlockProps, 'avatar' | 'imageUrl'> & {
 
 const NO_JAVASCRIPT =
   'Para enviar uma imagem, ligue o JavaScript do navegador.';
-
-const subscribe = () => () => {};
-
-/** Whether React hydrated the page: `false` in the HTML of the server. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
 
 /**
  * The block of the image over the form of the name: the avatar and, by

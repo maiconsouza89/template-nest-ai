@@ -1,24 +1,41 @@
+import { cn } from 'cn';
 import type { Route } from 'next';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 
-/** The links under the main button of an account page, one per line. */
-export function AuthLinks({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col items-center gap-2">{children}</div>;
-}
+/** The look of a link of an account page: a link button, in the primary. */
+const AUTH_LINK_CLASS = buttonVariants({ variant: 'link' });
 
-/** One of the `AuthLinks`: a link with the look of a link button. */
-export function AuthLink({
+/**
+ * The link at the top of an account page, to the other one: "Não tem
+ * conta? Criar conta" on the login. The question, when there is one, is
+ * text; only the label is the link.
+ */
+export function AuthSwitch({
+  question,
   href,
-  children,
+  label,
 }: {
+  question?: string;
   href: Route;
-  children: ReactNode;
+  label: string;
 }) {
   return (
-    <Link href={href} className={buttonVariants({ variant: 'link' })}>
-      {children}
+    <p className="flex items-center gap-1 text-sm text-muted-foreground">
+      {/* The space keeps the words apart in the text of the page. */}
+      {question && `${question} `}
+      <Link href={href} className={cn(AUTH_LINK_CLASS, 'px-3')}>
+        {label}
+      </Link>
+    </p>
+  );
+}
+
+/** "Esqueci a senha", on the line of the label of the password. */
+export function ForgotPasswordLink() {
+  return (
+    <Link href="/forgot-password" className={cn(AUTH_LINK_CLASS, 'h-7 px-2')}>
+      Esqueci a senha
     </Link>
   );
 }
