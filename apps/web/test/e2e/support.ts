@@ -20,6 +20,7 @@ import {
 
 type Member = components['schemas']['MemberResponse'];
 type Invitation = components['schemas']['InvitationResponse'];
+type Organization = components['schemas']['OrganizationResponse'];
 
 export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
@@ -342,16 +343,28 @@ export const invitationsOf = (organizationId: string) =>
 
 /** The items of the list route of `path`, up to 100, read by ana. */
 async function listAsAna<Item>(path: string): Promise<Item[]> {
+  return ((await readAsAna(`${path}?limit=100`)) as { items: Item[] }).items;
+}
+
+/** The body of the route `path` of the API, read by ana. */
+async function readAsAna(path: string): Promise<unknown> {
   const login = await loginToApi(ANA);
   expect(login.ok).toBe(true);
   // `__Host-sid=<token>`, the first pair of the `Set-Cookie`.
   const [cookie] = login.headers.get('set-cookie')!.split(';');
-  const response = await fetch(`${process.env.FAKE_API_URL}${path}?limit=100`, {
+  const response = await fetch(`${process.env.FAKE_API_URL}${path}`, {
     headers: { cookie },
   });
   expect(response.ok).toBe(true);
-  return ((await response.json()) as { items: Item[] }).items;
+  return response.json();
 }
+
+/**
+ * (09-primeiros-passos) The organization of `organizationId`, as ana, a
+ * member of it, reads it.
+ */
+export const readOrganization = async (organizationId: string) =>
+  (await readAsAna(`/api/v1/organizations/${organizationId}`)) as Organization;
 
 /** Makes the preview of an invitation answer the 429 of its limit. */
 export async function limitInvitationPreviews(): Promise<void> {
