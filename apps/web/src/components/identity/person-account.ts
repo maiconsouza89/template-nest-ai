@@ -8,6 +8,9 @@ export interface PersonAccount {
   photoUrl?: string | null;
 }
 
+/** What the pages show in place of a person whose account was deleted. */
+export const DELETED_ACCOUNT = 'Conta excluída';
+
 /**
  * The name of a person as the pages show it: "Sem nome" without one, never
  * the email in its place.

@@ -23,10 +23,13 @@ test.afterAll(() => setApiState('ok'));
 // The rows of the tasks, without the one of the headers.
 const rows = (page: Page) => main(page).locator('tbody tr');
 const titles = (page: Page) => rows(page).getByRole('link');
-const tabs = (page: Page) => main(page).getByRole('tab');
-/** The tab of `label`, with its count or without it. */
+// The chips of the status: links, the current one with `aria-current`.
+const chips = (page: Page) =>
+  main(page).getByRole('navigation', { name: 'Status das tarefas' });
+const tabs = (page: Page) => chips(page).getByRole('link');
+/** The chip of `label`, with its count or without it. */
 const tab = (page: Page, label: string) =>
-  main(page).getByRole('tab', { name: new RegExp(`^${label}( \\d+)?$`) });
+  chips(page).getByRole('link', { name: new RegExp(`^${label}( \\d+)?$`) });
 const search = (page: Page) =>
   main(page).getByRole('searchbox', { name: 'Buscar tarefas' });
 // Two digits, for the order of the titles to be the one of the creation.
@@ -79,8 +82,8 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
       'Pagar contas',
       'Escrever o relatório',
     ]);
-    await expect(tab(page, 'A fazer')).toHaveAttribute('aria-selected', 'true');
-    await expect(tab(page, 'Todas')).toHaveAttribute('aria-selected', 'false');
+    await expect(tab(page, 'A fazer')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page, 'Todas')).not.toHaveAttribute('aria-current');
     expect(await violationsOf(page)).toEqual([]);
   });
 
@@ -169,8 +172,8 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     ).toHaveCount(0);
     await expect(main(page).getByRole('table')).toHaveCount(0);
     await expect(tab(page, 'Concluída')).toHaveAttribute(
-      'aria-selected',
-      'true',
+      'aria-current',
+      'page',
     );
     expect(await violationsOf(page)).toEqual([]);
   });
@@ -185,7 +188,7 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     await page.goto('/tasks?status=xyz');
 
     await expect(titles(page)).toHaveText(['B', 'A']);
-    await expect(tab(page, 'Todas')).toHaveAttribute('aria-selected', 'true');
+    await expect(tab(page, 'Todas')).toHaveAttribute('aria-current', 'page');
   });
 
   test('CA-13: the order by the nearest due date', async ({ page }) => {
@@ -228,15 +231,16 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     );
   });
 
-  test('the open menu of the order moves nothing, and the tabs have no scrollbar', async ({
+  test('the open menu of the order moves nothing, and the chips have no scrollbar', async ({
     page,
   }) => {
     await createTask({ title: 'Escrever o relatório' });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page);
     await page.goto('/tasks');
-    // The box of the tabs scrolls only sideways, and only when they do not
-    // fit: here they do.
-    const box = main(page).locator('[data-slot="tabs"]');
+    // The line of the chips scrolls only sideways, and only when they do
+    // not fit: here they do.
+    const box = main(page).locator('[data-slot="status-chips-list"]');
     await expect(box).toBeVisible();
     expect(
       await box.evaluate((element) => {
@@ -308,7 +312,7 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     );
     await expect(loadMore(page)).toHaveCount(0);
     await expect(page).toHaveURL('/tasks?status=todo&q=tarefa&sort=oldest');
-    await expect(tab(page, 'A fazer')).toHaveAttribute('aria-selected', 'true');
+    await expect(tab(page, 'A fazer')).toHaveAttribute('aria-current', 'page');
   });
 
   test('a cursor in the URL, of an old link, opens the first 20 tasks', async ({

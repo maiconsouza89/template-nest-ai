@@ -15,10 +15,14 @@ beforeAll(() => {
     }) as unknown as MediaQueryList;
 });
 
-function renderBar(crumbs: Crumb[], actions?: React.ReactNode) {
+function renderBar(
+  crumbs: Crumb[],
+  actions?: React.ReactNode,
+  phoneActions?: boolean,
+) {
   const { container } = render(
     <SidebarProvider>
-      <PageBar crumbs={crumbs} actions={actions} />
+      <PageBar crumbs={crumbs} actions={actions} phoneActions={phoneActions} />
     </SidebarProvider>,
   );
   return container;
@@ -77,7 +81,7 @@ describe('PageBar', () => {
     expect(last.className).toContain('min-w-0');
   });
 
-  it('CA-04 caps a crumb between the section and the page', () => {
+  it('CA-04 shrinks a crumb between the section and the page, with no fixed cap', () => {
     renderBar([
       { label: 'Organizações', href: '/organizations' },
       { label: 'b'.repeat(200), href: organizationTabPath('org-1', 'general') },
@@ -86,7 +90,8 @@ describe('PageBar', () => {
 
     const [section, organization] = within(trail()).getAllByRole('listitem');
     expect(section.className).toContain('shrink-0');
-    expect(organization.className).toContain('max-w-60');
+    expect(organization.className).toContain('min-w-0');
+    expect(organization.className).not.toMatch(/\bmax-w-/);
     expect(within(organization).getByRole('link').className).toContain(
       'truncate',
     );
@@ -119,6 +124,25 @@ describe('PageBar', () => {
       trail().compareDocumentPosition(actions as HTMLElement) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('CA-25 hides the line of the actions on the phone without phoneActions', () => {
+    const shown = renderBar(
+      [{ label: 'Tarefas' }],
+      <button type="button">Nova tarefa</button>,
+    );
+    expect(
+      shown.querySelector('[data-slot="page-actions"]')?.className,
+    ).not.toContain('max-md:hidden');
+
+    const hidden = renderBar(
+      [{ label: 'Tarefas' }],
+      <button type="button">Nova tarefa</button>,
+      false,
+    );
+    expect(
+      hidden.querySelector('[data-slot="page-actions"]')?.className,
+    ).toContain('max-md:hidden');
   });
 
   it('has no line of actions without them', () => {
