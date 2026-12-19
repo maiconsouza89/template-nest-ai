@@ -920,3 +920,9 @@ export const jpegOf = (page: Page, width: number, height: number) =>
 /** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
 export const pngOf = (page: Page, width: number, height: number) =>
   imageFileOf(page, width, height, 'image/png');
+
+// ── 05-tarefa-detalhe (007-layout-moderno) ─────────────────────────────────
+
+/** The description of the task to read, or what takes its place. */
+export const taskDescription = (page: Page) =>
+  main(page).locator('[data-slot="task-description"]');

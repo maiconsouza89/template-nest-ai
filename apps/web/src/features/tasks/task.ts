@@ -36,20 +36,29 @@ function partsOf(iso: string) {
   return parts;
 }
 
+type Parts = ReturnType<typeof partsOf>;
+
+/** The date of the parts: `dd/mm/aaaa`. */
+const dateOf = ({ day, month, year }: Parts) => `${day}/${month}/${year}`;
+
 /** A date and time of the API, as they are in Brazil: `dd/mm/aaaa hh:mm`. */
 export function formatDateTime(iso: string): string {
   // By its parts: between the date and the time, the locale puts a comma.
-  const { day, month, year, hour, minute } = partsOf(iso);
-  return `${day}/${month}/${year} ${hour}:${minute}`;
+  const parts = partsOf(iso);
+  return `${dateOf(parts)} ${parts.hour}:${parts.minute}`;
 }
+
+/** The date of an instant of the API, as it is in Brazil: `dd/mm/aaaa`. */
+export const formatDate = (iso: string) => dateOf(partsOf(iso));
 
 /**
  * The due date of a task, as the pages show it: only `dd/mm/aaaa` at 23:59
  * in Brasília, the due date without a time; `dd/mm/aaaa hh:mm` otherwise.
  */
 export function formatDue(iso: string): string {
-  const { day, month, year, hour, minute } = partsOf(iso);
-  const date = `${day}/${month}/${year}`;
+  const parts = partsOf(iso);
+  const { hour, minute } = parts;
+  const date = dateOf(parts);
   return hour === '23' && minute === '59' ? date : `${date} ${hour}:${minute}`;
 }
 
