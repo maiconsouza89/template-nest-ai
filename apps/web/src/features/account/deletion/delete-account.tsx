@@ -118,7 +118,7 @@ export function DeleteAccount({
 }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="destructive" />}>
+      <DialogTrigger render={<Button variant="destructive" size="lg" />}>
         Excluir conta
       </DialogTrigger>
       <DialogContent>

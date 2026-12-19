@@ -25,7 +25,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { DangerCard } from '@/components/layout/danger-card';
+import { DangerZoneRow } from '@/components/layout/danger-card';
 import { TRANSFER_CARD_ID } from '../transfer-card-id';
 import type { Organization } from '../organization';
 import { OrganizationActionError } from '../organization-action-error';
@@ -36,13 +36,13 @@ const INITIAL_STATE: LeaveState = { values: undefined };
 
 type LeaveProps = { organization: Pick<Organization, 'id' | 'name'> };
 
-/** What leaving does, in the card and in the dialog. */
+/** What leaving does, in the row and in the dialog. */
 const consequence = (name: string) =>
   `Você deixa de ver as tarefas e os membros da ${name}. Para voltar, alguém precisa convidar você de novo.`;
 
 const question = (name: string) => `Sair da ${name}?`;
 
-const trigger = <Button variant="outline" />;
+const trigger = <Button variant="outline" size="lg" />;
 
 /**
  * The form of the dialog that confirms leaving: the refusal of the API
@@ -105,7 +105,7 @@ function LeaveDialog({ organization }: LeaveProps) {
 
 /**
  * The dialog of the only owner, who cannot leave: what to do before, with
- * the link to the card of transferring the ownership, and nothing that
+ * the link to the row of transferring the ownership, and nothing that
  * leaves.
  */
 function OnlyOwnerDialog({ organization }: LeaveProps) {
@@ -136,7 +136,7 @@ function OnlyOwnerDialog({ organization }: LeaveProps) {
 }
 
 /**
- * The card of leaving the organization, for any role, with the button that
+ * The row of leaving the organization, for any role, with the button that
  * opens its dialog: the one that confirms it, or, for the only owner, the
  * one that tells why it cannot. The API still refuses the last owner.
  */
@@ -146,15 +146,16 @@ export function LeaveOrganization({
   organization: Pick<Organization, 'id' | 'name' | 'role' | 'ownerCount'>;
 }) {
   return (
-    <DangerCard
+    <DangerZoneRow
       title="Sair da organização"
       description={consequence(organization.name)}
-    >
-      {isOnlyOwner(organization) ? (
-        <OnlyOwnerDialog organization={organization} />
-      ) : (
-        <LeaveDialog organization={organization} />
-      )}
-    </DangerCard>
+      action={
+        isOnlyOwner(organization) ? (
+          <OnlyOwnerDialog organization={organization} />
+        ) : (
+          <LeaveDialog organization={organization} />
+        )
+      }
+    />
   );
 }

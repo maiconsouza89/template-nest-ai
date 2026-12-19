@@ -4,10 +4,13 @@ import {
   activeOrganization,
   addMember,
   ANA,
+  avatarButton,
   BIA,
+  chooseImageFrom,
   imageUrl,
   lastUpload,
   main,
+  openAvatarMenu,
   pngOf,
   resetAuth,
   setApiState,
@@ -32,8 +35,6 @@ test.afterAll(() => setApiState('ok'));
 
 const block = (page: Page) =>
   main(page).locator('[data-slot="image-upload"]').filter({ visible: true });
-const blockButton = (page: Page, name: string) =>
-  block(page).getByRole('button', { name, exact: true });
 const blockAvatar = (page: Page) => block(page).locator('[data-slot="avatar"]');
 const areaHeader = (page: Page) => main(page).locator('header');
 const cropDialog = (page: Page) =>
@@ -54,9 +55,7 @@ async function expectImage(place: Locator, src: string | RegExp) {
 async function openCrop(page: Page, width: number, height: number) {
   await signIn(page, ANA);
   await page.goto(GENERAL);
-  const chooser = page.waitForEvent('filechooser');
-  await blockButton(page, 'Enviar logo').click();
-  await (await chooser).setFiles(await pngOf(page, width, height));
+  await chooseImageFrom(page, 'Enviar logo', await pngOf(page, width, height));
   await expect(cropDialog(page)).toBeVisible();
   await expect(dialogButton(page, 'Salvar')).toBeEnabled();
 }
@@ -139,7 +138,7 @@ test('CA-40: sends the logo, and the avatars of the header of the area and of th
   const src = (await logo.getAttribute('src'))!;
   await expectImage(areaHeader(page), src);
   await expectImage(activeOrganization(page), src);
-  await expect(blockButton(page, 'Trocar logo')).toBeVisible();
+  await expect(avatarButton(page, 'Alterar logo')).toBeVisible();
 });
 
 test('CA-41: removes the logo, and the header of the area shows the initials of Acme', async ({
@@ -150,29 +149,35 @@ test('CA-41: removes the logo, and the header of the area shows the initials of 
   await page.goto(GENERAL);
   await expectImage(areaHeader(page), imageUrl('acme'));
 
-  await blockButton(page, 'Remover').click();
+  const menu = await openAvatarMenu(page, 'Alterar logo');
+  await menu.getByRole('menuitem', { name: 'Remover' }).click();
 
   await expect(visibleText(page, 'Logo removido')).toBeVisible();
   await expect(page).toHaveURL(GENERAL);
   const headerAvatar = areaHeader(page).locator('[data-slot="avatar"]');
   await expect(headerAvatar).toHaveText('AC');
   await expect(headerAvatar.locator('img')).toHaveCount(0);
-  await expect(blockButton(page, 'Enviar logo')).toBeVisible();
+  await expect(avatarButton(page, 'Enviar logo')).toBeVisible();
 });
 
-test('CA-42: a member sees the logo, without "Trocar logo", "Remover" nor the note', async ({
+test('CA-42: a member sees the logo, without "Alterar logo", its menu nor the note', async ({
   page,
   browser,
 }) => {
   await setLogo('Acme', imageUrl('acme'));
   // bia plays duda: a member of Acme, of which ana is the owner.
   await addMember(ACME, BIA, 'member');
-  // Ana, the owner, sees the three.
+  // Ana, the owner, sees the button, described by the note, and its menu.
   await signIn(page, ANA);
   await page.goto(GENERAL);
-  await expect(blockButton(page, 'Trocar logo')).toBeVisible();
-  await expect(blockButton(page, 'Remover')).toBeVisible();
-  await expect(block(page).getByText(NOTE, { exact: true })).toBeVisible();
+  await expect(avatarButton(page, 'Alterar logo')).toHaveAccessibleDescription(
+    NOTE,
+  );
+  const menu = await openAvatarMenu(page, 'Alterar logo');
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Trocar logo',
+    'Remover',
+  ]);
 
   // Duda, in a browser apart.
   const context = await browser.newContext();
@@ -182,11 +187,9 @@ test('CA-42: a member sees the logo, without "Trocar logo", "Remover" nor the no
 
   await expectImage(block(duda), imageUrl('acme'));
   await expect(
-    main(duda).getByRole('button', { name: 'Trocar logo' }),
+    main(duda).getByRole('button', { name: 'Alterar logo' }),
   ).toHaveCount(0);
-  await expect(main(duda).getByRole('button', { name: 'Remover' })).toHaveCount(
-    0,
-  );
+  await expect(block(duda).getByRole('button')).toHaveCount(0);
   await expect(main(duda).getByText(NOTE, { exact: true })).toHaveCount(0);
   await context.close();
 });

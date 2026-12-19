@@ -22,6 +22,11 @@ interface AccountTabProps {
   notices?: React.ReactNode;
   /** The content of the tab, for the account the API gave. */
   children?: (user: CurrentUser) => React.ReactNode;
+  /**
+   * The block of the photo of the header, for the account the API gave, in
+   * the tab that changes it; without, the avatar alone.
+   */
+  image?: (user: CurrentUser) => React.ReactNode;
 }
 
 /**
@@ -36,6 +41,7 @@ export async function AccountTab({
   searchParams,
   notices,
   children,
+  image,
 }: AccountTabProps) {
   await connection();
   const token = await getSessionToken();
@@ -65,7 +71,7 @@ export async function AccountTab({
         ]}
       />
       <PageBody width="form">
-        <AccountHeader user={user} />
+        <AccountHeader user={user} image={image?.(user)} />
         <AccountTabs current={tab} />
         <AccountNotice searchParams={searchParams} />
         {notices}

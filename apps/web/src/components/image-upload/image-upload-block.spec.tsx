@@ -1,34 +1,49 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { ImageUploadBlock } from './image-upload-block';
 
 const LABELS = {
   send: 'Enviar foto',
+  edit: 'Alterar foto',
   change: 'Trocar foto',
   cropTitle: 'Recortar a foto',
   saveErrorTitle: 'Não foi possível salvar a foto',
 };
 const NOTE = 'JPEG, PNG ou WebP, até 10 MB.';
 const REFUSED = 'Use uma imagem JPEG, PNG ou WebP de até 10 MB.';
+const NO_JAVASCRIPT =
+  'Para enviar uma imagem, ligue o JavaScript do navegador.';
 
 const action = vi.fn(async () => ({}));
 
-function renderBlock(
+const block = (
   props: Partial<React.ComponentProps<typeof ImageUploadBlock>> = {},
-) {
-  return render(
-    <ImageUploadBlock
-      kind="photo"
-      avatar={<span data-slot="avatar">AS</span>}
-      imageUrl={null}
-      labels={LABELS}
-      upload={action}
-      remove={action}
-      {...props}
-    />,
-  );
-}
+) => (
+  <ImageUploadBlock
+    kind="photo"
+    avatar={<span data-slot="avatar">AS</span>}
+    imageUrl={null}
+    labels={LABELS}
+    upload={action}
+    remove={action}
+    {...props}
+  />
+);
+
+const renderBlock = (
+  props: Partial<React.ComponentProps<typeof ImageUploadBlock>> = {},
+) => render(block(props));
 
 const button = (name: string) => screen.queryByRole('button', { name });
+
+/** The text of the element that describes `element`. */
+const descriptionOf = (element: HTMLElement | null) =>
+  document.getElementById(element?.getAttribute('aria-describedby') ?? '')
+    ?.textContent;
+
+/** The line under the name. */
+const line = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[data-slot="image-upload-line"]')!;
 
 /** Chooses `file` in the hidden field of the block. */
 function choose(container: HTMLElement, file: File) {
@@ -36,22 +51,89 @@ function choose(container: HTMLElement, file: File) {
   fireEvent.change(input, { target: { files: [file] } });
 }
 
-describe('ImageUploadBlock', () => {
-  it('without an image, has "Enviar foto" and the note, and no "Remover"', () => {
-    renderBlock();
+/** Opens the menu of "Alterar foto": its item `name`. */
+async function menuItem(name: string) {
+  fireEvent.click(button('Alterar foto')!);
+  return screen.findByRole('menuitem', { name });
+}
 
-    expect(button('Enviar foto')).not.toBeNull();
-    expect(button('Remover')).toBeNull();
-    expect(screen.getByText(NOTE)).toBeDefined();
+describe('ImageUploadBlock', () => {
+  beforeEach(() => action.mockClear());
+
+  it('without an image, has "Enviar foto" over the avatar, described by the note, and no menu', () => {
+    const { container } = renderBlock();
+
+    const send = button('Enviar foto');
+    expect(send).not.toBeNull();
+    expect(descriptionOf(send)).toBe(NOTE);
+    expect(send?.hasAttribute('aria-haspopup')).toBe(false);
+    expect(
+      container.querySelector('[data-slot="image-upload"]')?.contains(send),
+    ).toBe(true);
+    expect(button('Alterar foto')).toBeNull();
+    expect(line(container).textContent).toBe('');
   });
 
-  it('with an image, has "Trocar foto" and "Remover", and not "Enviar foto"', () => {
+  it('opens the choice of a file from "Enviar foto"', () => {
+    const { container } = renderBlock();
+    const input =
+      container.querySelector<HTMLInputElement>('input[type=file]')!;
+    const click = vi.spyOn(input, 'click');
+
+    fireEvent.click(button('Enviar foto')!);
+
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('with an image, has "Alterar foto", which opens the menu with "Trocar foto" and "Remover"', async () => {
     renderBlock({ imageUrl: 'http://bucket/ana.webp' });
 
-    expect(button('Trocar foto')).not.toBeNull();
-    expect(button('Remover')).not.toBeNull();
+    const edit = button('Alterar foto');
+    expect(edit).not.toBeNull();
+    expect(descriptionOf(edit)).toBe(NOTE);
     expect(button('Enviar foto')).toBeNull();
-    expect(screen.getByText(NOTE)).toBeDefined();
+
+    fireEvent.click(edit!);
+
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Trocar foto',
+      'Remover',
+    ]);
+  });
+
+  it('opens the choice of a file from "Trocar foto"', async () => {
+    const { container } = renderBlock({ imageUrl: 'http://bucket/ana.webp' });
+    const input =
+      container.querySelector<HTMLInputElement>('input[type=file]')!;
+    const click = vi.spyOn(input, 'click');
+
+    fireEvent.click(await menuItem('Trocar foto'));
+
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('removes the image from the menu, with no confirmation', async () => {
+    renderBlock({ imageUrl: 'http://bucket/ana.webp' });
+
+    const remove = await menuItem('Remover');
+    await act(async () => fireEvent.click(remove));
+
+    expect(action).toHaveBeenCalledOnce();
+  });
+
+  it('shows the refusal of the removal in the line under the name', async () => {
+    const refuse = vi.fn(async () => ({ error: 'Tente de novo.' }));
+    const { container } = renderBlock({
+      imageUrl: 'http://bucket/ana.webp',
+      remove: refuse,
+    });
+
+    const remove = await menuItem('Remover');
+    await act(async () => fireEvent.click(remove));
+
+    expect(line(container).textContent).toBe('Tente de novo.');
+    expect(line(container).className).toContain('text-destructive');
   });
 
   it('takes JPEG, PNG and WebP in the field', () => {
@@ -62,27 +144,38 @@ describe('ImageUploadBlock', () => {
     ).toBe('image/jpeg,image/png,image/webp');
   });
 
-  it('shows the notice in place of the buttons and the note, when not editable', () => {
-    renderBlock({
+  it('shows the notice in the line, and no button, when not editable', () => {
+    const { container } = renderBlock({
       imageUrl: 'http://bucket/ana.webp',
       editable: false,
       notice: 'Verifique o seu email para enviar uma foto',
     });
 
-    expect(
-      screen.getByText('Verifique o seu email para enviar uma foto'),
-    ).toBeDefined();
+    expect(line(container).textContent).toBe(
+      'Verifique o seu email para enviar uma foto',
+    );
+    expect(line(container).className).toContain('text-muted-foreground');
     expect(screen.queryAllByRole('button')).toEqual([]);
     expect(screen.queryByText(NOTE)).toBeNull();
     expect(screen.getByText('AS')).toBeDefined();
   });
 
   it('shows only the avatar, not editable and without a notice', () => {
-    renderBlock({ editable: false });
+    const { container } = renderBlock({ editable: false });
 
     expect(screen.queryAllByRole('button')).toEqual([]);
     expect(screen.queryByText(NOTE)).toBeNull();
+    expect(line(container).textContent).toBe('');
     expect(screen.getByText('AS')).toBeDefined();
+  });
+
+  it('has no button in the HTML of the server, and asks for JavaScript in the line', () => {
+    const html = renderToString(block({ imageUrl: 'http://bucket/ana.webp' }));
+
+    expect(html).not.toContain('<button');
+    expect(html).toContain(
+      `<noscript><span>${NO_JAVASCRIPT}</span></noscript>`,
+    );
   });
 
   it.each([
@@ -93,13 +186,16 @@ describe('ImageUploadBlock', () => {
         type: 'image/jpeg',
       }),
     ],
-  ])('refuses %s in place of the note, and opens no dialog', (_, file) => {
-    const { container } = renderBlock();
+  ])(
+    'refuses %s in the line under the name, and opens no dialog',
+    (_, file) => {
+      const { container } = renderBlock();
 
-    choose(container, file);
+      choose(container, file);
 
-    expect(screen.getByText(REFUSED)).toBeDefined();
-    expect(screen.queryByText(NOTE)).toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
+      expect(line(container).textContent).toBe(REFUSED);
+      expect(line(container).className).toContain('text-destructive');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
 });

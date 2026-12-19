@@ -35,6 +35,11 @@ interface OrganizationTabProps {
   children: (organization: Organization) => React.ReactNode;
   /** The actions of the bar of the page, as "Convidar", for it. */
   actions?: (organization: Organization) => React.ReactNode;
+  /**
+   * The block of the logo of the header, for the organization the API
+   * gave, in the tab that changes it; without, the avatar alone.
+   */
+  image?: (organization: Organization) => React.ReactNode;
 }
 
 /**
@@ -52,6 +57,7 @@ export async function OrganizationTab({
   searchParams,
   children,
   actions,
+  image,
 }: OrganizationTabProps) {
   await connection();
   const { organizationId } = await params;
@@ -100,7 +106,10 @@ export async function OrganizationTab({
         }
       />
       <PageBody width={TAB_WIDTHS[tab]}>
-        <OrganizationHeader organization={organization} />
+        <OrganizationHeader
+          organization={organization}
+          image={image?.(organization)}
+        />
         <OrganizationTabs
           organizationId={organization.id}
           role={organization.role}

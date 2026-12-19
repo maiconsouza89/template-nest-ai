@@ -39,7 +39,7 @@ export function EndSession({
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="outline" className="min-w-40" />}
+        render={<Button variant="outline" className="min-w-40 max-md:h-11" />}
       >
         Encerrar
       </AlertDialogTrigger>
