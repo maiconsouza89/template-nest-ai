@@ -458,6 +458,10 @@ describe('TaskListView', () => {
         'after:inset-0',
       );
     }
+    // The avatar is positioned, above the stretched link: a tap on it goes
+    // through to the link.
+    const avatar = items[0].querySelector('[data-slot=avatar]');
+    expect(avatar?.closest('.pointer-events-none')).not.toBeNull();
     expect(
       within(items[0])
         .getByRole('link', { name: 'Escrever o relatório' })

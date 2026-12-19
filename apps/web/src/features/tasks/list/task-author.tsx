@@ -79,7 +79,9 @@ export function TaskAuthor({ author }: { author: PersonAccount | null }) {
 
 /**
  * The assignee of a task in the list of the phone: only the avatar, the
- * name for who does not see it; nothing in sight without one.
+ * name for who does not see it; nothing in sight without one. The avatar is
+ * positioned and comes after the stretched link of the item, so it would
+ * take the tap; without pointer events, the tap goes through to the link.
  */
 export function TaskAssigneeAvatar({
   assignee,
@@ -88,7 +90,7 @@ export function TaskAssigneeAvatar({
 }) {
   if (!assignee) return <span className="sr-only">Sem responsável</span>;
   return (
-    <span className="flex shrink-0">
+    <span className="pointer-events-none flex shrink-0">
       <PersonAvatar person={assignee} size="sm" />
       <span className="sr-only">Responsável: {personName(assignee)}</span>
     </span>

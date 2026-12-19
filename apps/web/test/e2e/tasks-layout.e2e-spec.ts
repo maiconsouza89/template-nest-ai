@@ -238,9 +238,10 @@ test.describe('the list on the phone', () => {
   test('CA-24 the whole item of a task opens it', async ({ page }) => {
     const item = itemOf(page, MEETING);
     const link = item.getByRole('link', { name: MEETING });
+    const avatar = item.locator('[data-slot=avatar]');
     await expect(item.getByRole('link')).toHaveCount(1);
     // The assignee by the avatar, and by the name for who does not see it.
-    await expect(item.locator('[data-slot=avatar]')).toHaveText('BL');
+    await expect(avatar).toHaveText('BL');
     await expect(item.getByText('Responsável: Bruno Lima')).toHaveCount(1);
     const href = await link.getAttribute('href');
 
@@ -256,6 +257,12 @@ test.describe('the list on the phone', () => {
     await expect(
       main(page).getByRole('heading', { level: 1, name: MEETING }),
     ).toBeVisible();
+
+    // The avatar of the assignee, at the right of the same line, opens it too.
+    await openTasks(page);
+    await clickAt(page, avatar);
+
+    await expect(page).toHaveURL(href!);
   });
 
   test('CA-25 "Nova tarefa" floats at the bottom right', async ({ page }) => {
