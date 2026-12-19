@@ -132,3 +132,9 @@
 {"ts": "2026-12-19T19:55:44Z", "event": "merge", "spec": "007-layout-moderno", "task": "08-paleta", "commit": "6f1fc221c520d07b03b6a9b5608d9fa2a55f54ec", "detail": "task/007-layout-moderno/08-paleta → spec/007-layout-moderno"}
 {"ts": "2026-12-19T19:55:46Z", "event": "worktree", "spec": "007-layout-moderno", "task": "08-paleta", "detail": "remove"}
 {"ts": "2026-12-19T20:06:32Z", "event": "merge", "spec": "007-layout-moderno", "task": "09-primeiros-passos", "commit": "921cf25d440b5f58263c8c569b5dfe7bc3a7becb", "detail": "task/007-layout-moderno/09-primeiros-passos → spec/007-layout-moderno"}
+{"ts": "2026-12-19T20:06:34Z", "event": "worktree", "spec": "007-layout-moderno", "task": "09-primeiros-passos", "detail": "remove"}
+{"ts": "2026-12-19T20:06:34Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec implement → plan (onda 4)"}
+{"ts": "2026-12-19T20:06:50Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-024 (gate)"}
+{"ts": "2026-12-19T20:06:50Z", "event": "approve", "spec": "007-layout-moderno", "detail": "wave-4"}
+{"ts": "2026-12-19T20:06:50Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-024"}
+{"ts": "2026-12-19T20:06:50Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec plan → implement (onda 4)"}

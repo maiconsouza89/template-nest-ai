@@ -2,7 +2,7 @@
   "spec": "007-layout-moderno",
   "title": "Refatoração do layout no Figma e no web",
   "phase": "implement",
-  "wave": 3,
+  "wave": 4,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/007-layout-moderno",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-022",
       "at": "2026-12-19T05:07:11Z"
+    },
+    "wave-4": {
+      "question": "Q-024",
+      "at": "2026-12-19T20:06:50Z"
     }
   },
   "tasks": {
@@ -83,12 +87,17 @@
   "in_flight": [],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
-    "head": "aea359026bc043a8e54ff0174ceadd38b3b2f1cc",
+    "head": "70a9692ddeef26724600fb3f51ddaf61557c9ce1",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "07-organizacao-e-conta",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-organizacao-e-conta"
+    },
+    {
+      "task": "10-cartao-primeiros-passos",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 10-cartao-primeiros-passos"
     }
   ]
 }

@@ -233,7 +233,16 @@
         "apps/web/src/features/account/",
         "apps/web/src/components/image-upload/image-upload-block.tsx",
         "apps/web/test/e2e/organization-account-layout.e2e-spec.ts",
-        "apps/web/test/e2e/mobile-targets.e2e-spec.ts"
+        "apps/web/test/e2e/mobile-targets.e2e-spec.ts",
+        "apps/web/src/app/(app)/account/page.tsx",
+        "apps/web/src/app/(app)/organizations/[organizationId]/page.tsx",
+        "apps/web/src/app/(app)/organizations/[organizationId]/danger/page.tsx",
+        "apps/web/src/components/layout/sidebar-toggle.tsx",
+        "apps/web/test/e2e/support.ts",
+        "apps/web/test/e2e/account-photo.e2e-spec.ts",
+        "apps/web/test/e2e/organization-logo.e2e-spec.ts",
+        "apps/web/test/e2e/upload-a11y.e2e-spec.ts",
+        "apps/web/test/e2e/organization-members.e2e-spec.ts"
       ]
     },
     {
@@ -332,7 +341,8 @@
         "apps/web/src/features/onboarding/getting-started-card.tsx",
         "apps/web/src/features/onboarding/actions.ts",
         "apps/web/src/lib/session/cookie.ts",
-        "apps/web/test/e2e/getting-started-card.e2e-spec.ts"
+        "apps/web/test/e2e/getting-started-card.e2e-spec.ts",
+        "apps/web/src/features/onboarding/getting-started-card-view.tsx"
       ]
     }
   ]

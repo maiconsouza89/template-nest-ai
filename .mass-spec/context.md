@@ -224,6 +224,7 @@
 - `DropdownMenuContent` recebe a prop `container`, um elemento dentro de um landmark, para o menu não abrir fora de todo landmark; ao atualizar o componente com `--overwrite`, a prop volta (`docs/web/reference/componentes.md`, shadcn/ui).
 - Componente shadcn entra pelo CLI (`pnpm dlx shadcn@latest add <nome>`, de `apps/web/`), seguido de `pnpm format`, e só quando uma tela o usa; texto visível e `aria-label` em pt-BR (`docs/web/reference/componentes.md`, Adicionar um componente).
 - O tema de um componente do shadcn vem de `@/lib/theme/use-theme`; o web não usa `next-themes`, e um componente do registro que o traga é ajustado à mão (`docs/web/reference/tema.md`; spec `007-layout-moderno`, onda 3).
+- Um cookie do web só se grava em Server Action ou Route Handler, com o prefixo `__Host-Http-` e os atributos de `SESSION_COOKIE_OPTIONS`; o nome e a duração ficam em `src/lib/session/cookie.ts` (`apps/web/src/lib/session/cookie.ts`; comentários de `writeActiveOrganization`, em `apps/web/src/lib/session/active-organization.ts`; spec `007-layout-moderno`, onda 4).
 - Toda mudança à mão num arquivo de `src/components/ui/` leva um comentário com o porquê e uma linha na tabela "O que o template mudou" (`docs/web/reference/componentes.md`, O que o template mudou; spec `007-layout-moderno`, onda 3).
 - Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
 

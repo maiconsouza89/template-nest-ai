@@ -160,3 +160,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-023 · instrucao · plan
 - **Quando:** 2026-12-19T05:07:11Z
 - **Texto:** Instrução do usuário ao aprovar o gate da onda 3: 'Sim, prossiga até concluir a spec'. O orquestrador segue pelas ondas e fases seguintes sem parar para perguntar o que tem opção recomendada; o gate da onda 4 fica aprovado por esta instrução, com as decisões listadas no relatório final; o gate final apresenta o report.md ao usuário.
+
+## Q-024 · gate · plan
+- **Quando:** 2026-12-19T20:06:50Z
+- **Texto:** Gate da onda 4: os planos e contratos de 07-organizacao-e-conta e 10-cartao-primeiros-passos, com as decisões pelas opções recomendadas listadas em cada plano (seção Decisões para o relatório final), o texto sem fonte 'Falta: nomear a organização', os arquivos novos nas áreas das duas tasks e a regra nova de cookies em apps/web no context.md.
+- **Gate:** wave-4
+- **Resposta:** Aprovado pela instrução do usuário registrada na Q-023 ('Sim, prossiga até concluir a spec'); as decisões vão ao relatório final para revisão.
+- **Respondida em:** 2026-12-19T20:06:50Z
