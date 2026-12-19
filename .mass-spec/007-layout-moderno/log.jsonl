@@ -153,3 +153,6 @@
 {"ts": "2026-12-19T21:30:35Z", "event": "merge", "spec": "007-layout-moderno", "task": "10-cartao-primeiros-passos", "commit": "3a23c06fd8bc9da9279288cf9cfc2720b2fc3aef", "detail": "task/007-layout-moderno/10-cartao-primeiros-passos → spec/007-layout-moderno"}
 {"ts": "2026-12-19T21:30:37Z", "event": "worktree", "spec": "007-layout-moderno", "task": "10-cartao-primeiros-passos", "detail": "remove"}
 {"ts": "2026-12-19T21:30:44Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec implement → integrate"}
+{"ts": "2026-12-19T21:51:56Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "integration", "round": 1, "commit": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e", "detail": "verify"}
+{"ts": "2026-12-19T22:09:19Z", "event": "return", "spec": "007-layout-moderno", "task": "integration", "round": 1, "commit": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e", "detail": "verify rejected: CA-38, CA-39, CA-40, CA-41, CA-42, CA-43, CA-44, CA-45, CA-46, CA-47, CA-48, CA-49, CA-50, CA-51, CA-52, CA-53, CA-54, CA-55, CA-57, CA-58, CA-59, CA-60, CA-61, CA-62, CA-63, CA-64, CA-65, CA-66"}
+{"ts": "2026-12-19T22:09:19Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "integration", "round": 2, "commit": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e", "detail": "implement"}

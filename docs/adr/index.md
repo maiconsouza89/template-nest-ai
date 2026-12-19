@@ -29,3 +29,4 @@
 | [0023](0023-guardar-a-sessao-do-navegador-no-banco-da-api.md) | Guardar a sessão do navegador no banco da API | accepted | 2026-12-08 |
 | [0024](0024-servir-a-area-da-organizacao-como-rota-bloqueante.md) | Servir a área da organização como rota bloqueante | accepted | 2026-12-15 |
 | [0025](0025-guardar-as-imagens-num-bucket-s3-publico-com-rustfs-local.md) | Guardar as imagens num bucket S3 público, com o RustFS local | accepted | 2026-12-18 |
+| [0026](0026-usar-sonner-nos-toasts-e-cmdk-na-paleta-de-comandos.md) | Usar o sonner nos toasts e o cmdk na paleta de comandos | accepted | 2026-12-19 |

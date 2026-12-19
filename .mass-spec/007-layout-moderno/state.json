@@ -96,7 +96,16 @@
       "merged": true
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "integration",
+      "round": 2,
+      "head": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai/.mass-spec/007-layout-moderno/briefings/implement-round-02.md",
+      "at": "2026-12-19T22:09:19Z"
+    }
+  ],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
     "head": "70a9692ddeef26724600fb3f51ddaf61557c9ce1",
@@ -104,12 +113,14 @@
   },
   "next": [
     {
-      "do": "Rodar documentação e changelog do fluxo de entrega do repositório na integração e commitar; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task integration --type verify e disparar o verificador de integração."
+      "do": "Correção na integração disparada. Com o commit: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task integration verifying"
     }
   ],
   "integration": {
-    "status": "pending",
-    "round": 0,
-    "commits": {}
+    "status": "fixing",
+    "round": 2,
+    "commits": {
+      "1": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e"
+    }
   }
 }
