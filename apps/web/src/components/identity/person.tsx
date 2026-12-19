@@ -7,7 +7,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from 'cn';
-import { type PersonAccount, personName } from './person-account';
+import {
+  DELETED_ACCOUNT,
+  type PersonAccount,
+  personName,
+} from './person-account';
 import { PersonAvatar } from './person-avatar';
 
 // The sizes of a person: in a row of a table, a card or a summary, and in
@@ -18,36 +22,57 @@ const SIZES = {
 } as const;
 
 /**
+ * The `main` of the page around the element of the returned ref, where a
+ * tooltip opens: in the body, it would be content outside every landmark;
+ * in a cell, the table would cut it.
+ */
+export function useMainContainer() {
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+  // Stable: a new callback at each render would set the state again.
+  const findMain = useCallback(
+    (element: HTMLElement | null) =>
+      setContainer(element?.closest('main') ?? null),
+    [],
+  );
+  return [container, findMain] as const;
+}
+
+/** The whole name, when the person has one, and the email, for a tooltip. */
+export function PersonTooltipLines({ person }: { person: PersonAccount }) {
+  return (
+    <>
+      {person.name && <span>{person.name}</span>}
+      <span>{person.email}</span>
+    </>
+  );
+}
+
+/**
  * A person, as the author of a task or a member of an organization: the
  * avatar of two letters, the name on top and the email below it, smaller.
  * Without a name, "Sem nome" in gray: never the email in its place. Both
  * lines are cut with an ellipsis when they do not fit and are whole in a
  * tooltip. Without a person, `empty` alone: an account that was deleted, by
  * default, or "Sem responsável". `nameEnd` and `emailEnd`, such as a badge,
- * go at the end of the line of the name and of the email.
+ * go at the end of the line of the name and of the email. Without `email`,
+ * only the line of the name: the email is still in the tooltip.
  */
 export function Person({
   person,
-  empty = 'Conta excluída',
+  empty = DELETED_ACCOUNT,
   size = 'default',
   nameEnd,
   emailEnd,
+  email = true,
 }: {
   person: PersonAccount | null;
   empty?: string;
   size?: keyof typeof SIZES;
   nameEnd?: ReactNode;
   emailEnd?: ReactNode;
+  email?: boolean;
 }) {
-  // The tooltip opens in the `main` of the page: in the body, it would be
-  // content outside every landmark; in a cell, the table would cut it.
-  const [container, setContainer] = useState<HTMLElement | null>(null);
-  // Stable: a new callback at each render would set the state again.
-  const findMain = useCallback(
-    (span: HTMLSpanElement | null) =>
-      setContainer(span?.closest('main') ?? null),
-    [],
-  );
+  const [container, findMain] = useMainContainer();
   const sizes = SIZES[size];
   if (!person) {
     return (
@@ -79,22 +104,26 @@ export function Person({
             >
               {personName(person)}
             </span>
-          </Line>{' '}
-          <Line end={emailEnd}>
-            <span
-              data-slot="person-email"
-              className={cn('truncate text-muted-foreground', sizes.email)}
-            >
-              {person.email}
-            </span>
           </Line>
+          {email && (
+            <>
+              {' '}
+              <Line end={emailEnd}>
+                <span
+                  data-slot="person-email"
+                  className={cn('truncate text-muted-foreground', sizes.email)}
+                >
+                  {person.email}
+                </span>
+              </Line>
+            </>
+          )}
         </TooltipTrigger>
         <TooltipContent
           container={container}
           className="flex flex-col break-all"
         >
-          {person.name && <span>{person.name}</span>}
-          <span>{person.email}</span>
+          <PersonTooltipLines person={person} />
         </TooltipContent>
       </Tooltip>
     </span>

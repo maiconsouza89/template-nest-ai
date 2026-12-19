@@ -1,0 +1,42 @@
+pnpm test:e2e (E2E_WEB_PORT=3934 E2E_FAKE_API_PORT=4934), commit 65d1c1d9, apps/web/.next apagado e build --force antes; exit=1
+web:test:e2e:   ✓  475 [chromium] › test/e2e/theme.e2e-spec.ts:189:3 › the theme › a choice of Claro wins over the system, and Sistema forgets it (1.9s)
+web:test:e2e:   ✓  476 [chromium] › test/e2e/theme.e2e-spec.ts:210:3 › without JavaScript › the login follows the dark theme of the system (138ms)
+web:test:e2e:   ✓  477 [chromium] › test/e2e/upload-a11y.e2e-spec.ts:51:1 › CA-47: the tabs Profile and General, and the two dialogs of the crop, have no violation (14.6s)
+web:test:e2e: 
+web:test:e2e: 
+web:test:e2e:   1) [chromium] › test/e2e/task-create.e2e-spec.ts:357:3 › the creation of a task › comes from the link of the list 
+web:test:e2e: 
+web:test:e2e:     Test timeout of 30000ms exceeded.
+web:test:e2e: 
+web:test:e2e:     Error: locator.click: Test timeout of 30000ms exceeded.
+web:test:e2e:     Call log:
+web:test:e2e:       - waiting for getByRole('main').getByRole('link', { name: 'Nova tarefa' })
+web:test:e2e: 
+web:test:e2e: 
+web:test:e2e:       359 |     await page.goto('/tasks');
+web:test:e2e:       360 |
+web:test:e2e:     > 361 |     await main(page).getByRole('link', { name: 'Nova tarefa' }).click();
+web:test:e2e:           |                                                                 ^
+web:test:e2e:       362 |
+web:test:e2e:       363 |     await expect(page).toHaveURL('/tasks/new');
+web:test:e2e:       364 |     await expect(heading(page)).toHaveText('Nova tarefa');
+web:test:e2e:         at /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/04-tarefas-lista/apps/web/test/e2e/task-create.e2e-spec.ts:361:65
+web:test:e2e: 
+web:test:e2e:     Error Context: test-results/task-create.e2e-spec.ts-th-fd319-s-from-the-link-of-the-list-chromium/error-context.md
+web:test:e2e: 
+web:test:e2e:     Error Context: test-results/task-create.e2e-spec.ts-th-fd319-s-from-the-link-of-the-list-chromium/error-context.md
+web:test:e2e: 
+web:test:e2e:   1 failed
+web:test:e2e:     [chromium] › test/e2e/task-create.e2e-spec.ts:357:3 › the creation of a task › comes from the link of the list 
+web:test:e2e:   5 did not run
+web:test:e2e:   471 passed (11.7m)
+web:test:e2e: [ELIFECYCLE] Command failed with exit code 1.
+web#test:e2e:  ERROR  command (/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/04-tarefas-lista/apps/web) /home/ubuntu/.local/share/mise/installs/pnpm/12/pnpm run test:e2e exited (1)
+
+ Tasks:    2 successful, 3 total
+Cached:    1 cached, 3 total
+  Time:    11m58.589s 
+Failed:    web#test:e2e
+
+ ERROR  run failed: command  exited (1)
+[ELIFECYCLE] Command failed with exit code 1.
