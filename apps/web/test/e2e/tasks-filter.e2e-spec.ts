@@ -4,6 +4,7 @@ import {
   createTask,
   endSessions,
   main,
+  openTasks,
   resetAuth,
   setApiState,
   signIn,
@@ -237,7 +238,9 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     await createTask({ title: 'Escrever o relatório' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page);
-    await page.goto('/tasks');
+    // The list, and not its Skeleton: its chips, without the counts, are
+    // narrower, and the search and the order move when the list comes.
+    await openTasks(page);
     // The line of the chips scrolls only sideways, and only when they do
     // not fit: here they do.
     const box = main(page).locator('[data-slot="status-chips-list"]');
