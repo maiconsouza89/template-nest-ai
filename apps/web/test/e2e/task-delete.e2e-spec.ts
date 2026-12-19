@@ -13,6 +13,7 @@ import {
   unverifyEmail,
   violationsOf,
   visibleText,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -67,7 +68,7 @@ test('CA-25: deletes the task, from the dialog', async ({ page }) => {
 
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'status')).toHaveText(
+  await expect(successToast(page)).toHaveText(
     'Tarefa Escrever o relatório excluída',
   );
   expect(new URL(page.url()).pathname).toBe('/tasks');
@@ -148,7 +149,7 @@ test('shows the title of the notice as text', async ({ page }) => {
 
   await page.goto('/tasks?notice=task-deleted&title=%3Cb%3Ex%3C%2Fb%3E');
 
-  const notice = visibleAlert(page, 'status');
+  const notice = successToast(page);
   await expect(notice).toHaveText('Tarefa <b>x</b> excluída');
   await expect(notice.locator('b')).toHaveCount(0);
 });
@@ -158,7 +159,7 @@ test('the notice goes away on a chip', async ({ page }) => {
   await createTask({ title: 'Revisar contrato' });
   const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
   await confirm(dialog).click();
-  await expect(visibleAlert(page, 'status')).toBeVisible();
+  await expect(successToast(page)).toBeVisible();
 
   await main(page)
     .getByRole('navigation', { name: 'Status das tarefas' })
@@ -166,6 +167,7 @@ test('the notice goes away on a chip', async ({ page }) => {
     .click();
 
   await expect(page).toHaveURL('/tasks?status=done');
+  // The toast stays its 5 seconds; the content has no notice.
   await expect(visibleAlert(page, 'status')).toHaveCount(0);
   expect(await hasTask(id)).toBe(false);
 });

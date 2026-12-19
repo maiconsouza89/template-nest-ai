@@ -13,6 +13,7 @@ import {
   signIn,
   signUpWithoutOrganization,
   violationsOf,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -210,9 +211,7 @@ test.describe('the list of the organizations', () => {
 
     await page.goto('/organizations?notice=organization-deleted&name=Globex');
 
-    await expect(main(page).getByRole('status')).toHaveText(
-      'Globex foi excluída',
-    );
+    await expect(successToast(page)).toHaveText('Globex foi excluída');
     await expect(rows(page)).toHaveCount(1);
     expect(await violationsOf(page)).toEqual([]);
 
@@ -226,9 +225,7 @@ test.describe('the list of the organizations', () => {
 
     await page.goto('/organizations?notice=left-organization&name=Globex');
 
-    await expect(main(page).getByRole('status')).toHaveText(
-      'Você saiu da Globex',
-    );
+    await expect(successToast(page)).toHaveText('Você saiu da Globex');
   });
 
   test('tells when the organizations could not be loaded', async ({ page }) => {

@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import {
   CircleAlertIcon,
-  CircleCheckIcon,
   ListTodoIcon,
   PlusIcon,
   SearchIcon,
   UserPlusIcon,
 } from 'lucide-react';
 import { cn } from 'cn';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import { PageBar } from '@/components/layout/page-bar';
 import { PageBody } from '@/components/layout/page-body';
 import { StatusChips } from '@/components/navigation/status-chips';
@@ -174,13 +174,13 @@ function FirstUse({
   );
 }
 
-/** The alert of the list after a confirmed action redirected to it. */
+/**
+ * What the list tells after a confirmed action redirected to it: a success
+ * as a toast, an error in an alert.
+ */
 function Notice({ variant, text }: TaskListNotice) {
   return variant === 'success' ? (
-    <Alert role="status">
-      <CircleCheckIcon />
-      <AlertTitle>{text}</AlertTitle>
-    </Alert>
+    <NoticeToast message={text} params={['notice', 'title']} />
   ) : (
     <Alert variant="destructive">
       <CircleAlertIcon />

@@ -14,6 +14,7 @@ import {
   signIn,
   signUpWithoutOrganization,
   violationsOf,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -75,15 +76,13 @@ test('CA-07: creates an organization', async ({ page }) => {
   await nameField(page).fill('Globex');
   await create(page).click();
 
-  await expect(page).toHaveURL(/\/organizations\/[0-9a-f-]{36}\?/);
+  await expect(page).toHaveURL(/\/organizations\/[0-9a-f-]{36}$/);
   const [created] = await createdOrganizations();
   expect(created).toMatchObject({ email: ANA, role: 'owner' });
   expect(new URL(page.url()).pathname).toBe(
     `/organizations/${created.organizationId}`,
   );
-  await expect(page.getByRole('status')).toHaveText(
-    'Organização Globex criada',
-  );
+  await expect(successToast(page)).toHaveText('Organização Globex criada');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Globex');
 });
 

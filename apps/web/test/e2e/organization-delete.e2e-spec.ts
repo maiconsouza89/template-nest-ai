@@ -15,6 +15,7 @@ import {
   signIn,
   unverifyEmail,
   violationsOf,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -72,9 +73,9 @@ test('CA-29: deletes the organization once its name is typed', async ({
   await expect(confirm(dialog)).toBeEnabled();
   await confirm(dialog).click();
 
-  await expect(page).toHaveURL(/\/organizations\?/);
+  await expect(page).toHaveURL(/\/organizations$/);
   expect(new URL(page.url()).pathname).toBe('/organizations');
-  await expect(main(page).getByRole('status')).toHaveText('Acme foi excluída');
+  await expect(successToast(page)).toHaveText('Acme foi excluída');
   await expect(activeOrganization(page)).toHaveAccessibleName(
     'Organização ativa: Beta',
   );
@@ -115,7 +116,7 @@ test('deleting the only organization leaves no active one', async ({
 
   await confirm(dialog).click();
 
-  await expect(main(page).getByRole('status')).toHaveText('Acme foi excluída');
+  await expect(successToast(page)).toHaveText('Acme foi excluída');
   await expect(activeOrganization(page)).toHaveAccessibleName(
     'Organização ativa: Sem organização',
   );

@@ -94,7 +94,7 @@ test.describe('signing up from an invitation', () => {
     await password(page).fill(EDU_PASSWORD);
     await createAccount(page).click();
 
-    await expect(page).toHaveURL(/\/account\?notice=invitation-accepted/);
+    await expect(page).toHaveURL(/\/account$/);
     await expect(visibleText(page, 'Você entrou na Acme')).toBeVisible();
     await expect(header(page)).toContainText(EDU);
     await expect(

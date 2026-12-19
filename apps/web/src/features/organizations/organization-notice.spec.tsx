@@ -9,6 +9,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'member-removed', email: BIA })).toEqual({
       variant: 'success',
       text: `${BIA} foi removido da organização`,
+      params: ['notice', 'email'],
     });
   });
 
@@ -68,6 +69,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'role-changed', email: BIA })).toEqual({
       variant: 'success',
       text: `Papel de ${BIA} alterado`,
+      params: ['notice', 'email'],
     });
   });
 
@@ -79,6 +81,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'invitation-cancelled', email: CARLA })).toEqual({
       variant: 'success',
       text: `Convite para ${CARLA} cancelado`,
+      params: ['notice', 'email'],
     });
   });
 
@@ -99,7 +102,11 @@ describe('noticeOf', () => {
   it('tells the organization of the name was created', () => {
     expect(
       noticeOf({ notice: 'organization-created', name: 'Globex' }),
-    ).toEqual({ variant: 'success', text: 'Organização Globex criada' });
+    ).toEqual({
+      variant: 'success',
+      text: 'Organização Globex criada',
+      params: ['notice', 'name'],
+    });
   });
 
   it('tells nothing of a creation without the name', () => {
@@ -110,6 +117,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'organization-saved' })).toEqual({
       variant: 'success',
       text: 'Organização salva',
+      params: ['notice'],
     });
   });
 
@@ -117,7 +125,11 @@ describe('noticeOf', () => {
     ['logo-saved', 'Logo salvo'],
     ['logo-removed', 'Logo removido'],
   ])('tells the %s of the logo', (notice, text) => {
-    expect(noticeOf({ notice })).toEqual({ variant: 'success', text });
+    expect(noticeOf({ notice })).toEqual({
+      variant: 'success',
+      text,
+      params: ['notice'],
+    });
   });
 
   it('CA-27: tells to whom the ownership was transferred', () => {
@@ -125,6 +137,7 @@ describe('noticeOf', () => {
       {
         variant: 'success',
         text: `A propriedade foi transferida para ${CARLA}`,
+        params: ['notice', 'email'],
       },
     );
   });
@@ -150,6 +163,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'invitation-sent', email: CARLA })).toEqual({
       variant: 'success',
       text: `Convite enviado para ${CARLA}`,
+      params: ['notice', 'email'],
     });
   });
 
@@ -161,6 +175,7 @@ describe('noticeOf', () => {
     expect(noticeOf({ notice: 'invitation-resent', email: CARLA })).toEqual({
       variant: 'success',
       text: `Convite reenviado para ${CARLA}`,
+      params: ['notice', 'email'],
     });
   });
 

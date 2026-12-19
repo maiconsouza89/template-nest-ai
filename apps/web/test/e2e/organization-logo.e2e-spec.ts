@@ -133,7 +133,7 @@ test('CA-40: sends the logo, and the avatars of the header of the area and of th
 
   await expect(cropDialog(page)).toBeHidden();
   await expect(visibleText(page, 'Logo salvo')).toBeVisible();
-  await expect(page).toHaveURL(`${GENERAL}?notice=logo-saved`);
+  await expect(page).toHaveURL(GENERAL);
   const logo = blockAvatar(page).locator('img');
   await expect(logo).toHaveAttribute('src', /\/__images\/.+\.webp$/);
   const src = (await logo.getAttribute('src'))!;
@@ -153,7 +153,7 @@ test('CA-41: removes the logo, and the header of the area shows the initials of 
   await blockButton(page, 'Remover').click();
 
   await expect(visibleText(page, 'Logo removido')).toBeVisible();
-  await expect(page).toHaveURL(`${GENERAL}?notice=logo-removed`);
+  await expect(page).toHaveURL(GENERAL);
   const headerAvatar = areaHeader(page).locator('[data-slot="avatar"]');
   await expect(headerAvatar).toHaveText('AC');
   await expect(headerAvatar.locator('img')).toHaveCount(0);

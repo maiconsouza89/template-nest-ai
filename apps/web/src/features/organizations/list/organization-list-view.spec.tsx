@@ -4,6 +4,12 @@ import { OrganizationListView } from './organization-list-view';
 
 // The action of "Carregar mais" runs on the server: here, never called.
 vi.mock('./actions', () => ({ loadMoreOrganizationsAction: vi.fn() }));
+// The toast of a success: here, its text and the query that leaves the URL.
+vi.mock('@/components/feedback/notice-toast', () => ({
+  NoticeToast: ({ message, params }: { message: string; params: string[] }) => (
+    <output data-params={params.join()}>{message}</output>
+  ),
+}));
 
 const organization = (
   id: string,
@@ -87,7 +93,7 @@ describe('OrganizationListView', () => {
     ]);
   });
 
-  it('shows the notice, when given', () => {
+  it('shows the notice, when given, as a toast, taking the notice and the name out of the URL', () => {
     render(
       <OrganizationListView
         page={{ items: [ACME], nextCursor: null }}
@@ -95,6 +101,8 @@ describe('OrganizationListView', () => {
       />,
     );
 
-    expect(screen.getByRole('status').textContent).toBe('Globex foi excluída');
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toBe('Globex foi excluída');
+    expect(notice.dataset.params).toBe('notice,name');
   });
 });

@@ -964,3 +964,16 @@ export async function openTasks(page: Page) {
 /** The description of the task to read, or what takes its place. */
 export const taskDescription = (page: Page) =>
   main(page).locator('[data-slot="task-description"]');
+
+// ── 06-toasts ──────────────────────────────────────────────────────────────
+
+/** The toasts in sight: with JavaScript, a notice of success shows in one. */
+export const toasts = (page: Page) => page.locator('[data-sonner-toast]');
+
+/** The toast of `text`. */
+export const noticeToast = (page: Page, text: string) =>
+  toasts(page).filter({ hasText: text });
+
+/** The text of the newest toast: the Sonner puts it first. */
+export const successToast = (page: Page) =>
+  toasts(page).first().getByRole('status');

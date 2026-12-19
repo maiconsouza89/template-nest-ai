@@ -1,5 +1,6 @@
-import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
+import { CircleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
@@ -20,10 +21,20 @@ import { ORGANIZATION_PROBLEMS } from './organization-problems';
 
 type Query = Awaited<SearchParams>;
 
-/** What the page tells after a confirmed action redirected to it. */
+/**
+ * What the page tells after a confirmed action redirected to it. A success
+ * also tells the query it is made of.
+ */
 type Notice =
-  | { variant: 'success'; text: string }
+  | { variant: 'success'; text: string; params: string[] }
   | { variant: 'error'; text: string; unverified: boolean };
+
+/** The success of `text`, made of the notice and of the names of `query`. */
+const success = (text: string, ...query: string[]): Notice => ({
+  variant: 'success',
+  text,
+  params: ['notice', ...query],
+});
 
 // A value of the query, when it is one: the same name may come many times.
 const single = (value: Query[string]) =>
@@ -45,7 +56,7 @@ export function noticeOf(query: Query): Notice | null {
   switch (single(query.notice)) {
     case MEMBER_REMOVED_NOTICE:
       return email
-        ? { variant: 'success', text: `${email} foi removido da organização` }
+        ? success(`${email} foi removido da organização`, 'email')
         : null;
     case ACTION_REFUSED_NOTICE: {
       const code = single(query.problem);
@@ -56,39 +67,26 @@ export function noticeOf(query: Query): Notice | null {
       };
     }
     case ROLE_CHANGED_NOTICE:
-      return email
-        ? { variant: 'success', text: `Papel de ${email} alterado` }
-        : null;
+      return email ? success(`Papel de ${email} alterado`, 'email') : null;
     case ORGANIZATION_CREATED_NOTICE: {
       const name = single(query.name);
-      return name
-        ? { variant: 'success', text: `Organização ${name} criada` }
-        : null;
+      return name ? success(`Organização ${name} criada`, 'name') : null;
     }
     case ORGANIZATION_SAVED_NOTICE:
-      return { variant: 'success', text: 'Organização salva' };
+      return success('Organização salva');
     case LOGO_SAVED_NOTICE:
-      return { variant: 'success', text: 'Logo salvo' };
+      return success('Logo salvo');
     case LOGO_REMOVED_NOTICE:
-      return { variant: 'success', text: 'Logo removido' };
+      return success('Logo removido');
     case INVITATION_CANCELLED_NOTICE:
-      return email
-        ? { variant: 'success', text: `Convite para ${email} cancelado` }
-        : null;
+      return email ? success(`Convite para ${email} cancelado`, 'email') : null;
     case INVITATION_SENT_NOTICE:
-      return email
-        ? { variant: 'success', text: `Convite enviado para ${email}` }
-        : null;
+      return email ? success(`Convite enviado para ${email}`, 'email') : null;
     case INVITATION_RESENT_NOTICE:
-      return email
-        ? { variant: 'success', text: `Convite reenviado para ${email}` }
-        : null;
+      return email ? success(`Convite reenviado para ${email}`, 'email') : null;
     case OWNERSHIP_TRANSFERRED_NOTICE:
       return email
-        ? {
-            variant: 'success',
-            text: `A propriedade foi transferida para ${email}`,
-          }
+        ? success(`A propriedade foi transferida para ${email}`, 'email')
         : null;
     default:
       return null;
@@ -96,8 +94,9 @@ export function noticeOf(query: Query): Notice | null {
 }
 
 /**
- * The alert of the page after a confirmed action: its success, or why the
- * API refused it. The rest of the page shows the state of now.
+ * What the page tells after a confirmed action: its success, as a toast, or
+ * why the API refused it, in an alert. The rest of the page shows the state
+ * of now.
  */
 export async function OrganizationNotice({
   searchParams,
@@ -107,12 +106,7 @@ export async function OrganizationNotice({
   const notice = noticeOf(await searchParams);
   if (!notice) return null;
   if (notice.variant === 'success') {
-    return (
-      <Alert role="status">
-        <CircleCheckIcon />
-        <AlertTitle>{notice.text}</AlertTitle>
-      </Alert>
-    );
+    return <NoticeToast message={notice.text} params={notice.params} />;
   }
   return (
     <Alert variant="destructive">
