@@ -118,3 +118,29 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Define:** single_worktree=main
 - **Resposta:** Worktree principal
 - **Respondida em:** 2026-12-18T16:48:58Z
+
+## Q-017 · pergunta · plan
+- **Quando:** 2026-12-18T18:52:29Z
+- **Texto:** Divergências entre os frames do Figma e o spec.md: campos de texto de 36px nas páginas de conta (spec: 44px), controles de 36 ou 32px em frames do celular com sessão (spec: 44px) e quatro diálogos do celular com fundo opaco. (1) vale o spec e o Figma é corrigido antes do código; (2) vale o spec, o código o segue e o Figma fica como está; (3) vale o Figma. Recomendado: 1.
+- **Resposta:** Vale o spec.md, e o Figma é corrigido antes de o código começar.
+- **Respondida em:** 2026-12-18T18:53:17Z
+
+## Q-018 · pergunta · plan
+- **Quando:** 2026-12-18T18:52:29Z
+- **Texto:** Textos sem fonte na spec, propostos nos planos da onda 2: a frase do painel da marca (a do protótipo), os textos da prévia decorativa, e 'Trilha de navegação' como nome acessível do breadcrumb. Aprovar as propostas? Recomendado: sim.
+- **Resposta:** Aprovo as propostas.
+- **Respondida em:** 2026-12-18T18:53:17Z
+
+## Q-019 · gate · plan
+- **Quando:** 2026-12-18T18:52:29Z
+- **Texto:** Gate da onda 2: o design no Figma (01-design, 157 frames no computador e 62 no celular, com os desvios do report.md), os contratos e os planos de 02-shell e 03-paginas-de-conta, e os arquivos acrescentados às áreas das duas tasks no breakdown.json.
+- **Gate:** wave-2
+- **Resposta:** Não aprovou: pediu que a troca da foto e do logo fosse por um botão junto ao avatar (Q-01-005) e, depois, no avatar ao lado do nome, no cabeçalho das duas áreas (Q-01-006).
+- **Respondida em:** 2026-12-19T02:20:01Z
+
+## Q-020 · gate · plan
+- **Quando:** 2026-12-19T02:20:02Z
+- **Texto:** Gate da onda 2: o design no Figma (01-design, 159 frames no computador e 63 no celular, com o botão de câmera no avatar do cabeçalho da conta e da organização, sem os cards Foto e Logo; reviews/avatar-button-2.md aceito), o spec.md com o item da foto e do logo e os cenários CA-19, CA-73 e CA-74, e os contratos e planos de 02-shell e 03-paginas-de-conta.
+- **Gate:** wave-2
+- **Resposta:** sim
+- **Respondida em:** 2026-12-19T02:22:17Z

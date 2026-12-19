@@ -2,7 +2,7 @@
 
 ## Entrega
 
-As áreas da organização e da conta no layout novo: abas sublinhadas, o selo "Você" na tabela de membros, as abas Perfil, Segurança e Geral em cards com rodapé, a Zona de perigo da organização e a da conta numa caixa só com borda destrutiva, e os controles do celular com pelo menos 44px, também na lista de tarefas.
+As áreas da organização e da conta no layout novo: abas sublinhadas, o selo "Você" na tabela de membros, as abas Perfil, Segurança e Geral em cards com rodapé, a foto e o logo trocados por um botão sobre o avatar do cabeçalho, sem os cards Foto e Logo, a Zona de perigo da organização e a da conta numa caixa só com borda destrutiva, e os controles do celular com pelo menos 44px, também na lista de tarefas.
 
 ## Cenários
 
@@ -12,6 +12,8 @@ As áreas da organização e da conta no layout novo: abas sublinhadas, o selo "
 - CA-19: Geral da organização em cards
 - CA-20: Zona de perigo da organização numa caixa só
 - CA-23: Alvos de 44px no celular
+- CA-73: Enviar a foto pelo botão do avatar do cabeçalho
+- CA-74: Trocar ou remover a foto pelo menu do avatar
 
 ## Dependências
 
@@ -23,3 +25,4 @@ As áreas da organização e da conta no layout novo: abas sublinhadas, o selo "
 
 - As ações, os diálogos e as regras de quem vê cada uma não mudam ([Organizações](../../../../docs/web/reference/organizacoes.md), [Páginas de conta](../../../../docs/web/reference/paginas-de-conta.md)).
 - As abas continuam sendo links com `aria-current="page"`.
+- O botão do avatar vale igual para a foto e para o logo: o `ImageUploadBlock` é um só (`spec.md`, Premissas, Configurações em cards e zona de perigo). Os testes de antes que acionam **Enviar**, **Trocar** e **Remover** passam a usar o botão do avatar e o menu.

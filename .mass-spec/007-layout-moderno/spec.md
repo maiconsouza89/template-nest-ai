@@ -100,8 +100,16 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 
 ### Configurações em cards e zona de perigo
 
-- Cada grupo das abas Perfil e Segurança da conta e da aba Geral da organização vira um card: título, descrição, os campos e um rodapé com uma dica à esquerda e o botão à direita. Os cards são Foto, Nome e Email, no Perfil; Senha e Sessões ativas, na Segurança; Logo e Nome, na Geral.
+- Cada grupo das abas Perfil e Segurança da conta e da aba Geral da organização vira um card: título, descrição, os campos e um rodapé com uma dica à esquerda e o botão à direita. Os cards são Nome e Email, no Perfil; Senha e Sessões ativas, na Segurança; Nome, na Geral. A foto e o logo não têm card: trocam-se no cabeçalho da área.
 - Os campos de texto dos cards têm até 360px de largura.
+- A foto e o logo se trocam no cabeçalho da área, por um botão redondo com o ícone de câmera sobre o canto inferior direito do avatar que fica ao lado do nome, como nas redes sociais. Os cards Foto e Logo e os botões **Enviar**, **Trocar** e **Remover** deixam de existir (Q-01-005 e Q-01-006, em `tasks/01-design/questions.md`):
+  - o avatar do cabeçalho tem 64px nas duas áreas, em todas as abas, redondo na conta e quadrado na organização;
+  - o botão aparece na aba Perfil, da conta, e na aba Geral, da organização, para quem pode trocar a imagem; nas outras abas o cabeçalho mostra só o avatar. Ele tem 28px no computador e, no celular, 32px com área de toque de 44px;
+  - sem imagem, o botão se chama "Enviar foto" ou "Enviar logo" e abre a escolha do arquivo;
+  - com imagem, ele se chama "Alterar foto" ou "Alterar logo" e abre um menu com "Trocar foto" ou "Trocar logo", que abre a escolha do arquivo, e "Remover";
+  - a nota dos arquivos aceitos é a dica (tooltip) e a descrição acessível do botão. Uma recusa do arquivo ou da remoção aparece numa linha abaixo do nome, no cabeçalho, na cor destrutiva;
+  - o recorte, o envio, a remoção, as recusas e os textos deles não mudam ([Componentes](../../docs/web/reference/componentes.md#envio-de-imagem));
+  - quem não pode trocar a imagem vê o avatar sem o botão; o aviso de antes ("Verifique o seu email para enviar uma foto"), quando existe, fica na linha abaixo do nome. Sem JavaScript, o botão também não aparece, e essa linha pede para ligá-lo.
 - A Zona de perigo da organização e a da conta viram uma caixa só, com borda vermelha. Cada ação é uma linha, com o título e a descrição à esquerda e o botão à direita, separada da seguinte por uma linha. As ações, os diálogos e as regras de quem vê cada uma não mudam ([Organizações](../../docs/web/reference/organizacoes.md), [Páginas de conta](../../docs/web/reference/paginas-de-conta.md#aba-zona-de-perigo)).
 
 ### Celular
@@ -147,6 +155,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 ### Primeiros passos
 
 - São três etapas, numa página fora do shell, com o molde das páginas de conta sem o painel da marca: **Organização**, **Convites** e **Primeira tarefa**, com "Email confirmado" já marcado na trilha (Q-007).
+- A trilha é um wizard horizontal: as etapas ficam lado a lado, numa linha acima do formulário, ligadas por uma linha, cada uma com o marcador e o nome, na ordem "Email confirmado", "Organização", "Convites", "Primeira tarefa". A etapa feita, a atual e a que falta têm marcadores diferentes, e a atual é marcada com `aria-current="step"`. É horizontal em toda largura; no celular, se os quatro nomes não couberem, ficam os marcadores e o nome da etapa atual (Q-01-004, em `tasks/01-design/questions.md`).
 - A conta chega lá ao confirmar o email com sessão, quando é `owner` da organização ativa. Antes, ia para `/account?notice=email-verified`. Os outros casos da confirmação não mudam ([Verificar o email](../../docs/web/reference/paginas-de-conta.md#verificar-o-email)).
 - **Organização**: o campo "Nome da organização" vem com o nome atual. **Continuar** renomeia a organização com as regras e as mensagens da aba Geral ([Organizações](../../docs/web/reference/organizacoes.md)) e passa à etapa seguinte.
 - **Convites**: o campo "Emails" aceita até 10 emails, separados por vírgula ou por linha, e o campo Papel oferece os papéis que a conta pode convidar. **Enviar convites** confere todos os emails antes de enviar qualquer um e então envia um convite por email, como o diálogo **Convidar** faz. **Pular por agora** passa à etapa seguinte sem enviar.
@@ -335,9 +344,11 @@ E o card "Sessões ativas", com "Encerrar as outras" no rodapé
 ### CA-19: Geral da organização em cards
 
 ```gherkin
-Dado a conta "owner" da organização "Acme Ltda"
+Dado a conta "owner" da organização "Acme Ltda", sem logo
 Quando ela abre a aba Geral
-Então a aba tem o card "Logo" e o card "Nome", cada um com o botão no rodapé
+Então a aba tem o card "Nome", com o botão no rodapé
+E a aba não tem o card "Logo"
+E o avatar da organização, ao lado do nome dela no cabeçalho, tem o botão "Enviar logo" sobre o canto
 ```
 
 ### CA-20: Zona de perigo da organização numa caixa só
@@ -781,5 +792,24 @@ Então o menu lateral não mostra o cartão "Primeiros passos"
 ```gherkin
 Dado o layout novo desenhado no arquivo "andaime-ai"
 Quando o verificador confere os frames contra este spec.md
-Então cada cenário de CA-01 a CA-71 que mostra uma tela tem um frame que o mostra, e os frames de Premissas, Design no Figma, existem, no computador, no celular e no modo Dark
+Então cada cenário de CA-01 a CA-71, o CA-73 e o CA-74, que mostra uma tela tem um frame que o mostra, e os frames de Premissas, Design no Figma, existem, no computador, no celular e no modo Dark
+```
+
+### CA-73: Enviar a foto pelo botão do avatar do cabeçalho
+
+```gherkin
+Dado uma conta sem foto
+Quando ela abre /account/profile
+Então o avatar ao lado do nome dela, no cabeçalho, tem o botão "Enviar foto" sobre o canto
+E a aba não tem o card "Foto"
+E acionar o botão abre a escolha do arquivo
+```
+
+### CA-74: Trocar ou remover a foto pelo menu do avatar
+
+```gherkin
+Dado uma conta com foto
+Quando ela aciona "Alterar foto", sobre o avatar do cabeçalho
+Então um menu abre com "Trocar foto" e "Remover"
+E escolher "Remover" tira a foto, e o botão do avatar volta a ser "Enviar foto"
 ```

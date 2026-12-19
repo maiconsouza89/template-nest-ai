@@ -44,7 +44,14 @@
         "apps/web/src/features/account/account-header.tsx",
         "apps/web/src/features/account/account-area.tsx",
         "apps/web/test/e2e/shell.e2e-spec.ts",
-        "apps/web/test/e2e/shell-layout.e2e-spec.ts"
+        "apps/web/test/e2e/shell-layout.e2e-spec.ts",
+        "apps/web/src/components/ui/breadcrumb.tsx",
+        "apps/web/src/features/tasks/list/task-list-view.tsx",
+        "apps/web/src/features/tasks/list/task-list-skeleton.tsx",
+        "apps/web/src/features/organizations/organization-tab.tsx",
+        "apps/web/src/features/organizations/members/members-toolbar.tsx",
+        "apps/web/src/features/organizations/invite/organization-invitations-view.tsx",
+        "apps/web/src/features/account/account-tab.tsx"
       ]
     },
     {
@@ -82,7 +89,11 @@
         "apps/web/src/components/form/form-field.tsx",
         "apps/web/src/features/shell/outside-app-layout.tsx",
         "apps/web/test/e2e/auth-layout.e2e-spec.ts",
-        "apps/web/test/e2e/password-visibility.e2e-spec.ts"
+        "apps/web/test/e2e/password-visibility.e2e-spec.ts",
+        "apps/web/src/components/form/field-frame.tsx",
+        "apps/web/src/hooks/use-hydrated.ts",
+        "apps/web/src/lib/form/use-field-checks.ts",
+        "apps/web/src/components/image-upload/image-upload-block.tsx"
       ]
     },
     {
@@ -179,7 +190,9 @@
         "CA-18",
         "CA-19",
         "CA-20",
-        "CA-23"
+        "CA-23",
+        "CA-73",
+        "CA-74"
       ],
       "depends_on": [
         {
