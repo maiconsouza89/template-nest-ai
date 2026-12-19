@@ -110,11 +110,11 @@ O menu é o [`DropdownMenu`](componentes.md#shadcnui) do shadcn/ui. **Criar orga
 - **Escolher outra** dispara a `chooseOrganizationAction`, com o [destino da troca](#destinos-da-troca) no campo `redirectTo`. Enquanto a troca não termina, o botão fica desabilitado.
 - **A conta com uma organização só** também tem o menu, com ela marcada.
 - **O menu abre dentro do menu lateral**, e não no `<body>`: o `OrganizationSwitcher` passa um contêiner dele à prop `container` do `DropdownMenuContent`. Veja [o que o template mudou](componentes.md#o-que-o-template-mudou) no componente.
-- **No celular,** a barra do topo mostra também o nome da organização ativa, e o seletor fica no painel do menu; veja [Shell](shell.md#celular).
+- **No celular,** a barra do celular mostra também o nome da organização ativa, e o seletor fica no painel do menu; veja [Shell](shell.md#celular).
 
 ### Destinos da troca
 
-`switchDestination(pathname, search)`, de `switch-destination.ts`, diz para onde a troca leva, pela página em que o navegador está na hora da escolha:
+`switchDestination(pathname, search)`, de `src/lib/session/switch-destination.ts`, diz para onde a troca leva, no seletor e na [paleta de comandos](shell.md#trocar-de-organização), pela página em que o navegador está na hora da escolha:
 
 | Página | Destino |
 |---|---|
@@ -139,7 +139,7 @@ O `redirectTo` só vale quando é um caminho do próprio web, que o [`safeNext()
 | O quê | Onde |
 |---|---|
 | A decisão e o que manter no cookie: `activeOrganizationOf()` e `organizationToKeep()` | `src/lib/session/active-organization-choice.spec.ts` |
-| Os destinos da troca | `src/features/active-organization/switch-destination.spec.ts` |
+| Os destinos da troca | `src/lib/session/switch-destination.spec.ts` |
 | As ações de criar, de sair e de excluir chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts`, `src/features/organizations/leave/actions.spec.ts` e `src/features/organizations/delete/actions.spec.ts` |
 | O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas** da navegação principal, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
 | O novo login, criar uma organização, aceitar um convite, sair e ser removido | `test/e2e/active-organization-changes.e2e-spec.ts` |
