@@ -1,7 +1,10 @@
 {
   "task": "03-paginas-de-conta",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "335e439779f0d45d8f5b559a76b7ee2dab477b2b"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: AuthFrame nas sete páginas de conta, campos de 44px, PasswordInput nos 9 campos de senha, useHydrated extraído; checks passando (commit 335e4397). Desvios: sem layout de grupo nem AuthAside por rota (cada página rende o AuthFrame), o botão de mostrar evita o blur por mousedown em vez da regra no use-field-checks, grade a 6%, texto à esquerda nas páginas de convite."
 }
