@@ -13,11 +13,15 @@ export default function OrganizationGeneralPage({
   searchParams,
 }: PageProps<'/organizations/[organizationId]'>) {
   return (
-    <OrganizationTab tab="general" params={params} searchParams={searchParams}>
+    <OrganizationTab
+      tab="general"
+      params={params}
+      searchParams={searchParams}
+      image={(organization) => <OrganizationLogo organization={organization} />}
+    >
       {(organization) => (
         <OrganizationGeneral
           organization={organization}
-          logo={<OrganizationLogo organization={organization} />}
           nameForm={
             // A new name is a new form: the field and Save start from it.
             <RenameOrganizationForm

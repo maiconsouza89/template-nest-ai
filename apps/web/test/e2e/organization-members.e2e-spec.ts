@@ -50,7 +50,7 @@ const rows = (page: Page) => table(page).locator('tbody tr');
 const rowOf = (page: Page, email: string) =>
   rows(page).filter({ hasText: email });
 // The email of each row, below the name: without the letters of the
-// avatar, the name or "(você)".
+// avatar, the name or the badge "Você".
 const emails = (page: Page) =>
   rows(page).locator('td:first-child [data-slot="person-email"]');
 const loadMore = (page: Page) =>
@@ -103,7 +103,10 @@ test('CA-15: the table of the members', async ({ page }) => {
     'Ações',
   ]);
   const ana = rowOf(page, ANA);
-  await expect(ana).toContainText(`${ANA}(você)`);
+  await expect(ana).toContainText(`${ANA}Você`);
+  await expect(
+    ana.locator('[data-slot="badge"]', { hasText: 'Você' }),
+  ).toBeVisible();
   await expect(ana).toContainText('Proprietário');
   await expect(ana).toContainText('01/12/2026');
   await expect(rowOf(page, BIA)).toContainText('Membro');

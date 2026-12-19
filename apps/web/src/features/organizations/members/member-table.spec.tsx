@@ -48,13 +48,16 @@ describe('MemberTable', () => {
     expect(headers[3].querySelector('.sr-only')?.textContent).toBe('Ações');
   });
 
-  it('shows "(você)" in the row of who sees it, out of the name and the email', () => {
+  it('CA-14: shows the badge "Você" by the person of who sees it, out of the name and the email', () => {
     const cells = within(rowOf(ANA.email)).getAllByRole('cell');
-    expect(cells[0].textContent).toBe('ASAna Souza ana@example.com(você)');
+    expect(cells[0].textContent).toBe('ASAna Souza ana@example.comVocê');
+    const badge = cells[0].querySelector('[data-slot=badge]');
+    expect(badge?.textContent).toBe('Você');
     expect(screen.getByText('ana@example.com').textContent).toBe(
       'ana@example.com',
     );
-    expect(within(rowOf(BIA.email)).queryByText('(você)')).toBeNull();
+    expect(screen.queryByText('(você)')).toBeNull();
+    expect(within(rowOf(BIA.email)).queryByText('Você')).toBeNull();
   });
 
   it('shows a member without a name as "Sem nome", with the email', () => {

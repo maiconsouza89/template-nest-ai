@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { Organization } from '../organization';
 import { OrganizationGeneral } from './organization-general';
 
@@ -16,16 +16,12 @@ const ACME: Organization = {
 const nameForm = <form aria-label="Renomear" />;
 
 describe('OrganizationGeneral', () => {
-  it('CA-14: shows a member the name as text, and when it was created', () => {
-    render(
-      <OrganizationGeneral
-        organization={ACME}
-        logo={null}
-        nameForm={nameForm}
-      />,
-    );
+  it('CA-14: shows a member the name as text, in the card Nome with no footer, and when it was created', () => {
+    render(<OrganizationGeneral organization={ACME} nameForm={nameForm} />);
 
-    expect(screen.getByText('Acme', { exact: true })).toBeDefined();
+    const card = screen.getByRole('region', { name: 'Nome' });
+    expect(within(card).getByText('Acme', { exact: true })).toBeDefined();
+    expect(card.querySelector('[data-slot="settings-card-footer"]')).toBeNull();
     expect(screen.queryByRole('form')).toBeNull();
     expect(screen.getByText('Criada em 01/12/2026')).toBeDefined();
   });
@@ -36,12 +32,14 @@ describe('OrganizationGeneral', () => {
       render(
         <OrganizationGeneral
           organization={{ ...ACME, role }}
-          logo={null}
           nameForm={nameForm}
         />,
       );
 
-      expect(screen.getByRole('form', { name: 'Renomear' })).toBeDefined();
+      const card = screen.getByRole('region', { name: 'Nome' });
+      expect(
+        within(card).getByRole('form', { name: 'Renomear' }),
+      ).toBeDefined();
       expect(screen.queryByText('Acme', { exact: true })).toBeNull();
       expect(screen.getByText('Criada em 01/12/2026')).toBeDefined();
     },

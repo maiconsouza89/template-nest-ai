@@ -21,9 +21,9 @@ import {
 import { endOtherSessionsAction } from './actions';
 
 /**
- * "Encerrar as outras", over the list, and the alert dialog that ends
- * every session but this one. A refusal stays in the dialog; a success
- * shows the tab again, which closes it.
+ * "Encerrar as outras", in the footer of the card of the sessions, and the
+ * alert dialog that ends every session but this one. A refusal stays in
+ * the dialog; a success shows the tab again, which closes it.
  */
 export function EndOtherSessions() {
   const [state, formAction, pending] = useActionState(
@@ -33,7 +33,7 @@ export function EndOtherSessions() {
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="outline" className="min-w-40" />}
+        render={<Button variant="outline" size="lg" className="w-40" />}
       >
         Encerrar as outras
       </AlertDialogTrigger>

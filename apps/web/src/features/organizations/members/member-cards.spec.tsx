@@ -46,11 +46,14 @@ describe('MemberCards', () => {
     );
   });
 
-  it('shows "(você)" in the item of who sees it, with no menu without one', () => {
+  it('shows the badge "Você" in the item of who sees it, with no menu without one', () => {
     expect(itemOf(ANA.email).textContent).toContain(
-      'ASAna Souza ana@example.com(você)',
+      'ASAna Souza ana@example.comVocê',
     );
+    expect(
+      itemOf(ANA.email).querySelector('[data-slot=badge]')?.textContent,
+    ).toBe('Você');
     expect(within(itemOf(ANA.email)).queryByRole('button')).toBeNull();
-    expect(within(itemOf(BIA.email)).queryByText('(você)')).toBeNull();
+    expect(within(itemOf(BIA.email)).queryByText('Você')).toBeNull();
   });
 });

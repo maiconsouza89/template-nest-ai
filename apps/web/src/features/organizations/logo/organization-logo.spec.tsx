@@ -23,13 +23,14 @@ const button = (name: string) => screen.queryByRole('button', { name });
 
 describe('OrganizationLogo', () => {
   it.each(['owner', 'admin'] as const)(
-    'gives an %s "Trocar logo", "Remover" and the note',
+    'gives an %s "Alterar logo", described by the note',
     (role) => {
       render(<OrganizationLogo organization={{ ...ACME, role }} />);
 
-      expect(button('Trocar logo')).not.toBeNull();
-      expect(button('Remover')).not.toBeNull();
-      expect(screen.getByText(NOTE)).toBeDefined();
+      expect(button('Alterar logo')).not.toBeNull();
+      expect(button('Alterar logo')?.getAttribute('aria-describedby')).toBe(
+        screen.getByText(NOTE).id,
+      );
     },
   );
 
@@ -37,7 +38,7 @@ describe('OrganizationLogo', () => {
     render(<OrganizationLogo organization={{ ...ACME, logoUrl: null }} />);
 
     expect(button('Enviar logo')).not.toBeNull();
-    expect(button('Remover')).toBeNull();
+    expect(button('Alterar logo')).toBeNull();
   });
 
   it('CA-42: shows a member the logo, without a button nor the note', () => {
