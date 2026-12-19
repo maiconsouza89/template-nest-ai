@@ -131,3 +131,87 @@ Estão detalhadas em `reviews/round-02.md`, Observações de convenção. Em res
   - Pela Q-01-001 e pela Q-01-002, os quadros novos foram para o lugar dos antigos, nas Sections de assunto, e os estados antigos foram redesenhados no layout novo: 157 quadros no computador e 62 no celular, sem nome repetido.
   - A Section "Layout moderno" foi removida, e as Sections da paleta e dos primeiros passos foram criadas.
   - O "Conventions" foi atualizado.
+
+## Passo 14: botão do avatar
+
+Feito no arquivo `andaime-ai` (`8SjHWJkycDnfMhSkUfLpI2`) pelas Q-01-005 e Q-01-006. A troca da foto e do logo fica no cabeçalho da área, num botão de câmera sobre o avatar de 64px, e os cards Foto e Logo saíram. Antes houve uma primeira montagem, com o botão sobre um avatar de 96px dentro do card, desfeita pela Q-01-006 sem voltar o histórico. As conferências, as capturas e os scripts estão em `evidence/figma/avatar-button/` (`output.md`).
+
+**Versões nomeadas:**
+- "layout moderno — antes do botão do avatar" (`2434492037805759825`);
+- "layout moderno — botão do avatar" (`2434487799404455277`).
+
+### Componentes (Componentes, `22:4`)
+
+| Componente | Node id | O que mudou |
+|---|---|---|
+| `Icon/camera` | `551:2515` | Novo, o camera do lucide, 16px, no frame Icons. |
+| `Avatar` | `104:266` | Ganhou `size=xl` (64px, ligado a `spacing/16`): `556:2478` (circle, sem imagem), `556:2480` (circle, com imagem), `556:2483` (square, sem imagem), `556:2485` (square, com imagem). |
+| `AccountHeader` | `557:2725` | Novo conjunto de 14 variantes (tabela abaixo). |
+| `OrganizationHeader` | `557:2917` | Novo conjunto de 14 variantes (tabela abaixo). |
+| `ImageUpload` | `328:1224`, removido | O bloco de envio antigo, com os botões ao lado do avatar, saiu: nenhum quadro o usa mais. O `ImageUpload` intermediário (`551:2733`) também saiu. O frame de documentação `328:999` passou a se chamar "Area Header" e documenta os dois cabeçalhos. |
+
+**Eixos e propriedades dos cabeçalhos:**
+- `image` (false, true) × `button` (none; sm, com o `Button` outline `icon-xs` de 28px; touch, com o `icon-sm` de 32px num `touch-target` de 44×44) × `state` (default; removing, com o `Button` em loading) × `line` (none; error, a recusa em destructive; notice, o aviso ou o pedido de JavaScript em muted-foreground);
+- propriedades `name` e `line-text`, e os selos: `show-name-badge`, `email` e `show-email-badge` na conta; `show-role-badge` na organização;
+- o botão usa o `Icon/camera` e o raio `radius-4xl`, e se chama "Enviar foto" ou "Alterar foto", "Enviar logo" ou "Alterar logo".
+
+| Variante (image, button, state, line) | AccountHeader | OrganizationHeader |
+|---|---|---|
+| false, none, default, none | `557:2478` | `557:2726` |
+| false, none, default, notice | `557:2492` | `557:2736` |
+| false, sm, default, none | `557:2506` | `557:2746` |
+| false, sm, default, error | `557:2524` | `557:2760` |
+| false, touch, default, none | `557:2542` | `557:2774` |
+| false, touch, default, error | `557:2561` | `557:2789` |
+| true, none, default, none | `557:2580` | `557:2804` |
+| true, none, default, notice | `557:2595` | `557:2815` |
+| true, sm, default, none | `557:2610` | `557:2826` |
+| true, sm, default, error | `557:2629` | `557:2841` |
+| true, sm, removing, none | `557:2648` | `557:2856` |
+| true, touch, default, none | `557:2666` | `557:2870` |
+| true, touch, default, error | `557:2686` | `557:2886` |
+| true, touch, removing, none | `557:2706` | `557:2902` |
+
+### Quadros novos
+
+| Quadro | Node id | Página › funcionalidade › fluxo | Menu |
+|---|---|---|---|
+| `account-profile / photo-menu / 1440` | `551:32820` | Telas no computador › Conta › Perfil e foto | `551:32976`: "Trocar foto" e "Remover" (destructive), sob o botão |
+| `organization-general / logo-menu / 1440` | `551:33000` | Telas no computador › Organizações › Geral e logo | `551:33142`: "Trocar logo" e "Remover" |
+| `account-profile / photo-menu / 390` | `553:2855` | Telas no celular › Conta › Perfil e foto | `553:2940`: os dois itens com 44px |
+
+Os menus são o `DropdownMenuContent`, como nos outros quadros de menu do arquivo. Cada quadro novo fica logo depois de `with-photo` ou `with-logo` no fluxo, e os quadros seguintes andaram uma posição.
+
+### Quadros mudados (editados no lugar: nome, node id e fluxo de antes)
+
+- **Cabeçalho de 64px sem o botão:** os 80 quadros das duas áreas trocaram o cabeçalho em FRAME pela instância de `AccountHeader` ou `OrganizationHeader`, com o nome, o email, os selos, a imagem e as iniciais de antes. São 65 no computador e 15 no celular: todos os `organization-*`, `account-*` e os `dialog-*` dessas áreas.
+- **Botão de câmera, sem o card Foto ou Logo:**
+  - computador: os 9 `organization-general / *` de antes, menos `member`, e os 15 `account-profile / *`, menos `unverified` e `no-javascript`, além dos dois quadros novos;
+  - celular: `organization-general / owner`, `with-logo` e `crop-logo` 390, e `account-profile / default`, `with-photo` e `crop-photo` 390.
+- **Sem botão, com a linha abaixo do nome:**
+  - `account-profile / unverified / 1440`: "Verifique o seu email para enviar uma foto";
+  - `account-profile / no-javascript / 1440`: "Para enviar uma imagem, ligue o JavaScript do navegador.";
+  - `account-profile / file-refused / 1440` tem o botão e a recusa em destructive.
+- **Sem botão e sem linha:** `organization-general / member / 1440`.
+- **Recorte:** os quadros `crop-*`, `saving` e `dialog-error` continuam com o diálogo, sobre a página já sem o card.
+- O "Conventions" (`154:7`) ganhou o item "Cabeçalho das áreas" (`560:26695`), em Montagem e página.
+
+### Checks do passo 14
+
+Todos passaram nas duas páginas (`evidence/figma/avatar-button/output.md`):
+- nenhum card "Foto" ou "Logo";
+- nenhum "Enviar foto", "Trocar foto", "Enviar logo", "Trocar logo" ou "Remover" fora de um menu;
+- o botão fica dentro do avatar ampliado em 8px, no canto inferior direito, em todos os 23 quadros do computador e 7 do celular que o têm, com toque de 44px no 390;
+- nenhum botão nas outras abas;
+- avatar de 64px nos 80 cabeçalhos;
+- os três quadros novos ficam nos fluxos deles, sem sobreposição;
+- o que os passos 11, 12 e 13 conferiam continua valendo, e nenhum node id de antes mudou.
+
+### Desvios
+
+- **Raio do Avatar xl redondo:** é 32px fixo. Nenhuma variável de raio chega à metade de 64px; o `radius-4xl` tem 26px. Está anotado no "Conventions" e na documentação do Avatar.
+- **Botão de 32px no celular:** fica num `touch-target` de 44×44 sem preenchimento, como pedem o `spec.md` e o passo. Para isso, a conferência de controles de 44px do passo 12 passou a aceitar um `Button` menor quando ele está num `touch-target` de 44px ou mais (`check_step14.tpl.js`).
+- **Linha abaixo do nome, na conta:** fica abaixo do email, que já é a linha logo abaixo do nome. Na organização, fica logo abaixo do nome.
+- **"Remover" fora das abas Perfil e Geral:** a conferência do texto "Remover" fora de menu vale só para as abas Perfil e Geral. Nas outras abas, "Remover" é a ação de outros diálogos, como o de remover membro, e não da imagem.
+- **Restos internos de cards removidos:** o `getInstancesAsync` do `ImageUpload` intermediário ainda achava 33 instâncias, todas fora de qualquer página: são restos do slot dos cards removidos, que a API não deixou apagar. Elas não aparecem em nenhuma página, e o conjunto foi removido.
+- **Frames de documentação em Componentes:** os que estão à direita do "Area Header" foram deslocados para a direita para não sobrepor o frame, que ficou mais largo. As sobreposições que já existiam entre Icons, Button, Input, Textarea, Label, Select, Separator, Alert e Table, de antes do passo, continuam.
