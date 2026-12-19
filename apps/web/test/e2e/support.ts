@@ -423,10 +423,15 @@ export interface CreateTaskOptions {
   createdAt?: string;
   /** The email of a member of the organization; by default, none. */
   assignee?: string;
+  /**
+   * The email of the account that created it, or `null` for one that was
+   * deleted; by default, ana.
+   */
+  author?: string | null;
 }
 
 /**
- * Creates a task, of Acme by default, by ana, without the page. Returns its
+ * Creates a task, of Acme by default, by ana by default, without the page. Returns its
  * id: they grow in the order of creation, and the list shows the newest
  * first.
  */
@@ -920,6 +925,39 @@ export const jpegOf = (page: Page, width: number, height: number) =>
 /** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
 export const pngOf = (page: Page, width: number, height: number) =>
   imageFileOf(page, width, height, 'image/png');
+
+// ── 04-tarefas-lista ───────────────────────────────────────────────────────
+
+/** The box of `locator` in the page, which has to be in sight. */
+export async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box as NonNullable<typeof box>;
+}
+
+/**
+ * The instant `days` from today, at noon in Brasília. Relative to today,
+ * since the server, which tells what is overdue, runs on the real clock.
+ */
+export function inDays(days: number): string {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date());
+  const day = new Date(`${today}T12:00:00-03:00`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString();
+}
+
+/**
+ * Opens the tasks of Acme, up to the list: its Skeleton, before it, has the
+ * links of the bar too, under a title without the organization.
+ */
+export async function openTasks(page: Page) {
+  await page.goto('/tasks');
+  await expect(
+    main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
+  ).toBeVisible();
+}
 
 // ── 05-tarefa-detalhe (007-layout-moderno) ─────────────────────────────────
 

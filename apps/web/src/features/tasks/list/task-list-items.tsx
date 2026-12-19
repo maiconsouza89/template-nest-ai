@@ -14,7 +14,9 @@ import {
   type ShownTask,
   shownTasksOf,
 } from './task-pages';
+import { cn } from 'cn';
 import { TaskCards } from './task-cards';
+import { CONTROL_HEIGHT } from './task-list-look';
 import { TaskTable } from './task-table';
 
 /**
@@ -78,7 +80,7 @@ export function TaskListItems({
         <Button
           variant="outline"
           size="lg"
-          className="self-center"
+          className={cn(CONTROL_HEIGHT, 'self-center')}
           disabled={loading}
           onClick={() => loadMore(cursor)}
         >

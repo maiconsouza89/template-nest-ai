@@ -20,7 +20,17 @@ beforeAll(() => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }) as unknown as MediaQueryList;
+  // The chips watch the size of their line: jsdom measures nothing.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
+
+afterAll(() => vi.unstubAllGlobals());
 
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
@@ -66,19 +76,21 @@ const MEETING = task('0198c0de-0000-7000-8000-0000000000b3', {
 });
 
 const COUNTS = { all: 3, todo: 1, doing: 1, done: 1 };
+const ORGANIZATION_ID = '0198c0de-0000-7000-8000-00000000a001';
 // The page is read on 20/12/2026, at 09:00 in Brasília.
 const NOW = new Date('2026-12-20T12:00:00.000Z');
 
 /**
  * The view, with Acme, its counts, the newest first, read on 20/12/2026,
- * and no task by default.
+ * for an account that can invite, and no task by default.
  */
 const renderView = (props: Partial<ComponentProps<typeof TaskListView>> = {}) =>
   render(
     <SidebarProvider>
       <TaskListView
-        organizationId="0198c0de-0000-7000-8000-00000000a001"
+        organizationId={ORGANIZATION_ID}
         organizationName="Acme"
+        canInvite
         page={{ items: [], nextCursor: null }}
         now={NOW}
         counts={COUNTS}
@@ -89,8 +101,12 @@ const renderView = (props: Partial<ComponentProps<typeof TaskListView>> = {}) =>
   );
 
 const page = (...items: Task[]) => ({ items, nextCursor: null });
+// In the bar of the page and floating: the CSS shows one of them.
 const newTask = () => screen.getAllByRole('link', { name: 'Nova tarefa' });
-const tabs = () => screen.getAllByRole('tab');
+const chips = () =>
+  within(
+    screen.getByRole('navigation', { name: 'Status das tarefas' }),
+  ).getAllByRole('link');
 const search = () => screen.getByRole('searchbox', { name: 'Buscar tarefas' });
 const table = () => screen.getByRole('table');
 // The list of the phone: in the page next to the table, the CSS shows one.
@@ -130,26 +146,14 @@ describe('TaskListView', () => {
           .map((cell) => cell.textContent),
       ),
     ).toEqual([
-      [
-        'Escrever o relatório',
-        'A fazer',
-        'BISem nome bia@example.com',
-        '24/12/2026',
-        'ASAna Souza ana@example.com',
-      ],
-      [
-        'Revisar contrato',
-        'Concluída',
-        'Sem responsável',
-        '—',
-        'Conta excluída',
-      ],
+      ['Escrever o relatório', 'A fazer', 'BISem nome', '24/12/2026', 'AS'],
+      ['Revisar contrato', 'Concluída', 'Sem responsável', '—', ''],
       [
         'Agendar a reunião',
         'Em andamento',
         'Sem responsável',
         '24/12/2026 09:00',
-        'ASAna Souza ana@example.com',
+        'AS',
       ],
     ]);
     expect(
@@ -163,14 +167,57 @@ describe('TaskListView', () => {
     expect(rows[1].querySelector('time')).toBeNull();
     expect(newTask().map((link) => link.getAttribute('href'))).toEqual([
       '/tasks/new',
+      '/tasks/new',
     ]);
+  });
+
+  it('CA-11 has one link in each row, the title, covering the whole row', () => {
+    renderView({ page: page(REPORT, CONTRACT) });
+
+    for (const row of within(table()).getAllByRole('row').slice(1)) {
+      const [link] = within(row).getAllByRole('link');
+      expect(within(row).getAllByRole('link')).toHaveLength(1);
+      expect(row.className).toContain('relative');
+      expect(link.className).toContain('after:absolute');
+      expect(link.className).toContain('after:inset-0');
+    }
+  });
+
+  it('CA-12 shows the assignee by the name only, and the author only by the avatar, named in its cell', () => {
+    renderView({ page: page(REPORT) });
+
+    const cells = within(within(table()).getAllByRole('row')[1]).getAllByRole(
+      'cell',
+    );
+    expect(cells[2].querySelector('[data-slot=person-email]')).toBeNull();
+    expect(cells[4].getAttribute('aria-label')).toBe('Autor: Ana Souza');
+    expect(cells[4].querySelector('[data-slot=avatar]')?.textContent).toBe(
+      'AS',
+    );
+  });
+
+  it('CA-13 names the cell of an author that was deleted, with its avatar', () => {
+    renderView({ page: page(CONTRACT) });
+
+    const cells = within(within(table()).getAllByRole('row')[1]).getAllByRole(
+      'cell',
+    );
+    expect(cells[4].getAttribute('aria-label')).toBe('Autor: Conta excluída');
+    expect(
+      cells[4]
+        .querySelector('[data-slot=deleted-avatar]')
+        ?.getAttribute('aria-hidden'),
+    ).toBe('true');
   });
 
   it('CA-02 puts "Nova tarefa" in the bar of the page, under the breadcrumb "Tarefas"', () => {
     renderView({ page: page(REPORT) });
 
     const [link] = newTask();
-    expect(link.closest('[data-slot="page-actions"]')).not.toBeNull();
+    const actions = link.closest('[data-slot="page-actions"]');
+    expect(actions).not.toBeNull();
+    // Only on the computer: on the phone, it floats.
+    expect(actions?.className).toContain('max-md:hidden');
     const trail = screen.getByRole('navigation', {
       name: 'Trilha de navegação',
     });
@@ -191,24 +238,35 @@ describe('TaskListView', () => {
     ).toEqual(['outline', 'secondary', 'default']);
   });
 
-  it('has a tab for each status, with its count, every task chosen without a status', () => {
+  it('CA-25 floats "Nova tarefa" on the phone, at the bottom right', () => {
+    renderView({ page: page(REPORT) });
+
+    const floating = newTask()[1];
+    expect(floating.closest('[data-slot="page-actions"]')).toBeNull();
+    expect(floating.className).toContain('fixed');
+    expect(floating.className).toContain('right-4');
+    expect(floating.className).toContain('bottom-4');
+    expect(floating.className).toContain('md:hidden');
+  });
+
+  it('CA-10 has a chip for each status, with its count, every task chosen without a status', () => {
     renderView({ page: page(REPORT) });
 
     expect(
-      tabs().map((tab) => [
-        tab.textContent,
-        tab.getAttribute('href'),
-        tab.getAttribute('aria-selected'),
+      chips().map((chip) => [
+        chip.textContent,
+        chip.getAttribute('href'),
+        chip.getAttribute('aria-current'),
       ]),
     ).toEqual([
-      ['Todas 3', '/tasks', 'true'],
-      ['A fazer 1', '/tasks?status=todo', 'false'],
-      ['Em andamento 1', '/tasks?status=doing', 'false'],
-      ['Concluída 1', '/tasks?status=done', 'false'],
+      ['Todas 3', '/tasks', 'page'],
+      ['A fazer 1', '/tasks?status=todo', null],
+      ['Em andamento 1', '/tasks?status=doing', null],
+      ['Concluída 1', '/tasks?status=done', null],
     ]);
   });
 
-  it('chooses the tab of the status, and keeps the search and the order in the tabs', () => {
+  it('chooses the chip of the status, and keeps the search and the order in the chips', () => {
     renderView({
       page: page(CONTRACT),
       status: 'done',
@@ -217,22 +275,22 @@ describe('TaskListView', () => {
     });
 
     expect(
-      tabs().map((tab) => [
-        tab.getAttribute('href'),
-        tab.getAttribute('aria-selected'),
+      chips().map((chip) => [
+        chip.getAttribute('href'),
+        chip.getAttribute('aria-current'),
       ]),
     ).toEqual([
-      ['/tasks?q=relat&sort=due', 'false'],
-      ['/tasks?status=todo&q=relat&sort=due', 'false'],
-      ['/tasks?status=doing&q=relat&sort=due', 'false'],
-      ['/tasks?status=done&q=relat&sort=due', 'true'],
+      ['/tasks?q=relat&sort=due', null],
+      ['/tasks?status=todo&q=relat&sort=due', null],
+      ['/tasks?status=doing&q=relat&sort=due', null],
+      ['/tasks?status=done&q=relat&sort=due', 'page'],
     ]);
   });
 
-  it('has the tabs without the counts when they did not come', () => {
+  it('has the chips without the counts when they did not come', () => {
     renderView({ page: page(REPORT), counts: null });
 
-    expect(tabs().map((tab) => tab.textContent)).toEqual([
+    expect(chips().map((chip) => chip.textContent)).toEqual([
       'Todas',
       'A fazer',
       'Em andamento',
@@ -262,7 +320,7 @@ describe('TaskListView', () => {
     expect(hidden('sort')?.value).toBe('due');
   });
 
-  it('invites to create the first task when the organization has none', () => {
+  it('CA-36 invites to create the first task and to invite the team, for who can invite', () => {
     renderView();
 
     expect(screen.getByText('Nenhuma tarefa ainda')).toBeDefined();
@@ -271,12 +329,32 @@ describe('TaskListView', () => {
         'Crie a primeira tarefa da organização. Todos os membros veem e alteram as tarefas.',
       ),
     ).toBeDefined();
-    expect(newTask().map((link) => link.getAttribute('href'))).toEqual([
-      '/tasks/new',
-    ]);
+    expect(
+      screen
+        .getByRole('link', { name: 'Criar a primeira tarefa' })
+        .getAttribute('href'),
+    ).toBe('/tasks/new');
+    expect(
+      screen
+        .getByRole('link', { name: 'Convidar o time' })
+        .getAttribute('href'),
+    ).toBe(`/organizations/${ORGANIZATION_ID}/members`);
+    expect(screen.queryByRole('link', { name: 'Nova tarefa' })).toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.queryByRole('tab')).toBeNull();
+    expect(
+      screen.queryByRole('navigation', { name: 'Status das tarefas' }),
+    ).toBeNull();
     expect(screen.queryByRole('search')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Ordenação/ })).toBeNull();
+  });
+
+  it('CA-37 invites only to create the first task, for who cannot invite', () => {
+    renderView({ canInvite: false });
+
+    expect(
+      screen.getByRole('link', { name: 'Criar a primeira tarefa' }),
+    ).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Convidar o time' })).toBeNull();
   });
 
   it('tells no task was found in the tab, without clearing a search', () => {
@@ -286,8 +364,8 @@ describe('TaskListView', () => {
     expect(screen.queryByText('Nenhuma tarefa ainda')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Limpar busca' })).toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
-    expect(tabs()).toHaveLength(4);
-    expect(newTask()).toHaveLength(1);
+    expect(chips()).toHaveLength(4);
+    expect(newTask()).toHaveLength(2);
   });
 
   it('tells the search found nothing, and clears it, keeping the tab and the order', () => {
@@ -361,7 +439,7 @@ describe('TaskListView', () => {
     expect(doneItem.textContent).not.toContain('Vencido');
   });
 
-  it('shows each task in two lines on the phone: the title and the status, then the assignee and the due date', () => {
+  it('CA-24 shows each task in two lines on the phone, the whole item its link: the title, then the status, the due date and the assignee', () => {
     renderView({ page: page(REPORT, CONTRACT) });
 
     const items = within(phoneList()).getAllByRole('listitem');
@@ -370,9 +448,20 @@ describe('TaskListView', () => {
         Array.from(item.children, (line) => line.textContent),
       ),
     ).toEqual([
-      ['Escrever o relatórioA fazer', 'BISem nome bia@example.com24/12/2026'],
-      ['Revisar contratoConcluída', 'Sem responsável—'],
+      ['Escrever o relatório', 'A fazer24/12/2026BIResponsável: Sem nome'],
+      ['Revisar contrato', 'ConcluídaSem responsável'],
     ]);
+    for (const item of items) {
+      expect(within(item).getAllByRole('link')).toHaveLength(1);
+      expect(item.className).toContain('relative');
+      expect(within(item).getByRole('link').className).toContain(
+        'after:inset-0',
+      );
+    }
+    // The avatar is positioned, above the stretched link: a tap on it goes
+    // through to the link.
+    const avatar = items[0].querySelector('[data-slot=avatar]');
+    expect(avatar?.closest('.pointer-events-none')).not.toBeNull();
     expect(
       within(items[0])
         .getByRole('link', { name: 'Escrever o relatório' })

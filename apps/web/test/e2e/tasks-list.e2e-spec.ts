@@ -120,23 +120,23 @@ test.describe('the list of the tasks', () => {
       cells.nth(0).getByRole('link', { name: 'Escrever o relatório' }),
     ).toHaveAttribute('href', `/tasks/${report.id}`);
     await expect(cells.nth(1)).toHaveText('A fazer');
-    // The people by the name, or "Sem nome", with the email below it.
+    // The assignee by the name, or "Sem nome"; the author by the avatar.
     await expect(cells.nth(2).locator('[data-slot=avatar]')).toHaveText('BI');
-    await expect(cells.nth(2)).toHaveText(`BISem nome ${BIA}`);
+    await expect(cells.nth(2)).toHaveText('BISem nome');
     await expect(cells.nth(3)).toHaveText('24/12/2027');
     await expect(cells.nth(4).locator('[data-slot=avatar]')).toHaveText('AS');
-    await expect(cells.nth(4)).toHaveText(`ASAna Souza ${ANA}`);
+    await expect(cells.nth(4)).toHaveText('AS');
     expect(await violationsOf(page)).toEqual([]);
 
     // The whole name and email, in a tooltip inside the page.
-    await cells.nth(2).getByText(BIA).hover();
+    await cells.nth(2).getByText('Sem nome').hover();
 
     // The popup of Base UI has no role: found by its slot, as in the shell.
     const tooltip = main(page).locator('[data-slot="tooltip-content"]');
     await expect(tooltip).toHaveText(BIA);
     expect(await violationsOf(page)).toEqual([]);
 
-    await cells.nth(4).getByText(ANA).hover();
+    await cells.nth(4).locator('[data-slot=avatar]').hover();
 
     await expect(tooltip).toHaveText(`Ana Souza${ANA}`);
   });
@@ -222,15 +222,16 @@ test.describe('the list of the tasks', () => {
       item.getByRole('link', { name: 'Escrever o relatório' }),
     ).toHaveAttribute('href', `/tasks/${report.id}`);
     await expect(item).toContainText('A fazer');
-    await expect(item).toContainText(BIA);
+    // The assignee by the avatar, named for who does not see it.
+    await expect(item.locator('[data-slot=avatar]')).toHaveText('BI');
+    await expect(item).toContainText('Responsável: Sem nome');
     await expect(item).toContainText('24/12/2027');
-    // The tabs scroll sideways: the last one is reached.
-    await main(page)
-      .getByRole('tab', { name: /^Concluída/ })
-      .scrollIntoViewIfNeeded();
-    await expect(
-      main(page).getByRole('tab', { name: /^Concluída/ }),
-    ).toBeInViewport();
+    // The chips scroll sideways: the last one is reached.
+    const done = main(page)
+      .getByRole('navigation', { name: 'Status das tarefas' })
+      .getByRole('link', { name: /^Concluída/ });
+    await done.scrollIntoViewIfNeeded();
+    await expect(done).toBeInViewport();
     expect(await violationsOf(page)).toEqual([]);
   });
 
@@ -282,16 +283,21 @@ test.describe('the list of the tasks', () => {
     await page.goto('/tasks');
 
     await expect(main(page)).toContainText('Nenhuma tarefa ainda');
-    await expect(newTask(page)).toHaveCount(1);
-    await expect(newTask(page)).toHaveAttribute('href', '/tasks/new');
+    const first = main(page).getByRole('link', {
+      name: 'Criar a primeira tarefa',
+    });
+    await expect(first).toHaveAttribute('href', '/tasks/new');
+    await expect(newTask(page)).toHaveCount(0);
     await expect(main(page).getByRole('table')).toHaveCount(0);
-    await expect(main(page).getByRole('tab')).toHaveCount(0);
+    await expect(
+      main(page).getByRole('navigation', { name: 'Status das tarefas' }),
+    ).toHaveCount(0);
     await expect(
       main(page).getByRole('searchbox', { name: 'Buscar tarefas' }),
     ).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
 
-    await newTask(page).click();
+    await first.click();
 
     await expect(page).toHaveURL('/tasks/new');
   });

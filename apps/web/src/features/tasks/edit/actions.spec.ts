@@ -28,7 +28,12 @@ vi.mock('@/lib/session/active-organization', () => ({
 const REDIRECTED = new Error('NEXT_REDIRECT');
 const ANA = 'ana@example.com';
 const BIA = 'bia@example.com';
-const ACME = { id: FAKE_ORGANIZATION.id, name: 'Acme', logoUrl: null };
+const ACME = {
+  id: FAKE_ORGANIZATION.id,
+  name: 'Acme',
+  logoUrl: null,
+  role: 'owner' as const,
+};
 
 describe('updateTaskAction', () => {
   const fake = useFakeApi();

@@ -1,9 +1,13 @@
+import type { OrganizationRole } from '../organization-roles';
+
 /** An organization of the account, as the header and the dialog show it. */
 export interface ActiveOrganization {
   id: string;
   name: string;
   /** The URL of its logo, `null` without one. */
   logoUrl: string | null;
+  /** The role in it of the account. */
+  role: OrganizationRole;
 }
 
 /** What the organizations of the account and the cookie say of the active one. */

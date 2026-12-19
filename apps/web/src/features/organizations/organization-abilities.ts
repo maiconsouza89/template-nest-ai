@@ -1,3 +1,4 @@
+import { canInvite } from '@/lib/organization-roles';
 import type { OrganizationRole, OrganizationTabName } from './organization';
 
 // What the pages offer to the role of the account in an organization: the
@@ -27,8 +28,7 @@ export const invitableRoles = (
 };
 
 /** Whether the role may list and cancel the pending invitations. */
-export const canManageInvitations = (role: OrganizationRole) =>
-  role === 'owner' || role === 'admin';
+export const canManageInvitations = canInvite;
 
 /** Whether the role may transfer the ownership and delete the organization. */
 export const canManageOwnership = (role: OrganizationRole) => role === 'owner';
