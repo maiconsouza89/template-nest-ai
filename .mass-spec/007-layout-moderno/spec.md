@@ -532,7 +532,7 @@ Então nenhum toast nem aviso aparece
 
 ```gherkin
 Dado o navegador sem JavaScript
-Quando a conta salva o nome dela em /account/profile
+Quando a conta salva o nome dela na aba Perfil, em /account
 Então a aba Perfil mostra o aviso "Perfil salvo" no conteúdo, como hoje
 E nenhum toast aparece
 ```
