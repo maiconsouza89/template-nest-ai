@@ -65,8 +65,8 @@ export function refusedState<Field extends string, Values>(
 
 /**
  * Where an action of the area of an organization ends: `path`, a page of
- * the area, rendered again with its layout. The header and the tabs show
- * the name and the role of who sees it, which the action may have changed,
+ * the area, rendered again with the layout of the shell. Its sidebar shows
+ * the name of the active organization, which the action may have changed,
  * or which changed since the page opened; the layout does not render again
  * on its own.
  */

@@ -1,0 +1,108 @@
+import { render, screen, within } from '@testing-library/react';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { type Crumb, PageBar } from './page-bar';
+
+// The sidebar asks whether the window is the size of a phone: jsdom has no
+// media queries.
+beforeAll(() => {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }) as unknown as MediaQueryList;
+});
+
+function renderBar(crumbs: Crumb[], actions?: React.ReactNode) {
+  const { container } = render(
+    <SidebarProvider>
+      <PageBar crumbs={crumbs} actions={actions} />
+    </SidebarProvider>,
+  );
+  return container;
+}
+
+const trail = () =>
+  screen.getByRole('navigation', { name: 'Trilha de navegação' });
+
+describe('PageBar', () => {
+  it('CA-03 links each crumb but the last, which is the page', () => {
+    renderBar([
+      { label: 'Tarefas', href: '/tasks' },
+      { label: 'Revisar contrato do fornecedor de logística' },
+    ]);
+
+    const items = within(trail()).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Tarefas',
+      'Revisar contrato do fornecedor de logística',
+    ]);
+    const tasks = within(items[0]).getByRole('link', { name: 'Tarefas' });
+    expect(tasks.getAttribute('href')).toBe('/tasks');
+    expect(tasks.hasAttribute('aria-current')).toBe(false);
+    const page = within(items[1]).getByText(
+      'Revisar contrato do fornecedor de logística',
+    );
+    expect(page.getAttribute('aria-current')).toBe('page');
+    expect(page.hasAttribute('href')).toBe(false);
+    // The slash between them is not read.
+    expect(trail().textContent).toBe(
+      'Tarefas/Revisar contrato do fornecedor de logística',
+    );
+  });
+
+  it('CA-02 marks a single crumb as the page', () => {
+    renderBar([{ label: 'Tarefas' }]);
+
+    const page = within(trail()).getByText('Tarefas');
+    expect(page.getAttribute('aria-current')).toBe('page');
+    expect(within(trail()).queryAllByRole('link', { name: /./ })).toEqual([
+      page,
+    ]);
+  });
+
+  it('CA-06 keeps the whole text of a crumb, cut only by CSS', () => {
+    const title = 'a'.repeat(200);
+    renderBar([{ label: 'Tarefas', href: '/tasks' }, { label: title }]);
+
+    const page = within(trail()).getByText(title);
+    expect(page.textContent).toBe(title);
+    expect(page.className).toContain('truncate');
+  });
+
+  it('puts the toggle of the sidebar before the breadcrumb', () => {
+    renderBar([{ label: 'Início' }]);
+
+    const toggle = screen.getByRole('button', { name: 'Recolher menu' });
+    expect(
+      toggle.compareDocumentPosition(trail()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('puts the actions after the breadcrumb', () => {
+    const container = renderBar(
+      [{ label: 'Tarefas' }],
+      <button type="button">Nova tarefa</button>,
+    );
+
+    const actions = container.querySelector('[data-slot="page-actions"]');
+    expect(actions).not.toBeNull();
+    expect(
+      within(actions as HTMLElement).getByRole('button', {
+        name: 'Nova tarefa',
+      }),
+    ).toBeDefined();
+    expect(
+      trail().compareDocumentPosition(actions as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('has no line of actions without them', () => {
+    const container = renderBar([{ label: 'Início' }]);
+
+    expect(container.querySelector('[data-slot="page-actions"]')).toBeNull();
+  });
+});

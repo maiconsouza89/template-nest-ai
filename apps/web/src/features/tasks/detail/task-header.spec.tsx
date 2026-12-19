@@ -31,26 +31,12 @@ describe('TaskHeader', () => {
     expect(heading.querySelector('b')).toBeNull();
   });
 
-  it('links back to the list of the tasks, above the title', () => {
+  it('CA-03 has no way back to the list: the breadcrumb is it', () => {
     render(<TaskHeader task={task('Escrever o relatório')} />);
 
-    const back = screen.getByRole('link', { name: 'Voltar às tarefas' });
-    expect(back.getAttribute('href')).toBe('/tasks');
     expect(
-      back.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it('shows the actions next to the title', () => {
-    render(
-      <TaskHeader
-        task={task('Escrever o relatório')}
-        actions={<button type="button">Editar</button>}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'Editar' })).toBeTruthy();
+      screen.queryByRole('link', { name: 'Voltar às tarefas' }),
+    ).toBeNull();
   });
 
   it('does not tell when the task was created: its summary does', () => {

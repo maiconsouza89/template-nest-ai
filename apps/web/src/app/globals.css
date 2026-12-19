@@ -30,6 +30,8 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-shell-frame: var(--shell-frame);
+  --color-shell-panel: var(--shell-panel);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -106,6 +108,9 @@
   --sidebar-accent-foreground: oklch(0.215 0.007 78.18);
   --sidebar-border: oklch(0.17 0.005 67.46 / 12%);
   --sidebar-ring: oklch(0.6 0.191 271.98);
+  /* The shell: the frame around the sidebar and the panel of the page. */
+  --shell-frame: var(--sidebar);
+  --shell-panel: var(--background);
   --radius: 0.625rem;
   color-scheme: light;
 }
@@ -150,6 +155,9 @@
     --sidebar-accent-foreground: oklch(0.984 0.006 59.65);
     --sidebar-border: oklch(0.984 0.006 59.65 / 12%);
     --sidebar-ring: oklch(0.72 0.145 271.91);
+    /* In the dark, the panel is the lighter one. */
+    --shell-frame: var(--background);
+    --shell-panel: var(--card);
   }
 }
 

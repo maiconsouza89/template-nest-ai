@@ -48,11 +48,10 @@ const renderView = (
   );
 
 describe('OrganizationMembersView', () => {
-  it('puts the search, from the one of the URL, and the actions given above the members', () => {
+  it('puts the search, from the one of the URL, above the members', () => {
     renderView({
       q: 'bia',
       page: { items: [BIA], nextCursor: null },
-      toolbarActions: <button type="button">Convidar</button>,
     });
 
     const search = screen.getByRole('search');
@@ -67,7 +66,8 @@ describe('OrganizationMembersView', () => {
     expect(
       within(search).getByRole('button', { name: 'Buscar' }),
     ).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Convidar' })).toBeDefined();
+    // "Convidar" is in the bar of the page.
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull();
     expect(
       search.compareDocumentPosition(screen.getByRole('table')) &
         Node.DOCUMENT_POSITION_FOLLOWING,

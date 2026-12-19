@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { SidebarToggle } from '@/components/layout/sidebar-toggle';
 import {
   Sidebar,
   SidebarContent,
@@ -8,7 +9,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
 import { ActiveOrganizationName } from '@/features/active-organization/active-organization-name';
 import { ChooseOrganizationGate } from '@/features/active-organization/choose-organization-gate';
 import { UserMenu } from '@/features/auth/user-menu/user-menu';
@@ -17,7 +17,6 @@ import {
   MobileOrganizationName,
   MobileOrganizationNameSkeleton,
 } from '@/features/shell/mobile-organization-name';
-import { SectionTitle } from '@/features/shell/section-title';
 import {
   OrganizationSwitcherSkeleton,
   UserMenuSkeleton,
@@ -26,18 +25,23 @@ import {
   ShellSidebarProvider,
   SidebarStateScript,
 } from '@/features/shell/sidebar-state';
-import { SidebarToggle } from '@/features/shell/sidebar-toggle';
 
 // The pages of the app, in the shell: the sidebar, with the active
-// organization, the main navigation and the account; the top bar; the page.
-// On the computer, the sidebar collapses to its icons; on the phone, it opens
-// in a panel from the top bar. The group does not enter the URL.
+// organization, the main navigation and the account, and the page. On the
+// computer, the sidebar sits on the frame and the page in a panel, with its
+// own bar at the top (`PageBar`); the sidebar collapses to its icons. On the
+// phone, a bar at the top, with the active organization, opens the sidebar
+// in a panel. The group does not enter the URL.
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <>
       <ShellSidebarProvider>
         <aside aria-label="Menu lateral">
-          <Sidebar collapsible="icon" stateScript={<SidebarStateScript />}>
+          <Sidebar
+            variant="inset"
+            collapsible="icon"
+            stateScript={<SidebarStateScript />}
+          >
             {/* Read the session on every request: the rest is prerendered. */}
             <SidebarHeader>
               <SidebarMenu>
@@ -63,29 +67,22 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
           </Sidebar>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* The phone shows the active organization; the computer, the
-              section. By CSS, so the first paint does not wait for React. */}
-          <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+          {/* Only on the phone: on the computer, each page has its bar.
+              By CSS, so the first paint does not wait for React. */}
+          <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4 md:hidden">
             <SidebarToggle />
-            <Separator
-              orientation="vertical"
-              className="hidden data-vertical:h-4 data-vertical:self-center md:block"
-            />
-            <div className="hidden md:contents">
-              <Suspense fallback={null}>
-                <SectionTitle />
-              </Suspense>
-            </div>
-            <div className="flex min-w-0 items-center md:hidden">
+            <div className="flex min-w-0 items-center">
               <Suspense fallback={<MobileOrganizationNameSkeleton />}>
                 <MobileOrganizationName />
               </Suspense>
             </div>
           </header>
-          <SidebarInset>
-            <div className="mx-auto w-full max-w-3xl px-6 py-10">
-              {children}
-            </div>
+          {/* The panel: 8px from the window and from the sidebar, also
+              collapsed, where the sidebar is 2px wider than its gap. Not by
+              the peer-data classes of the inset variant: the sidebar is in
+              the <aside>, not beside the panel. */}
+          <SidebarInset className="md:m-2 md:ml-0 md:w-auto md:rounded-[12px] md:border md:bg-shell-panel md:shadow-xs md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:ml-0.5">
+            {children}
           </SidebarInset>
         </div>
       </ShellSidebarProvider>

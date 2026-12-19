@@ -118,8 +118,11 @@ test.describe('the page of a task', () => {
     await expect(
       main(page).getByRole('button', { name: 'Excluir', exact: true }),
     ).toBeVisible();
+    // The way back to the list: the breadcrumb.
     await expect(
-      main(page).getByRole('link', { name: 'Voltar às tarefas' }),
+      main(page)
+        .getByRole('navigation', { name: 'Trilha de navegação' })
+        .getByRole('link', { name: 'Tarefas', exact: true }),
     ).toHaveAttribute('href', '/tasks');
     expect(await violationsOf(page)).toEqual([]);
 

@@ -1,3 +1,7 @@
+// A client component: the look of the tabs comes from `tabsListVariants`,
+// of the client module of `Tabs`, which the server cannot call.
+'use client';
+
 import Link from 'next/link';
 import type { Route } from 'next';
 import { tabsListVariants } from '@/components/ui/tabs';

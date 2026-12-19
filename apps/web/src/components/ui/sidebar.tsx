@@ -140,8 +140,10 @@ function SidebarProvider({
             ...style,
           } as React.CSSProperties
         }
+        // Changed by hand, not by the CLI: the inset variant sits on the
+        // color of the frame of the shell, a token of globals.css.
         className={cn(
-          'group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar',
+          'group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-shell-frame',
           className,
         )}
         {...props}
@@ -256,7 +258,9 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+          // Changed by hand, not by the CLI: in the inset variant, no color
+          // of its own, the one of the frame behind it.
+          className="flex size-full flex-col bg-sidebar group-data-[variant=inset]:bg-transparent group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
         >
           {children}
         </div>

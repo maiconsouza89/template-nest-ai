@@ -13,16 +13,20 @@ export default function OrganizationMembersPage({
   searchParams,
 }: PageProps<'/organizations/[organizationId]/members'>) {
   return (
-    <OrganizationTab tab="members" params={params} searchParams={searchParams}>
+    <OrganizationTab
+      tab="members"
+      params={params}
+      searchParams={searchParams}
+      actions={(organization) =>
+        canManageInvitations(organization.role) && (
+          <InviteDialogButton organization={organization} tab="members" />
+        )
+      }
+    >
       {(organization) => (
         <OrganizationMembers
           organization={organization}
           searchParams={searchParams}
-          toolbarActions={
-            canManageInvitations(organization.role) && (
-              <InviteDialogButton organization={organization} tab="members" />
-            )
-          }
         />
       )}
     </OrganizationTab>
