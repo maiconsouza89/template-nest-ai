@@ -17,6 +17,7 @@ import { UserMenu } from '@/features/auth/user-menu/user-menu';
 import { ActiveCommandPalette } from '@/features/command-palette/active-command-palette';
 import { CommandPalette } from '@/features/command-palette/command-palette';
 import { CommandPaletteButton } from '@/features/command-palette/command-palette-button';
+import { GettingStartedCard } from '@/features/onboarding/getting-started-card';
 import { MainNav } from '@/features/shell/main-nav';
 import {
   MobileOrganizationName,
@@ -33,12 +34,12 @@ import {
 import { searchTasksAction } from '@/features/tasks/search/actions';
 
 // The pages of the app, in the shell: the sidebar, with the active
-// organization, the button of the command palette, the main navigation and
-// the account, and the page. On the
-// computer, the sidebar sits on the frame and the page in a panel, with its
-// own bar at the top (`PageBar`); the sidebar collapses to its icons. On the
-// phone, a bar at the top, with the active organization, opens the sidebar
-// in a panel. The group does not enter the URL.
+// organization, the button of the command palette, the main navigation, the
+// card of the getting started, for the owner, and the account, and the
+// page. On the computer, the sidebar sits on the frame and the page in a
+// panel, with its own bar at the top (`PageBar`); the sidebar collapses to
+// its icons. On the phone, a bar at the top, with the active organization,
+// opens the sidebar in a panel. The group does not enter the URL.
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <>
@@ -64,6 +65,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
               <MainNav />
             </SidebarContent>
             <SidebarFooter>
+              <Suspense fallback={null}>
+                <GettingStartedCard />
+              </Suspense>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <Suspense fallback={<UserMenuSkeleton />}>

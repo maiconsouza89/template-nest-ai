@@ -89,10 +89,14 @@ async function expectOptions(list: Locator, names: string[]) {
   }
 }
 
-/** The requests the fake API received for the tasks of an organization. */
+/**
+ * The searches the fake API received for the tasks of an organization: the
+ * list of them, and not its counts, which the card of the getting started
+ * also reads.
+ */
 const taskRequests = async () =>
   (await readAuth()).requests.filter(({ path }) =>
-    /^\/api\/v1\/organizations\/[^/]+\/tasks/.test(path),
+    /^\/api\/v1\/organizations\/[^/]+\/tasks$/.test(path),
   );
 
 test.describe('the command palette', () => {
