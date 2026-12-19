@@ -7,3 +7,6 @@
 export function isSidebarCollapsed(cookie: string): boolean {
   return /(?:^|;\s*)sidebar_state=false(?:;|$)/.test(cookie);
 }
+
+/** The same check, as an expression of an inline script. */
+export const COLLAPSED_EXPRESSION = `(${isSidebarCollapsed.toString()})(document.cookie)`;

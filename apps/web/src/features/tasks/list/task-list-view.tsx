@@ -7,6 +7,8 @@ import {
   SearchIcon,
 } from 'lucide-react';
 import { cn } from 'cn';
+import { PageBar } from '@/components/layout/page-bar';
+import { PageBody } from '@/components/layout/page-body';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -19,6 +21,7 @@ import {
 } from '@/components/ui/empty';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { statusLabel, TASK_STATUSES } from '../task';
+import { taskCrumbs } from '../task-page';
 import type { TaskCounts } from './count-tasks.api';
 import type { TaskPage } from './list-tasks.api';
 import { TaskListItems } from './task-list-items';
@@ -163,7 +166,8 @@ export function TaskToolbar(query: TaskListQuery) {
 /**
  * The first page of the tasks of the organization of `organizationId`, of
  * name `organizationName`,
- * read at `now`: each a link to its page, with the status, the assignee,
+ * read at `now`, under the bar of the page, with "Nova tarefa": each a
+ * link to its page, with the status, the assignee,
  * the due date, overdue or not at `now`, and the author, in a table on a
  * computer and in a list on a phone. Above them, the tabs of the status,
  * with how many tasks each has when `counts` came, the search and the
@@ -193,34 +197,35 @@ export function TaskListView({
   const firstUse = page.items.length === 0 && !status && !q;
   return (
     <>
-      <div className="flex items-center gap-3">
-        <h1 className="flex-1 text-2xl font-semibold">
+      {/* In the first use, the invitation has its own link. */}
+      <PageBar crumbs={taskCrumbs()} actions={!firstUse && <NewTaskLink />} />
+      <PageBody width="list">
+        <h1 className="text-2xl font-semibold">
           Tarefas da {organizationName}
         </h1>
-        {!firstUse && <NewTaskLink />}
-      </div>
-      {notice && <Notice {...notice} />}
-      {firstUse ? (
-        <FirstUse />
-      ) : (
-        <>
-          <TaskTabs status={status} q={q} sort={sort} counts={counts} />
-          <TaskToolbar status={status} q={q} sort={sort} />
-          {page.items.length === 0 ? (
-            <NoTaskFound status={status} q={q} sort={sort} />
-          ) : (
-            <TaskListItems
-              // Each reading of the first page, of this tab, search and order
-              // or another, drops the pages added below the old one.
-              key={now.toISOString()}
-              page={page}
-              now={now}
-              filter={{ status, q, sort }}
-              organizationId={organizationId}
-            />
-          )}
-        </>
-      )}
+        {notice && <Notice {...notice} />}
+        {firstUse ? (
+          <FirstUse />
+        ) : (
+          <>
+            <TaskTabs status={status} q={q} sort={sort} counts={counts} />
+            <TaskToolbar status={status} q={q} sort={sort} />
+            {page.items.length === 0 ? (
+              <NoTaskFound status={status} q={q} sort={sort} />
+            ) : (
+              <TaskListItems
+                // Each reading of the first page, of this tab, search and
+                // order or another, drops the pages added below the old one.
+                key={now.toISOString()}
+                page={page}
+                now={now}
+                filter={{ status, q, sort }}
+                organizationId={organizationId}
+              />
+            )}
+          </>
+        )}
+      </PageBody>
     </>
   );
 }

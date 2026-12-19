@@ -362,8 +362,11 @@ test.describe('the creation of a task', () => {
 
     await expect(page).toHaveURL('/tasks/new');
     await expect(heading(page)).toHaveText('Nova tarefa');
+    // The way back to the list: the breadcrumb.
     await expect(
-      main(page).getByRole('link', { name: 'Voltar às tarefas' }),
+      main(page)
+        .getByRole('navigation', { name: 'Trilha de navegação' })
+        .getByRole('link', { name: 'Tarefas', exact: true }),
     ).toHaveAttribute('href', '/tasks');
   });
 

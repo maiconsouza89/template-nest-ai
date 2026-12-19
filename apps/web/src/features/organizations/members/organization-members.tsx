@@ -23,12 +23,9 @@ import { OrganizationMembersView } from './organization-members-view';
 export async function OrganizationMembers({
   organization,
   searchParams,
-  toolbarActions,
 }: {
   organization: Organization;
   searchParams: SearchParams;
-  /** What goes on the right of the search, as "Convidar". */
-  toolbarActions?: React.ReactNode;
 }) {
   await connection();
   const q = memberSearchOf(await searchParams);
@@ -54,7 +51,6 @@ export async function OrganizationMembers({
       page={answer.data}
       viewerId={viewerId}
       q={q}
-      toolbarActions={toolbarActions}
     />
   );
 }

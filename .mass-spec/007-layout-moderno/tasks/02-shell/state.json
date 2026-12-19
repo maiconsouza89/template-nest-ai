@@ -1,7 +1,11 @@
 {
   "task": "02-shell",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 2,
+  "commits": {
+    "1": "420149661b811751dac17743a19d2d86934f14f0",
+    "2": "ef3f871cf35ea3f634765b49b5ee20dbd83a008f"
+  },
+  "proposals": [],
+  "last_return": "Rodada 2: CA-06 corrigido no PageBar (a seção nunca é cortada, o último item encolhe, os do meio até 240px), e2e do CA-06 afirma Tarefas inteiro; checks passando (commit ef3f871c). Desvio da sugestão da revisão: itens do meio encolhem em vez de shrink-0."
 }

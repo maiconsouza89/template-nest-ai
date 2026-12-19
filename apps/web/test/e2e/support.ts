@@ -643,11 +643,16 @@ export async function openDangerDialog(
 
 // ── 09-web-convites ────────────────────────────────────────────────────────
 
-/** The button "Convidar" of the tab in sight, at the top or in the empty state. */
+/**
+ * The button "Convidar" of the tab in sight: the one of the empty state,
+ * when there is one, which comes after the one of the bar of the page;
+ * else the one of the bar.
+ */
 export const inviteButton = (page: Page) =>
   main(page)
     .getByRole('button', { name: 'Convidar', exact: true })
-    .filter({ visible: true });
+    .filter({ visible: true })
+    .last();
 
 /** Opens the dialog "Convidar" of the organization of `name` from its button. The dialog. */
 export async function openInviteDialog(page: Page, name = 'Acme') {

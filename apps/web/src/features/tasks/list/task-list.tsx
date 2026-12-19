@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { CircleAlertIcon } from 'lucide-react';
+import { PageBar } from '@/components/layout/page-bar';
+import { PageBody } from '@/components/layout/page-body';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { problemCode } from '@/lib/api/problems';
 import type { SearchParams } from '@/lib/search-params';
@@ -9,6 +11,7 @@ import { readActiveOrganization } from '@/lib/session/active-organization';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
 import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { NoOrganization } from '../no-organization';
+import { taskCrumbs } from '../task-page';
 import { countTasks } from './count-tasks.api';
 import { listTasks } from './list-tasks.api';
 import { taskListNoticeOf } from './task-list-notice';
@@ -20,8 +23,11 @@ import { TaskListView } from './task-list-view';
 function WithoutList({ children }: { children?: React.ReactNode }) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Tarefas</h1>
-      {children}
+      <PageBar crumbs={taskCrumbs()} />
+      <PageBody width="list">
+        <h1 className="text-2xl font-semibold">Tarefas</h1>
+        {children}
+      </PageBody>
     </>
   );
 }

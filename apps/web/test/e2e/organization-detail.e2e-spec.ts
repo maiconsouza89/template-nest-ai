@@ -97,9 +97,12 @@ test('CA-14: the tab General for a member', async ({ page }) => {
   await page.goto(detailPath(acme));
 
   await expect(title(page)).toHaveText('Acme');
-  // The title, and the name as text.
+  // The title, and the name as text, under the breadcrumb.
   await expect(
-    main(page).getByText('Acme', { exact: true }).filter({ visible: true }),
+    main(page)
+      .locator('[data-slot="page-body"]')
+      .getByText('Acme', { exact: true })
+      .filter({ visible: true }),
   ).toHaveCount(2);
   await expect(main(page).getByRole('textbox')).toHaveCount(0);
   await expect(main(page).getByRole('button', { name: 'Salvar' })).toHaveCount(

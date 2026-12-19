@@ -15,7 +15,6 @@ import type { MemberPage } from './list-members.api';
 import { membersPath } from './member-list-query';
 import { MemberListItems } from './member-list-items';
 import { MemberSearch } from './member-search';
-import { MembersToolbar } from './members-toolbar';
 
 /** No member has the search `q` in the email: a link to every member. */
 function NoMemberFound({
@@ -52,7 +51,7 @@ function NoMemberFound({
 
 /**
  * The first page of the members of `organization` with the search `q`,
- * under the search and the `toolbarActions`: each with the menu of what
+ * under the search: each with the menu of what
  * the account of `viewerId` may do to them, in a table on a computer and
  * in a list on a phone, and "Carregar mais" below them while there are
  * more. A search with no member tells it, with the link that clears it.
@@ -62,20 +61,15 @@ export function OrganizationMembersView({
   page,
   viewerId,
   q,
-  toolbarActions,
 }: {
   organization: Organization;
   page: MemberPage;
   viewerId: string | null;
   q?: string;
-  toolbarActions?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <MembersToolbar
-        search={<MemberSearch organizationId={organization.id} q={q} />}
-        actions={toolbarActions}
-      />
+      <MemberSearch organizationId={organization.id} q={q} />
       {q && page.items.length === 0 ? (
         <NoMemberFound organizationId={organization.id} q={q} />
       ) : (

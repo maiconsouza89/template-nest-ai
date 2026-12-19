@@ -37,6 +37,12 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/02-shell",
       "branch": "task/007-layout-moderno/02-shell",
       "base": "0688aedc1e47f4bb5901127856bbae6b9e50d44a",
+      "merged": true
+    },
+    "03-paginas-de-conta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/03-paginas-de-conta",
+      "branch": "task/007-layout-moderno/03-paginas-de-conta",
+      "base": "2b883dc0bc40cee20952e7c229646a162c291578",
       "merged": false
     }
   },
@@ -48,12 +54,8 @@
   },
   "next": [
     {
-      "task": "02-shell",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-shell --type implement e disparar o implementador com o briefing."
-    },
-    {
       "task": "03-paginas-de-conta",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-paginas-de-conta"
+      "do": "Fazer o merge de task/007-layout-moderno/03-paginas-de-conta em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-paginas-de-conta merged"
     }
   ]
 }
