@@ -115,3 +115,6 @@
 {"ts": "2026-12-19T07:55:32Z", "event": "worktree", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "detail": "remove"}
 {"ts": "2026-12-19T07:55:44Z", "event": "decision", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "detail": "Q-05-001 (decisao)"}
 {"ts": "2026-12-19T18:28:26Z", "event": "merge", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "commit": "39acaa6f2f7fd3782c69a78a9d8e5741e99b06ec", "detail": "task/007-layout-moderno/05-tarefa-detalhe → spec/007-layout-moderno"}
+{"ts": "2026-12-19T18:28:29Z", "event": "worktree", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "detail": "remove"}
+{"ts": "2026-12-19T18:28:36Z", "event": "decision", "spec": "007-layout-moderno", "task": "06-toasts", "detail": "Q-06-001 (decisao)"}
+{"ts": "2026-12-19T18:38:32Z", "event": "merge", "spec": "007-layout-moderno", "task": "06-toasts", "commit": "075911161bfc5013243f6cc8ae2bc68abf94f8e5", "detail": "task/007-layout-moderno/06-toasts → spec/007-layout-moderno"}
