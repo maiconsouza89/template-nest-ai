@@ -18,14 +18,24 @@ export interface Crumb {
 }
 
 /**
+ * How the crumb at `index` of `count` shrinks when the bar is short. The
+ * section, first, never does; the page, last, does fully; a crumb between
+ * them, such as the name of an organization, is capped at 240px and shrinks.
+ */
+function crumbWidth(index: number, count: number) {
+  if (index === count - 1) return 'min-w-0';
+  return index === 0 ? 'shrink-0' : 'min-w-0 max-w-60';
+}
+
+/**
  * The bar at the top of a page of the shell. On the computer, inside the
  * panel: the toggle of the sidebar, the breadcrumb of `crumbs`, from the
  * section to the page, and the `actions` of the page on the right. The last
  * crumb is the page, marked as the current one; an item that does not fit
- * is cut with an ellipsis, its whole text still its name. On the phone,
- * where the bar of the layout has the toggle, only the line of the
- * `actions`, at the top of the content, and none without them. The actions
- * render once: CSS moves them between the widths.
+ * is cut with an ellipsis, its whole text still its name, and the section
+ * is never cut. On the phone, where the bar of the layout has the toggle,
+ * only the line of the `actions`, at the top of the content, and none
+ * without them. The actions render once: CSS moves them between the widths.
  */
 export function PageBar({
   crumbs,
@@ -52,7 +62,7 @@ export function PageBar({
                     /
                   </BreadcrumbSeparator>
                 )}
-                <BreadcrumbItem className="min-w-0">
+                <BreadcrumbItem className={crumbWidth(index, crumbs.length)}>
                   {href ? (
                     <BreadcrumbLink
                       render={<Link href={href} />}

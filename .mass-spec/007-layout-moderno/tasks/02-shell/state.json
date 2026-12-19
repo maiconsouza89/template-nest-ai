@@ -1,7 +1,10 @@
 {
   "task": "02-shell",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "420149661b811751dac17743a19d2d86934f14f0"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: Sidebar inset com tokens shell-frame e shell-panel, PageBar e PageBody em todas as páginas de (app), ações na barra, cabeçalho e abas das áreas em OrganizationTab e AccountTab; checks passando (commit 42014966). Desvios: sidebar-cookie e InlineScript movidos, LinkTabs virou client, sem separador entre toggle e breadcrumb, MembersToolbar removido, testes e2e de antes ajustados (largura recolhida 66, busca por role, .last(), elipse a 900px), sem link de voltar no celular."
 }

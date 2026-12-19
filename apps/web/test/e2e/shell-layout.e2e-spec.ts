@@ -262,6 +262,17 @@ test.describe('the bar of the page', () => {
       cut: true,
       lines: 1,
     });
+    // Only the title is cut: the section shows whole, as in the frame.
+    const section = trail(page).getByRole('link', {
+      name: 'Tarefas',
+      exact: true,
+    });
+    expect(
+      await section.evaluate((element) => ({
+        text: element.textContent,
+        cut: element.scrollWidth > element.clientWidth,
+      })),
+    ).toEqual({ text: 'Tarefas', cut: false });
     // The actions still fit in the bar.
     await expect(
       pageBar(page).getByRole('button', { name: 'Excluir' }),

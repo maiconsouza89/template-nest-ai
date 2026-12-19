@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { organizationTabPath } from '@/lib/navigation';
 import { type Crumb, PageBar } from './page-bar';
 
 // The sidebar asks whether the window is the size of a phone: jsdom has no
@@ -69,6 +70,26 @@ describe('PageBar', () => {
     const page = within(trail()).getByText(title);
     expect(page.textContent).toBe(title);
     expect(page.className).toContain('truncate');
+    // Only the page gives up its width: the section is never cut.
+    const [section, last] = within(trail()).getAllByRole('listitem');
+    expect(section.className).toContain('shrink-0');
+    expect(section.className).not.toContain('min-w-0');
+    expect(last.className).toContain('min-w-0');
+  });
+
+  it('CA-04 caps a crumb between the section and the page', () => {
+    renderBar([
+      { label: 'Organizações', href: '/organizations' },
+      { label: 'b'.repeat(200), href: organizationTabPath('org-1', 'general') },
+      { label: 'Membros' },
+    ]);
+
+    const [section, organization] = within(trail()).getAllByRole('listitem');
+    expect(section.className).toContain('shrink-0');
+    expect(organization.className).toContain('max-w-60');
+    expect(within(organization).getByRole('link').className).toContain(
+      'truncate',
+    );
   });
 
   it('puts the toggle of the sidebar before the breadcrumb', () => {
