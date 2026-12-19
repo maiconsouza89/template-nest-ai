@@ -10,6 +10,7 @@ import {
   inDays,
   main,
   nameAccount,
+  openTasks,
   resetAuth,
   setApiState,
   signIn,
@@ -54,14 +55,6 @@ const newTask = (page: Page) =>
 // The popup of Base UI has no role: found by its slot, as in the shell.
 const tooltip = (page: Page) =>
   main(page).locator('[data-slot="tooltip-content"]');
-
-/** Opens the tasks of Acme, up to the list. */
-async function openTasks(page: Page) {
-  await page.goto('/tasks');
-  await expect(
-    main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
-  ).toBeVisible();
-}
 
 /** Clicks the middle of `locator` as a pointer would, whatever covers it. */
 async function clickAt(page: Page, locator: Locator) {

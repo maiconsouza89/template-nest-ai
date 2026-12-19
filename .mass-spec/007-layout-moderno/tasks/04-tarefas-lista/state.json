@@ -1,7 +1,10 @@
 {
   "task": "04-tarefas-lista",
-  "status": "in-progress",
-  "round": 1,
-  "commits": {},
-  "proposals": []
+  "status": "fixing",
+  "round": 2,
+  "commits": {
+    "1": "65d1c1d984aa19999a8ad8973c30c3cc6c1b8222"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: chips de status com contador, linha e item clicáveis, Autor só com avatar, botão flutuante no celular, primeiro uso com Convidar o time, role no ActiveOrganization e canInvite, breadcrumb sem teto no item do meio; table.tsx sem mudança; checks passando. Desvios: tabela com largura mínima de 808px (rola de lado abaixo de ~1140px de janela), anel de foco no ::after do link, item do celular sem — quando não há prazo, task-list-look.ts novo, exports novos em person.tsx."
 }

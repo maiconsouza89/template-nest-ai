@@ -4,6 +4,7 @@ import {
   main,
   openDeleteDialog,
   openDueCalendar,
+  openTasks,
   resetAuth,
   setApiState,
   signIn,
@@ -72,7 +73,7 @@ for (const theme of ['light', 'dark'] as const) {
     await createTask({ title: 'Escrever o relatório' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page);
-    await page.goto('/tasks');
+    await openTasks(page);
     const newTask = main(page).getByRole('link', { name: 'Nova tarefa' });
 
     expect(await violationsOnHover(page, newTask)).toEqual([]);

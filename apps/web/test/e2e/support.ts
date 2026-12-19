@@ -94,6 +94,17 @@ export const mainNav = (page: Page) =>
 export const main = (page: Page) => page.getByRole('main');
 
 /**
+ * Opens the tasks of Acme, up to the list: its Skeleton, before it, has the
+ * links of the bar too, under a title without the organization.
+ */
+export async function openTasks(page: Page) {
+  await page.goto('/tasks');
+  await expect(
+    main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
+  ).toBeVisible();
+}
+
+/**
  * What axe finds wrong in the page, for the tests of accessibility. After a
  * navigation in the browser, Next streams the `<title>` in a boundary of its
  * own, which may show after the content of the page: waits for it, and a
