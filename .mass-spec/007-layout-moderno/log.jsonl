@@ -149,3 +149,5 @@
 {"ts": "2026-12-19T21:08:23Z", "event": "return", "spec": "007-layout-moderno", "task": "07-organizacao-e-conta", "round": 1, "commit": "30393eadcd4f01963149af6497aa3b3148aa2820", "detail": "verify accepted"}
 {"ts": "2026-12-19T21:09:55Z", "event": "return", "spec": "007-layout-moderno", "task": "10-cartao-primeiros-passos", "round": 1, "commit": "914e474bdcf901e0460cc9753530657ab36b41a5", "detail": "verify accepted"}
 {"ts": "2026-12-19T21:19:17Z", "event": "merge", "spec": "007-layout-moderno", "task": "07-organizacao-e-conta", "commit": "3773d3c91c6b99a8ccd6f66b4ce0285d96a92107", "detail": "task/007-layout-moderno/07-organizacao-e-conta → spec/007-layout-moderno"}
+{"ts": "2026-12-19T21:19:19Z", "event": "worktree", "spec": "007-layout-moderno", "task": "07-organizacao-e-conta", "detail": "remove"}
+{"ts": "2026-12-19T21:30:35Z", "event": "merge", "spec": "007-layout-moderno", "task": "10-cartao-primeiros-passos", "commit": "3a23c06fd8bc9da9279288cf9cfc2720b2fc3aef", "detail": "task/007-layout-moderno/10-cartao-primeiros-passos → spec/007-layout-moderno"}

@@ -93,7 +93,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/10-cartao-primeiros-passos",
       "branch": "task/007-layout-moderno/10-cartao-primeiros-passos",
       "base": "c32b3dbbf2d51fe28c5ca0984599a1417c25eab8",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -104,8 +104,7 @@
   },
   "next": [
     {
-      "task": "10-cartao-primeiros-passos",
-      "do": "Fazer o merge de task/007-layout-moderno/10-cartao-primeiros-passos em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-cartao-primeiros-passos merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }
