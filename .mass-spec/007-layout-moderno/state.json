@@ -32,6 +32,12 @@
       "branch": "spec/007-layout-moderno",
       "base": "14a80af02e6a828ed931d874d3f99ff3267f599c",
       "merged": true
+    },
+    "02-shell": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/02-shell",
+      "branch": "task/007-layout-moderno/02-shell",
+      "base": "0688aedc1e47f4bb5901127856bbae6b9e50d44a",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -43,7 +49,7 @@
   "next": [
     {
       "task": "02-shell",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-shell"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 02-shell --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "03-paginas-de-conta",

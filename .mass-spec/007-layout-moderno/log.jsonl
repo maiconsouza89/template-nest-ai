@@ -63,3 +63,4 @@
 {"ts": "2026-12-19T02:22:17Z", "event": "approve", "spec": "007-layout-moderno", "detail": "wave-2"}
 {"ts": "2026-12-19T02:22:17Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-020"}
 {"ts": "2026-12-19T02:22:17Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec plan → implement (onda 2)"}
+{"ts": "2026-12-19T02:22:23Z", "event": "worktree", "spec": "007-layout-moderno", "task": "02-shell", "commit": "0688aedc1e47f4bb5901127856bbae6b9e50d44a", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/02-shell (task/007-layout-moderno/02-shell)"}
