@@ -112,3 +112,6 @@
 {"ts": "2026-12-19T07:32:37Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "round": 3, "commit": "a6b6a756a4d35f76836ddf7419d700179a380779", "detail": "verify"}
 {"ts": "2026-12-19T07:46:22Z", "event": "return", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "round": 3, "commit": "a6b6a756a4d35f76836ddf7419d700179a380779", "detail": "verify accepted"}
 {"ts": "2026-12-19T07:55:31Z", "event": "merge", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "commit": "a4a9ccaa0558fa408d7fa5d1617fddac94c6d2d3", "detail": "task/007-layout-moderno/04-tarefas-lista → spec/007-layout-moderno"}
+{"ts": "2026-12-19T07:55:32Z", "event": "worktree", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "detail": "remove"}
+{"ts": "2026-12-19T07:55:44Z", "event": "decision", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "detail": "Q-05-001 (decisao)"}
+{"ts": "2026-12-19T18:28:26Z", "event": "merge", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "commit": "39acaa6f2f7fd3782c69a78a9d8e5741e99b06ec", "detail": "task/007-layout-moderno/05-tarefa-detalhe → spec/007-layout-moderno"}

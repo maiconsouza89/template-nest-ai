@@ -59,7 +59,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/05-tarefa-detalhe",
       "branch": "task/007-layout-moderno/05-tarefa-detalhe",
       "base": "9b023f0c57a11d7d8fe09099b3472534f7c11838",
-      "merged": false
+      "merged": true
     },
     "06-toasts": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/06-toasts",
@@ -76,12 +76,8 @@
   },
   "next": [
     {
-      "task": "05-tarefa-detalhe",
-      "do": "Fazer o merge de task/007-layout-moderno/05-tarefa-detalhe em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-tarefa-detalhe merged"
-    },
-    {
       "task": "06-toasts",
-      "do": "Verificada; o merge espera 05-tarefa-detalhe (ordem dos merges)."
+      "do": "Fazer o merge de task/007-layout-moderno/06-toasts em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 06-toasts merged"
     },
     {
       "task": "08-paleta",
