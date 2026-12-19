@@ -87,19 +87,16 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/07-organizacao-e-conta",
       "branch": "task/007-layout-moderno/07-organizacao-e-conta",
       "base": "aa41daeb09d4bd5dc73a4df65d63d9b8dd1977ea",
+      "merged": true
+    },
+    "10-cartao-primeiros-passos": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/10-cartao-primeiros-passos",
+      "branch": "task/007-layout-moderno/10-cartao-primeiros-passos",
+      "base": "c32b3dbbf2d51fe28c5ca0984599a1417c25eab8",
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "07-organizacao-e-conta",
-      "round": 1,
-      "head": "aa41daeb09d4bd5dc73a4df65d63d9b8dd1977ea",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/07-organizacao-e-conta/.mass-spec/007-layout-moderno/tasks/07-organizacao-e-conta/briefings/implement-round-01.md",
-      "at": "2026-12-19T20:06:51Z"
-    }
-  ],
+  "in_flight": [],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
     "head": "70a9692ddeef26724600fb3f51ddaf61557c9ce1",
@@ -107,12 +104,8 @@
   },
   "next": [
     {
-      "task": "07-organizacao-e-conta",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 07-organizacao-e-conta verifying --summary \"...\""
-    },
-    {
       "task": "10-cartao-primeiros-passos",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 10-cartao-primeiros-passos"
+      "do": "Fazer o merge de task/007-layout-moderno/10-cartao-primeiros-passos em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 10-cartao-primeiros-passos merged"
     }
   ]
 }
