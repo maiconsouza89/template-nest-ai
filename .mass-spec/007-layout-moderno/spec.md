@@ -800,7 +800,7 @@ Então cada cenário de CA-01 a CA-71, o CA-73 e o CA-74, que mostra uma tela te
 
 ```gherkin
 Dado uma conta sem foto
-Quando ela abre /account/profile
+Quando ela abre a aba Perfil, em /account
 Então o avatar ao lado do nome dela, no cabeçalho, tem o botão "Enviar foto" sobre o canto
 E a aba não tem o card "Foto"
 E acionar o botão abre a escolha do arquivo
