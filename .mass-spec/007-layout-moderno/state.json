@@ -54,6 +54,12 @@
       "branch": "task/007-layout-moderno/04-tarefas-lista",
       "base": "90199ebc72d2a37951a7d4e9c2e82ef0c438d309",
       "merged": false
+    },
+    "05-tarefa-detalhe": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/05-tarefa-detalhe",
+      "branch": "task/007-layout-moderno/05-tarefa-detalhe",
+      "base": "9b023f0c57a11d7d8fe09099b3472534f7c11838",
+      "merged": false
     }
   },
   "in_flight": [],
@@ -69,7 +75,7 @@
     },
     {
       "task": "05-tarefa-detalhe",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-tarefa-detalhe"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py briefing --task 05-tarefa-detalhe --type implement e disparar o implementador com o briefing."
     },
     {
       "task": "06-toasts",

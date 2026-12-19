@@ -89,3 +89,4 @@
 {"ts": "2026-12-19T05:07:11Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-023 (instrucao)"}
 {"ts": "2026-12-19T05:07:11Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec plan → implement (onda 3)"}
 {"ts": "2026-12-19T05:07:12Z", "event": "worktree", "spec": "007-layout-moderno", "task": "04-tarefas-lista", "commit": "90199ebc72d2a37951a7d4e9c2e82ef0c438d309", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/04-tarefas-lista (task/007-layout-moderno/04-tarefas-lista)"}
+{"ts": "2026-12-19T05:07:12Z", "event": "worktree", "spec": "007-layout-moderno", "task": "05-tarefa-detalhe", "commit": "9b023f0c57a11d7d8fe09099b3472534f7c11838", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/05-tarefa-detalhe (task/007-layout-moderno/05-tarefa-detalhe)"}
