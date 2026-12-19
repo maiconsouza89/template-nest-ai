@@ -2,7 +2,7 @@ import type { SearchParams } from '@/lib/search-params';
 import { isEditing } from '../task-page';
 
 /**
- * The actions of the header of the page, `children`, only when the task is
+ * The actions of the bar of the page, `children`, only when the task is
  * read: its form (`?edit=1`) has its own.
  */
 export async function TaskActions({

@@ -1,6 +1,3 @@
-'use client';
-
-import { useSelectedLayoutSegment } from 'next/navigation';
 import { LinkTabs } from '@/components/navigation/link-tabs';
 import {
   type OrganizationRole,
@@ -9,37 +6,38 @@ import {
 } from './organization';
 import { canSeeTab } from './organization-abilities';
 
-const TABS: { tab: OrganizationTabName; label: string }[] = [
-  { tab: 'general', label: 'Geral' },
-  { tab: 'members', label: 'Membros' },
-  { tab: 'invitations', label: 'Convites' },
-  { tab: 'danger', label: 'Zona de perigo' },
-];
+/** The name of each tab of the area of the organization, in its order. */
+export const ORGANIZATION_TAB_LABELS: Record<OrganizationTabName, string> = {
+  general: 'Geral',
+  members: 'Membros',
+  invitations: 'Convites',
+  danger: 'Zona de perigo',
+};
 
 /**
  * The tabs of the area of the organization of `organizationId`, each a link
- * to its page, the one in sight marked: the ones the role sees. Read from
- * the URL, since the layout does not render again from tab to tab.
+ * to its page, `current` marked: the ones the role sees.
  */
 export function OrganizationTabs({
   organizationId,
   role,
+  current,
 }: {
   organizationId: string;
   role: OrganizationRole;
+  current: OrganizationTabName;
 }) {
-  // The segment under the area: none for General.
-  const current = useSelectedLayoutSegment() ?? 'general';
+  const tabs = Object.keys(ORGANIZATION_TAB_LABELS) as OrganizationTabName[];
   return (
     <LinkTabs
       label="Seções da organização"
-      tabs={TABS.filter(({ tab }) => canSeeTab(role, tab)).map(
-        ({ tab, label }) => ({
+      tabs={tabs
+        .filter((tab) => canSeeTab(role, tab))
+        .map((tab) => ({
           href: organizationTabPath(organizationId, tab),
-          label,
+          label: ORGANIZATION_TAB_LABELS[tab],
           current: tab === current,
-        }),
-      )}
+        }))}
     />
   );
 }

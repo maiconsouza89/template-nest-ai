@@ -1,7 +1,7 @@
 /** The sections of the app, each with the paths under it. */
 export type Section = 'home' | 'tasks' | 'organization' | 'account';
 
-/** The name of each section: the links of the sidebar and the top bar. */
+/** The name of each section: the links of the sidebar. */
 export const SECTION_TITLES: Record<Section, string> = {
   home: 'Início',
   tasks: 'Tarefas',

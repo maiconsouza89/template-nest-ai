@@ -1,29 +1,25 @@
-'use client';
-
-import { useSelectedLayoutSegment } from 'next/navigation';
 import { LinkTabs } from '@/components/navigation/link-tabs';
 import { type AccountTabName, accountTabPath } from '@/lib/navigation';
 
-const TABS: { tab: AccountTabName; label: string }[] = [
-  { tab: 'profile', label: 'Perfil' },
-  { tab: 'security', label: 'Segurança' },
-  { tab: 'danger', label: 'Zona de perigo' },
-];
+/** The name of each tab of the area of the account, in its order. */
+export const ACCOUNT_TAB_LABELS: Record<AccountTabName, string> = {
+  profile: 'Perfil',
+  security: 'Segurança',
+  danger: 'Zona de perigo',
+};
 
 /**
- * The tabs of the area of the account, each a link to its page, the one in
- * sight marked. Read from the URL, since the layout does not render again
- * from tab to tab.
+ * The tabs of the area of the account, each a link to its page, `current`
+ * marked.
  */
-export function AccountTabs() {
-  // The segment under the area: none for Profile.
-  const current = useSelectedLayoutSegment() ?? 'profile';
+export function AccountTabs({ current }: { current: AccountTabName }) {
+  const tabs = Object.keys(ACCOUNT_TAB_LABELS) as AccountTabName[];
   return (
     <LinkTabs
       label="Seções da conta"
-      tabs={TABS.map(({ tab, label }) => ({
+      tabs={tabs.map((tab) => ({
         href: accountTabPath(tab),
-        label,
+        label: ACCOUNT_TAB_LABELS[tab],
         current: tab === current,
       }))}
     />

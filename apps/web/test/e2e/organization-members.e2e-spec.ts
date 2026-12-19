@@ -481,7 +481,9 @@ test('the longest name and email are cut with an ellipsis, in the table and on a
   expect(LONG_NAME).toHaveLength(100);
   await nameAccount(BIA, LONG_NAME);
   await addMember(ACME, LONG_EMAIL, 'member');
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // A computer narrow enough to cut them: at 1440, the list is wide and
+  // they fit.
+  await page.setViewportSize({ width: 900, height: 900 });
   await openWithBia(page);
 
   await expect(

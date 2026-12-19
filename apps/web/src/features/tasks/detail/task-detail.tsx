@@ -10,6 +10,7 @@ import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { NoOrganization } from '../no-organization';
 import { type Task, taskPath } from '../task';
 import { findTask } from '../find-task.api';
+import { TaskPagePlaceholder } from './task-page-frame';
 
 interface TaskDetailProps {
   params: Promise<{ taskId: string }>;
@@ -20,10 +21,10 @@ interface TaskDetailProps {
 /** The page when there is no task to show: its title, and why. */
 function WithoutTask({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4">
+    <TaskPagePlaceholder>
       <h1 className="text-3xl font-semibold">Tarefa</h1>
       {children}
-    </div>
+    </TaskPagePlaceholder>
   );
 }
 

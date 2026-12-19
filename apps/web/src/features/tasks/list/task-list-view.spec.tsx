@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
+import { SidebarProvider } from '@/components/ui/sidebar';
 import type { Task } from '../task';
 import { TaskListView } from './task-list-view';
 
@@ -8,6 +9,18 @@ vi.mock('next/navigation', () => ({
 }));
 // The action of "Carregar mais" runs on the server: here, never called.
 vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
+
+// The toggle of the bar of the page asks whether the window is the size of
+// a phone: jsdom has no media queries.
+beforeAll(() => {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }) as unknown as MediaQueryList;
+});
 
 const ANA = {
   id: '0198c0de-0000-7000-8000-000000000001',
@@ -62,15 +75,17 @@ const NOW = new Date('2026-12-20T12:00:00.000Z');
  */
 const renderView = (props: Partial<ComponentProps<typeof TaskListView>> = {}) =>
   render(
-    <TaskListView
-      organizationId="0198c0de-0000-7000-8000-00000000a001"
-      organizationName="Acme"
-      page={{ items: [], nextCursor: null }}
-      now={NOW}
-      counts={COUNTS}
-      sort="newest"
-      {...props}
-    />,
+    <SidebarProvider>
+      <TaskListView
+        organizationId="0198c0de-0000-7000-8000-00000000a001"
+        organizationName="Acme"
+        page={{ items: [], nextCursor: null }}
+        now={NOW}
+        counts={COUNTS}
+        sort="newest"
+        {...props}
+      />
+    </SidebarProvider>,
   );
 
 const page = (...items: Task[]) => ({ items, nextCursor: null });
@@ -79,7 +94,11 @@ const tabs = () => screen.getAllByRole('tab');
 const search = () => screen.getByRole('searchbox', { name: 'Buscar tarefas' });
 const table = () => screen.getByRole('table');
 // The list of the phone: in the page next to the table, the CSS shows one.
-const phoneList = () => screen.getByRole('list');
+// The list of the phone, not the one of the breadcrumb.
+const phoneList = () =>
+  screen
+    .getAllByRole('list')
+    .filter((list) => !list.closest('[data-slot="breadcrumb"]'))[0];
 const loadMore = () => screen.queryByRole('button', { name: 'Carregar mais' });
 const hidden = (name: string) =>
   screen
@@ -145,6 +164,19 @@ describe('TaskListView', () => {
     expect(newTask().map((link) => link.getAttribute('href'))).toEqual([
       '/tasks/new',
     ]);
+  });
+
+  it('CA-02 puts "Nova tarefa" in the bar of the page, under the breadcrumb "Tarefas"', () => {
+    renderView({ page: page(REPORT) });
+
+    const [link] = newTask();
+    expect(link.closest('[data-slot="page-actions"]')).not.toBeNull();
+    const trail = screen.getByRole('navigation', {
+      name: 'Trilha de navegação',
+    });
+    expect(
+      within(trail).getByText('Tarefas').getAttribute('aria-current'),
+    ).toBe('page');
   });
 
   it('marks each status with its badge', () => {

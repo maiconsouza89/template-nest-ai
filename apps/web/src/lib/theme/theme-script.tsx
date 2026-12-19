@@ -2,6 +2,7 @@
 
 import { applyTheme, readTheme, THEME_KEY } from './theme';
 import { useThemeSync } from './use-theme';
+import { InlineScript } from '@/lib/inline-script';
 
 // Puts the class of the stored choice on the `<html>` before the first
 // paint, with the same functions the page uses, from their source. Without
@@ -16,11 +17,5 @@ const THEME_SCRIPT = `try{(${applyTheme.toString()})((${readTheme.toString()})(l
  */
 export function ThemeScript() {
   useThemeSync();
-  return (
-    <script
-      type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'}
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
-    />
-  );
+  return <InlineScript script={THEME_SCRIPT} />;
 }
