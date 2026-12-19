@@ -532,8 +532,9 @@ Então nenhum toast nem aviso aparece
 
 ```gherkin
 Dado o navegador sem JavaScript
-Quando a conta cria a tarefa "Agendar reunião"
-Então a página da tarefa mostra o aviso "Tarefa Agendar reunião criada" no conteúdo, como hoje
+Quando a conta salva o nome dela em /account/profile
+Então a aba Perfil mostra o aviso "Perfil salvo" no conteúdo, como hoje
+E nenhum toast aparece
 ```
 
 ### CA-42: Aviso que não é de sucesso fica na página

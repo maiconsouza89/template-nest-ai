@@ -2,7 +2,7 @@
   "spec": "007-layout-moderno",
   "title": "Refatoração do layout no Figma e no web",
   "phase": "implement",
-  "wave": 2,
+  "wave": 3,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/007-layout-moderno",
@@ -24,6 +24,10 @@
     "wave-2": {
       "question": "Q-020",
       "at": "2026-12-19T02:22:17Z"
+    },
+    "wave-3": {
+      "question": "Q-022",
+      "at": "2026-12-19T05:07:11Z"
     }
   },
   "tasks": {
@@ -49,12 +53,21 @@
   "in_flight": [],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
-    "head": "77e85a2e91c2ae63b4520d78e9ebb527ade43f56",
+    "head": "aea359026bc043a8e54ff0174ceadd38b3b2f1cc",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "04-tarefas-lista",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-tarefas-lista"
+    },
+    {
+      "task": "05-tarefa-detalhe",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-tarefa-detalhe"
+    },
+    {
+      "task": "06-toasts",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-toasts"
     }
   ]
 }

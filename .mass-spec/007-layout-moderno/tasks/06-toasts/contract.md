@@ -14,7 +14,9 @@ Um componente de `apps/web/src/components/feedback/`, que cada componente de avi
 ```
 GET /tasks/01a2…?notice=task-created&title=Agendar+reuni%C3%A3o
   com JavaScript: toast "Tarefa Agendar reunião criada", role="status"; a URL vira /tasks/01a2…
-  sem JavaScript: o alerta "Tarefa Agendar reunião criada" no conteúdo, como hoje
+
+GET /account/profile?notice=profile-saved   (página que aparece sem JavaScript; CA-41)
+  sem JavaScript: o alerta "Perfil salvo" no conteúdo, como hoje, e nenhum toast
 ```
 
 - `params` são os parâmetros da query que o aviso usa e que saem da URL depois do toast; os outros parâmetros ficam.

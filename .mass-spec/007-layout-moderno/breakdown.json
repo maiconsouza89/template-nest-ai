@@ -127,7 +127,17 @@
         "apps/web/src/features/tasks/list/task-list-skeleton.tsx",
         "apps/web/src/components/ui/table.tsx",
         "apps/web/src/components/navigation/status-chips.tsx",
-        "apps/web/test/e2e/tasks-layout.e2e-spec.ts"
+        "apps/web/test/e2e/tasks-layout.e2e-spec.ts",
+        "apps/web/src/features/tasks/list/task-list.tsx",
+        "apps/web/src/features/tasks/list/task-author.tsx",
+        "apps/web/src/lib/session/active-organization-choice.ts",
+        "apps/web/src/lib/session/active-organization.ts",
+        "apps/web/src/lib/organization-roles.ts",
+        "apps/web/src/features/organizations/organization-abilities.ts",
+        "apps/web/src/components/identity/person.tsx",
+        "apps/web/src/components/layout/page-bar.tsx",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/support.ts"
       ]
     },
     {
@@ -147,7 +157,10 @@
       "areas": [
         "apps/web/src/features/tasks/detail/task-detail.tsx",
         "apps/web/src/features/tasks/detail/task-summary.tsx",
-        "apps/web/test/e2e/task-detail-layout.e2e-spec.ts"
+        "apps/web/test/e2e/task-detail-layout.e2e-spec.ts",
+        "apps/web/src/app/(app)/tasks/[taskId]/page.tsx",
+        "apps/web/src/features/tasks/task.ts",
+        "apps/web/test/e2e/task-edit.e2e-spec.ts"
       ]
     },
     {
@@ -178,7 +191,11 @@
         "apps/web/src/features/organizations/list/organization-list-notice.ts",
         "apps/web/src/features/account/account-notice.tsx",
         "apps/web/src/features/invitations/invitation-accepted-notice.tsx",
-        "apps/web/test/e2e/toasts.e2e-spec.ts"
+        "apps/web/test/e2e/toasts.e2e-spec.ts",
+        "apps/web/src/features/tasks/list/task-list-view.tsx",
+        "apps/web/src/features/organizations/list/organization-list-view.tsx",
+        "apps/web/src/features/auth/email-verification/email-verification-status.tsx",
+        "apps/web/test/e2e/support.ts"
       ]
     },
     {
@@ -249,7 +266,11 @@
         "apps/web/src/components/ui/kbd.tsx",
         "apps/web/src/features/command-palette/",
         "apps/web/src/app/(app)/layout.tsx",
-        "apps/web/test/e2e/command-palette.e2e-spec.ts"
+        "apps/web/test/e2e/command-palette.e2e-spec.ts",
+        "apps/web/src/features/tasks/search/",
+        "apps/web/src/lib/session/switch-destination.ts",
+        "apps/web/src/features/active-organization/switch-destination.ts",
+        "apps/web/src/features/active-organization/organization-switcher.tsx"
       ]
     },
     {
@@ -281,7 +302,9 @@
         "apps/web/src/features/auth/email-verification/actions.ts",
         "apps/web/src/lib/session/route-access.ts",
         "apps/web/src/lib/navigation.ts",
-        "apps/web/test/e2e/getting-started.e2e-spec.ts"
+        "apps/web/test/e2e/getting-started.e2e-spec.ts",
+        "apps/web/test/e2e/sign-up.e2e-spec.ts",
+        "apps/web/test/e2e/support.ts"
       ]
     },
     {

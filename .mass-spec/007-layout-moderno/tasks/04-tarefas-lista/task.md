@@ -23,6 +23,6 @@ A lista de tarefas no layout novo: larga, com os chips de status com contador, a
 
 ## Limites da task
 
-- Os filtros, a busca, a ordenação e o "Carregar mais" continuam funcionando sem JavaScript, como hoje ([Tarefas](../../../../docs/web/reference/tarefas.md)).
+- Os chips continuam sendo links e a busca, um formulário; sem JavaScript a página se comporta como hoje ([Tarefas](../../../../docs/web/reference/tarefas.md)).
 - Não mexe nos avisos da lista: são da `06-toasts`.
 - A linha clicável da tabela continua tendo o link no título, para o teclado e o leitor de tela.

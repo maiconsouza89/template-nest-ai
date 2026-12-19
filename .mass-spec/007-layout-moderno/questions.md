@@ -144,3 +144,19 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-2
 - **Resposta:** sim
 - **Respondida em:** 2026-12-19T02:22:17Z
+
+## Q-021 · decisao · plan
+- **Quando:** 2026-12-19T04:30:29Z
+- **Texto:** Decisões do orquestrador no plano da onda 3, a partir dos rascunhos dos planos: (1) o campo role do ActiveOrganization e canInvite em lib/organization-roles.ts são da 04-tarefas-lista; o lote 2 (08, 09) só é disparado depois do merge do lote 1 (04, 05, 06) e reaproveita o campo; (2) a mudança do PageBar (phoneActions) e do Person (prop email) é da 04; a 05 não toca neles; (3) o CA-41 passa a 'Perfil salvo' em /account sem JavaScript, porque /tasks/new e /tasks/<id> pedem JavaScript hoje (docs/web/reference/tarefas.md, Sem JavaScript); (4) os arquivos fora das áreas que os planos listam entram nas áreas das tasks no breakdown.json.
+- **Impacto:** spec.md, breakdown.json, breakdown.md, planos da onda 3
+
+## Q-022 · gate · plan
+- **Quando:** 2026-12-19T04:31:19Z
+- **Texto:** Gate da onda 3: os contratos e os planos de 04-tarefas-lista, 05-tarefa-detalhe, 06-toasts, 08-paleta e 09-primeiros-passos; as decisões da Q-021 (role do ActiveOrganization na 04, lote 2 depois do merge do lote 1, CA-41 reescrito, áreas e pontos de conflito novos no breakdown); as duas regras novas de apps/web no context.md; as bibliotecas sonner 2.0.8 e cmdk 1.1.1; os textos sem fonte e as recomendações das dúvidas de cada plano; o breadcrumb sem teto fixo no item do meio.
+- **Gate:** wave-3
+- **Resposta:** Sim, prossiga até concluir a spec
+- **Respondida em:** 2026-12-19T05:07:11Z
+
+## Q-023 · instrucao · plan
+- **Quando:** 2026-12-19T05:07:11Z
+- **Texto:** Instrução do usuário ao aprovar o gate da onda 3: 'Sim, prossiga até concluir a spec'. O orquestrador segue pelas ondas e fases seguintes sem parar para perguntar o que tem opção recomendada; o gate da onda 4 fica aprovado por esta instrução, com as decisões listadas no relatório final; o gate final apresenta o report.md ao usuário.
