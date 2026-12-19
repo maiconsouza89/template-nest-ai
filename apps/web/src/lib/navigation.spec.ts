@@ -2,6 +2,7 @@ import {
   ACCOUNT_DELETED_LOGIN_PATH,
   accountTabPath,
   actionRefusedPath,
+  gettingStartedPath,
   invitationResentPath,
   invitationSentPath,
   LEFT_ORGANIZATION_NOTICE,
@@ -189,5 +190,17 @@ describe('PHOTO_SAVED_PATH and PHOTO_REMOVED_PATH', () => {
 describe('ACCOUNT_DELETED_LOGIN_PATH', () => {
   it('is the login, with the notice', () => {
     expect(ACCOUNT_DELETED_LOGIN_PATH).toBe('/login?notice=account-deleted');
+  });
+});
+
+describe('gettingStartedPath', () => {
+  it('carries the step', () => {
+    expect(gettingStartedPath('invitations')).toBe(
+      '/getting-started?step=invitations',
+    );
+  });
+
+  it('carries no step when none is given: the page goes to the first left', () => {
+    expect(gettingStartedPath()).toBe('/getting-started');
   });
 });

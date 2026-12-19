@@ -1,7 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
+import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   accountName,
   activeOrganization,
+  addMember,
   ANA,
   CARLA,
   CARLA_PASSWORD,
@@ -27,6 +29,7 @@ import {
   signOut,
   signUp,
   signUpSubmit,
+  signUpWithoutOrganization,
   verificationLink,
   violationsOf,
   visibleText,
@@ -53,6 +56,10 @@ async function signOutOfPage(page: Page) {
 }
 
 const verifications = () => requestsTo('/api/v1/auth/email/verify');
+
+// (09-primeiros-passos) Where Carla, the owner of the organization of her
+// sign-up, goes once her email is confirmed.
+const GETTING_STARTED = '/getting-started?step=organization';
 
 test.describe('signing up', () => {
   test('CA-22 (005-conta-redesign): asks for the name and not the organization, which is "Minha organização"', async ({
@@ -261,7 +268,10 @@ test.describe('confirming the email', () => {
   });
 
   test('the click confirms it, and goes to the account', async ({ page }) => {
-    await signUp(page);
+    // (09-primeiros-passos) A member of the active organization, as CA-56:
+    // the owner goes to the getting started.
+    await signUpWithoutOrganization(page);
+    await addMember(FAKE_ORGANIZATION.id, CARLA, 'member');
     await page.goto(await verificationLink());
 
     await confirm(page).click();
@@ -297,7 +307,7 @@ test.describe('confirming the email', () => {
     const link = await verificationLink();
     await page.goto(link);
     await confirm(page).click();
-    await expect(page).toHaveURL('/account');
+    await expect(page).toHaveURL(GETTING_STARTED);
 
     await page.goto(link);
     await confirm(page).click();
@@ -371,7 +381,7 @@ test.describe('confirming the email', () => {
     await setApiState('ok');
     await confirm(page).click();
 
-    await expect(page).toHaveURL('/account');
+    await expect(page).toHaveURL(GETTING_STARTED);
   });
 
   test('the page of the link does not tell where the browser came from', async ({
@@ -428,7 +438,7 @@ test.describe('asking for another link', () => {
     await page.goto(await verificationLink());
     await confirm(page).click();
 
-    await expect(page).toHaveURL('/account');
+    await expect(page).toHaveURL(GETTING_STARTED);
   });
 
   test('tells who asked for too many', async ({ page }) => {
