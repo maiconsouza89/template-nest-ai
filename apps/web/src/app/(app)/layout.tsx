@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { NoticeToaster } from '@/components/feedback/notice-toaster';
 import { SidebarToggle } from '@/components/layout/sidebar-toggle';
 import {
   Sidebar,
@@ -89,6 +90,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       <Suspense fallback={null}>
         <ChooseOrganizationGate />
       </Suspense>
+      <NoticeToaster />
     </>
   );
 }

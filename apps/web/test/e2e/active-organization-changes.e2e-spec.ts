@@ -20,6 +20,7 @@ import {
   signOut,
   violationsOf,
   visibleText,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -108,9 +109,7 @@ test.describe('the active organization follows what changes', () => {
       .filter({ visible: true })
       .click();
 
-    await expect(page.getByRole('status')).toHaveText(
-      'Organização Initech criada',
-    );
+    await expect(successToast(page)).toHaveText('Organização Initech criada');
     await expect(activeOrganization(page)).toHaveAccessibleName(
       'Organização ativa: Initech',
     );
@@ -133,7 +132,7 @@ test.describe('the active organization follows what changes', () => {
     await page.goto(link);
     await page.getByRole('button', { name: 'Aceitar convite' }).click();
 
-    await expect(page).toHaveURL(/\/account\?notice=invitation-accepted/);
+    await expect(page).toHaveURL(/\/account$/);
     await expect(visibleText(page, 'Você entrou na Globex')).toBeVisible();
     await expect(activeOrganization(page)).toHaveAccessibleName(
       'Organização ativa: Globex',
@@ -160,9 +159,7 @@ test.describe('the active organization follows what changes', () => {
     );
     await leave.getByRole('button', { name: 'Sair', exact: true }).click();
 
-    await expect(main(page).getByRole('status')).toHaveText(
-      'Você saiu da Acme',
-    );
+    await expect(successToast(page)).toHaveText('Você saiu da Acme');
     await expect(activeOrganization(page)).toHaveAccessibleName(
       'Organização ativa: Globex',
     );

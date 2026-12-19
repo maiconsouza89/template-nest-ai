@@ -82,7 +82,7 @@ test.describe('the page of the link of an invitation', () => {
     await submit(page).click();
     await expect(page).toHaveURL(link);
     await accept(page).click();
-    await expect(page).toHaveURL(/\/account\?notice=invitation-accepted/);
+    await expect(page).toHaveURL(/\/account$/);
     await expect(visibleText(page, 'Você entrou na Acme')).toBeVisible();
     expect(await membersOfAcme()).toContain(BIA);
   });

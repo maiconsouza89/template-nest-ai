@@ -140,9 +140,7 @@ test.describe('the creation of a task', () => {
       assignee: { id: await biaId(), email: BIA },
       dueAt: '2027-12-25T02:59:00.000Z',
     });
-    await expect(page).toHaveURL(
-      new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
-    );
+    await expect(page).toHaveURL(new RegExp(`^[^?]*/tasks/${tasks[0].id}$`));
   });
 
   test('CA-18: creates with a day and a time', async ({ page }) => {
@@ -223,9 +221,7 @@ test.describe('the creation of a task', () => {
       assignee: null,
       dueAt: '2027-12-24T12:00:00.000Z',
     });
-    await expect(page).toHaveURL(
-      new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
-    );
+    await expect(page).toHaveURL(new RegExp(`^[^?]*/tasks/${tasks[0].id}$`));
     await expect(heading(page)).toHaveText('Escrever o relatório');
     expect(await violationsOf(page)).toEqual([]);
   });

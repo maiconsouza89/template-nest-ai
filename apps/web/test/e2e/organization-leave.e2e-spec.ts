@@ -13,6 +13,7 @@ import {
   setMemberRole,
   signIn,
   violationsOf,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -65,9 +66,9 @@ test('CA-25: leaves the organization, from the dialog', async ({ page }) => {
 
   await confirm(dialog).click();
 
-  await expect(page).toHaveURL(/\/organizations\?/);
+  await expect(page).toHaveURL(/\/organizations$/);
   expect(new URL(page.url()).pathname).toBe('/organizations');
-  await expect(main(page).getByRole('status')).toHaveText('Você saiu da Acme');
+  await expect(successToast(page)).toHaveText('Você saiu da Acme');
   await expect(main(page).getByRole('link', { name: 'Acme' })).toHaveCount(0);
   expect(await membersOfAcme()).not.toContain(BIA);
   urls.push(page.url());
@@ -124,7 +125,7 @@ test('an owner of several leaves from the dialog with "Sair"', async ({
   await expect(dialog).not.toContainText(ONLY_OWNER);
   await confirm(dialog).click();
 
-  await expect(main(page).getByRole('status')).toHaveText('Você saiu da Acme');
+  await expect(successToast(page)).toHaveText('Você saiu da Acme');
   expect(await membersOfAcme()).not.toContain(ANA);
 });
 

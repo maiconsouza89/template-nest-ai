@@ -9,6 +9,12 @@ vi.mock('next/navigation', () => ({
 }));
 // The action of "Carregar mais" runs on the server: here, never called.
 vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
+// The toast of a success: here, its text and the query that leaves the URL.
+vi.mock('@/components/feedback/notice-toast', () => ({
+  NoticeToast: ({ message, params }: { message: string; params: string[] }) => (
+    <output data-params={params.join()}>{message}</output>
+  ),
+}));
 
 // The toggle of the bar of the page asks whether the window is the size of
 // a phone: jsdom has no media queries.
@@ -398,7 +404,7 @@ describe('TaskListView', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('tells a success as a status', () => {
+  it('tells a success as a toast, taking the notice and the title out of the URL', () => {
     renderView({
       page: page(CONTRACT),
       notice: { variant: 'success', text: 'Tarefa <b>x</b> excluída' },
@@ -407,6 +413,7 @@ describe('TaskListView', () => {
     const notice = screen.getByRole('status');
     expect(notice.textContent).toBe('Tarefa <b>x</b> excluída');
     expect(notice.querySelector('b')).toBeNull();
+    expect(notice.dataset.params).toBe('notice,title');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

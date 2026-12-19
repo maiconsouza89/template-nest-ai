@@ -25,6 +25,7 @@ import {
   violationsOf,
   visibleText,
   yesterday,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -249,10 +250,8 @@ test.describe('the edition of a task', () => {
     await chooseOption(page, 'Responsável', BIA_OPTION);
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
-    await expect(
-      main(page).getByRole('status').filter({ visible: true }),
-    ).toHaveText('Tarefa salva');
+    await expect(page).toHaveURL(`/tasks/${id}`);
+    await expect(successToast(page)).toHaveText('Tarefa salva');
     await expectReading(page);
     await expect(summary(page, 'Status')).toHaveText('Concluída');
     await expect(summary(page, 'Responsável')).toContainText(BIA);
@@ -287,7 +286,7 @@ test.describe('the edition of a task', () => {
     await chooseOption(page, 'Responsável', 'Sem responsável');
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(page).toHaveURL(`/tasks/${id}`);
     await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
     expect(await taskOf(id)).toMatchObject({ assignee: null });
   });
@@ -304,7 +303,7 @@ test.describe('the edition of a task', () => {
     await title(page).fill('Escrever o relatório anual');
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(page).toHaveURL(`/tasks/${id}`);
     expect(await taskOf(id)).toMatchObject({
       title: 'Escrever o relatório anual',
       assignee: { email: BIA },

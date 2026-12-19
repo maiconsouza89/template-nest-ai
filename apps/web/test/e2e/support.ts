@@ -920,3 +920,16 @@ export const jpegOf = (page: Page, width: number, height: number) =>
 /** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
 export const pngOf = (page: Page, width: number, height: number) =>
   imageFileOf(page, width, height, 'image/png');
+
+// ── 06-toasts ──────────────────────────────────────────────────────────────
+
+/** The toasts in sight: with JavaScript, a notice of success shows in one. */
+export const toasts = (page: Page) => page.locator('[data-sonner-toast]');
+
+/** The toast of `text`. */
+export const noticeToast = (page: Page, text: string) =>
+  toasts(page).filter({ hasText: text });
+
+/** The text of the newest toast: the Sonner puts it first. */
+export const successToast = (page: Page) =>
+  toasts(page).first().getByRole('status');

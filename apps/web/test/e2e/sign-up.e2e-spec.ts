@@ -266,7 +266,7 @@ test.describe('confirming the email', () => {
 
     await confirm(page).click();
 
-    await expect(page).toHaveURL('/account?notice=email-verified');
+    await expect(page).toHaveURL('/account');
     await expect(visibleText(page, 'Email confirmado')).toBeVisible();
     await expect(main(page).getByText(CARLA)).toBeVisible();
     await expect(unverifiedBadge(page)).toHaveCount(0);
@@ -297,7 +297,7 @@ test.describe('confirming the email', () => {
     const link = await verificationLink();
     await page.goto(link);
     await confirm(page).click();
-    await expect(page).toHaveURL('/account?notice=email-verified');
+    await expect(page).toHaveURL('/account');
 
     await page.goto(link);
     await confirm(page).click();
@@ -371,7 +371,7 @@ test.describe('confirming the email', () => {
     await setApiState('ok');
     await confirm(page).click();
 
-    await expect(page).toHaveURL('/account?notice=email-verified');
+    await expect(page).toHaveURL('/account');
   });
 
   test('the page of the link does not tell where the browser came from', async ({
@@ -428,7 +428,7 @@ test.describe('asking for another link', () => {
     await page.goto(await verificationLink());
     await confirm(page).click();
 
-    await expect(page).toHaveURL('/account?notice=email-verified');
+    await expect(page).toHaveURL('/account');
   });
 
   test('tells who asked for too many', async ({ page }) => {

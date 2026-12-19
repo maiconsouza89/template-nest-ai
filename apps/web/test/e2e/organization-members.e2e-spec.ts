@@ -21,6 +21,7 @@ import {
   signIn,
   unverifyEmail,
   violationsOf,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -56,7 +57,6 @@ const loadMore = (page: Page) =>
   main(page).getByRole('button', { name: 'Carregar mais' });
 const search = (page: Page) =>
   main(page).getByRole('searchbox', { name: 'Buscar membros' });
-const status = (page: Page) => main(page).getByRole('status');
 const roleOfAcme = async (email: string) =>
   (await membersOf(ACME)).find((member) => member.email === email)?.role;
 /** Opens the dialog that changes the role of the member of `email`. */
@@ -124,7 +124,7 @@ test('CA-16: changes the role through the dialog', async ({ page }) => {
   await chooseOption(page, 'Papel', 'Administrador');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
 
-  await expect(status(page)).toHaveText(`Papel de ${BIA} alterado`);
+  await expect(successToast(page)).toHaveText(`Papel de ${BIA} alterado`);
   await expect(dialog).toHaveCount(0);
   await expect(rowOf(page, BIA)).toContainText('Administrador');
   expect(await roleOfAcme(BIA)).toBe('admin');
@@ -142,7 +142,7 @@ test('CA-17: removes through the dialog', async ({ page }) => {
 
   await dialog.getByRole('button', { name: 'Remover' }).click();
 
-  await expect(status(page)).toHaveText(REMOVED);
+  await expect(successToast(page)).toHaveText(REMOVED);
   await expect(rowOf(page, BIA)).toHaveCount(0);
   expect(await membersOfAcme()).not.toContain(BIA);
   // By the parameter: the notice `member-removed` has "remove" in it.
@@ -275,7 +275,7 @@ test('"Cancelar" in the dialog of the removal changes nothing', async ({
 
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(MEMBERS);
-  await expect(status(page)).toHaveCount(0);
+  await expect(successToast(page)).toHaveCount(0);
   expect(await membersOfAcme()).toContain(BIA);
 });
 
@@ -296,7 +296,7 @@ test('stops being an owner, with another owner', async ({ page }) => {
 
   await dialog.getByRole('button', { name: 'Salvar' }).click();
 
-  await expect(status(page)).toHaveText(`Papel de ${ANA} alterado`);
+  await expect(successToast(page)).toHaveText(`Papel de ${ANA} alterado`);
   await expect(main(page).locator('header')).toContainText('Membro');
   await expect(rowOf(page, ANA)).toContainText('Membro');
   await expect(

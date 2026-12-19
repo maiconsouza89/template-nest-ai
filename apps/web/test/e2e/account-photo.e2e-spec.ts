@@ -85,7 +85,7 @@ test('CA-30: sends the photo, and the avatars of the block and of the account me
 
   await expect(cropDialog(page)).toBeHidden();
   await expect(visibleText(page, 'Foto salva')).toBeVisible();
-  await expect(page).toHaveURL('/account?notice=photo-saved');
+  await expect(page).toHaveURL('/account');
   const photo = blockAvatar(page).locator('img');
   await expect(photo).toHaveAttribute('src', /\/__images\/.+\.webp$/);
   const src = await photo.getAttribute('src');
@@ -139,7 +139,7 @@ test('CA-33: removes the photo, with no confirmation', async ({ page }) => {
   await blockButton(page, 'Remover').click();
 
   await expect(visibleText(page, 'Foto removida')).toBeVisible();
-  await expect(page).toHaveURL('/account?notice=photo-removed');
+  await expect(page).toHaveURL('/account');
   await expectInitials(page, 'AS');
   await expect(blockButton(page, 'Remover')).toHaveCount(0);
   await expect(blockButton(page, 'Enviar foto')).toBeVisible();

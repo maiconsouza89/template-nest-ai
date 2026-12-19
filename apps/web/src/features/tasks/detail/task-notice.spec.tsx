@@ -16,7 +16,10 @@ describe('noticeOf', () => {
   it('tells the task of the title was created', () => {
     expect(
       noticeOf({ notice: 'task-created', title: 'Escrever o relatório' }),
-    ).toBe('Tarefa Escrever o relatório criada');
+    ).toEqual({
+      text: 'Tarefa Escrever o relatório criada',
+      params: ['notice', 'title'],
+    });
   });
 
   it('tells nothing of a creation without the title', () => {
@@ -24,7 +27,10 @@ describe('noticeOf', () => {
   });
 
   it('tells the task was saved', () => {
-    expect(noticeOf({ notice: 'task-saved' })).toBe('Tarefa salva');
+    expect(noticeOf({ notice: 'task-saved' })).toEqual({
+      text: 'Tarefa salva',
+      params: ['notice'],
+    });
   });
 });
 
