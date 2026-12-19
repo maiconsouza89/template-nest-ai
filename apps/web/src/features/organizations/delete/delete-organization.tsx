@@ -17,7 +17,7 @@ import {
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { DangerCard } from '@/components/layout/danger-card';
+import { DangerZoneRow } from '@/components/layout/danger-card';
 import type { Organization } from '../organization';
 import { canManageOwnership } from '../organization-abilities';
 import { OrganizationActionError } from '../organization-action-error';
@@ -84,7 +84,7 @@ function DeleteForm({ organization }: DeleteProps) {
 }
 
 /**
- * The card of deleting the organization, for an owner only, with the
+ * The row of deleting the organization, for an owner only, with the
  * button that opens its dialog, which asks for the name of the
  * organization: the tasks of every member go with it.
  */
@@ -95,24 +95,25 @@ export function DeleteOrganization({
 }) {
   if (!canManageOwnership(organization.role)) return null;
   return (
-    <DangerCard
+    <DangerZoneRow
       title="Excluir a organização"
       description={`Apaga a ${organization.name}, com as tarefas, os membros e os convites, para sempre. Não dá para desfazer.`}
-    >
-      <Dialog>
-        <DialogTrigger render={<Button variant="destructive" />}>
-          Excluir a organização
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{`Excluir a ${organization.name}?`}</DialogTitle>
-            <DialogDescription>
-              {`As tarefas, os membros e os convites da ${organization.name} serão apagados para sempre. Não dá para desfazer.`}
-            </DialogDescription>
-          </DialogHeader>
-          <DeleteForm organization={organization} />
-        </DialogContent>
-      </Dialog>
-    </DangerCard>
+      action={
+        <Dialog>
+          <DialogTrigger render={<Button variant="destructive" size="lg" />}>
+            Excluir a organização
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{`Excluir a ${organization.name}?`}</DialogTitle>
+              <DialogDescription>
+                {`As tarefas, os membros e os convites da ${organization.name} serão apagados para sempre. Não dá para desfazer.`}
+              </DialogDescription>
+            </DialogHeader>
+            <DeleteForm organization={organization} />
+          </DialogContent>
+        </Dialog>
+      }
+    />
   );
 }

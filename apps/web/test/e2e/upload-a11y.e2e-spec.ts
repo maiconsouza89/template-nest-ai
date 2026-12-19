@@ -2,9 +2,10 @@ import { expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
+  avatarButton,
+  chooseImageFrom,
   imageUrl,
   jpegOf,
-  main,
   nameAccount,
   pngOf,
   resetAuth,
@@ -26,22 +27,21 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const blockButton = (page: Page, name: string) =>
-  main(page)
-    .locator('[data-slot="image-upload"]')
-    .filter({ visible: true })
-    .getByRole('button', { name, exact: true });
-
-/** The pages of the blocks, with the button that opens the crop and its dialog. */
+/**
+ * The pages of the blocks, with the button of the avatar, the item of its
+ * menu that opens the crop, and its dialog.
+ */
 const PAGES = [
   {
     path: '/account',
+    edit: 'Alterar foto',
     change: 'Trocar foto',
     dialog: 'Recortar a foto',
     file: (page: Page) => jpegOf(page, 800, 600),
   },
   {
     path: `/organizations/${FAKE_ORGANIZATION.id}`,
+    edit: 'Alterar logo',
     change: 'Trocar logo',
     dialog: 'Recortar o logo',
     file: (page: Page) => pngOf(page, 800, 200),
@@ -63,17 +63,15 @@ test('CA-47: the tabs Profile and General, and the two dialogs of the crop, have
     await storeTheme(page, theme);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const { path, change, dialog, file } of PAGES) {
+      for (const { path, edit, change, dialog, file } of PAGES) {
         await page.goto(path);
-        await expect(blockButton(page, change)).toBeVisible();
+        await expect(avatarButton(page, edit)).toBeVisible();
         expect(await violationsOf(page), `${path}, ${width}, ${theme}`).toEqual(
           [],
         );
         runs++;
 
-        const chooser = page.waitForEvent('filechooser');
-        await blockButton(page, change).click();
-        await (await chooser).setFiles(await file(page));
+        await chooseImageFrom(page, change, await file(page));
         const crop = page.getByRole('dialog', { name: dialog });
         await expect(crop).toBeVisible();
         await expect(

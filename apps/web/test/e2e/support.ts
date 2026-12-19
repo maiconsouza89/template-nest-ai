@@ -103,25 +103,18 @@ export const main = (page: Page) => page.getByRole('main');
  */
 export async function violationsOf(page: Page) {
   await expect(page).toHaveTitle(/\S/);
-  // An animation cut short rejects; one that loops never ends.
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map(({ finished }) => finished),
-    ),
-  );
+  await animationsEnd(page);
   return (await new AxeBuilder({ page }).analyze()).violations;
 }
 
 // A field of the form in sight, by its label: the login and the sign-up
-// forms share some.
+// forms share some. Not the region of a card of settings, named by its
+// title, as "Nome".
 export const field = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
+  page
+    .getByLabel(label, { exact: true })
+    .and(page.locator(':not(section)'))
+    .filter({ visible: true });
 export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
@@ -990,3 +983,74 @@ export const noticeToast = (page: Page, text: string) =>
 /** The text of the newest toast: the Sonner puts it first. */
 export const successToast = (page: Page) =>
   toasts(page).first().getByRole('status');
+
+// ── 07-organizacao-e-conta ─────────────────────────────────────────────────
+
+/**
+ * The button over the avatar of the header of the area, by its name:
+ * "Enviar foto" or "Alterar foto", "Enviar logo" or "Alterar logo".
+ */
+export const avatarButton = (page: Page, name: string) =>
+  main(page)
+    .locator('[data-slot="image-upload"]')
+    .getByRole('button', { name, exact: true });
+
+/** The line under the name, in the header of the area: a refusal or a notice. */
+export const imageLine = (page: Page) =>
+  main(page).locator('[data-slot="image-upload-line"]');
+
+/** Opens the menu of `name`, "Alterar foto" or "Alterar logo". The menu. */
+export async function openAvatarMenu(page: Page, name: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(avatarButton(page, name), menu);
+  return menu;
+}
+
+/**
+ * Waits for the animations of the page to end, as a menu that grows in.
+ * One cut short rejects; one that loops never ends, and is not waited.
+ */
+export async function animationsEnd(page: Page) {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map(({ finished }) => finished),
+    ),
+  );
+}
+
+/** A file to give the choice of a file of the browser. */
+export interface ChosenFile {
+  name: string;
+  mimeType: string;
+  buffer: Buffer;
+}
+
+/**
+ * Chooses `file` from `trigger` of the button of the avatar: "Enviar foto"
+ * or "Enviar logo", which open the choice of a file; or "Trocar foto" or
+ * "Trocar logo", items of the menu that "Alterar foto" or "Alterar logo"
+ * opens first.
+ */
+export async function chooseImageFrom(
+  page: Page,
+  trigger: string,
+  file: ChosenFile,
+) {
+  const chooser = page.waitForEvent('filechooser');
+  if (trigger.startsWith('Trocar')) {
+    const menu = await openAvatarMenu(
+      page,
+      trigger.replace('Trocar', 'Alterar'),
+    );
+    await menu.getByRole('menuitem', { name: trigger, exact: true }).click();
+  } else {
+    await avatarButton(page, trigger).click();
+  }
+  await (await chooser).setFiles(file);
+}

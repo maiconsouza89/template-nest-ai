@@ -84,7 +84,7 @@ function TransferForm({ organization, candidates }: TransferProps) {
 export function TransferOwnershipDialog(props: TransferProps) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button variant="outline" size="lg" />}>
         Transferir a propriedade
       </DialogTrigger>
       <DialogContent>

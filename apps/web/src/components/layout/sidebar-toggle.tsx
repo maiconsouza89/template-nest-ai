@@ -32,7 +32,7 @@ export function ToggleLabelScript() {
 
 /**
  * The button that collapses or opens the sidebar, on the computer, or opens
- * the panel of the menu, on the phone. Its name says what a click does;
+ * the panel of the menu, on the phone, where it is 44px. Its name says what a click does;
  * `ToggleLabelScript` gives it before React does.
  */
 export function SidebarToggle() {
@@ -48,6 +48,8 @@ export function SidebarToggle() {
           render={
             <SidebarTrigger
               aria-label={label}
+              // 44×44 on a phone, as every control there.
+              className="max-md:size-11"
               // The script may have named it already: the DOM wins.
               suppressHydrationWarning
             />

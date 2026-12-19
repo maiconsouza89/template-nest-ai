@@ -107,7 +107,7 @@ export function MemberListItems({
         <Button
           variant="outline"
           size="lg"
-          className="self-center"
+          className="self-center max-md:h-11"
           disabled={loading}
           onClick={() => loadMore(cursor)}
         >

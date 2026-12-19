@@ -17,6 +17,7 @@ export default function AccountProfilePage({
     <AccountTab
       tab="profile"
       searchParams={searchParams}
+      image={(user) => <AccountPhoto user={user} />}
       notices={
         <>
           <InvitationAcceptedNotice searchParams={searchParams} />
@@ -27,7 +28,6 @@ export default function AccountProfilePage({
       {(user) => (
         <AccountProfile
           createdAt={user.createdAt}
-          photo={<AccountPhoto user={user} />}
           nameForm={
             // A new name is a new form: the field and Save start from it.
             <ProfileForm key={user.name} name={user.name} email={user.email} />

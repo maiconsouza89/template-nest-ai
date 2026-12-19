@@ -20,6 +20,29 @@ describe('OrganizationHeader', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Acme');
   });
 
+  it('shows the avatar of 64px, with no button, without an image', () => {
+    const { container } = render(<OrganizationHeader organization={ACME} />);
+
+    expect(
+      container
+        .querySelector('[data-slot="avatar"]')
+        ?.getAttribute('data-size'),
+    ).toBe('xl');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows `image` in place of the avatar', () => {
+    const { container } = render(
+      <OrganizationHeader
+        organization={ACME}
+        image={<div data-slot="image-upload">O logo</div>}
+      />,
+    );
+
+    expect(screen.getByText('O logo')).toBeDefined();
+    expect(container.querySelector('[data-slot="avatar"]')).toBeNull();
+  });
+
   it.each([
     ['owner', 'Proprietário'],
     ['admin', 'Administrador'],

@@ -1,6 +1,7 @@
 'use client';
 
 import { EllipsisIcon } from 'lucide-react';
+import { cn } from 'cn';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -42,7 +43,10 @@ export function InvitationMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'max-md:size-11',
+        )}
         aria-label={`Ações do convite para ${invitation.email}`}
         disabled={disabled}
       >

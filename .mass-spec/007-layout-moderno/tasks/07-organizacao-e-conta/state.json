@@ -1,7 +1,10 @@
 {
   "task": "07-organizacao-e-conta",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "30393eadcd4f01963149af6497aa3b3148aa2820"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: abas sublinhadas, selo Você, SettingsCard, DangerZone e DangerZoneRow, botão de câmera no avatar de 64px do cabeçalho (AreaHeader) com menu Trocar e Remover, sem os cards Foto e Logo, alvos de 44px no celular; checks passando (commit 30393ead). Desvios: helper field do support.ts exclui section, classes da grade em area-header.tsx, texto sem JavaScript num span dentro do noscript, botões da zona de perigo com 36px, unitários escritos junto com os componentes."
 }

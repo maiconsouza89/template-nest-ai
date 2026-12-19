@@ -22,4 +22,22 @@ describe('LinkTabs', () => {
     expect(security.getAttribute('href')).toBe('/account/security');
     expect(security.hasAttribute('aria-current')).toBe(false);
   });
+
+  it('underlines the current tab in the primary color, with no fill on any', () => {
+    render(
+      <LinkTabs
+        label="Seções"
+        tabs={[
+          { href: '/account', label: 'Perfil', current: true },
+          { href: '/account/security', label: 'Segurança', current: false },
+        ]}
+      />,
+    );
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.className).toContain('border-b-2');
+      expect(link.className).toContain('aria-[current=page]:border-primary');
+      expect(link.className).not.toMatch(/(^|\s)(\S+:)?bg-/);
+    }
+  });
 });

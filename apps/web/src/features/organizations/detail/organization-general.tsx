@@ -1,32 +1,35 @@
+import {
+  SettingsCard,
+  SettingsCardContent,
+} from '@/components/layout/settings-card';
 import { type Organization, formatDate } from '../organization';
 import { canRename } from '../organization-abilities';
 
 /**
- * The tab General of the organization: the block of its logo (`logo`),
- * then its name, in the form that renames it (`nameForm`), for whom may,
- * as text for the others, both of which the page composes; and when it
- * was created.
+ * The tab General of the organization: the card of its name, with the form
+ * that renames it (`nameForm`, which the page composes and which fills the
+ * content and the footer of the card), for whom may, and the name as text,
+ * with no footer, for the others; and when it was created. The logo is in
+ * the header of the area.
  */
 export function OrganizationGeneral({
   organization,
-  logo,
   nameForm,
 }: {
   organization: Organization;
-  logo: React.ReactNode;
   nameForm: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-6">
-      {logo}
-      {canRename(organization.role) ? (
-        nameForm
-      ) : (
-        <dl className="flex flex-col gap-1 text-sm">
-          <dt className="text-muted-foreground">Nome</dt>
-          <dd className="break-words">{organization.name}</dd>
-        </dl>
-      )}
+      <SettingsCard title="Nome">
+        {canRename(organization.role) ? (
+          nameForm
+        ) : (
+          <SettingsCardContent>
+            <p className="text-sm break-words">{organization.name}</p>
+          </SettingsCardContent>
+        )}
+      </SettingsCard>
       <p className="text-sm text-muted-foreground">
         Criada em {formatDate(organization.createdAt)}
       </p>

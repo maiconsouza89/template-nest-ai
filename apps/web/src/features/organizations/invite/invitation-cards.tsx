@@ -16,7 +16,7 @@ export function InvitationCards({ invitations, menu }: InvitationListProps) {
           key={invitation.id}
           className="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
         >
-          <div className="flex min-h-8 items-center gap-3">
+          <div className="flex min-h-11 items-center gap-3 md:min-h-8">
             <span className="min-w-0 flex-1 truncate font-medium">
               {invitation.email}
             </span>
