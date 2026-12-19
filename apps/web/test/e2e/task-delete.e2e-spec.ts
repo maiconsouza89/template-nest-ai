@@ -154,15 +154,16 @@ test('shows the title of the notice as text', async ({ page }) => {
   await expect(notice.locator('b')).toHaveCount(0);
 });
 
-test('the notice goes away on a tab', async ({ page }) => {
-  // Another task: without any, the list has no tabs, only the first use.
+test('the notice goes away on a chip', async ({ page }) => {
+  // Another task: without any, the list has no chips, only the first use.
   await createTask({ title: 'Revisar contrato' });
   const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
   await confirm(dialog).click();
   await expect(successToast(page)).toBeVisible();
 
   await main(page)
-    .getByRole('tab', { name: /^Concluída/ })
+    .getByRole('navigation', { name: 'Status das tarefas' })
+    .getByRole('link', { name: /^Concluída/ })
     .click();
 
   await expect(page).toHaveURL('/tasks?status=done');

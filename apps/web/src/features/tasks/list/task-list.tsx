@@ -6,6 +6,7 @@ import { PageBar } from '@/components/layout/page-bar';
 import { PageBody } from '@/components/layout/page-body';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { problemCode } from '@/lib/api/problems';
+import { canInvite } from '@/lib/organization-roles';
 import type { SearchParams } from '@/lib/search-params';
 import { readActiveOrganization } from '@/lib/session/active-organization';
 import { getAuthenticatedApi } from '@/lib/session/current-user';
@@ -56,7 +57,7 @@ export async function TaskList({
   const now = new Date();
   const params = await searchParams;
   const query = taskListQueryOf(params);
-  // Where the login comes back to: the tab, the search and the order.
+  // Where the login comes back to: the status, the search and the order.
   const path = taskListPath(query);
   // The calls are the real check of the page: without a session, or with
   // one the API refused (401), it goes to the login.
@@ -92,9 +93,10 @@ export async function TaskList({
       <TaskListView
         organizationId={organization.id}
         organizationName={organization.name}
+        canInvite={canInvite(organization.role)}
         page={answer.data}
         now={now}
-        // Without the counts, the tabs only lack the numbers.
+        // Without the counts, the chips only lack the numbers.
         counts={counts.ok ? counts.data : null}
         notice={taskListNoticeOf(params)}
         {...query}

@@ -46,10 +46,11 @@ async function fetchOrganizations(): Promise<
     }),
   );
   if (answer.ok) {
-    return answer.data.items.map(({ id, name, logoUrl }) => ({
+    return answer.data.items.map(({ id, name, logoUrl, role }) => ({
       id,
       name,
       logoUrl,
+      role,
     }));
   }
   return { status: answer.status === 401 ? 'signed-out' : 'unavailable' };

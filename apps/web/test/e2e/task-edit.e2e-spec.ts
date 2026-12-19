@@ -21,6 +21,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
+  taskDescription,
   unverifyEmail,
   violationsOf,
   visibleText,
@@ -112,7 +113,7 @@ test.describe('the page of a task', () => {
     await expect(summary(page, 'Responsável')).toContainText(BIA);
     // 24/12/2027 09:00, in Brasília; not overdue on a day before it.
     await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
-    await expect(summary(page, 'Descrição')).toHaveText('Até sexta');
+    await expect(taskDescription(page)).toHaveText('Até sexta');
     await expect(summary(page, 'Autor')).toContainText(ANA);
     await expect(summary(page, 'Criada em')).toHaveText('01/12/2026 09:00');
     await expect(editLink(page)).toHaveAttribute('href', `/tasks/${id}?edit=1`);
@@ -142,7 +143,7 @@ test.describe('the page of a task', () => {
 
     await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
     await expect(summary(page, 'Prazo')).toHaveText('—');
-    await expect(summary(page, 'Descrição')).toHaveText('—');
+    await expect(taskDescription(page)).toHaveText('Sem descrição');
   });
 
   test('marks the due date that passed', async ({ page }) => {
@@ -404,7 +405,7 @@ test.describe('the edition of a task', () => {
       description: 'Para o conselho\nAté sexta',
       dueAt: '2027-12-24T21:30:00.000Z',
     });
-    await expect(summary(page, 'Descrição')).toHaveText(
+    await expect(taskDescription(page)).toHaveText(
       'Para o conselho\nAté sexta',
     );
     await expect(summary(page, 'Prazo')).toContainText('24/12/2027 18:30');

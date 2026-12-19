@@ -1,7 +1,12 @@
 {
   "task": "04-tarefas-lista",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "merged",
+  "round": 3,
+  "commits": {
+    "1": "65d1c1d984aa19999a8ad8973c30c3cc6c1b8222",
+    "2": "cd5187195d36043acad87e71bfb2f8ce6e32803d",
+    "3": "a6b6a756a4d35f76836ddf7419d700179a380779"
+  },
+  "proposals": [],
+  "last_return": "Rodada 3: CA-24 corrigido (pointer-events-none no invólucro do avatar do responsável no celular; o e2e toca o avatar); checks passando sem cache (commit a6b6a756). Sem desvio do plano."
 }

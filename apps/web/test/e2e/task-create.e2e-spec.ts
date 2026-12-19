@@ -14,6 +14,7 @@ import {
   main,
   membersOf,
   nameAccount,
+  openTasks,
   readTasks,
   requestsTo,
   resetAuth,
@@ -351,8 +352,10 @@ test.describe('the creation of a task', () => {
   }
 
   test('comes from the link of the list', async ({ page }) => {
+    // With no task, the first use shows "Criar a primeira tarefa" instead.
+    await createTask({ title: 'Escrever o relatório' });
     await signIn(page);
-    await page.goto('/tasks');
+    await openTasks(page);
 
     await main(page).getByRole('link', { name: 'Nova tarefa' }).click();
 

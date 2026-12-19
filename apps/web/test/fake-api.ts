@@ -298,12 +298,15 @@ import type { components, operations } from '../src/lib/api/schema';
 //                                     another page, and so is the assignee
 //                                     of the tasks they had there;
 //   POST   /__tasks { "organizationId"?, "title", "description"?,
-//            "status"?, "dueAt"?, "createdAt"?, "assignee"? }
+//            "status"?, "dueAt"?, "createdAt"?, "assignee"?, "author"? }
 //                                     (03-listar-tarefas) a task, by
 //                                     default of Acme, by ana, assigned to
 //                                     the member of the email `assignee`
 //                                     (02-api): 201 { "id" }, the ids
 //                                     growing in the order of creation;
+//                                     (04-tarefas-lista) by the account of
+//                                     the email `author`, or, with `null`,
+//                                     by an account that was deleted;
 //   DELETE /__tasks/:id               (03-listar-tarefas) the task is gone,
 //                                     by another page;
 //   GET    /__tasks                   (03-listar-tarefas) the tasks of
@@ -967,7 +970,7 @@ export async function startFakeApi(
     organizationId: string,
     { title = '', description, status = 'todo', dueAt }: TaskFields,
     assignee: Person | null,
-    author: Person,
+    author: Person | null,
     at: string,
   ): FakeTask => {
     const created: FakeTask = {
@@ -1523,6 +1526,7 @@ export async function startFakeApi(
         organizationId = FAKE_ORGANIZATION.id,
         createdAt = CREATED_AT,
         assignee,
+        author = 'ana@example.com',
         ...fields
       } = await readJson(req);
       const assigned =
@@ -1546,7 +1550,7 @@ export async function startFakeApi(
         organizationId as string,
         taskFieldsOf(fields),
         assigned,
-        personOf('ana@example.com'),
+        author === null ? null : personOf(author as string),
         createdAt as string,
       );
       return json(201, { id });
