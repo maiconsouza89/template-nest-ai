@@ -12,6 +12,8 @@ export interface FieldFrameProps {
   /** What the field asks for, shown under it. */
   description?: string;
   error?: string;
+  /** An element on the line of the label, at its right: a link. */
+  labelEnd?: React.ReactNode;
 }
 
 /** What ties the control of a field to its label, description and error. */
@@ -31,15 +33,24 @@ export function FieldFrame({
   label,
   description,
   error,
+  labelEnd,
   children,
 }: FieldFrameProps & {
   children: (control: ControlProps) => React.ReactNode;
 }) {
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
+  const fieldLabel = <FieldLabel htmlFor={id}>{label}</FieldLabel>;
   return (
     <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {labelEnd ? (
+        <div className="flex items-center justify-between gap-2">
+          {fieldLabel}
+          {labelEnd}
+        </div>
+      ) : (
+        fieldLabel
+      )}
       {children({
         id,
         'aria-invalid': error ? true : undefined,

@@ -61,7 +61,7 @@ export async function AcceptInvitation({
       <div className={ACTIONS_CLASS}>
         {invited}
         <p>Entre ou crie uma conta com {preview.email} para aceitar.</p>
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col gap-3">
           <Link href={login} className={cn(buttonVariants(), ACTION_CLASS)}>
             Entrar
           </Link>

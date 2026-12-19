@@ -53,7 +53,7 @@ export function InvitationRegisterForm({
   return (
     <form action={formAction} onSubmit={handleSubmit} noValidate>
       <FieldGroup>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Crie sua conta para entrar na <strong>{organizationName}</strong>
         </p>
         <FormAlert
