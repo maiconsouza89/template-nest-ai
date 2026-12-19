@@ -1,7 +1,10 @@
 {
   "task": "09-primeiros-passos",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "e30fb4fe19a4ea2e3b01f17272f4812eb342fccd"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: /getting-started como rota bloqueante no AuthFrame, trilha em wizard horizontal de 4 etapas, três Server Actions, readGettingStartedProgress, verifyEmail leva o owner à etapa organização; checks passando (commit e30fb4fe). Desvios: resumo do alerta com o prefixo 'Emails: ', título do alerta 'Corrija o campo para enviar os convites' vindo do frame, emails não convidados sob o campo, o laço de convites para numa recusa que os seguintes também teriam."
 }
