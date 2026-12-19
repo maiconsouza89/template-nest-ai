@@ -43,7 +43,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/03-paginas-de-conta",
       "branch": "task/007-layout-moderno/03-paginas-de-conta",
       "base": "2b883dc0bc40cee20952e7c229646a162c291578",
-      "merged": false
+      "merged": true
     }
   },
   "in_flight": [],
@@ -54,8 +54,7 @@
   },
   "next": [
     {
-      "task": "03-paginas-de-conta",
-      "do": "Fazer o merge de task/007-layout-moderno/03-paginas-de-conta em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 03-paginas-de-conta merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
