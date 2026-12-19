@@ -10,9 +10,13 @@ import {
   SidebarMenu,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { chooseOrganizationAction } from '@/features/active-organization/actions';
 import { ActiveOrganizationName } from '@/features/active-organization/active-organization-name';
 import { ChooseOrganizationGate } from '@/features/active-organization/choose-organization-gate';
 import { UserMenu } from '@/features/auth/user-menu/user-menu';
+import { ActiveCommandPalette } from '@/features/command-palette/active-command-palette';
+import { CommandPalette } from '@/features/command-palette/command-palette';
+import { CommandPaletteButton } from '@/features/command-palette/command-palette-button';
 import { MainNav } from '@/features/shell/main-nav';
 import {
   MobileOrganizationName,
@@ -26,9 +30,11 @@ import {
   ShellSidebarProvider,
   SidebarStateScript,
 } from '@/features/shell/sidebar-state';
+import { searchTasksAction } from '@/features/tasks/search/actions';
 
 // The pages of the app, in the shell: the sidebar, with the active
-// organization, the main navigation and the account, and the page. On the
+// organization, the button of the command palette, the main navigation and
+// the account, and the page. On the
 // computer, the sidebar sits on the frame and the page in a panel, with its
 // own bar at the top (`PageBar`); the sidebar collapses to its icons. On the
 // phone, a bar at the top, with the active organization, opens the sidebar
@@ -51,6 +57,7 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
                     <ActiveOrganizationName />
                   </Suspense>
                 </SidebarMenuItem>
+                <CommandPaletteButton />
               </SidebarMenu>
             </SidebarHeader>
             <SidebarContent className="px-2">
@@ -91,6 +98,14 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
         <ChooseOrganizationGate />
       </Suspense>
       <NoticeToaster />
+      {/* The command palette and the shortcuts of the keyboard: until the
+          session is read, without the active organization. */}
+      <Suspense fallback={<CommandPalette />}>
+        <ActiveCommandPalette
+          searchTasks={searchTasksAction}
+          chooseOrganization={chooseOrganizationAction}
+        />
+      </Suspense>
     </>
   );
 }

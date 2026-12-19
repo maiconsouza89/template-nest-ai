@@ -71,19 +71,16 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/08-paleta",
       "branch": "task/007-layout-moderno/08-paleta",
       "base": "2470887af52671e6844bb96218f59cf11ac317b8",
+      "merged": true
+    },
+    "09-primeiros-passos": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/09-primeiros-passos",
+      "branch": "task/007-layout-moderno/09-primeiros-passos",
+      "base": "5f8b76b0937a73cc2b88c130b01b8abd8db97735",
       "merged": false
     }
   },
-  "in_flight": [
-    {
-      "type": "implement",
-      "task": "08-paleta",
-      "round": 1,
-      "head": "2470887af52671e6844bb96218f59cf11ac317b8",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/08-paleta/.mass-spec/007-layout-moderno/tasks/08-paleta/briefings/implement-round-01.md",
-      "at": "2026-12-19T18:38:35Z"
-    }
-  ],
+  "in_flight": [],
   "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
   "baseline": {
     "head": "aea359026bc043a8e54ff0174ceadd38b3b2f1cc",
@@ -91,12 +88,8 @@
   },
   "next": [
     {
-      "task": "08-paleta",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 08-paleta verifying --summary \"...\""
-    },
-    {
       "task": "09-primeiros-passos",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 09-primeiros-passos"
+      "do": "Fazer o merge de task/007-layout-moderno/09-primeiros-passos em spec/007-layout-moderno seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 09-primeiros-passos merged"
     }
   ]
 }
