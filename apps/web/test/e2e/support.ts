@@ -958,3 +958,9 @@ export async function openTasks(page: Page) {
     main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
   ).toBeVisible();
 }
+
+// ── 05-tarefa-detalhe (007-layout-moderno) ─────────────────────────────────
+
+/** The description of the task to read, or what takes its place. */
+export const taskDescription = (page: Page) =>
+  main(page).locator('[data-slot="task-description"]');

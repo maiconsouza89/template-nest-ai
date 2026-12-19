@@ -6,7 +6,6 @@ import { DeleteTask } from '@/features/tasks/delete/delete-task';
 import { EditTaskLink } from '@/features/tasks/detail/edit-task-link';
 import { TaskActions } from '@/features/tasks/detail/task-actions';
 import { TaskDetail } from '@/features/tasks/detail/task-detail';
-import { TaskHeader } from '@/features/tasks/detail/task-header';
 import { TaskNotice } from '@/features/tasks/detail/task-notice';
 import {
   TaskPageBody,
@@ -47,7 +46,6 @@ export default function TaskPage({
                 }
               />
               <TaskPageBody searchParams={searchParams}>
-                <TaskHeader task={task} />
                 <TaskNotice searchParams={searchParams} />
                 <TaskSummary task={task} searchParams={searchParams} />
                 <EditTask task={task} searchParams={searchParams} />

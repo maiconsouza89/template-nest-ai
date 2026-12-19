@@ -1,5 +1,6 @@
 import {
   TASK_STATUSES,
+  formatDate,
   formatDateTime,
   formatDue,
   isOverdue,
@@ -46,6 +47,16 @@ describe('taskPath', () => {
 
   it('encodes an id that is not a plain word', () => {
     expect(taskPath('a/b?c')).toBe('/tasks/a%2Fb%3Fc');
+  });
+});
+
+describe('formatDate', () => {
+  it('shows the date of an instant, as it is in Brasília', () => {
+    expect(formatDate('2026-12-02T12:00:00.000Z')).toBe('02/12/2026');
+  });
+
+  it('shows the day before at 23:00 of it in Brasília', () => {
+    expect(formatDate('2026-12-02T02:00:00.000Z')).toBe('01/12/2026');
   });
 });
 
