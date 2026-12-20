@@ -117,6 +117,12 @@ type TaskResults =
   | { status: 'failed' }
   | { status: 'found'; items: PaletteTask[] };
 
+// What the search of the tasks tells while it searches and when it fails.
+const SEARCH_NOTES: Partial<Record<TaskResults['status'], string>> = {
+  loading: 'Buscando tarefas…',
+  failed: 'Não foi possível buscar as tarefas.',
+};
+
 /** A search of the tasks, and what tells it apart from the ones before. */
 interface TaskQuery {
   query: string;
@@ -292,6 +298,9 @@ export function CommandPalette({
     );
   };
 
+  // What the search of the tasks tells while it has no options to show.
+  const searchNote = SEARCH_NOTES[tasks.status];
+
   let content: ReactNode;
   if (view === 'organizations') {
     content = (
@@ -332,11 +341,11 @@ export function CommandPalette({
             {shownActions.map(renderItem)}
           </CommandGroup>
         )}
-        {tasks.status === 'loading' && (
-          <div className={NOTE}>Buscando tarefas…</div>
-        )}
-        {tasks.status === 'failed' && (
-          <div className={NOTE}>Não foi possível buscar as tarefas.</div>
+        {/* Told to a screen reader by the status of the palette. */}
+        {searchNote && (
+          <div aria-hidden className={NOTE}>
+            {searchNote}
+          </div>
         )}
         {tasks.status === 'found' && tasks.items.length > 0 && (
           <CommandGroup heading="Tarefas" className={GROUP}>
@@ -398,6 +407,13 @@ export function CommandPalette({
             )}
             {content}
           </CommandList>
+          {/* In the page before the search, for a screen reader to tell
+              each change of it. Its text stays the same while the typing
+              goes on, so it is not told again at each key. Out of the
+              list, where only options and groups go. */}
+          <div role="status" className="sr-only">
+            {searchNote}
+          </div>
           <PaletteKeys />
         </Command>
       </CommandDialog>

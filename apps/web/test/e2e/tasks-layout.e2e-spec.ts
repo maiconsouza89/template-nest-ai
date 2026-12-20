@@ -142,7 +142,14 @@ test.describe('the list on the computer', () => {
   });
 
   test('CA-11 the whole row of a task opens it', async ({ page }) => {
-    const { id } = await createTask({ title: MEETING, dueAt: inDays(30) });
+    await nameAccount(BIA, 'Bruno Lima');
+    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
+    const { id } = await createTask({
+      title: MEETING,
+      dueAt: inDays(30),
+      assignee: BIA,
+      author: BIA,
+    });
     await createTask({ title: REPORT });
     await signIn(page);
     await openTasks(page);
@@ -151,13 +158,48 @@ test.describe('the list on the computer', () => {
     // Still one link in the row: the title.
     await expect(row.getByRole('link')).toHaveCount(1);
     await expect(row.getByRole('link')).toHaveAttribute('href', `/tasks/${id}`);
+    const assignee = row.getByRole('cell').nth(2);
+    const author = row.getByRole('cell').nth(4);
 
-    await clickAt(page, row.getByRole('cell').nth(3));
+    // The cell of the due date, then what sits above the link of the row
+    // for its tooltip: the name and the avatar of the assignee, and the
+    // avatar of the author.
+    for (const spot of [
+      row.getByRole('cell').nth(3),
+      assignee.getByText('Bruno Lima'),
+      assignee.locator('[data-slot=avatar]'),
+      author.locator('[data-slot=avatar]'),
+    ]) {
+      await clickAt(page, spot);
 
-    await expect(page).toHaveURL(`/tasks/${id}`);
-    await expect(
-      main(page).getByRole('heading', { level: 1, name: MEETING }),
-    ).toBeVisible();
+      await expect(page).toHaveURL(`/tasks/${id}`);
+      await expect(
+        main(page).getByRole('heading', { level: 1, name: MEETING }),
+      ).toBeVisible();
+      await openTasks(page);
+    }
+
+    // The tooltips still open, by the pointer and by the focus; a click in
+    // one, or one that selects the name, keeps the list.
+    await author.locator('[data-slot=avatar]').hover();
+    await expect(tooltip(page)).toHaveText(`Bruno Lima${BIA}`);
+    await tooltip(page).click();
+    await expect(page).toHaveURL('/tasks');
+    const name = await boxOf(assignee.getByText('Bruno Lima'));
+    await page.mouse.move(name.x + 1, name.y + name.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(name.x + name.width - 1, name.y + name.height / 2, {
+      steps: 5,
+    });
+    await page.mouse.up();
+    expect(await page.evaluate(() => getSelection()?.toString())).not.toBe('');
+    await expect(page).toHaveURL('/tasks');
+    await page.mouse.move(0, 0);
+    await expect(tooltip(page)).toHaveCount(0);
+    // By the Tab, from the title: the name of the assignee is next.
+    await row.getByRole('link').focus();
+    await page.keyboard.press('Tab');
+    await expect(tooltip(page)).toHaveText(`Bruno Lima${BIA}`);
   });
 
   test('CA-12 the author only by the avatar', async ({ page }) => {

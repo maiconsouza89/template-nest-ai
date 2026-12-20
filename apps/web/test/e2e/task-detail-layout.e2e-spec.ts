@@ -118,3 +118,49 @@ test.describe('the page of a task', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 });
+
+test.describe('the way back to the list', () => {
+  const PHONE = { width: 390, height: 844 };
+  const back = (page: Page) =>
+    main(page).getByRole('link', { name: 'Voltar às tarefas' });
+
+  test('CA-75 on the phone, "Voltar às tarefas" at the top of the content', async ({
+    page,
+  }) => {
+    // Signed in on the computer: on a phone, the sidebar it checks is
+    // closed.
+    await page.setViewportSize(DESKTOP);
+    await openTask(page, {});
+    await page.setViewportSize(PHONE);
+
+    await expect(back(page)).toBeVisible();
+    await expect(back(page)).toHaveAttribute('href', '/tasks');
+    expect((await boxOf(back(page))).height).toBeGreaterThanOrEqual(44);
+    // At the top of the content: above the actions and the title.
+    const edit = main(page).getByRole('link', { name: 'Editar' });
+    await expectBelow(back(page), edit);
+    await expectBelow(edit, heading(page));
+    expect(await violationsOf(page)).toEqual([]);
+
+    await back(page).click();
+
+    await expect(page).toHaveURL('/tasks');
+    await expect(
+      main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
+    ).toBeVisible();
+  });
+
+  test('CA-75 not on the computer, where the breadcrumb is the way back', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP);
+    await openTask(page, {});
+
+    await expect(back(page)).toHaveCount(0);
+    await expect(
+      main(page)
+        .getByRole('navigation', { name: 'Trilha de navegação' })
+        .getByRole('link', { name: 'Tarefas', exact: true }),
+    ).toHaveAttribute('href', '/tasks');
+  });
+});

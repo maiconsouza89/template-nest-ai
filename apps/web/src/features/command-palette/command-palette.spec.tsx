@@ -52,6 +52,14 @@ const field = () => screen.getByRole('combobox', { name: FIELD });
 const type = (text: string) =>
   fireEvent.change(field(), { target: { value: text } });
 const group = (name: string) => screen.queryByRole('group', { name });
+/** The note of the search of `text`, in sight in the list. */
+const listNote = (text: string) =>
+  within(screen.getByRole('listbox')).queryByText(text);
+/** The status of the palette, which a screen reader tells. */
+const status = () =>
+  within(screen.getByRole('dialog', { name: 'Paleta de comandos' })).getByRole(
+    'status',
+  );
 const optionNames = (name: string) =>
   within(group(name)!)
     .getAllByRole('option')
@@ -138,7 +146,7 @@ describe('CommandPalette', () => {
       'Tema: Escuro',
       'Tema: Sistema',
     ]);
-    expect(screen.getByText('Buscando tarefas…')).toBeTruthy();
+    expect(listNote('Buscando tarefas…')).toBeTruthy();
     expect(searchTasks).not.toHaveBeenCalled();
     await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(1));
     expect(searchTasks).toHaveBeenCalledWith('tema', '/');
@@ -147,7 +155,7 @@ describe('CommandPalette', () => {
 
     expect(await screen.findByRole('group', { name: 'Tarefas' })).toBeTruthy();
     expect(optionNames('Tarefas')).toEqual(['Revisar o temaA fazer']);
-    expect(screen.queryByText('Buscando tarefas…')).toBeNull();
+    expect(listNote('Buscando tarefas…')).toBeNull();
   });
 
   it('ignores an answer older than the last typing', async () => {
@@ -188,7 +196,7 @@ describe('CommandPalette', () => {
     await screen.findByRole('dialog', { name: 'Paleta de comandos' });
     type('relat');
 
-    expect(screen.getByText('Buscando tarefas…')).toBeTruthy();
+    expect(listNote('Buscando tarefas…')).toBeTruthy();
     expect(group('Tarefas')).toBeNull();
     await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(2));
     act(() => answers[1](found('Relatório da Beta')));
@@ -204,12 +212,39 @@ describe('CommandPalette', () => {
     await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(1));
     act(() => answers[0]({ ok: false }));
 
-    expect(
-      await screen.findByText('Não foi possível buscar as tarefas.'),
-    ).toBeTruthy();
+    await waitFor(() =>
+      expect(listNote('Não foi possível buscar as tarefas.')).toBeTruthy(),
+    );
     expect(optionNames('Ir para')).toEqual(['Conta']);
     expect(group('Tarefas')).toBeNull();
     expect(screen.queryByText('Nenhum resultado.')).toBeNull();
+  });
+
+  it('tells a screen reader it searches and that it failed, not at each key', async () => {
+    const { searchTasks, answers } = deferredSearch();
+    await renderOpen({ ...OWNER, searchTasks });
+    expect(status().textContent).toBe('');
+
+    type('rel');
+    expect(status().textContent).toBe('Buscando tarefas…');
+    const told = status().firstChild;
+    await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(1));
+    type('relat');
+
+    // The same text, not changed by the key: nothing new to tell.
+    expect(status().firstChild).toBe(told);
+    expect(status().textContent).toBe('Buscando tarefas…');
+    await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(2));
+    act(() => answers[1](found('Relatório')));
+    await screen.findByRole('group', { name: 'Tarefas' });
+    expect(status().textContent).toBe('');
+
+    type('relato');
+    await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(3));
+    act(() => answers[2]({ ok: false }));
+    await waitFor(() =>
+      expect(status().textContent).toBe('Não foi possível buscar as tarefas.'),
+    );
   });
 
   it('says there is nothing only once the search answered', async () => {

@@ -5,6 +5,7 @@ import { PageBody } from '@/components/layout/page-body';
 import { DeleteTask } from '@/features/tasks/delete/delete-task';
 import { EditTaskLink } from '@/features/tasks/detail/edit-task-link';
 import { TaskActions } from '@/features/tasks/detail/task-actions';
+import { TaskBackLink } from '@/features/tasks/detail/task-back-link';
 import { TaskDetail } from '@/features/tasks/detail/task-detail';
 import { TaskNotice } from '@/features/tasks/detail/task-notice';
 import {
@@ -39,10 +40,14 @@ export default function TaskPage({
               <PageBar
                 crumbs={taskCrumbs(task.title)}
                 actions={
-                  <TaskActions searchParams={searchParams}>
-                    <EditTaskLink taskId={task.id} />
-                    <DeleteTask task={{ id: task.id, title: task.title }} />
-                  </TaskActions>
+                  <>
+                    {/* Only on the phone, also in the form. */}
+                    <TaskBackLink />
+                    <TaskActions searchParams={searchParams}>
+                      <EditTaskLink taskId={task.id} />
+                      <DeleteTask task={{ id: task.id, title: task.title }} />
+                    </TaskActions>
+                  </>
                 }
               />
               <TaskPageBody searchParams={searchParams}>

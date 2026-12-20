@@ -9,10 +9,19 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { cn } from 'cn';
 import { openPalette } from './palette-store';
 import { isMac } from './shortcut-keys';
 
 const LABEL = 'Buscar ou executar…';
+/**
+ * The shortcut out of the macOS, narrower than the Kbd of the Figma
+ * (442:1438), drawn with ⌘K: "Ctrl+K" in it takes 56px of the 224 of the
+ * button, and the label, which needs 135, is cut. "Ctrl K", in the font of
+ * the text at 11px and 4px from each side, takes 38, and the label is
+ * whole.
+ */
+const COMPACT_KBD = 'px-1 font-sans text-[11px]';
 
 /** The toggle of the menu in sight: on the phone, the one of its bar. */
 function visibleMenuToggle(): HTMLElement | null {
@@ -56,8 +65,14 @@ export function CommandPaletteButton() {
       >
         <SearchIcon aria-hidden />
         <span className="min-w-0 flex-1 truncate">{LABEL}</span>
-        <Kbd aria-hidden className="group-data-[collapsible=icon]:hidden">
-          {mac ? '⌘K' : 'Ctrl+K'}
+        <Kbd
+          aria-hidden
+          className={cn(
+            'group-data-[collapsible=icon]:hidden',
+            !mac && COMPACT_KBD,
+          )}
+        >
+          {mac ? '⌘K' : 'Ctrl K'}
         </Kbd>
       </SidebarMenuButton>
     </SidebarMenuItem>

@@ -140,6 +140,33 @@ test.describe('the command palette', () => {
     });
   }
 
+  for (const [system, platform, shortcut] of [
+    ['macOS', 'MacIntel', '⌘K'],
+    ['other systems', 'Win32', 'Ctrl K'],
+  ] as const) {
+    test(`CA-44: the button of the sidebar shows its whole label and the shortcut, on ${system}`, async ({
+      page,
+    }) => {
+      await page.addInitScript((value) => {
+        Object.defineProperty(navigator, 'platform', { get: () => value });
+      }, platform);
+      await signIn(page);
+
+      const button = paletteButton(page);
+      await expect(button.locator('kbd')).toHaveText(shortcut);
+      // The label of the CommandTrigger of the Figma (442:1453), not cut.
+      const label = button.getByText('Buscar ou executar…');
+      expect(
+        await label.evaluate(
+          (element) => element.scrollWidth <= element.clientWidth,
+        ),
+      ).toBe(true);
+      const box = (await button.boundingBox())!;
+      const kbd = (await button.locator('kbd').boundingBox())!;
+      expect(kbd.x + kbd.width).toBeLessThanOrEqual(box.x + box.width);
+    });
+  }
+
   test('CA-44: Esc closes the palette and gives the focus back to who opened it', async ({
     page,
   }) => {

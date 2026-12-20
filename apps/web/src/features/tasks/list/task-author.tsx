@@ -40,7 +40,8 @@ function DeletedAvatar() {
  * email in a tooltip, as the `Person` has them; an account that was
  * deleted, as a dashed circle, "Conta excluída" in the tooltip. Above the
  * link that covers the row, for the pointer to reach it, and in the order
- * of the tab, for the keyboard to reach the tooltip.
+ * of the tab, for the keyboard to reach the tooltip; its click still opens
+ * the task, passed to the link by the row (`TaskTable`).
  */
 export function TaskAuthor({ author }: { author: PersonAccount | null }) {
   const [container, findMain] = useMainContainer();

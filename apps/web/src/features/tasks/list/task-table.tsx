@@ -61,11 +61,39 @@ export function TaskTableHeader() {
   );
 }
 
+// What has a click of its own in a row.
+const CONTROLS = 'a, button, input, select, textarea, [role="menuitem"]';
+
+/**
+ * A click in a row that its link did not get, on what sits above the link
+ * for its tooltip, as the assignee and the avatar of the author: the link
+ * gets it, with its keys, and opens the task as a click elsewhere in the
+ * row does. The tooltip still opens with the pointer over it or the focus.
+ */
+function passToRowLink(event: React.MouseEvent<HTMLTableRowElement>) {
+  const target = event.target as Element;
+  // Kept: a click of a control of its own, as the link itself; one that
+  // only bubbles through React, from an open tooltip in the portal; and
+  // one that ends a selection of the text, as of the name.
+  if (
+    !event.currentTarget.contains(target) ||
+    target.closest(CONTROLS) ||
+    window.getSelection()?.toString()
+  ) {
+    return;
+  }
+  const link = event.currentTarget.querySelector('a');
+  if (!link) return;
+  // The native click as the init: its keys, and that it bubbles.
+  link.dispatchEvent(new MouseEvent('click', event.nativeEvent));
+}
+
 /**
  * The tasks in sight, a row each, as the computer shows them: the whole
- * row opens the task. The assignee by the name, the author only by the
- * avatar, the name of its cell "Autor: <nome>"; the due date overdue or not
- * at the instant its page was read.
+ * row opens the task, the assignee and the author included. The assignee
+ * by the name, the author only by the avatar, the name of its cell
+ * "Autor: <nome>"; the due date overdue or not at the instant its page was
+ * read.
  */
 export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
   return (
@@ -73,7 +101,11 @@ export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
       <TaskTableHeader />
       <TableBody>
         {tasks.map(({ task, now }) => (
-          <TableRow key={task.id} className="relative hover:bg-muted">
+          <TableRow
+            key={task.id}
+            onClick={passToRowLink}
+            className="relative cursor-pointer hover:bg-muted"
+          >
             <TableCell>
               <Link
                 href={taskPath(task.id)}
@@ -85,7 +117,8 @@ export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
             <TableCell>
               <TaskStatusBadge status={task.status} />
             </TableCell>
-            {/* The name, with its tooltip, above the link of the row. */}
+            {/* The name, with its tooltip, above the link of the row: its
+                click goes to the link by the row. */}
             <TableCell className="**:data-[slot=tooltip-trigger]:relative **:data-[slot=tooltip-trigger]:z-10">
               <Person
                 person={task.assignee}
