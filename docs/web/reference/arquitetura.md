@@ -176,7 +176,7 @@ O que ela custa:
 - **Um `redirect()` depois de a resposta começar precisa de um `<Suspense>` em volta.** Fora dele, um navegador sem JavaScript recebe a página de erro do Next no lugar do destino. Na área da conta, a ida ao login de uma aba sem sessão (`AccountTab`) e a ida a `/session/end` de um pedaço que recebeu 401 (`EndRefusedSession`) saem de um componente dentro de `<Suspense>`, sem fallback: ali o Next manda um redirecionamento que também funciona sem JavaScript. Nos primeiros passos, toda ida a outra página sai assim, pelo `GoTo`. Na área da organização, a ida ao login sai fora de `<Suspense>`.
 - **Uma Server Action que muda o que o shell mostra**, como o nome ou a foto no menu da conta, chama `refresh()` antes do `redirect()`: o redirect sozinho não renderiza o layout de novo.
 
-É uma exceção, e não um segundo padrão: uma página nova fica com o `<Suspense>`, e só vira bloqueante quando precisa aparecer sem JavaScript com dados da API. O porquê está no [ADR 0024](../../adr/0024-servir-a-area-da-organizacao-como-rota-bloqueante.md).
+É uma exceção, e não um segundo padrão: uma página nova fica com o `<Suspense>`, e só vira bloqueante quando precisa aparecer sem JavaScript com dados da API. O porquê está no [ADR 0027](../../adr/0027-servir-como-rota-bloqueante-as-paginas-que-mostram-dados-da-api-sem-javascript.md), que substitui o 0024.
 
 ## Antipatterns
 

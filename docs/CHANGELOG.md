@@ -2,6 +2,20 @@
 
 ## Não lançado
 
+### 2026-12-20 — Layout moderno: correções do gate final
+
+Correções pedidas no gate final da spec `007-layout-moderno`. Só o web muda.
+
+- **A linha inteira da tabela de tarefas abre a tarefa**, também ao clicar no nome ou no avatar do Responsável e no avatar do Autor, que continuam mostrando o tooltip ao passar o ponteiro e no foco do teclado. Veja [Tarefas no web](web/reference/tarefas.md#tabela-e-lista-do-celular).
+- **Voltar às tarefas no celular.** A página da tarefa ganha, abaixo de 768px, o link **Voltar às tarefas** no alto do conteúdo, antes de **Editar** e **Excluir**, com 44px de altura; no computador, o caminho de volta continua sendo o breadcrumb. Veja [Tarefas no web](web/reference/tarefas.md#barra-da-página).
+- **Botão da paleta inteiro.** Fora do macOS, o atalho do botão **Buscar ou executar…** aparece como "Ctrl K", num `Kbd` mais estreito, e o rótulo deixa de ser cortado no menu lateral. Veja [Shell](web/reference/shell.md#paleta-de-comandos).
+- **Busca da paleta para leitor de tela.** "Buscando tarefas…" e o erro da busca são anunciados por um `role="status"`, sem repetir a cada tecla. Veja [Shell](web/reference/shell.md#buscar-tarefas).
+- **Rotas bloqueantes.** O [ADR 0027](adr/0027-servir-como-rota-bloqueante-as-paginas-que-mostram-dados-da-api-sem-javascript.md) substitui o 0024 e cobre as três rotas bloqueantes de hoje: a área da organização, a área da conta e `/getting-started`. Veja [Arquitetura](web/reference/arquitetura.md#rota-bloqueante).
+- **Primeiros passos sem JavaScript.** O cartão do menu lateral não aparece sem JavaScript, e a página `/getting-started` continua funcionando; a referência passa a dizer isso. Veja [Primeiros passos](web/reference/primeiros-passos.md#sem-javascript).
+- **Testes.** O e2e do CA-11 clica no nome e no avatar do Responsável e no avatar do Autor; e2e novo do CA-75, no celular e no computador; e2e do botão da paleta, no macOS e fora dele; unitário do anúncio da busca da paleta.
+
+Documentos: [Tarefas no web](web/reference/tarefas.md) · [Shell](web/reference/shell.md) · [Primeiros passos](web/reference/primeiros-passos.md) · [Arquitetura](web/reference/arquitetura.md) · [ADR 0027](adr/0027-servir-como-rota-bloqueante-as-paginas-que-mostram-dados-da-api-sem-javascript.md) · [`apps/web/AGENTS.md`](../apps/web/AGENTS.md)
+
 ### 2026-12-19 — Layout moderno: a moldura do shell, a barra da página, os toasts, a paleta de comandos e os primeiros passos
 
 O web ganha o layout do redesign, desenhado antes no arquivo Figma `andaime-ai`. No computador, o menu lateral fica sobre uma moldura e a página num painel, com uma barra própria: o breadcrumb, da seção à página, e as ações dela. As páginas de conta passam a um molde de duas metades, com o painel da marca. Os avisos de sucesso viram toasts, uma paleta de comandos (⌘K ou Ctrl+K) vai a qualquer página, busca tarefas e troca a organização e o tema, e a confirmação do email leva o `owner` aos primeiros passos. A spec é a `.mass-spec/007-layout-moderno/spec.md`.

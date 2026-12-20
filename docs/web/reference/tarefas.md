@@ -51,17 +51,18 @@ Na raiz da feature fica o resto do que os fluxos dividem:
 
 ## Barra da página
 
-Cada página de tarefas começa pelo `PageBar`, de `src/components/layout/page-bar.tsx`, a [barra das páginas](shell.md#barra-da-página) do shell. No computador, ela fica no alto do painel, com o botão que recolhe o menu lateral, o breadcrumb e, à direita, as ações da página. No celular, onde a barra do layout tem o botão do menu, fica só a linha das ações, no alto do conteúdo. Abaixo da barra, o conteúdo vem no `PageBody`, de `page-body.tsx`, centrado no painel e com a largura do tipo da página: `list` e `detail` até 1240px (`max-w-310`), `form` até 760px.
+Cada página de tarefas começa pelo `PageBar`, de `src/components/layout/page-bar.tsx`, a [barra das páginas](shell.md#barra-da-página) do shell. No computador, ela fica no alto do painel, com o botão que recolhe o menu lateral, o breadcrumb e, à direita, as ações da página. No celular, onde a barra do layout tem o botão do menu e o breadcrumb não aparece, fica só a linha das ações, no alto do conteúdo; na página da tarefa, o link **Voltar às tarefas** vem antes delas. Abaixo da barra, o conteúdo vem no `PageBody`, de `page-body.tsx`, centrado no painel e com a largura do tipo da página: `list` e `detail` até 1240px (`max-w-310`), `form` até 760px.
 
 | Página | Breadcrumb | Ações | Largura |
 |---|---|---|---|
 | Lista | "Tarefas" | **Nova tarefa**, no computador; no celular, ele [flutua](#lista). No primeiro uso, nenhuma. | `list` |
 | Nova tarefa | **Tarefas**, o link para `/tasks`, / "Nova tarefa" | Nenhuma. | `form` |
-| Tarefa, em leitura | **Tarefas** / o título da tarefa | **Editar** e **Excluir**. | `detail` |
-| Tarefa, em `?edit=1` | **Tarefas** / o título da tarefa | Nenhuma: o formulário tem as dele. | `form` |
+| Tarefa, em leitura | **Tarefas** / o título da tarefa | **Editar** e **Excluir**; no celular, antes delas, **Voltar às tarefas**. | `detail` |
+| Tarefa, em `?edit=1` | **Tarefas** / o título da tarefa | Nenhuma, o formulário tem as dele; no celular, **Voltar às tarefas**. | `form` |
 | Tarefa carregando, não encontrada ou que não pôde ser mostrada | "Tarefas" | Nenhuma. | `detail` |
 
-- **O breadcrumb sai de `taskCrumbs(label?)`**, de `task-page.ts`: sem `label`, só "Tarefas", como a página atual, sem link; com ele, **Tarefas**, o link para a lista, e o `label`, a página atual. É o caminho de volta à lista: as páginas não têm outro link para ela.
+- **O breadcrumb sai de `taskCrumbs(label?)`**, de `task-page.ts`: sem `label`, só "Tarefas", como a página atual, sem link; com ele, **Tarefas**, o link para a lista, e o `label`, a página atual. É o caminho de volta à lista no computador: lá, as páginas não têm outro link para ela.
+- **No celular, a página da tarefa volta à lista pelo link Voltar às tarefas**, o `TaskBackLink`, de `detail/task-back-link.tsx`, porque o breadcrumb fica escondido abaixo de 768px (`md`). Fica no alto do conteúdo, numa linha só dele, antes de **Editar** e **Excluir**, com 44px de altura, e aparece também em `?edit=1`. A partir de 768px ele some (`md:hidden`), e o breadcrumb volta.
 - **Um título longo corta só o último item** do breadcrumb, com reticências; "Tarefas" nunca é cortado.
 
 ## Sem organização ativa
@@ -167,7 +168,7 @@ O `TaskListItems`, de `list/task-list-items.tsx`, renderiza as duas formas, e o 
 | Tabela | `list/task-table.tsx` | As colunas **Título** (o link para `/tasks/<id>`), **Status** (o badge), **Responsável**, **Prazo** e **Autor**; veja [Pessoas](#pessoas). Um título longo é cortado com reticências. As colunas têm larguras fixas, de 160px (Status), 220px (Responsável e Prazo) e 88px (Autor), e o Título fica com o resto; as linhas têm 48px. A tabela tem ao menos 808px: num painel mais estreito, ela rola para o lado dentro da caixa dela. |
 | Lista do celular | `list/task-cards.tsx` | Um item por tarefa: o título inteiro, em quantas linhas precisar; embaixo, o status, o prazo, quando a tarefa tem um, e o avatar do responsável, à direita. O autor não aparece. |
 
-- **A linha inteira da tabela abre a tarefa.** O título é o único link da linha, e o `::after` dele cobre a linha toda (`TASK_LINK`, de `list/task-list-look.ts`): um clique em qualquer ponto dela abre a tarefa, também sem JavaScript e numa aba nova, e o anel do foco contorna a linha. Os gatilhos dos tooltips do Responsável e do avatar do Autor ficam acima do link (`ABOVE_TASK_LINK`): o ponteiro chega a eles, e o clique neles não abre a tarefa.
+- **A linha inteira da tabela abre a tarefa.** O título é o único link da linha, e o `::after` dele cobre a linha toda (`TASK_LINK`, de `list/task-list-look.ts`): um clique em qualquer ponto dela abre a tarefa, também sem JavaScript e numa aba nova, e o anel do foco contorna a linha. Os gatilhos dos tooltips do Responsável e do avatar do Autor ficam acima do link (`ABOVE_TASK_LINK`), para o ponteiro e o foco do teclado abrirem o tooltip. O clique neles, e no avatar do Responsável, também abre a tarefa: a linha passa ao link o clique que ele não recebeu, com as teclas apertadas (`passToRowLink`, de `list/task-table.tsx`). Ficam de fora o clique num controle da própria linha, o clique dentro de um tooltip aberto e o que termina uma seleção de texto, como a do nome. Esse repasse precisa de JavaScript, como a lista inteira.
 - **No celular, o item inteiro abre a tarefa**, do mesmo jeito, inclusive tocando o avatar do responsável, que deixa o toque passar para o link (`pointer-events: none`).
 
 ### Pessoas
@@ -302,7 +303,7 @@ A página tem dois modos, e a URL diz qual: sem `edit=1`, a leitura; com ele, o 
 
 | Seção | Componente | Em leitura | Em `?edit=1` |
 |---|---|---|---|
-| Barra da página: o breadcrumb **Tarefas** / `<título>` e as ações | `PageBar`, com `TaskActions`, `EditTaskLink` e `DeleteTask`, de `detail/` e `delete/` | Com os botões **Editar** e **Excluir**. | Sem as ações: o formulário tem as dele. |
+| Barra da página: o breadcrumb **Tarefas** / `<título>` e as ações | `PageBar`, com `TaskBackLink`, `TaskActions`, `EditTaskLink` e `DeleteTask`, de `detail/` e `delete/` | Com os botões **Editar** e **Excluir**; no celular, antes deles, **Voltar às tarefas**. | Sem as ações: o formulário tem as dele. No celular, **Voltar às tarefas**. |
 | Aviso da página, quando a URL tem `notice` | `TaskNotice`, de `detail/` | Aparece. | Aparece. |
 | A tarefa | `TaskSummary`, de `detail/` | As duas colunas da [leitura](#leitura). | Só o título, o `TaskHeader`, acima do formulário. |
 | Formulário de edição | `EditTask`, de `edit/` | Não aparece. | Aparece. |

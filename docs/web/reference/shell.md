@@ -201,7 +201,7 @@ A paleta de comandos é o diálogo de busca e de ações do app: vai a uma pági
 | Como | O que acontece |
 |---|---|
 | ⌘K ou Ctrl+K | Abre a paleta, também de dentro de um campo. Com ela aberta, fecha. |
-| O botão **Buscar ou executar…** | Abre a paleta. Fica no topo do menu lateral, abaixo do seletor, com a tecla do sistema: ⌘K num Mac, Ctrl+K nos outros. |
+| O botão **Buscar ou executar…** | Abre a paleta. Fica no topo do menu lateral, abaixo do seletor, com a tecla do sistema: ⌘K num Mac, "Ctrl K" nos outros, num `Kbd` mais estreito, na letra do texto a 11px, para o rótulo caber inteiro nos 224px do botão. |
 | Esc, ou um clique fora | Fecha. |
 
 - **Cada abertura começa do zero:** o campo vazio, a lista das páginas e das ações, e nenhuma resposta de uma busca anterior.
@@ -237,7 +237,7 @@ Com texto no campo e uma organização ativa, a paleta busca as tarefas que têm
 
 - **Quem busca é a Server Action `searchTasksAction(q, from)`**, de `features/tasks/search/actions.ts`, que a paleta recebe do layout; veja [Busca da paleta](tarefas.md#busca-da-paleta). A organização é sempre a ativa, lida no servidor, e não uma que o navegador mande. `from` é a página aberta, para onde o login volta se a sessão acabou.
 - **Uma resposta só vale para a busca dela:** a de um texto anterior, de outra abertura ou de outra organização é descartada.
-- **Os estados da busca não são anunciados** a um leitor de tela: não há região viva.
+- **Os estados da busca são anunciados** a um leitor de tela: "Buscando tarefas…" e o erro ficam também num `role="status"` escondido, fora da lista, que está na página desde que a paleta abre. O texto dele não muda enquanto a digitação segue, então não é anunciado de novo a cada tecla. A nota que aparece na lista tem `aria-hidden`, para não ser lida duas vezes.
 
 ### Trocar de organização
 

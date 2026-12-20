@@ -169,6 +169,7 @@ O `GettingStartedCard`, de `getting-started-card.tsx`, fica no rodapé do [menu 
 | Todas as etapas feitas | Nada. |
 | A API não responde uma das leituras do progresso | Nada. |
 | O menu lateral recolhido | Nada: o cartão some na faixa de ícones. |
+| Sem JavaScript | Nada: o cartão chega por streaming. A página `/getting-started` continua funcionando, pelo endereço ou pela confirmação do email. |
 
 O cartão:
 
@@ -186,7 +187,7 @@ O cartão:
 
 ### Fechar o cartão
 
-O botão envia o formulário da Server Action `closeGettingStartedAction`, de `actions.ts`, com o id da organização num campo escondido. A ação lê as organizações da conta e só grava se a conta é `owner` daquela organização; senão, não grava nada. Gravar o cookie renderiza de novo a página e o layout, sem o cartão. O formulário vale antes da hidratação: o envio sem JavaScript devolve a página sem o cartão.
+O botão envia o formulário da Server Action `closeGettingStartedAction`, de `actions.ts`, com o id da organização num campo escondido. A ação lê as organizações da conta e só grava se a conta é `owner` daquela organização; senão, não grava nada. Gravar o cookie renderiza de novo a página e o layout, sem o cartão. O formulário vale antes da hidratação: um envio feito antes de o JavaScript carregar devolve a página sem o cartão. Sem JavaScript, o cartão não aparece.
 
 | Atributo do cookie | Valor |
 |---|---|
@@ -204,7 +205,7 @@ O botão envia o formulário da Server Action `closeGettingStartedAction`, de `a
 | Onde | O que funciona |
 |---|---|
 | A página | As três etapas, com os erros do servidor, **Voltar** e **Pular por agora**. |
-| O cartão | Não aparece: chega por streaming, como o menu da conta, e o fallback é vazio. |
+| O cartão | Não aparece: chega por streaming, como o menu da conta, e o fallback é vazio. É aceito assim: o resto do app funciona sem ele, e a página continua acessível. |
 | A etapa Primeira tarefa | Cria a tarefa e vai para a página dela, que precisa de JavaScript; veja [Tarefas](tarefas.md). |
 
 ## Testes
