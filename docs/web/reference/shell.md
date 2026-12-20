@@ -63,7 +63,7 @@ No computador, o menu lateral fica sobre a moldura, e a página num painel ao la
 
 Toda página do shell começa pelo `PageBar`, de `components/layout/page-bar.tsx`, e põe o conteúdo num `PageBody`, com a largura do tipo dela. As props e as larguras estão em [Componentes](componentes.md#barra-e-corpo-da-página); para montar uma página nova, veja [Criar uma página](../how-to/criar-uma-pagina.md).
 
-No computador, a barra fica no alto do painel, com uma linha embaixo: o botão que [recolhe ou abre](#recolher-o-menu-lateral) o menu lateral, o breadcrumb, da seção à página, e as ações da página à direita. No celular, só a linha das ações, no alto do conteúdo.
+No computador, a barra fica no alto do painel, com uma linha embaixo: o botão que [recolhe ou abre](#recolher-o-menu-lateral) o menu lateral, o breadcrumb, da seção à página, e as ações da página à direita. No celular, onde o breadcrumb não aparece, ficam no alto do conteúdo o [link de voltar](#link-de-voltar-no-celular) à seção, numa página abaixo de uma, e a linha das ações.
 
 | Página | Breadcrumb | Ações |
 |---|---|---|
@@ -79,6 +79,17 @@ No computador, a barra fica no alto do painel, com uma linha embaixo: o botão q
 - **Cada item, menos o último, é um link;** o último é a página, marcada com `aria-current="page"`.
 - **Um item que não cabe é cortado com reticências.** A seção nunca é cortada; o nome de uma organização fica inteiro enquanto cabe e cede a largura antes do nome da página.
 - **O breadcrumb é uma navegação** com o nome "Trilha de navegação".
+
+
+### Link de voltar no celular
+
+No celular, o `PageBar` mostra no alto do conteúdo, antes da linha das ações, um link de voltar à seção, quando o primeiro item do breadcrumb tem link, traz o texto do link (`back`, no `Crumb`) e a página fica abaixo dele. O link tem a seta `chevron-left` antes do texto e 44px de altura, e some a partir de 768px (`md`), onde o breadcrumb volta.
+
+| Página | Link |
+|---|---|
+| `/tasks/new`, `/tasks/<id>`, também em `?edit=1` | **Voltar às tarefas**, para `/tasks` (`taskCrumbs()`) |
+| `/organizations/new` e as abas de uma organização | **Voltar às organizações**, para `/organizations` (`organizationsCrumb(true)`) |
+| `/`, `/tasks`, `/organizations`, `/account` e as abas | Nenhum: a seção é a página, ou o item dela não traz o texto, como "Conta" |
 
 ## Navegação principal
 
@@ -190,7 +201,7 @@ A paleta de comandos é o diálogo de busca e de ações do app: vai a uma pági
 |---|---|
 | `command-palette.tsx` | O `CommandPalette`: o diálogo, as opções, a busca de tarefas, a troca de organização e os atalhos do teclado. |
 | `active-command-palette.tsx` | O `ActiveCommandPalette`, um Server Component que lê a organização ativa e as organizações da conta e as entrega à paleta. |
-| `command-palette-button.tsx` | O `CommandPaletteButton`, o botão **Buscar ou executar…** do menu lateral. |
+| `command-palette-button.tsx` | O `CommandPaletteButton`, o botão **Buscar…** do menu lateral. |
 | `palette-items.ts` | `paletteItems()`, as opções de "Ir para" e de "Ações" pela organização ativa, e `matchesText()`, o filtro do texto. |
 | `palette-store.ts` | O estado da paleta e da lista de atalhos, fora do React, e as funções que o mudam (`openPalette()`, `closePalette()`, `openShortcuts()`…). |
 | `shortcut-keys.ts` | `shortcutOf()`, o atalho de um `keydown`, `isTextEntry()` e `isMac()`. |
@@ -201,7 +212,7 @@ A paleta de comandos é o diálogo de busca e de ações do app: vai a uma pági
 | Como | O que acontece |
 |---|---|
 | ⌘K ou Ctrl+K | Abre a paleta, também de dentro de um campo. Com ela aberta, fecha. |
-| O botão **Buscar ou executar…** | Abre a paleta. Fica no topo do menu lateral, abaixo do seletor, com a tecla do sistema: ⌘K num Mac, "Ctrl K" nos outros, num `Kbd` mais estreito, na letra do texto a 11px, para o rótulo caber inteiro nos 224px do botão. |
+| O botão **Buscar…** | Abre a paleta. Fica no topo do menu lateral, abaixo do seletor, com a tecla do sistema: ⌘K num Mac, Ctrl+K nos outros. O rótulo é curto para caber inteiro ao lado de "Ctrl+K" nos 224px do botão; o do Figma, "Buscar ou executar…", era cortado. |
 | Esc, ou um clique fora | Fecha. |
 
 - **Cada abertura começa do zero:** o campo vazio, a lista das páginas e das ações, e nenhuma resposta de uma busca anterior.
@@ -237,7 +248,7 @@ Com texto no campo e uma organização ativa, a paleta busca as tarefas que têm
 
 - **Quem busca é a Server Action `searchTasksAction(q, from)`**, de `features/tasks/search/actions.ts`, que a paleta recebe do layout; veja [Busca da paleta](tarefas.md#busca-da-paleta). A organização é sempre a ativa, lida no servidor, e não uma que o navegador mande. `from` é a página aberta, para onde o login volta se a sessão acabou.
 - **Uma resposta só vale para a busca dela:** a de um texto anterior, de outra abertura ou de outra organização é descartada.
-- **Os estados da busca são anunciados** a um leitor de tela: "Buscando tarefas…" e o erro ficam também num `role="status"` escondido, fora da lista, que está na página desde que a paleta abre. O texto dele não muda enquanto a digitação segue, então não é anunciado de novo a cada tecla. A nota que aparece na lista tem `aria-hidden`, para não ser lida duas vezes.
+- **Os estados da busca são anunciados** a um leitor de tela: "Buscando tarefas…", o erro e "Nenhum resultado." ficam também num `role="status"` escondido, fora da lista, que está na página desde que a paleta abre. "Nenhum resultado." só entra quando se sabe, depois de a busca responder, como na lista. O texto dele não muda enquanto a digitação segue, então não é anunciado de novo a cada tecla. A nota e o "Nenhum resultado." da lista têm `aria-hidden`, para não serem lidos duas vezes.
 
 ### Trocar de organização
 

@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### 2026-12-20 — Layout moderno: segunda rodada de correções do gate final
+
+Segunda rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda.
+
+- **Link de voltar em toda página abaixo de uma seção, no celular.** O `PageBar` mostra, no alto do conteúdo e antes das ações, o link de voltar à seção, com a seta `chevron-left` e 44px de altura, a partir do primeiro item do breadcrumb, que ganha o campo `back` com o texto: **Voltar às tarefas** em `/tasks/new` e na página da tarefa, **Voltar às organizações** em `/organizations/new` e nas abas da organização. O Início, as listas e a conta não têm o link. O `TaskBackLink` da rodada anterior sai. Veja [Shell](web/reference/shell.md#link-de-voltar-no-celular).
+- **Editar e Excluir com 44px no celular**, na página da tarefa. Veja [Tarefas no web](web/reference/tarefas.md#leitura).
+- **Botão da paleta "Buscar…".** O rótulo encurta para caber ao lado do atalho, que volta a "Ctrl+K" fora do macOS, no `Kbd` do Figma; o "Ctrl K" estreito da rodada anterior sai. Veja [Shell](web/reference/shell.md#paleta-de-comandos).
+- **"Nenhum resultado." anunciado** na região viva da paleta, com a busca e o erro. Veja [Shell](web/reference/shell.md#buscar-tarefas).
+- **Testes.** O e2e do CA-75 abre cada página já a 390 e cobre o link de voltar em todas, a seta, os 44px de Editar e Excluir, as páginas sem o link e a 1440; unitários do link no `PageBar` e do anúncio de "Nenhum resultado.".
+
+Documentos: [Shell](web/reference/shell.md) · [Componentes](web/reference/componentes.md) · [Tarefas no web](web/reference/tarefas.md) · [Organizações no web](web/reference/organizacoes.md) · [Criar uma página](web/how-to/criar-uma-pagina.md) · [Glossário](glossario.md)
+
 ### 2026-12-20 — Layout moderno: correções do gate final
 
 Correções pedidas no gate final da spec `007-layout-moderno`. Só o web muda.

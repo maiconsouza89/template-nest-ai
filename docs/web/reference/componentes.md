@@ -201,7 +201,7 @@ O corpo do envio, de até 2 MB, passa do 1 MB padrão das Server Actions: o `nex
 
 | Arquivo | O que tem |
 |---|---|
-| `page-bar.tsx` | `PageBar`: a barra da página, com o botão de recolher o menu, o breadcrumb e as ações; e o tipo `Crumb`, `{ label, href? }`, um item do breadcrumb. |
+| `page-bar.tsx` | `PageBar`: a barra da página, com o botão de recolher o menu, o breadcrumb e as ações; e o tipo `Crumb`, `{ label, href?, back? }`, um item do breadcrumb. |
 | `page-body.tsx` | `PageBody`: a coluna do conteúdo, centralizada no painel, com a largura do tipo da página; e o tipo `PageWidth`. |
 | `sidebar-toggle.tsx` | `SidebarToggle`, o botão que recolhe ou abre o menu lateral, e `ToggleLabelScript`, o script que lhe dá o nome antes da hidratação; veja [Shell](shell.md#recolher-o-menu-lateral). |
 | `sidebar-cookie.ts` | `isSidebarCollapsed()` e `COLLAPSED_EXPRESSION`, a leitura do cookie `sidebar_state` que os scripts inline rodam. |
@@ -210,13 +210,13 @@ As props do `PageBar`:
 
 | Prop | O que é |
 |---|---|
-| `crumbs` | Os itens do breadcrumb, da seção à página. Um item com `href` é um link; o último, sem `href`, é a página, marcada com `aria-current="page"`. |
+| `crumbs` | Os itens do breadcrumb, da seção à página. Um item com `href` é um link; o último, sem `href`, é a página, marcada com `aria-current="page"`. O `back` do primeiro, como "Voltar às tarefas", é o texto do link de voltar no celular. |
 | `actions` | Os botões da página, à direita da barra, como **Nova tarefa** ou **Convidar**. |
 | `phoneActions` | `false` para a página que põe as ações em outro lugar no celular, como o **Nova tarefa** flutuante da lista de tarefas. O padrão é `true`. |
 
 - **No computador**, a barra tem pelo menos 52px, com uma linha embaixo: o `SidebarToggle`, o breadcrumb, que ocupa o espaço que sobra, e as ações.
 - **Um item que não cabe é cortado com reticências**, e o texto inteiro continua no link. A seção, o primeiro item, nunca é cortada; a página, o último, é a primeira a encolher até o fim; um item do meio, como o nome de uma organização, fica inteiro enquanto cabe e cede a largura antes da página.
-- **No celular**, onde a barra do layout tem o botão do menu, o `PageBar` mostra só a linha das ações, no alto do conteúdo, e nada sem ações ou com `phoneActions` falso.
+- **No celular**, onde a barra do layout tem o botão do menu e o breadcrumb não aparece, o `PageBar` mostra no alto do conteúdo o link de voltar à seção, quando o primeiro item tem `href` e `back` e a página fica abaixo dele, com a seta e 44px de altura; e depois a linha das ações, cada uma com 44px de altura, nenhuma sem ações ou com `phoneActions` falso. Veja [Shell](shell.md#link-de-voltar-no-celular).
 - **As ações são renderizadas uma vez só:** o CSS as leva de uma largura à outra.
 - **O separador é `/`**, e não a seta da CLI.
 

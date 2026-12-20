@@ -51,18 +51,18 @@ Na raiz da feature fica o resto do que os fluxos dividem:
 
 ## Barra da página
 
-Cada página de tarefas começa pelo `PageBar`, de `src/components/layout/page-bar.tsx`, a [barra das páginas](shell.md#barra-da-página) do shell. No computador, ela fica no alto do painel, com o botão que recolhe o menu lateral, o breadcrumb e, à direita, as ações da página. No celular, onde a barra do layout tem o botão do menu e o breadcrumb não aparece, fica só a linha das ações, no alto do conteúdo; na página da tarefa, o link **Voltar às tarefas** vem antes delas. Abaixo da barra, o conteúdo vem no `PageBody`, de `page-body.tsx`, centrado no painel e com a largura do tipo da página: `list` e `detail` até 1240px (`max-w-310`), `form` até 760px.
+Cada página de tarefas começa pelo `PageBar`, de `src/components/layout/page-bar.tsx`, a [barra das páginas](shell.md#barra-da-página) do shell. No computador, ela fica no alto do painel, com o botão que recolhe o menu lateral, o breadcrumb e, à direita, as ações da página. No celular, onde a barra do layout tem o botão do menu e o breadcrumb não aparece, fica só a linha das ações, no alto do conteúdo; em `/tasks/new` e na página da tarefa, o link **Voltar às tarefas** vem antes delas. Abaixo da barra, o conteúdo vem no `PageBody`, de `page-body.tsx`, centrado no painel e com a largura do tipo da página: `list` e `detail` até 1240px (`max-w-310`), `form` até 760px.
 
 | Página | Breadcrumb | Ações | Largura |
 |---|---|---|---|
 | Lista | "Tarefas" | **Nova tarefa**, no computador; no celular, ele [flutua](#lista). No primeiro uso, nenhuma. | `list` |
 | Nova tarefa | **Tarefas**, o link para `/tasks`, / "Nova tarefa" | Nenhuma. | `form` |
-| Tarefa, em leitura | **Tarefas** / o título da tarefa | **Editar** e **Excluir**; no celular, antes delas, **Voltar às tarefas**. | `detail` |
-| Tarefa, em `?edit=1` | **Tarefas** / o título da tarefa | Nenhuma, o formulário tem as dele; no celular, **Voltar às tarefas**. | `form` |
+| Tarefa, em leitura | **Tarefas** / o título da tarefa | **Editar** e **Excluir**, com 44px de altura no celular. | `detail` |
+| Tarefa, em `?edit=1` | **Tarefas** / o título da tarefa | Nenhuma: o formulário tem as dele. | `form` |
 | Tarefa carregando, não encontrada ou que não pôde ser mostrada | "Tarefas" | Nenhuma. | `detail` |
 
 - **O breadcrumb sai de `taskCrumbs(label?)`**, de `task-page.ts`: sem `label`, só "Tarefas", como a página atual, sem link; com ele, **Tarefas**, o link para a lista, e o `label`, a página atual. É o caminho de volta à lista no computador: lá, as páginas não têm outro link para ela.
-- **No celular, a página da tarefa volta à lista pelo link Voltar às tarefas**, o `TaskBackLink`, de `detail/task-back-link.tsx`, porque o breadcrumb fica escondido abaixo de 768px (`md`). Fica no alto do conteúdo, numa linha só dele, antes de **Editar** e **Excluir**, com 44px de altura, e aparece também em `?edit=1`. A partir de 768px ele some (`md:hidden`), e o breadcrumb volta.
+- **No celular, as páginas abaixo da lista voltam a ela pelo link Voltar às tarefas**, porque o breadcrumb fica escondido abaixo de 768px (`md`): `/tasks/new` e a página da tarefa, também em `?edit=1`. Quem o mostra é o `PageBar`, pelo `back` do primeiro item de `taskCrumbs()`; veja [Shell](shell.md#link-de-voltar-no-celular). Fica no alto do conteúdo, antes das ações, com a seta e 44px de altura.
 - **Um título longo corta só o último item** do breadcrumb, com reticências; "Tarefas" nunca é cortado.
 
 ## Sem organização ativa
@@ -216,7 +216,7 @@ Abaixo das tarefas, o botão **Carregar mais** acrescenta as 20 seguintes embaix
 
 ## Nova tarefa
 
-`/tasks/new` cria uma tarefa na organização ativa, por `POST /organizations/<id>/tasks`. A página tem a barra, com o breadcrumb **Tarefas** / "Nova tarefa", que volta à lista, e, na largura de um formulário, o título "Nova tarefa" e o formulário `create/create-task-form.tsx`, com o botão **Criar tarefa**. Chegam a ela o **Nova tarefa** da lista, **Criar a primeira tarefa**, do primeiro uso, e o atalho C da [paleta de comandos](shell.md#paleta-de-comandos). A etapa "Primeira tarefa" dos [primeiros passos](primeiros-passos.md) também cria uma tarefa, pela feature `onboarding`, sem passar por esta página.
+`/tasks/new` cria uma tarefa na organização ativa, por `POST /organizations/<id>/tasks`. A página tem a barra, com o breadcrumb **Tarefas** / "Nova tarefa", que volta à lista (no celular, o link **Voltar às tarefas**), e, na largura de um formulário, o título "Nova tarefa" e o formulário `create/create-task-form.tsx`, com o botão **Criar tarefa**. Chegam a ela o **Nova tarefa** da lista, **Criar a primeira tarefa**, do primeiro uso, e o atalho C da [paleta de comandos](shell.md#paleta-de-comandos). A etapa "Primeira tarefa" dos [primeiros passos](primeiros-passos.md) também cria uma tarefa, pela feature `onboarding`, sem passar por esta página.
 
 | Campo | Controle | Mensagens |
 |---|---|---|
@@ -303,7 +303,7 @@ A página tem dois modos, e a URL diz qual: sem `edit=1`, a leitura; com ele, o 
 
 | Seção | Componente | Em leitura | Em `?edit=1` |
 |---|---|---|---|
-| Barra da página: o breadcrumb **Tarefas** / `<título>` e as ações | `PageBar`, com `TaskBackLink`, `TaskActions`, `EditTaskLink` e `DeleteTask`, de `detail/` e `delete/` | Com os botões **Editar** e **Excluir**; no celular, antes deles, **Voltar às tarefas**. | Sem as ações: o formulário tem as dele. No celular, **Voltar às tarefas**. |
+| Barra da página: o breadcrumb **Tarefas** / `<título>` e as ações | `PageBar`, com `TaskActions`, `EditTaskLink` e `DeleteTask`, de `detail/` e `delete/` | Com os botões **Editar** e **Excluir**; no celular, antes deles, **Voltar às tarefas**. | Sem as ações: o formulário tem as dele. No celular, **Voltar às tarefas**. |
 | Aviso da página, quando a URL tem `notice` | `TaskNotice`, de `detail/` | Aparece. | Aparece. |
 | A tarefa | `TaskSummary`, de `detail/` | As duas colunas da [leitura](#leitura). | Só o título, o `TaskHeader`, acima do formulário. |
 | Formulário de edição | `EditTask`, de `edit/` | Não aparece. | Aparece. |
@@ -329,8 +329,8 @@ O `TaskSummaryView`, de `detail/task-summary.tsx`, mostra a tarefa em duas colun
 - **Numa janela de menos de 900px**, o painel vai para baixo da descrição, e as duas colunas ficam uma embaixo da outra.
 - **Editar** é um link, com cara de botão, para `/tasks/<id>?edit=1`, o `taskEditPath()`.
 - **Só `edit=1` abre o formulário.** Qualquer outro valor, ou o parâmetro repetido, mostra a leitura; é o `isEditing()`, de `task-page.ts`.
-- **Editar e Excluir ficam na barra da página**, à direita do breadcrumb; no celular, na linha das ações, no alto do conteúdo, acima do título.
-- **O caminho de volta à lista é o breadcrumb**: a página não tem outro link para ela.
+- **Editar e Excluir ficam na barra da página**, à direita do breadcrumb; no celular, na linha das ações, no alto do conteúdo, abaixo do link **Voltar às tarefas** e acima do título, com 44px de altura.
+- **O caminho de volta à lista é o breadcrumb** no computador, e o link **Voltar às tarefas** no celular.
 
 ### Editar
 

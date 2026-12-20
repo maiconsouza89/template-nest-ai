@@ -28,7 +28,7 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
 
    O texto da interface fica em pt-BR, e o código em inglês. O título segue o estilo de texto do Figma, `heading/lg` (`text-2xl font-semibold`); os outros estão em [Tema](../reference/tema.md#tokens-e-o-figma).
 
-   - **O breadcrumb** vai da seção à página: cada item com `href` é um link, e o último, sem `href`, é a página. Uma página abaixo de outra repete o caminho, como `[{ label: 'Tarefas', href: '/tasks' }, { label: 'Nova tarefa' }]`.
+   - **O breadcrumb** vai da seção à página: cada item com `href` é um link, e o último, sem `href`, é a página. Uma página abaixo de outra repete o caminho, como `[{ label: 'Tarefas', href: '/tasks' }, { label: 'Nova tarefa' }]`. Para o celular, onde o breadcrumb não aparece, dê ao primeiro item o texto do link de voltar, `back`, como `'Voltar às tarefas'`; sem ele, a página não tem o link ([Shell](../reference/shell.md#link-de-voltar-no-celular)).
    - **Os botões da página**, como **Nova tarefa**, vão em `actions`, à direita da barra; no celular, eles ficam numa linha no alto do conteúdo.
    - **A largura** é `list` ou `detail`, até 1240px, para uma lista ou uma página de leitura, ou `form`, até 760px, para um formulário, configurações ou uma página curta.
    - **Sem o `PageBar`**, a página fica sem o botão de recolher o menu no computador e sem o script que dá o nome a ele antes da hidratação.
