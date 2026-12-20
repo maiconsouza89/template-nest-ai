@@ -44,3 +44,13 @@ O verificador aceitou a rodada 03 (`reviews/round-03.md`) e levantou pontos que 
 17. **Botão da paleta**: no componente do menu lateral e nos frames, o rótulo do botão passa a "Buscar…"; desenhar a variante de fora do macOS com "Ctrl+K" na página Componentes.
 18. **Link de voltar a 390**: os frames de 390 de nova tarefa, nova organização e das abas da organização ganham o link ("Voltar às tarefas" / "Voltar às organizações"), com a seta, no alto do conteúdo, antes das ações, como já está nos frames do detalhe da tarefa. O frame `task-detail / edit / 390` fica com o link.
 19. **"Editar" e "Excluir" a 390** com 44px de altura nos frames do detalhe da tarefa, se ainda não tiverem.
+
+## Terceira rodada (Q-028)
+
+O verificador aceitou a rodada 04 (`reviews/round-04.md`) e trouxe dois achados de antes dela, que o usuário mandou corrigir agora (Q-028). O CA-23 ganhou um passo no `spec.md`.
+
+20. **Formulários com 44px no celular** (`spec.md`, seção Celular; CA-23, passo novo). A 390, cada campo e cada botão dos formulários de `/tasks/new`, da edição da tarefa (`?edit=1`) e de `/organizations/new` tem pelo menos 44px; no computador ficam como estão. Antes de corrigir, meça a 390 os controles de TODOS os formulários do shell (abas da conta e da organização, diálogos, convites, primeiros passos) e corrija com a mesma regra, num lugar só se der, o que estiver abaixo de 44px; liste no retorno o que mediu e o que mudou. E2e do CA-23 com o passo novo; evidência em `evidence/CA-23.md`.
+21. **Borda dos botões `outline` no tema claro**: `buttonVariants({variant:'outline'})` sem `cn()` em `features/tasks/detail/edit-task-link.tsx`, `edit-task-form.tsx` ("Cancelar") e `app/(app)/organizations/not-found.tsx` perde a borda. Corrija esses e todo outro uso do mesmo padrão em `apps/web/src` (procure), com um teste que falharia sem a correção.
+22. **Miúdos**: a linha em branco a mais em `docs/web/reference/shell.md` (82–83); o unitário do CA-03 em `task-header.spec.tsx:34`, que passa sem afirmar o cenário (faça-o afirmar ou remova a referência ao CA-03); `docs/CHANGELOG.md` e a documentação que citar as alturas.
+
+Figma: nada nesta rodada (os frames já desenham 44px).

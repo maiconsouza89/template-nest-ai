@@ -383,6 +383,7 @@ Então a moldura tem a cor do token do menu lateral e o painel, a cor do token d
 Dado uma janela de 390 por 844
 Quando a conta abre /tasks e depois a aba Membros
 Então o botão do menu, os chips, as abas, o campo de busca, os botões e cada item da lista têm pelo menos 44px de altura
+E em /tasks/new, na edição de uma tarefa e em /organizations/new, cada campo e cada botão do formulário tem pelo menos 44px de altura
 ```
 
 ### CA-24: Item inteiro da lista no celular
