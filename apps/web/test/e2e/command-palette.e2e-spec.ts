@@ -516,8 +516,6 @@ test.describe('without JavaScript', () => {
     await expect(
       sidebar(page).getByRole('link', { name: 'Tarefas' }),
     ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Buscar…' }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Buscar…' })).toHaveCount(0);
   });
 });
