@@ -2,7 +2,7 @@ import type { Task } from '../task';
 
 /**
  * The title of the page of a task: its title, broken when long. The way
- * back to the list is the breadcrumb, or `TaskBackLink` on the phone, and
+ * back to the list is the breadcrumb, or its link back on the phone, and
  * the actions are in the bar of the page.
  */
 export function TaskHeader({ task }: { task: Task }) {

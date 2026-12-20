@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import { Fragment } from 'react';
+import { ChevronLeftIcon } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,6 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from 'cn';
 import { SidebarToggle, ToggleLabelScript } from './sidebar-toggle';
 
@@ -16,6 +18,21 @@ import { SidebarToggle, ToggleLabelScript } from './sidebar-toggle';
 export interface Crumb {
   label: string;
   href?: Route;
+  /**
+   * For a section, as "Tarefas": the text of the link back to it on the
+   * phone, where the breadcrumb does not show, as "Voltar às tarefas".
+   */
+  back?: string;
+}
+
+/**
+ * The crumb the phone goes back to: the first, the section, when it has a
+ * link and the text of one, and the page is below it.
+ */
+function backCrumb([section, ...below]: Crumb[]) {
+  return below.length > 0 && section.href && section.back
+    ? { href: section.href, label: section.back }
+    : undefined;
 }
 
 /**
@@ -35,9 +52,11 @@ function crumbWidth(index: number, count: number) {
  * section to the page, and the `actions` of the page on the right. The last
  * crumb is the page, marked as the current one; an item that does not fit
  * is cut with an ellipsis, its whole text still its name, and the section
- * is never cut. On the phone, where the bar of the layout has the toggle,
- * only the line of the `actions`, at the top of the content, and none
- * without them or without `phoneActions`, for a page that puts them
+ * is never cut. On the phone, where the bar of the layout has the toggle
+ * and the breadcrumb does not show, at the top of the content: the link
+ * back to the section, on a page below one whose crumb says its text
+ * (`back`), with an arrow and 44px tall; then the line of the `actions`,
+ * none without them or without `phoneActions`, for a page that puts them
  * elsewhere on the phone. The actions render once: CSS moves them between
  * the widths.
  */
@@ -50,11 +69,23 @@ export function PageBar({
   actions?: React.ReactNode;
   phoneActions?: boolean;
 }) {
+  const back = backCrumb(crumbs);
   return (
     <div
       data-slot="page-bar"
-      className="flex items-center gap-2 md:min-h-13 md:border-b md:py-2 md:pr-5 md:pl-3"
+      className="flex flex-col gap-2 md:min-h-13 md:flex-row md:items-center md:border-b md:py-2 md:pr-5 md:pl-3"
     >
+      {back && (
+        <div data-slot="page-back" className="px-6 pt-6 md:hidden">
+          <Link
+            href={back.href}
+            className={cn(buttonVariants({ variant: 'link' }), 'h-11 px-0')}
+          >
+            <ChevronLeftIcon />
+            {back.label}
+          </Link>
+        </div>
+      )}
       <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
         <SidebarToggle />
         {/* After the toggle of the phone, in the layout, and this one. */}
@@ -91,7 +122,10 @@ export function PageBar({
         <div
           data-slot="page-actions"
           className={cn(
-            'flex flex-wrap items-center gap-2 px-6 pt-6 empty:hidden md:shrink-0 md:flex-nowrap md:p-0',
+            // Each action 44px tall on the phone, to tap.
+            'flex flex-wrap items-center gap-2 px-6 pt-6 empty:hidden max-md:*:h-11 md:shrink-0 md:flex-nowrap md:p-0',
+            // 8px below the link back, by the gap.
+            back && 'pt-0',
             !phoneActions && 'max-md:hidden',
           )}
         >

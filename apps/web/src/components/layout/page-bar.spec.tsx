@@ -150,4 +150,45 @@ describe('PageBar', () => {
 
     expect(container.querySelector('[data-slot="page-actions"]')).toBeNull();
   });
+
+  it('CA-75 goes back to the section on the phone, before the actions, from a page below it', () => {
+    const container = renderBar(
+      [
+        { label: 'Tarefas', href: '/tasks', back: 'Voltar às tarefas' },
+        { label: 'Agendar reunião' },
+      ],
+      <button type="button">Editar</button>,
+    );
+
+    const back = container.querySelector('[data-slot="page-back"]');
+    expect(back?.className).toContain('md:hidden');
+    const link = within(back as HTMLElement).getByRole('link', {
+      name: 'Voltar às tarefas',
+    });
+    expect(link.getAttribute('href')).toBe('/tasks');
+    expect(link.className).toContain('h-11');
+    // The arrow, before the text.
+    expect(link.firstElementChild?.tagName).toBe('svg');
+    const actions = container.querySelector('[data-slot="page-actions"]');
+    // Each action 44px tall on the phone too.
+    expect(actions?.className).toContain('max-md:*:h-11');
+    expect(
+      (back as HTMLElement).compareDocumentPosition(actions as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('CA-75 has no link back on the section itself, nor without its text', () => {
+    const section = renderBar([
+      { label: 'Tarefas', href: '/tasks', back: 'Voltar às tarefas' },
+    ]);
+    expect(section.querySelector('[data-slot="page-back"]')).toBeNull();
+
+    // As the area of the account: its crumb is a link, with no text back.
+    const account = renderBar([
+      { label: 'Conta', href: '/account' },
+      { label: 'Perfil' },
+    ]);
+    expect(account.querySelector('[data-slot="page-back"]')).toBeNull();
+  });
 });

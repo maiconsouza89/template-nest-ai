@@ -13,10 +13,14 @@ export const isEditing = (query: Awaited<SearchParams>) => query.edit === '1';
 
 /**
  * The breadcrumb of a page of the tasks: the list, then the page of
- * `label`, as a task by its title; only the list on the list itself.
+ * `label`, as a task by its title; only the list on the list itself. On
+ * the phone, a page below the list goes back to it by "Voltar às tarefas".
  */
 export function taskCrumbs(label?: string): Crumb[] {
   return label === undefined
     ? [{ label: 'Tarefas' }]
-    : [{ label: 'Tarefas', href: '/tasks' }, { label }];
+    : [
+        { label: 'Tarefas', href: '/tasks', back: 'Voltar às tarefas' },
+        { label },
+      ];
 }

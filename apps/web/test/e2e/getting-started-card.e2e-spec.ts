@@ -81,7 +81,7 @@ async function expectCard(page: Page, done: number, left: string) {
  */
 async function closeCard(page: Page) {
   await expect(
-    sidebar(page).getByRole('button', { name: 'Buscar ou executar…' }),
+    sidebar(page).getByRole('button', { name: 'Buscar…' }),
   ).toBeVisible();
   await page.evaluate(() => {
     (window as { notReloaded?: boolean }).notReloaded = true;

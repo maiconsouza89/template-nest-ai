@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
   createTask,
@@ -119,30 +120,70 @@ test.describe('the page of a task', () => {
   });
 });
 
-test.describe('the way back to the list', () => {
+test.describe('the way back to the section', () => {
   const PHONE = { width: 390, height: 844 };
-  const back = (page: Page) =>
-    main(page).getByRole('link', { name: 'Voltar às tarefas' });
+  const ORGANIZATION = `/organizations/${FAKE_ORGANIZATION.id}`;
+  /** The link back to a section, whichever: none on some pages. */
+  const anyBack = (page: Page) =>
+    main(page).getByRole('link', { name: /^Voltar à/ });
+  const backTo = (page: Page, name: string) =>
+    main(page).getByRole('link', { name, exact: true });
 
-  test('CA-75 on the phone, "Voltar às tarefas" at the top of the content', async ({
+  /** Opens `path` in a window of `size`, as it loads there. */
+  async function openAt(page: Page, path: string, size = PHONE) {
+    await page.setViewportSize(size);
+    await page.goto(path);
+    await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+  }
+
+  /** The link back is in sight, 44px tall, with the arrow before the text. */
+  async function expectBack(page: Page, name: string, href: string) {
+    const back = backTo(page, name);
+    await expect(back).toBeVisible();
+    await expect(back).toHaveAttribute('href', href);
+    expect((await boxOf(back)).height).toBeGreaterThanOrEqual(44);
+    expect(
+      await back.evaluate((link) => {
+        const first = link.firstElementChild;
+        return (
+          first?.tagName === 'svg' &&
+          first.classList.contains('lucide-chevron-left') &&
+          link.textContent === link.textContent?.trimStart()
+        );
+      }),
+    ).toBe(true);
+  }
+
+  test.beforeEach(async ({ page }) => {
+    // Signed in on the computer: on a phone, the sidebar it checks is
+    // closed. Each page then loads in its window.
+    await page.setViewportSize(DESKTOP);
+    await signIn(page);
+  });
+
+  test('CA-75 on the phone, "Voltar às tarefas" at the top of the page of a task', async ({
     page,
   }) => {
-    // Signed in on the computer: on a phone, the sidebar it checks is
-    // closed.
-    await page.setViewportSize(DESKTOP);
-    await openTask(page, {});
-    await page.setViewportSize(PHONE);
+    const { id } = await createTask({ title: CONTRACT, createdAt: CREATED_AT });
 
-    await expect(back(page)).toBeVisible();
-    await expect(back(page)).toHaveAttribute('href', '/tasks');
-    expect((await boxOf(back(page))).height).toBeGreaterThanOrEqual(44);
-    // At the top of the content: above the actions and the title.
+    await openAt(page, `/tasks/${id}`);
+
+    await expectBack(page, 'Voltar às tarefas', '/tasks');
+    // At the top of the content: above the actions, 44px tall, and the
+    // title.
     const edit = main(page).getByRole('link', { name: 'Editar' });
-    await expectBelow(back(page), edit);
+    const remove = main(page).getByRole('button', { name: 'Excluir' });
+    await expectBelow(backTo(page, 'Voltar às tarefas'), edit);
     await expectBelow(edit, heading(page));
+    expect((await boxOf(edit)).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(remove)).height).toBeGreaterThanOrEqual(44);
     expect(await violationsOf(page)).toEqual([]);
 
-    await back(page).click();
+    // Also in its form.
+    await openAt(page, `/tasks/${id}?edit=1`);
+    await expectBack(page, 'Voltar às tarefas', '/tasks');
+
+    await backTo(page, 'Voltar às tarefas').click();
 
     await expect(page).toHaveURL('/tasks');
     await expect(
@@ -150,17 +191,60 @@ test.describe('the way back to the list', () => {
     ).toBeVisible();
   });
 
-  test('CA-75 not on the computer, where the breadcrumb is the way back', async ({
+  test('CA-75 on the phone, the pages below a section go back to it', async ({
     page,
   }) => {
-    await page.setViewportSize(DESKTOP);
-    await openTask(page, {});
+    await openAt(page, '/tasks/new');
+    await expectBack(page, 'Voltar às tarefas', '/tasks');
 
-    await expect(back(page)).toHaveCount(0);
-    await expect(
-      main(page)
-        .getByRole('navigation', { name: 'Trilha de navegação' })
-        .getByRole('link', { name: 'Tarefas', exact: true }),
-    ).toHaveAttribute('href', '/tasks');
+    await openAt(page, '/organizations/new');
+    await expectBack(page, 'Voltar às organizações', '/organizations');
+    expect(await violationsOf(page)).toEqual([]);
+
+    await openAt(page, `${ORGANIZATION}/members`);
+    await expectBack(page, 'Voltar às organizações', '/organizations');
+    // Before the action of the tab.
+    await expectBelow(
+      backTo(page, 'Voltar às organizações'),
+      main(page).getByRole('button', { name: 'Convidar' }),
+    );
+
+    await backTo(page, 'Voltar às organizações').click();
+
+    await expect(page).toHaveURL('/organizations');
+  });
+
+  test('CA-75 on the phone, no link back on a section, the home or the account', async ({
+    page,
+  }) => {
+    await createTask({ title: CONTRACT });
+    for (const path of ['/tasks', '/organizations', '/', '/account']) {
+      await openAt(page, path);
+
+      await expect(anyBack(page), path).toHaveCount(0);
+    }
+  });
+
+  test('CA-75 on the computer, no link back: the breadcrumb is the way back', async ({
+    page,
+  }) => {
+    const { id } = await createTask({ title: CONTRACT });
+    for (const path of [
+      `/tasks/${id}`,
+      '/tasks/new',
+      '/organizations/new',
+      `${ORGANIZATION}/members`,
+    ]) {
+      await openAt(page, path, DESKTOP);
+
+      await expect(anyBack(page), path).toHaveCount(0);
+      await expect(
+        main(page)
+          .getByRole('navigation', { name: 'Trilha de navegação' })
+          .getByRole('link')
+          .first(),
+        path,
+      ).toHaveAttribute('href', /^\/(tasks|organizations)$/);
+    }
   });
 });

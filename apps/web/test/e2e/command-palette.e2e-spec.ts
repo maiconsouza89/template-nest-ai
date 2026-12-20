@@ -33,7 +33,7 @@ const ACME = FAKE_ORGANIZATION.id;
 const FIELD = 'Buscar tarefas, pessoas ou ações…';
 
 const paletteButton = (page: Page) =>
-  sidebar(page).getByRole('button', { name: 'Buscar ou executar…' });
+  sidebar(page).getByRole('button', { name: 'Buscar…' });
 const palette = (page: Page) =>
   page.getByRole('dialog', { name: 'Paleta de comandos' });
 const paletteField = (page: Page) =>
@@ -142,7 +142,7 @@ test.describe('the command palette', () => {
 
   for (const [system, platform, shortcut] of [
     ['macOS', 'MacIntel', '⌘K'],
-    ['other systems', 'Win32', 'Ctrl K'],
+    ['other systems', 'Win32', 'Ctrl+K'],
   ] as const) {
     test(`CA-44: the button of the sidebar shows its whole label and the shortcut, on ${system}`, async ({
       page,
@@ -154,8 +154,8 @@ test.describe('the command palette', () => {
 
       const button = paletteButton(page);
       await expect(button.locator('kbd')).toHaveText(shortcut);
-      // The label of the CommandTrigger of the Figma (442:1453), not cut.
-      const label = button.getByText('Buscar ou executar…');
+      // The label, short to fit whole next to the shortcut.
+      const label = button.getByText('Buscar…');
       expect(
         await label.evaluate(
           (element) => element.scrollWidth <= element.clientWidth,
@@ -382,7 +382,13 @@ test.describe('the command palette', () => {
 
     await page.keyboard.type('contr');
 
-    await expect(palette(page).getByText('Nenhum resultado.')).toBeVisible();
+    await expect(
+      palette(page).getByRole('listbox').getByText('Nenhum resultado.'),
+    ).toBeVisible();
+    // Told to a screen reader too.
+    await expect(palette(page).getByRole('status')).toHaveText(
+      'Nenhum resultado.',
+    );
     await expect(group(page, 'Tarefas')).toHaveCount(0);
     await expect(palette(page).getByRole('option')).toHaveCount(0);
     expect(await taskRequests()).toEqual([]);
@@ -485,7 +491,7 @@ test.describe('the command palette', () => {
     await menuButton.click();
     const button = page
       .getByRole('dialog', { name: 'Menu lateral' })
-      .getByRole('button', { name: 'Buscar ou executar…' });
+      .getByRole('button', { name: 'Buscar…' });
 
     await button.click();
 
@@ -511,7 +517,7 @@ test.describe('without JavaScript', () => {
       sidebar(page).getByRole('link', { name: 'Tarefas' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Buscar ou executar…' }),
+      page.getByRole('button', { name: 'Buscar…' }),
     ).toHaveCount(0);
   });
 });

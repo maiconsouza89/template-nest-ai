@@ -29,7 +29,6 @@ import {
 import {
   Command,
   CommandDialog,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -109,6 +108,7 @@ const GROUP =
 const ITEM =
   'h-11 gap-3 px-3 in-data-[slot=dialog-content]:rounded-md! data-selected:bg-accent data-selected:text-accent-foreground';
 const NOTE = 'px-3 py-3 text-sm text-muted-foreground';
+const NOTHING = 'Nenhum resultado.';
 
 /** Where the tasks a search found are. */
 type TaskResults =
@@ -298,37 +298,46 @@ export function CommandPalette({
     );
   };
 
+  const shownOrganizations = organizations.filter(({ name }) =>
+    matchesText(name, search),
+  );
+  const shownGoTo = matching(goTo);
+  const shownActions = matching(actions);
+  const shownTasks = tasks.status === 'found' ? tasks.items : [];
   // What the search of the tasks tells while it has no options to show.
   const searchNote = SEARCH_NOTES[tasks.status];
+  // What a screen reader is told, and the list shows: the search, or that
+  // nothing was found, once it is known.
+  const nothing =
+    view === 'organizations'
+      ? shownOrganizations.length === 0
+      : shownGoTo.length + shownActions.length + shownTasks.length === 0;
+  const told = searchNote ?? (nothing ? NOTHING : undefined);
 
   let content: ReactNode;
   if (view === 'organizations') {
     content = (
       <CommandGroup heading="Trocar de organização" className={GROUP}>
-        {organizations
-          .filter(({ name }) => matchesText(name, search))
-          .map(({ id, name }) => {
-            const active = id === organization?.id;
-            const Icon = active ? Check : Building2;
-            return (
-              <CommandItem
-                key={id}
-                value={`organization:${id}`}
-                onSelect={() => choose(id)}
-                // The check only shows it: the name says it.
-                aria-label={active ? `${name}, ativa` : undefined}
-                className={ITEM}
-              >
-                <Icon aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{name}</span>
-              </CommandItem>
-            );
-          })}
+        {shownOrganizations.map(({ id, name }) => {
+          const active = id === organization?.id;
+          const Icon = active ? Check : Building2;
+          return (
+            <CommandItem
+              key={id}
+              value={`organization:${id}`}
+              onSelect={() => choose(id)}
+              // The check only shows it: the name says it.
+              aria-label={active ? `${name}, ativa` : undefined}
+              className={ITEM}
+            >
+              <Icon aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{name}</span>
+            </CommandItem>
+          );
+        })}
       </CommandGroup>
     );
   } else {
-    const shownGoTo = matching(goTo);
-    const shownActions = matching(actions);
     content = (
       <>
         {shownGoTo.length > 0 && (
@@ -347,9 +356,9 @@ export function CommandPalette({
             {searchNote}
           </div>
         )}
-        {tasks.status === 'found' && tasks.items.length > 0 && (
+        {shownTasks.length > 0 && (
           <CommandGroup heading="Tarefas" className={GROUP}>
-            {tasks.items.map(({ id, title, statusLabel }) => (
+            {shownTasks.map(({ id, title, statusLabel }) => (
               <CommandItem
                 key={id}
                 value={`task:${id}`}
@@ -401,18 +410,22 @@ export function CommandPalette({
             onValueChange={setSearch}
           />
           <CommandList className="max-h-[min(35rem,calc(100dvh-14rem))] scroll-py-2 p-2">
-            {/* Only once the search answered: before, it is not known. */}
-            {tasks.status !== 'loading' && tasks.status !== 'failed' && (
-              <CommandEmpty className={NOTE}>Nenhum resultado.</CommandEmpty>
+            {/* Only once the search answered: before, it is not known.
+                Told to a screen reader by the status of the palette. */}
+            {told === NOTHING && (
+              <div aria-hidden className={`${NOTE} text-center`}>
+                {NOTHING}
+              </div>
             )}
             {content}
           </CommandList>
           {/* In the page before the search, for a screen reader to tell
-              each change of it. Its text stays the same while the typing
-              goes on, so it is not told again at each key. Out of the
-              list, where only options and groups go. */}
+              each change of it: searching, failed, or nothing found. Its
+              text stays the same while the typing goes on, so it is not
+              told again at each key. Out of the list, where only options
+              and groups go. */}
           <div role="status" className="sr-only">
-            {searchNote}
+            {told}
           </div>
           <PaletteKeys />
         </Command>

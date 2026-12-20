@@ -129,7 +129,7 @@ describe('CommandPalette', () => {
 
     type('contr');
 
-    expect(await screen.findByText('Nenhum resultado.')).toBeTruthy();
+    await waitFor(() => expect(listNote('Nenhum resultado.')).toBeTruthy());
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(searchTasks).not.toHaveBeenCalled();
   });
@@ -217,7 +217,7 @@ describe('CommandPalette', () => {
     );
     expect(optionNames('Ir para')).toEqual(['Conta']);
     expect(group('Tarefas')).toBeNull();
-    expect(screen.queryByText('Nenhum resultado.')).toBeNull();
+    expect(listNote('Nenhum resultado.')).toBeNull();
   });
 
   it('tells a screen reader it searches and that it failed, not at each key', async () => {
@@ -252,11 +252,27 @@ describe('CommandPalette', () => {
     await renderOpen({ ...OWNER, searchTasks });
 
     type('zzz');
-    expect(screen.queryByText('Nenhum resultado.')).toBeNull();
+    expect(listNote('Nenhum resultado.')).toBeNull();
     await waitFor(() => expect(searchTasks).toHaveBeenCalledTimes(1));
+    expect(status().textContent).toBe('Buscando tarefas…');
     act(() => answers[0](found()));
 
-    expect(await screen.findByText('Nenhum resultado.')).toBeTruthy();
+    await waitFor(() => expect(listNote('Nenhum resultado.')).toBeTruthy());
+    // Told to a screen reader too, once the search answered.
+    expect(status().textContent).toBe('Nenhum resultado.');
+  });
+
+  it('tells a screen reader nothing was found, also without a search of the tasks', async () => {
+    await renderOpen();
+    expect(status().textContent).toBe('');
+
+    type('contr');
+
+    await waitFor(() => expect(status().textContent).toBe('Nenhum resultado.'));
+    type('contra');
+    expect(status().textContent).toBe('Nenhum resultado.');
+    type('conta');
+    expect(status().textContent).toBe('');
   });
 
   it('opens a task found', async () => {
