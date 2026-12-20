@@ -1,0 +1,27 @@
+# Correções do gate final (Q-025)
+
+O usuário não aprovou o gate final de primeira e decidiu, item a item, o que muda. As decisões estão em `questions.md`, Q-025. O `spec.md` já traz o texto novo, marcado com "(gate final, Q-025)". O CLI não reabre o loop de integração depois de `verified`; esta rodada roda fora dele, com um implementador e um verificador novo, e fica registrada como decisão em `questions.md`.
+
+## Código (apps/web) e documentação
+
+1. **Linha da tabela de tarefas** (`spec.md`, Lista de tarefas; CA-11, com o passo novo). No computador, clicar no nome do Responsável, no avatar do Responsável e no avatar do Autor abre a tarefa. O tooltip continua aparecendo ao passar o ponteiro e no foco do teclado. O e2e do CA-11 clica nos três pontos.
+2. **Voltar às tarefas no celular** (`spec.md`, Barra do topo, item do celular; CA-75, novo). Link "Voltar às tarefas" no alto do conteúdo do detalhe da tarefa, antes de "Editar" e "Excluir", só abaixo do ponto de quebra em que o breadcrumb some; área de toque de 44px; leva a `/tasks`. O CA-03 continua valendo no computador (sem o link). E2e novo para o CA-75; evidência em `evidence/CA-75.md`.
+3. **Botão da paleta no menu lateral**: a 1440px o texto aparece cortado ("Buscar ou execu…"). Confira contra o frame `442:1453` do arquivo Figma `8SjHWJkycDnfMhSkUfLpI2` e faça o texto do frame caber inteiro.
+4. **Busca da paleta para leitor de tela**: "Buscando tarefas…" e o erro da busca são anunciados (região viva), sem anunciar a cada tecla.
+5. **ADR 0024**: estender às três rotas bloqueantes de hoje (ou registrar a mudança num ADR que o substitua, pela skill `adr-writer`), com o índice.
+6. **`apps/web/AGENTS.md`**: links para `docs/web/reference/primeiros-passos.md` e `docs/web/how-to/adicionar-um-item-a-paleta.md` nas listas dele.
+7. **Documentação**: `docs/web/reference/tarefas.md` (clique na linha; link de voltar no celular), `docs/web/reference/primeiros-passos.md` (o cartão não aparece sem JavaScript), `docs/CHANGELOG.md`.
+
+Fluxo de entrega do repositório (`AGENTS.md` da raiz): `/simplify`, `/code-review`, documentação, e todos os checks passando sem cache.
+
+## Figma (arquivo `andaime-ai`, `8SjHWJkycDnfMhSkUfLpI2`)
+
+8. **Detalhe da tarefa no celular (390)**: o frame ganha o link "Voltar às tarefas" no alto do conteúdo, antes das ações.
+9. **Ações no celular**: nos frames de 390, "Editar", "Excluir" e "Convidar" ficam no alto do conteúdo, acima do título, e a barra do topo tem 48px, como o web entregue.
+10. **`task-detail / no-description / 1440`**: o painel usa a cor fixa `#1b1916`; trocar pela variável que os outros frames do detalhe usam.
+
+## Aceito como está (sem mudança de código)
+
+- Cards de configuração sem descrição nem dica (spec ajustada).
+- Cartão de primeiros passos não aparece sem JavaScript (spec ajustada; documentar no item 7).
+- Validação ao sair de um campo para um link, em todos os formulários.

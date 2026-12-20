@@ -146,7 +146,8 @@
       "scenarios": [
         "CA-15",
         "CA-16",
-        "CA-17"
+        "CA-17",
+        "CA-75"
       ],
       "depends_on": [
         {

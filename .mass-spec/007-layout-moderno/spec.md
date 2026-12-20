@@ -71,8 +71,8 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 | `/account` e as abas | Conta / `<aba>` |
 
 - Um item do breadcrumb que não cabe é cortado com reticências, e o nome completo fica no nome acessível.
-- As ações que vão para a barra do topo: **Nova tarefa**, em `/tasks`; **Editar** e **Excluir**, no detalhe da tarefa; **Convidar**, nas abas Membros e Convites, para quem pode convidar ([O que cada papel vê](../../docs/web/reference/organizacoes.md#o-que-cada-papel-vê)). O link "Voltar às tarefas" sai, porque o breadcrumb faz esse papel.
-- No celular, a barra continua como hoje: o botão do menu e o nome da organização ativa ([Shell](../../docs/web/reference/shell.md#partes-do-shell)). As ações vão para o conteúdo, abaixo do título; **Nova tarefa** vira um botão flutuante no canto inferior direito da lista de tarefas.
+- As ações que vão para a barra do topo: **Nova tarefa**, em `/tasks`; **Editar** e **Excluir**, no detalhe da tarefa; **Convidar**, nas abas Membros e Convites, para quem pode convidar ([O que cada papel vê](../../docs/web/reference/organizacoes.md#o-que-cada-papel-vê)). No computador, o link "Voltar às tarefas" sai, porque o breadcrumb faz esse papel.
+- No celular, a barra continua como hoje: o botão do menu e o nome da organização ativa ([Shell](../../docs/web/reference/shell.md#partes-do-shell)). As ações vão para o alto do conteúdo, acima do título (gate final, Q-025); no detalhe da tarefa, como o breadcrumb não aparece no celular, o link "Voltar às tarefas" fica no alto do conteúdo, antes das ações, com área de toque de 44px (gate final, Q-025); **Nova tarefa** vira um botão flutuante no canto inferior direito da lista de tarefas.
 
 ### Largura por tipo de página
 
@@ -88,7 +88,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 - As abas de status da lista de tarefas viram chips: o atual fica preenchido com a cor do texto, e os outros, com borda. A contagem vai num selo separado dentro do chip. Continuam sendo links que mudam a URL ([Tarefas](../../docs/web/reference/tarefas.md)).
 - Busca e ordenação ficam na mesma linha dos chips quando cabem.
 - Tabelas: o cabeçalho tem fundo suave, a linha muda de fundo ao passar o mouse e o conjunto fica numa caixa com borda e cantos arredondados.
-- Na tabela de tarefas, a linha inteira abre a tarefa, a coluna Título ocupa o espaço que sobra e a coluna Autor mostra só o avatar, com o nome no tooltip e no nome acessível. A tabela de membros não abre nada ao clicar na linha.
+- Na tabela de tarefas, a linha inteira abre a tarefa, inclusive o clique no nome ou no avatar do Responsável e no avatar do Autor, que continuam mostrando o tooltip ao passar o ponteiro (gate final, Q-025); a coluna Título ocupa o espaço que sobra e a coluna Autor mostra só o avatar, com o nome no tooltip e no nome acessível. A tabela de membros não abre nada ao clicar na linha.
 - Na tabela de membros, "Você" vira um selo ao lado do nome.
 
 ### Detalhe da tarefa
@@ -100,7 +100,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 
 ### Configurações em cards e zona de perigo
 
-- Cada grupo das abas Perfil e Segurança da conta e da aba Geral da organização vira um card: título, descrição, os campos e um rodapé com uma dica à esquerda e o botão à direita. Os cards são Nome e Email, no Perfil; Senha e Sessões ativas, na Segurança; Nome, na Geral. A foto e o logo não têm card: trocam-se no cabeçalho da área.
+- Cada grupo das abas Perfil e Segurança da conta e da aba Geral da organização vira um card: título, os campos e um rodapé com o botão à direita, sem descrição e sem dica, como nos frames (gate final, Q-025). Os cards são Nome e Email, no Perfil; Senha e Sessões ativas, na Segurança; Nome, na Geral. A foto e o logo não têm card: trocam-se no cabeçalho da área.
 - Os campos de texto dos cards têm até 360px de largura.
 - A foto e o logo se trocam no cabeçalho da área, por um botão redondo com o ícone de câmera sobre o canto inferior direito do avatar que fica ao lado do nome, como nas redes sociais. Os cards Foto e Logo e os botões **Enviar**, **Trocar** e **Remover** deixam de existir (Q-01-005 e Q-01-006, em `tasks/01-design/questions.md`):
   - o avatar do cabeçalho tem 64px nas duas áreas, em todas as abas, redondo na conta e quadrado na organização;
@@ -161,7 +161,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 - **Convites**: o campo "Emails" aceita até 10 emails, separados por vírgula ou por linha, e o campo Papel oferece os papéis que a conta pode convidar. **Enviar convites** confere todos os emails antes de enviar qualquer um e então envia um convite por email, como o diálogo **Convidar** faz. **Pular por agora** passa à etapa seguinte sem enviar.
 - **Primeira tarefa**: o campo Título, com as regras e as mensagens da criação de tarefa. **Criar tarefa** cria a tarefa e abre a página dela, com o aviso "Tarefa `<título>` criada". **Pular por agora** leva a `/tasks`.
 - **Voltar**, a partir da segunda etapa, leva à etapa anterior. A etapa fica na URL, e cada uma funciona sem JavaScript.
-- O cartão "Primeiros passos" aparece no menu lateral, acima do menu da conta, para quem é `owner` da organização ativa enquanto falta alguma etapa. Mostra "`<feitas>` de 3", uma barra de progresso, a primeira etapa que falta e um botão para fechar.
+- O cartão "Primeiros passos" aparece no menu lateral, acima do menu da conta, para quem é `owner` da organização ativa enquanto falta alguma etapa. Mostra "`<feitas>` de 3", uma barra de progresso, a primeira etapa que falta e um botão para fechar. Sem JavaScript o cartão não aparece; a página `/getting-started` continua funcionando sem ele (gate final, Q-025).
 - Cada etapa conta como feita pelos dados da organização ativa: **Organização**, quando o nome não é mais "Minha organização", o nome que a API dá à organização do cadastro (`apps/api/src/auth/auth.service.ts`); **Convites**, quando há outro membro ou um convite pendente; **Primeira tarefa**, quando há ao menos uma tarefa.
 - O cartão leva à primeira etapa que falta. Fechar o cartão o esconde para aquela organização, naquele navegador, por um cookie.
 
@@ -277,6 +277,7 @@ E o chip "Todas" tem aria-current e fica preenchido
 Dado a lista de tarefas no computador
 Quando a conta clica na célula Prazo da linha de "Agendar reunião"
 Então a página da tarefa "Agendar reunião" abre
+E o mesmo acontece ao clicar no nome do Responsável, no avatar do Responsável e no avatar do Autor da linha
 ```
 
 ### CA-12: Autor só com o avatar
@@ -793,7 +794,17 @@ Então o menu lateral não mostra o cartão "Primeiros passos"
 ```gherkin
 Dado o layout novo desenhado no arquivo "andaime-ai"
 Quando o verificador confere os frames contra este spec.md
-Então cada cenário de CA-01 a CA-71, o CA-73 e o CA-74, que mostra uma tela tem um frame que o mostra, e os frames de Premissas, Design no Figma, existem, no computador, no celular e no modo Dark
+Então cada cenário de CA-01 a CA-71, o CA-73, o CA-74 e o CA-75, que mostra uma tela tem um frame que o mostra, e os frames de Premissas, Design no Figma, existem, no computador, no celular e no modo Dark
+```
+
+### CA-75: Voltar às tarefas no celular
+
+```gherkin
+Dado a página de uma tarefa, numa janela de 390 de largura
+Quando a página carrega
+Então o link "Voltar às tarefas" aparece no alto do conteúdo, com pelo menos 44px de altura
+E ele leva a /tasks
+E numa janela de 1440 o link não aparece
 ```
 
 ### CA-73: Enviar a foto pelo botão do avatar do cabeçalho

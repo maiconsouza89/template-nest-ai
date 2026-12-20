@@ -9,6 +9,7 @@ O detalhe da tarefa em duas colunas: título, "Criada por" e a descrição à es
 - CA-15: Detalhe da tarefa em duas colunas
 - CA-16: Tarefa sem descrição
 - CA-17: Detalhe da tarefa numa janela estreita
+- CA-75: Voltar às tarefas no celular
 
 ## Dependências
 
