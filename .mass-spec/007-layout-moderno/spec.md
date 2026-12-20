@@ -72,7 +72,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 
 - Um item do breadcrumb que não cabe é cortado com reticências, e o nome completo fica no nome acessível.
 - As ações que vão para a barra do topo: **Nova tarefa**, em `/tasks`; **Editar** e **Excluir**, no detalhe da tarefa; **Convidar**, nas abas Membros e Convites, para quem pode convidar ([O que cada papel vê](../../docs/web/reference/organizacoes.md#o-que-cada-papel-vê)). No computador, o link "Voltar às tarefas" sai, porque o breadcrumb faz esse papel.
-- No celular, a barra continua como hoje: o botão do menu e o nome da organização ativa ([Shell](../../docs/web/reference/shell.md#partes-do-shell)). As ações vão para o alto do conteúdo, acima do título (gate final, Q-025); no detalhe da tarefa, como o breadcrumb não aparece no celular, o link "Voltar às tarefas" fica no alto do conteúdo, antes das ações, com área de toque de 44px (gate final, Q-025); **Nova tarefa** vira um botão flutuante no canto inferior direito da lista de tarefas.
+- No celular, a barra continua como hoje: o botão do menu e o nome da organização ativa ([Shell](../../docs/web/reference/shell.md#partes-do-shell)). As ações vão para o alto do conteúdo, acima do título (gate final, Q-025); como o breadcrumb não aparece no celular, toda página cujo breadcrumb começa numa seção com link ganha, no alto do conteúdo e antes das ações, um link de voltar para a seção, com uma seta para a esquerda antes do texto e área de toque de 44px: "Voltar às tarefas" em `/tasks/new` e no detalhe da tarefa, "Voltar às organizações" em `/organizations/new` e nas abas da organização; as páginas da conta, o Início e as listas não têm o link (gate final, Q-025 e Q-027); "Editar" e "Excluir", no detalhe da tarefa, têm 44px de altura no celular; **Nova tarefa** vira um botão flutuante no canto inferior direito da lista de tarefas.
 
 ### Largura por tipo de página
 
@@ -143,7 +143,7 @@ Levar o web de um layout de documento, numa coluna única de 768px, a um layout 
 
 ### Paleta ⌘K e atalhos
 
-- ⌘K no macOS e Ctrl+K nos outros sistemas abrem a paleta em toda página do shell, assim como o botão "Buscar ou executar…" do menu lateral, que mostra o atalho (Q-008).
+- ⌘K no macOS e Ctrl+K nos outros sistemas abrem a paleta em toda página do shell, assim como o botão "Buscar…" do menu lateral, que mostra o atalho, "⌘K" ou "Ctrl+K" (Q-008; o rótulo era "Buscar ou executar…" e foi encurtado no gate final, Q-027, para caber inteiro ao lado de "Ctrl+K"). "Buscando tarefas…", o erro da busca e "Nenhum resultado." são anunciados a leitor de tela.
 - Ao abrir, o foco vai para o campo. Esc fecha a paleta e devolve o foco a quem a abriu. Setas mudam a opção marcada, e Enter executa a marcada.
 - Sem texto, a paleta lista os grupos "Ir para" (Início, Tarefas, Membros, Convites para quem pode convidar, Conta) e "Ações" (Nova tarefa, Convidar pessoa para quem pode convidar, Trocar de organização…, Tema: Claro, Tema: Escuro, Tema: Sistema).
 - Com texto, a paleta filtra as páginas e as ações pelo nome e busca, nas tarefas da organização ativa, as que têm o texto no título: a mesma busca da lista de tarefas ([Tarefas](../../docs/web/reference/tarefas.md)). Mostra até 5 tarefas, no grupo "Tarefas".
@@ -557,9 +557,9 @@ Então a paleta abre com o foco no campo "Buscar tarefas, pessoas ou ações…"
 ### CA-44: Fechar a paleta devolve o foco
 
 ```gherkin
-Dado a paleta aberta pelo botão "Buscar ou executar…" do menu lateral
+Dado a paleta aberta pelo botão "Buscar…" do menu lateral
 Quando a conta aperta Esc
-Então a paleta fecha e o foco volta ao botão "Buscar ou executar…"
+Então a paleta fecha e o foco volta ao botão "Buscar…"
 ```
 
 ### CA-45: A paleta sem texto
@@ -803,8 +803,11 @@ Então cada cenário de CA-01 a CA-71, o CA-73, o CA-74 e o CA-75, que mostra um
 Dado a página de uma tarefa, numa janela de 390 de largura
 Quando a página carrega
 Então o link "Voltar às tarefas" aparece no alto do conteúdo, com pelo menos 44px de altura
-E ele leva a /tasks
-E numa janela de 1440 o link não aparece
+E ele tem uma seta para a esquerda antes do texto e leva a /tasks
+E "Editar" e "Excluir" têm pelo menos 44px de altura
+E /tasks/new mostra "Voltar às tarefas", e /organizations/new e a aba Membros de uma organização mostram "Voltar às organizações", que leva a /organizations
+E /tasks, /organizations, / e /account não mostram link de voltar
+E numa janela de 1440 nenhuma dessas páginas mostra o link
 ```
 
 ### CA-73: Enviar a foto pelo botão do avatar do cabeçalho

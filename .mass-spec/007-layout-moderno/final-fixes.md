@@ -25,3 +25,22 @@ Fluxo de entrega do repositório (`AGENTS.md` da raiz): `/simplify`, `/code-revi
 - Cards de configuração sem descrição nem dica (spec ajustada).
 - Cartão de primeiros passos não aparece sem JavaScript (spec ajustada; documentar no item 7).
 - Validação ao sair de um campo para um link, em todos os formulários.
+
+## Segunda rodada (Q-027)
+
+O verificador aceitou a rodada 03 (`reviews/round-03.md`) e levantou pontos que o usuário decidiu um a um (Q-027). O `spec.md` já traz o texto novo.
+
+### Código (apps/web) e documentação
+
+11. **"Editar" e "Excluir" com 44px no celular** na página da tarefa (`edit-task-link.tsx`, `delete-task.tsx`; hoje `size: 'lg'`, 36px). No computador ficam como estão. Coberto pelo CA-75.
+12. **Botão da paleta**: o rótulo passa a "Buscar…" e o atalho volta a "Ctrl+K" fora do macOS, no Kbd do estilo do Figma, como antes da rodada 03 ("⌘K" no macOS). Desfazer o Kbd estreito e o "Ctrl K". O nome acessível e os testes seguem o rótulo novo.
+13. **Seta no link de voltar**: `chevron-left` antes do texto, como nos frames de 390.
+14. **Link de voltar em todas as páginas com seção-mãe, no celular** (`spec.md`, Barra do topo, item do celular; CA-75). A regra sai do breadcrumb, num lugar só (o PageBar ou o que hoje rende as ações no celular), e não página a página: se o primeiro item do breadcrumb tem link e não é a página atual, o celular mostra "Voltar às tarefas" ou "Voltar às organizações" no alto do conteúdo, antes das ações. `/tasks/new`, `/tasks/<id>` (também em `?edit=1`), `/organizations/new`, as quatro abas da organização. Sem link em `/`, `/tasks`, `/organizations`, `/account` e abas. O `task-back-link.tsx` da rodada 03 dá lugar à regra geral.
+15. **"Nenhum resultado."** da paleta entra na região viva que já anuncia a busca e o erro.
+16. **Documentação**: `shell.md` (rótulo do botão, link de voltar no celular, anúncio), `tarefas.md`, `organizacoes.md`, `CHANGELOG.md`; onde a documentação cita "Buscar ou executar…" como o botão.
+
+### Figma
+
+17. **Botão da paleta**: no componente do menu lateral e nos frames, o rótulo do botão passa a "Buscar…"; desenhar a variante de fora do macOS com "Ctrl+K" na página Componentes.
+18. **Link de voltar a 390**: os frames de 390 de nova tarefa, nova organização e das abas da organização ganham o link ("Voltar às tarefas" / "Voltar às organizações"), com a seta, no alto do conteúdo, antes das ações, como já está nos frames do detalhe da tarefa. O frame `task-detail / edit / 390` fica com o link.
+19. **"Editar" e "Excluir" a 390** com 44px de altura nos frames do detalhe da tarefa, se ainda não tiverem.
