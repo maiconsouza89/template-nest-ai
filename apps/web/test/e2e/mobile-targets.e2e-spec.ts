@@ -121,6 +121,89 @@ test('CA-23: the controls of the tasks and of the tab Members are at least 44px 
   await expectTall(main(page).getByRole('listitem'), 'the item of a member');
 });
 
+test('CA-23: each field and each button of the forms of a task and of a new organization is at least 44px tall on a phone', async ({
+  page,
+}) => {
+  const { id } = await createTask({ title: 'Agendar reunião' });
+  await signInOnThePhone(page);
+  // The box of each control: the input, the button of a Select or of a
+  // date, and the buttons and links of the form.
+  const controls = (page: Page) =>
+    main(page)
+      .locator('form')
+      .locator(
+        '[data-slot="input"], [data-slot="select-trigger"], [data-slot="popover-trigger"], button, a',
+      );
+
+  for (const [path, count] of [
+    // Título, Status, Responsável, Prazo, Hora and Criar tarefa.
+    ['/tasks/new', 6],
+    // The same, Salvar and Cancelar.
+    [`/tasks/${id}?edit=1`, 7],
+    // Nome, Criar and Cancelar.
+    ['/organizations/new', 3],
+  ] as const) {
+    await page.goto(path);
+    await expect(main(page).locator('form')).toBeVisible();
+
+    await expect(controls(page).filter({ visible: true })).toHaveCount(count);
+    await expectTall(controls(page), path);
+  }
+
+  // On the computer, the heights of before.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tasks/new');
+  const title = main(page).getByRole('textbox', { name: 'Título' });
+  expect((await boxOf(title)).height).toBe(32);
+});
+
+test('the fields and the buttons of a dialog and of an alert dialog are 44px tall on a phone, and the close button takes a touch 44px wide', async ({
+  page,
+}) => {
+  await signInOnThePhone(page);
+  await page.goto(`/organizations/${ACME}/members`);
+  await main(page)
+    .getByRole('button', { name: 'Convidar', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog', { name: /^Convidar/ });
+  await expect(dialog).toBeVisible();
+  await animationsEnd(page);
+
+  await expectTall(
+    dialog.locator('[data-slot="input"], [data-slot="select-trigger"]'),
+    'the field',
+  );
+  await expectTall(
+    dialog.locator('[data-slot="dialog-footer"]').getByRole('button'),
+    'the button',
+  );
+  const close = dialog
+    .getByRole('button', { name: 'Fechar' })
+    .filter({ hasNot: page.locator('[data-slot="dialog-footer"] *') })
+    .last();
+  const box = await boxOf(close);
+  // 20px from the center: out of the 28px of the button, inside its 44px.
+  const hit = await page.evaluate(
+    ([x, y]) =>
+      document.elementFromPoint(x, y)?.closest('[data-slot="dialog-close"]')
+        ?.textContent,
+    [box.x + box.width / 2 + 20, box.y + box.height / 2 + 20] as const,
+  );
+  expect(hit).toBe('Fechar');
+
+  // And the buttons of an alert dialog: the deletion of a task.
+  const { id } = await createTask({ title: 'Agendar reunião' });
+  await page.goto(`/tasks/${id}`);
+  await main(page).getByRole('button', { name: 'Excluir' }).click();
+  const alert = page.getByRole('alertdialog');
+  await expect(alert).toBeVisible();
+  await animationsEnd(page);
+  await expectTall(
+    alert.locator('[data-slot="alert-dialog-footer"]').getByRole('button'),
+    'the button of the alert',
+  );
+});
+
 test('the tab Invitations has "⋯" and "Convidar" of 44px on a phone', async ({
   page,
 }) => {

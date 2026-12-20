@@ -69,7 +69,9 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                // Changed by hand, not by the CLI: on the phone, a touch
+                // 44px wide around the 28px of the button.
+                className="absolute top-2 right-2 max-md:after:absolute max-md:after:-inset-2"
                 size="icon-sm"
               />
             }
@@ -105,8 +107,10 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
+      // Changed by hand, not by the CLI: on the phone, each button 44px
+      // tall, to tap.
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 max-md:[&_a]:h-11 max-md:[&_button]:h-11 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

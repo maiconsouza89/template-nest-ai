@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { SearchIcon } from 'lucide-react';
-import { cn } from 'cn';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Empty,
@@ -38,9 +37,7 @@ function NoMemberFound({
       <EmptyContent>
         <Link
           href={membersPath(organizationId)}
-          // Merged: the border of `outline` overrides the transparent one
-          // of the base only through `cn`.
-          className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
+          className={buttonVariants({ variant: 'outline', size: 'lg' })}
         >
           Limpar busca
         </Link>

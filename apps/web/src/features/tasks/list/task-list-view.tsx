@@ -117,9 +117,7 @@ function NoTaskFound({ status, q, sort }: TaskListQuery) {
         <EmptyContent>
           <Link
             href={taskListPath({ status, sort })}
-            // Merged: the border of `outline` overrides the transparent one
-            // of the base only through `cn`.
-            className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
           >
             Limpar busca
           </Link>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
-import { cn } from 'cn';
+import { FormActions } from '@/components/form/form-actions';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -59,20 +59,21 @@ export function CreateOrganizationForm() {
           defaultValue={state.values.name}
         />
 
-        <div className="flex gap-2">
+        <FormActions>
           <Button type="submit" className="w-40" disabled={pending}>
             {pending && <Spinner />}
             Criar
           </Button>
           <Link
             href="/organizations"
-            // Merged: the border of `outline` overrides the transparent one
-            // of the base only through `cn`.
-            className={cn(buttonVariants({ variant: 'outline' }), 'w-40')}
+            className={buttonVariants({
+              variant: 'outline',
+              className: 'w-40',
+            })}
           >
             Cancelar
           </Link>
-        </div>
+        </FormActions>
       </FieldGroup>
     </form>
   );

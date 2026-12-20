@@ -3,6 +3,7 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { FormActions } from '@/components/form/form-actions';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
 import { FormTextarea } from '@/components/form/form-textarea';
@@ -129,7 +130,7 @@ export function EditTaskForm({
           }
         />
 
-        <div className="flex gap-2">
+        <FormActions>
           <Button
             type="submit"
             size="lg"
@@ -145,7 +146,7 @@ export function EditTaskForm({
           >
             Cancelar
           </Link>
-        </div>
+        </FormActions>
       </FieldGroup>
     </form>
   );

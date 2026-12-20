@@ -9,6 +9,7 @@ import {
   resetAuth,
   setApiState,
   signIn,
+  storeTheme,
   taskDescription,
   violationsOf,
 } from './support';
@@ -118,6 +119,28 @@ test.describe('the page of a task', () => {
     expect(panel.x).toBe(text.x);
     expect(await violationsOf(page)).toEqual([]);
   });
+});
+
+test('the outline buttons keep their border in the light theme: Editar, and Cancelar of the form', async ({
+  page,
+}) => {
+  await storeTheme(page, 'light');
+  await page.setViewportSize(DESKTOP);
+  const { id } = await createTask({ title: CONTRACT, createdAt: CREATED_AT });
+  await signIn(page);
+  /** The color of the border of `locator`: none would be transparent. */
+  const borderOf = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).borderTopColor);
+
+  await page.goto(`/tasks/${id}`);
+  const edit = main(page).getByRole('link', { name: 'Editar' });
+  await expect(edit).toBeVisible();
+  expect(await borderOf(edit)).not.toBe('rgba(0, 0, 0, 0)');
+
+  await edit.click();
+  const cancel = main(page).getByRole('link', { name: 'Cancelar' });
+  await expect(cancel).toBeVisible();
+  expect(await borderOf(cancel)).not.toBe('rgba(0, 0, 0, 0)');
 });
 
 test.describe('the way back to the section', () => {

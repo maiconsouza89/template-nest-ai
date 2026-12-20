@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { FormActions } from '@/components/form/form-actions';
 import { FormAlert } from '@/components/form/form-alert';
 import { FormField } from '@/components/form/form-field';
 import { FormTextarea } from '@/components/form/form-textarea';
@@ -107,10 +108,12 @@ export function CreateTaskForm({
           }
         />
 
-        <Button type="submit" className="self-start" disabled={pending}>
-          {pending && <Spinner />}
-          Criar tarefa
-        </Button>
+        <FormActions>
+          <Button type="submit" disabled={pending}>
+            {pending && <Spinner />}
+            Criar tarefa
+          </Button>
+        </FormActions>
       </FieldGroup>
     </form>
   );

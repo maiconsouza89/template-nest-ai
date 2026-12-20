@@ -31,7 +31,7 @@ describe('TaskHeader', () => {
     expect(heading.querySelector('b')).toBeNull();
   });
 
-  it('CA-03 has no way back to the list: the breadcrumb is it', () => {
+  it('has no way back to the list: the bar of the page has it', () => {
     render(<TaskHeader task={task('Escrever o relatório')} />);
 
     expect(

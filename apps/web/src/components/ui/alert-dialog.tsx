@@ -89,9 +89,10 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       // Template: with no fill, as the frame of the Figma. The muted of the
-      // CLI darkens the text of a destructive action below AA.
+      // CLI darkens the text of a destructive action below AA. And, on the
+      // phone, each button 44px tall, to tap.
       className={cn(
-        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
+        '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t p-4 max-md:[&_a]:h-11 max-md:[&_button]:h-11 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

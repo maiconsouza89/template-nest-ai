@@ -2,9 +2,9 @@ import { useId } from 'react';
 import { cn } from 'cn';
 
 // The fields of the card are 36px tall, and up to 360px wide; below `md`,
-// they are 44px tall, as the controls of every page on a phone.
+// 44px tall, as the `Field` makes every control on a phone.
 const CARD_FIELDS = [
-  '[&_[data-slot=input]]:h-11 [&_[data-slot=input-group]]:h-11 md:[&_[data-slot=input]]:h-9 md:[&_[data-slot=input-group]]:h-9',
+  'md:[&_[data-slot=input]]:h-9 md:[&_[data-slot=input-group]]:h-9',
   '[&_[data-slot=field]]:max-w-90',
 ].join(' ');
 
