@@ -216,7 +216,7 @@ Abaixo das tarefas, o botão **Carregar mais** acrescenta as 20 seguintes embaix
 
 ## Nova tarefa
 
-`/tasks/new` cria uma tarefa na organização ativa, por `POST /organizations/<id>/tasks`. A página tem a barra, com o breadcrumb **Tarefas** / "Nova tarefa", que volta à lista (no celular, o link **Voltar às tarefas**), e, na largura de um formulário, o título "Nova tarefa" e o formulário `create/create-task-form.tsx`, com o botão **Criar tarefa**. Chegam a ela o **Nova tarefa** da lista, **Criar a primeira tarefa**, do primeiro uso, e o atalho C da [paleta de comandos](shell.md#paleta-de-comandos). A etapa "Primeira tarefa" dos [primeiros passos](primeiros-passos.md) também cria uma tarefa, pela feature `onboarding`, sem passar por esta página.
+`/tasks/new` cria uma tarefa na organização ativa, por `POST /organizations/<id>/tasks`. A página tem a barra, com o breadcrumb **Tarefas** / "Nova tarefa", que volta à lista (no celular, o link **Voltar às tarefas**), e, na largura de um formulário, o título "Nova tarefa" e o formulário `create/create-task-form.tsx`, com o botão **Criar tarefa**. Chegam a ela o **Nova tarefa** da lista, **Criar a primeira tarefa**, do primeiro uso, e o atalho C da [paleta de comandos](shell.md#paleta-de-comandos). A etapa "Primeira tarefa" dos [primeiros passos](primeiros-passos.md) também cria uma tarefa, pela feature `onboarding`, sem passar por esta página. No celular, cada campo e o botão têm 44px de altura; no computador, 32px.
 
 | Campo | Controle | Mensagens |
 |---|---|---|
@@ -337,6 +337,7 @@ O `TaskSummaryView`, de `detail/task-summary.tsx`, mostra a tarefa em duas colun
 `/tasks/<id>?edit=1` mostra o formulário `edit/edit-task-form.tsx`, com o que a tarefa tem em cada campo, o botão **Salvar** e o link **Cancelar**. Os campos são os de [Nova tarefa](#nova-tarefa), com os mesmos componentes de `form/`. A ação é a `updateTaskAction`, por `PATCH /organizations/<id>/tasks/<id>`.
 
 - **Cancelar** é um link para `/tasks/<id>`: volta à leitura sem mudar nada.
+- **No celular, cada campo e cada botão tem 44px de altura,** como em `/tasks/new`: o `Field` dá a altura aos campos, e o `FormActions` aos botões; no computador, 32px nos campos e 36px nos botões.
 - **O responsável atual fica entre as opções**, mesmo quando a lista de membros não o traz, por ter sido recusada ou por ele estar além dos 100 primeiros: sem isso, salvar outro campo tiraria o responsável sem ninguém pedir.
 - **Sem a lista de membros, o formulário continua**, com "Sem responsável" e o responsável atual.
 - **O prazo chega no horário de Brasília**, com a Hora vazia quando é às 23:59.

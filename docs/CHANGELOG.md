@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-20 — Layout moderno: terceira rodada de correções do gate final
+
+Terceira rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda, e o computador fica como estava.
+
+- **Formulários e diálogos com 44px no celular.** Cada campo e cada botão dos formulários de `/tasks/new`, da edição da tarefa e de `/organizations/new`, e dos diálogos do shell, tem 44px de altura abaixo de 768px. A regra fica num lugar por tipo de controle: no `Field` do shadcn/ui, para os campos (o `input`, o grupo em volta de um, o botão de um `Select` e o de uma data); no `DialogFooter` e no `AlertDialogFooter`, para os botões dos diálogos; e no `FormActions`, componente novo de `src/components/form/`, para os botões do fim do formulário de uma página. O botão de fechar do canto de um diálogo ganha uma área de toque de 44px. Veja [Componentes](web/reference/componentes.md#o-que-o-template-mudou).
+- **A borda dos botões `outline` no tema Claro.** O `buttonVariants` passa as classes pelo `cn()`, e os links com a cara de botão, como **Editar**, **Cancelar** da edição da tarefa e o da organização não encontrada, voltam a ter a borda. Veja [Componentes](web/reference/componentes.md#o-que-o-template-mudou).
+- **Testes.** O e2e do CA-23 ganha os formulários de tarefa e de organização a 390, e outro confere os campos, os botões e o botão de fechar de um diálogo; um e2e confere a borda de **Editar** e **Cancelar** no tema Claro, e um unitário, a fusão do `buttonVariants`. O unitário do `TaskHeader` deixa de citar o CA-03.
+
+Documentos: [Componentes](web/reference/componentes.md) · [Shell](web/reference/shell.md) · [Tarefas no web](web/reference/tarefas.md) · [Organizações no web](web/reference/organizacoes.md)
+
 ### 2026-12-20 — Layout moderno: segunda rodada de correções do gate final
 
 Segunda rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda.

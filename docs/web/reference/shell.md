@@ -80,7 +80,6 @@ No computador, a barra fica no alto do painel, com uma linha embaixo: o botão q
 - **Um item que não cabe é cortado com reticências.** A seção nunca é cortada; o nome de uma organização fica inteiro enquanto cabe e cede a largura antes do nome da página.
 - **O breadcrumb é uma navegação** com o nome "Trilha de navegação".
 
-
 ### Link de voltar no celular
 
 No celular, o `PageBar` mostra no alto do conteúdo, antes da linha das ações, um link de voltar à seção, quando o primeiro item do breadcrumb tem link, traz o texto do link (`back`, no `Crumb`) e a página fica abaixo dele. O link tem a seta `chevron-left` antes do texto e 44px de altura, e some a partir de 768px (`md`), onde o breadcrumb volta.
@@ -191,7 +190,7 @@ Abaixo de 768px de largura (`MOBILE_QUERY`, de `src/hooks/use-mobile.ts`), o men
 - **Escolher um link no painel navega e fecha o painel.** Qualquer outra navegação também o fecha, como um redirect (`CloseMenuOnNavigation`).
 - **O botão da paleta, no painel, fecha o painel** e abre a paleta; fechá-la devolve o foco ao botão da barra do celular.
 - **O cookie não vale no celular:** o painel começa fechado em toda página, recolhido ou não o menu do computador.
-- **Os controles têm pelo menos 44px de altura,** como o botão da barra, as ações da barra da página e os botões dos cards.
+- **Os controles têm pelo menos 44px de altura,** como o botão da barra, as ações da barra da página, os botões dos cards e os campos e os botões dos formulários e dos diálogos ([Componentes](componentes.md#o-que-o-template-mudou), `field.tsx` e `dialog.tsx`; `FormActions`). O computador fica com as alturas de antes.
 
 ## Paleta de comandos
 

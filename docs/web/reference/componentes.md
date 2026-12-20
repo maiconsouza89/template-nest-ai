@@ -48,6 +48,7 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 |---|---|---|
 | `button.tsx` | Na variante `default`, `hover:bg-primary/90`, e não os 80% da CLI | Com os 80%, o texto do botão primário em hover fica em 4,15:1 no tema Claro, abaixo do AA; com os 90%, 5,14:1 no Claro e 6,28:1 no Escuro. |
 | `button.tsx` | Na variante `destructive`, no tema Escuro, o texto em hover 35% mais perto do `foreground` (`dark:hover:text-[color-mix(in_oklch,var(--destructive),var(--foreground)_35%)]`) | Com o preenchimento de 30% do hover, o texto ficava abaixo do AA sobre um cartão (3,89:1) e sobre um diálogo (3,48:1); com o texto mais claro, 4,9:1 sobre o diálogo. Vale para todo botão destrutivo: os das Zonas de perigo da conta e das organizações e o de excluir uma tarefa. |
+| `button.tsx` | O `buttonVariants` passa as classes pelo `cn()`, como o `Button` já fazia | Sem a fusão, um link com a cara de botão (`buttonVariants({ variant: 'outline' })`) ficava com a `border-transparent` da base e a `border-border` da variante, e a primeira vinha depois no CSS: no tema Claro, **Editar**, **Cancelar** da edição da tarefa e o link da organização não encontrada ficavam sem borda. |
 | `globals.css` | Os tokens do preset trocados pelos do Figma, nos dois temas, e a variante `dark` própria | O web segue o Figma, e o tema Sistema é CSS; veja [Tema](tema.md). |
 | `layout.tsx` da raiz | A Geist e a Geist Mono por `next/font/google`, que baixa os arquivos no build e os serve do próprio web, sem pedido do navegador ao Google | As fontes do Figma. O `next build` precisa de rede para baixá-las. |
 | `spinner.tsx` | `aria-label="Carregando"` | Texto em pt-BR. |
@@ -61,6 +62,9 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 | `alert-dialog.tsx` | O `AlertDialogFooter` sem preenchimento: saiu o fundo `muted` da CLI | É o frame do Figma, e o fundo `muted` escurecia o texto de uma ação destrutiva abaixo do contraste AA. |
 | `alert-dialog.tsx` | No `AlertDialogAction` com `variant="destructive"`, `dark:bg-destructive/10` | No tema Escuro, os 20% do `Button`, sobre o fundo do diálogo, deixam o texto abaixo do AA; os 10% são os do frame. |
 | `alert-dialog.tsx` | O `AlertDialogContent` centralizado pelas margens, como o `DialogContent` | Para os dois diálogos ficarem iguais. Nenhum diálogo de alerta tem um `Select` hoje; um que passe a ter não abre a lista deslocada. |
+| `field.tsx` | No `Field`, no celular, o controle com 44px de altura: o `input`, o grupo em volta de um (`input-group`), o botão de um `Select` e o de uma data (`popover-trigger`) | Os controles das páginas do shell têm pelo menos 44px no celular. O `Field` envolve todo campo, de página ou de diálogo: é a regra num lugar só. No computador, as alturas da CLI. |
+| `dialog.tsx`, `alert-dialog.tsx` | No `DialogFooter` e no `AlertDialogFooter`, no celular, cada botão e cada link com 44px de altura | Pelo mesmo motivo, nos botões de todo diálogo. |
+| `dialog.tsx` | No botão de fechar do canto, no celular, uma área de toque de 44px em volta dos 28px (`after:-inset-2`) | O botão continua com o tamanho do Figma, e o toque o alcança como o dos outros controles. |
 | `sheet.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
 | `sidebar.tsx` | Os textos em pt-BR: o título do painel do celular, "Menu lateral", a descrição, "A navegação do app.", e o nome do `SidebarTrigger` e do `SidebarRail`, "Recolher ou abrir o menu lateral" | Texto em pt-BR. |
 | `sidebar.tsx` | O cookie `sidebar_state` com validade de 1 ano, e não de 7 dias, e com `SameSite=Lax` | O estado recolhido é uma preferência lembrada entre visitas; veja [Shell](shell.md#o-estado-lembrado). |
@@ -338,6 +342,7 @@ Os formulários de login e de cadastro, `login/login-form.tsx` e `register/regis
 |---|---|
 | `src/lib/form/use-field-checks.ts` | O hook `useFieldChecks()`: junta os erros que a Server Action devolveu aos que o navegador confere, e devolve as props de cada campo, as linhas do alerta e o `onSubmit`. Confere `<input>`, `<textarea>` e `<select>`. Todo campo é `required`, menos os da opção `optional`, que o formulário pode enviar vazios. |
 | `src/components/form/field-frame.tsx` | `FieldFrame`: o que todo campo tem em volta do controle, qualquer que ele seja: o rótulo, a descrição e o erro, e o `id`, o `aria-invalid` e o `aria-describedby` que o controle recebe. A prop `labelEnd` põe um elemento na linha do rótulo, à direita, como o link **Esqueci a senha** do login. |
+| `src/components/form/form-actions.tsx` | `FormActions`: os botões do fim do formulário de uma página, lado a lado, com 44px de altura no celular. |
 | `src/components/form/form-field.tsx` | `FormField`: um campo com um `<input>`, sobre o `FieldFrame`; com `type="password"`, o [`PasswordInput`](#mostrar-a-senha). |
 | `src/components/form/password-input.tsx` | `PasswordInput`: o campo de senha com o botão de mostrar a senha. |
 | `src/components/form/form-textarea.tsx` | `FormTextarea`: um campo com um `<textarea>`, o `Textarea` do shadcn/ui. |

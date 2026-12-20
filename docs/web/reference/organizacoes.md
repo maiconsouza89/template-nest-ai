@@ -85,7 +85,7 @@ A tabela é o `OrganizationTable`, de `list/organization-table.tsx`:
 
 ## Criar organização
 
-`/organizations/new` cria uma organização de que a conta é proprietária, por `POST /organizations`. Quem não é membro de nenhuma organização, como quem saiu da única que tinha, chega a ela pelo botão da lista vazia. A barra da página tem o breadcrumb "Organizações / Criar organização", o primeiro com o link para a lista, que no celular vira o link **Voltar às organizações** no alto do conteúdo, e o corpo, na largura de formulário, até 760px, tem o título "Criar organização" e o formulário `create/create-organization-form.tsx`, com o campo vazio, o botão **Criar** e o link **Cancelar**, que volta a `/organizations`.
+`/organizations/new` cria uma organização de que a conta é proprietária, por `POST /organizations`. Quem não é membro de nenhuma organização, como quem saiu da única que tinha, chega a ela pelo botão da lista vazia. A barra da página tem o breadcrumb "Organizações / Criar organização", o primeiro com o link para a lista, que no celular vira o link **Voltar às organizações** no alto do conteúdo, e o corpo, na largura de formulário, até 760px, tem o título "Criar organização" e o formulário `create/create-organization-form.tsx`, com o campo vazio, o botão **Criar** e o link **Cancelar**, que volta a `/organizations`. No celular, o campo, **Criar** e **Cancelar** têm 44px de altura; no computador, 32px.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
