@@ -1,5 +1,6 @@
 import { CircleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
+import { ALERT_LINK } from '@/components/feedback/alert-link';
 import { NoticeToast } from '@/components/feedback/notice-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
@@ -114,7 +115,9 @@ export async function OrganizationNotice({
       <AlertTitle>{notice.text}</AlertTitle>
       {notice.unverified && (
         <AlertDescription>
-          <Link href="/account">Ir para a conta</Link>
+          <Link href="/account" className={ALERT_LINK}>
+            Ir para a conta
+          </Link>
         </AlertDescription>
       )}
     </Alert>

@@ -6,7 +6,6 @@ import {
   SearchIcon,
   UserPlusIcon,
 } from 'lucide-react';
-import { cn } from 'cn';
 import { NoticeToast } from '@/components/feedback/notice-toast';
 import { PageBar } from '@/components/layout/page-bar';
 import { PageBody } from '@/components/layout/page-body';
@@ -27,7 +26,6 @@ import { taskCrumbs } from '../task-page';
 import type { TaskCounts } from './count-tasks.api';
 import type { TaskPage } from './list-tasks.api';
 import { TaskListItems } from './task-list-items';
-import { CONTROL_HEIGHT } from './task-list-look';
 import type { TaskListNotice } from './task-list-notice';
 import { type TaskListQuery, taskListPath } from './task-list-query';
 import { TaskSearch } from './task-search';
@@ -76,21 +74,18 @@ const FLOATING =
  */
 export function NewTaskLink({
   floating = false,
-  className,
   children = 'Nova tarefa',
 }: {
   floating?: boolean;
-  className?: string;
   children?: React.ReactNode;
 }) {
   return (
     <Link
       href="/tasks/new"
-      className={cn(
-        buttonVariants({ size: 'lg' }),
-        floating && FLOATING,
-        className,
-      )}
+      className={buttonVariants({
+        size: 'lg',
+        className: floating && FLOATING,
+      })}
     >
       <PlusIcon data-icon="inline-start" />
       {children}
@@ -152,16 +147,11 @@ function FirstUse({
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="flex-row flex-wrap justify-center max-md:max-w-none">
-        <NewTaskLink className={CONTROL_HEIGHT}>
-          Criar a primeira tarefa
-        </NewTaskLink>
+        <NewTaskLink>Criar a primeira tarefa</NewTaskLink>
         {canInvite && (
           <Link
             href={organizationTabPath(organizationId, 'members')}
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'lg' }),
-              CONTROL_HEIGHT,
-            )}
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
           >
             <UserPlusIcon data-icon="inline-start" />
             Convidar o time

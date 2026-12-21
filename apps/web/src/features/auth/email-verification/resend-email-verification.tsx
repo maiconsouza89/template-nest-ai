@@ -15,7 +15,8 @@ const LOOKS = {
     // Not the muted text of the alert: the button would look disabled.
     form: 'flex flex-col items-start gap-2 text-foreground',
     size: 'sm',
-    button: undefined,
+    // 44px tall on the phone, to tap, as every button of the shell.
+    button: 'max-md:h-11',
   },
   'below-alert': {
     form: 'flex flex-col gap-2',

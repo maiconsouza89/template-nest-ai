@@ -10,7 +10,8 @@ export function NoOrganization() {
       </p>
       <Link
         href="/organizations/new"
-        className={`self-start ${buttonVariants()}`}
+        // 44px tall on the phone, to tap.
+        className={buttonVariants({ className: 'self-start max-md:h-11' })}
       >
         Criar organização
       </Link>

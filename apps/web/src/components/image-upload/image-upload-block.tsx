@@ -75,7 +75,7 @@ const NO_JAVASCRIPT =
 // both themes: 28px on the computer; 32px on a phone, with a touch area of
 // 44px around it.
 const AVATAR_BUTTON =
-  'absolute right-0 bottom-0 size-8 rounded-full bg-background after:absolute after:-inset-1.5 md:size-7 md:after:hidden dark:bg-background dark:hover:bg-muted';
+  'absolute right-0 bottom-0 size-8 rounded-full bg-background after:absolute after:-inset-[7px] md:size-7 md:after:hidden dark:bg-background dark:hover:bg-muted';
 
 /**
  * The image of the header of an area, in two cells of its grid
@@ -179,7 +179,7 @@ function ImageCells({
                 <DropdownMenuContent
                   container={cell}
                   align="start"
-                  className="w-auto min-w-40 max-md:[&_[role=menuitem]]:min-h-11"
+                  className="w-auto min-w-40"
                 >
                   <DropdownMenuItem onClick={pick}>
                     {labels.change}

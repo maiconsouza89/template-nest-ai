@@ -16,16 +16,17 @@ import {
   openAvatarMenu,
   openOtherSession,
   openTasks,
+  phoneMenuButton,
   resetAuth,
   setApiState,
   setPhoto,
-  signIn,
+  signInOnThePhone,
+  unverifyEmail,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
 test.describe.configure({ mode: 'serial' });
 
-const PHONE = { width: 390, height: 844 };
 const ACME = FAKE_ORGANIZATION.id;
 const CAIO = 'caio@example.com';
 
@@ -43,11 +44,6 @@ const searchField = (page: Page, name: string) =>
     .locator('[data-slot="input-group"]')
     .filter({ has: page.getByRole('searchbox', { name }) });
 
-// The bar of the phone, the only banner: each page has its own bar on the
-// computer.
-const menuButton = (page: Page) =>
-  page.getByRole('banner').getByRole('button', { name: 'Abrir menu' });
-
 /** Expects each of `locator` in sight at least 44px tall, and one at least. */
 async function expectTall(locator: Locator, what: string) {
   const visible = locator.filter({ visible: true });
@@ -59,13 +55,6 @@ async function expectTall(locator: Locator, what: string) {
   }
 }
 
-/** Signs ana in, and makes the window the one of a phone. */
-async function signInOnThePhone(page: Page) {
-  await signIn(page);
-  // After the login: on a phone, the sidebar it checks is closed.
-  await page.setViewportSize(PHONE);
-}
-
 test('CA-23: the controls of the tasks and of the tab Members are at least 44px tall on a phone', async ({
   page,
 }) => {
@@ -75,7 +64,7 @@ test('CA-23: the controls of the tasks and of the tab Members are at least 44px 
   await signInOnThePhone(page);
 
   await openTasks(page);
-  await expectTall(menuButton(page), 'the button of the menu');
+  await expectTall(phoneMenuButton(page), 'the button of the menu');
   await expectTall(
     main(page)
       .getByRole('navigation', { name: 'Status das tarefas' })
@@ -98,7 +87,7 @@ test('CA-23: the controls of the tasks and of the tab Members are at least 44px 
   await expectTall(main(page).getByRole('listitem'), 'the item of a task');
 
   await page.goto(`/organizations/${ACME}/members`);
-  await expectTall(menuButton(page), 'the button of the menu');
+  await expectTall(phoneMenuButton(page), 'the button of the menu');
   await expectTall(
     main(page)
       .getByRole('navigation', { name: 'Seções da organização' })
@@ -201,6 +190,54 @@ test('the fields and the buttons of a dialog and of an alert dialog are 44px tal
   await expectTall(
     alert.locator('[data-slot="alert-dialog-footer"]').getByRole('button'),
     'the button of the alert',
+  );
+});
+
+test('"Reenviar" of the notice of an email not confirmed is 44px tall on a phone', async ({
+  page,
+}) => {
+  await unverifyEmail(ANA);
+  await signInOnThePhone(page);
+  await page.goto('/account');
+
+  await expectTall(
+    main(page).getByRole('button', { name: 'Reenviar' }),
+    'Reenviar',
+  );
+});
+
+test('the list of the organizations on a phone: "Criar organização" of 44px, and the whole item opens its organization', async ({
+  page,
+}) => {
+  await signInOnThePhone(page);
+  await page.goto('/organizations');
+
+  await expectTall(
+    main(page).getByRole('link', { name: 'Criar organização' }),
+    'Criar organização',
+  );
+  const item = main(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: 'Acme' }) });
+  // Still one link in the item: the name.
+  await expect(item.getByRole('link')).toHaveCount(1);
+  await expectTall(item, 'the item');
+  // The line of the role and the members, away from the name.
+  const box = await boxOf(item.getByText(/membros?$/));
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+  await expect(page).toHaveURL(`/organizations/${ACME}`);
+});
+
+test('"Ver suas organizações" of an organization not found is 44px tall on a phone', async ({
+  page,
+}) => {
+  await signInOnThePhone(page);
+  await page.goto('/organizations/0198c0de-0000-7000-8000-0000000000ff');
+
+  await expectTall(
+    main(page).getByRole('link', { name: 'Ver suas organizações' }),
+    'Ver suas organizações',
   );
 });
 

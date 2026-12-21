@@ -123,9 +123,10 @@ function OnlyOwnerDialog({ organization }: LeaveProps) {
         </DialogHeader>
         <a
           href={`#${TRANSFER_CARD_ID}`}
-          // A link, not the Close of the dialog: that one is a button.
+          // A link, not the Close of the dialog: that one is a button. 44px
+          // tall on the phone, to tap.
           onClick={() => setOpen(false)}
-          className="self-start font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center self-start font-medium text-primary underline-offset-4 hover:underline max-md:h-11"
         >
           Transferir a propriedade
         </a>

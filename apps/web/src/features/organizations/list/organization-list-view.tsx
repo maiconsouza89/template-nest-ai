@@ -13,10 +13,13 @@ import {
 import type { OrganizationPage } from './list-organizations.api';
 import { OrganizationListItems } from './organization-list-items';
 
-/** The link to the creation of an organization, a button. */
+/** The link to the creation of an organization, a button, 44px tall on the phone. */
 export function NewOrganizationLink() {
   return (
-    <Link href="/organizations/new" className={buttonVariants({ size: 'lg' })}>
+    <Link
+      href="/organizations/new"
+      className={buttonVariants({ size: 'lg', className: 'max-md:h-11' })}
+    >
       <PlusIcon data-icon="inline-start" />
       Criar organização
     </Link>

@@ -10,7 +10,11 @@ export default function TaskNotFound() {
       <p className="text-muted-foreground">
         Ela não existe ou não é da organização ativa.
       </p>
-      <Link href="/tasks" className="self-start underline">
+      {/* 44px tall on the phone, to tap. */}
+      <Link
+        href="/tasks"
+        className="inline-flex items-center self-start underline max-md:h-11"
+      >
         Ver as tarefas
       </Link>
     </TaskPagePlaceholder>

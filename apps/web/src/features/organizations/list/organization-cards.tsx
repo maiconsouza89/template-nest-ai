@@ -8,8 +8,8 @@ const memberCountLabel = (count: number) =>
 
 /**
  * The organizations in sight, as the phone shows them: an item of two lines
- * each, the avatar, the name and "Ativa" on the first, the role and how many
- * members on the second.
+ * each, the whole of it opening the organization: the avatar, the name and
+ * "Ativa" on the first, the role and how many members on the second.
  */
 export function OrganizationCards({
   organizations,
@@ -23,11 +23,12 @@ export function OrganizationCards({
       {organizations.map((organization) => (
         <li
           key={organization.id}
-          className="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
+          className="relative flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
         >
           <OrganizationName
             organization={organization}
             active={organization.id === activeId}
+            stretched
           />
           <div className="flex items-center gap-2">
             <Badge variant="outline">{roleBadgeLabel(organization.role)}</Badge>

@@ -117,7 +117,7 @@ function InviteForm({ organization, tab }: InviteDialogProps) {
 export function InviteDialogButton(props: InviteDialogProps) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="lg" className="max-md:h-11" />}>
+      <DialogTrigger render={<Button size="lg" />}>
         <PlusIcon data-icon="inline-start" />
         Convidar
       </DialogTrigger>

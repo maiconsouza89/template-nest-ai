@@ -1054,3 +1054,23 @@ export async function chooseImageFrom(
   }
   await (await chooser).setFiles(file);
 }
+
+// ── the phone (007-layout-moderno) ─────────────────────────────────────────
+
+/** The window of a phone. */
+export const PHONE = { width: 390, height: 844 };
+
+/** The button of the bar of the phone that opens the menu, the only banner. */
+export const phoneMenuButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Abrir menu' });
+
+/** The drawer of the menu, on the phone. */
+export const menuDrawer = (page: Page) =>
+  page.getByRole('dialog', { name: 'Menu lateral' });
+
+/** Signs `account` in, on the computer, and makes the window a phone. */
+export async function signInOnThePhone(page: Page, account: string = ANA) {
+  await signIn(page, account);
+  // After the login: on a phone, the sidebar it checks is closed.
+  await page.setViewportSize(PHONE);
+}

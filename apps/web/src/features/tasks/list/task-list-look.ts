@@ -1,14 +1,9 @@
 // The classes the parts of the list of the tasks share.
 
-/**
- * The link of a task, in the table and in the list: its `::after` covers
- * the row or the item, the nearest box with `relative`, so a click anywhere
- * on it opens the task, also without JavaScript and in another tab, and the
- * ring of its focus goes around the whole of it. Still the only link there,
- * for the keyboard and the screen reader.
- */
-export const TASK_LINK =
-  'font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset';
+import { STRETCHED_LINK } from '@/components/navigation/stretched-link';
+
+/** The link of a task, in the table and in the list: the whole row or item opens it. */
+export const TASK_LINK = `font-medium ${STRETCHED_LINK}`;
 
 /** What has a tooltip in a row, above its link, for the pointer to reach it. */
 export const ABOVE_TASK_LINK = 'relative z-10';

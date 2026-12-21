@@ -70,8 +70,9 @@ function DialogContent({
               <Button
                 variant="ghost"
                 // Changed by hand, not by the CLI: on the phone, a touch
-                // 44px wide around the 28px of the button.
-                className="absolute top-2 right-2 max-md:after:absolute max-md:after:-inset-2"
+                // 44px wide around the 28px of the button: 9px around its
+                // padding box, inside the border of 1px.
+                className="absolute top-2 right-2 max-md:after:absolute max-md:after:-inset-[9px]"
                 size="icon-sm"
               />
             }

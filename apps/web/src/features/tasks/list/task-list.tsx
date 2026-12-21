@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { CircleAlertIcon } from 'lucide-react';
+import { ALERT_LINK } from '@/components/feedback/alert-link';
 import { PageBar } from '@/components/layout/page-bar';
 import { PageBody } from '@/components/layout/page-body';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -113,7 +114,9 @@ export async function TaskList({
           <CircleAlertIcon />
           <AlertTitle>Confirme seu email para ver as tarefas.</AlertTitle>
           <AlertDescription>
-            <Link href="/account">Ir para a conta</Link>
+            <Link href="/account" className={ALERT_LINK}>
+              Ir para a conta
+            </Link>
           </AlertDescription>
         </Alert>
       </WithoutList>
