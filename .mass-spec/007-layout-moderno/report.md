@@ -22,7 +22,16 @@ O verificador aceitou a rodada 04 e trouxe dois achados de antes dela, que o usu
 - comparou no navegador, controle a controle, o build do `8bc04d21` com o do `c959e0df`, a 390 e a 1440, nos dois temas: 17 páginas do shell, onze diálogos, a paleta e as páginas de conta;
 - rodou a regressão completa sem cache, com todos os checks saindo com 0.
 
-Os 27 cenários ficaram atendidos, mas a rodada 05 rejeitou o item 20 de `final-fixes.md` como parcial: o **Reenviar** do aviso "Confirme seu email", na aba Perfil, tem 28px no celular (veja O que revisar).
+Os 27 cenários ficaram atendidos, mas a rodada 05 rejeitou o item 20 de `final-fixes.md` como parcial: o **Reenviar** do aviso "Confirme seu email", na aba Perfil, tinha 28px no celular (veja O que revisar).
+
+A quarta leva (Q-029) está nos commits `951131b4`, `5a862a18` e `12b4a922`, e num ajuste no Figma. A rodada 06 (`reviews/round-06.md`), também fora do loop do CLI, a conferiu no `12b4a922`:
+
+- rodou os cenários tocados ou expostos às regras novas de `src/components/ui/`, ao `STRETCHED_LINK` e ao `EmptyContent`: CA-11, CA-23 a CA-25, CA-32 a CA-37, CA-44, CA-67, CA-69 e CA-72 a CA-74;
+- provou que a varredura nova falha: com um item do menu lateral de 32px e dois controles de 36px introduzidos numa worktree, ela saiu com 1 e listou os cinco;
+- mediu por conta própria, com teste de acerto, 70 estados a 390 e a 767 e 69 a 768, 1024 e 1440, no build do `c959e0df` e no do `12b4a922`;
+- rodou a regressão completa sem cache, com o e2e do web duas vezes, e todos os checks saíram com 0.
+
+Os 16 cenários e os itens 23 a 25 ficaram atendidos, e o computador não mudou: nenhuma diferença em 69 estados, a 768, 1024 e 1440. Mas a rodada 06 rejeitou o item 26 como parcial. O controle deslizante do zoom dos diálogos de recorte da foto e do logo tem 4px de trilho e 12px de polegar no celular, e a varredura não o mediu nem o listou (veja O que revisar).
 
 | Cenário | Task | Resultado | Evidência |
 |---|---|---|---|
@@ -36,7 +45,7 @@ Os 27 cenários ficaram atendidos, mas a rodada 05 rejeitou o item 20 de `final-
 | CA-08 | [`02-shell`](tasks/02-shell/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-08.md` |
 | CA-09 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-09.md` |
 | CA-10 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-10.md` |
-| CA-11 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e com o passo novo (célula Prazo, nome e avatar do Responsável, avatar do Autor; tooltip no hover e no foco) rodado no `9f87106b` (rodada 03) | `evidence/CA-11.md` |
+| CA-11 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e do `tasks-layout` rodado de novo no `12b4a922` (rodada 06); o `TASK_LINK` sobre o `STRETCHED_LINK`, com as mesmas classes | `evidence/CA-11.md` |
 | CA-12 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-12.md` |
 | CA-13 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-13.md` |
 | CA-14 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-14.md` |
@@ -48,28 +57,28 @@ Os 27 cenários ficaram atendidos, mas a rodada 05 rejeitou o item 20 de `final-
 | CA-20 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05) | `evidence/CA-20.md` |
 | CA-21 | [`02-shell`](tasks/02-shell/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-21.md` |
 | CA-22 | [`02-shell`](tasks/02-shell/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-22.md` |
-| CA-23 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: `mobile-targets.e2e-spec.ts` inteiro (6 testes) no `c959e0df` (rodada 05), com o passo novo: a 390, cada campo e botão de `/tasks/new`, da edição e de `/organizations/new` com 44px, e a 1440 as alturas de antes; conferido à parte contra o build do `8bc04d21`, com os onze diálogos e as etapas dos primeiros passos | `evidence/CA-23.md` |
-| CA-24 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `8bc04d21` (rodada 04) | `evidence/CA-24.md` |
-| CA-25 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); o botão flutuante com as mesmas classes e a mesma caixa | `evidence/CA-25.md` |
+| CA-23 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: `mobile-targets.e2e-spec.ts` (9 testes) e `mobile-sweep.e2e-spec.ts` (5) no `12b4a922` (rodada 06); a varredura falha com um controle de 32px ou 36px introduzido; conferido à parte, com teste de acerto, contra o build do `c959e0df` a 390, 767, 768, 1024 e 1440: só as mudanças esperadas no celular e nenhuma no computador. Abaixo de 44px sem isenção no shell resta o controle deslizante dos diálogos de recorte (item 26, parcial) | `evidence/CA-23.md` |
+| CA-24 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-24.md` |
+| CA-25 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); o `NewTaskLink` sem `className`, com a mesma caixa | `evidence/CA-25.md` |
 | CA-26 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-26.md` |
 | CA-27 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-27.md` |
 | CA-28 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-28.md` |
 | CA-29 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-29.md` |
 | CA-30 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-30.md` |
 | CA-31 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-31.md` |
-| CA-32 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-32.md` |
-| CA-33 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-33.md` |
-| CA-34 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-34.md` |
-| CA-35 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05); as páginas de conta sem diferença antes e depois do `Field` de 44px | `evidence/CA-35.md` |
-| CA-36 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-36.md` |
-| CA-37 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-37.md` |
+| CA-32 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); o botão de mostrar a senha com toque de 44px no celular | `evidence/CA-32.md` |
+| CA-33 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-33.md` |
+| CA-34 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-34.md` |
+| CA-35 | [`03-paginas-de-conta`](tasks/03-paginas-de-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-35.md` |
+| CA-36 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); os botões com 44px pelo `EmptyContent` no celular e 36px no computador | `evidence/CA-36.md` |
+| CA-37 | [`04-tarefas-lista`](tasks/04-tarefas-lista/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-37.md` |
 | CA-38 | [`06-toasts`](tasks/06-toasts/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-38.md` |
 | CA-39 | [`06-toasts`](tasks/06-toasts/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-39.md` |
 | CA-40 | [`06-toasts`](tasks/06-toasts/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-40.md` |
 | CA-41 | [`06-toasts`](tasks/06-toasts/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-41.md` |
 | CA-42 | [`06-toasts`](tasks/06-toasts/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-42.md` |
 | CA-43 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-43.md` |
-| CA-44 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: e2e rodado de novo no `8bc04d21` (rodada 04): o botão "Buscar…" inteiro, com "⌘K" no macOS e "Ctrl+K" fora dele, e com o menu recolhido | `evidence/CA-44.md` |
+| CA-44 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06): "Buscar…" inteiro, com 44px no celular e 36px no computador | `evidence/CA-44.md` |
 | CA-45 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-45.md` |
 | CA-46 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-46.md` |
 | CA-47 | [`08-paleta`](tasks/08-paleta/report.md) | atendido: e2e e unitários rodados de novo no `8bc04d21` (rodada 04); "Buscando tarefas…", "Nenhum resultado." e o erro anunciados no `role="status"`, sem repetir a cada tecla | `evidence/CA-47.md` |
@@ -92,14 +101,14 @@ Os 27 cenários ficaram atendidos, mas a rodada 05 rejeitou o item 20 de `final-
 | CA-64 | [`09-primeiros-passos`](tasks/09-primeiros-passos/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05) | `evidence/CA-64.md` |
 | CA-65 | [`09-primeiros-passos`](tasks/09-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-65.md` |
 | CA-66 | [`09-primeiros-passos`](tasks/09-primeiros-passos/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05) | `evidence/CA-66.md` |
-| CA-67 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-67.md` |
+| CA-67 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); o cartão visível na gaveta de 844 com os itens de 44px | `evidence/CA-67.md` |
 | CA-68 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-68.md` |
-| CA-69 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-69.md` |
+| CA-69 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06) | `evidence/CA-69.md` |
 | CA-70 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-70.md` |
 | CA-71 | [`10-cartao-primeiros-passos`](tasks/10-cartao-primeiros-passos/report.md) | atendido: teste do cenário rodado de novo no `6ea6705e` | `evidence/CA-71.md` |
-| CA-72 | [`01-design`](tasks/01-design/report.md) | atendido: `check_ca72_r02.py` no `6ea6705e`; na rodada 03, os frames de 390 do CA-75 e das ações, a barra de 48px e os nomes únicos, pelo `check_r03.py`; na rodada 04, o `CommandTrigger` com `os=macos` e `os=other`, o link de voltar e as ações de 44px nos 14 frames de 390 abaixo de uma seção, 159 e 63 frames sem nome repetido, pelo `check_r04.py` sobre o metadata do Figma | `evidence/CA-72.md` |
-| CA-73 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05) | `evidence/CA-73.md` |
-| CA-74 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: e2e rodado de novo no `c959e0df` (rodada 05) | `evidence/CA-74.md` |
+| CA-72 | [`01-design`](tasks/01-design/report.md) | atendido: `check_ca72_r02.py` no `6ea6705e`; na rodada 03, os frames de 390 do CA-75 e das ações, a barra de 48px e os nomes únicos, pelo `check_r03.py`; na rodada 04, o `CommandTrigger` com `os=macos` e `os=other`, o link de voltar e as ações de 44px nos 14 frames de 390 abaixo de uma seção, 159 e 63 frames sem nome repetido, pelo `check_r04.py` sobre o metadata do Figma; na rodada 06, o `CreateOrganizationLink` de 180×44 no frame `organizations-list / default / 390` e os 63 frames de `22:6` sem nome repetido, pelo MCP do Figma | `evidence/CA-72.md` |
+| CA-73 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); o botão da foto com toque de 44px | `evidence/CA-73.md` |
+| CA-74 | [`07-organizacao-e-conta`](tasks/07-organizacao-e-conta/report.md) | atendido: e2e rodado de novo no `12b4a922` (rodada 06); os itens do menu da foto com 44px pelo `dropdown-menu.tsx` | `evidence/CA-74.md` |
 | CA-75 | [`05-tarefa-detalhe`](tasks/05-tarefa-detalhe/report.md) | atendido: e2e (4 testes) e unitários no `8bc04d21` (rodada 04), cada página aberta já a 390. Conferido à parte, a 390 e a 1440: o link com a seta e 44px, antes das ações, em `/tasks/<id>`, `?edit=1`, `/tasks/new`, `/organizations/new` e nas quatro abas da organização; nenhum link em `/`, `/tasks`, `/organizations` e nas três abas da conta; Editar e Excluir com 44px a 390 e 36px a 1440; o link no HTML do servidor, sem JavaScript. Na rodada 05, `task-detail-layout.e2e-spec.ts` (8 testes) no `c959e0df`, com a borda de Editar e Cancelar no tema claro | `evidence/CA-75.md` |
 
 ## O que revisar
@@ -166,6 +175,33 @@ Terceira leva de correções do gate final (rodada 05), onde o diff merece leitu
   - **De antes, fora dos formulários, para o usuário decidir**:
     - Em `/organizations` a 390, **Criar organização** tem 36px, e o item da lista não é um link inteiro: só o nome é link, com 20px.
     - Na página de organização não encontrada, **Ver suas organizações** tem 32px a 390.
+  - O usuário mandou corrigir os três (Q-029), na quarta leva.
+
+Quarta leva de correções do gate final (rodada 06), onde o diff merece leitura:
+
+- **Regras `max-md` de 44px em componentes do shadcn/ui usados no app inteiro**, cada uma com comentário e linha em "O que o template mudou" (`docs/web/reference/componentes.md`):
+  - `sidebar.tsx`: o `SidebarMenuButton` `default` com 44px. Hoje alcança os itens e o "Buscar…" da gaveta.
+  - `dropdown-menu.tsx`: todo `[role^=menuitem]` com pelo menos 44px, também nos submenus.
+  - `select.tsx`: toda opção com pelo menos 44px.
+  - `calendar.tsx`: `--cell-size` de 44px. O calendário passa a 324px de largura e cabe em 390.
+  - `empty.tsx`: todo `a` e `button` dentro do `EmptyContent` com 44px.
+  - `alert.tsx`: todo `li > a` com 44px, nos erros dos formulários e na lista de organizações de que a conta é a única proprietária.
+  - `dialog.tsx`: o toque do X com `-inset-[9px]`, para dar 44px exatos. Antes dava 42.
+  - Também valem fora do shell, em componentes compartilhados: o Select de papel dos primeiros passos e o alerta de erros das páginas de conta ganham 44px no celular.
+  - A medição não mostra diferença no computador, em 69 estados a 768, 1024 e 1440.
+- **O item inteiro da lista de organizações**: `apps/web/src/features/organizations/list/organization-name.tsx` (`stretched`) e `organization-cards.tsx`, sobre o `STRETCHED_LINK` de `apps/web/src/components/navigation/stretched-link.ts`. O link da tarefa (`TASK_LINK`) também passou a usá-lo.
+  - O nome continua o único link. O `::after` dele cobre o `li`, que tem `relative`.
+  - A tabela do computador não usa `stretched`.
+- **A varredura do celular**: `apps/web/test/e2e/mobile-sweep.e2e-spec.ts`, com 5 testes, sobre `smallTargets()`.
+  - As isenções são quatro: o link dentro de uma frase, o texto que só mostra tooltip, o `input` dentro de um grupo de 44px e o que está escondido (`inert`, `aria-hidden` ou fora de vista).
+  - Nenhuma esconde um controle que a seção Celular cobre.
+  - Ela não abre os diálogos de recorte, a lista de atalhos, **Carregar mais** nem o menu do logo.
+  - Com `mode: 'serial'`, um teste que falha impede os seguintes de rodar.
+- **`ALERT_LINK`**, de `apps/web/src/components/feedback/alert-link.ts`: dá 44px ao "Ir para a conta" sozinho numa linha de alerta.
+- **Ponto que a rodada 06 levantou** (`reviews/round-06.md`, Achado 1):
+  - **Reprova o item 26**: o controle deslizante do zoom dos diálogos "Recortar a foto" e "Recortar o logo" tem 4px de trilho e 12px de polegar a 390, com toque de 26px pelo polegar (`apps/web/src/components/ui/slider.tsx`, `image-crop-dialog.tsx:230`).
+  - A varredura não abre esses diálogos, e o controle não foi corrigido nem listado.
+  - O frame do Figma desenha o slider com 16px. Corrigir (toque de 44px) ou isentar (listar no `shell.md`) fica para o usuário.
 
 Decisões do usuário no gate final (Q-025), uma a uma:
 
@@ -190,11 +226,18 @@ Decisões do usuário na terceira rodada do gate final (Q-028), uma a uma:
 1. Campos e botões dos formulários de nova tarefa, edição da tarefa e nova organização com 44px no celular: corrigir agora. O orquestrador estendeu o item a uma medição de todos os formulários do shell a 390 (`final-fixes.md`, item 20).
 2. Botões `outline` sem borda no tema claro (Editar, Cancelar, organização não encontrada): corrigir agora.
 
+Decisões na quarta rodada do gate final (Q-029):
+
+1. **Reenviar** com 44px no celular: corrigir. O orquestrador mandou, por estar dentro da decisão Q-028.
+2. Lista de organizações no celular: **Criar organização** com 44px e o item inteiro como alvo de toque. Decisão do usuário.
+3. **Ver suas organizações** com 44px no celular, na organização não encontrada. Decisão do usuário.
+4. Varredura final a 390 de todo controle do shell. Pedido do orquestrador (`final-fixes.md`, item 26).
+
 Pendências menores da primeira rodada, corrigidas: o botão da paleta cortado, o anúncio da busca a leitor de tela, o ADR 0024, os links no `AGENTS.md` do web e a cor fixa no frame do Figma, que não existia.
 
 Decisões do orquestrador:
 
-- Q-026: as correções do gate final rodam fora do loop de integração do CLI, que não tem transição de `verified` para `fixing`. Um implementador corrige o que `final-fixes.md` lista, um verificador novo confere (rodada 03), e o gate final volta ao usuário. A segunda leva (Q-027) seguiu o mesmo caminho, com a rodada 04, e a terceira (Q-028), com a rodada 05.
+- Q-026: as correções do gate final rodam fora do loop de integração do CLI, que não tem transição de `verified` para `fixing`. Um implementador corrige o que `final-fixes.md` lista, um verificador novo confere (rodada 03), e o gate final volta ao usuário. A segunda leva (Q-027) seguiu o mesmo caminho, com a rodada 04, a terceira (Q-028), com a rodada 05, e a quarta (Q-029), com a rodada 06.
 
 - Q-021: Decisões do orquestrador no plano da onda 3, a partir dos rascunhos dos planos: (1) o campo role do ActiveOrganization e canInvite em lib/organization-roles.ts são da 04-tarefas-lista; o lote 2 (08, 09) só é disparado depois do merge do lote 1 (04, 05, 06) e reaproveita o campo; (2) a mudança do PageBar (phoneActions) e do Person (prop email) é da 04; a 05 não toca neles; (3) o CA-41 passa a 'Perfil salvo' em /account sem JavaScript, porque /tasks/new e /tasks/<id> pedem JavaScript hoje (docs/web/reference/tarefas.md, Sem JavaScript); (4) os arquivos fora das áreas que os planos listam entram nas áreas das tasks no breakdown.json.
 - Q-01-003 (01-design): Correção do Figma depois do merge da 01-design, pela Q-017: o CLI não reabre uma task merged, então o orquestrador dispara um implementador de correção com o passo 12 do plan.md da task e, depois, um verificador novo só para esse passo. O verificador de integração confere de novo.
@@ -205,6 +248,7 @@ Desvios aceitos:
 - O rótulo "Buscar…" no lugar de "Buscar ou executar…" (Q-027): o `spec.md` e o Figma foram ajustados.
 - As duas diferenças anteriores que a rodada 04 levantou (formulários com menos de 44px no celular, "Editar" sem borda no tema claro) foram decididas pelo usuário na Q-028 e corrigidas na terceira leva.
 - A regra de 44px no `Field` e nos rodapés de diálogo e o `cn()` dentro do `buttonVariants` (rodada 05) são mudanças à mão em `src/components/ui/`. Cada uma tem o comentário e a linha em "O que o template mudou" (`docs/web/reference/componentes.md`). O `FormActions` é um componente novo de `src/components/form/`, listado na tabela dos componentes de formulário.
+- As regras `max-md` de 44px no `sidebar.tsx`, `dropdown-menu.tsx`, `select.tsx`, `calendar.tsx`, `empty.tsx` e `alert.tsx`, e o novo inset do X do `dialog.tsx` (rodada 06), são mudanças à mão em `src/components/ui/`. Cada uma tem o comentário e a linha em "O que o template mudou". A medição não mostra diferença no computador.
 
 ## Lições
 
@@ -227,5 +271,8 @@ Desvios aceitos:
 - `integration` teve uma rodada 05, fora do loop do CLI, para a terceira leva (Q-028). Ela pôs a regra de 44px num lugar por tipo de controle, e a comparação controle a controle com o build anterior mostrou só as mudanças esperadas. Mesmo assim, a varredura pedida deixou passar um botão que só aparece num estado: o **Reenviar** de quem não confirmou o email.
 
   Uma varredura de tamanhos tem de percorrer os estados que mudam a tela, como email não confirmado, papel, lista vazia e erro, e não só a conta padrão dos testes. Medir o build anterior e o novo com o mesmo script, e comparar controle a controle, acha a regressão visual que uma mudança larga em `components/ui/` pode trazer.
+- `integration` teve uma rodada 06, fora do loop do CLI, para a quarta leva (Q-029). A varredura nova passou a ser um e2e permanente e falha de fato com um controle baixo. Mesmo assim, ela deixou de fora dois diálogos que só abrem depois de escolher um arquivo, os de recorte, e o controle deslizante deles ficou abaixo de 44px sem ser listado.
+
+  Uma varredura "de todo diálogo" precisa de uma lista dos diálogos tirada do código (cada `Dialog` e `AlertDialog`), e não da memória de quem a escreve. O que precisa de um passo a mais para abrir, como escolher um arquivo, é o que mais fica de fora.
 - **Vale para o repositório inteiro: o que um plano deixa "para a fase `integrate`" vira uma lista conferida no fim dela.** Antes de devolver a fase `integrate`, recolha de cada `plan.md` (Ações ⚠️ previstas e Desenho) e do Plano de integração do `breakdown.md` cada item que diz "cai na fase `integrate`" ou "se atualiza na fase `integrate`". Confira cada um no diff, inclusive o `AGENTS.md` dos apps e os ADRs, que o `/documentation-writer` não cobre por conta própria.
 - **Vale para o repositório inteiro: apagar o `.next` sem derrubar o `next dev` de quem trabalha ao lado.** Desde o Next 16, o `next dev` escreve em `apps/web/.next/dev`. Quando há um `next dev` rodando no checkout (por exemplo, o `pnpm dev` do usuário em :3000), limpe o build com `find apps/web/.next -mindepth 1 -maxdepth 1 ! -name dev -exec rm -rf {} +`, e não com `rm -rf apps/web/.next`. Assim, a lição do `.next` restaurado do cache vale sem derrubar o servidor do usuário.
