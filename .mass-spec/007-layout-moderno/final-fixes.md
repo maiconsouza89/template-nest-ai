@@ -54,3 +54,14 @@ O verificador aceitou a rodada 04 (`reviews/round-04.md`) e trouxe dois achados 
 22. **Miúdos**: a linha em branco a mais em `docs/web/reference/shell.md` (82–83); o unitário do CA-03 em `task-header.spec.tsx:34`, que passa sem afirmar o cenário (faça-o afirmar ou remova a referência ao CA-03); `docs/CHANGELOG.md` e a documentação que citar as alturas.
 
 Figma: nada nesta rodada (os frames já desenham 44px).
+
+## Quarta rodada (Q-029)
+
+O verificador reprovou o item 20 por um ponto (`reviews/round-05.md`, achado 1) e trouxe dois de antes, que o usuário mandou corrigir (Q-029).
+
+23. **"Reenviar" do aviso "Confirme seu email"** (aba Perfil, conta com o email não confirmado): 28px a 390; passa a 44px no celular (`features/auth/email-verification/resend-email-verification.tsx`, `placement` `in-alert`). E2e com a conta de email não confirmado.
+24. **Lista de organizações no celular** (`/organizations`): "Criar organização" com 44px; o item inteiro da lista vira o alvo de toque que abre a organização, como o item da lista de tarefas (CA-24), sem link dentro de link e sem mudar o computador. E2e a 390.
+25. **Organização não encontrada**: "Ver suas organizações" com 44px no celular.
+26. **Varredura final a 390**: com uma conta de email confirmado e outra de email não confirmado, como owner e como member, meça TODO controle interativo de TODAS as páginas do shell e dos seus estados (vazio, erro, avisos, não encontrado, diálogos, menus) e liste os que ficam abaixo de 44px. Corrija os que a seção Celular do `spec.md` cobre (botões, links de lista, campos, abas, chips, itens de menu); os que ela isenta ou não cobre (link em texto corrido, por exemplo), só liste, com o motivo. O objetivo é esta ser a última rodada de altura.
+
+Figma: conferir se os frames de 390 de `organizations` e de organização não encontrada desenham esses controles com 44px; corrigir o frame se não.
