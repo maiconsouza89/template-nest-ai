@@ -78,7 +78,7 @@ A tabela é o `OrganizationTable`, de `list/organization-table.tsx`:
 | Seu papel | O papel da conta nela, num badge. |
 | Membros | Quantos membros ela tem, o `memberCount` da API. |
 
-- **No celular**, abaixo de 768px, a tabela dá lugar ao `OrganizationCards`: um item de duas linhas por organização, com o avatar, o nome e "Ativa" na primeira, e o papel e "3 membros" (ou "1 membro") na segunda.
+- **No celular**, abaixo de 768px, a tabela dá lugar ao `OrganizationCards`: um item de duas linhas por organização, com o avatar, o nome e "Ativa" na primeira, e o papel e "3 membros" (ou "1 membro") na segunda. O item inteiro abre a organização: o nome continua o único link dele, e o `::after` do link cobre o item (`stretched`, no `OrganizationName`), como o item da lista de tarefas. **Criar organização** tem 44px de altura no celular.
 - **O badge "Ativa"** só aparece quando a conta tem uma organização ativa (`active`). Com a escolha pendente, ou com a leitura dela fora do ar, a lista aparece sem o badge.
 - **A contagem e a lista de membros são leituras diferentes**: alguém pode entrar ou sair entre as duas.
 - **Um `?cursor=` de um link antigo** abre as 20 primeiras: a página não lê mais o cursor.
@@ -612,7 +612,8 @@ A área aparece sem JavaScript porque é uma [rota bloqueante](arquitetura.md#ro
 | O logo no navegador: o logo largo inteiro na moldura quadrada, enviado com as faixas transparentes, o envio com o logo no cabeçalho e no seletor, a remoção e o `member` sem **Alterar logo**, sem o menu e sem a nota | `test/e2e/organization-logo.e2e-spec.ts` |
 | O layout da área, ao lado do da conta: as abas sublinhadas, o badge "Você", o card "Nome" com o botão no rodapé, **Enviar logo** sobre o canto do avatar, a Zona de perigo numa caixa só, o `member` sem botão e com o nome como texto, sem JavaScript, e o axe nos temas Claro e Escuro | `test/e2e/organization-account-layout.e2e-spec.ts` |
 | O breadcrumb da área, com os links, e um nome longo inteiro nele | `test/e2e/shell-layout.e2e-spec.ts` e `test/e2e/tasks-layout.e2e-spec.ts` |
-| Os alvos de 44px no celular: a busca, **Buscar**, **Convidar**, os "⋯" e os itens das abas Membros e Convites | `test/e2e/mobile-targets.e2e-spec.ts` |
+| Os alvos de 44px no celular: a busca, **Buscar**, **Convidar**, os "⋯" e os itens das abas Membros e Convites; o formulário de criar; os diálogos; **Criar organização** e o item inteiro da lista; **Ver suas organizações** da organização não encontrada | `test/e2e/mobile-targets.e2e-spec.ts` |
+| A varredura do celular: todo controle de toda página do shell, nos menus, diálogos e estados, com 44px | `test/e2e/mobile-sweep.e2e-spec.ts`; veja [Shell](shell.md#celular) |
 | O toast de "Organização salva", mostrado de novo ao salvar outra vez, e o aviso fora da URL | `test/e2e/toasts.e2e-spec.ts` |
 | A aba Membros: a tabela, a busca, **Carregar mais**, o celular, mudar o papel e remover pelos diálogos | `test/e2e/organization-members.e2e-spec.ts` |
 | Convidar pelo diálogo, a aba Convites, reenviar e cancelar | `test/e2e/organization-invitations.e2e-spec.ts` |

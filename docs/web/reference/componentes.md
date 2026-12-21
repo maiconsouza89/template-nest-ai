@@ -64,7 +64,13 @@ Um `pnpm dlx shadcn@latest add <componente> --overwrite` desfaz o que está nest
 | `alert-dialog.tsx` | O `AlertDialogContent` centralizado pelas margens, como o `DialogContent` | Para os dois diálogos ficarem iguais. Nenhum diálogo de alerta tem um `Select` hoje; um que passe a ter não abre a lista deslocada. |
 | `field.tsx` | No `Field`, no celular, o controle com 44px de altura: o `input`, o grupo em volta de um (`input-group`), o botão de um `Select` e o de uma data (`popover-trigger`) | Os controles das páginas do shell têm pelo menos 44px no celular. O `Field` envolve todo campo, de página ou de diálogo: é a regra num lugar só. No computador, as alturas da CLI. |
 | `dialog.tsx`, `alert-dialog.tsx` | No `DialogFooter` e no `AlertDialogFooter`, no celular, cada botão e cada link com 44px de altura | Pelo mesmo motivo, nos botões de todo diálogo. |
-| `dialog.tsx` | No botão de fechar do canto, no celular, uma área de toque de 44px em volta dos 28px (`after:-inset-2`) | O botão continua com o tamanho do Figma, e o toque o alcança como o dos outros controles. |
+| `dialog.tsx` | No botão de fechar do canto, no celular, uma área de toque de 44px em volta dos 28px (`after:-inset-[9px]`, contado da caixa de dentro da borda) | O botão continua com o tamanho do Figma, e o toque o alcança como o dos outros controles. |
+| `dropdown-menu.tsx` | No `DropdownMenuContent`, no celular, cada item com pelo menos 44px de altura, também num submenu | Os itens dos menus são controles do shell: o menu da conta, o de ordenação, o de um membro, o de um convite e o da foto. |
+| `select.tsx` | No `SelectContent`, no celular, cada opção com pelo menos 44px de altura | Pelo mesmo motivo, nas opções de um `Select`. |
+| `calendar.tsx` | No celular, `--cell-size` de 44px: os dias e as setas do mês | Pelo mesmo motivo; os sete dias cabem nos 390px. |
+| `sidebar.tsx` | No `SidebarMenuButton` de tamanho `default`, 44px de altura no celular | Os itens do menu lateral, na gaveta do celular. |
+| `empty.tsx` | No `EmptyContent`, no celular, cada botão e cada link com 44px de altura | As ações de um estado vazio, como **Limpar busca** e **Ver suas organizações**. |
+| `alert.tsx` | No `Alert`, no celular, 44px de altura para cada link de uma lista no alerta: a lista dos erros de um formulário, as organizações de que a conta é a única proprietária | Pelo mesmo motivo. O link sozinho numa linha, como **Ir para a conta**, leva o `ALERT_LINK`, de `src/components/feedback/alert-link.ts`; o que fica dentro da frase do alerta fica na linha do texto (WCAG 2.5.8). |
 | `sheet.tsx` | O botão de fechar com "Fechar" | Texto em pt-BR. |
 | `sidebar.tsx` | Os textos em pt-BR: o título do painel do celular, "Menu lateral", a descrição, "A navegação do app.", e o nome do `SidebarTrigger` e do `SidebarRail`, "Recolher ou abrir o menu lateral" | Texto em pt-BR. |
 | `sidebar.tsx` | O cookie `sidebar_state` com validade de 1 ano, e não de 7 dias, e com `SameSite=Lax` | O estado recolhido é uma preferência lembrada entre visitas; veja [Shell](shell.md#o-estado-lembrado). |
@@ -330,7 +336,7 @@ Quem usa o `NoticeToast`: os avisos de sucesso da [área da conta](paginas-de-co
 `apps/web/src/components/form/password-input.tsx` tem o `PasswordInput`: o campo de senha com um botão no fim, que mostra a senha em texto e a esconde de novo. É o Password Input do Figma, sobre o `InputGroup` do shadcn/ui.
 
 - **Todo campo de senha do web o tem:** o `FormField` usa o `PasswordInput` quando recebe `type="password"`.
-- **O botão** tem o nome "Mostrar senha", ou "Esconder senha" com a senha em texto, e `aria-pressed`. É um quadrado da altura do campo.
+- **O botão** tem o nome "Mostrar senha", ou "Esconder senha" com a senha em texto, e `aria-pressed`. É um quadrado da altura do campo; no celular, o toque dele inclui a borda do campo, 44px.
 - **Clicar no botão deixa o foco e o cursor no campo**, e a checagem do campo espera: o usuário não saiu dele. O Tab ainda chega ao botão.
 - **O botão não é um campo do formulário** e só existe depois de o React hidratar a página (`useHydrated()`): sem JavaScript, o campo é o `type="password"` comum, e o formulário funciona como antes.
 

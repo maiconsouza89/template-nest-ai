@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-21 — Layout moderno: quarta rodada de correções do gate final
+
+Quarta rodada de correções do gate final da spec `007-layout-moderno`, com a varredura de todo controle do shell a 390px. Só o web muda, e o computador fica como estava.
+
+- **Reenviar**, no aviso "Confirme seu email" da aba Perfil, com 44px no celular.
+- **Lista de organizações no celular:** **Criar organização** com 44px, e o item inteiro abre a organização, com o nome como o único link (`stretched`, no `OrganizationName`). A classe do link que cobre o item, `STRETCHED_LINK`, passa para `src/components/navigation/stretched-link.ts`, e o link da tarefa também a usa. Veja [Organizações no web](web/reference/organizacoes.md#lista).
+- **Estados vazios, menus, listas de um `Select`, calendário e menu lateral com 44px no celular**, cada um num lugar: o `EmptyContent`, o `DropdownMenuContent`, o `SelectContent`, o `Calendar` e o `SidebarMenuButton` do shadcn/ui. Também os links de uma lista num alerta, como a dos erros de um formulário (no `Alert`), o **Ir para a conta** sozinho numa linha (`ALERT_LINK`), **Ver as tarefas** da tarefa não encontrada, **Criar organização** de quem não tem organização e o link **Transferir a propriedade** do diálogo de sair. O botão de fechar de um diálogo, o da foto e do logo e o de mostrar a senha passam a ter o toque de 44px exatos, contados da caixa de dentro da borda. Veja [Componentes](web/reference/componentes.md#o-que-o-template-mudou).
+- **Varredura do celular**, `test/e2e/mobile-sweep.e2e-spec.ts`: abre a 390px toda página do shell, com os menus, os diálogos e os estados, e falha com o controle de toque abaixo de 44px. Veja [Shell](web/reference/shell.md#celular).
+
+Documentos: [Shell](web/reference/shell.md) · [Componentes](web/reference/componentes.md) · [Organizações no web](web/reference/organizacoes.md) · [Tarefas no web](web/reference/tarefas.md)
+
 ### 2026-12-20 — Layout moderno: terceira rodada de correções do gate final
 
 Terceira rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda, e o computador fica como estava.
