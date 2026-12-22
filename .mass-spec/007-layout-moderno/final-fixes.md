@@ -65,3 +65,10 @@ O verificador reprovou o item 20 por um ponto (`reviews/round-05.md`, achado 1) 
 26. **Varredura final a 390**: com uma conta de email confirmado e outra de email não confirmado, como owner e como member, meça TODO controle interativo de TODAS as páginas do shell e dos seus estados (vazio, erro, avisos, não encontrado, diálogos, menus) e liste os que ficam abaixo de 44px. Corrija os que a seção Celular do `spec.md` cobre (botões, links de lista, campos, abas, chips, itens de menu); os que ela isenta ou não cobre (link em texto corrido, por exemplo), só liste, com o motivo. O objetivo é esta ser a última rodada de altura.
 
 Figma: conferir se os frames de 390 de `organizations` e de organização não encontrada desenham esses controles com 44px; corrigir o frame se não.
+
+## Quinta rodada (Q-030)
+
+O verificador reprovou o item 26 por um controle (`reviews/round-06.md`, achado 1); o usuário mandou corrigir (Q-030).
+
+27. **Controle deslizante de zoom do recorte** ("Recortar a foto", "Recortar o logo"): área de toque de 44px no celular, no polegar e no trilho, sem mudar o desenho (`components/ui/slider.tsx`, `image-crop-dialog.tsx`); o teclado e o arrasto continuam funcionando. No computador não muda.
+28. **Varredura**: o `mobile-sweep.e2e-spec.ts` abre os dois diálogos de recorte e também a lista de atalhos, "Carregar mais", o menu com o cartão de primeiros passos e os estados com a API fora do ar que ainda não abrir (`round-06.md` lista o que a medição independente cobriu a mais). Sem `mode: 'serial'` escondendo as falhas dos testes seguintes, se der sem deixar o teste frágil. `shell.md` e o CHANGELOG dizem só o que a varredura abre de fato.
