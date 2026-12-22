@@ -1,0 +1,29 @@
+{"ts": "2026-12-22T21:23:49Z", "event": "init", "spec": "008-performance-dos-testes", "detail": "performance-dos-testes"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-002 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-003 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-004 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-005 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-006 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-007 (decisao)"}
+{"ts": "2026-12-22T21:23:49Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-008 (decisao)"}
+{"ts": "2026-12-22T21:23:50Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-009 (decisao)"}
+{"ts": "2026-12-22T21:23:50Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-010 (decisao)"}
+{"ts": "2026-12-22T21:23:50Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-011 (decisao)"}
+{"ts": "2026-12-22T21:23:50Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-012 (decisao)"}
+{"ts": "2026-12-22T21:26:05Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec discover → specify"}
+{"ts": "2026-12-22T21:26:11Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-013 (pergunta)"}
+{"ts": "2026-12-22T21:26:42Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-013"}
+{"ts": "2026-12-22T21:26:42Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-014 (gate)"}
+{"ts": "2026-12-22T21:27:01Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "spec"}
+{"ts": "2026-12-22T21:27:01Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-014"}
+{"ts": "2026-12-22T21:27:01Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec specify → breakdown"}
+{"ts": "2026-12-22T21:28:27Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-015 (gate)"}
+{"ts": "2026-12-22T22:25:07Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "breakdown"}
+{"ts": "2026-12-22T22:25:07Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-015"}
+{"ts": "2026-12-22T22:25:07Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec breakdown → plan (onda 1)"}
+{"ts": "2026-12-22T22:26:51Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-016 (gate)"}
+{"ts": "2026-12-22T22:27:48Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-1"}
+{"ts": "2026-12-22T22:27:48Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-016 set model.implementer=claude opus 5.6 high effort, model.verifier=claude opus 5.6 high effort"}
+{"ts": "2026-12-22T22:27:48Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 1)"}
+{"ts": "2026-12-22T22:28:03Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-017 (instrucao)"}
+{"ts": "2026-12-22T22:28:03Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-018 (instrucao)"}

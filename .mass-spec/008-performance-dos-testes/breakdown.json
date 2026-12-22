@@ -1,0 +1,208 @@
+{
+  "tasks": [
+    {
+      "id": "01-shards",
+      "title": "Dividir o e2e do CI em quatro partes do web e um job da API",
+      "scenarios": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
+        "CA-05"
+      ],
+      "depends_on": [],
+      "areas": [
+        ".github/workflows/ci.yml",
+        "apps/web/playwright.config.ts",
+        "docs/reference/entrega.md",
+        "docs/glossario.md",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "02-login-e-workers",
+      "title": "Começar os testes já autenticados e rodá-los com três workers locais",
+      "scenarios": [
+        "CA-06",
+        "CA-07",
+        "CA-08",
+        "CA-09",
+        "CA-10"
+      ],
+      "depends_on": [
+        {
+          "task": "01-shards",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/playwright.config.ts",
+        "apps/web/test/fake-api.ts",
+        "apps/web/test/e2e/",
+        "apps/web/turbo.json",
+        "docs/reference/monorepo.md",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "03-regra-e-varreduras",
+      "title": "Adotar no web uma prova por regra e conferir cada tela uma vez",
+      "scenarios": [
+        "CA-11",
+        "CA-12",
+        "CA-13",
+        "CA-14"
+      ],
+      "depends_on": [
+        {
+          "task": "02-login-e-workers",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/e2e/support.ts",
+        "apps/web/test/e2e/shell-a11y.e2e-spec.ts",
+        "apps/web/test/e2e/*-a11y.e2e-spec.ts",
+        "apps/web/test/e2e/organization-account-layout.e2e-spec.ts",
+        "apps/web/test/e2e/account-photo.e2e-spec.ts",
+        "apps/web/test/e2e/account-profile.e2e-spec.ts",
+        "docs/web/explanation/",
+        "docs/api/explanation/estrategia-de-testes.md",
+        "apps/web/AGENTS.md",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "04-limpar-conta",
+      "title": "Limpar os e2e repetidos da conta",
+      "scenarios": [
+        "CA-15"
+      ],
+      "depends_on": [
+        {
+          "task": "03-regra-e-varreduras",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/e2e/account-*",
+        "apps/web/src/features/account/",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "05-limpar-organizacoes",
+      "title": "Limpar os e2e repetidos das organizações",
+      "scenarios": [
+        "CA-16",
+        "CA-17"
+      ],
+      "depends_on": [
+        {
+          "task": "03-regra-e-varreduras",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/e2e/organization-*",
+        "apps/web/test/e2e/organizations-list.e2e-spec.ts",
+        "apps/web/test/e2e/active-organization*",
+        "apps/web/test/e2e/invitations.e2e-spec.ts",
+        "apps/web/src/features/organizations/",
+        "apps/web/src/features/invitations/",
+        "apps/web/src/features/active-organization/",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "06-limpar-tarefas",
+      "title": "Limpar os e2e repetidos das tarefas",
+      "scenarios": [
+        "CA-18",
+        "CA-19"
+      ],
+      "depends_on": [
+        {
+          "task": "03-regra-e-varreduras",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/e2e/task-*",
+        "apps/web/test/e2e/tasks-*",
+        "apps/web/src/features/tasks/",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "07-limpar-autenticacao",
+      "title": "Limpar os e2e repetidos da autenticação e chegar a 5 minutos",
+      "scenarios": [
+        "CA-20",
+        "CA-21",
+        "CA-22"
+      ],
+      "depends_on": [
+        {
+          "task": "04-limpar-conta",
+          "type": "merge"
+        },
+        {
+          "task": "05-limpar-organizacoes",
+          "type": "merge"
+        },
+        {
+          "task": "06-limpar-tarefas",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/e2e/auth*",
+        "apps/web/test/e2e/sign-up*",
+        "apps/web/test/e2e/password-*",
+        "apps/web/test/e2e/session.e2e-spec.ts",
+        "apps/web/test/e2e/getting-started*",
+        "apps/web/src/features/auth/",
+        "apps/web/src/features/onboarding/",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "08-jornadas",
+      "title": "Provar três jornadas com o web, a API e o banco de verdade",
+      "scenarios": [
+        "CA-23",
+        "CA-24",
+        "CA-25",
+        "CA-26",
+        "CA-27"
+      ],
+      "depends_on": [
+        {
+          "task": "07-limpar-autenticacao",
+          "type": "merge"
+        }
+      ],
+      "areas": [
+        "apps/web/test/journey/",
+        "apps/web/package.json",
+        "package.json",
+        "turbo.json",
+        ".github/workflows/ci.yml",
+        "AGENTS.md",
+        "docs/reference/entrega.md",
+        "docs/glossario.md",
+        "pnpm-lock.yaml",
+        "docs/web/reference/testes.md",
+        "docs/CHANGELOG.md"
+      ]
+    }
+  ]
+}

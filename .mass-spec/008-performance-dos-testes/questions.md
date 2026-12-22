@@ -1,0 +1,92 @@
+# Perguntas e instruções: 008-performance-dos-testes
+
+Escrito só pelo comando `question`. Não edite à mão.
+
+## Q-001 · brief · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Otimizar a performance dos testes: 4 shards do e2e do web no CI, job próprio para o e2e da API, login direto no signIn(), 3 workers isolados locais, regra "uma regra, uma prova" no web, limpeza das repetições e 3 testes de jornada. Decisões já tomadas na entrevista desta conversa.
+
+## Q-002 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 1, meta de tempo: 4 shards do e2e do web, com o CI de um PR em até 6 min agora e até 5 min depois da limpeza (hoje, 13 a 15 min). Resposta do usuário: b.
+
+## Q-003 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 2, o que merece um e2e no web: adotar no web a regra "uma regra, uma prova". No navegador ficam o caminho feliz de cada ação, um erro por formulário e o que só existe ali (foco, layout, acessibilidade, sem JavaScript, Server Components assíncronos); as outras variações vão para o Vitest. Um e2e só sai depois que outro teste provar a mesma regra. Resposta: sim.
+
+## Q-004 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 3, o que roda em cada PR: a suíte inteira continua obrigatória em todo PR; nada passa a rodar só na main. Resposta: a.
+
+## Q-005 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 4, login: o signIn() de apps/web/test/e2e/support.ts cria a sessão direto na API falsa e grava também o cookie da organização ativa; os testes de login, cadastro, sessão e escolha de organização continuam pela tela, por uma função separada. Resposta: sim.
+
+## Q-006 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 5, equilíbrio: divisão padrão do Playwright (--shard=N/4), sem lista por duração e sem fullyParallel; rever com os tempos reais do CI. Resposta: a.
+
+## Q-007 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 6, e2e da API: job próprio, separado dos shards do web; CI passed continua o único check obrigatório. Resposta: a.
+
+## Q-008 · decisao · discover
+- **Quando:** 2026-12-22T21:23:49Z
+- **Texto:** Entrevista 7, Dependabot: a configuração fica como está. Resposta: a.
+
+## Q-009 · decisao · discover
+- **Quando:** 2026-12-22T21:23:50Z
+- **Texto:** Entrevista 8, varreduras de acessibilidade e mobile: tirar só as repetições (mesma página, estado, tema e largura conferidos mais de uma vez); os dois temas e as duas larguras ficam. Resposta: a.
+
+## Q-010 · decisao · discover
+- **Quando:** 2026-12-22T21:23:50Z
+- **Texto:** Entrevista 9, jornadas: 3 testes com web, API e banco reais, num job próprio, como última entrega: cadastro com confirmação de email; convite enviado e aceito; criação e conclusão de uma tarefa. Resposta: a.
+
+## Q-011 · decisao · discover
+- **Quando:** 2026-12-22T21:23:50Z
+- **Texto:** Entrevista 10, execução local: 3 workers por padrão, cada um com o seu servidor do web e a sua API falsa, em portas próprias, só pelo playwright.config.ts, com o número ajustável por variável de ambiente; no CI, 1 worker por shard. Resposta: sim.
+
+## Q-012 · decisao · discover
+- **Quando:** 2026-12-22T21:23:50Z
+- **Texto:** Entrevista 11, ordem das entregas, em PRs pequenos: (1) shards e job da API; (2) login direto e workers locais; (3) a regra na documentação do web, as varreduras repetidas e a correção do teste instável shell-a11y no tema Escuro; (4 em diante) limpeza por área: conta, organizações, tarefas, autenticação; (último) as jornadas. Resposta: sim.
+
+## Q-013 · pergunta · specify
+- **Quando:** 2026-12-22T21:26:11Z
+- **Texto:** Como conciliar os PRs pequenos da Q-012 com a skill, que por padrão entrega a spec inteira num PR só?
+- **Opções:** a) uma spec, com um PR por entrega: a branch da spec abre um PR ao fim de cada entrega e recebe a main de volta depois do merge | b) uma spec, um PR só no fim | c) uma spec por entrega
+- **Recomendada:** a: mantém a ordem da Q-012, traz o ganho dos shards primeiro e permite comparar o tempo real do CI entre as entregas
+- **Resposta:** a: uma spec, com um PR por entrega
+- **Respondida em:** 2026-12-22T21:26:42Z
+- **Impacto:** breakdown.md, Plano de integração
+
+## Q-014 · gate · specify
+- **Quando:** 2026-12-22T21:26:42Z
+- **Texto:** spec.md da 008-performance-dos-testes: objetivo, escopo, premissas, limites e os cenários CA-01 a CA-27
+- **Gate:** spec
+- **Resposta:** sim: aprova o spec.md como está
+- **Respondida em:** 2026-12-22T21:27:01Z
+
+## Q-015 · gate · breakdown
+- **Quando:** 2026-12-22T21:28:27Z
+- **Texto:** Breakdown da 008-performance-dos-testes: 8 tasks em 6 ondas, os contratos, os pontos de conflito, o plano de integração com um pull request por entrega e as evidências previstas, inclusive dois pull requests temporários (CA-03 e CA-04)
+- **Gate:** breakdown
+- **Resposta:** Sim, aprovo a divisão em 8 tasks, incluindo os dois PRs temporários no GitHub
+- **Respondida em:** 2026-12-22T22:25:07Z
+
+## Q-016 · gate · plan
+- **Quando:** 2026-12-22T22:26:51Z
+- **Texto:** Onda 1 da 008-performance-dos-testes: contrato e plano da 01-shards, a subseção nova 'Raiz e CI' das Convenções do context.md, as ações ⚠️ previstas (push da branch da task, pull request da entrega em rascunho, dois pull requests temporários, 3 execuções do CI) e o modelo do implementador e do verificador: Claude Opus 5.6, high effort, no lugar do Opus 5.5 do config.json
+- **Gate:** wave-1
+- **Define:** model.implementer=claude opus 5.6 high effort, model.verifier=claude opus 5.6 high effort
+- **Resposta:** Sim, aprovo o plano, o push da branch, o PR em rascunho, os dois PRs temporários e a troca dos agentes para o Opus 5.6
+- **Respondida em:** 2026-12-22T22:27:48Z
+
+## Q-017 · instrucao · implement
+- **Quando:** 2026-12-22T22:28:03Z
+- **Texto:** Destino A: o breakdown (Q-015) e o plano da onda 1 (Q-016), aprovados, pedem a branch da spec, um pull request por entrega e o merge na main feito pelo usuário, o que exclui o destino B
+- **Define:** destination=A
+
+## Q-018 · instrucao · implement
+- **Quando:** 2026-12-22T22:28:03Z
+- **Texto:** Worktree própria na onda 1: o plano da 01-shards (Q-016), aprovado, pede uma branch da task, de onde sai o pull request da entrega
+- **Define:** single_worktree=own
