@@ -1,7 +1,10 @@
 {
   "task": "01-shards",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d"
+  },
+  "proposals": [],
+  "last_return": "Commit be603ebb: matriz do CI com 'e2e api' e 'e2e web 1/4' a '4/4', navegador só nas partes do web, $AFFECTED antes dos args; docs (entrega.md, testes.md do web, glossário, changelog). Local: API 309 testes, web 156+154+151+143=604. Checks passam. Passos 6 a 8 do plano (push, PRs, 3 execuções) são do orquestrador; CA-01 a CA-05 ainda sem prova no CI. Achados de planejamento a decidir: PR pela branch da task (plano) x da spec (breakdown); áreas da 03 não cobrem todos os specs com axe."
 }
