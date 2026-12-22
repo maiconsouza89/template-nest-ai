@@ -167,3 +167,41 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-4
 - **Resposta:** Aprovado pela instrução do usuário registrada na Q-023 ('Sim, prossiga até concluir a spec'); as decisões vão ao relatório final para revisão.
 - **Respondida em:** 2026-12-19T20:06:50Z
+
+## Q-025 · gate · integrate
+- **Quando:** 2026-12-19T22:42:46Z
+- **Texto:** Gate final da spec 007-layout-moderno: o report.md (74 cenários atendidos na integração, commit 6ea6705e), as decisões tomadas pelas opções recomendadas nos planos das ondas 3 e 4, as observações dos verificadores e as duas lições marcadas para o repositório inteiro.
+- **Gate:** final
+- **Resposta:** Não aprovado ainda. Decisões do usuário, uma a uma: (1) clique na linha da tabela: corrigir, nome e avatar do Responsável e avatar do Autor abrem a tarefa; (2) cards de configuração sem descrição nem dica: aceitar e ajustar a spec; (3) detalhe da tarefa no celular: recolocar o link Voltar às tarefas, só no celular; (4) posição das ações e barra de 48px no celular: aceitar como está e ajustar os frames; (5) cartão de primeiros passos sem JavaScript: aceitar como está e registrar; (6) validação ao sair do campo: aceitar como está; (7) lições: o usuário pediu a recomendação, registram-se as duas; pendências menores (botão da paleta cortado, anúncio da busca a leitor de tela, ADR 0024, links no AGENTS.md do web, cor fixa no frame do Figma): corrigir agora.
+- **Respondida em:** 2026-12-20T13:45:41Z
+
+## Q-026 · decisao · integrate
+- **Quando:** 2026-12-20T13:47:03Z
+- **Texto:** Correções do gate final (Q-025) rodam fora do loop de integração do CLI, que não tem transição de verified para fixing: um implementador corrige na branch de integração o que final-fixes.md lista, um verificador novo confere os cenários tocados (CA-11, CA-75, CA-03) e os checks e atualiza o report.md, e só então o gate final volta ao usuário. Spec ajustada pelas decisões do usuário (CA-11 com passo novo, CA-75 novo na task 05, cards sem descrição nem dica, ações do celular no alto do conteúdo, cartão sem JavaScript).
+
+## Q-027 · instrucao · integrate
+- **Quando:** 2026-12-20T19:43:55Z
+- **Texto:** Segunda rodada do gate final, decisões do usuário uma a uma sobre os pontos do verificador (round-03): (1) Editar e Excluir com 44px no celular na página da tarefa: corrigir; (2) botão da paleta: encurtar o rótulo para Buscar… e manter Ctrl+K; (3) link de voltar com a seta, como no frame; (4) link de voltar no celular em todas as páginas com seção-mãe (textos adotados pelo orquestrador: Voltar às tarefas, Voltar às organizações; sem link nas páginas da conta, no Início e nas listas); (5) anunciar Nenhum resultado. a leitor de tela. Lista em final-fixes.md, Segunda rodada.
+
+## Q-028 · instrucao · integrate
+- **Quando:** 2026-12-20T21:31:12Z
+- **Texto:** Terceira rodada do gate final, decisões do usuário sobre os dois achados do verificador (round-04): (1) campos e botões dos formulários de nova tarefa, edição da tarefa e nova organização com 44px no celular: corrigir agora; (2) botões outline sem borda no tema claro (Editar, Cancelar, organização não encontrada): corrigir agora. Lista em final-fixes.md, Terceira rodada; o orquestrador estendeu o item 1 a uma medição de todos os formulários do shell a 390.
+
+## Q-029 · instrucao · integrate
+- **Quando:** 2026-12-21T17:34:21Z
+- **Texto:** Quarta rodada do gate final: o verificador reprovou o item 20 pelo botão Reenviar com 28px no celular (round-05), que o orquestrador manda corrigir por estar dentro da decisão Q-028; decisões do usuário, uma a uma, sobre os outros dois pontos: (1) lista de organizações no celular: Criar organização com 44px e o item inteiro como alvo de toque; (2) Ver suas organizações com 44px no celular na página de organização não encontrada. O orquestrador pediu ainda uma varredura final a 390 de todos os controles do shell. Lista em final-fixes.md, Quarta rodada.
+
+## Q-030 · instrucao · integrate
+- **Quando:** 2026-12-22T01:28:23Z
+- **Texto:** Quinta rodada do gate final: o verificador reprovou o item 26 pelo controle deslizante de zoom do recorte abaixo de 44px no celular (round-06); o usuário decidiu corrigir (área de toque de 44px, sem mudar o desenho) e o diálogo de recorte entra na varredura. Lista em final-fixes.md, Quinta rodada.
+
+## Q-031 · gate · integrate
+- **Quando:** 2026-12-22T02:51:32Z
+- **Texto:** Gate final da spec 007-layout-moderno, depois das cinco rodadas de correção pedidas no gate (Q-025 a Q-030): report.md revisto na rodada 07 (aceita, commit fe3f3798; verificação em 32651568), com os desvios a aceitar (três correções fora do shell não pedidas, diálogo de recorte 28px mais alto no celular, links das páginas de conta abaixo de 44px) e as lições para o repositório.
+- **Gate:** final
+- **Resposta:** sim: aprovada a entrega final, com as três lições registradas no context.md do repositório
+- **Respondida em:** 2026-12-22T12:43:06Z
+
+## Q-032 · instrucao · integrate
+- **Quando:** 2026-12-22T12:42:27Z
+- **Texto:** Decisões do usuário, uma a uma, depois da rodada 07 (aceita): (1) manter as três correções fora do shell não pedidas (Tentar de novo, Voltar ao início, toque do logo Andaime); (2) ajustar o Figma para o diálogo de recorte com a linha do zoom de 44px no celular (feito e conferido em reviews/round-08-figma.md, commit 1271a2e8); (3) deixar como estão os quatro links das páginas de conta abaixo de 44px no celular (Esqueci a senha, Voltar para o login, Criar conta, Entrar).

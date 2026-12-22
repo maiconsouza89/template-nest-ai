@@ -159,3 +159,15 @@
 {"ts": "2026-12-19T22:23:42Z", "event": "return", "spec": "007-layout-moderno", "task": "integration", "round": 2, "commit": "6ea6705e77275f5273665207824c92ce2fdb0f0d", "detail": "implement"}
 {"ts": "2026-12-19T22:23:42Z", "event": "dispatch", "spec": "007-layout-moderno", "task": "integration", "round": 2, "commit": "6ea6705e77275f5273665207824c92ce2fdb0f0d", "detail": "verify"}
 {"ts": "2026-12-19T22:42:42Z", "event": "return", "spec": "007-layout-moderno", "task": "integration", "round": 2, "commit": "6ea6705e77275f5273665207824c92ce2fdb0f0d", "detail": "verify accepted"}
+{"ts": "2026-12-19T22:42:46Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-025 (gate)"}
+{"ts": "2026-12-20T13:45:41Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-025"}
+{"ts": "2026-12-20T13:47:03Z", "event": "decision", "spec": "007-layout-moderno", "detail": "Q-026 (decisao)"}
+{"ts": "2026-12-20T19:43:55Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-027 (instrucao)"}
+{"ts": "2026-12-20T21:31:12Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-028 (instrucao)"}
+{"ts": "2026-12-21T17:34:21Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-029 (instrucao)"}
+{"ts": "2026-12-22T01:28:23Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-030 (instrucao)"}
+{"ts": "2026-12-22T02:51:32Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-031 (gate)"}
+{"ts": "2026-12-22T12:42:27Z", "event": "question", "spec": "007-layout-moderno", "detail": "Q-032 (instrucao)"}
+{"ts": "2026-12-22T12:43:06Z", "event": "approve", "spec": "007-layout-moderno", "detail": "final"}
+{"ts": "2026-12-22T12:43:06Z", "event": "answer", "spec": "007-layout-moderno", "detail": "Q-031"}
+{"ts": "2026-12-22T12:43:06Z", "event": "transition", "spec": "007-layout-moderno", "detail": "spec integrate → done"}
