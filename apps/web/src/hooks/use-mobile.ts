@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
-// Also read by the inline script of src/features/shell/sidebar-state.tsx.
+// Also read by the inline script of src/components/layout/sidebar-toggle.tsx.
 export const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 
 // The window read as an external store, not set in an effect: the rule

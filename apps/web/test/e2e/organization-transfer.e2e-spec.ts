@@ -22,6 +22,7 @@ import {
   unverifyEmail,
   violationsOf,
   visibleText,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -52,9 +53,9 @@ const rolesOfAcme = async () =>
 const confirm = (dialog: Locator) =>
   dialog.getByRole('button', { name: 'Transferir', exact: true });
 
-/** The alert of the page in sight, of the success or of the error. */
-const visibleAlert = (page: Page, role: 'status' | 'alert') =>
-  main(page).getByRole(role).filter({ visible: true });
+/** The alert of the page in sight: why the API refused. */
+const refusal = (page: Page) =>
+  main(page).getByRole('alert').filter({ visible: true });
 
 /**
  * Acme with ana its owner, bia a member and caio an admin: bia comes before
@@ -102,7 +103,7 @@ test('CA-27: transfers the ownership to the member chosen', async ({
   await chooseOption(page, NEW_OWNER, CAIO_OPTION);
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'status')).toHaveText(
+  await expect(successToast(page)).toHaveText(
     `A propriedade foi transferida para ${CAIO}`,
   );
   expect(new URL(page.url()).pathname).toBe(DANGER);
@@ -158,7 +159,7 @@ test('to one who left by another page, goes back to the tab telling it', async (
 
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'alert')).toHaveText(
+  await expect(refusal(page)).toHaveText(
     `${CAIO} não está mais na organização.`,
   );
   await expect(dialog).toBeHidden();
@@ -176,7 +177,7 @@ test('to one who became an owner, goes back to the tab telling it', async ({
 
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'alert')).toHaveText(
+  await expect(refusal(page)).toHaveText(
     'Este membro já é proprietário da organização.',
   );
   await expect(dialog).toBeHidden();
@@ -200,7 +201,7 @@ test('when the role changed, goes to the tab General telling it', async ({
 
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'alert')).toHaveText(
+  await expect(refusal(page)).toHaveText(
     'Você não tem mais permissão para isso.',
   );
   expect(new URL(page.url()).pathname).toBe(`/organizations/${ACME}`);

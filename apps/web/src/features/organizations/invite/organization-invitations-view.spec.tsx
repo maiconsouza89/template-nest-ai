@@ -51,15 +51,11 @@ const renderView = (items: Invitation[], nextCursor: string | null = null) =>
   );
 
 describe('OrganizationInvitationsView', () => {
-  it('puts the button "Convidar" above the invitations', () => {
+  it('leaves "Convidar" to the bar of the page, above the invitations', () => {
     const { container } = renderView(INVITATIONS);
 
-    const invite = screen.getByRole('button', { name: 'Convidar' });
-    const [table] = screen.getAllByRole('table');
-    expect(
-      invite.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Convidar' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull();
+    expect(screen.getAllByRole('table')).toHaveLength(1);
     expect(container.textContent).not.toContain('Convites pendentes');
   });
 
@@ -107,13 +103,13 @@ describe('OrganizationInvitationsView', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
-  it('tells the invitations could not be read, keeping the button "Convidar"', () => {
+  it('tells the invitations could not be read, with "Convidar" in the bar of the page', () => {
     render(<OrganizationInvitationsView organization={ACME} page={null} />);
 
     expect(
       screen.getByText('Não foi possível carregar os convites.'),
     ).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Convidar' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull();
     expect(screen.queryByText('Nenhum convite pendente')).toBeNull();
   });
 });

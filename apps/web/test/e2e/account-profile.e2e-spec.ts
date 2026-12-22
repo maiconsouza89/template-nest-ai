@@ -106,7 +106,7 @@ test('CA-25 (005-conta-redesign): saves the name in the tab Profile', async ({
   await save(page).click();
 
   await expect(visibleText(page, SAVED)).toBeVisible();
-  await expect(page).toHaveURL('/account?notice=profile-saved');
+  await expect(page).toHaveURL('/account');
   await expect(accountHeader(page)).toContainText('Ana Souza');
   await expect(accountHeader(page)).not.toContainText('Sem nome');
   await expect(accountMenu(page)).toHaveAccessibleName(

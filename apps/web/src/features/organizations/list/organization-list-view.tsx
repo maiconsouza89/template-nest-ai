@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Building2Icon, CircleCheckIcon, PlusIcon } from 'lucide-react';
-import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Building2Icon, PlusIcon } from 'lucide-react';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Empty,
@@ -13,10 +13,13 @@ import {
 import type { OrganizationPage } from './list-organizations.api';
 import { OrganizationListItems } from './organization-list-items';
 
-/** The link to the creation of an organization, a button. */
+/** The link to the creation of an organization, a button, 44px tall on the phone. */
 export function NewOrganizationLink() {
   return (
-    <Link href="/organizations/new" className={buttonVariants({ size: 'lg' })}>
+    <Link
+      href="/organizations/new"
+      className={buttonVariants({ size: 'lg', className: 'max-md:h-11' })}
+    >
       <PlusIcon data-icon="inline-start" />
       Criar organização
     </Link>
@@ -64,7 +67,7 @@ function NoOrganization() {
  * them while there are more. The one of `activeId` has the badge "Ativa".
  * The title links to the creation of an organization; without any, only
  * the invitation to create one does. Shows the `notice` of the query, when
- * given.
+ * given, as a toast.
  */
 export function OrganizationListView({
   page,
@@ -81,12 +84,7 @@ export function OrganizationListView({
       <OrganizationListTitle>
         {!empty && <NewOrganizationLink />}
       </OrganizationListTitle>
-      {notice && (
-        <Alert role="status">
-          <CircleCheckIcon />
-          <AlertTitle>{notice}</AlertTitle>
-        </Alert>
-      )}
+      {notice && <NoticeToast message={notice} params={['notice', 'name']} />}
       {empty ? (
         <NoOrganization />
       ) : (

@@ -20,6 +20,7 @@ import {
 
 type Member = components['schemas']['MemberResponse'];
 type Invitation = components['schemas']['InvitationResponse'];
+type Organization = components['schemas']['OrganizationResponse'];
 
 export const SESSION_COOKIE = '__Host-Http-session';
 export const ANA = 'ana@example.com';
@@ -102,25 +103,18 @@ export const main = (page: Page) => page.getByRole('main');
  */
 export async function violationsOf(page: Page) {
   await expect(page).toHaveTitle(/\S/);
-  // An animation cut short rejects; one that loops never ends.
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map(({ finished }) => finished),
-    ),
-  );
+  await animationsEnd(page);
   return (await new AxeBuilder({ page }).analyze()).violations;
 }
 
 // A field of the form in sight, by its label: the login and the sign-up
-// forms share some.
+// forms share some. Not the region of a card of settings, named by its
+// title, as "Nome".
 export const field = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
+  page
+    .getByLabel(label, { exact: true })
+    .and(page.locator(':not(section)'))
+    .filter({ visible: true });
 export const email = (page: Page) => field(page, 'Email');
 export const password = (page: Page) => field(page, 'Senha');
 export const submit = (page: Page) =>
@@ -342,16 +336,28 @@ export const invitationsOf = (organizationId: string) =>
 
 /** The items of the list route of `path`, up to 100, read by ana. */
 async function listAsAna<Item>(path: string): Promise<Item[]> {
+  return ((await readAsAna(`${path}?limit=100`)) as { items: Item[] }).items;
+}
+
+/** The body of the route `path` of the API, read by ana. */
+async function readAsAna(path: string): Promise<unknown> {
   const login = await loginToApi(ANA);
   expect(login.ok).toBe(true);
   // `__Host-sid=<token>`, the first pair of the `Set-Cookie`.
   const [cookie] = login.headers.get('set-cookie')!.split(';');
-  const response = await fetch(`${process.env.FAKE_API_URL}${path}?limit=100`, {
+  const response = await fetch(`${process.env.FAKE_API_URL}${path}`, {
     headers: { cookie },
   });
   expect(response.ok).toBe(true);
-  return ((await response.json()) as { items: Item[] }).items;
+  return response.json();
 }
+
+/**
+ * (09-primeiros-passos) The organization of `organizationId`, as ana, a
+ * member of it, reads it.
+ */
+export const readOrganization = async (organizationId: string) =>
+  (await readAsAna(`/api/v1/organizations/${organizationId}`)) as Organization;
 
 /** Makes the preview of an invitation answer the 429 of its limit. */
 export async function limitInvitationPreviews(): Promise<void> {
@@ -423,10 +429,15 @@ export interface CreateTaskOptions {
   createdAt?: string;
   /** The email of a member of the organization; by default, none. */
   assignee?: string;
+  /**
+   * The email of the account that created it, or `null` for one that was
+   * deleted; by default, ana.
+   */
+  author?: string | null;
 }
 
 /**
- * Creates a task, of Acme by default, by ana, without the page. Returns its
+ * Creates a task, of Acme by default, by ana by default, without the page. Returns its
  * id: they grow in the order of creation, and the list shows the newest
  * first.
  */
@@ -643,11 +654,16 @@ export async function openDangerDialog(
 
 // ── 09-web-convites ────────────────────────────────────────────────────────
 
-/** The button "Convidar" of the tab in sight, at the top or in the empty state. */
+/**
+ * The button "Convidar" of the tab in sight: the one of the empty state,
+ * when there is one, which comes after the one of the bar of the page;
+ * else the one of the bar.
+ */
 export const inviteButton = (page: Page) =>
   main(page)
     .getByRole('button', { name: 'Convidar', exact: true })
-    .filter({ visible: true });
+    .filter({ visible: true })
+    .last();
 
 /** Opens the dialog "Convidar" of the organization of `name` from its button. The dialog. */
 export async function openInviteDialog(page: Page, name = 'Acme') {
@@ -915,3 +931,170 @@ export const jpegOf = (page: Page, width: number, height: number) =>
 /** An opaque PNG of `width`×`height`, drawn in the browser of `page`, in colors. */
 export const pngOf = (page: Page, width: number, height: number) =>
   imageFileOf(page, width, height, 'image/png');
+
+// ── 04-tarefas-lista ───────────────────────────────────────────────────────
+
+/** The box of `locator` in the page, which has to be in sight. */
+export async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box as NonNullable<typeof box>;
+}
+
+/**
+ * The instant `days` from today, at noon in Brasília. Relative to today,
+ * since the server, which tells what is overdue, runs on the real clock.
+ */
+export function inDays(days: number): string {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date());
+  const day = new Date(`${today}T12:00:00-03:00`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString();
+}
+
+/**
+ * Opens the tasks of Acme, up to the list: its Skeleton, before it, has the
+ * links of the bar too, under a title without the organization.
+ */
+export async function openTasks(page: Page) {
+  await page.goto('/tasks');
+  await expect(
+    main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
+  ).toBeVisible();
+}
+
+// ── 05-tarefa-detalhe (007-layout-moderno) ─────────────────────────────────
+
+/** The description of the task to read, or what takes its place. */
+export const taskDescription = (page: Page) =>
+  main(page).locator('[data-slot="task-description"]');
+
+// ── 06-toasts ──────────────────────────────────────────────────────────────
+
+/** The toasts in sight: with JavaScript, a notice of success shows in one. */
+export const toasts = (page: Page) => page.locator('[data-sonner-toast]');
+
+/** The toast of `text`. */
+export const noticeToast = (page: Page, text: string) =>
+  toasts(page).filter({ hasText: text });
+
+/** The text of the newest toast: the Sonner puts it first. */
+export const successToast = (page: Page) =>
+  toasts(page).first().getByRole('status');
+
+// ── 07-organizacao-e-conta ─────────────────────────────────────────────────
+
+/**
+ * The button over the avatar of the header of the area, by its name:
+ * "Enviar foto" or "Alterar foto", "Enviar logo" or "Alterar logo".
+ */
+export const avatarButton = (page: Page, name: string) =>
+  main(page)
+    .locator('[data-slot="image-upload"]')
+    .getByRole('button', { name, exact: true });
+
+/** The line under the name, in the header of the area: a refusal or a notice. */
+export const imageLine = (page: Page) =>
+  main(page).locator('[data-slot="image-upload-line"]');
+
+/** Opens the menu of `name`, "Alterar foto" or "Alterar logo". The menu. */
+export async function openAvatarMenu(page: Page, name: string) {
+  const menu = page.getByRole('menu');
+  await clickUntilVisible(avatarButton(page, name), menu);
+  return menu;
+}
+
+/**
+ * Waits for the animations of the page to end, as a menu that grows in.
+ * One cut short rejects; one that loops never ends, and is not waited.
+ */
+export async function animationsEnd(page: Page) {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map(({ finished }) => finished),
+    ),
+  );
+}
+
+/** A file to give the choice of a file of the browser. */
+export interface ChosenFile {
+  name: string;
+  mimeType: string;
+  buffer: Buffer;
+}
+
+/**
+ * Chooses `file` from `trigger` of the button of the avatar: "Enviar foto"
+ * or "Enviar logo", which open the choice of a file; or "Trocar foto" or
+ * "Trocar logo", items of the menu that "Alterar foto" or "Alterar logo"
+ * opens first.
+ */
+export async function chooseImageFrom(
+  page: Page,
+  trigger: string,
+  file: ChosenFile,
+) {
+  const chooser = page.waitForEvent('filechooser');
+  if (trigger.startsWith('Trocar')) {
+    const menu = await openAvatarMenu(
+      page,
+      trigger.replace('Trocar', 'Alterar'),
+    );
+    await menu.getByRole('menuitem', { name: trigger, exact: true }).click();
+  } else {
+    await avatarButton(page, trigger).click();
+  }
+  await (await chooser).setFiles(file);
+}
+
+// ── the phone (007-layout-moderno) ─────────────────────────────────────────
+
+/** The window of a phone. */
+export const PHONE = { width: 390, height: 844 };
+
+/** The button of the bar of the phone that opens the menu, the only banner. */
+export const phoneMenuButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Abrir menu' });
+
+/** The drawer of the menu, on the phone. */
+export const menuDrawer = (page: Page) =>
+  page.getByRole('dialog', { name: 'Menu lateral' });
+
+/**
+ * Signs `account` in, on the computer, and makes the window a phone, or
+ * `size`.
+ */
+export async function signInOnThePhone(
+  page: Page,
+  account: string = ANA,
+  size: { width: number; height: number } = PHONE,
+) {
+  await signIn(page, account);
+  // After the login: on a phone, the sidebar it checks is closed.
+  await page.setViewportSize(size);
+}
+
+/**
+ * Chooses `file` from `trigger`, as `chooseImageFrom`, and waits for the
+ * dialog of the crop of `name` ready: "Salvar" enabled, once the image
+ * loaded. The dialog.
+ */
+export async function openCropDialog(
+  page: Page,
+  trigger: string,
+  file: ChosenFile,
+  name: 'Recortar a foto' | 'Recortar o logo',
+) {
+  await chooseImageFrom(page, trigger, file);
+  const dialog = page.getByRole('dialog', { name });
+  await expect(dialog.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  return dialog;
+}

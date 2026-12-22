@@ -31,7 +31,7 @@ A página precisa existir, dentro do shell: `apps/web/src/app/(app)/reports/page
    }
    ```
 
-   Com isso, `/reports` e as páginas abaixo dele já mostram "Relatórios" na barra do topo, no computador.
+   A seção só decide qual link fica marcado. O breadcrumb da barra da página não a lê: cada página passa os itens dele ao `PageBar`, como em [Criar uma página](criar-uma-pagina.md).
 
 2. Acrescente o link à lista `items` do `MainNavList`, em `apps/web/src/features/shell/main-nav-links.tsx`, na posição em que ele deve aparecer, com um ícone do `lucide-react`:
 
@@ -65,7 +65,11 @@ A página precisa existir, dentro do shell: `apps/web/src/app/(app)/reports/page
 
 ## Uma seção sem link
 
-Uma seção que só dá o nome à barra do topo, como Conta, que abre pelo menu da conta, entra só no passo 1. O link fica fora do `items`.
+Uma seção sem link na navegação, como Conta, que abre pelo menu da conta, entra só no passo 1, e o link fica fora do `items`: nas páginas dela, nenhum item fica marcado.
+
+## Na paleta de comandos
+
+O link da navegação não entra sozinho na paleta. Para a página aparecer também em "Ir para", veja [Adicionar um item à paleta](adicionar-um-item-a-paleta.md).
 
 ## Se algo der errado
 

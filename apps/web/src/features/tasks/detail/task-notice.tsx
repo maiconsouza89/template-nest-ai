@@ -1,4 +1,5 @@
-import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
+import { CircleAlertIcon } from 'lucide-react';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { type Problem, problemMessage } from '@/lib/api/problems';
 import {
@@ -11,6 +12,12 @@ import { TASK_PROBLEMS } from '../task-problems';
 
 type Query = Awaited<SearchParams>;
 
+/** A success the page tells: its text, and the query it is made of. */
+interface Notice {
+  text: string;
+  params: string[];
+}
+
 /**
  * What the page of a task tells after an action redirected to it, by the
  * name of the notice (`?notice=<name>`): the text of it, made of the rest
@@ -18,15 +25,17 @@ type Query = Awaited<SearchParams>;
  * of each are in `@/lib/navigation`, in the group of this page; a new one
  * goes at the end.
  */
-const NOTICES: Record<string, (query: Query) => string | null> = {
+const NOTICES: Record<string, (query: Query) => Notice | null> = {
   // The title is of the query: only text.
   [TASK_CREATED_NOTICE]: ({ title }) =>
-    typeof title === 'string' && title ? `Tarefa ${title} criada` : null,
-  [TASK_SAVED_NOTICE]: () => 'Tarefa salva',
+    typeof title === 'string' && title
+      ? { text: `Tarefa ${title} criada`, params: ['notice', 'title'] }
+      : null,
+  [TASK_SAVED_NOTICE]: () => ({ text: 'Tarefa salva', params: ['notice'] }),
 };
 
-/** The text of the notice of the query of the page, if any. */
-export function noticeOf(query: Query): string | null {
+/** The notice of the query of the page, if any. */
+export function noticeOf(query: Query): Notice | null {
   const name = query.notice;
   // Own keys only: a name such as `constructor` is not a notice.
   return typeof name === 'string' && Object.hasOwn(NOTICES, name)
@@ -47,8 +56,9 @@ export function refusalOf(query: Query): string | null {
 }
 
 /**
- * The alert of the page after an action that redirected to it: its success,
- * or why the API refused it. The rest of the page shows the state of now.
+ * What the page tells after an action that redirected to it: its success,
+ * as a toast, or why the API refused it, in an alert. The rest of the page
+ * shows the state of now.
  */
 export async function TaskNotice({
   searchParams,
@@ -65,12 +75,6 @@ export async function TaskNotice({
       </Alert>
     );
   }
-  const text = noticeOf(query);
-  if (!text) return null;
-  return (
-    <Alert role="status">
-      <CircleCheckIcon />
-      <AlertTitle>{text}</AlertTitle>
-    </Alert>
-  );
+  const notice = noticeOf(query);
+  return notice && <NoticeToast message={notice.text} params={notice.params} />;
 }

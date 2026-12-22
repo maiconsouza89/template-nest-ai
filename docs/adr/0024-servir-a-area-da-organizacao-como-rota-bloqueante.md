@@ -1,10 +1,10 @@
 ---
-status: accepted
-date: 2026-12-15
+status: superseded
+date: 2026-12-20
 title: 'Servir a área da organização como rota bloqueante'
 description: 'Por que a área da organização do web lê a API fora de `<Suspense>`, com `instant = false`, em vez de chegar por streaming como as outras páginas: para o conteúdo aparecer sem JavaScript.'
 supersedes:
-superseded-by:
+superseded-by: '0027'
 ---
 
 # 0024. Servir a área da organização como rota bloqueante

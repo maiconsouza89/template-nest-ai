@@ -1,5 +1,5 @@
-import { CircleCheckIcon } from 'lucide-react';
 import { connection } from 'next/server';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EMAIL_VERIFIED_NOTICE } from '@/lib/navigation';
 import { hasNotice, type SearchParams } from '@/lib/search-params';
@@ -10,7 +10,7 @@ import { ResendEmailVerification } from './resend-email-verification';
 /**
  * What the account page tells about the email of the account: that it is
  * still to be confirmed, with the button that sends another link, or that
- * it has just been confirmed. Nothing otherwise.
+ * it has just been confirmed, in a toast. Nothing otherwise.
  */
 export async function EmailVerificationStatus({
   searchParams,
@@ -36,9 +36,6 @@ export async function EmailVerificationStatus({
   }
   // Only what the API confirms: the query string is anyone's to write.
   return (await hasNotice(searchParams, EMAIL_VERIFIED_NOTICE)) ? (
-    <Alert role="status">
-      <CircleCheckIcon />
-      <AlertTitle>Email confirmado</AlertTitle>
-    </Alert>
+    <NoticeToast message="Email confirmado" params={['notice']} />
   ) : null;
 }

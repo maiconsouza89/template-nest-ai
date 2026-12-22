@@ -5,15 +5,16 @@ import { removePhotoAction, uploadPhotoAction } from './actions';
 
 const LABELS = {
   send: 'Enviar foto',
+  edit: 'Alterar foto',
   change: 'Trocar foto',
   cropTitle: 'Recortar a foto',
   saveErrorTitle: 'Não foi possível salvar a foto',
 };
 
 /**
- * The block of the photo of the account, in the tab Profile: an account
- * with its email still to be verified sees, in place of the buttons, the
- * notice that it must verify it first.
+ * The block of the photo of the account, in the header of the tab Profile:
+ * an account with its email still to be verified sees no button, and, in
+ * the line under its name, the notice that it must verify it first.
  */
 export function AccountPhoto({ user }: { user: CurrentUser }) {
   return (

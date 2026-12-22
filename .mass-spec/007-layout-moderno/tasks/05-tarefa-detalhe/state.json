@@ -1,0 +1,10 @@
+{
+  "task": "05-tarefa-detalhe",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "4a03a1265bdb71d2b869889e1e56738b9e5cd9bc"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: detalhe em duas colunas, painel de propriedades de 320px, Sem descrição, formatDate em task.ts, TaskHeader dentro do TaskSummary; checks passando (commit 4a03a126). Desvios: Person com email no painel e Editar/Excluir no PageBar no celular, como aprovado na Q-022."
+}

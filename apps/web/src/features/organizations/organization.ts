@@ -1,3 +1,4 @@
+import type { Crumb } from '@/components/layout/page-bar';
 import type { components } from '@/lib/api/schema';
 import { organizationTabPath } from '@/lib/navigation';
 
@@ -18,6 +19,20 @@ export {
   type OrganizationTabName,
   organizationTabPath,
 } from '@/lib/navigation';
+
+/**
+ * The first crumb of the pages of the organizations: the list of them,
+ * `linked` from the pages under it, which go back to it on the phone by
+ * "Voltar às organizações".
+ */
+export const organizationsCrumb = (linked: boolean): Crumb =>
+  linked
+    ? {
+        label: 'Organizações',
+        href: '/organizations',
+        back: 'Voltar às organizações',
+      }
+    : { label: 'Organizações' };
 
 /** The page of the organization of `id`, its tab General, with the query of `params`, if any. */
 export const organizationPath = (id: string, params?: Record<string, string>) =>

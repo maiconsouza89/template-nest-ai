@@ -14,6 +14,7 @@ import {
   main,
   membersOf,
   nameAccount,
+  openTasks,
   readTasks,
   requestsTo,
   resetAuth,
@@ -140,9 +141,7 @@ test.describe('the creation of a task', () => {
       assignee: { id: await biaId(), email: BIA },
       dueAt: '2027-12-25T02:59:00.000Z',
     });
-    await expect(page).toHaveURL(
-      new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
-    );
+    await expect(page).toHaveURL(new RegExp(`^[^?]*/tasks/${tasks[0].id}$`));
   });
 
   test('CA-18: creates with a day and a time', async ({ page }) => {
@@ -223,9 +222,7 @@ test.describe('the creation of a task', () => {
       assignee: null,
       dueAt: '2027-12-24T12:00:00.000Z',
     });
-    await expect(page).toHaveURL(
-      new RegExp(`^[^?]*/tasks/${tasks[0].id}\\?notice=task-created`),
-    );
+    await expect(page).toHaveURL(new RegExp(`^[^?]*/tasks/${tasks[0].id}$`));
     await expect(heading(page)).toHaveText('Escrever o relatório');
     expect(await violationsOf(page)).toEqual([]);
   });
@@ -355,15 +352,20 @@ test.describe('the creation of a task', () => {
   }
 
   test('comes from the link of the list', async ({ page }) => {
+    // With no task, the first use shows "Criar a primeira tarefa" instead.
+    await createTask({ title: 'Escrever o relatório' });
     await signIn(page);
-    await page.goto('/tasks');
+    await openTasks(page);
 
     await main(page).getByRole('link', { name: 'Nova tarefa' }).click();
 
     await expect(page).toHaveURL('/tasks/new');
     await expect(heading(page)).toHaveText('Nova tarefa');
+    // The way back to the list: the breadcrumb.
     await expect(
-      main(page).getByRole('link', { name: 'Voltar às tarefas' }),
+      main(page)
+        .getByRole('navigation', { name: 'Trilha de navegação' })
+        .getByRole('link', { name: 'Tarefas', exact: true }),
     ).toHaveAttribute('href', '/tasks');
   });
 

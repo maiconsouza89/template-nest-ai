@@ -51,7 +51,7 @@ test('CA-13: renames in the tab General', async ({ page }) => {
   await save(page).click();
 
   await expect(visibleText(page, SAVED)).toBeVisible();
-  await expect(page).toHaveURL(`${ACME_PATH}?notice=organization-saved`);
+  await expect(page).toHaveURL(ACME_PATH);
   await expect(title(page)).toHaveText('Acme Brasil');
   await expect(switcher(page)).toHaveAccessibleName(
     'Organização ativa: Acme Brasil',

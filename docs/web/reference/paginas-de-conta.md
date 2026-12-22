@@ -1,6 +1,6 @@
 # Páginas de conta
 
-Referência das páginas da autenticação, do convite e da área da conta no web: o que cada uma mostra em cada estado e a Server Action que ela dispara. O login, o logout e a sessão recusada estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
+Referência das páginas da autenticação, do convite e da área da conta no web: o molde delas, o que cada uma mostra em cada estado e a Server Action que ela dispara. Os primeiros passos, aonde a confirmação do email leva o `owner`, estão em [Primeiros passos](primeiros-passos.md). O login, o logout e a sessão recusada estão em [Sessão](sessao.md#login-e-logout); o padrão de erros dos formulários, em [Componentes](componentes.md#erros-de-formulário); as rotas da API, em [Autenticação](../../api/reference/autenticacao.md).
 
 | Página | Caminho | Acesso | Server Action |
 |---|---|---|---|
@@ -19,29 +19,36 @@ Cada [fluxo](arquitetura.md#fluxos-de-uma-feature) de `apps/web/src/features/aut
 
 As páginas de organizações estão em [Organizações](organizacoes.md).
 
-## O layout
+## O molde de duas metades
 
-As páginas, menos as de `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL, fora do [shell](shell.md). O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy). A [área da conta](#área-da-conta) fica no shell, no grupo `(app)/`.
+As páginas, menos as de `/account`, ficam no route group `apps/web/src/app/(auth)/`, que não entra na URL, fora do [shell](shell.md). O grupo não tem `layout.tsx`: cada página envolve o próprio conteúdo no `AuthFrame`. O acesso de cada uma continua em `route-access.ts`: o proxy não vê o grupo; veja [Sessão](sessao.md#proxy). A [área da conta](#área-da-conta) fica no shell, no grupo `(app)/`.
 
 | Parte | Onde | O que é |
 |---|---|---|
-| Moldura | `(auth)/layout.tsx`, sobre o `OutsideAppLayout`, de `features/shell/` | Só o logo, no canto superior esquerdo, e uma coluna estreita (`max-w-sm`) no centro. Sem menu lateral e sem menu da conta. |
-| Conteúdo | `AuthPage`, de `features/auth/auth-page.tsx` | O título e a descrição, centralizados, e o resto da página, um abaixo do outro, sem cartão. |
-| Botão principal | `AUTH_ACTION_CLASS`, do mesmo arquivo | Centralizado, abaixo dos campos, com a altura e a largura mínima dos frames do Figma. |
-| Links | `AuthLinks` e `AuthLink`, de `features/auth/auth-links.tsx` | Abaixo do botão principal, um por linha, com o visual de um botão `link`. |
+| Moldura | `AuthFrame`, de `features/shell/auth-frame.tsx` | A partir de 900px, o painel da marca à esquerda, com metade da largura, e a coluna do conteúdo à direita; abaixo disso, só a coluna, com o logo no alto. Sem menu lateral e sem menu da conta. |
+| Painel da marca | Dentro do `AuthFrame` | A cor primária com uma grade fina, o logo, o título "O que o time precisa fazer, num lugar só.", o que o Andaime é e o desenho de uma lista de tarefas. É um `<aside>` com o nome do título, que não é um heading: o heading da página é o do formulário. O desenho é decorativo (`aria-hidden`). |
+| Alto da coluna | A prop `aside` do `AuthFrame`, com o `AuthSwitch`, de `features/auth/auth-links.tsx` | O link para a outra página de conta, à direita, como "Não tem conta? **Criar conta**". A pergunta é texto; só o rótulo é o link. |
+| Conteúdo | `AuthPage`, de `features/auth/auth-page.tsx` | O título, a descrição e o resto da página, um abaixo do outro, alinhados à esquerda, sem cartão, numa coluna de até 380px, centralizada no computador. |
+| Campos e botão principal | As classes do `AuthPage` e o `AUTH_ACTION_CLASS`, do mesmo arquivo | Os campos e o botão com 44px de altura e texto de 16px; o botão na largura da coluna. |
+
+O `AuthFrame` tem duas props: `aside`, o que vai no alto da coluna, e `brand`, que, falsa, tira o painel da marca. Os [primeiros passos](primeiros-passos.md) o usam com `brand={false}`.
 
 Os links de cada página:
 
-| Página | Links |
-|---|---|
-| Login | **Esqueci a senha**, para `/forgot-password`, e "Não tem conta? **Criar conta**", para `/register` |
-| Cadastro | "Já tem conta? **Entrar**", para `/login` |
-| Esqueci a senha | **Voltar para o login**, para `/login` |
+| Página | No alto da coluna | No formulário |
+|---|---|---|
+| Login | "Não tem conta? **Criar conta**", para `/register` | **Esqueci a senha**, para `/forgot-password`, na linha do rótulo Senha, à direita (`ForgotPasswordLink`, pela prop `labelEnd` do [`FormField`](componentes.md#erros-de-formulário)) |
+| Cadastro | "Já tem conta? **Entrar**", para `/login` | — |
+| Esqueci a senha | **Voltar para o login**, para `/login` | — |
 
-- **Não há cabeçalho com Entrar e Criar conta:** o login e o cadastro levam um ao outro pelos próprios links.
 - **O "Criar conta" do login não repassa o `next`:** o cadastro vai sempre para `/account`.
-- **As páginas do convite**, `/accept-invitation` e `/register?invitation=`, seguem o mesmo padrão, com o `AuthPage` e as classes de `features/invitations/action-class.ts`: os textos centralizados e em cinza, e os botões centralizados, um por linha.
+- **As páginas do convite**, `/accept-invitation` e `/register?invitation=`, seguem o mesmo molde, com o `AuthPage` e as classes de `features/invitations/action-class.ts`: os textos em cinza e os botões um por linha, na largura da coluna.
+- **Verificar o email, redefinir a senha e as páginas do convite** não têm link no alto da coluna.
 - **O tema vale também aqui;** veja [Tema](tema.md).
+
+### Mostrar a senha
+
+Todo campo de senha das páginas de conta, da troca de senha e do diálogo de excluir a conta tem, no fim, o botão **Mostrar senha**, que mostra a senha em texto, e **Esconder senha**, que a esconde de novo. É o [`PasswordInput`](componentes.md#mostrar-a-senha), que o `FormField` usa para um campo `type="password"`. Sem JavaScript, o botão não aparece, e o campo e o formulário funcionam como antes.
 
 ## Cadastro
 
@@ -93,7 +100,7 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 
 | Situação | Resultado |
 |---|---|
-| A API cria a conta (201) e aceita o login em seguida | Grava o cookie da sessão nova, cujo login encerrou a anterior, e vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| A API cria a conta (201) e aceita o login em seguida | Grava o cookie da sessão nova, cujo login encerrou a anterior, e vai para `/account?notice=invitation-accepted&organization=<id>`, com o toast "Você entrou na `<organização>`". |
 | A API cria a conta e o login falha | Como no cadastro: `/login?notice=registered`. |
 | 409 `email_already_registered` | Alerta "Já existe uma conta com este email.", com o link **Entrar**, para `/login?next=/accept-invitation?token=…&email=<email do convite>`: o login volta para o convite. |
 | 422 `invalid_invitation_token`, ou o 400 de um token vazio ou malformado | Alerta "Este convite não vale mais. Peça um novo a quem convidou.", para um convite cancelado enquanto a pessoa preenchia o formulário. |
@@ -116,18 +123,19 @@ O formulário é o `InvitationRegisterForm`, de `features/auth/register/invitati
 
 | Situação | O que aparece |
 |---|---|
-| Confirmado, e o link era da conta da sessão | Vai para `/account?notice=email-verified`, com o alerta "Email confirmado". |
+| Confirmado, o link era da conta da sessão, e ela é `owner` da organização ativa | Vai para a etapa Organização dos [primeiros passos](primeiros-passos.md), `/getting-started?step=organization`. |
+| Confirmado, o link era da conta da sessão, e ela não é `owner` da organização ativa, ou não tem uma | Vai para `/account?notice=email-verified`, com o toast "Email confirmado". |
 | Confirmado, sem sessão | "Email confirmado" e um link para `/login`, na própria página. |
 | Confirmado, e o link era de outra conta que não a da sessão | "Email confirmado" e um link para `/account`, na própria página. |
 | 422 `invalid_email_verification_token`, o 400 de um token malformado, ou link sem token | "Este link não vale mais", e, conforme a conta da sessão: com o email não verificado, o botão **Reenviar**, abaixo do aviso; com o email já verificado, "O email da sua conta já está confirmado" e um link para `/account`; sem sessão, o link "Entre para pedir outro link". |
 | Outro erro, ou a API não responde | Alerta "Não foi possível confirmar o email", com o botão ainda na página. |
 
-- **A ação pergunta à API pela conta da sessão**, antes e depois de confirmar (`GET /users/me`): a resposta de `POST /auth/email/verify` não diz de quem era o link. O link era da conta da sessão quando o email dela passou de não verificado a verificado. A segunda pergunta só acontece nesse caso.
+- **A ação pergunta à API pela conta da sessão**, antes e depois de confirmar (`GET /users/me`): a resposta de `POST /auth/email/verify` não diz de quem era o link. O link era da conta da sessão quando o email dela passou de não verificado a verificado. A segunda pergunta só acontece nesse caso, e só então a ação lê a organização ativa, para escolher o destino (`afterEmailVerifiedPath()`).
 - **O formulário precisa de JavaScript.** O servidor lê o token da URL e só então entrega o botão, por streaming: assim o botão nunca aparece sem o token que envia. Sem JavaScript, a página mostra um aviso para ligá-lo. O `Referer`, que o login usa nesse caso, não existe aqui, por causa do `no-referrer`.
 
 ## Esqueci a senha
 
-`/forgot-password`, com o formulário `password-reset/forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, abaixo do botão **Entrar**, e ela volta ao login pelo link **Voltar para o login**.
+`/forgot-password`, com o formulário `password-reset/forgot-password-form.tsx`. O login leva a ela pelo link **Esqueci a senha**, na linha do rótulo Senha, e ela volta ao login pelo link **Voltar para o login**, no alto da coluna.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -212,7 +220,7 @@ O que a ação `acceptInvitation` faz:
 
 | Situação | Resultado |
 |---|---|
-| 200 | A organização do convite vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda), e a ação vai para `/account?notice=invitation-accepted&organization=<id>`, com o alerta "Você entrou na `<organização>`". |
+| 200 | A organização do convite vira a [organização ativa](organizacao-ativa.md#quando-a-organização-ativa-muda), e a ação vai para `/account?notice=invitation-accepted&organization=<id>`, com o toast "Você entrou na `<organização>`". |
 | 403 `invitation_email_mismatch`, 422 `invalid_invitation_token` ou o 400 de um token malformado | Volta para a página do convite, que mostra o estado de agora: outro email ou convite que não vale mais. |
 | Sem sessão | Vai para o login, que volta à página do convite. |
 | 401 | Apaga o cookie e vai para o login, que volta à página do convite; veja [Sessão recusada](sessao.md#sessão-recusada). |
@@ -234,21 +242,27 @@ O login aceita `?email=`, que só preenche o campo Email, se estiver vazio. Quem
 
 | Parte | Onde | O que é |
 |---|---|---|
-| Moldura | `AccountArea`, de `account-area.tsx`, no `layout.tsx` de `(app)/account/` | O cabeçalho e as abas em volta da página da aba. Sem sessão, com uma que a API recusou ou com a API fora do ar, só a página. |
-| Cabeçalho | `AccountHeader`, de `account-header.tsx` | A pessoa da conta pelo [`Person`](componentes.md#pessoas-e-organizações), no tamanho `lg`: o avatar, com a foto ou as duas letras, o nome, ou "Sem nome" em cinza, e o email embaixo, cada linha cortada com reticências quando não cabe. O título "Sua conta" é um `h1` só para leitor de tela. |
+| Página da aba | `AccountTab`, de `account-tab.tsx`, que cada `page.tsx` compõe | Confere a sessão e monta a barra da página, o cabeçalho, as abas, o aviso da aba, o que as outras features dizem no topo e o conteúdo, para a conta que a API devolveu. |
+| Barra da página | O [`PageBar`](componentes.md#barra-e-corpo-da-página) | O breadcrumb "Conta / `<aba>`", com "Conta" levando à aba Perfil. Sem sessão, só "Conta". |
+| Corpo | O `PageBody`, com a largura de um formulário (até 760px) | O resto, um abaixo do outro. |
+| Cabeçalho | `AccountHeader`, de `account-header.tsx`, sobre o [`AreaHeader`](componentes.md#cabeçalho-de-área) | O avatar de 64px, com a foto ou as duas letras, pelo `PersonAvatar`; ao lado, o nome, ou "Sem nome" em cinza, e o email embaixo, cada linha cortada com reticências quando não cabe. O título "Sua conta" é um `h1` só para leitor de tela. Na aba Perfil, o avatar tem o botão da [foto](#foto-da-conta). |
 | Selos | No cabeçalho | "Administrador do sistema", ao lado do nome, para uma conta `admin`; "Email não verificado", ao lado do email, enquanto `emailVerified` é `false`. O papel `user` não aparece. |
-| Abas | `AccountTabs`, de `account-tabs.tsx`, sobre o [`LinkTabs`](componentes.md#abas-que-são-links) | Uma navegação "Seções da conta", com um link por aba e a da página marcada com `aria-current="page"`. |
-| Página da aba | `AccountTab`, de `account-tab.tsx` | Confere a sessão, mostra o aviso da aba e o que as outras features dizem no topo, e entrega a conta ao conteúdo. |
+| Abas | `AccountTabs`, de `account-tabs.tsx`, sobre o [`LinkTabs`](componentes.md#abas-que-são-links) | Uma navegação "Seções da conta", sublinhada, com um link por aba e a da página marcada com `aria-current="page"`. |
 
-- **A área é uma [rota bloqueante](arquitetura.md#rota-bloqueante).** O layout e as três páginas exportam `instant = false`, e a conta, as sessões e a prévia da exclusão são lidas fora de `<Suspense>`: o cabeçalho, as abas, os formulários e as listas vêm no HTML e aparecem sem JavaScript.
+- **A área é uma [rota bloqueante](arquitetura.md#rota-bloqueante).** As três páginas exportam `instant = false`, e a conta, as sessões e a prévia da exclusão são lidas fora de `<Suspense>`: o cabeçalho, as abas, os formulários e as listas vêm no HTML e aparecem sem JavaScript. A área não tem `layout.tsx`: cada página monta a moldura pelo `AccountTab`.
 - **Sem sessão, ou com uma que a API recusou, a aba vai para o login,** que volta à mesma aba. O redirecionamento sai de dentro de um `<Suspense>`, pelo `getCurrentUser()`: a resposta já começou, e ali ele vira um redirecionamento que também funciona sem JavaScript.
 - **Um pedaço da aba que recebe 401 depois dessa conferência,** como a lista de sessões, vai para `/session/end` pelo `EndRefusedSession`, de `end-refused-session.tsx`, do mesmo jeito.
-- **Depois de uma ação que muda o que o layout mostra,** o `redirectToAccount()`, de `redirect-to-account.ts`, chama `refresh()` antes do `redirect()`: o cabeçalho da área e o [menu da conta](shell.md#menu-da-conta) aparecem com o dado novo.
-- **Sem JavaScript,** as abas Segurança e Zona de perigo mostram "Para gerenciar a conta, ligue o JavaScript do navegador.", pelo `AccountNoScript`: os diálogos delas precisam dele. A aba Perfil não mostra esse aviso: o formulário do nome funciona sem JavaScript, e só o [bloco da foto](#foto-da-conta) pede o JavaScript, com a frase dele.
+- **Depois de uma ação que muda o que o shell mostra,** o `redirectToAccount()`, de `redirect-to-account.ts`, chama `refresh()` antes do `redirect()`: o [menu da conta](shell.md#menu-da-conta) aparece com o dado novo.
+- **Sem JavaScript,** as abas Segurança e Zona de perigo mostram "Para gerenciar a conta, ligue o JavaScript do navegador.", pelo `AccountNoScript`: os diálogos delas precisam dele. A aba Perfil não mostra esse aviso: o formulário do nome funciona sem JavaScript, e só a [foto](#foto-da-conta) pede o JavaScript, na linha abaixo do nome.
 
 ### Aba Perfil
 
-`/account`. A página compõe o bloco da foto, `AccountPhoto`, de `profile/account-photo.tsx`, o `ProfileForm`, de `profile/profile-form.tsx`, e a data, pelo `AccountProfile`.
+`/account`. A página compõe a foto do cabeçalho, `AccountPhoto`, de `profile/account-photo.tsx`, e, pelo `AccountProfile`, os dois [cards](componentes.md#cards-de-configuração) do `ProfileForm`, de `profile/profile-form.tsx`, e a data:
+
+| Card | O que tem |
+|---|---|
+| **Nome** | O formulário do nome, com **Salvar** no rodapé. |
+| **Email** | O email, só para leitura, fora do formulário e sem rodapé. |
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -261,7 +275,7 @@ O botão **Salvar** dispara a ação `saveProfileAction`, que manda o nome em `P
 
 | Situação | Resultado |
 |---|---|
-| 200 | Volta para `/account?notice=profile-saved`, com o aviso "Perfil salvo" e o nome novo no cabeçalho, no menu da conta e na saudação do [Início](shell.md#início). |
+| 200 | Volta para `/account?notice=profile-saved`, com o toast "Perfil salvo" e o nome novo no cabeçalho, no menu da conta e na saudação do [Início](shell.md#início). |
 | Nome vazio ou só de espaços | "Informe o seu nome" no campo, sem chamar a API: depois de preenchido, o nome não volta a ficar vazio. |
 | 400 `validation_error` | "Use um nome de 1 a 100 caracteres" no campo. |
 | Sem sessão, ou 401 | Vai para o login, que volta à aba; veja [Sessão recusada](sessao.md#sessão-recusada). |
@@ -273,27 +287,27 @@ O botão **Salvar** dispara a ação `saveProfileAction`, que manda o nome em `P
 
 #### Foto da conta
 
-Acima do campo Nome, o bloco da foto: o [`ImageUploadBlock`](componentes.md#envio-de-imagem), com o `PersonAvatar` no tamanho `xl` e os textos da foto.
+A foto se troca pelo botão redondo sobre o canto do avatar do cabeçalho, só na aba Perfil: o [`ImageUploadBlock`](componentes.md#envio-de-imagem), com o `PersonAvatar` no tamanho `xl` e os textos da foto.
 
-| Situação | O que o bloco mostra |
+| Situação | O que o cabeçalho mostra |
 |---|---|
-| Sem foto | O avatar com as letras, **Enviar foto** e a nota "JPEG, PNG ou WebP, até 10 MB.". |
-| Com foto | O avatar com a foto, **Trocar foto**, **Remover** e a nota. |
-| `emailVerified: false` | O avatar e "Verifique o seu email para enviar uma foto", no lugar dos botões e da nota: a API exige o email verificado. |
-| Sem JavaScript | O avatar e "Para enviar uma imagem, ligue o JavaScript do navegador."; o formulário do nome continua funcionando. |
+| Sem foto | O avatar com as letras e o botão **Enviar foto**, que escolhe o arquivo. |
+| Com foto | O avatar com a foto e o botão **Alterar foto**, que abre o menu com **Trocar foto** e **Remover**. |
+| `emailVerified: false` | O avatar, sem o botão, e "Verifique o seu email para enviar uma foto" na linha abaixo do nome: a API exige o email verificado. |
+| Sem JavaScript | O avatar e "Para enviar uma imagem, ligue o JavaScript do navegador." na linha abaixo do nome; o formulário do nome continua funcionando. |
 
-Escolher o arquivo abre o diálogo "Recortar a foto", com a moldura redonda. **Salvar** chama `uploadPhotoAction`, de `profile/actions.ts`, que manda o recorte em `PUT /users/me/photo`, pelo `uploadPhoto` de `upload-photo.api.ts`; **Remover** chama `removePhotoAction`, que chama `DELETE /users/me/photo`, pelo `removePhoto` de `remove-photo.api.ts`.
+A nota "JPEG, PNG ou WebP, até 10 MB." é o tooltip e a descrição do botão. Escolher o arquivo abre o diálogo "Recortar a foto", com a moldura redonda. **Salvar** chama `uploadPhotoAction`, de `profile/actions.ts`, que manda o recorte em `PUT /users/me/photo`, pelo `uploadPhoto` de `upload-photo.api.ts`; **Remover** chama `removePhotoAction`, que chama `DELETE /users/me/photo`, pelo `removePhoto` de `remove-photo.api.ts`.
 
 | Situação | Resultado |
 |---|---|
-| 200 no envio | Volta para `/account?notice=photo-saved`, com o aviso "Foto salva" e a foto nova no bloco, no cabeçalho e no menu da conta. |
-| 204 na remoção | Volta para `/account?notice=photo-removed`, com o aviso "Foto removida" e as letras no lugar da foto. |
+| 200 no envio | Volta para `/account?notice=photo-saved`, com o toast "Foto salva" e a foto nova no cabeçalho e no menu da conta. |
+| 204 na remoção | Volta para `/account?notice=photo-removed`, com o toast "Foto removida" e as letras no lugar da foto. |
 | 422 `invalid_image` | "Use uma imagem JPEG, PNG ou WebP." no diálogo, que fica aberto. |
 | 503 `storage_unavailable` | "Não foi possível salvar a imagem agora. Tente de novo em instantes." no diálogo. |
 | 429 | A mensagem de hoje para o limite, no diálogo. |
 | Sem o campo `image` no corpo | "Use uma imagem JPEG, PNG ou WebP.", sem chamar a API. |
 | Sem sessão, ou 401 | Vai para o login, que volta à aba. |
-| Outro erro, ou a API não responde | "Algo deu errado. Tente de novo." no diálogo, ou, na remoção, no lugar da nota. |
+| Outro erro, ou a API não responde | "Algo deu errado. Tente de novo." no diálogo, ou, na remoção, na linha abaixo do nome. |
 
 O alerta do diálogo tem o título "Não foi possível salvar a foto". O que o bloco e o diálogo fazem no navegador está em [Envio de imagem](componentes.md#envio-de-imagem).
 
@@ -302,18 +316,18 @@ O que as outras features mostram no topo da aba, que a página passa ao `Account
 | Estado | O que aparece |
 |---|---|
 | `emailVerified: false` | O alerta "Confirme seu email", com o botão **Reenviar**; veja [Reenviar o link](#reenviar-o-link). |
-| `emailVerified: true`, chegando por `?notice=email-verified` | O alerta "Email confirmado". |
-| Chegando por `?notice=invitation-accepted&organization=<id>` | O alerta "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. |
+| `emailVerified: true`, chegando por `?notice=email-verified` | O toast "Email confirmado". |
+| Chegando por `?notice=invitation-accepted&organization=<id>` | O toast "Você entrou na `<organização>`", com o nome que a API devolve em `GET /organizations/:organizationId`. |
 
-O alerta "Email confirmado" só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve. No alerta do convite, uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. Ele fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado. A feature `account` não importa `auth` nem `invitations`: quem junta os três é a página.
+O toast "Email confirmado" só aparece para uma conta que a API diz verificada: a query string, qualquer um escreve. No toast do convite, uma organização de que a conta não é membro, um id inválido ou a API fora do ar não mostram nada. Ele fica em `apps/web/src/features/invitations/invitation-accepted-notice.tsx`, que cria o cliente com `getAuthenticatedApi()`, e a chamada, em `find-organization-name.api.ts`, ao lado. A feature `account` não importa `auth` nem `invitations`: quem junta os três é a página.
 
 ### Aba Segurança
 
-`/account/security`, com dois blocos: **Senha** e **Sessões ativas**.
+`/account/security`, com dois [cards](componentes.md#cards-de-configuração): **Senha** e **Sessões ativas**.
 
 #### Trocar a senha
 
-O formulário é o `ChangePasswordForm`, de `password/change-password-form.tsx`.
+O formulário é o `ChangePasswordForm`, de `password/change-password-form.tsx`, no card **Senha**, com o botão no rodapé.
 
 | Campo | Atributos | Mensagens |
 |---|---|---|
@@ -325,7 +339,7 @@ O botão **Alterar senha** dispara a ação `changePasswordAction`, que manda a 
 
 | Situação | Resultado |
 |---|---|
-| 204, com o cookie da sessão nova | Grava o cookie e volta para `/account/security?notice=password-changed`, com o aviso "Senha alterada". A conta continua com sessão neste navegador. |
+| 204, com o cookie da sessão nova | Grava o cookie e volta para `/account/security?notice=password-changed`, com o toast "Senha alterada". A conta continua com sessão neste navegador. |
 | 204, sem cookie novo | Apaga o cookie e vai para o login: a sessão que o navegador tinha terminou com as outras. |
 | As senhas não conferem | "As senhas não conferem" abaixo de "Confirmar nova senha", sem chamar a API. |
 | 422 `invalid_password` | "Senha atual incorreta" no campo "Senha atual". |
@@ -341,7 +355,7 @@ O botão **Alterar senha** dispara a ação `changePasswordAction`, que manda a 
 
 #### Sessões ativas
 
-O `AccountSessions`, de `sessions/account-sessions.tsx`, pede as sessões em `GET /users/me/sessions` a cada requisição, e o `SessionList` as mostra na ordem da API: a deste navegador primeiro.
+O `AccountSessions`, de `sessions/account-sessions.tsx`, pede as sessões em `GET /users/me/sessions` a cada requisição, e o `SessionList` as mostra no card **Sessões ativas**, na ordem da API: a deste navegador primeiro.
 
 | Parte da linha | O que mostra |
 |---|---|
@@ -351,9 +365,9 @@ O `AccountSessions`, de `sessions/account-sessions.tsx`, pede as sessões em `GE
 
 - **O último acesso é relativo ao instante em que o servidor leu a lista:** "Último acesso agora" com menos de um minuto; depois em minutos até 59, em horas até 23 e em dias, sempre arredondado para baixo. Não se atualiza sozinho.
 - **Iniciada em** é o dia no fuso de São Paulo.
-- **Encerrar as outras** aparece acima da lista só quando há outra sessão.
+- **Encerrar as outras** aparece no rodapé do card só quando há outra sessão.
 - **No celular,** as partes de cada linha ficam uma abaixo da outra.
-- **A lista que a API não devolveu** mostra "Não foi possível carregar as sessões.", e o resto da aba continua.
+- **A lista que a API não devolveu** mostra "Não foi possível carregar as sessões." no card, e o resto da aba continua.
 - **O navegador e o sistema vêm do `User-Agent`,** que o web repassa à API; veja [Sessão](sessao.md#user-agent).
 
 Os dois diálogos são [diálogos de alerta](componentes.md#diálogo-de-alerta), com **Voltar** e o botão que confirma:
@@ -365,7 +379,7 @@ Os dois diálogos são [diálogos de alerta](componentes.md#diálogo-de-alerta),
 
 | Situação | Resultado |
 |---|---|
-| 204 | Volta para a aba com `?notice=session-ended`, "Sessão encerrada", ou `?notice=other-sessions-ended`, "Outras sessões encerradas". |
+| 204 | Volta para a aba com `?notice=session-ended`, "Sessão encerrada", ou `?notice=other-sessions-ended`, "Outras sessões encerradas", num toast. |
 | 404 `session_not_found`, em **Encerrar** | O mesmo aviso "Sessão encerrada": a sessão já tinha terminado, e o que foi pedido vale. |
 | Sem sessão, ou 401 | Vai para o login, que volta à aba. |
 | Outro erro, ou a API não responde | O diálogo continua aberto, com o alerta "Não foi possível encerrar a sessão" ou "Não foi possível encerrar as outras sessões", pelo `AccountDialogError`. |
@@ -374,13 +388,13 @@ O id da sessão é opaco para o web. A ação só recusa, sem chamar a API, um i
 
 ### Aba Zona de perigo
 
-`/account/danger`, com o cartão **Excluir conta**, um [`DangerCard`](componentes.md#cartão-da-zona-de-perigo) com a descrição "Apaga a sua conta e os dados dela para sempre. Não dá para desfazer.". O `AccountDanger`, de `deletion/account-danger.tsx`, pede a prévia em `GET /users/me/deletion` a cada requisição e decide o que vai no cartão:
+`/account/danger`, com a [Zona de perigo](componentes.md#zona-de-perigo) da conta: uma caixa só, com a borda destrutiva, e a linha **Excluir conta**, com a descrição "Apaga a sua conta e os dados dela para sempre. Não dá para desfazer.". O `AccountDanger`, de `deletion/account-danger.tsx`, pede a prévia em `GET /users/me/deletion` a cada requisição e decide o que vai na linha:
 
-| Prévia | O que o cartão mostra |
+| Prévia | O que a linha mostra |
 |---|---|
-| Alguma organização bloqueia (`blockingOrganizations`) | O alerta "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.", com um link por organização para a [Zona de perigo](organizacoes.md#aba-zona-de-perigo) dela, e **Excluir conta** desabilitado. Não há diálogo. |
-| Nenhuma bloqueia | O botão **Excluir conta**, que abre o diálogo. |
-| A API não devolveu a prévia | "Não foi possível carregar a Zona de perigo.", sem botão. |
+| Alguma organização bloqueia (`blockingOrganizations`) | **Excluir conta** desabilitado, à direita, e, abaixo, o alerta "Você é o único proprietário destas organizações. Transfira a propriedade ou exclua cada uma antes de excluir a sua conta.", com um link por organização para a [Zona de perigo](organizacoes.md#aba-zona-de-perigo) dela. Não há diálogo. |
+| Nenhuma bloqueia | O botão **Excluir conta**, à direita, que abre o diálogo. |
+| A API não devolveu a prévia | "Não foi possível carregar a Zona de perigo.", abaixo do título, sem botão. |
 
 O diálogo é um `Dialog` com formulário, o `DeleteAccount`, de `deletion/delete-account.tsx`, montado a cada abertura:
 
@@ -402,7 +416,8 @@ O que a ação `deleteAccountAction` faz, com a senha em `DELETE /users/me`:
 | Sem sessão, ou 401 | Vai para o login, que volta à aba. |
 | Outro erro, ou a API não responde | O diálogo continua aberto, com o alerta "Não foi possível excluir a conta". |
 
-- **O cartão aparece sem JavaScript;** o diálogo precisa dele.
+- **A linha aparece sem JavaScript;** o diálogo precisa dele.
+- **O botão tem 44px de altura no celular,** e vai para baixo do texto quando não cabe ao lado.
 - **A senha e a recusa de uma abertura não aparecem na seguinte:** o formulário é montado de novo.
 
 ## Reenviar o link
@@ -421,25 +436,26 @@ O botão só aparece para uma conta com o email não verificado: para uma verifi
 
 ## Avisos entre páginas
 
-Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component dentro de `<Suspense>`. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). Os avisos de `auth` e de `invitations` em `/account` são conferidos com `hasNotice()`, de `apps/web/src/lib/search-params.ts`; os da própria área da conta, pelo `noticeOf()` de `apps/web/src/features/account/account-notice.tsx`, que o `AccountTab` mostra no topo de cada aba; e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login/login-notice.tsx`.
+Um sucesso que muda de página aparece na página de destino. O redirecionamento leva o nome do aviso na query string, e a página o lê num Server Component. Os nomes e os caminhos ficam em `apps/web/src/lib/navigation.ts`, agrupados pela página de destino, como em [Arquitetura](arquitetura.md#caminhos-com-aviso-ou-com-token). Os avisos de `auth` e de `invitations` em `/account` são conferidos com `hasNotice()`, de `apps/web/src/lib/search-params.ts`; os da própria área da conta, pelo `noticeOf()` de `apps/web/src/features/account/account-notice.tsx`, que o `AccountTab` mostra em cada aba; e `/login` o procura no `NOTICES` de `apps/web/src/features/auth/login/login-notice.tsx`.
 
-| Caminho | Aviso | Quem redireciona |
-|---|---|---|
-| `/login?notice=registered` | "Conta criada. Entre com sua senha" | `register`, quando o login automático falha |
-| `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | `resetPassword` |
-| `/login?notice=account-deleted` | "Sua conta foi excluída" | `deleteAccountAction` |
-| `/account?notice=email-verified` | "Email confirmado" | `verifyEmail`, com sessão |
-| `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | `acceptInvitation` e `registerFromInvitation`; o nome vem da API |
-| `/account?notice=profile-saved` | "Perfil salvo" | `saveProfileAction` |
-| `/account?notice=photo-saved` | "Foto salva" | `uploadPhotoAction` |
-| `/account?notice=photo-removed` | "Foto removida" | `removePhotoAction` |
-| `/account/security?notice=password-changed` | "Senha alterada" | `changePasswordAction` |
-| `/account/security?notice=session-ended` | "Sessão encerrada" | `endSessionAction` |
-| `/account/security?notice=other-sessions-ended` | "Outras sessões encerradas" | `endOtherSessionsAction` |
+| Caminho | Aviso | Como aparece | Quem redireciona |
+|---|---|---|---|
+| `/login?notice=registered` | "Conta criada. Entre com sua senha" | Alerta | `register`, quando o login automático falha |
+| `/login?notice=password-reset` | "Senha alterada. Entre com a senha nova" | Alerta | `resetPassword` |
+| `/login?notice=account-deleted` | "Sua conta foi excluída" | Alerta | `deleteAccountAction` |
+| `/account?notice=email-verified` | "Email confirmado" | Toast | `verifyEmail`, com sessão, para quem não é `owner` da organização ativa |
+| `/account?notice=invitation-accepted&organization=<id>` | "Você entrou na `<organização>`" | Toast | `acceptInvitation` e `registerFromInvitation`; o nome vem da API |
+| `/account?notice=profile-saved` | "Perfil salvo" | Toast | `saveProfileAction` |
+| `/account?notice=photo-saved` | "Foto salva" | Toast | `uploadPhotoAction` |
+| `/account?notice=photo-removed` | "Foto removida" | Toast | `removePhotoAction` |
+| `/account/security?notice=password-changed` | "Senha alterada" | Toast | `changePasswordAction` |
+| `/account/security?notice=session-ended` | "Sessão encerrada" | Toast | `endSessionAction` |
+| `/account/security?notice=other-sessions-ended` | "Outras sessões encerradas" | Toast | `endOtherSessionsAction` |
 
 Um `notice` que a página não conhece não mostra nada.
 
-Recarregar a página mostra o aviso de novo. Sem JavaScript, o aviso do login não aparece: o que chega por streaming fica escondido. Os da área da conta aparecem, porque ela é uma rota bloqueante.
+- **Na área da conta, o aviso é um [toast](componentes.md#toast)**, pelo `NoticeToast`: no canto inferior direito, por 5 segundos, e depois os parâmetros do aviso saem da URL; recarregar a página não o mostra de novo. Sem JavaScript, o aviso fica no conteúdo da aba, num alerta de sucesso dentro de `<noscript>`: a área é uma rota bloqueante, e ele vem no HTML.
+- **No login, o aviso é um alerta,** dentro de `<Suspense>`: as páginas de conta ficam fora do shell, que tem a região dos toasts. Recarregar mostra o alerta de novo, e sem JavaScript ele não aparece, porque o que chega por streaming fica escondido.
 
 ## Mensagens dos erros da API
 
@@ -462,7 +478,7 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | O aviso de cada aba | `src/features/account/account-notice.spec.tsx` |
 | A aba Perfil: a view, a ação e a chamada | `src/features/account/profile/account-profile.spec.tsx`, `actions.spec.ts` e `rename-account.api.spec.ts`, na mesma pasta |
 | A foto: as ações e as chamadas | `src/features/account/profile/photo-actions.spec.ts`, `upload-photo.api.spec.ts` e `remove-photo.api.spec.ts` |
-| O bloco do envio e o arquivo que o navegador aceita | `src/components/image-upload/image-upload-block.spec.tsx` e `image-file.spec.ts` |
+| O botão da foto e do logo, o menu e o arquivo que o navegador aceita | `src/components/image-upload/image-upload-block.spec.tsx` e `image-file.spec.ts` |
 | A foto no navegador: o envio pelo diálogo de recorte, "Salvando…", trocar e remover, o arquivo recusado no bloco, o 422 e o 503 no diálogo, a conta sem email verificado, a foto larga cobrindo a moldura, sem JavaScript, e o axe nos dois temas | `test/e2e/account-photo.e2e-spec.ts` |
 | A foto e o logo nos avatares: as letras quando a imagem não carrega, a aba Membros e a lista, o texto alternativo vazio, o menu lateral e os cabeçalhos | `test/e2e/avatars.e2e-spec.ts` |
 | O axe nas abas Perfil e Geral e nos dois diálogos de recorte | `test/e2e/upload-a11y.e2e-spec.ts` |
@@ -471,12 +487,18 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | A exclusão: a ação, as chamadas e o alerta do único proprietário | `src/features/account/deletion/actions.spec.ts`, os `*.api.spec.ts` da pasta e `sole-owner-alert.spec.tsx` |
 | O aviso do login, inclusive "Sua conta foi excluída" | `src/features/auth/login/login-notice.spec.tsx` |
 | A aba Perfil no navegador: as abas, salvar o nome, a conta sem nome, o papel no sistema e o alerta de email | `test/e2e/account-profile.e2e-spec.ts` |
+| As abas sublinhadas, os cards da aba Segurança, a Zona de perigo numa caixa só e a foto pelo botão do avatar, com o menu de trocar e remover | `test/e2e/organization-account-layout.e2e-spec.ts` |
+| Os alvos de 44px no celular | `test/e2e/mobile-targets.e2e-spec.ts` |
+| Os avisos da área em toast, a recarga e sem JavaScript | `test/e2e/toasts.e2e-spec.ts` |
 | A aba Segurança no navegador: a troca de senha, as sessões, os dois diálogos, sem JavaScript, e o axe nos dois temas | `test/e2e/account-security.e2e-spec.ts` |
 | A aba Zona de perigo no navegador: o bloqueio, a exclusão com e sem organizações, a senha errada, o 409 dentro do diálogo, e o axe nos dois temas, também com o ponteiro sobre **Excluir conta** | `test/e2e/account-danger.e2e-spec.ts` |
 | A acessibilidade da área da conta e dos dois cadastros, de ponta a ponta | `test/e2e/account-a11y.e2e-spec.ts` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
 | Os links entre o login e o cadastro, a ordem dos links do login, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |
+| O molde de duas metades: o login a 1440px e numa janela estreita, as sete páginas no molde, o **Esqueci a senha** na linha do rótulo, o botão principal na largura da coluna, e o axe a 1440px e a 800px | `test/e2e/auth-layout.e2e-spec.ts` |
+| Mostrar e esconder a senha, em todo campo de senha, e sem JavaScript | `test/e2e/password-visibility.e2e-spec.ts` e `src/components/form/password-input.spec.tsx` |
+| A checagem de um campo ao sair dele com o Tab, para o **Mostrar senha** e para um link | `src/lib/form/use-field-checks.spec.tsx` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
 | O preview do convite no web: o convite pendente, o limite, o 503 e a API que não responde | `src/features/invitations/preview-invitation.api.spec.ts` |
 | O alerta de cada estado sem convite, e o **Tentar de novo** | `src/features/invitations/invitation-unavailable.spec.tsx` |

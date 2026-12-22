@@ -2,13 +2,17 @@ import { expect, type Page, test } from '@playwright/test';
 import {
   accountMenu,
   ANA,
+  avatarButton,
   BIA,
+  chooseImageFrom,
   field,
+  imageLine,
   imageUrl,
   jpegOf,
   lastUpload,
   main,
   nameAccount,
+  openAvatarMenu,
   resetAuth,
   setApiState,
   setNextUpload,
@@ -35,32 +39,22 @@ test.afterAll(() => setApiState('ok'));
 const NOTE = 'JPEG, PNG ou WebP, até 10 MB.';
 const REFUSED = 'Use uma imagem JPEG, PNG ou WebP de até 10 MB.';
 
+// The block of the photo, in the header of the area: the avatar with its
+// button, and the line under the name.
 const block = (page: Page) =>
   main(page).locator('[data-slot="image-upload"]').filter({ visible: true });
-const blockButton = (page: Page, name: string) =>
-  block(page).getByRole('button', { name, exact: true });
 const blockAvatar = (page: Page) => block(page).locator('[data-slot="avatar"]');
+
 const cropDialog = (page: Page) =>
   page.getByRole('dialog', { name: 'Recortar a foto' });
 const dialogButton = (page: Page, name: string) =>
   cropDialog(page).getByRole('button', { name, exact: true });
 
-/** Chooses `file` from the button `name` of the block. */
-async function chooseFile(
-  page: Page,
-  name: string,
-  file: { name: string; mimeType: string; buffer: Buffer },
-) {
-  const chooser = page.waitForEvent('filechooser');
-  await blockButton(page, name).click();
-  await (await chooser).setFiles(file);
-}
-
 /** Ana, on `/account`, with the dialog of the crop of a JPEG open. */
 async function openCrop(page: Page, width = 800, height = 600) {
   await signIn(page);
   await page.goto('/account');
-  await chooseFile(page, 'Enviar foto', await jpegOf(page, width, height));
+  await chooseImageFrom(page, 'Enviar foto', await jpegOf(page, width, height));
   await expectCropReady(page);
 }
 
@@ -85,14 +79,14 @@ test('CA-30: sends the photo, and the avatars of the block and of the account me
 
   await expect(cropDialog(page)).toBeHidden();
   await expect(visibleText(page, 'Foto salva')).toBeVisible();
-  await expect(page).toHaveURL('/account?notice=photo-saved');
+  await expect(page).toHaveURL('/account');
   const photo = blockAvatar(page).locator('img');
   await expect(photo).toHaveAttribute('src', /\/__images\/.+\.webp$/);
   const src = await photo.getAttribute('src');
   await expect(
     accountMenu(page).locator('[data-slot="avatar"] img'),
   ).toHaveAttribute('src', src!);
-  await expect(blockButton(page, 'Trocar foto')).toBeVisible();
+  await expect(avatarButton(page, 'Alterar foto')).toBeVisible();
 });
 
 test('CA-31: Salvar shows "Salvando…", disabled, until the answer', async ({
@@ -112,22 +106,27 @@ test('CA-31: Salvar shows "Salvando…", disabled, until the answer', async ({
   await expect(visibleText(page, 'Foto salva')).toBeVisible();
 });
 
-test('CA-32: with a photo, the block has "Trocar foto" and "Remover", and the note', async ({
+test('CA-32: with a photo, "Alterar foto", described by the note, opens "Trocar foto" and "Remover"', async ({
   page,
 }) => {
   await signIn(page);
   await page.goto('/account');
-  // Without a photo: the other way around.
-  await expect(blockButton(page, 'Enviar foto')).toBeVisible();
-  await expect(blockButton(page, 'Remover')).toHaveCount(0);
+  // Without a photo: "Enviar foto", with no menu.
+  await expect(avatarButton(page, 'Enviar foto')).toBeVisible();
+  await expect(avatarButton(page, 'Alterar foto')).toHaveCount(0);
 
   await setPhoto(ANA, imageUrl('ana'));
   await page.reload();
 
-  await expect(blockButton(page, 'Trocar foto')).toBeVisible();
-  await expect(blockButton(page, 'Remover')).toBeVisible();
-  await expect(block(page).getByText(NOTE, { exact: true })).toBeVisible();
-  await expect(blockButton(page, 'Enviar foto')).toHaveCount(0);
+  await expect(avatarButton(page, 'Alterar foto')).toHaveAccessibleDescription(
+    NOTE,
+  );
+  await expect(avatarButton(page, 'Enviar foto')).toHaveCount(0);
+  const menu = await openAvatarMenu(page, 'Alterar foto');
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Trocar foto',
+    'Remover',
+  ]);
 });
 
 test('CA-33: removes the photo, with no confirmation', async ({ page }) => {
@@ -136,39 +135,42 @@ test('CA-33: removes the photo, with no confirmation', async ({ page }) => {
   await page.goto('/account');
   await expect(blockAvatar(page).locator('img')).toBeVisible();
 
-  await blockButton(page, 'Remover').click();
+  const menu = await openAvatarMenu(page, 'Alterar foto');
+  await menu.getByRole('menuitem', { name: 'Remover' }).click();
 
   await expect(visibleText(page, 'Foto removida')).toBeVisible();
-  await expect(page).toHaveURL('/account?notice=photo-removed');
+  await expect(page).toHaveURL('/account');
   await expectInitials(page, 'AS');
-  await expect(blockButton(page, 'Remover')).toHaveCount(0);
-  await expect(blockButton(page, 'Enviar foto')).toBeVisible();
+  await expect(avatarButton(page, 'Alterar foto')).toHaveCount(0);
+  await expect(avatarButton(page, 'Enviar foto')).toBeVisible();
 });
 
-test('CA-34: a GIF, or a JPEG of 11 MB, is refused in the block, and no dialog opens', async ({
+test('CA-34: a GIF, or a JPEG of 11 MB, is refused in the line under the name, and no dialog opens', async ({
   page,
 }) => {
   await signIn(page);
   await page.goto('/account');
-  await expect(block(page).getByText(NOTE, { exact: true })).toBeVisible();
+  await expect(avatarButton(page, 'Enviar foto')).toHaveAccessibleDescription(
+    NOTE,
+  );
 
-  await chooseFile(page, 'Enviar foto', {
+  await chooseImageFrom(page, 'Enviar foto', {
     name: 'foto.gif',
     mimeType: 'image/gif',
     buffer: Buffer.from('GIF89a'),
   });
 
-  await expect(block(page).getByText(REFUSED, { exact: true })).toBeVisible();
+  await expect(imageLine(page)).toHaveText(REFUSED);
   await expect(cropDialog(page)).toHaveCount(0);
 
   await page.reload();
-  await chooseFile(page, 'Enviar foto', {
+  await chooseImageFrom(page, 'Enviar foto', {
     name: 'foto.jpg',
     mimeType: 'image/jpeg',
     buffer: Buffer.alloc(11 * 1024 * 1024),
   });
 
-  await expect(block(page).getByText(REFUSED, { exact: true })).toBeVisible();
+  await expect(imageLine(page)).toHaveText(REFUSED);
   await expect(cropDialog(page)).toHaveCount(0);
 });
 
@@ -207,12 +209,10 @@ test('CA-37: an account without its email verified sees the notice, and no butto
   await page.goto('/account');
 
   await expectInitials(page, 'BL');
-  await expect(
-    block(page).getByText('Verifique o seu email para enviar uma foto', {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(blockButton(page, 'Enviar foto')).toHaveCount(0);
+  await expect(imageLine(page)).toHaveText(
+    'Verifique o seu email para enviar uma foto',
+  );
+  await expect(avatarButton(page, 'Enviar foto')).toHaveCount(0);
   await expect(block(page).getByRole('button')).toHaveCount(0);
 });
 
@@ -278,14 +278,14 @@ test('CA-38: the crop of a wide photo, at the smallest zoom, covers the round fr
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('CA-43: the block asks for JavaScript, and the form of the name saves it', async ({
+  test('CA-43: the line under the name asks for JavaScript, and the form of the name saves it', async ({
     page,
   }) => {
     await signInWithoutJavaScript(page);
 
     await expectInitials(page, 'AS');
     await expect(
-      block(page).getByText(
+      imageLine(page).getByText(
         'Para enviar uma imagem, ligue o JavaScript do navegador.',
         { exact: true },
       ),
@@ -314,10 +314,10 @@ for (const theme of ['light', 'dark'] as const) {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/account');
-      await expect(blockButton(page, 'Enviar foto')).toBeVisible();
+      await expect(avatarButton(page, 'Enviar foto')).toBeVisible();
       expect(await violationsOf(page)).toEqual([]);
 
-      await chooseFile(page, 'Enviar foto', await jpegOf(page, 800, 600));
+      await chooseImageFrom(page, 'Enviar foto', await jpegOf(page, 800, 600));
       await expectCropReady(page);
       expect(await violationsOf(page)).toEqual([]);
 

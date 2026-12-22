@@ -30,6 +30,7 @@ import {
   unverifyEmail,
   violationsOf,
   visibleText,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -58,8 +59,6 @@ const rows = (page: Page) =>
   main(page).getByRole('table').filter({ visible: true }).locator('tbody tr');
 const row = (page: Page, email: string) =>
   rows(page).filter({ hasText: email });
-const status = (page: Page) =>
-  main(page).getByRole('status').filter({ visible: true });
 const refusal = (page: Page) =>
   main(page).getByRole('alert').filter({ visible: true });
 const loadMore = (page: Page) =>
@@ -112,8 +111,8 @@ test('CA-19: invites from the dialog of the tab Members', async ({ page }) => {
   await sendButton(dialog).click();
 
   await expect(dialog).toBeHidden();
-  await expect(status(page)).toHaveText(`Convite enviado para ${EVA}`);
-  await expect(page).toHaveURL(/\/members\?/);
+  await expect(successToast(page)).toHaveText(`Convite enviado para ${EVA}`);
+  await expect(page).toHaveURL(/\/members$/);
   expect(await invitationsOf(ACME)).toMatchObject([
     { email: EVA, role: 'member' },
   ]);
@@ -161,7 +160,7 @@ test('CA-23: the table of the invitations, and sending one again', async ({
   const menu = await openInvitationMenu(page, EVA);
   await menu.getByRole('menuitem', { name: 'Reenviar' }).click();
 
-  await expect(status(page)).toHaveText(`Convite reenviado para ${EVA}`);
+  await expect(successToast(page)).toHaveText(`Convite reenviado para ${EVA}`);
   await expect(refusal(page)).toHaveCount(0);
   const [after] = await invitationsOf(ACME);
   expect(after.id).not.toBe(before.id);
@@ -184,7 +183,7 @@ test('CA-24: cancels an invitation from the dialog', async ({ page }) => {
   const dialog = await openCancelInvitationDialog(page, EVA);
   await dialog.getByRole('button', { name: 'Cancelar convite' }).click();
 
-  await expect(status(page)).toHaveText(`Convite para ${EVA} cancelado`);
+  await expect(successToast(page)).toHaveText(`Convite para ${EVA} cancelado`);
   await expect(empty(page)).toBeVisible();
   await expect(inviteButton(page)).toBeVisible();
   expect(await invitationsOf(ACME)).toEqual([]);
@@ -203,14 +202,14 @@ test('invites from the empty state and from the top of the tab Invitations', asy
   const first = await inviteFromDialog(page, EVA, 'Administrador');
 
   await expect(first).toBeHidden();
-  await expect(status(page)).toHaveText(`Convite enviado para ${EVA}`);
-  await expect(page).toHaveURL(/\/invitations\?/);
+  await expect(successToast(page)).toHaveText(`Convite enviado para ${EVA}`);
+  await expect(page).toHaveURL(/\/invitations$/);
   await expect(row(page, EVA)).toContainText('Administrador');
   await expect(inviteButton(page)).toHaveCount(1);
 
   await inviteFromDialog(page, FELIPE);
 
-  await expect(status(page)).toHaveText(`Convite enviado para ${FELIPE}`);
+  await expect(successToast(page)).toHaveText(`Convite enviado para ${FELIPE}`);
   await expect(row(page, FELIPE)).toContainText('Membro');
   await expect(rows(page)).toHaveCount(2);
 });
@@ -433,7 +432,7 @@ test('an owner who steps down to member no longer sees "Convidar"', async ({
   await chooseOption(page, 'Papel', 'Membro');
   await dialog.getByRole('button', { name: 'Salvar' }).click();
 
-  await expect(status(page)).toHaveText(`Papel de ${ANA} alterado`);
+  await expect(successToast(page)).toHaveText(`Papel de ${ANA} alterado`);
   await expect(inviteButton(page)).toHaveCount(0);
 });
 

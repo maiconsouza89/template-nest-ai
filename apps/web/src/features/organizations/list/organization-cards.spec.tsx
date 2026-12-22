@@ -49,4 +49,14 @@ describe('OrganizationCards', () => {
     expect(link.getAttribute('href')).toBe('/organizations/b');
     expect(link.getAttribute('title')).toBe(LONG);
   });
+
+  it('makes the whole item the link of its organization, with one link in it', () => {
+    for (const item of screen.getAllByRole('listitem')) {
+      const links = item.querySelectorAll('a');
+      expect(links).toHaveLength(1);
+      // Its `::after` covers the item, the box with `relative`.
+      expect(item.className).toContain('relative');
+      expect(links[0].className).toContain('after:inset-0');
+    }
+  });
 });

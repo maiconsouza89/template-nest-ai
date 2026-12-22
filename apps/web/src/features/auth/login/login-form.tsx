@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useFieldChecks } from '@/lib/form/use-field-checks';
+import { ForgotPasswordLink } from '../auth-links';
 import { AUTH_ACTION_CLASS } from '../auth-page';
 import { login } from './actions';
 import { EmailFromQuery } from './email-from-query';
@@ -64,6 +65,7 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           maxLength={1024}
+          labelEnd={<ForgotPasswordLink />}
         />
         <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
           {pending && <Spinner />}

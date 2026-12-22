@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
-// Every path a feature builds with a notice or a token, by the page it goes
-// to. A success that changes the page is told in the page it goes to: the
+// Every path a feature builds with a notice or a token, or that more than
+// one feature builds, by the page it goes to. A success that changes the page is told in the page it goes to: the
 // redirect carries which one in the query string, as `?notice=<name>`. The
 // account checks it with `hasNotice()`; the login looks it up in the
 // `NOTICES` of `login-notice.tsx`. A plain link stays where it is used.
@@ -87,6 +87,24 @@ export const OTHER_SESSIONS_ENDED_NOTICE = 'other-sessions-ended';
 export const OTHER_SESSIONS_ENDED_PATH = accountTabPath('security', {
   notice: OTHER_SESSIONS_ENDED_NOTICE,
 });
+
+// ── /getting-started ───────────────────────────────────────────────────────
+
+// The confirmation of the email goes to it, and the steps go from one to
+// the next.
+
+/** The steps of the getting started, in the order of the trail. */
+export const GETTING_STARTED_STEPS = [
+  'organization',
+  'invitations',
+  'task',
+] as const;
+
+export type GettingStartedStep = (typeof GETTING_STARTED_STEPS)[number];
+
+/** The step `step` of the getting started; with none, the first step left. */
+export const gettingStartedPath = (step?: GettingStartedStep) =>
+  `/getting-started${step ? `?step=${step}` : ''}` as Route;
 
 // ── /login ─────────────────────────────────────────────────────────────────
 

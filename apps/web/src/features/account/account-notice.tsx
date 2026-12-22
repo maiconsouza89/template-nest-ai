@@ -1,5 +1,4 @@
-import { CircleCheckIcon } from 'lucide-react';
-import { Alert, AlertTitle } from '@/components/ui/alert';
+import { NoticeToast } from '@/components/feedback/notice-toast';
 import {
   OTHER_SESSIONS_ENDED_NOTICE,
   PASSWORD_CHANGED_NOTICE,
@@ -38,7 +37,7 @@ export function noticeOf(query: Query): Notice | null {
 }
 
 /**
- * The alert of a tab of the account after an action that succeeded. The
+ * The toast of a tab of the account after an action that succeeded. The
  * rest of the page shows the state of now.
  */
 export async function AccountNotice({
@@ -47,11 +46,5 @@ export async function AccountNotice({
   searchParams: SearchParams;
 }) {
   const notice = noticeOf(await searchParams);
-  if (!notice) return null;
-  return (
-    <Alert role="status">
-      <CircleCheckIcon />
-      <AlertTitle>{notice.text}</AlertTitle>
-    </Alert>
-  );
+  return notice && <NoticeToast message={notice.text} params={['notice']} />;
 }

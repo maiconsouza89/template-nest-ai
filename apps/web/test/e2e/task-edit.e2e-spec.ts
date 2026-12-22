@@ -21,10 +21,12 @@ import {
   resetAuth,
   setApiState,
   signIn,
+  taskDescription,
   unverifyEmail,
   violationsOf,
   visibleText,
   yesterday,
+  successToast,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -111,15 +113,18 @@ test.describe('the page of a task', () => {
     await expect(summary(page, 'Responsável')).toContainText(BIA);
     // 24/12/2027 09:00, in Brasília; not overdue on a day before it.
     await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
-    await expect(summary(page, 'Descrição')).toHaveText('Até sexta');
+    await expect(taskDescription(page)).toHaveText('Até sexta');
     await expect(summary(page, 'Autor')).toContainText(ANA);
     await expect(summary(page, 'Criada em')).toHaveText('01/12/2026 09:00');
     await expect(editLink(page)).toHaveAttribute('href', `/tasks/${id}?edit=1`);
     await expect(
       main(page).getByRole('button', { name: 'Excluir', exact: true }),
     ).toBeVisible();
+    // The way back to the list: the breadcrumb.
     await expect(
-      main(page).getByRole('link', { name: 'Voltar às tarefas' }),
+      main(page)
+        .getByRole('navigation', { name: 'Trilha de navegação' })
+        .getByRole('link', { name: 'Tarefas', exact: true }),
     ).toHaveAttribute('href', '/tasks');
     expect(await violationsOf(page)).toEqual([]);
 
@@ -138,7 +143,7 @@ test.describe('the page of a task', () => {
 
     await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
     await expect(summary(page, 'Prazo')).toHaveText('—');
-    await expect(summary(page, 'Descrição')).toHaveText('—');
+    await expect(taskDescription(page)).toHaveText('Sem descrição');
   });
 
   test('marks the due date that passed', async ({ page }) => {
@@ -246,10 +251,8 @@ test.describe('the edition of a task', () => {
     await chooseOption(page, 'Responsável', BIA_OPTION);
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
-    await expect(
-      main(page).getByRole('status').filter({ visible: true }),
-    ).toHaveText('Tarefa salva');
+    await expect(page).toHaveURL(`/tasks/${id}`);
+    await expect(successToast(page)).toHaveText('Tarefa salva');
     await expectReading(page);
     await expect(summary(page, 'Status')).toHaveText('Concluída');
     await expect(summary(page, 'Responsável')).toContainText(BIA);
@@ -284,7 +287,7 @@ test.describe('the edition of a task', () => {
     await chooseOption(page, 'Responsável', 'Sem responsável');
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(page).toHaveURL(`/tasks/${id}`);
     await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
     expect(await taskOf(id)).toMatchObject({ assignee: null });
   });
@@ -301,7 +304,7 @@ test.describe('the edition of a task', () => {
     await title(page).fill('Escrever o relatório anual');
     await save(page).click();
 
-    await expect(page).toHaveURL(`/tasks/${id}?notice=task-saved`);
+    await expect(page).toHaveURL(`/tasks/${id}`);
     expect(await taskOf(id)).toMatchObject({
       title: 'Escrever o relatório anual',
       assignee: { email: BIA },
@@ -402,7 +405,7 @@ test.describe('the edition of a task', () => {
       description: 'Para o conselho\nAté sexta',
       dueAt: '2027-12-24T21:30:00.000Z',
     });
-    await expect(summary(page, 'Descrição')).toHaveText(
+    await expect(taskDescription(page)).toHaveText(
       'Para o conselho\nAté sexta',
     );
     await expect(summary(page, 'Prazo')).toContainText('24/12/2027 18:30');

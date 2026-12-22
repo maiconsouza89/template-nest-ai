@@ -13,8 +13,7 @@ export type OrganizationReading =
 
 /**
  * The organization of `organizationId`, with the role in it of the account
- * of the session, once per request: the layout of the area and the page of
- * the tab both ask for it. Only reads: who shows it decides what to do.
+ * of the session, once per request. Only reads: who shows it decides what to do.
  * Not found is the same whether it does not exist, the account is not a
  * member of it, or the id is not a UUID.
  */

@@ -16,8 +16,9 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-// Only the document: the shell is the layout of `(app)`, and the pages
-// outside it have the logo of `OutsideAppLayout`. The script of the theme
+// Only the document: the shell is the layout of `(app)`, the account pages
+// have the `AuthFrame`, and the other pages outside the shell the logo of
+// `OutsideAppLayout`. The script of the theme
 // changes the class of `<html>` before React hydrates it.
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

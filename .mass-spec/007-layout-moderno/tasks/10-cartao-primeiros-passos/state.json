@@ -1,0 +1,10 @@
+{
+  "task": "10-cartao-primeiros-passos",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "914e474bdcf901e0460cc9753530657ab36b41a5"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: cartão Primeiros passos no rodapé do menu lateral, cookie __Host-Http-getting-started-closed, fechar por formulário; checks passando (commit 914e474b). Desvios: sem JavaScript o cartão não aparece (fica dentro de Suspense, como o menu da conta); contagem e Falta no aria-describedby para o nome acessível ser só Primeiros passos; ajuste no filtro taskRequests do e2e CA-51 da paleta; teste actions.spec.ts a mais."
+}

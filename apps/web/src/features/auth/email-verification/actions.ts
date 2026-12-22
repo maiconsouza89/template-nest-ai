@@ -1,10 +1,15 @@
 'use server';
 
+import type { Route } from 'next';
 import { redirect } from 'next/navigation';
 import { problemMessage } from '@/lib/api/problems';
 import { getRequestApi } from '@/lib/api/request-api';
 import { textOf } from '@/lib/form/form-data';
-import { EMAIL_VERIFIED_ACCOUNT_PATH } from '@/lib/navigation';
+import {
+  EMAIL_VERIFIED_ACCOUNT_PATH,
+  gettingStartedPath,
+} from '@/lib/navigation';
+import { readActiveOrganization } from '@/lib/session/active-organization';
 import {
   endRefusedSession,
   getAuthenticatedApi,
@@ -30,6 +35,18 @@ import { requestEmailVerification } from './request-email-verification.api';
 async function isSessionEmailVerified(): Promise<boolean | null> {
   const api = await getAuthenticatedApi();
   return api && readEmailVerified(api);
+}
+
+/**
+ * Where the account of the session goes once its email is confirmed: the
+ * getting started, when it is the owner of the active organization; else
+ * the account, which tells it.
+ */
+async function afterEmailVerifiedPath(): Promise<Route> {
+  const active = await readActiveOrganization();
+  return active.status === 'active' && active.organization.role === 'owner'
+    ? gettingStartedPath('organization')
+    : EMAIL_VERIFIED_ACCOUNT_PATH;
 }
 
 /**
@@ -63,9 +80,10 @@ export async function verifyEmail(
       ? invalid
       : { status: 'failed', message: problemMessage(answer.problem) };
   }
-  // The link was of the account of the session: its page tells the rest.
+  // The link was of the account of the session: the page it goes to tells
+  // the rest.
   if (wasVerified === false && (await isSessionEmailVerified())) {
-    redirect(EMAIL_VERIFIED_ACCOUNT_PATH);
+    redirect(await afterEmailVerifiedPath());
   }
   return { status: 'verified', signedIn: wasVerified !== null };
 }

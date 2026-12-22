@@ -1,0 +1,10 @@
+{
+  "task": "06-toasts",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "c9b6831ee6a1e963a16bacd30a70427110a00920"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: NoticeToast e NoticeToaster com sonner 2.0.8 (next-themes removido), os sete avisos de sucesso viram toast com JavaScript e ficam em noscript sem ele; checks passando (commit c9b6831e). Desvios: frames não lidos no Figma nem comparados no navegador (conferiu contra a captura da 01-design e as medidas do plano), noticeOf devolve params, helpers novos no support.ts."
+}

@@ -78,6 +78,20 @@ describe('Person', () => {
     expect((await tooltipOf('Sem nome'))?.textContent).toBe('bia@example.com');
   });
 
+  it('shows only the name without `email`, the email still in the tooltip', async () => {
+    const { container } = render(
+      <main>
+        <Person person={ANA} email={false} />
+      </main>,
+    );
+
+    expect(lineOf(container, 'email')).toBeNull();
+    expect(container.textContent).toBe('ASAna Souza');
+    expect((await tooltipOf('Ana Souza'))?.textContent).toBe(
+      'Ana Souzaana@example.com',
+    );
+  });
+
   it.each([
     [undefined, 'Conta excluída'],
     ['Sem responsável', 'Sem responsável'],

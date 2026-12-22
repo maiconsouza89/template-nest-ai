@@ -84,8 +84,10 @@ function EmptyContent({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="empty-content"
+      // Changed by hand, not by the CLI: on the phone, each action 44px
+      // tall, to tap.
       className={cn(
-        'flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance',
+        'flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance max-md:[&_a]:h-11 max-md:[&_button]:h-11',
         className,
       )}
       {...props}

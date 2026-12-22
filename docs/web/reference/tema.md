@@ -10,7 +10,7 @@ Referência do tema claro e escuro: as opções, onde a escolha fica, como a pá
 | Os tokens dos dois temas e a variante `dark` | `apps/web/src/app/globals.css` |
 | Onde o script entra | O `<head>` do layout raiz, `apps/web/src/app/layout.tsx` |
 
-O tema não é uma feature de domínio: fica em `lib/theme/` e em `components/theme/`, e o menu da conta, de `features/auth/user-menu/`, importa o submenu.
+O tema não é uma feature de domínio: fica em `lib/theme/` e em `components/theme/`, e o menu da conta, de `features/auth/user-menu/`, importa o submenu. A [paleta de comandos](shell.md#paleta-de-comandos) e o `Toaster` dos [toasts](componentes.md#toast) leem e trocam o tema pelo mesmo `useTheme()`.
 
 ## Opções
 
@@ -22,6 +22,7 @@ O item **Tema** do [menu da conta](shell.md#menu-da-conta) abre um submenu com t
 | **Escuro** | `dark` | O tema escuro, qualquer que seja o do sistema operacional. |
 | **Sistema** | `system`, o padrão | O tema do sistema operacional. Muda sozinho quando o sistema muda, sem recarregar. |
 
+- **A paleta de comandos tem as mesmas três opções,** **Tema: Claro**, **Tema: Escuro** e **Tema: Sistema**, que guardam a escolha do mesmo jeito.
 - **A escolha vale na hora,** sem recarregar, em todas as páginas, também nas de fora do shell, como o login.
 - **É uma preferência do navegador,** e não da conta: outro navegador da mesma conta começa em Sistema.
 
@@ -44,13 +45,25 @@ O servidor nunca conhece a escolha: o HTML de todas as páginas continua pré-re
 | `useThemeSync()` | Depois da hidratação, no `ThemeScript` | Põe a classe de novo antes da pintura, porque o remount do Strict Mode, em desenvolvimento, tira a que o script pôs. E segue uma escolha feita em outra aba, pelo evento `storage`. |
 | `useTheme()` | No submenu | Devolve o tema e a função que o troca: grava ou apaga a chave e põe a classe no `<html>` na hora. |
 
-- **O script inline segue o guia do Next** para evitar o flash antes da hidratação (`node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`, seção Themes). Ele só roda num carregamento completo; numa navegação no navegador, o tipo `text/plain` o torna texto.
+- **O script inline segue o guia do Next** para evitar o flash antes da hidratação (`node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`, seção Themes), pelo `InlineScript`, de `src/lib/inline-script.tsx`, que os scripts do menu lateral também usam. Ele só roda num carregamento completo; numa navegação no navegador, o tipo `text/plain` o torna texto.
 - **O script e o código usam as mesmas funções,** `readTheme()` e `applyTheme()`: o script as roda a partir do código-fonte delas, que por isso não dependem de nada fora do próprio corpo.
 - **O `<html>` tem `suppressHydrationWarning`:** o script muda a classe dele antes de o React hidratar.
 - **O `useTheme()` lê a escolha com `useSyncExternalStore`,** e no servidor ela é sempre Sistema. Quem põe a página no tema certo antes da hidratação é o script, e não o React.
 - **O tema Sistema é CSS, e não JavaScript:** por isso ele segue o sistema operacional sem recarregar, e vale também sem JavaScript.
 - **O CSS declara `color-scheme`** de cada tema, `light` ou `dark`, e o navegador desenha no mesmo tema o que é dele, como as barras de rolagem.
-- **Não há biblioteca de tema,** como a `next-themes`: o script e as funções são do repositório.
+- **Não há biblioteca de tema,** como a `next-themes`: o script e as funções são do repositório. O `sonner.tsx` da CLI usa a `next-themes`, e o template o mudou para o `useTheme()` do web; veja [Componentes](componentes.md#o-que-o-template-mudou).
+
+## Moldura e painel
+
+O [shell](shell.md#moldura-e-painel) tem dois tokens próprios, em `globals.css`, que não estão no Figma: são apelidos de tokens que estão.
+
+| Token | Claro | Escuro | Classe |
+|---|---|---|---|
+| `--shell-frame`, a moldura atrás do menu lateral | `var(--sidebar)` | `var(--background)` | `bg-shell-frame` |
+| `--shell-panel`, o painel da página | `var(--background)` | `var(--card)` | `bg-shell-panel` |
+
+- **No escuro, o painel é o mais claro dos dois,** para se destacar da moldura; no claro, a moldura é a mais escura.
+- **O `Sidebar` usa `--shell-frame`** no fundo da variante `inset`, por uma mudança feita à mão; veja [Componentes](componentes.md#o-que-o-template-mudou).
 
 ## Sem JavaScript
 
@@ -79,3 +92,5 @@ Os valores lidos do Figma, o primitivo de cada token e a classe do Tailwind de c
 | O submenu: as três opções, a marcada, guardar Escuro e esquecer a escolha com Sistema | `src/components/theme/theme-menu.spec.tsx` |
 | O menu da conta, escolher o Escuro, o tema lembrado sem piscar, o tema Sistema seguindo o sistema operacional, o Claro valendo sobre o sistema, e o login sem JavaScript no tema escuro do sistema | `test/e2e/theme.e2e-spec.ts` |
 | O axe no shell e no login, nos dois temas | `test/e2e/shell-a11y.e2e-spec.ts` |
+| A moldura e o painel nos temas Claro e Escuro | `test/e2e/shell-layout.e2e-spec.ts` |
+| **Tema: Escuro** pela paleta, guardado | `test/e2e/command-palette.e2e-spec.ts` |

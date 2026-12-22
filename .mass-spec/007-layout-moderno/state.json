@@ -1,0 +1,123 @@
+{
+  "spec": "007-layout-moderno",
+  "title": "Refatoração do layout no Figma e no web",
+  "phase": "done",
+  "wave": 4,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/007-layout-moderno",
+  "execution": "subagents",
+  "single_worktree": "main",
+  "approvals": {
+    "spec": {
+      "question": "Q-010",
+      "at": "2026-12-18T16:35:38Z"
+    },
+    "breakdown": {
+      "question": "Q-012",
+      "at": "2026-12-18T16:41:19Z"
+    },
+    "wave-1": {
+      "question": "Q-013",
+      "at": "2026-12-18T16:46:46Z"
+    },
+    "wave-2": {
+      "question": "Q-020",
+      "at": "2026-12-19T02:22:17Z"
+    },
+    "wave-3": {
+      "question": "Q-022",
+      "at": "2026-12-19T05:07:11Z"
+    },
+    "wave-4": {
+      "question": "Q-024",
+      "at": "2026-12-19T20:06:50Z"
+    },
+    "final": {
+      "question": "Q-031",
+      "at": "2026-12-22T12:43:06Z"
+    }
+  },
+  "tasks": {
+    "01-design": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai",
+      "branch": "spec/007-layout-moderno",
+      "base": "14a80af02e6a828ed931d874d3f99ff3267f599c",
+      "merged": true
+    },
+    "02-shell": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/02-shell",
+      "branch": "task/007-layout-moderno/02-shell",
+      "base": "0688aedc1e47f4bb5901127856bbae6b9e50d44a",
+      "merged": true
+    },
+    "03-paginas-de-conta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/03-paginas-de-conta",
+      "branch": "task/007-layout-moderno/03-paginas-de-conta",
+      "base": "2b883dc0bc40cee20952e7c229646a162c291578",
+      "merged": true
+    },
+    "04-tarefas-lista": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/04-tarefas-lista",
+      "branch": "task/007-layout-moderno/04-tarefas-lista",
+      "base": "90199ebc72d2a37951a7d4e9c2e82ef0c438d309",
+      "merged": true
+    },
+    "05-tarefa-detalhe": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/05-tarefa-detalhe",
+      "branch": "task/007-layout-moderno/05-tarefa-detalhe",
+      "base": "9b023f0c57a11d7d8fe09099b3472534f7c11838",
+      "merged": true
+    },
+    "06-toasts": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/06-toasts",
+      "branch": "task/007-layout-moderno/06-toasts",
+      "base": "b79257fcf323df2db17a61186333e4d51e258d81",
+      "merged": true
+    },
+    "08-paleta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/08-paleta",
+      "branch": "task/007-layout-moderno/08-paleta",
+      "base": "2470887af52671e6844bb96218f59cf11ac317b8",
+      "merged": true
+    },
+    "09-primeiros-passos": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/09-primeiros-passos",
+      "branch": "task/007-layout-moderno/09-primeiros-passos",
+      "base": "5f8b76b0937a73cc2b88c130b01b8abd8db97735",
+      "merged": true
+    },
+    "07-organizacao-e-conta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/07-organizacao-e-conta",
+      "branch": "task/007-layout-moderno/07-organizacao-e-conta",
+      "base": "aa41daeb09d4bd5dc73a4df65d63d9b8dd1977ea",
+      "merged": true
+    },
+    "10-cartao-primeiros-passos": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/007-layout-moderno/10-cartao-primeiros-passos",
+      "branch": "task/007-layout-moderno/10-cartao-primeiros-passos",
+      "base": "c32b3dbbf2d51fe28c5ca0984599a1417c25eab8",
+      "merged": true
+    }
+  },
+  "in_flight": [],
+  "start": "38c8f8a87b84b8e566d4522e4f3d49aca7b80729",
+  "baseline": {
+    "head": "70a9692ddeef26724600fb3f51ddaf61557c9ce1",
+    "files": {}
+  },
+  "next": [
+    {
+      "do": "Spec entregue. A pasta dela fica congelada."
+    }
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 2,
+    "commits": {
+      "1": "71a6bb1981080c7d112ec4cb7d63ef1ab4027c6e",
+      "2": "6ea6705e77275f5273665207824c92ce2fdb0f0d"
+    },
+    "last_return": "Rodada 2 da integração: ADR 0026 (sonner nos toasts e cmdk na paleta) com linha no índice e no changelog; apps/web/AGENTS.md com as três rotas bloqueantes; só documentação; checks passando (commit 6ea6705e). O ADR registra que o registro base-nova do shadcn tem um toast sobre o Base UI e que o react-dialog do Radix entra no bundle com o cmdk."
+  }
+}

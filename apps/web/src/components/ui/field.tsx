@@ -51,8 +51,14 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+// Changed by hand, not by the CLI: on the phone, the control of a field
+// 44px tall, to tap: the input, the group around one, and the button of a
+// Select or of a date. The computer keeps the heights of the CLI.
+const PHONE_CONTROLS =
+  'max-md:[&_[data-slot=input]]:h-11 max-md:[&_[data-slot=input-group]]:h-11 max-md:[&_[data-slot=select-trigger]]:h-11 max-md:[&_[data-slot=popover-trigger]]:h-11';
+
 const fieldVariants = cva(
-  'group/field flex w-full gap-2 data-[invalid=true]:text-destructive',
+  `group/field flex w-full gap-2 data-[invalid=true]:text-destructive ${PHONE_CONTROLS}`,
   {
     variants: {
       orientation: {

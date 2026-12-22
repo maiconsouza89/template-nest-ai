@@ -1,0 +1,11 @@
+ok   22:5: mesma lista id → nome de round-02 (157 quadros; hash 3bd88946)
+ok   22:6: mesma lista id → nome de round-02 (62 quadros; hash 34888b5d)
+ok   22:5: a árvore lida cobre os mesmos quadros da base, uma vez cada (157)
+ok   22:5: cada quadro no fluxo dele pela lista do contrato
+ok   22:6: a árvore lida cobre os mesmos quadros da base, uma vez cada (62)
+ok   22:6: cada quadro no fluxo dele pela lista do contrato
+ok   463:21762: a trilha (y 336–388) fica acima de todo o formulário (primeiro irmão em y 408)
+ok   463:21835: a trilha (y 234–286) fica acima de todo o formulário (primeiro irmão em y 306)
+ok   463:21938: a trilha (y 194–246) fica acima de todo o formulário (primeiro irmão em y 266)
+ok   463:22048: a trilha (y 304–356) fica acima de todo o formulário (primeiro irmão em y 376)
+ok   464:2891: a trilha (y 88–140) fica acima de todo o formulário (primeiro irmão em y 160)

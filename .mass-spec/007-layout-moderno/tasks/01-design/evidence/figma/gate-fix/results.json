@@ -1,0 +1,14 @@
+{
+  "_about": "Saída do check_gate_fix.js no arquivo andaime-ai (8SjHWJkycDnfMhSkUfLpI2), 2026-12-18, depois do passo 12 e antes da versão 'layout moderno — correção do gate'.",
+  "desktop_22_5": {"page":"Telas no computador","frames":157,"authFrames":37,"session390":0,"dup":[],"detachedTotal":0,"textOutTotal":0,"contractHere":39,"scrims":[],"flagged":[]},
+  "mobile_22_6": {"page":"Telas no celular","frames":62,"authFrames":32,"session390":28,"dup":[],"detachedTotal":0,"textOutTotal":2,"contractHere":7,
+    "scrims":[
+      {"id":"480:71532","frame":"task-detail / delete-dialog / 390","frameId":"480:71479","scrim":"AlertDialog","paintOpacity":0.8,"variable":"background"},
+      {"id":"480:71063","frame":"dialog-transfer / default / 390","frameId":"480:70992","scrim":"TransferOwnershipDialog","paintOpacity":0.8,"variable":"background"},
+      {"id":"480:71168","frame":"dialog-delete / typed / 390","frameId":"480:71097","scrim":"DeleteOrganizationDialog","paintOpacity":0.8,"variable":"background"},
+      {"id":"480:68706","frame":"account-danger / confirm-orgs / 390","frameId":"480:68683","scrim":"DeleteAccountDialog","paintOpacity":0.8,"variable":"background"},
+      {"id":"480:62980","frame":"account-profile / crop-photo / 390","frameId":"480:62766","scrim":"ImageCropDialog","paintOpacity":0.8,"variable":"background"}],
+    "flagged":[
+      {"id":"464:2077","name":"tasks / with-data / 390","textOut":2,"note":"os dois chips escondidos de propósito pela borda esmaecida (CA-26), já na rodada 02"},
+      {"id":"465:2674","name":"account-security / default / 390","inner":["Button:32 in PasswordInput","Button:32 in PasswordInput","Button:32 in PasswordInput"],"note":"o botão Mostrar senha dentro do PasswordInput de 44px"}]}
+}

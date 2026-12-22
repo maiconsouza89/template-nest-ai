@@ -7,11 +7,13 @@ const ACME = {
   id: '0198c0de-0000-7000-8000-000000000010',
   name: 'Acme',
   logoUrl: null,
+  role: 'owner' as const,
 };
 const GLOBEX = {
   id: '0198c0de-0000-7000-8000-0000000000a1',
   name: 'Globex',
   logoUrl: null,
+  role: 'member' as const,
 };
 const OTHER = '0198c0de-0000-7000-8000-00000000dead';
 

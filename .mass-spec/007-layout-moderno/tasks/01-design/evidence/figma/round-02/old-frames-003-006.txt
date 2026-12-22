@@ -1,0 +1,129 @@
+new-task / 1440|367:2737
+new-task / 390|369:832
+new-task / assignee-open / 1440|367:2883
+new-task / date-picker-open / 1440|367:3069
+new-task / date-picker-open / 390|369:924
+new-task / failed / 1440|367:3730
+new-task / invalid / 1440|367:3435
+new-task / no-javascript / 1440|367:3876
+new-task / submitting / 1440|367:3586
+task / 1440|368:3537
+task / 390|369:1236
+task / delete-dialog / 1440|368:4350
+task / delete-dialog / 390|369:1405
+task / edit / 1440|368:4048
+task / edit / 390|369:1312
+task / edit-invalid / 1440|368:4196
+task / no-optionals / 1440|368:3794
+task / not-found / 1440|368:4523
+task / overdue / 1440|368:3668
+task / saved / 1440|368:3915
+tasks / 1440|363:1080
+tasks / 390|368:5303
+tasks / empty / 1440|365:1856
+tasks / empty / 390|368:5612
+tasks / loading / 1440|365:1500
+tasks / loading-more / 1440|365:3342
+tasks / search / 1440|365:1949
+tasks / search-empty / 1440|365:2171
+tasks / sort-menu / 1440|365:2315
+dialog-cancel-invitation / 1440|386:9940
+dialog-change-role / 1440|386:8800
+dialog-change-role / step-down / 1440|386:9180
+dialog-delete / empty / 1440|386:10192
+dialog-delete / typed / 1440|386:10230
+dialog-delete / typed / 390|387:14130
+dialog-invite / 1440|386:8040
+dialog-invite / error / 1440|386:8420
+dialog-leave / 1440|386:10087
+dialog-leave / only-owner / 1440|386:10116
+dialog-remove-member / 1440|386:9560
+dialog-transfer / 1440|386:10154
+dialog-transfer / 390|387:14086
+new-organization / 1440|385:5627
+new-organization / 390|387:12131
+new-organization / failed / 1440|385:5721
+new-organization / invalid / 1440|385:5658
+new-organization / submitting / 1440|385:5690
+organization / not-found / 1440|385:8279
+organization-danger / member / 1440|386:7477
+organization-danger / no-eligible / 1440|386:7515
+organization-danger / owner / 1440|385:8595
+organization-danger / owner / 390|387:12795
+organization-general / member / 1440|385:8467
+organization-general / owner / 1440|385:8255
+organization-general / owner / 390|387:12150
+organization-general / saved / 1440|385:8435
+organization-invitations / 1440|385:8563
+organization-invitations / 390|387:12580
+organization-invitations / empty / 1440|386:7553
+organization-members / admin / 1440|385:10185
+organization-members / loading-more / 1440|385:11325
+organization-members / member / 1440|385:9805
+organization-members / no-javascript / 1440|396:11526
+organization-members / owner / 1440|385:8531
+organization-members / owner / 390|387:12365
+organization-members / row-menu / 1440|385:10565
+organization-members / search-empty / 1440|385:10945
+organizations / 1440|384:4072
+organizations / 390|387:11916
+organizations / deleted / 1440|385:5321
+organizations / empty / 1440|385:4709
+organizations / failed / 1440|385:5015
+organizations / loading / 1440|385:4403
+account-danger / blocked / 1440|406:13514
+account-danger / blocked-in-dialog / 1440|406:13865
+account-danger / confirm / 1440|406:13628
+account-danger / confirm-orgs / 1440|406:13704
+account-danger / confirm-orgs / 390|407:1839
+account-danger / default / 1440|406:13413
+account-danger / default / 390|407:1731
+account-danger / wrong-password / 1440|406:13784
+account-profile / default / 1440|403:13467
+account-profile / default / 390|406:17304
+account-profile / invalid / 1440|404:11158
+account-profile / no-name / 1440|404:10976
+account-profile / saved / 1440|404:11071
+account-profile / submitting / 1440|404:11274
+account-profile / system-admin / 1440|404:11490
+account-profile / unverified / 1440|404:11375
+account-security / changed / 1440|406:12367
+account-security / default / 1440|405:11323
+account-security / default / 390|406:17359
+account-security / end-others / 1440|406:12992
+account-security / end-session / 1440|406:12899
+account-security / mismatch / 1440|406:12622
+account-security / no-javascript / 1440|406:13073
+account-security / only-this / 1440|406:12764
+account-security / wrong-password / 1440|406:12480
+home / named / 1440|406:14346
+login / account-deleted / 1440|406:14302
+organization-invitations / deleted-inviter / 1440|406:15504
+organization-members / names / 1440|406:14595
+register / default / 1440|406:14177
+register / default / 390|407:2035
+register / invalid / 1440|406:14215
+register-invitation / default / 1440|406:14268
+user-menu / named / 1440|406:14409
+user-menu / no-name / 1440|406:14502
+account-profile / crop-photo / 1440|426:14783
+account-profile / crop-photo / 390|426:20000
+account-profile / dialog-error / 1440|426:15147
+account-profile / file-refused / 1440|426:15332
+account-profile / no-javascript / 1440|426:15613
+account-profile / no-photo / 1440|426:14567
+account-profile / removed / 1440|426:15425
+account-profile / saving / 1440|426:14964
+account-profile / unverified / 1440|426:15524
+account-profile / with-photo / 1440|426:14659
+account-profile / with-photo / 390|426:19923
+organization-general / crop-logo / 1440|426:16043
+organization-general / crop-logo / 390|426:20203
+organization-general / dialog-error / 1440|426:16421
+organization-general / member / 1440|426:16727
+organization-general / no-logo / 1440|426:15818
+organization-general / removed / 1440|426:16617
+organization-general / saving / 1440|426:16231
+organization-general / with-logo / 1440|426:15922
+organization-general / with-logo / 390|426:20131
+organization-members / with-photos / 1440|426:16813

@@ -1,0 +1,47 @@
+{
+  "_about": "Leitura só de leitura do arquivo Figma andaime-ai (8SjHWJkycDnfMhSkUfLpI2) pelo MCP do Figma (use_figma), feita pelo verificador da 007/01-design, rodada 02, em 2026-12-18, com o arquivo como o implementador o deixou no commit e93e819. desktop.tsv e mobile.tsv: um quadro por linha, de cada Section das páginas 'Telas no computador' (22:5) e 'Telas no celular' (22:6), na ordem do arquivo. mold: ShellFrame/AuthSplit se o quadro tem instância deles; SidebarInset(mobile) se o filho de topo é o quadro SidebarInset do celular; other: os filhos de topo. detached: nós com detachedInfo. modes: modos fixados no quadro e nos nós fora de instância. unbound: cor de preenchimento ou borda sem variável nem estilo, respiro ou espaço de auto layout sem variável, texto sem estilo, nos nós fora de instância. textOut: textos visíveis fora da borda do quadro. smallControls: Button, Input, InputGroup, SelectTrigger, TabsTrigger, StatusChip, PasswordInput e SidebarTrigger visíveis de primeiro nível com menos de 44px de altura (componente:altura x quantidade).",
+  "pageExplicitModes": {
+    "Telas no computador 22:5": {"VariableCollectionId:24:2": "24:1"},
+    "Telas no celular 22:6": {"VariableCollectionId:24:2": "24:1"}
+  },
+  "topLevelNodes": {
+    "Telas no computador 22:5": ["154:7 Conventions (FRAME)", "209:362", "209:363", "209:364", "357:1036", "362:1080", "384:4071", "403:13466", "426:14566", "480:58374", "480:58375"],
+    "Telas no celular 22:6": ["209:585", "209:586", "209:587", "357:1796", "368:5302", "387:11915", "406:17303", "426:19922", "480:64356"]
+  },
+  "oldNodeIds": {
+    "_about": "getNodeByIdAsync sobre os 129 node ids dos quadros listados nos report.md das tasks 01-design das specs 003 a 006 (old-frames-003-006.txt) e as duas Sections 'Layout moderno' da rodada 01 (452:15344 e 464:2076).",
+    "checked": 131,
+    "alive": [{"id": "369:832", "name": "task-new / default / 390", "page": "Telas no celular", "oldName": "new-task / 390"}]
+  },
+  "mergedStates": {
+    "task / no-optionals / 1440 (368:3794)": {"into": "task-detail / no-description / 1440", "id": "454:16519", "text": "… Agendar reunião | Criada por Ana Souza em 18/12/2026 | Sem descrição | Status | A fazer | Responsável | Sem responsável | Prazo | — | Autor | AS | Ana Souza | Criada em | 18/12/2026 10:30"},
+    "organization-members / names / 1440 (406:14595)": {"into": "organization-members / owner / 1440", "id": "457:18050", "text": "… AS | Ana Souza | ana@acme.com.br | Você | Proprietário | 01/12/2026 | BI | Sem nome | bia@acme.com.br | Proprietário | 01/12/2026 | …"}
+  },
+  "round01Findings": {
+    "457:19077 organization-invitations / owner / 1440": "… Email | Papel | Convidado por | Vence em |  | eva@acme.com.br | Membro | AS | Ana Souza | ana@acme.com.br | 22/12/2026 | felipe@acme.com.br | Administrador | AS | Ana Souza | ana@acme.com.br | 20/12/2026 | roberta.vasconcelos.nogueira@consultoria-exemplo.com.br | Administrador | BI | Sem nome | bia@acme.com.br | 21/12/2026 | gustavo@acme.com.br | Membro | MN | Mariana Albuquerque Figueiredo de Vasconcelos Cavalcanti Bittencourt Monteiro Sampaio Lacerda Netto | mariana.albuquerque.figueiredo@consultoria-exemplo.com.br | 19/12/2026 | heitor@acme.com.br | Membro | CR | Caio Ribeiro | caio@acme.com.br | 18/12/2026",
+    "465:2278 organization-members / owner / 390": "Acme Ltda | AC | Acme Ltda | Proprietário | Geral | Membros | Convites | Zona de perigo | Buscar membros | Buscar | Convidar | AS | Ana Souza | ana@acme.com.br | Você | Proprietário | Desde 01/12/2026 | BI | Sem nome | bia@acme.com.br | Proprietário | Desde 01/12/2026 | CR | Caio Ribeiro | caio@acme.com.br | Administrador | Desde 01/12/2026 | DA | Duda Alves | duda@acme.com.br | Membro | …",
+    "465:2278 avatars": ["Avatar{size=lg, image=true, shape=square}", "Avatar{size=sm, image=true, shape=circle}", "Avatar{size=sm, image=false, shape=circle} x19"],
+    "457:18050 bia": "Proprietário"
+  },
+  "scenarioTexts": {
+    "_about": "Textos e componentes de cada quadro do contrato que um cenário cita, relidos nesta rodada (o texto visível do quadro, juntado com ' | ', contém cada trecho; '#X' é uma instância do componente X; '!' é ausência). Todos ok.",
+    "desktop": {"452:15345": "ok", "452:15866": "ok", "454:16346": "ok", "454:16519": "ok", "454:16985": "ok", "457:18050": "ok (YouBadge é a instância 'YouBadge' do Badge{variant=secondary})", "459:18788": "ok", "457:17761": "ok", "457:19511": "ok", "461:20447": "ok", "461:20712": "ok (senha-da-ana; o botão é a camada 'Esconder senha' do PasswordInput{state=shown, size=lg})", "452:16411": "ok", "452:16513": "ok", "454:17131": "ok", "459:19479": "ok", "459:19673": "ok", "459:19749": "ok", "459:19835": "ok", "463:21762": "ok", "463:21835": "ok", "463:21938": "ok", "463:22048": "ok", "463:22141": "ok", "463:22331": "ok", "454:16671": "ok", "457:19077": "ok"},
+    "mobile": {"464:2077": "ok", "464:2411": "ok", "465:2278": "ok", "465:2674": "ok", "464:2709": "ok", "464:2891": "ok", "465:3254": "ok"}
+  },
+  "conventionsFrame154_7": {
+    "mentions": ["ShellFrame", "PageBar", "AuthSplit", "1240px nas listas e no detalhe", "760px nos formulários", "coluna de 380px do formulário do AuthSplit", "Paleta de comandos · paleta e atalhos", "Primeiros passos · etapas e cartão", "Cada página, estado e largura tem um quadro só", "No celular, cada tela tem o quadro da rota; os estados do celular são os que mudam o layout", "Telas com sessão: … botões, campos, abas, chips e itens de lista têm 44px ou mais", "As telas sem rota própria levam o nome do arquivo do Next.js: not-found e error"]
+  },
+  "otherPagesRound02Nodes": {
+    "_about": "Nós com id de prefixo >= 466 (a rodada 01 para em 465) em cada página fora das telas, sem contar subcamadas de instância.",
+    "Capa 0:1": 0, "Marca 22:2": 0, "E-mails 22:7": 0, "Arquivo 321:2848": 0, "Fundamentos 22:3": 0,
+    "Componentes 22:4": {"count": 2, "components": ["480:39855 AppSidebar{active=home, getting-started=none, collapsed=true}"]},
+    "variables": {"total": 143, "shell": ["shell/frame", "shell/panel"]}
+  },
+  "mobileDialogScrims": [
+    {"id": "480:71479", "frame": "task-detail / delete-dialog / 390", "scrim": "AlertDialog", "paintOpacity": 1, "variable": "background", "alpha": 1},
+    {"id": "480:70992", "frame": "dialog-transfer / default / 390", "scrim": "TransferOwnershipDialog", "paintOpacity": 1, "variable": "background", "alpha": 1},
+    {"id": "480:71097", "frame": "dialog-delete / typed / 390", "scrim": "DeleteOrganizationDialog", "paintOpacity": 1, "variable": "background", "alpha": 1},
+    {"id": "480:68683", "frame": "account-danger / confirm-orgs / 390", "scrim": "DeleteAccountDialog", "paintOpacity": 1, "variable": "background", "alpha": 1},
+    {"id": "480:62766", "frame": "account-profile / crop-photo / 390", "scrim": "ImageCropDialog", "paintOpacity": 0.8, "variable": "background", "alpha": 1}
+  ]
+}

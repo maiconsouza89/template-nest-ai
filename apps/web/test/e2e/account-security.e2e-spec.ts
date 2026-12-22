@@ -129,12 +129,12 @@ test('CA-31 (005-conta-redesign): changes the password through the web', async (
   await fillPasswordForm(page);
 
   await expect(visibleText(page, CHANGED)).toBeVisible();
-  await expect(page).toHaveURL(`${SECURITY}?notice=password-changed`);
+  await expect(page).toHaveURL(SECURITY);
   const after = await sessionCookie(context);
   expect(after?.value).toBeTruthy();
   expect(after?.value).not.toBe(before?.value);
   await page.reload();
-  await expect(page).toHaveURL(`${SECURITY}?notice=password-changed`);
+  await expect(page).toHaveURL(SECURITY);
   await expect(sessionList(page)).toBeVisible();
 
   await signOut(page);
@@ -189,7 +189,7 @@ test('CA-34 (005-conta-redesign): ends a session through the web', async ({
   await dialog.getByRole('button', { name: 'Encerrar sessão' }).click();
 
   await expect(visibleText(page, ENDED)).toBeVisible();
-  await expect(page).toHaveURL(`${SECURITY}?notice=session-ended`);
+  await expect(page).toHaveURL(SECURITY);
   await expect(sessionRows(page)).toHaveCount(1);
   await expect(sessionRows(page)).toContainText('Esta sessão');
   await expect(endOthersButton(page)).toHaveCount(0);
@@ -208,7 +208,7 @@ test('CA-35 (005-conta-redesign): ends the other sessions through the web', asyn
   await dialog.getByRole('button', { name: 'Encerrar as outras' }).click();
 
   await expect(visibleText(page, OTHERS_ENDED)).toBeVisible();
-  await expect(page).toHaveURL(`${SECURITY}?notice=other-sessions-ended`);
+  await expect(page).toHaveURL(SECURITY);
   await expect(sessionRows(page)).toHaveCount(1);
   await expect(sessionRows(page)).toContainText('Esta sessão');
 });

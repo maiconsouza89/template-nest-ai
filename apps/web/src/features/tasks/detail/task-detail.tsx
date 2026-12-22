@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { CircleAlertIcon } from 'lucide-react';
+import { ALERT_LINK } from '@/components/feedback/alert-link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { problemCode } from '@/lib/api/problems';
 import { readActiveOrganization } from '@/lib/session/active-organization';
@@ -10,6 +11,7 @@ import { endSessionPath, loginPath } from '@/lib/session/safe-next';
 import { NoOrganization } from '../no-organization';
 import { type Task, taskPath } from '../task';
 import { findTask } from '../find-task.api';
+import { TaskPagePlaceholder } from './task-page-frame';
 
 interface TaskDetailProps {
   params: Promise<{ taskId: string }>;
@@ -20,10 +22,10 @@ interface TaskDetailProps {
 /** The page when there is no task to show: its title, and why. */
 function WithoutTask({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4">
+    <TaskPagePlaceholder>
       <h1 className="text-3xl font-semibold">Tarefa</h1>
       {children}
-    </div>
+    </TaskPagePlaceholder>
   );
 }
 
@@ -82,7 +84,9 @@ export async function TaskDetail({ params, children }: TaskDetailProps) {
           <CircleAlertIcon />
           <AlertTitle>Confirme seu email para ver as tarefas.</AlertTitle>
           <AlertDescription>
-            <Link href="/account">Ir para a conta</Link>
+            <Link href="/account" className={ALERT_LINK}>
+              Ir para a conta
+            </Link>
           </AlertDescription>
         </Alert>
       </WithoutTask>

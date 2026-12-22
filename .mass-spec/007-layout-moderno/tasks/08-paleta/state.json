@@ -1,0 +1,10 @@
+{
+  "task": "08-paleta",
+  "status": "merged",
+  "round": 1,
+  "commits": {
+    "1": "5b642e680dd50c8754abdae554ddbff040169c41"
+  },
+  "proposals": [],
+  "last_return": "Rodada 1: command e kbd do shadcn com cmdk 1.1.1, feature command-palette (paleta, atalhos, botão no menu lateral), fluxo tasks/search, switchDestination em lib/session; checks passando (commit 5b642e68). Desvios: mais mudanças à mão em command.tsx (título dentro do popup, linha de 56px, sem o check), movimento reduzido só nos popups (o overlay mantém 100ms), estados de busca como divs, 'Acme, ativa' por aria-label, cada busca faz 2 chamadas à API."
+}

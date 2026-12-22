@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  main,
   mainNav,
   resetAuth,
   setApiState,
@@ -18,8 +19,9 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
-// The width of the sidebar in each state: collapsed, the strip of icons.
-const WIDTHS = { collapsed: 48, expanded: 256 };
+// The width of the sidebar in each state, with the 8px around it on the
+// frame: collapsed, the strip of icons.
+const WIDTHS = { collapsed: 66, expanded: 256 };
 type State = keyof typeof WIDTHS;
 // What one frame showed of the sidebar, recorded in the page for CA-12.
 type Frame = { state: string | null; width: number };
@@ -33,8 +35,9 @@ const sidebarWidth = async (page: Page) =>
   (await sidebar(page).locator('[data-slot="sidebar-container"]').boundingBox())
     ?.width;
 
+// On the computer, the toggle is in the bar of the page, in the panel.
 const toggle = (page: Page, name: string) =>
-  page.getByRole('banner').getByRole('button', { name, exact: true });
+  main(page).getByRole('button', { name, exact: true });
 
 async function expectState(page: Page, state: State) {
   await expect(sidebarState(page)).toHaveAttribute('data-state', state);
@@ -63,6 +66,16 @@ test.describe('collapsing the sidebar', () => {
 
     await expectState(page, 'collapsed');
     await expect(toggle(page, 'Abrir menu')).toBeVisible();
+    // The panel follows the strip, 8px from it.
+    await expect
+      .poll(async () => {
+        const strip = await sidebar(page)
+          .locator('[data-slot="sidebar-inner"]')
+          .boundingBox();
+        const panel = await main(page).boundingBox();
+        return strip && panel && panel.x - (strip.x + strip.width);
+      })
+      .toBe(8);
     // Each link only shows its icon: the box of the button, 32px.
     for (const link of await mainNav(page).getByRole('link').all()) {
       await expect.poll(async () => (await link.boundingBox())?.width).toBe(32);

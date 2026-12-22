@@ -26,8 +26,10 @@ const THEMES = [
 
 const sidebarState = (page: Page) =>
   sidebar(page).locator('[data-slot="sidebar"]');
+// The toggle in sight: in the bar of the page on the computer, in the bar
+// of the phone on it.
 const toggle = (page: Page, name: string) =>
-  page.getByRole('banner').getByRole('button', { name, exact: true });
+  page.getByRole('button', { name, exact: true });
 const expectTheme = (page: Page, theme: string) =>
   expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
 

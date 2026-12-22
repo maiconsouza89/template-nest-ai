@@ -15,21 +15,20 @@ const LOOKS = {
     // Not the muted text of the alert: the button would look disabled.
     form: 'flex flex-col items-start gap-2 text-foreground',
     size: 'sm',
-    button: undefined,
-    sent: undefined,
+    // 44px tall on the phone, to tap, as every button of the shell.
+    button: 'max-md:h-11',
   },
   'below-alert': {
-    form: 'flex flex-col items-center gap-2 text-center',
+    form: 'flex flex-col gap-2',
     size: 'default',
     button: AUTH_ACTION_CLASS,
-    sent: 'text-center',
   },
 } as const;
 
 /**
  * The button that asks for another verification link, for the account of
  * the session, and what came of it. It goes inside an alert or, with
- * `placement="below-alert"`, on its own under one, centered.
+ * `placement="below-alert"`, on its own under one, as wide as the column.
  */
 export function ResendEmailVerification({
   placement = 'in-alert',
@@ -43,11 +42,7 @@ export function ResendEmailVerification({
   );
 
   if (state.status === 'sent') {
-    return (
-      <p role="status" className={look.sent}>
-        Enviamos um novo link para o seu email.
-      </p>
-    );
+    return <p role="status">Enviamos um novo link para o seu email.</p>;
   }
   return (
     <form action={formAction} className={look.form}>

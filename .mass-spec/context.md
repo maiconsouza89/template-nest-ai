@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `006-upload-redesign`
+**Spec ativa:** `007-layout-moderno`
 
 | Spec | Fase |
 |---|---|
@@ -13,6 +13,7 @@
 | `004-organizacao-redesign` | done |
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
+| `007-layout-moderno` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -160,6 +161,17 @@
 - O `Avatar` do shadcn tem os tamanhos `sm`, `default` e `lg`, e o `AvatarImage` com `object-cover` (`apps/web/src/components/ui/avatar.tsx`).
 - `OrganizationResponse` traz `id`, `name`, `role`, `memberCount`, `ownerCount`, `createdAt` e `updatedAt`; `UserResponse`, `id`, `email`, `name`, `emailVerified`, `role`, `createdAt` e `updatedAt` (`apps/api/openapi.json`).
 
+### `discover` · commit `38c8f8a` (spec `007-layout-moderno`)
+
+- Desde `2228fe6`, a documentação de agente (`AGENTS.md`, `apps/*/AGENTS.md`, `CONTRIBUTING.md`) e esta skill não mudaram; só o `docs/glossario.md` mudou (`git diff --stat 2228fe6 HEAD`). Idioma, documentação de agente e fluxo de spec seguem os das descobertas acima, e a convenção `design no Figma` vale para esta spec.
+- Fato relevante ao brief: o protótipo do brief fica fora do repositório, no canvas `https://claude.ai/artifact/LrQskh8q8JCSzHqG9WTSq8`, feito nesta conversa com os tokens de `apps/web/src/app/globals.css`; os achados da auditoria que o motivaram estão na conversa, não em `docs/`.
+- Fato relevante ao brief: todas as páginas do shell ficam numa coluna de `max-w-3xl` (`apps/web/src/app/(app)/layout.tsx`, linha 86), e a barra do topo fica fora do `SidebarInset`, com só o botão de recolher e o nome da seção (mesmo arquivo; `docs/web/reference/shell.md`, Partes do shell).
+- Fato relevante ao brief: o `Sidebar` do shadcn instalado já tem as variantes `sidebar`, `floating` e `inset`, e o `SidebarInset` já arredonda e dá sombra com `peer-data-[variant=inset]` (`apps/web/src/components/ui/sidebar.tsx`, linhas 166 e 326); hoje o layout usa a variante padrão.
+- Fato relevante ao brief: as abas das áreas de organização e de conta são links com a aparência do `Tabs` do shadcn (`apps/web/src/components/navigation/link-tabs.tsx`), as mesmas pílulas das abas de status da lista de tarefas.
+- Fato relevante ao brief: as páginas de conta usam o `OutsideAppLayout` com uma coluna de `max-w-sm` (`apps/web/src/app/(auth)/layout.tsx`, `apps/web/src/features/shell/outside-app-layout.tsx`).
+- Fato relevante ao brief: o web não tem toast, `Kbd` nem `Command` instalados (`apps/web/src/components/ui/`); os avisos de sucesso vêm da query string (`?notice=…`), como em `docs/web/reference/componentes.md`.
+- Fato relevante ao brief: os tokens de cor seguem `.mass-spec/002-redesign-saas/design/tokens.md`, com o `--sidebar` (0,215) mais claro que o `--background` (0,17) no modo escuro (`apps/web/src/app/globals.css`).
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -201,7 +213,7 @@
 - Toda página nasce fechada: a página e cada Server Action fechada chamam `getCurrentUser()`, ou usam `getAuthenticatedApi()` e, num 401, `endRefusedSession()` (`apps/web/AGENTS.md`, Regras do app).
 - Formulário fora de `<Suspense>`, com os erros do padrão de `docs/web/reference/componentes.md`, seção Erros de formulário (`apps/web/AGENTS.md`, Regras do app).
 - Componente que lê a API chama `await connection()` antes; componente dinâmico dentro de `<Suspense>`; nada que dependa de cookie ou da API em `'use cache'`; nada no topo de um módulo lê o ambiente; o cliente não usa `client.use()` (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Cache Components).
-- A área da organização, `/organizations/<id>` e as abas dela, é a exceção à regra do componente dinâmico dentro de `<Suspense>`: é uma rota bloqueante. O layout e as páginas das abas exportam `instant = false`, e a organização e a primeira página de cada lista são lidas fora de `<Suspense>`, para o cabeçalho, o formulário do nome e as listas aparecerem sem JavaScript. O `connection()` continua. As outras páginas seguem a regra (`.mass-spec/004-organizacao-redesign/spec.md`, Área da organização no web e CA-32; `.mass-spec/004-organizacao-redesign/questions.md`, Q-010).
+- A área da organização, `/organizations/<id>` e as abas dela, é a exceção à regra do componente dinâmico dentro de `<Suspense>`: é uma rota bloqueante. O layout e as páginas das abas exportam `instant = false`, e a organização e a primeira página de cada lista são lidas fora de `<Suspense>`, para o cabeçalho, o formulário do nome e as listas aparecerem sem JavaScript. O `connection()` continua. As outras páginas seguem a regra (`.mass-spec/004-organizacao-redesign/spec.md`, Área da organização no web e CA-32; `.mass-spec/004-organizacao-redesign/questions.md`, Q-010). Desde a spec `007-layout-moderno`, as rotas bloqueantes são três, a área da organização, a área da conta e `/getting-started`, e as duas áreas não têm mais `layout.tsx`: cada página de aba exporta `instant = false` e monta o cabeçalho e as abas pelo `OrganizationTab` ou pelo `AccountTab` (`docs/web/reference/arquitetura.md`, Rota bloqueante).
 - `src/app/` só tem os arquivos especiais do Next, e a página compõe o que as features exportam. Imports num sentido só, `app` → `features` → `components` e `lib`; uma feature não importa outra; um fluxo não importa outro, e o que dois dividem fica na raiz da feature (`apps/web/AGENTS.md`, Regras do app; `docs/web/reference/arquitetura.md`, Pastas e Fluxos de uma feature). O `pnpm lint` confere pelo dependency-cruiser.
 - Todo caminho com aviso (`?notice=`) fica em `src/lib/navigation.ts`, no grupo da página de destino (`docs/web/reference/arquitetura.md`, Caminhos com aviso ou com token).
 - Só `import 'server-only'` nos arquivos que leem cookie ou criam o cliente; nada disso chega a um `'use client'` (`docs/web/reference/arquitetura.md`, Código só de servidor).
@@ -211,6 +223,9 @@
 - O e2e lê as portas de `E2E_WEB_PORT` e `E2E_FAKE_API_PORT`; duas worktrees ao mesmo tempo usam pares diferentes (`docs/web/reference/testes.md`, e2e, item Portas).
 - `DropdownMenuContent` recebe a prop `container`, um elemento dentro de um landmark, para o menu não abrir fora de todo landmark; ao atualizar o componente com `--overwrite`, a prop volta (`docs/web/reference/componentes.md`, shadcn/ui).
 - Componente shadcn entra pelo CLI (`pnpm dlx shadcn@latest add <nome>`, de `apps/web/`), seguido de `pnpm format`, e só quando uma tela o usa; texto visível e `aria-label` em pt-BR (`docs/web/reference/componentes.md`, Adicionar um componente).
+- O tema de um componente do shadcn vem de `@/lib/theme/use-theme`; o web não usa `next-themes`, e um componente do registro que o traga é ajustado à mão (`docs/web/reference/tema.md`; spec `007-layout-moderno`, onda 3).
+- Um cookie do web só se grava em Server Action ou Route Handler, com o prefixo `__Host-Http-` e os atributos de `SESSION_COOKIE_OPTIONS`; o nome e a duração ficam em `src/lib/session/cookie.ts` (`apps/web/src/lib/session/cookie.ts`; comentários de `writeActiveOrganization`, em `apps/web/src/lib/session/active-organization.ts`; spec `007-layout-moderno`, onda 4).
+- Toda mudança à mão num arquivo de `src/components/ui/` leva um comentário com o porquê e uma linha na tabela "O que o template mudou" (`docs/web/reference/componentes.md`, O que o template mudou; spec `007-layout-moderno`, onda 3).
 - Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
 
 ## Checks
@@ -266,3 +281,6 @@ Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/g
 - **`pnpm lint` e `pnpm test` da raiz podem vir inteiros do cache do Turborepo** (spec `006-upload-redesign`). Leia a linha `Cached:` da saída; se tudo veio do cache, repita com `pnpm exec turbo run … --force`. Vale para o `test` o que a lição do `--force` já diz do lint.
 - **Clone novo para o cenário do Compose sobrescreve só as portas ocupadas** (spec `006-upload-redesign`). Use um `COMPOSE_PROJECT_NAME` próprio e troque só `POSTGRES_PORT`, `MAILPIT_*`, `RUSTFS_PORT` e `RUSTFS_CONSOLE_PORT`, e as mesmas portas no `.env`; o resto do `.env.example` fica como está, e o Compose do checkout principal não é parado.
 - **Laço de evidência em script `bash`** (spec `006-upload-redesign`). No zsh do terminal do agente, `set -- $var` não separa palavras, e o laço passa o par inteiro como um argumento só.
+- **Uma regra de tamanho de alvo de toque se verifica por teste de acerto, em todos os estados, antes de corrigir** (spec `007-layout-moderno`). Uma regra como "44px no celular" se mede com `elementFromPoint` em cada controle em vista, em toda página e estado: vazio, erro, aviso, papel, email não confirmado, cada menu e cada diálogo, inclusive os que abrem depois de escolher um arquivo. O resultado é uma lista única do que corrigir e do que isentar, com o motivo. Fica num e2e permanente, sem `serial`, com o mesmo script rodado no build anterior para pegar regressão no computador. Medir a caixa ou ler as classes erra o toque que vem de um `::after` e o controle composto.
+- **O que um plano deixa "para a fase `integrate`" vira uma lista conferida no fim dela** (spec `007-layout-moderno`). Antes de devolver a fase `integrate`, recolha de cada `plan.md` (Ações ⚠️ previstas e Desenho) e do Plano de integração do `breakdown.md` cada item que diz "cai na fase `integrate`" ou "se atualiza na fase `integrate`". Confira cada um no diff, inclusive o `AGENTS.md` dos apps e os ADRs, que o `/documentation-writer` não cobre por conta própria.
+- **Apagar o `.next` sem derrubar o `next dev` de quem trabalha ao lado** (spec `007-layout-moderno`). Desde o Next 16, o `next dev` escreve em `apps/web/.next/dev`. Quando há um `next dev` rodando no checkout (por exemplo, o `pnpm dev` do usuário em :3000), limpe o build com `find apps/web/.next -mindepth 1 -maxdepth 1 ! -name dev -exec rm -rf {} +`, e não com `rm -rf apps/web/.next`. Assim, a lição do `.next` restaurado do cache vale sem derrubar o servidor do usuário.
