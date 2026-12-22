@@ -1,3 +1,4 @@
+// Temporary comment: proves that a change to the API alone skips the e2e of the web (CA-04 of the spec 008).
 import { ShutdownSignal } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
