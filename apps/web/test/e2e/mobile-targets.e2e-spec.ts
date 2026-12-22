@@ -11,9 +11,11 @@ import {
   imageUrl,
   invitationMenuButton,
   invite,
+  jpegOf,
   main,
   nameAccount,
   openAvatarMenu,
+  openCropDialog,
   openOtherSession,
   openTasks,
   phoneMenuButton,
@@ -239,6 +241,53 @@ test('"Ver suas organizações" of an organization not found is 44px tall on a p
     main(page).getByRole('link', { name: 'Ver suas organizações' }),
     'Ver suas organizações',
   );
+});
+
+test('the zoom of the crop takes a touch of 44px on a phone, on the thumb and on the track, and still moves by the keyboard and the drag', async ({
+  page,
+}) => {
+  await signInOnThePhone(page);
+  await page.goto('/account');
+  const dialog = await openCropDialog(
+    page,
+    'Enviar foto',
+    await jpegOf(page, 800, 600),
+    'Recortar a foto',
+  );
+  const zoom = dialog.getByRole('slider', { name: 'Zoom' });
+  const value = async () => Number(await zoom.getAttribute('aria-valuenow'));
+  const track = dialog.locator('[data-slot="slider-track"]');
+  const thumb = dialog.locator('[data-slot="slider-thumb"]');
+  // The drawing does not change: a line of 4px and a thumb of 12px.
+  expect((await boxOf(track)).height).toBe(4);
+  expect((await boxOf(thumb)).height).toBe(12);
+  expect(
+    (await boxOf(dialog.locator('[data-slot="slider-control"]'))).height,
+  ).toBeGreaterThanOrEqual(44);
+
+  // A tap 18px below the line, at three quarters of it, moves the thumb.
+  const line = await boxOf(track);
+  const start = await value();
+  await page.mouse.click(
+    line.x + line.width * 0.75,
+    line.y + line.height / 2 + 18,
+  );
+  await expect.poll(value).toBeGreaterThan(start);
+
+  // A drag from 18px above the thumb, back to the start of the line.
+  const knob = await boxOf(thumb);
+  const moved = await value();
+  await page.mouse.move(knob.x + knob.width / 2, knob.y + knob.height / 2 - 18);
+  await page.mouse.down();
+  await page.mouse.move(line.x, line.y - 18, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(value).toBeLessThan(moved);
+
+  // The keys still move it.
+  const dragged = await value();
+  await zoom.focus();
+  await page.keyboard.press('End');
+  await expect.poll(value).toBeGreaterThan(dragged);
 });
 
 test('the tab Invitations has "⋯" and "Convidar" of 44px on a phone', async ({

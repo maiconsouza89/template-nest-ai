@@ -3,8 +3,10 @@ import Link from 'next/link';
 
 /**
  * The symbol of Andaime, in the color of the primary token, with the name:
- * the Logo component of the Figma (node 52:5). A link to the home. On the
- * primary color, `onPrimary` paints both in the foreground of that color.
+ * the Logo component of the Figma (node 52:5). A link to the home, with a
+ * touch 44px tall on the phone around its 28px, the drawing unchanged. On
+ * the primary color, `onPrimary` paints both in the foreground of that
+ * color.
  */
 export function Logo({
   onPrimary = false,
@@ -17,7 +19,7 @@ export function Logo({
     <Link
       href="/"
       className={cn(
-        'flex w-fit items-center gap-2',
+        'relative flex w-fit items-center gap-2 max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2',
         onPrimary && 'text-primary-foreground',
         className,
       )}

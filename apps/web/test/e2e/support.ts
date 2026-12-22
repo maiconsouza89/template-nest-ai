@@ -1068,9 +1068,33 @@ export const phoneMenuButton = (page: Page) =>
 export const menuDrawer = (page: Page) =>
   page.getByRole('dialog', { name: 'Menu lateral' });
 
-/** Signs `account` in, on the computer, and makes the window a phone. */
-export async function signInOnThePhone(page: Page, account: string = ANA) {
+/**
+ * Signs `account` in, on the computer, and makes the window a phone, or
+ * `size`.
+ */
+export async function signInOnThePhone(
+  page: Page,
+  account: string = ANA,
+  size: { width: number; height: number } = PHONE,
+) {
   await signIn(page, account);
   // After the login: on a phone, the sidebar it checks is closed.
-  await page.setViewportSize(PHONE);
+  await page.setViewportSize(size);
+}
+
+/**
+ * Chooses `file` from `trigger`, as `chooseImageFrom`, and waits for the
+ * dialog of the crop of `name` ready: "Salvar" enabled, once the image
+ * loaded. The dialog.
+ */
+export async function openCropDialog(
+  page: Page,
+  trigger: string,
+  file: ChosenFile,
+  name: 'Recortar a foto' | 'Recortar o logo',
+) {
+  await chooseImageFrom(page, trigger, file);
+  const dialog = page.getByRole('dialog', { name });
+  await expect(dialog.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  return dialog;
 }

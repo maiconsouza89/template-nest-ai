@@ -13,7 +13,8 @@ export default function Error({ retry }: { retry: () => void }) {
         </p>
         <Button
           type="button"
-          className="mt-6"
+          // 44px tall on the phone, to tap.
+          className="mt-6 max-md:h-11"
           // Fetches and renders the segment again.
           onClick={() => retry()}
         >
