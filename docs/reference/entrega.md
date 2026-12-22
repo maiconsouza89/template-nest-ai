@@ -26,7 +26,7 @@ A regra vale só para pull requests. Um push na `main` ou de uma tag roda sempre
 
 ### Só o que foi afetado
 
-Num pull request que só muda arquivos de `apps/`, de `packages/` e da documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados, com o `--affected` do turbo: um pull request que só muda `apps/api/` não roda as tasks do web, e o contrário.
+Num pull request que só muda arquivos de `apps/`, de `packages/` e da documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados, com o `--affected` do turbo: um pull request que só muda `apps/api/` não roda as tasks do web, e o contrário. O job de um app não afetado começa mesmo assim, não roda teste nenhum e passa: com só a API mudada, as partes do e2e do web; com só o web mudado, `Test (e2e api)`.
 
 Quem decide é a saída `affected` do job `Detect changes`:
 
@@ -59,25 +59,41 @@ Cada job roda num runner `ubuntu-latest` próprio. Num pull request com [`affect
 | `Docs links` | `pnpm run lint:docs`, em todo pull request, inclusive no que é só de documentação | 10 min |
 | `Test (unit)` | `pnpm turbo run test`, nos dois apps | 20 min |
 | `Test (int)` | `pnpm turbo run test:int`, com o Docker do runner | 20 min |
-| `Test (e2e)` | Instala o Chromium do Playwright e roda `pnpm turbo run test:e2e`: os e2e da API, com o Docker do runner, e os do web, no navegador | 20 min |
+| `Test (e2e api)` | `pnpm turbo run test:e2e --filter=api`, com o Docker do runner e sem navegador | 20 min |
+| `Test (e2e web 1/4)` a `Test (e2e web 4/4)` | Instala o Chromium do Playwright e roda uma das [quatro partes](#partes-do-e2e-do-web) dos e2e do web, no navegador: `pnpm turbo run test:e2e --filter=web -- --shard=1/4`, e assim até `4/4` | 20 min cada |
 | `Docker image (api)`, `Docker image (web)` | Só [numa tag](#imagem-docker-só-na-tag), um por app e um sem interromper o outro: `docker build` da imagem de produção, sem publicá-la, e o teste de fumaça nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
 - No job `Lint and build`, o primeiro passo que falha interrompe os seguintes. O nome do passo mostra qual verificação falhou: `Lint`, `Type-check`, `Architecture rules`, `Format`, `Build` ou `OpenAPI document is up to date`.
-- As camadas de teste não se interrompem: uma camada que falha não cancela as outras, e o resultado de cada uma aparece.
+- Os jobs de teste não se interrompem: uma camada ou uma parte do e2e que falha não cancela as outras, e o resultado de cada uma aparece.
 - `CI passed` é a verificação a exigir nas regras da branch. Um job acrescentado ao workflow entra no `needs` dela. Não exija os outros jobs: num pull request só de documentação eles são pulados, e os jobs de matriz pulados aparecem com o nome literal, `Test (${{ matrix.layer }})` e `Docker image (${{ matrix.app }})`, sem a camada nem o app; uma regra que exigisse `Test (unit)` deixaria esse pull request esperando para sempre. Veja [Configurar o repositório no GitHub](../how-to/configurar-o-repositorio-no-github.md).
 
 Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.md#tasks) de lint de cada app e a formatação, que vale para o repositório inteiro. Uma task acrescentada ao `lint` precisa ganhar o seu passo no workflow; sem isso, ela roda na máquina do desenvolvedor e não no CI.
 
 O passo `OpenAPI document is up to date` roda `pnpm turbo run generate`, que regrava o `apps/api/openapi.json` e os tipos do web em `apps/web/src/lib/api/schema.d.ts`, e depois `git diff --exit-code` nos dois arquivos. Se um deles diferir do commitado, o passo falha e mostra o diff: rode `pnpm generate` e commite os arquivos. Veja [Documento versionado](../api/reference/pipeline-http.md#documento-versionado) e [Cliente da API](../web/reference/cliente-da-api.md#gerar-os-tipos).
 
-Na camada `e2e`, o passo `Install the browser of Playwright` roda `pnpm --filter web exec playwright install --with-deps --only-shell chromium`: só o shell headless do Chromium, com as bibliotecas do sistema. Os navegadores não ficam em cache: restaurá-los leva quase o mesmo tempo que baixá-los, e as bibliotecas do sistema não entram em cache.
+Nas partes do e2e do web, e só nelas, o passo `Install the browser of Playwright` roda `pnpm --filter web exec playwright install --with-deps --only-shell chromium`: só o shell headless do Chromium, com as bibliotecas do sistema. Os navegadores não ficam em cache: restaurá-los leva quase o mesmo tempo que baixá-los, e as bibliotecas do sistema não entram em cache.
 
 O turbo roda sem telemetria (`TURBO_TELEMETRY_DISABLED`) e sem cache entre execuções do workflow: cada runner começa sem a pasta `.turbo/`, e toda task roda.
 
 O `pnpm lint:docs` verifica, com o `remark-validate-links`, se todo link relativo e toda âncora de título resolvem em `docs/`, no `README.md`, no `REVIEW.md`, no `CONTRIBUTING.md` e nos dois `AGENTS.md`; links para a web não são verificados. Ele fica fora do `pnpm lint`, num job próprio, para rodar também no pull request só de documentação.
 
 Os comandos de cada camada de teste estão em [Testes da API](../api/reference/testes.md) e em [Testes do web](../web/reference/testes.md); as tasks de lint, em [Arquitetura da API](../api/reference/arquitetura.md) e em [Arquitetura do web](../web/reference/arquitetura.md).
+
+### Partes do e2e do web
+
+Os e2e do web são quase todo o tempo do CI e rodam um de cada vez. O CI os divide em quatro partes, os [shards](../glossario.md) do Playwright, cada uma num job. O `--shard=N/4` separa os testes por arquivo: um arquivo roda inteiro numa parte só, e as quatro somam a suíte.
+
+Para rodar na própria máquina a parte que falhou, com o navegador [já instalado](../web/reference/testes.md#e2e):
+
+```bash
+pnpm build
+pnpm --filter web test:e2e --shard=2/4
+```
+
+Não use na própria máquina o comando do CI, `pnpm turbo run test:e2e --filter=web -- --shard=2/4`: o argumento muda o hash do `web#build`, e cada parte ganha um build próprio no cache. O `.next/` fica com arquivos de builds diferentes, e os e2e seguintes falham sem motivo no código, com `failed-to-find-server-action` no log; veja [Build de outra branch](../web/reference/testes.md#e2e). No CI isso não acontece, porque cada runner começa sem `.next/` e sem cache.
+
+O número de partes vem da matriz do job `test`, em `.github/workflows/ci.yml`, com uma entrada por parte. Para mudá-lo, acrescente ou tire entradas e troque o total em todas, no `layer` e no `args`: com um total diferente numa delas, um teste pode ficar fora de todas as partes, e o CI passa sem ele. Troque também os nomes na tabela acima e em [Testes do web](../web/reference/testes.md#no-ci).
 
 ## Lançamento
 
