@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-21 — Layout moderno: quinta rodada de correções do gate final
+
+Quinta rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda, e o computador fica como estava.
+
+- **O zoom dos diálogos de recorte** ("Recortar a foto" e "Recortar o logo") tem um toque de 44px no celular, no traço e no polegar, sem mudar o desenho; o teclado e o arrasto continuam iguais. Veja [Componentes](web/reference/componentes.md#o-que-o-template-mudou), `slider.tsx`.
+- **Fora do shell:** **Tentar de novo**, da página de erro, e **Voltar ao início**, da página não encontrada, têm 44px no celular, e o logo, um toque de 44px em volta dos 28px dele.
+- **A varredura do celular** abre também os dois diálogos de recorte, o menu do logo, a lista de atalhos, **Carregar mais**, o menu com o cartão de primeiros passos, a paleta com "Nenhum resultado.", os dois `Select` da tarefa e o de papel do convite, mais estados com o email não confirmado e com a API fora do ar (`database-down` e `offline`) e a página de um endereço que não existe; roda tudo a 390px e a 767px, e sem o modo `serial`: um teste que falha não esconde os seguintes. Veja [Shell](web/reference/shell.md#celular).
+
+Documentos: [Shell](web/reference/shell.md) · [Componentes](web/reference/componentes.md)
+
 ### 2026-12-21 — Layout moderno: quarta rodada de correções do gate final
 
 Quarta rodada de correções do gate final da spec `007-layout-moderno`, com a varredura de todo controle do shell a 390px. Só o web muda, e o computador fica como estava.
