@@ -90,3 +90,8 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-22T22:28:03Z
 - **Texto:** Worktree própria na onda 1: o plano da 01-shards (Q-016), aprovado, pede uma branch da task, de onde sai o pull request da entrega
 - **Define:** single_worktree=own
+
+## Q-019 · instrucao · implement
+- **Quando:** 2026-12-22T22:30:01Z
+- **Texto:** Brief de 2026-12-22 ao chamar /mass-spec-ai de novo: 'use o modelo opus 5.6 no lugar do 5.5'. Instrução para a spec ativa: implementador e verificador rodam no Claude Opus 5.6, high effort (confirma a Q-016).
+- **Define:** model.implementer=claude opus 5.6 high effort, model.verifier=claude opus 5.6 high effort

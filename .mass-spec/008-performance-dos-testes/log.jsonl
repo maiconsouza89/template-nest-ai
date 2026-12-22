@@ -27,3 +27,15 @@
 {"ts": "2026-12-22T22:27:48Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 1)"}
 {"ts": "2026-12-22T22:28:03Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-017 (instrucao)"}
 {"ts": "2026-12-22T22:28:03Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-018 (instrucao)"}
+{"ts": "2026-12-22T22:28:08Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "01-shards", "commit": "cd96bb48c961408f60148113a110a8b43a133018", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/01-shards (task/008-performance-dos-testes/01-shards)"}
+{"ts": "2026-12-22T22:28:09Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "01-shards", "round": 1, "commit": "cd96bb48c961408f60148113a110a8b43a133018", "detail": "implement"}
+{"ts": "2026-12-22T22:28:36Z", "event": "question", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-001 (instrucao)"}
+{"ts": "2026-12-22T22:30:01Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-019 (instrucao)"}
+{"ts": "2026-12-22T22:30:01Z", "event": "question", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-002 (instrucao)"}
+{"ts": "2026-12-22T23:11:36Z", "event": "return", "spec": "008-performance-dos-testes", "task": "01-shards", "round": 1, "commit": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d", "detail": "implement"}
+{"ts": "2026-12-22T23:12:35Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-003 (decisao)"}
+{"ts": "2026-12-22T23:28:40Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-004 (decisao)"}
+{"ts": "2026-12-22T23:28:40Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "01-shards", "round": 1, "commit": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d", "detail": "verify"}
+{"ts": "2026-12-22T23:48:22Z", "event": "return", "spec": "008-performance-dos-testes", "task": "01-shards", "round": 1, "commit": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d", "detail": "verify accepted"}
+{"ts": "2026-12-22T23:48:55Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-005 (decisao)"}
+{"ts": "2026-12-22T23:48:55Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "01-shards", "commit": "5555bf59bdc17a53b908805e4a9ff5da1ed63662", "detail": "task/008-performance-dos-testes/01-shards → spec/008-performance-dos-testes"}
