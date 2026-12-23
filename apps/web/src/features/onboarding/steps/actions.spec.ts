@@ -12,6 +12,7 @@ import {
   FAKE_ORGANIZATION,
   type FakeAuthReport,
 } from '../../../../test/fake-api';
+import { problem } from '../../../../test/problem';
 import { useFakeApi } from '../../../../test/unit-api';
 import {
   invitationsStepAction,
@@ -175,6 +176,15 @@ describe('CA-21: the actions of the getting started', () => {
       });
     });
 
+    it('tells, in the form, the organization is not one of the account', async () => {
+      session = await fake.signIn(BIA);
+
+      await expect(rename('Padaria')).resolves.toEqual({
+        values: { name: 'Padaria' },
+        formError: 'Organização não encontrada',
+      });
+    });
+
     it('goes to the start when the role no longer may rename it', async () => {
       await fake.addMember(BIA, 'member');
       session = await fake.signIn(BIA);
@@ -248,6 +258,39 @@ describe('CA-21: the actions of the getting started', () => {
       ]);
     });
 
+    it('goes on after an email the API finds invalid, which stays in the field', async () => {
+      // The action stops before any call every email the fake API refuses.
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        Response.json(
+          problem('validation_error', [
+            { path: 'email', message: 'Invalid email.' },
+          ]),
+          { status: 400 },
+        ),
+      );
+
+      await expect(
+        invite('caio@example.com, duda@example.com'),
+      ).resolves.toEqual({
+        values: { emails: 'caio@example.com', role: 'member' },
+        formError: GENERIC_ERROR,
+        notInvited: 'Não foi possível convidar: caio@example.com',
+      });
+
+      expect(await invitations()).toEqual([
+        { email: 'duda@example.com', role: 'member' },
+      ]);
+    });
+
+    it('tells why the first email was refused, not the last', async () => {
+      await fake.drive('POST', '/__invitations/fail-next');
+
+      await expect(invite(`${ANA}, caio@example.com`)).resolves.toMatchObject({
+        values: { emails: `${ANA}, caio@example.com` },
+        formError: 'Este email já é de um membro da organização',
+      });
+    });
+
     it('stops at a refusal the next emails would meet too, keeping them', async () => {
       await fake.drive('POST', '/__invitations/fail-next');
 
@@ -274,6 +317,22 @@ describe('CA-21: the actions of the getting started', () => {
         formError: 'Confirme seu email para mudar a organização.',
         unverified: true,
         notInvited: 'Não foi possível convidar: caio@example.com',
+      });
+    });
+
+    it('tells, in the form, the organization is not one of the account, keeping the emails', async () => {
+      session = await fake.signIn(BIA);
+
+      await expect(
+        invite('caio@example.com, duda@example.com'),
+      ).resolves.toEqual({
+        values: {
+          emails: 'caio@example.com, duda@example.com',
+          role: 'member',
+        },
+        formError: 'Organização não encontrada',
+        notInvited:
+          'Não foi possível convidar: caio@example.com, duda@example.com',
       });
     });
 
@@ -340,6 +399,26 @@ describe('CA-21: the actions of the getting started', () => {
         formError: 'Confirme seu email para mudar as tarefas.',
         unverified: true,
       });
+    });
+
+    it('goes to the login, back to the step, when the session ends before the task is created', async () => {
+      const { fetch } = globalThis;
+      // Only after the first call, the one that reads the active organization.
+      vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async (...args) => {
+        const response = await fetch(...args);
+        await fake.drive('POST', '/__auth/revoke');
+        return response;
+      });
+
+      await expect(create('Comprar pão')).rejects.toBe(REDIRECTED);
+
+      expect(await callsOf('POST')).toEqual([
+        `/api/v1/organizations/${ACME}/tasks`,
+      ]);
+      expect(set).toHaveBeenCalledExactlyOnceWith(...EXPIRED_SESSION_COOKIE);
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(
+        loginPath(gettingStartedPath('task')),
+      );
     });
 
     it('goes to the start without an organization', async () => {

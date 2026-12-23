@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { registerFromInvitation } from './actions';
 import { InvitationRegisterForm } from './invitation-register-form';
 
-// The Server Action: here, only whether the form calls it.
+// The Server Action: here, only whether the form calls it, and what it gives
+// back to the form.
 vi.mock('./actions', () => ({ registerFromInvitation: vi.fn() }));
 
 const field = (label: string) =>
@@ -49,5 +50,21 @@ describe('InvitationRegisterForm', () => {
 
     expect(errorOf('Senha')).toBe('Use pelo menos 12 caracteres');
     expect(registerFromInvitation).not.toHaveBeenCalled();
+  });
+
+  it('keeps the name after a refusal of the API', async () => {
+    vi.mocked(registerFromInvitation).mockResolvedValueOnce({
+      values: { name: 'Edu Lima' },
+      formError: 'Este convite não vale mais.',
+    });
+    fireEvent.change(field('Nome'), { target: { value: 'Edu Lima' } });
+    fireEvent.change(field('Senha'), { target: { value: 'senha-do-edu-123' } });
+
+    await submit();
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Este convite não vale mais.',
+    );
+    expect(field('Nome').value).toBe('Edu Lima');
   });
 });

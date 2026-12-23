@@ -1,0 +1,49 @@
+# Quebra 56
+
+diff --git a/apps/web/src/features/auth/register/invitation-register-form.tsx b/apps/web/src/features/auth/register/invitation-register-form.tsx
+index e79d98c2..f42f931f 100644
+--- a/apps/web/src/features/auth/register/invitation-register-form.tsx
++++ b/apps/web/src/features/auth/register/invitation-register-form.tsx
+@@ -85,7 +85,6 @@ export function InvitationRegisterForm({
+           {...fieldProps('name')}
+           {...REGISTER_LIMITS.name}
+           autoComplete="name"
+-          defaultValue={state.values.name}
+         />
+         <FormField
+           {...fieldProps('email')}
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/invitation-register-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/register/invitation-register-form.spec.tsx (3 tests | 1 failed) 137ms
+   ❯ InvitationRegisterForm (3)
+     × keeps the name after a refusal of the API 31ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  06:27:25
+   Duration  852ms (environment 44%, import 29%, tests 18%, transform 8%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/register/invitation-register-form.spec.tsx > InvitationRegisterForm > keeps the name after a refusal of the API
+AssertionError: expected '' to be 'Edu Lima' // Object.is equality
+
+- Expected
++ Received
+
+- Edu Lima
+
+ ❯ src/features/auth/register/invitation-register-form.spec.tsx:67:33
+     65|       'Este convite não vale mais.',
+     66|     );
+     67|     expect(field('Nome').value).toBe('Edu Lima');
+       |                                 ^
+     68|   });
+     69| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
