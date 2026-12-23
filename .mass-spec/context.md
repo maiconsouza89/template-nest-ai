@@ -3,7 +3,7 @@
 <!-- Rígido: o bloco entre os marcadores (escrito pelos scripts) e os títulos "## Descoberta", "## Convenções", "## Checks" e "## Passos de qualidade". O resto é livre. -->
 
 <!-- mass-spec:specs:start -->
-**Spec ativa:** `007-layout-moderno`
+**Spec ativa:** `008-performance-dos-testes`
 
 | Spec | Fase |
 |---|---|
@@ -14,6 +14,7 @@
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
 | `007-layout-moderno` | done |
+| `008-performance-dos-testes` | implement |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -172,6 +173,26 @@
 - Fato relevante ao brief: o web não tem toast, `Kbd` nem `Command` instalados (`apps/web/src/components/ui/`); os avisos de sucesso vêm da query string (`?notice=…`), como em `docs/web/reference/componentes.md`.
 - Fato relevante ao brief: os tokens de cor seguem `.mass-spec/002-redesign-saas/design/tokens.md`, com o `--sidebar` (0,215) mais claro que o `--background` (0,17) no modo escuro (`apps/web/src/app/globals.css`).
 
+### `discover` · commit `c0b5562` (spec `008-performance-dos-testes`)
+
+- Desde `38c8f8a`, a documentação de agente só mudou em `apps/web/AGENTS.md` e em `docs/glossario.md` (`git diff --stat 38c8f8a HEAD`); esta skill não mudou. Idioma, documentação de agente e fluxo de spec seguem os das descobertas acima. Esta spec não tem design no Figma: não muda tela nenhuma.
+- As decisões do brief vêm de uma entrevista feita antes do `init`: Q-002 a Q-012 de `.mass-spec/008-performance-dos-testes/questions.md`.
+- Fato relevante ao brief: o CI de um pull request leva de 13 a 15 min, e o job `Test (e2e)` é quase todo esse tempo; os outros jobs terminam em cerca de 1 min (`gh run view`, execuções 51068848887, 51060602491 e 51140043701, de 2026-12-22). Dentro dele, o Playwright do web leva de 11,7 a 13,3 min para 604 testes com 1 worker, e o e2e da API, cerca de 40 s para 309.
+- Fato relevante ao brief: a suíte do web passou inteira em 3 cópias isoladas ao mesmo tempo, com `--shard=1/3` a `3/3`, cada uma com o seu servidor e a sua API falsa (medido em 2026-12-22, build de `c0b5562`). O login pelo formulário somou 25% do tempo dos testes, em 487 deles.
+
+### `specify` · commit `c0b5562` (spec `008-performance-dos-testes`)
+
+- Regra "uma regra, uma prova", hoje só da API: `docs/api/explanation/estrategia-de-testes.md`. As camadas do web, a API falsa e a regra atual das Server Actions: `docs/web/reference/testes.md`, que também registra a falta dos testes de jornada.
+- Jobs do CI, `CI passed` e só o que foi afetado: `docs/reference/entrega.md`, seções Jobs e Só o que foi afetado; `.github/workflows/ci.yml`.
+- Termos: **CI**, **Teste e2e**, **Teste unitário** (`docs/glossario.md`). "Shard" e "teste de jornada" ainda não estão nele.
+- Inferido dos logs do CI (execuções 50306163693 e 51068848887): o teste instável é sempre o CA-21 de `apps/web/test/e2e/shell-a11y.e2e-spec.ts` no tema Escuro, com o menu aberto a 390px. O axe leu o avatar da organização com contraste de 1,01, o de um painel no começo do fade.
+- Server Actions sem teste no Vitest: as de `apps/web/src/features/` em `tasks/create`, `tasks/delete`, `auth/login`, `auth/register`, `auth/password-reset`, `auth/email-verification`, `auth/user-menu`, `onboarding/steps`, `invitations` e `active-organization` (pastas com `actions.ts` e sem `*actions.spec.ts`).
+
+### `plan`, onda 1 · commit `c0b5562` (spec `008-performance-dos-testes`)
+
+- O Turborepo entrega o que vem depois de `--` só à task pedida na linha de comando, e não às dependências dela; o hash das dependências muda mesmo assim (documentação do pacote `turbo` 2.11.14, `docs/reference/run.mdx` e `docs/crafting-your-repository/caching.mdx`; conferido num projeto mínimo). O `--dry` mostra o argumento também nas dependências.
+- O `actionlint` da máquina aponta hoje só avisos do shellcheck em `.github/workflows/ci.yml` (`SC2086`, pelo `$AFFECTED` sem aspas de propósito, e `SC2016`). Ele não é um check do repositório.
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)
@@ -228,6 +249,16 @@
 - Toda mudança à mão num arquivo de `src/components/ui/` leva um comentário com o porquê e uma linha na tabela "O que o template mudou" (`docs/web/reference/componentes.md`, O que o template mudou; spec `007-layout-moderno`, onda 3).
 - Commits em Conventional Commits, em inglês (`AGENTS.md`, Commits; `CONTRIBUTING.md`).
 
+### Raiz e CI · commit `c0b5562` (spec `008-performance-dos-testes`)
+
+- Documentação, changelog e textos de interface em pt-BR; código, comentários e commits em inglês (`AGENTS.md`, Commits; `apps/web/AGENTS.md`, Projeto; `CONTRIBUTING.md`).
+- Antes de mudar `turbo.json`, uma task ou a configuração do cache: a skill `turborepo` e `docs/reference/monorepo.md` (`AGENTS.md`, Fontes de consulta).
+- O workflow só lê o repositório (`permissions: contents: read`), e o checkout não guarda a credencial do Git (`docs/reference/entrega.md`, Quando o CI roda).
+- `CI passed` é a única verificação exigida nas regras da branch; job acrescentado ao workflow entra no `needs` dela (`docs/reference/entrega.md`, Jobs).
+- Num pull request que só muda `apps/`, `packages/` e documentação, todo `turbo run` de lint, build e teste leva `--affected`; o `generate` e a formatação valem sempre para o repositório inteiro (`docs/reference/entrega.md`, Só o que foi afetado; comentários de `.github/workflows/ci.yml`).
+- Mudança de comando, job ou convenção atualiza o documento do assunto em `docs/`, e cada entrega tem uma entrada em `docs/CHANGELOG.md`, sob "Não lançado" (`AGENTS.md`, Documentação).
+- "Task" sozinho não se usa nos documentos: é **Task do Turborepo** ou **Task da spec** (`docs/glossario.md`).
+
 ## Checks
 
 <!-- Os comandos de verificação de uma entrega (lint, build, testes), um por linha, como o repositório os define. Preenchido ao iniciar a implementação. Implementador e verificador leem esta seção. -->
@@ -256,6 +287,8 @@ Por task, antes de devolver, nesta ordem (`AGENTS.md`, Fluxo de entrega):
 3. Os checks da seção Checks, todos de novo depois de qualquer correção.
 
 Documentação (`/documentation-writer`, `docs/`), `docs/CHANGELOG.md` e `docs/glossario.md` não são da task: caem uma vez na fase `integrate`, conforme o `breakdown.md` da spec.
+
+Exceção: na spec `008-performance-dos-testes`, que tem um pull request por entrega (Q-013), documentação, changelog e glossário são de cada task, antes dos checks.
 
 ## Lições
 

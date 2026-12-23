@@ -223,4 +223,6 @@ O teste de fumaça da imagem de produção, `apps/web/test/image/smoke.sh`, usa 
 
 ## No CI
 
-A camada `e2e` do job `Test` instala o Chromium do Playwright antes de rodar `pnpm turbo run test:e2e`, que cobre os e2e dos dois apps. Veja [Entrega](../../reference/entrega.md#jobs).
+Os e2e do web rodam em quatro jobs ao mesmo tempo, `Test (e2e web 1/4)` a `Test (e2e web 4/4)`. Cada um instala o Chromium do Playwright, sobe o seu servidor do web e a sua API falsa e roda uma parte da suíte, com `--shard=N/4` e 1 worker.
+
+A divisão é por arquivo, porque o `playwright.config.ts` não liga o `fullyParallel`: um arquivo novo entra numa parte sem configuração e pode mudar outros de parte. Como rodar uma parte na própria máquina e como mudar o número de partes estão em [Entrega](../../reference/entrega.md#partes-do-e2e-do-web).

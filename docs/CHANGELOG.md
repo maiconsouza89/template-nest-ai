@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-22 — E2e do CI em quatro partes do web e um job da API
+
+Primeira entrega da spec `008-performance-dos-testes`. Só o CI muda; nenhum teste muda.
+
+- **Quatro partes do e2e do web.** O job `Test (e2e)` dá lugar a `Test (e2e web 1/4)` a `Test (e2e web 4/4)`, que rodam ao mesmo tempo, cada uma com uma parte dos arquivos (`--shard` do Playwright) e 1 worker. O nome do job diz qual parte falhou, e uma que falha não cancela as outras. Veja [Entrega](reference/entrega.md#partes-do-e2e-do-web).
+- **Um job do e2e da API**, `Test (e2e api)`, que não instala navegador.
+- `CI passed` continua a única verificação a exigir nas regras da branch, e cobre todas as partes.
+
+Documentos: [Entrega](reference/entrega.md) · [Testes do web](web/reference/testes.md#no-ci) · [Glossário](glossario.md)
+
 ### 2026-12-21 — Layout moderno: quinta rodada de correções do gate final
 
 Quinta rodada de correções do gate final da spec `007-layout-moderno`. Só o web muda, e o computador fica como estava.

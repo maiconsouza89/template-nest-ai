@@ -152,11 +152,32 @@ jobs:
         include:
           - layer: unit
             task: test
-          # int and e2e start their PostgreSQL container with the runner's Docker.
+          # int and e2e api start their PostgreSQL container with the runner's
+          # Docker.
           - layer: int
             task: test:int
-          - layer: e2e
+          # The e2e of each app is a job of its own, so its name tells which app
+          # failed, and the one of the api installs no browser.
+          - layer: e2e api
             task: test:e2e
+            args: --filter=api
+          # The e2e of the web is almost all the time of the CI, and its tests
+          # run one at a time: four shards split its files and run in parallel.
+          # To change how many there are, add or remove entries and change the
+          # total in all of them, in `layer` and in `args`: with a different
+          # total in one entry, a test may run in no shard.
+          - layer: e2e web 1/4
+            task: test:e2e
+            args: --filter=web -- --shard=1/4
+          - layer: e2e web 2/4
+            task: test:e2e
+            args: --filter=web -- --shard=2/4
+          - layer: e2e web 3/4
+            task: test:e2e
+            args: --filter=web -- --shard=3/4
+          - layer: e2e web 4/4
+            task: test:e2e
+            args: --filter=web -- --shard=4/4
     steps:
       - uses: actions/checkout@v7
         with:
@@ -175,9 +196,11 @@ jobs:
       # browsers takes about as long as downloading them, and the system
       # dependencies cannot be cached.
       - name: Install the browser of Playwright
-        if: matrix.layer == 'e2e'
+        if: startsWith(matrix.layer, 'e2e web')
         run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
-      - run: pnpm turbo run ${{ matrix.task }} $AFFECTED
+      # `$AFFECTED` comes before `args`: what follows `--` goes to Playwright,
+      # and not to turbo.
+      - run: pnpm turbo run ${{ matrix.task }} $AFFECTED ${{ matrix.args }}
 
   # Builds the production image of each app, without publishing it, and runs
   # it (apps/*/test/image/smoke.sh): the boot, an invalid environment and

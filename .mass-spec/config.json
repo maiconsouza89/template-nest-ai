@@ -1,7 +1,7 @@
 {
   "versioned": true,
   "lang": "pt",
-  "active": "007-layout-moderno",
+  "active": "008-performance-dos-testes",
   "last_destination": "A",
   "spec_branch": "spec/{spec}",
   "task_branch": "task/{spec}/{task}",
@@ -11,8 +11,8 @@
   "scenario_cap": 5,
   "max_parallel": 3,
   "model": {
-    "implementer": "claude opus 5.5 high effort",
-    "verifier": "claude opus 5.5 high effort"
+    "implementer": "claude opus 5.6 high effort",
+    "verifier": "claude opus 5.6 high effort"
   },
   "commit_message": "chore(mass-spec): {what}"
 }

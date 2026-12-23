@@ -1,0 +1,40 @@
+{
+  "spec": "008-performance-dos-testes",
+  "title": "Performance dos testes",
+  "phase": "implement",
+  "wave": 1,
+  "lean": false,
+  "destination": "A",
+  "integration_branch": "spec/008-performance-dos-testes",
+  "execution": "subagents",
+  "single_worktree": "own",
+  "approvals": {
+    "spec": {
+      "question": "Q-014",
+      "at": "2026-12-22T21:27:01Z"
+    },
+    "breakdown": {
+      "question": "Q-015",
+      "at": "2026-12-22T22:25:07Z"
+    },
+    "wave-1": {
+      "question": "Q-016",
+      "at": "2026-12-22T22:27:48Z"
+    }
+  },
+  "tasks": {
+    "01-shards": {}
+  },
+  "in_flight": [],
+  "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
+  "baseline": {
+    "head": "c0b55626634d5f32d9f3a7d7320d483240544727",
+    "files": {}
+  },
+  "next": [
+    {
+      "task": "01-shards",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 01-shards"
+    }
+  ]
+}
