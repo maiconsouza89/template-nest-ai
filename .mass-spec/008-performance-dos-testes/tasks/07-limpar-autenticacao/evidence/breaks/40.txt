@@ -1,0 +1,123 @@
+# Quebra 40
+
+diff --git a/apps/web/src/features/auth/password-reset/actions.ts b/apps/web/src/features/auth/password-reset/actions.ts
+index d3dde120..7d87c3c1 100644
+--- a/apps/web/src/features/auth/password-reset/actions.ts
++++ b/apps/web/src/features/auth/password-reset/actions.ts
+@@ -96,10 +96,11 @@ export async function resetPassword(
+     };
+   }
+ 
+-  const answer = await setNewPassword(await getRequestApi(), {
+-    token: textOf(formData, 'token'),
+-    password: parsed.data.password,
+-  });
++  const answer: Awaited<ReturnType<typeof setNewPassword>> = {
++    ok: true,
++    status: 200,
++    data: { passwordReset: true },
++  };
+   if (!answer.ok) {
+     const { problem } = answer;
+     if (isRefusedLinkToken(problem, 'invalid_password_reset_token')) {
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/password-reset/actions.spec.ts (15 tests | 5 failed) 102ms
+   ❯ CA-21: the actions of the password reset (15)
+     ❯ resetPassword (8)
+       × changes the password, and goes to the login, telling it 10ms
+       × shows the refusal of the API of the password on its field 4ms
+       × tells a link already used is of no use 3ms
+       × tells the same of a token the API refuses as a value 1ms
+       × tells, in the form, when the API does not answer 4ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 10 passed (15)
+   Start at  05:35:38
+   Duration  317ms (tests 46%, import 36%, transform 14%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > changes the password, and goes to the login, telling it
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/auth/password-reset/actions.spec.ts:160:44
+    158|         PASSWORD_RESET_LOGIN_PATH,
+    159|       );
+    160|       expect(await canLogin(NEW_PASSWORD)).toBe(true);
+       |                                            ^
+    161|       expect(await canLogin(FAKE_ACCOUNTS[ANA])).toBe(false);
+    162|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > shows the refusal of the API of the password on its field
+AssertionError: promise rejected "Error: NEXT_REDIRECT" instead of resolving
+ ❯ src/features/auth/password-reset/actions.spec.ts:207:8
+    205|           passwordConfirmation: 'curta',
+    206|         }),
+    207|       ).resolves.toEqual({
+       |        ^
+    208|         values: {},
+    209|         fieldErrors: { password: 'Use de 12 a 128 caracteres' },
+
+Caused by: Error: NEXT_REDIRECT
+ ❯ src/features/auth/password-reset/actions.spec.ts:17:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > tells a link already used is of no use
+AssertionError: promise rejected "Error: NEXT_REDIRECT" instead of resolving
+ ❯ src/features/auth/password-reset/actions.spec.ts:219:38
+    217|       await expect(submit({ token })).rejects.toBe(REDIRECTED);
+    218|
+    219|       await expect(submit({ token })).resolves.toEqual({
+       |                                      ^
+    220|         values: {},
+    221|         invalidLink: true,
+
+Caused by: Error: NEXT_REDIRECT
+ ❯ src/features/auth/password-reset/actions.spec.ts:17:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > tells the same of a token the API refuses as a value
+AssertionError: promise rejected "Error: NEXT_REDIRECT" instead of resolving
+ ❯ src/features/auth/password-reset/actions.spec.ts:226:42
+    224|
+    225|     it('tells the same of a token the API refuses as a value', async (…
+    226|       await expect(submit({ token: '' })).resolves.toEqual({
+       |                                          ^
+    227|         values: {},
+    228|         invalidLink: true,
+
+Caused by: Error: NEXT_REDIRECT
+ ❯ src/features/auth/password-reset/actions.spec.ts:17:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > tells, in the form, when the API does not answer
+AssertionError: promise rejected "Error: NEXT_REDIRECT" instead of resolving
+ ❯ src/features/auth/password-reset/actions.spec.ts:236:29
+    234|       fake.setState('offline');
+    235|
+    236|       await expect(submit()).resolves.toEqual({
+       |                             ^
+    237|         values: {},
+    238|         formError: GENERIC_ERROR,
+
+Caused by: Error: NEXT_REDIRECT
+ ❯ src/features/auth/password-reset/actions.spec.ts:17:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯

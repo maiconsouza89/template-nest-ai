@@ -1,0 +1,65 @@
+# Quebra 23
+
+diff --git a/apps/web/src/features/auth/email-verification/verify-email-form.tsx b/apps/web/src/features/auth/email-verification/verify-email-form.tsx
+index ea1284f3..c7a9967d 100644
+--- a/apps/web/src/features/auth/email-verification/verify-email-form.tsx
++++ b/apps/web/src/features/auth/email-verification/verify-email-form.tsx
+@@ -29,7 +29,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
+         <CircleCheckIcon />
+         <AlertTitle>Email confirmado</AlertTitle>
+         <AlertDescription>
+-          {state.signedIn ? (
++          {!state.signedIn ? (
+             <Link href="/account">Ir para a sua conta</Link>
+           ) : (
+             <Link href="/login">Entrar</Link>
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/verify-email-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx (5 tests | 2 failed) 121ms
+   ❯ VerifyEmailForm (5)
+     × tells the email is confirmed, and links to the login, without a session 77ms
+     × tells the email is confirmed, and links to the account, with a session of another account 11ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  05:35:24
+   Duration  753ms (environment 49%, import 28%, tests 18%, transform 5%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx > VerifyEmailForm > tells the email is confirmed, and links to the login, without a session
+AssertionError: expected 'Email confirmadoIr para a sua conta' to be 'Email confirmadoEntrar' // Object.is equality
+
+Expected: "Email confirmadoEntrar"
+Received: "Email confirmadoIr para a sua conta"
+
+ ❯ src/features/auth/email-verification/verify-email-form.spec.tsx:35:54
+     33|       await confirmWith({ status: 'verified', signedIn });
+     34|
+     35|       expect(screen.getByRole('status').textContent).toBe(
+       |                                                      ^
+     36|         `Email confirmado${name}`,
+     37|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx > VerifyEmailForm > tells the email is confirmed, and links to the account, with a session of another account
+AssertionError: expected 'Email confirmadoEntrar' to be 'Email confirmadoIr para a sua conta' // Object.is equality
+
+Expected: "Email confirmadoIr para a sua conta"
+Received: "Email confirmadoEntrar"
+
+ ❯ src/features/auth/email-verification/verify-email-form.spec.tsx:35:54
+     33|       await confirmWith({ status: 'verified', signedIn });
+     34|
+     35|       expect(screen.getByRole('status').textContent).toBe(
+       |                                                      ^
+     36|         `Email confirmado${name}`,
+     37|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

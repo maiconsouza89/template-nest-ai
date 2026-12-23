@@ -1,0 +1,82 @@
+# Quebra 33
+
+diff --git a/apps/web/src/features/auth/register/actions.ts b/apps/web/src/features/auth/register/actions.ts
+index 63384683..42aa0c39 100644
+--- a/apps/web/src/features/auth/register/actions.ts
++++ b/apps/web/src/features/auth/register/actions.ts
+@@ -166,7 +166,7 @@ export async function registerFromInvitation(
+     ) {
+       return {
+         values,
+-        formError: INVITATION_REGISTER_PROBLEMS.invalid_invitation_token,
++        formError: problemMessage(undefined),
+       };
+     }
+     return {
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 2 failed) 127ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ registerFromInvitation (10)
+       × tells an invitation cancelled while filling the form is no longer valid 10ms
+       × sends a form without a token as empty, whose refusal tells the same 3ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  05:35:32
+   Duration  348ms (tests 50%, import 33%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > registerFromInvitation > tells an invitation cancelled while filling the form is no longer valid
+AssertionError: expected { values: { name: 'Caio Lima' }, …(1) } to deeply equal { values: { name: 'Caio Lima' }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Este convite não vale mais. Peça um novo a quem convidou.",
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "name": "Caio Lima",
+    },
+  }
+
+ ❯ src/features/auth/register/actions.spec.ts:264:48
+    262|       await fake.drive('POST', '/__invitations/cancel');
+    263|
+    264|       await expect(submit({ invitationToken })).resolves.toEqual(
+       |                                                ^
+    265|         NO_LONGER_VALID,
+    266|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > registerFromInvitation > sends a form without a token as empty, whose refusal tells the same
+AssertionError: expected { values: { name: 'Caio Lima' }, …(1) } to deeply equal { values: { name: 'Caio Lima' }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Este convite não vale mais. Peça um novo a quem convidou.",
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "name": "Caio Lima",
+    },
+  }
+
+ ❯ src/features/auth/register/actions.spec.ts:282:31
+    280|         );
+    281|
+    282|       await expect(submit({})).resolves.toEqual(NO_LONGER_VALID);
+       |                               ^
+    283|
+    284|       const request = fetch.mock.calls[0][0] as Request;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

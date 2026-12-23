@@ -7,7 +7,6 @@ import {
   createOrganization,
   createTask,
   emailsTo,
-  failNextInvitation,
   field,
   fieldError,
   formAlert,
@@ -17,7 +16,6 @@ import {
   noticeToast,
   readOrganization,
   readTasks,
-  requestsTo,
   resetAuth,
   setApiState,
   signIn,
@@ -45,8 +43,6 @@ test.use({ viewport: { width: 1440, height: 900 } });
 const ORGANIZATION_STEP = '/getting-started?step=organization';
 const INVITATIONS_STEP = '/getting-started?step=invitations';
 const TASK_STEP = '/getting-started?step=task';
-const INVITATIONS_ROUTE = `/api/v1/organizations/${FAKE_ORGANIZATION.id}/invitations`;
-
 const trail = (page: Page) =>
   page.getByRole('list', { name: 'Etapas dos primeiros passos' });
 const trailItem = (page: Page, name: string) =>
@@ -82,11 +78,6 @@ async function openStep(page: Page, path: string, { narrow = false } = {}) {
   if (narrow) await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(path);
 }
-
-const elevenEmails = Array.from(
-  { length: 11 },
-  (_, index) => `pessoa${index + 1}@acme.com.br`,
-).join(', ');
 
 test('CA-55: confirming the email goes to the step Organização of the getting started', async ({
   page,
@@ -188,78 +179,6 @@ test('CA-60: the step Convites with an invalid email tells it, and invites no on
   expect(await emailsTo('bruno@acme.com.br', 'invitation')).toEqual([]);
 });
 
-test('the emails the API refuses stay in the field, and the others are invited', async ({
-  page,
-}) => {
-  await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-  await openStep(page, INVITATIONS_STEP);
-
-  await emailsField(page).fill('bruno@acme.com.br, bia@example.com');
-  await button(page, 'Enviar convites').click();
-
-  await expect(fieldError(page, 'Emails')).toHaveText(
-    'Não foi possível convidar: bia@example.com',
-  );
-  await expect(emailsField(page)).toHaveValue('bia@example.com');
-  await expect(formAlert(page)).toContainText(
-    'Este email já é de um membro da organização',
-  );
-  await expect(page).toHaveURL(INVITATIONS_STEP);
-  expect(
-    (await invitationsOf(FAKE_ORGANIZATION.id)).map(({ email }) => email),
-  ).toEqual(['bruno@acme.com.br']);
-});
-
-test('a failed email stops the invitations, the next ones kept in the field', async ({
-  page,
-}) => {
-  await failNextInvitation();
-  await openStep(page, INVITATIONS_STEP);
-
-  await emailsField(page).fill('bruno@acme.com.br, carla@acme.com.br');
-  await button(page, 'Enviar convites').click();
-
-  await expect(fieldError(page, 'Emails')).toHaveText(
-    'Não foi possível convidar: bruno@acme.com.br, carla@acme.com.br',
-  );
-  await expect(formAlert(page)).toContainText(
-    'Não foi possível enviar o convite. Tente de novo.',
-  );
-  expect(await invitationsOf(FAKE_ORGANIZATION.id)).toEqual([]);
-  // The second email was not sent: it would fail the same.
-  const posts = (await requestsTo(INVITATIONS_ROUTE)).filter(
-    ({ method }) => method === 'POST',
-  );
-  expect(posts).toHaveLength(1);
-});
-
-test('CA-61: the step Convites with more than 10 emails tells it, and invites no one', async ({
-  page,
-}) => {
-  await openStep(page, INVITATIONS_STEP);
-
-  await emailsField(page).fill(elevenEmails);
-  await button(page, 'Enviar convites').click();
-
-  await expect(fieldError(page, 'Emails')).toHaveText(
-    'Convide até 10 pessoas de cada vez',
-  );
-  expect(await invitationsOf(FAKE_ORGANIZATION.id)).toEqual([]);
-});
-
-test('CA-62: skipping the invitations goes to the step Primeira tarefa, with none sent', async ({
-  page,
-}) => {
-  await openStep(page, INVITATIONS_STEP);
-  await emailsField(page).fill('bruno@acme.com.br');
-
-  await link(page, 'Pular por agora').click();
-
-  await expect(page).toHaveURL(TASK_STEP);
-  await expectCurrent(page, 'Primeira tarefa');
-  expect(await invitationsOf(FAKE_ORGANIZATION.id)).toEqual([]);
-});
-
 test('CA-63: the step Primeira tarefa creates it in the active organization and opens it with the notice', async ({
   page,
 }) => {
@@ -280,15 +199,6 @@ test('CA-63: the step Primeira tarefa creates it in the active organization and 
   await expect(page).toHaveURL(new RegExp(`/tasks/${task.id}(\\?.*)?$`));
 });
 
-test('CA-64: skipping the first task opens the tasks', async ({ page }) => {
-  await openStep(page, TASK_STEP);
-
-  await link(page, 'Pular por agora').click();
-
-  await expect(page).toHaveURL('/tasks');
-  expect(await readTasks()).toEqual([]);
-});
-
 test('CA-66: Voltar goes to the step before, with the name of now in the field', async ({
   page,
 }) => {
@@ -302,17 +212,6 @@ test('CA-66: Voltar goes to the step before, with the name of now in the field',
   await expect(page).toHaveURL(ORGANIZATION_STEP);
   await expectCurrent(page, 'Organização');
   await expect(nameField(page)).toHaveValue('Acme Ltda');
-});
-
-test('Voltar in the step Primeira tarefa goes to the step Convites', async ({
-  page,
-}) => {
-  await openStep(page, TASK_STEP);
-
-  await link(page, 'Voltar').click();
-
-  await expect(page).toHaveURL(INVITATIONS_STEP);
-  await expectCurrent(page, 'Convites');
 });
 
 test.describe('without JavaScript', () => {
@@ -426,16 +325,6 @@ test.describe('where the page goes', () => {
     await page.goto(ORGANIZATION_STEP);
 
     await expect(page).toHaveURL('/');
-  });
-
-  test('without a session, to the login, which comes back', async ({
-    page,
-  }) => {
-    await page.goto(INVITATIONS_STEP);
-
-    await expect(page).toHaveURL(
-      `/login?next=${encodeURIComponent(INVITATIONS_STEP)}`,
-    );
   });
 
   test('a step already done shows as any other', async ({ page }) => {

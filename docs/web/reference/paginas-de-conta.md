@@ -474,6 +474,8 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 |---|---|
 | A mensagem de cada código | `src/features/auth/login/login-problems.spec.ts`, `src/features/auth/register/register-problems.spec.ts` e `src/features/auth/link-request-problems.spec.ts` |
 | O token recusado de um link (`isRefusedLinkToken()`) | `src/features/auth/link-request-problems.spec.ts` |
+| As ações das páginas: o login, o cadastro e o cadastro a convite, a redefinição da senha e a confirmação do email, com o sucesso e cada recusa da API | O `actions.spec.ts` de `src/features/auth/login/`, `register/`, `password-reset/` e `email-verification/`; veja [Server Actions](testes.md#server-actions) |
+| Os formulários: os erros dos campos sem chamar a API, a checagem ao sair de um campo, os links do alerta, o email fixo do convite e o link que não vale mais | `login-form.spec.tsx`, `register-form.spec.tsx`, `invitation-register-form.spec.tsx`, `forgot-password-form.spec.tsx`, `reset-password-form.spec.tsx` e `verify-email-form.spec.tsx`, ao lado de cada formulário |
 | O cabeçalho da área: o nome, "Sem nome", o email e os selos "Email não verificado" e "Administrador do sistema" | `src/features/account/account-header.spec.tsx` |
 | As abas da área: o caminho de cada uma e a marcada | `src/features/account/account-tabs.spec.tsx` |
 | O aviso de cada aba | `src/features/account/account-notice.spec.tsx` |
@@ -495,17 +497,17 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | A aba Zona de perigo no navegador: o bloqueio, a exclusão, a senha errada, sem JavaScript, o celular, e o axe nos dois temas, também com o ponteiro sobre **Excluir conta** | `test/e2e/account-danger.e2e-spec.ts` |
 | A acessibilidade da área da conta e dos dois cadastros, de ponta a ponta | `test/e2e/account-a11y.e2e-spec.ts` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
-| O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
-| Os links entre o login e o cadastro, a ordem dos links do login, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |
+| O cadastro, o email que já tem conta, o link que só o clique confirma, o reenvio e o limite dele no navegador, sem JavaScript, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |
+| Os links entre o login e o cadastro, o **Reenviar** abaixo do aviso de link vencido, e a acessibilidade | `test/e2e/auth-links.e2e-spec.ts` |
 | O molde de duas metades: o login a 1440px e numa janela estreita, as sete páginas no molde, o **Esqueci a senha** na linha do rótulo, o botão principal na largura da coluna, e o axe a 1440px e a 800px | `test/e2e/auth-layout.e2e-spec.ts` |
-| Mostrar e esconder a senha, em todo campo de senha, e sem JavaScript | `test/e2e/password-visibility.e2e-spec.ts` e `src/components/form/password-input.spec.tsx` |
+| Mostrar a senha, em todo campo de senha, e sem JavaScript; e esconder de novo, no componente | `test/e2e/password-visibility.e2e-spec.ts` e `src/components/form/password-input.spec.tsx` |
 | A checagem de um campo ao sair dele com o Tab, para o **Mostrar senha** e para um link | `src/lib/form/use-field-checks.spec.tsx` |
-| O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
+| O pedido do link e a troca da senha no navegador, o limite de pedidos, a confirmação diferente, o link que não vaza o token, sem JavaScript, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
 | O preview do convite no web: o convite pendente, o limite, o 503 e a API que não responde | `src/features/invitations/preview-invitation.api.spec.ts` |
 | Aceitar o convite, com cada resposta da API, e sair para trocar de conta | `src/features/invitations/actions.spec.ts` |
 | O alerta de cada estado sem convite, e o **Tentar de novo** | `src/features/invitations/invitation-unavailable.spec.tsx` |
 | A página do convite em cada estado, inclusive com a API fora do ar, com e sem sessão, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
-| O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, a API fora do ar no preview, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |
+| O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, a API fora do ar no preview, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |
 | O preview do convite: a resposta, o 422 em cada caso e o convite que continua pendente; o cadastro a convite, com cada resposta | `apps/api/test/organizations.e2e-spec.ts` |
 | O cadastro a convite tudo ou nada, e dois cadastros simultâneos com o mesmo token | `apps/api/src/organizations/organizations.service.int-spec.ts` |
 | O aviso de senha alterada: o envio, a conta apagada e a falha, que vai para o log | `apps/api/src/auth/password-changed.notifier.spec.ts` |

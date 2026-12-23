@@ -1,0 +1,50 @@
+# Quebra 16
+
+diff --git a/apps/web/src/lib/form/use-field-checks.ts b/apps/web/src/lib/form/use-field-checks.ts
+index abfed80e..4e839044 100644
+--- a/apps/web/src/lib/form/use-field-checks.ts
++++ b/apps/web/src/lib/form/use-field-checks.ts
+@@ -146,7 +146,6 @@ export function useFieldChecks<Field extends string>({
+       label: labels[field],
+       error: fieldErrors[field],
+       required: !optional.includes(field),
+-      onBlur: handleBlur,
+     }),
+   };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/register-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/register/register-form.spec.tsx (3 tests | 1 failed) 122ms
+   ❯ RegisterForm (3)
+     × points at a short password when leaving the field 63ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  05:35:18
+   Duration  831ms (environment 45%, import 29%, tests 16%, transform 9%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/register/register-form.spec.tsx > RegisterForm > points at a short password when leaving the field
+AssertionError: expected undefined to be 'Use pelo menos 12 caracteres' // Object.is equality
+
+- Expected:
+"Use pelo menos 12 caracteres"
+
++ Received:
+undefined
+
+ ❯ src/features/auth/register/register-form.spec.tsx:37:30
+     35|     act(() => field('Email').focus());
+     36|
+     37|     expect(errorOf('Senha')).toBe('Use pelo menos 12 caracteres');
+       |                              ^
+     38|     expect(field('Senha').getAttribute('aria-invalid')).toBe('true');
+     39|     // Only the field: the alert lists the fields after an attempt to …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

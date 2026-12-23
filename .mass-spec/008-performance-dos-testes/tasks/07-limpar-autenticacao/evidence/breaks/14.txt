@@ -1,0 +1,79 @@
+# Quebra 14
+
+diff --git a/apps/web/src/lib/session/session.ts b/apps/web/src/lib/session/session.ts
+index bae87c26..de10e73f 100644
+--- a/apps/web/src/lib/session/session.ts
++++ b/apps/web/src/lib/session/session.ts
+@@ -28,7 +28,7 @@ export async function writeSession({
+ }: IssuedSession): Promise<void> {
+   (await cookies()).set(SESSION_COOKIE, token, {
+     ...SESSION_COOKIE_OPTIONS,
+-    maxAge,
++    maxAge: maxAge / 2,
+   });
+ }
+ 
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/login/actions.spec.ts (13 tests | 1 failed) 92ms
+   ❯ CA-21: login (13)
+     × writes the cookie of the session, for as long as the API keeps it, and goes to the account 39ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  05:35:17
+   Duration  296ms (tests 45%, import 37%, transform 15%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > writes the cookie of the session, for as long as the API keeps it, and goes to the account
+AssertionError: expected "vi.fn()" to be called with arguments: [ '__Host-Http-session', …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "__Host-Http-session",
+    "s0Y_-X19VEoTWgalcjYhhk8P-vm6RMf2sC5PGmXsbUY",
+    {
+      "httpOnly": true,
+-     "maxAge": 604800,
++     "maxAge": 302400,
+      "path": "/",
+      "sameSite": "lax",
+      "secure": true,
+    },
+  ]
+
+  2nd vi.fn() call:
+
+@@ -1,8 +1,8 @@
+  [
+-   "__Host-Http-session",
+-   StringMatching /^[\w-]{43}$/,
++   "__Host-Http-organization",
++   "0198c0de-0000-7000-8000-000000000010",
+    {
+      "httpOnly": true,
+      "maxAge": 604800,
+      "path": "/",
+      "sameSite": "lax",
+
+
+Number of calls: 2
+
+ ❯ src/features/auth/login/actions.spec.ts:79:17
+     77|     await expect(submit(OF_ANA)).rejects.toBe(REDIRECTED);
+     78|
+     79|     expect(set).toHaveBeenCalledWith(
+       |                 ^
+     80|       SESSION_COOKIE,
+     81|       expect.stringMatching(/^[\w-]{43}$/),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,23 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
   ANA,
-  BIA,
   email,
   emailsTo,
   fieldError,
   fillLogin,
-  fillSignUp,
   formAlert,
   main,
-  readAuth,
   requestResetLink,
   requestsTo,
   resetAuth,
   resetLink,
-  sessionCookie,
   setApiState,
-  signedOutView,
-  signIn,
   violationsOf,
   visibleText,
 } from './support';
@@ -46,9 +40,9 @@ const change = (page: Page) =>
   page.getByRole('button', { name: 'Trocar senha' });
 
 /** Asks for a reset link through the page, and waits for the answer. */
-async function askForLink(page: Page, account: string = ANA) {
+async function askForLink(page: Page) {
   await page.goto('/forgot-password');
-  await email(page).fill(account);
+  await email(page).fill(ANA);
   await sendLink(page).click();
   await expect(visibleText(page, SENT)).toBeVisible();
 }
@@ -64,14 +58,6 @@ async function fillNewPassword(
   await change(page).click();
 }
 
-/** Sets `NEW_PASSWORD` through the link of the email: ends in the login. */
-async function changePassword(page: Page) {
-  await requestResetLink();
-  await page.goto(await resetLink());
-  await fillNewPassword(page);
-  await expect(page).toHaveURL('/login?notice=password-reset');
-}
-
 test.describe('asking for the link', () => {
   test('the link of the login works after leaving an invalid email', async ({
     page,
@@ -84,20 +70,6 @@ test.describe('asking for the link', () => {
     await expect(page).toHaveURL('/forgot-password');
   });
 
-  test('a new attempt with an invalid email hides the alert of the one sent', async ({
-    page,
-  }) => {
-    await askForLink(page);
-
-    await email(page).fill('x');
-    await sendLink(page).click();
-
-    await expect(fieldError(page, 'Email')).toHaveText(
-      'Informe um email válido',
-    );
-    await expect(visibleText(page, SENT)).toHaveCount(0);
-  });
-
   test('the login leads to it, and the link is mailed', async ({ page }) => {
     await page.goto('/login');
 
@@ -108,24 +80,6 @@ test.describe('asking for the link', () => {
 
     await expect(visibleText(page, SENT)).toBeVisible();
     expect(await emailsTo(ANA, 'password-reset')).toHaveLength(1);
-  });
-
-  test('says the same for an email with no account, and mails nothing', async ({
-    page,
-  }) => {
-    await askForLink(page, 'ninguem@example.com');
-
-    expect(await emailsTo('ninguem@example.com', 'password-reset')).toEqual([]);
-  });
-
-  test('checks the email, without a call to the API', async ({ page }) => {
-    await page.goto('/forgot-password');
-
-    await sendLink(page).click();
-
-    await expect(formAlert(page)).toBeFocused();
-    await expect(fieldError(page, 'Email')).toHaveText('Informe seu email');
-    expect(await requestsTo('/api/v1/auth/password/forgot')).toHaveLength(0);
   });
 
   test('asks to wait after too many links', async ({ page }) => {
@@ -149,18 +103,6 @@ test.describe('asking for the link', () => {
       expect(await emailsTo(ANA, 'password-reset')).toHaveLength(1);
     });
   });
-
-  test('the sign-up of an email that has an account leads to it', async ({
-    page,
-  }) => {
-    await page.goto('/register');
-
-    await fillSignUp(page, { account: ANA });
-
-    await expect(
-      formAlert(page).getByRole('link', { name: 'Esqueci a senha' }),
-    ).toHaveAttribute('href', '/forgot-password');
-  });
 });
 
 test.describe('setting the new password', () => {
@@ -181,43 +123,6 @@ test.describe('setting the new password', () => {
     await expect(page).toHaveURL('/account');
   });
 
-  test('the old password stops working', async ({ page }) => {
-    await changePassword(page);
-
-    await fillLogin(page, ANA);
-
-    await expect(formAlert(page)).toContainText('Email ou senha incorretos');
-  });
-
-  test('signs out this browser and the others at once', async ({
-    page,
-    context,
-    browser,
-  }) => {
-    const other = await browser.newContext();
-    const otherPage = await other.newPage();
-    await signIn(otherPage);
-    await signIn(page);
-
-    await changePassword(page);
-
-    expect(await sessionCookie(context)).toBeUndefined();
-    await expect(signedOutView(page)).toBeVisible();
-    await otherPage.goto('/account');
-    await expect(otherPage).toHaveURL('/login?next=%2Faccount');
-    await other.close();
-  });
-
-  test('ends the session of another account this browser had', async ({
-    page,
-  }) => {
-    await signIn(page, BIA);
-
-    await changePassword(page);
-
-    expect((await readAuth()).sessions).toEqual([{ email: BIA, ended: true }]);
-  });
-
   test('points at a confirmation that does not match, and empties both', async ({
     page,
   }) => {
@@ -232,38 +137,6 @@ test.describe('setting the new password', () => {
     await expect(newPassword(page)).toHaveValue('');
     await expect(confirmation(page)).toHaveValue('');
     expect(await requestsTo('/api/v1/auth/password/reset')).toHaveLength(0);
-  });
-
-  test('points at a short password when leaving the field', async ({
-    page,
-  }) => {
-    await page.goto('/reset-password?token=any');
-
-    await newPassword(page).fill('curta');
-    await newPassword(page).press('Tab');
-
-    await expect(fieldError(page, 'Senha nova')).toHaveText(
-      'Use pelo menos 12 caracteres',
-    );
-  });
-
-  test('a used link is of no use, and leads to another', async ({ page }) => {
-    await changePassword(page);
-    await page.goto(await resetLink());
-
-    await fillNewPassword(page, 'outra-senha-789');
-
-    await expect(visibleText(page, 'Este link não vale mais')).toBeVisible();
-    await expect(
-      main(page).getByRole('link', { name: 'Pedir outro link' }),
-    ).toHaveAttribute('href', '/forgot-password');
-  });
-
-  test('a link with no token is of no use at once', async ({ page }) => {
-    await page.goto('/reset-password');
-
-    await expect(visibleText(page, 'Este link não vale mais')).toBeVisible();
-    await expect(change(page)).toHaveCount(0);
   });
 
   test('the page of the link does not leak the token', async ({ page }) => {
@@ -324,13 +197,4 @@ test.describe('accessibility', () => {
 
     expect(await violationsOf(page)).toEqual([]);
   });
-});
-
-test('the login ignores a notice it does not know', async ({ page }) => {
-  for (const notice of ['__proto__', 'constructor', 'unknown']) {
-    await page.goto(`/login?notice=${notice}`);
-
-    await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveCount(0);
-  }
 });

@@ -1,0 +1,50 @@
+# Quebra 12
+
+diff --git a/apps/web/src/lib/api/request-api.ts b/apps/web/src/lib/api/request-api.ts
+index 69e6f6f6..f7b18395 100644
+--- a/apps/web/src/lib/api/request-api.ts
++++ b/apps/web/src/lib/api/request-api.ts
+@@ -23,7 +23,6 @@ export async function getRequestApi(sessionToken?: string): Promise<ApiClient> {
+   const forwardedFor = received.get('x-forwarded-for');
+   const userAgent = received.get('user-agent');
+   return createApiClient({
+-    ...(forwardedFor && { 'X-Forwarded-For': forwardedFor }),
+     ...(userAgent && {
+       'User-Agent': userAgent.slice(0, USER_AGENT_MAX_LENGTH),
+     }),
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/login/actions.spec.ts (13 tests | 1 failed) 95ms
+   ❯ CA-21: login (13)
+     × repeats the IP of the browser to the API, in every call 7ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  05:35:15
+   Duration  297ms (tests 46%, import 38%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > repeats the IP of the browser to the API, in every call
+AssertionError: expected undefined to be '203.0.113.7' // Object.is equality
+
+- Expected:
+"203.0.113.7"
+
++ Received:
+undefined
+
+ ❯ src/features/auth/login/actions.spec.ts:146:50
+    144|     expect(requests).not.toEqual([]);
+    145|     for (const request of requests) {
+    146|       expect(request.headers['x-forwarded-for']).toBe('203.0.113.7');
+       |                                                  ^
+    147|     }
+    148|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

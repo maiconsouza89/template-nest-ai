@@ -1,0 +1,57 @@
+# Quebra 58-e2e
+
+diff --git a/apps/web/src/app/(auth)/register/page.tsx b/apps/web/src/app/(auth)/register/page.tsx
+index 0ff6bc9f..ead719d1 100644
+--- a/apps/web/src/app/(auth)/register/page.tsx
++++ b/apps/web/src/app/(auth)/register/page.tsx
+@@ -14,7 +14,7 @@ export default function RegisterPage() {
+       }
+     >
+       <AuthPage
+-        title="Criar conta"
++        title="Entrar"
+         description="Você entra em seguida, e confirma o email pelo link que enviamos."
+       >
+         <RegisterForm />
+
+# Prova: rm -rf apps/web/.next && pnpm --filter web build && pnpm --filter web exec playwright test auth-layout.e2e-spec.ts -g 'CA\-29\ each\ of\ the\ seven\ account\ pages' --reporter=list
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/auth-layout.e2e-spec.ts:119:3 › on a computer › CA-29 each of the seven account pages: the brand panel on the left, its content on the right (5.8s)
+
+
+  1) [chromium] › test/e2e/auth-layout.e2e-spec.ts:119:3 › on a computer › CA-29 each of the seven account pages: the brand panel on the left, its content on the right › sign-up
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('main').getByRole('heading', { name: 'Criar conta', level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('main').getByRole('heading', { name: 'Criar conta', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('heading', { name: 'Criar conta', level: 1 })
+
+
+      130 |           level: 1,
+      131 |         });
+    > 132 |         await expect(title).toBeVisible();
+          |                             ^
+      133 |         const [brandBox, titleBox] = await Promise.all([
+      134 |           boxOf(brand),
+      135 |           boxOf(title),
+        at apps/web/test/e2e/auth-layout.e2e-spec.ts:132:29
+        at apps/web/test/e2e/auth-layout.e2e-spec.ts:123:7
+
+    Error Context: test-results/auth-layout.e2e-spec.ts-on-0f685-ft-its-content-on-the-right-chromium/error-context.md
+
+    Error Context: test-results/auth-layout.e2e-spec.ts-on-0f685-ft-its-content-on-the-right-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/auth-layout.e2e-spec.ts:119:3 › on a computer › CA-29 each of the seven account pages: the brand panel on the left, its content on the right
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs

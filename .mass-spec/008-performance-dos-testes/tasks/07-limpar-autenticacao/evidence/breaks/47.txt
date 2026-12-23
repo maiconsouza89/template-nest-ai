@@ -1,0 +1,48 @@
+# Quebra 47
+
+diff --git a/apps/web/src/components/form/password-input.tsx b/apps/web/src/components/form/password-input.tsx
+index 4a5d0685..0e130308 100644
+--- a/apps/web/src/components/form/password-input.tsx
++++ b/apps/web/src/components/form/password-input.tsx
+@@ -42,7 +42,7 @@ export function PasswordInput({ className, ...input }: PasswordInputProps) {
+             // user has not left it, and its check waits. Tab still reaches
+             // the button.
+             onMouseDown={(event) => event.preventDefault()}
+-            onClick={() => setShown((current) => !current)}
++            onClick={() => setShown(true)}
+           >
+             {shown ? <EyeOffIcon /> : <EyeIcon />}
+           </InputGroupButton>
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/login-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/login/login-form.spec.tsx (4 tests | 1 failed) 119ms
+   ❯ LoginForm (4)
+     × CA-33 (007-layout-moderno): "Esconder senha" hides the password again, keeping it 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  05:35:44
+   Duration  834ms (environment 44%, import 31%, tests 16%, transform 8%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-form.spec.tsx > LoginForm > CA-33 (007-layout-moderno): "Esconder senha" hides the password again, keeping it
+AssertionError: expected 'text' to be 'password' // Object.is equality
+
+Expected: "password"
+Received: "text"
+
+ ❯ src/features/auth/login/login-form.spec.tsx:80:29
+     78|     fireEvent.click(screen.getByRole('button', { name: 'Esconder senha…
+     79|
+     80|     expect(password().type).toBe('password');
+       |                             ^
+     81|     expect(password().value).toBe('senha-da-ana');
+     82|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

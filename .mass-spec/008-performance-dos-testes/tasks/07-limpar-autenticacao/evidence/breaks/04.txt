@@ -1,0 +1,50 @@
+# Quebra 04
+
+diff --git a/apps/web/src/lib/form/use-field-checks.ts b/apps/web/src/lib/form/use-field-checks.ts
+index abfed80e..4e839044 100644
+--- a/apps/web/src/lib/form/use-field-checks.ts
++++ b/apps/web/src/lib/form/use-field-checks.ts
+@@ -146,7 +146,6 @@ export function useFieldChecks<Field extends string>({
+       label: labels[field],
+       error: fieldErrors[field],
+       required: !optional.includes(field),
+-      onBlur: handleBlur,
+     }),
+   };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/login-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/login/login-form.spec.tsx (4 tests | 1 failed) 141ms
+   ❯ LoginForm (4)
+     × shows the message of a field when leaving it, not while typing 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  05:35:10
+   Duration  833ms (environment 45%, import 30%, tests 19%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-form.spec.tsx > LoginForm > shows the message of a field when leaving it, not while typing
+AssertionError: expected undefined to be 'Informe um email válido' // Object.is equality
+
+- Expected:
+"Informe um email válido"
+
++ Received:
+undefined
+
+ ❯ src/features/auth/login/login-form.spec.tsx:57:30
+     55|     act(() => password().focus());
+     56|
+     57|     expect(errorOf(email())).toBe('Informe um email válido');
+       |                              ^
+     58|     // Only the field: the alert lists the fields after an attempt to …
+     59|     expect(formAlert()).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

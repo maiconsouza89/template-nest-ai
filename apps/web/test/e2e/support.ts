@@ -8,7 +8,6 @@ import {
 import type { components } from '../../src/lib/api/schema';
 import {
   FAKE_ACCOUNTS,
-  FAKE_API_SESSION_COOKIE,
   FAKE_ORGANIZATION,
   FAKE_SESSION_MAX_AGE,
   type FakeApiState,
@@ -65,11 +64,6 @@ export async function setApiState(state: FakeApiState): Promise<void> {
  */
 export async function resetAuth(): Promise<void> {
   await fakeApi('/__auth', 'DELETE');
-}
-
-/** Makes the API answer the next login with the 429 of its limit. */
-export async function refuseNextLogin(): Promise<void> {
-  await fakeApi('/__auth', 'POST', { refuseNextLogin: true });
 }
 
 /** Ends every session in the API, as a password reset on another device does. */
@@ -407,11 +401,6 @@ async function readAsAna(path: string): Promise<unknown> {
 export const readOrganization = async (organizationId: string) =>
   (await readAsAna(`/api/v1/organizations/${organizationId}`)) as Organization;
 
-/** Makes the preview of an invitation answer the 429 of its limit. */
-export async function limitInvitationPreviews(): Promise<void> {
-  await fakeApi('/__invitations/limit', 'POST');
-}
-
 /** Makes the preview of an invitation answer 503, or answer again. */
 export async function makeInvitationPreviewsUnavailable(
   unavailable: boolean,
@@ -457,11 +446,6 @@ export async function dropMember(
   await fakeApi(`/__organizations/${organizationId}/members`, 'DELETE', {
     email,
   });
-}
-
-/** Makes the API answer the next creation of an organization with 429. */
-export async function limitNextOrganizationCreation(): Promise<void> {
-  await fakeApi('/__organizations/limit', 'POST');
 }
 
 /** What `createTask()` sets of a task: the title, and what else the test needs. */
@@ -803,16 +787,6 @@ export async function expectBelow(top: Locator, below: Locator) {
   expect(belowBox!.y).toBeGreaterThanOrEqual(topBox!.y + topBox!.height);
 }
 
-// ── 08-web-perfil ──────────────────────────────────────────────────────────
-
-/** Makes the account of `email` `role` in the system: `admin` or `user`. */
-export async function setSystemRole(
-  email: string,
-  role: components['schemas']['UserResponse']['role'],
-): Promise<void> {
-  await fakeApi('/__accounts', 'PATCH', { email, role });
-}
-
 // ── 09-web-seguranca ───────────────────────────────────────────────────────
 
 /** What a session of another browser has, as the list of the account shows it. */
@@ -845,18 +819,6 @@ export async function readSessions(): Promise<FakeSessionAgent[]> {
   return (await fakeApi('/__sessions', 'GET')).json() as Promise<
     FakeSessionAgent[]
   >;
-}
-
-/** Ends the session of `token`, as its own browser signing out does. */
-export async function endSessionBehind(token: string): Promise<void> {
-  const response = await fetch(
-    `${process.env.FAKE_API_URL}/api/v1/auth/logout`,
-    {
-      method: 'POST',
-      headers: { Cookie: `${FAKE_API_SESSION_COOKIE}=${token}` },
-    },
-  );
-  expect(response.status).toBe(204);
 }
 
 /** The moment `minutes` minutes ago. */

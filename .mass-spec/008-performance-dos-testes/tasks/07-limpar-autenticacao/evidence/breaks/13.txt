@@ -1,0 +1,79 @@
+# Quebra 13
+
+diff --git a/apps/web/src/features/auth/login/login-form.tsx b/apps/web/src/features/auth/login/login-form.tsx
+index 1b946c69..d2db420f 100644
+--- a/apps/web/src/features/auth/login/login-form.tsx
++++ b/apps/web/src/features/auth/login/login-form.tsx
+@@ -65,8 +65,8 @@ export function LoginForm() {
+           type="password"
+           autoComplete="current-password"
+           maxLength={1024}
+-          labelEnd={<ForgotPasswordLink />}
+         />
++        <ForgotPasswordLink />
+         <Button type="submit" className={AUTH_ACTION_CLASS} disabled={pending}>
+           {pending && <Spinner />}
+           Entrar
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/login-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/login/login-form.spec.tsx (4 tests | 1 failed) 146ms
+   ❯ LoginForm (4)
+     × has "Esqueci a senha" between the email and the password 18ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  05:35:16
+   Duration  876ms (environment 46%, import 28%, tests 19%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-form.spec.tsx > LoginForm > has "Esqueci a senha" between the email and the password
+AssertionError: expected [ <input …(9)></input>, …(2) ] to deeply equal [ <input …(9)></input>, …(2) ]
+
+- Expected
++ Received
+
+@@ -8,22 +8,22 @@
+      name="email"
+      required=""
+      type="email"
+      value=""
+    />,
+-   <a
+-     class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-primary underline-offset-4 hover:underline gap-1.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-7 px-2"
+-     href="/forgot-password"
+-   >
+-     Esqueci a senha
+-   </a>,
+    <input
+      autocomplete="current-password"
+      class="h-8 w-full min-w-0 border-input px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
+      data-slot="input-group-control"
+      id="_r_6_-password"
+      maxlength="1024"
+      name="password"
+      required=""
+      type="password"
+    />,
++   <a
++     class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-primary underline-offset-4 hover:underline gap-1.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-7 px-2"
++     href="/forgot-password"
++   >
++     Esqueci a senha
++   </a>,
+  ]
+
+ ❯ src/features/auth/login/login-form.spec.tsx:69:21
+     67|       ...document.querySelectorAll<HTMLElement>('input, a'),
+     68|     ].filter((element) => [email(), forgot, password()].includes(eleme…
+     69|     expect(inOrder).toEqual([email(), forgot, password()]);
+       |                     ^
+     70|   });
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

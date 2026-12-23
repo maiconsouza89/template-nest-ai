@@ -1,0 +1,55 @@
+# Quebra 43
+
+diff --git a/apps/web/src/features/auth/password-reset/actions.ts b/apps/web/src/features/auth/password-reset/actions.ts
+index d3dde120..8a3f5516 100644
+--- a/apps/web/src/features/auth/password-reset/actions.ts
++++ b/apps/web/src/features/auth/password-reset/actions.ts
+@@ -102,7 +102,7 @@ export async function resetPassword(
+   });
+   if (!answer.ok) {
+     const { problem } = answer;
+-    if (isRefusedLinkToken(problem, 'invalid_password_reset_token')) {
++    if (isRefusedLinkToken(problem, 'another_code')) {
+       return { values: {}, invalidLink: true };
+     }
+     const fieldErrors = problemFieldErrors(
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/password-reset/actions.spec.ts (15 tests | 1 failed) 104ms
+   ❯ CA-21: the actions of the password reset (15)
+     ❯ resetPassword (8)
+       × tells a link already used is of no use 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:35:40
+   Duration  316ms (tests 46%, import 36%, transform 16%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > tells a link already used is of no use
+AssertionError: expected { values: {}, …(1) } to deeply equal { values: {}, invalidLink: true }
+
+- Expected
++ Received
+
+  {
+-   "invalidLink": true,
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {},
+  }
+
+ ❯ src/features/auth/password-reset/actions.spec.ts:219:38
+    217|       await expect(submit({ token })).rejects.toBe(REDIRECTED);
+    218|
+    219|       await expect(submit({ token })).resolves.toEqual({
+       |                                      ^
+    220|         values: {},
+    221|         invalidLink: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

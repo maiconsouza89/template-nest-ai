@@ -1,0 +1,67 @@
+# Quebra 27
+
+diff --git a/apps/web/src/features/auth/email-verification/actions.ts b/apps/web/src/features/auth/email-verification/actions.ts
+index 3abcc936..3df20c3d 100644
+--- a/apps/web/src/features/auth/email-verification/actions.ts
++++ b/apps/web/src/features/auth/email-verification/actions.ts
+@@ -69,7 +69,6 @@ export async function verifyEmail(
+   };
+   const token = textOf(formData, 'token');
+   // A link with no token, which the API would answer with a 400.
+-  if (token === '') return invalid;
+ 
+   const answer = await confirmEmail(await getRequestApi(), token);
+   if (!answer.ok) {
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/email-verification/actions.spec.ts (15 tests | 1 failed) 143ms
+   ❯ CA-21: the actions of the verification of the email (15)
+     ❯ verifyEmail (10)
+       × tells the same of a link without a token, without sending it 7ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:35:27
+   Duration  351ms (tests 55%, import 31%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells the same of a link without a token, without sending it
+AssertionError: expected [ { method: 'POST', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "headers": {
++       "accept": "*/*",
++       "accept-encoding": "gzip, deflate",
++       "accept-language": "*",
++       "connection": "keep-alive",
++       "content-length": "12",
++       "content-type": "application/json",
++       "host": "127.0.0.1:46491",
++       "sec-fetch-mode": "cors",
++       "user-agent": "node",
++     },
++     "method": "POST",
++     "path": "/api/v1/auth/email/verify",
++   },
++ ]
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:137:41
+    135|       });
+    136|
+    137|       expect((await report()).requests).toEqual([]);
+       |                                         ^
+    138|     });
+    139|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

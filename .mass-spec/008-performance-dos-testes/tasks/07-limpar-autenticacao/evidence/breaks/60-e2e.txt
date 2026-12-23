@@ -1,0 +1,50 @@
+# Quebra 60-e2e
+
+diff --git a/apps/web/next.config.ts b/apps/web/next.config.ts
+index 60c2c409..4841dcc4 100644
+--- a/apps/web/next.config.ts
++++ b/apps/web/next.config.ts
+@@ -32,7 +32,6 @@ const nextConfig: NextConfig = {
+     beforeFiles: [
+       {
+         source: '/register',
+-        has: [{ type: 'query', key: 'invitation' }],
+         destination: '/register/invitation',
+       },
+     ],
+
+# Prova: rm -rf apps/web/.next && pnpm --filter web build && pnpm --filter web exec playwright test sign-up.e2e-spec.ts -g 'CA\-22\ \(005\-conta\-redesign\):\ asks\ for\ the\ name\ and\ not\ the\ organization' --reporter=list
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/sign-up.e2e-spec.ts:66:3 › signing up › CA-22 (005-conta-redesign): asks for the name and not the organization, which is "Minha organização" (30.0s)
+
+
+  1) [chromium] › test/e2e/sign-up.e2e-spec.ts:66:3 › signing up › CA-22 (005-conta-redesign): asks for the name and not the organization, which is "Minha organização"
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Nome', { exact: true }).and(locator(':not(section)')).visible()
+
+
+      70 |
+      71 |     await expect(field(page, 'Nome da organização')).toHaveCount(0);
+    > 72 |     await accountName(page).fill('Ana Souza');
+         |                             ^
+      73 |     await email(page).fill(CARLA);
+      74 |     await password(page).fill(CARLA_PASSWORD);
+      75 |     await signUpSubmit(page).click();
+        at apps/web/test/e2e/sign-up.e2e-spec.ts:72:29
+
+    Error Context: test-results/sign-up.e2e-spec.ts-signin-fa950-which-is-Minha-organização--chromium/error-context.md
+
+    Error Context: test-results/sign-up.e2e-spec.ts-signin-fa950-which-is-Minha-organização--chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/sign-up.e2e-spec.ts:66:3 › signing up › CA-22 (005-conta-redesign): asks for the name and not the organization, which is "Minha organização"
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs

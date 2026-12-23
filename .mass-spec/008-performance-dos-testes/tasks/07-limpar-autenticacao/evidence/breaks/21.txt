@@ -1,0 +1,60 @@
+# Quebra 21
+
+diff --git a/apps/web/src/features/auth/register/actions.ts b/apps/web/src/features/auth/register/actions.ts
+index 63384683..6610c1e5 100644
+--- a/apps/web/src/features/auth/register/actions.ts
++++ b/apps/web/src/features/auth/register/actions.ts
+@@ -68,7 +68,10 @@ async function signUp(
+   body: SignUpBody,
+ ): Promise<{ sessionToken: string } | { refused: Problem | undefined }> {
+   const created = await createAccount(await getRequestApi(), body);
+-  if (!created.ok) return { refused: created.problem };
++  if (!created.ok) {
++    await signOut();
++    return { refused: created.problem };
++  }
+ 
+   // The account exists from here on: whatever the sign-in answers, the
+   // session the browser had ends, against session fixation.
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 1 failed) 122ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ register (8)
+       × tells the email has an account, leaving the session the browser had 10ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:35:23
+   Duration  330ms (tests 50%, import 33%, transform 15%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > register > tells the email has an account, leaving the session the browser had
+AssertionError: expected [ { email: 'ana@example.com', …(1) } ] to deeply equal [ { email: 'ana@example.com', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "email": "ana@example.com",
+-     "ended": false,
++     "ended": true,
+    },
+  ]
+
+ ❯ src/features/auth/register/actions.spec.ts:168:41
+    166|       });
+    167|
+    168|       expect((await report()).sessions).toEqual([{ email: ANA, ended: …
+       |                                         ^
+    169|       expect(set).not.toHaveBeenCalled();
+    170|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,61 @@
+# Quebra 20
+
+diff --git a/apps/web/src/lib/session/sign-in.ts b/apps/web/src/lib/session/sign-in.ts
+index e09385f3..5bf64a63 100644
+--- a/apps/web/src/lib/session/sign-in.ts
++++ b/apps/web/src/lib/session/sign-in.ts
+@@ -36,7 +36,7 @@ export async function signIn(credentials: {
+   email: string;
+   password: string;
+ }): Promise<ApiAnswer<IssuedSession>> {
+-  const api = (await getAuthenticatedApi()) ?? (await getRequestApi());
++  const api = await getRequestApi();
+   const answer = await openSession(api, credentials);
+   if (answer.ok) await writeSession(answer.data);
+   return answer;
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 1 failed) 144ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ register (8)
+       × ends the session the browser had 16ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:35:22
+   Duration  382ms (tests 51%, import 33%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > register > ends the session the browser had
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    {
+      "email": "ana@example.com",
+-     "ended": true,
++     "ended": false,
+    },
+    {
+      "email": "caio@example.com",
+      "ended": false,
+    },
+
+ ❯ src/features/auth/register/actions.spec.ts:110:41
+    108|       await expect(submit()).rejects.toBe(REDIRECTED);
+    109|
+    110|       expect((await report()).sessions).toEqual([
+       |                                         ^
+    111|         { email: ANA, ended: true },
+    112|         { email: CAIO, ended: false },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

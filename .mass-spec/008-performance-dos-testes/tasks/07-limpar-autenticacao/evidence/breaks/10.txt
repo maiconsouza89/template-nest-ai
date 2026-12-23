@@ -1,0 +1,71 @@
+# Quebra 10
+
+diff --git a/apps/web/src/lib/session/sign-in.ts b/apps/web/src/lib/session/sign-in.ts
+index e09385f3..f6daf37d 100644
+--- a/apps/web/src/lib/session/sign-in.ts
++++ b/apps/web/src/lib/session/sign-in.ts
+@@ -39,5 +39,6 @@ export async function signIn(credentials: {
+   const api = (await getAuthenticatedApi()) ?? (await getRequestApi());
+   const answer = await openSession(api, credentials);
+   if (answer.ok) await writeSession(answer.data);
++  else await api.POST('/api/v1/auth/logout');
+   return answer;
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/login/actions.spec.ts (13 tests | 2 failed) 110ms
+   ❯ CA-21: login (13)
+     × refuses a wrong password, keeping the email and the session the browser had 11ms
+     × tells, in the form, when the API does not answer 7ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  05:35:14
+   Duration  310ms (tests 50%, import 34%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > refuses a wrong password, keeping the email and the session the browser had
+AssertionError: expected [ { email: 'ana@example.com', …(1) } ] to deeply equal [ { email: 'ana@example.com', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "email": "ana@example.com",
+-     "ended": false,
++     "ended": true,
+    },
+  ]
+
+ ❯ src/features/auth/login/actions.spec.ts:160:39
+    158|     });
+    159|
+    160|     expect((await report()).sessions).toEqual([{ email: ANA, ended: fa…
+       |                                       ^
+    161|     expect(set).not.toHaveBeenCalled();
+    162|     expect(redirect).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > tells, in the form, when the API does not answer
+AssertionError: promise rejected "TypeError: fetch failed" instead of resolving
+ ❯ src/features/auth/login/actions.spec.ts:215:33
+    213|     fake.setState('offline');
+    214|
+    215|     await expect(submit(OF_ANA)).resolves.toEqual({
+       |                                 ^
+    216|       values: { email: ANA },
+    217|       formError: GENERIC_ERROR,
+
+Caused by: TypeError: fetch failed
+Caused by: SocketError: other side closed
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'UND_ERR_SOCKET', socket: { localAddress: '127.0.0.1', localPort: 33202, remoteAddress: '127.0.0.1', remotePort: 34119, remoteFamily: 'IPv4', timeout: undefined, bytesWritten: 5460, bytesRead: 9639 } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

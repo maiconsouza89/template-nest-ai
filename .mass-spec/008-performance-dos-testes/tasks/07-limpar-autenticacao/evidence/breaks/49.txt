@@ -1,0 +1,51 @@
+# Quebra 49
+
+diff --git a/apps/web/src/features/onboarding/steps/invitations-step-form.tsx b/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
+index 4c66a603..00379675 100644
+--- a/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
++++ b/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
+@@ -71,7 +71,7 @@ export function InvitationsStepForm({
+         <FormTextarea
+           {...emails}
+           // The emails the API refused, until the browser checks the field.
+-          error={emails.error ?? state.notInvited}
++          error={emails.error}
+           description={`Até ${MAX_INVITATIONS} emails, separados por vírgula ou por linha.`}
+           autoComplete="off"
+           defaultValue={state.values.emails}
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/invitations-step-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/onboarding/steps/invitations-step-form.spec.tsx (2 tests | 1 failed) 122ms
+   ❯ InvitationsStepForm (2)
+     × keeps the emails the API refused in the field, which tells them, with why in the alert 38ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:46
+   Duration  894ms (environment 42%, import 36%, tests 15%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/onboarding/steps/invitations-step-form.spec.tsx > InvitationsStepForm > keeps the emails the API refused in the field, which tells them, with why in the alert
+AssertionError: expected undefined to be 'Não foi possível convidar: bia@exampl…' // Object.is equality
+
+- Expected:
+"Não foi possível convidar: bia@example.com"
+
++ Received:
+undefined
+
+ ❯ src/features/onboarding/steps/invitations-step-form.spec.tsx:42:74
+     40|
+     41|     expect(emails().value).toBe('bia@example.com');
+     42|     expect(document.getElementById(`${emails().id}-error`)?.textConten…
+       |                                                                          ^
+     43|       'Não foi possível convidar: bia@example.com',
+     44|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,168 @@
+# Quebra 38
+
+diff --git a/apps/web/src/features/onboarding/getting-started-card-view.tsx b/apps/web/src/features/onboarding/getting-started-card-view.tsx
+index 6602c3b8..832e09b7 100644
+--- a/apps/web/src/features/onboarding/getting-started-card-view.tsx
++++ b/apps/web/src/features/onboarding/getting-started-card-view.tsx
+@@ -10,7 +10,7 @@ import {
+ 
+ /** What the card says is left, by the first step left. */
+ const LEFT: Record<GettingStartedStep, string> = {
+-  organization: 'Falta: nomear a organização',
++  organization: 'Falta: convidar o time',
+   invitations: 'Falta: convidar o time',
+   task: 'Falta: criar a primeira tarefa',
+ };
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/getting-started-card-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/onboarding/getting-started-card-view.spec.tsx (4 tests | 1 failed) 99ms
+   ❯ GettingStartedCardView (4)
+     × with 0 of 3 done, links to the step organization 78ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  05:35:52
+   Duration  727ms (environment 53%, import 26%, tests 16%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/onboarding/getting-started-card-view.spec.tsx > GettingStartedCardView > with 0 of 3 done, links to the step organization
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Primeiros passos" and description "0 de 3 Falta: nomear a organização"
+
+Here are the accessible roles:
+
+  link:
+
+  Name "Primeiros passos":
+  Description "0 de 3 Falta: convidar o time":
+  <a
+    aria-describedby="_r_0_-count _r_0_-left"
+    class="flex flex-col gap-2 rounded-lg border bg-background py-3 pr-2 pl-3 outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+    href="/getting-started?step=organization"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Fechar primeiros passos":
+  Description "":
+  <button
+    aria-label="Fechar primeiros passos"
+    class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg size-11 md:size-7"
+    data-slot="button"
+    tabindex="0"
+    type="submit"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="relative group-data-[collapsible=icon]:hidden"
+    >
+      <a
+        aria-describedby="_r_0_-count _r_0_-left"
+        class="flex flex-col gap-2 rounded-lg border bg-background py-3 pr-2 pl-3 outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        href="/getting-started?step=organization"
+      >
+        <span
+          class="flex items-center gap-2"
+        >
+          <span
+            class="min-w-0 flex-1 text-sm font-medium text-foreground"
+          >
+            Primeiros passos
+          </span>
+          <span
+            aria-hidden="true"
+            class="text-xs whitespace-nowrap text-muted-foreground"
+            id="_r_0_-count"
+          >
+            0
+             de
+            3
+          </span>
+          <span
+            aria-hidden="true"
+            class="size-11 md:size-7 shrink-0"
+          />
+        </span>
+        <span
+          aria-hidden="true"
+          class="h-1.5 overflow-hidden rounded-sm bg-muted"
+        >
+          <span
+            class="block h-full rounded-sm bg-primary"
+            data-slot="progress-value"
+            style="width: 0%;"
+          />
+        </span>
+        <span
+          aria-hidden="true"
+          class="text-[13px] leading-5 text-muted-foreground"
+          id="_r_0_-left"
+        >
+          Falta: convidar o time
+        </span>
+      </a>
+      <form
+        action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')"
+        class="absolute top-3 right-2 flex"
+      >
+        <input
+          name="organizationId"
+          type="hidden"
+          value="0198c0de-0000-7000-8000-000000000010"
+        />
+        <button
+          aria-label="Fechar primeiros passos"
+          class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg size-11 md:size-7"
+          data-slot="button"
+          tabindex="0"
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-x size-4"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M18 6 6 18"
+            />
+            <path
+              d="m6 6 12 12"
+            />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/onboarding/getting-started-card-view.spec.tsx:34:27
+     32|       const { container } = renderCard(done, next);
+     33|
+     34|       const link = screen.getByRole('link', {
+       |                           ^
+     35|         name: 'Primeiros passos',
+     36|         description: `${done} de 3 ${left}`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

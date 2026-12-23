@@ -1,0 +1,104 @@
+# Quebra 15
+
+diff --git a/apps/web/src/lib/session/sign-in.ts b/apps/web/src/lib/session/sign-in.ts
+index e09385f3..d1adf594 100644
+--- a/apps/web/src/lib/session/sign-in.ts
++++ b/apps/web/src/lib/session/sign-in.ts
+@@ -38,6 +38,5 @@ export async function signIn(credentials: {
+ }): Promise<ApiAnswer<IssuedSession>> {
+   const api = (await getAuthenticatedApi()) ?? (await getRequestApi());
+   const answer = await openSession(api, credentials);
+-  if (answer.ok) await writeSession(answer.data);
+   return answer;
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 3 failed) 120ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ register (8)
+       × creates the account, signs in to it and goes to the account 41ms
+       × sends no name of an organization: the account owns "Minha organização" 8ms
+     ❯ registerFromInvitation (10)
+       × creates the account in the organization, and goes to the account, telling it 8ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)
+   Start at  05:35:17
+   Duration  355ms (tests 46%, import 36%, transform 16%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > register > creates the account, signs in to it and goes to the account
+AssertionError: expected undefined to match object { name: 'Caio Lima', …(2) }
+
+- Expected:
+{
+  "email": "caio@example.com",
+  "emailVerified": false,
+  "name": "Caio Lima",
+}
+
++ Received:
+undefined
+
+ ❯ src/features/auth/register/actions.spec.ts:86:34
+     84|       await expect(submit()).rejects.toBe(REDIRECTED);
+     85|
+     86|       expect(await signedInAs()).toMatchObject({
+       |                                  ^
+     87|         name: 'Caio Lima',
+     88|         email: CAIO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > register > sends no name of an organization: the account owns "Minha organização"
+AssertionError: expected undefined to match object [ { name: 'Minha organização', …(1) } ]
+
+- Expected:
+[
+  {
+    "name": "Minha organização",
+    "role": "owner",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ src/features/auth/register/actions.spec.ts:100:27
+     98|         .client(jar.get(SESSION_COOKIE))
+     99|         .GET('/api/v1/organizations');
+    100|       expect(data?.items).toMatchObject([
+       |                           ^
+    101|         { name: 'Minha organização', role: 'owner' },
+    102|       ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > registerFromInvitation > creates the account in the organization, and goes to the account, telling it
+AssertionError: expected undefined to match object { name: 'Caio Lima', …(2) }
+
+- Expected:
+{
+  "email": "caio@example.com",
+  "emailVerified": true,
+  "name": "Caio Lima",
+}
+
++ Received:
+undefined
+
+ ❯ src/features/auth/register/actions.spec.ts:202:34
+    200|       await expect(submit({ invitationToken })).rejects.toBe(REDIRECTE…
+    201|
+    202|       expect(await signedInAs()).toMatchObject({
+       |                                  ^
+    203|         name: 'Caio Lima',
+    204|         email: CAIO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯

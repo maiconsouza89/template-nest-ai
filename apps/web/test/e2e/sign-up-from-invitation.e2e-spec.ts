@@ -8,9 +8,7 @@ import {
   email,
   emailsTo,
   field,
-  fieldError,
   formAlert,
-  hasAccount,
   header,
   invitationRegisterPath,
   invite,
@@ -18,7 +16,6 @@ import {
   makeInvitationPreviewsUnavailable,
   membersOfAcme,
   password,
-  requestsTo,
   resetAuth,
   setApiState,
   submit,
@@ -36,9 +33,6 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const NO_LONGER_VALID =
-  'Este convite não vale mais. Peça um novo a quem convidou.';
-
 const createAccount = (page: Page) =>
   main(page).getByRole('button', { name: 'Criar conta' });
 
@@ -54,26 +48,6 @@ async function openSignUp(page: Page, to = EDU) {
 }
 
 test.describe('signing up from an invitation', () => {
-  test('CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed', async ({
-    page,
-  }) => {
-    const eva = 'eva@example.com';
-    await openSignUp(page, eva);
-
-    await expect(accountName(page)).toBeVisible();
-    await expect(password(page)).toBeVisible();
-    await expect(email(page)).toHaveValue(eva);
-    await expect(email(page)).not.toBeEditable();
-
-    await password(page).fill(EDU_PASSWORD);
-    await createAccount(page).click();
-
-    await expect(fieldError(page, 'Nome')).toHaveText('Informe o seu nome');
-    await expect(accountName(page)).toHaveAttribute('aria-invalid', 'true');
-    expect(await requestsTo('/api/v1/auth/register')).toHaveLength(0);
-    expect(await hasAccount(eva)).toBe(false);
-  });
-
   test('from the page of the link, joins the organization with the email verified', async ({
     page,
   }) => {
@@ -141,42 +115,6 @@ test.describe('signing up from an invitation', () => {
     await expect(retry(page)).toHaveCount(0);
   });
 
-  test('an invitation cancelled while the form is filled creates no account', async ({
-    page,
-  }) => {
-    await openSignUp(page);
-    await cancelInvitations();
-
-    await accountName(page).fill('Edu Lima');
-    await password(page).fill(EDU_PASSWORD);
-    await createAccount(page).click();
-
-    await expect(formAlert(page)).toContainText(NO_LONGER_VALID);
-    // The refusal of the server keeps the name.
-    await expect(accountName(page)).toHaveValue('Edu Lima');
-    expect(await hasAccount(EDU)).toBe(false);
-  });
-
-  test('a form without the token tells the invitation is no longer valid', async ({
-    page,
-  }) => {
-    await openSignUp(page);
-    await accountName(page).fill('Edu Lima');
-    await password(page).fill(EDU_PASSWORD);
-    // After the fields: leaving one renders the form again, which gives the
-    // input its token back.
-    await page
-      .locator('input[name="invitationToken"]')
-      .evaluate((input: HTMLInputElement) => {
-        input.value = '';
-      });
-
-    await createAccount(page).click();
-
-    await expect(formAlert(page)).toContainText(NO_LONGER_VALID);
-    expect(await hasAccount(EDU)).toBe(false);
-  });
-
   test('an email with an account goes to the login, and back to the invitation', async ({
     page,
   }) => {
@@ -195,31 +133,6 @@ test.describe('signing up from an invitation', () => {
     await password(page).fill('senha-da-bia-123');
     await submit(page).click();
     await expect(page).toHaveURL(link);
-  });
-
-  test('a short password is an error of its field', async ({ page }) => {
-    await openSignUp(page);
-
-    await accountName(page).fill('Edu Lima');
-    await password(page).fill('curta');
-    await createAccount(page).click();
-
-    await expect(fieldError(page, 'Senha')).toHaveText(
-      'Use pelo menos 12 caracteres',
-    );
-    expect(await hasAccount(EDU)).toBe(false);
-  });
-
-  test('with a session, goes to the account', async ({ page }) => {
-    await page.goto('/login');
-    await email(page).fill(BIA);
-    await password(page).fill('senha-da-bia-123');
-    await submit(page).click();
-    await expect(header(page)).toContainText(BIA);
-
-    await page.goto(invitationRegisterPath(await invite(EDU)));
-
-    await expect(page).toHaveURL('/account');
   });
 
   test('is served with no referrer, so the token does not leak', async ({
@@ -244,16 +157,6 @@ test.describe('signing up from an invitation', () => {
     const response = await page.goto('/register');
 
     expect(response?.headers()['referrer-policy']).toBeUndefined();
-  });
-
-  test('the sign-up without an invitation is not the one of an invitation', async ({
-    page,
-  }) => {
-    await page.goto('/register');
-
-    await expect(accountName(page)).toBeVisible();
-    await expect(email(page)).toBeEditable();
-    await expect(main(page)).not.toContainText('Crie sua conta para entrar');
   });
 });
 

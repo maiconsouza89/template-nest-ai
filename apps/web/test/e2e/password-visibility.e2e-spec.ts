@@ -48,20 +48,6 @@ test('CA-32 "Mostrar senha" shows the password in text', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('CA-33 "Esconder senha" hides the password again', async ({ page }) => {
-  await page.goto('/login');
-  await password(page).fill('senha-da-ana');
-  await toggleOf(page, 'Senha', 'Mostrar senha').click();
-
-  await toggleOf(page, 'Senha', 'Esconder senha').click();
-
-  await expect(password(page)).toHaveAttribute('type', 'password');
-  await expect(password(page)).toHaveValue('senha-da-ana');
-  const show = toggleOf(page, 'Senha', 'Mostrar senha');
-  await expect(show).toHaveAttribute('aria-pressed', 'false');
-  await expect(toggleOf(page, 'Senha', 'Esconder senha')).toHaveCount(0);
-});
-
 test('a click on "Mostrar senha" keeps the user in the field: no message yet', async ({
   page,
 }) => {

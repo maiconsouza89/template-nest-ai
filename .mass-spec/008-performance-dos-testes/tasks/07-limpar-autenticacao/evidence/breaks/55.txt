@@ -1,0 +1,86 @@
+# Quebra 55
+
+diff --git a/apps/web/src/features/onboarding/read-getting-started-progress.api.ts b/apps/web/src/features/onboarding/read-getting-started-progress.api.ts
+index 8f24dea5..b57e2efd 100644
+--- a/apps/web/src/features/onboarding/read-getting-started-progress.api.ts
++++ b/apps/web/src/features/onboarding/read-getting-started-progress.api.ts
+@@ -60,7 +60,7 @@ export async function readGettingStartedProgress(
+   if (!found.ok || !invitations.ok || !counts.ok) return null;
+ 
+   const steps: Record<GettingStartedStep, boolean> = {
+-    organization: organization.name !== SIGN_UP_ORGANIZATION_NAME,
++    organization: organization.name !== '',
+     invitations:
+       found.data.memberCount > 1 || invitations.data.items.length > 0,
+     task: counts.data.all > 0,
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/read-getting-started-progress.api.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/onboarding/read-getting-started-progress.api.spec.ts (8 tests | 2 failed) 89ms
+   ❯ readGettingStartedProgress (8)
+     × gives none done for the organization of a sign-up, with nothing in it 41ms
+     × counts the task alone, with the steps before it left 6ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  05:35:52
+   Duration  269ms (tests 50%, import 35%, transform 12%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/onboarding/read-getting-started-progress.api.spec.ts > readGettingStartedProgress > gives none done for the organization of a sign-up, with nothing in it
+AssertionError: expected { steps: { …(3) }, done: 1, …(1) } to deeply equal { steps: { …(3) }, done: +0, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "done": 0,
+-   "next": "organization",
++   "done": 1,
++   "next": "invitations",
+    "steps": {
+      "invitations": false,
+-     "organization": false,
++     "organization": true,
+      "task": false,
+    },
+  }
+
+ ❯ src/features/onboarding/read-getting-started-progress.api.spec.ts:18:22
+     16|     });
+     17|
+     18|     expect(progress).toEqual({
+       |                      ^
+     19|       steps: { organization: false, invitations: false, task: false },
+     20|       done: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/onboarding/read-getting-started-progress.api.spec.ts > readGettingStartedProgress > counts the task alone, with the steps before it left
+AssertionError: expected { steps: { …(3) }, done: 2, …(1) } to match object { done: 1, next: 'organization' }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "done": 1,
+-   "next": "organization",
++   "done": 2,
++   "next": "invitations",
+  }
+
+ ❯ src/features/onboarding/read-getting-started-progress.api.spec.ts:85:22
+     83|     });
+     84|
+     85|     expect(progress).toMatchObject({ done: 1, next: 'organization' });
+       |                      ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

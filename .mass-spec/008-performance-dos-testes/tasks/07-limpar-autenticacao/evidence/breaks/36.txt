@@ -1,0 +1,82 @@
+# Quebra 36
+
+diff --git a/apps/web/src/features/auth/password-reset/actions.ts b/apps/web/src/features/auth/password-reset/actions.ts
+index d3dde120..21b07310 100644
+--- a/apps/web/src/features/auth/password-reset/actions.ts
++++ b/apps/web/src/features/auth/password-reset/actions.ts
+@@ -65,7 +65,7 @@ export async function requestPasswordReset(
+   }
+ 
+   const answer = await sendResetLink(await getRequestApi(), parsed.data.email);
+-  if (answer.ok) return { values, sent: true };
++  if (answer.ok) return { values, sent: answer.status !== 202 };
+   const fieldErrors = problemFieldErrors(
+     answer.problem,
+     refusedMessages(FORGOT_PASSWORD_MESSAGES),
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/password-reset/actions.spec.ts (15 tests | 2 failed) 120ms
+   ❯ CA-21: the actions of the password reset (15)
+     ❯ requestPasswordReset (7)
+       × asks the API for the link 38ms
+       × answers the same for an email with no account 5ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  05:35:35
+   Duration  348ms (tests 48%, import 35%, transform 15%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > requestPasswordReset > asks the API for the link
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "sent": true,
++   "sent": false,
+    "values": {
+      "email": "ana@example.com",
+    },
+  }
+
+ ❯ src/features/auth/password-reset/actions.spec.ts:62:33
+     60|   describe('requestPasswordReset', () => {
+     61|     it('asks the API for the link', async () => {
+     62|       await expect(askLink(ANA)).resolves.toEqual({
+       |                                 ^
+     63|         values: { email: ANA },
+     64|         sent: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > requestPasswordReset > answers the same for an email with no account
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "sent": true,
++   "sent": false,
+    "values": {
+      "email": "ninguem@example.com",
+    },
+  }
+
+ ❯ src/features/auth/password-reset/actions.spec.ts:73:51
+     71|
+     72|     it('answers the same for an email with no account', async () => {
+     73|       await expect(askLink('ninguem@example.com')).resolves.toEqual({
+       |                                                   ^
+     74|         values: { email: 'ninguem@example.com' },
+     75|         sent: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

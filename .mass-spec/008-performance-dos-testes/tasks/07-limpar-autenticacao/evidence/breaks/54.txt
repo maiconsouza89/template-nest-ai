@@ -1,0 +1,48 @@
+# Quebra 54
+
+diff --git a/apps/web/src/features/onboarding/steps/task-step-form.tsx b/apps/web/src/features/onboarding/steps/task-step-form.tsx
+index 0dd91218..9cdbddc5 100644
+--- a/apps/web/src/features/onboarding/steps/task-step-form.tsx
++++ b/apps/web/src/features/onboarding/steps/task-step-form.tsx
+@@ -63,7 +63,7 @@ export function TaskStepForm() {
+           {pending && <Spinner />}
+           Criar tarefa
+         </Button>
+-        <StepLinks back={gettingStartedPath('invitations')} skip="/tasks" />
++        <StepLinks back={gettingStartedPath('organization')} skip="/tasks" />
+       </FieldGroup>
+     </form>
+   );
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/task-step-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/onboarding/steps/task-step-form.spec.tsx (2 tests | 1 failed) 72ms
+   ❯ TaskStepForm (2)
+     × "Voltar" leads to the step Convites 12ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:51
+   Duration  771ms (environment 47%, import 33%, tests 11%, transform 9%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/onboarding/steps/task-step-form.spec.tsx > TaskStepForm > "Voltar" leads to the step Convites
+AssertionError: expected '/getting-started?step=organization' to be '/getting-started?step=invitations' // Object.is equality
+
+Expected: "/getting-started?step=invitations"
+Received: "/getting-started?step=organization"
+
+ ❯ src/features/onboarding/steps/task-step-form.spec.tsx:22:69
+     20|     render(<TaskStepForm />);
+     21|
+     22|     expect(screen.getByRole('link', { name }).getAttribute('href')).to…
+       |                                                                     ^
+     23|   });
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

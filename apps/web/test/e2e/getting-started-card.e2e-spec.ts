@@ -197,23 +197,6 @@ test.describe('the card of the getting started', () => {
     await context.close();
   });
 
-  test('the card of an organization with the name of the sign-up has the step Organização left', async ({
-    page,
-  }) => {
-    await createOrganization('Minha organização', [
-      { email: ANA, role: 'owner' },
-    ]);
-    await signIn(page);
-    await switchTo(page, 'Minha organização');
-    await openTasksOf(page, 'Minha organização');
-
-    await expectCard(page, 0, 'nomear a organização');
-    await expect(card(page)).toHaveAttribute(
-      'href',
-      '/getting-started?step=organization',
-    );
-  });
-
   test('the card leaves the strip of icons of the sidebar collapsed', async ({
     page,
   }) => {

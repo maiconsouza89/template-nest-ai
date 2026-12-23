@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-23 — Uma prova por regra nos testes do login, do cadastro e dos primeiros passos
+
+Limpeza da autenticação, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **55 e2e a menos.** A área do login, do cadastro, da senha, da sessão e dos primeiros passos passa de 155 para 100 testes e2e, e o web inteiro, de 514 para 459. Saiu o que outro teste já prova ou passou a provar no Vitest, e a quebra de cada regra no código faz falhar a prova que ficou. Ficam o caminho feliz de cada ação, um erro por formulário, a sessão entre as páginas, os Server Components assíncronos, o layout, a página sem JavaScript e todas as leituras do axe. Veja [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **As ações do login, do logout, do cadastro, da senha, da confirmação do email e das três etapas ganharam testes no Vitest**, com o sucesso e cada recusa da API. Oito formulários dessas páginas ganharam um teste de componente. Veja [Server Actions](web/reference/testes.md#server-actions).
+- **Cinco funções de apoio dos e2e saíram**, porque nenhum teste as usa mais.
+
+Documentos: [Testes do web](web/reference/testes.md) · [Páginas de conta](web/reference/paginas-de-conta.md#testes) · [Sessão](web/reference/sessao.md#testes) · [Primeiros passos](web/reference/primeiros-passos.md#testes)
+
 ### 2026-12-23 — Menos e2e nas organizações, com uma prova por regra
 
 Entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.

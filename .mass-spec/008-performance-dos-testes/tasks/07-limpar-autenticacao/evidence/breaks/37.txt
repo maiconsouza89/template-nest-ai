@@ -1,0 +1,71 @@
+# Quebra 37
+
+diff --git a/apps/web/src/features/auth/password-reset/forgot-password-form.tsx b/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
+index 35147764..c7cd1a73 100644
+--- a/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
++++ b/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
+@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
+   });
+ 
+   return (
+-    <form action={formAction} onSubmit={handleSubmit} noValidate>
++    <form action={formAction} noValidate>
+       <FieldGroup>
+         {/* Not next to the errors of a new attempt the browser stopped. */}
+         {state.sent && alertLinks.length === 0 && (
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/forgot-password-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/password-reset/forgot-password-form.spec.tsx (2 tests | 2 failed) 114ms
+   ❯ ForgotPasswordForm (2)
+     × asks for the email, without sending the form 82ms
+     × hides the alert of the link sent on a new attempt with an invalid email 29ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:35:35
+   Duration  855ms (environment 49%, import 30%, tests 15%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/password-reset/forgot-password-form.spec.tsx > ForgotPasswordForm > asks for the email, without sending the form
+AssertionError: expected undefined to be 'Informe seu email' // Object.is equality
+
+- Expected:
+"Informe seu email"
+
++ Received:
+undefined
+
+ ❯ src/features/auth/password-reset/forgot-password-form.spec.tsx:36:21
+     34|     await askFor('');
+     35|
+     36|     expect(error()).toBe('Informe seu email');
+       |                     ^
+     37|     expect(formAlert()).not.toBeNull();
+     38|     expect(requestPasswordReset).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/auth/password-reset/forgot-password-form.spec.tsx > ForgotPasswordForm > hides the alert of the link sent on a new attempt with an invalid email
+AssertionError: expected undefined to be 'Informe um email válido' // Object.is equality
+
+- Expected:
+"Informe um email válido"
+
++ Received:
+undefined
+
+ ❯ src/features/auth/password-reset/forgot-password-form.spec.tsx:47:21
+     45|     await askFor('x');
+     46|
+     47|     expect(error()).toBe('Informe um email válido');
+       |                     ^
+     48|     expect(screen.queryByText(SENT)).toBeNull();
+     49|     expect(requestPasswordReset).toHaveBeenCalledTimes(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

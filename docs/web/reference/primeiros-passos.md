@@ -215,9 +215,11 @@ O botão envia o formulário da Server Action `closeGettingStartedAction`, de `a
 | As chamadas das três etapas | `src/features/onboarding/steps/rename-organization.api.spec.ts`, `invite.api.spec.ts` e `create-task.api.spec.ts` |
 | A leitura dos emails | `src/features/onboarding/steps/parse-emails.spec.ts` |
 | As cópias das regras de `organizations` e `tasks` | `src/features/onboarding/steps/step-fields.spec.ts` |
+| As ações das três etapas: cada resposta da API e para onde vão | `src/features/onboarding/steps/actions.spec.ts` |
+| **Voltar** e **Pular por agora**, e os emails recusados que ficam no campo | `src/features/onboarding/steps/invitations-step-form.spec.tsx` e `task-step-form.spec.tsx` |
 | A trilha | `src/features/onboarding/steps/getting-started-steps.spec.tsx` |
 | O progresso | `src/features/onboarding/read-getting-started-progress.api.spec.ts` |
 | O cartão e a ação de fechá-lo | `src/features/onboarding/getting-started-card-view.spec.tsx` e `actions.spec.ts` |
 | O cookie do cartão fechado | `src/lib/session/cookie.spec.ts` |
-| A página no navegador: a confirmação do email que leva a ela, com e sem ser `owner`, as três etapas, os erros, pular, voltar e sem JavaScript | `test/e2e/getting-started.e2e-spec.ts` |
+| A página no navegador: a confirmação do email que leva a ela, com e sem ser `owner`, as três etapas, um erro por formulário, voltar, a etapa que falta e sem JavaScript, com pular | `test/e2e/getting-started.e2e-spec.ts` |
 | O cartão no navegador: "1 de 3", sumir com tudo feito, fechar, com e sem recarregar, só na organização fechada e só para o `owner` | `test/e2e/getting-started-card.e2e-spec.ts` |
