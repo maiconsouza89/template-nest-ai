@@ -1,6 +1,6 @@
 {
   "task": "02-login-e-workers",
-  "status": "verified",
+  "status": "merged",
   "round": 1,
   "commits": {
     "1": "d79f0fd5358021f2e348146d2c31d46300dabed6"

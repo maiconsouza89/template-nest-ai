@@ -110,7 +110,6 @@ test('CA-15: the table of the members', async ({ page }) => {
   await expect(ana).toContainText('Proprietário');
   await expect(ana).toContainText('01/12/2026');
   await expect(rowOf(page, BIA)).toContainText('Membro');
-  expect(await violationsOf(page)).toEqual([]);
 
   const menu = await openMemberMenu(page, ANA);
 
@@ -223,7 +222,6 @@ test('CA-34: the members on a phone', async ({ page }) => {
   await expect(
     bia.getByRole('button', { name: `Ações de ${BIA}` }),
   ).toBeVisible();
-  expect(await violationsOf(page)).toEqual([]);
 
   await openMemberMenu(page, BIA);
   expect(await violationsOf(page)).toEqual([]);

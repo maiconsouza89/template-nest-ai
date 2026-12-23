@@ -103,8 +103,8 @@ export const main = (page: Page) => page.getByRole('main');
  * What axe finds wrong in the page, for the tests of accessibility. After a
  * navigation in the browser, Next streams the `<title>` in a boundary of its
  * own, which may show after the content of the page: waits for it, and a
- * page with no title still fails here. Also waits for the animations to
- * end: a panel or a menu fades in, and axe would read its colors halfway.
+ * page with no title still fails here. Also waits for the page to be still: a
+ * panel or a menu fades in, and axe would read its colors halfway.
  */
 export async function violationsOf(page: Page) {
   await expect(page).toHaveTitle(/\S/);
@@ -1052,21 +1052,42 @@ export async function openAvatarMenu(page: Page, name: string) {
 }
 
 /**
- * Waits for the animations of the page to end, as a menu that grows in.
- * One cut short rejects; one that loops never ends, and is not waited.
+ * Waits for the page to be still: for its animations to end, as a menu that
+ * grows in, and for the ones about to begin. One cut short rejects, and the
+ * one in its place is waited too; one that loops never ends, and is not
+ * waited.
  */
 export async function animationsEnd(page: Page) {
-  await page.evaluate(() =>
-    Promise.allSettled(
+  await page.evaluate(async () => {
+    // In sight, but for a moment not in `getAnimations()`: Base UI shows an
+    // element with `data-starting-style`, and Sonner a toast not mounted, and
+    // only then takes it off, which starts the transition.
+    const aboutToBegin = () =>
+      [
+        ...document.querySelectorAll(
+          '[data-starting-style], [data-sonner-toast][data-mounted="false"]',
+        ),
+      ].some((element) => element.checkVisibility());
+    const running = () =>
       document
         .getAnimations()
         .filter(
-          (animation) =>
-            animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map(({ finished }) => finished),
-    ),
-  );
+          ({ effect, playState }) =>
+            playState !== 'finished' &&
+            effect?.getComputedTiming().endTime !== Infinity,
+        );
+
+    for (;;) {
+      const animations = running();
+      if (animations.length > 0) {
+        await Promise.allSettled(animations.map(({ finished }) => finished));
+      } else if (aboutToBegin()) {
+        await new Promise(requestAnimationFrame);
+      } else {
+        return;
+      }
+    }
+  });
 }
 
 /** A file to give the choice of a file of the browser. */

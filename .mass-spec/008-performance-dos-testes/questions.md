@@ -106,3 +106,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 ## Q-021 · instrucao · plan
 - **Quando:** 2026-12-23T01:55:47Z
 - **Texto:** Instrução do usuário em 2026-12-22, em resposta ao gate da onda 2: 'Prossiga até concluir a spec'. Vale como aprovação antecipada dos gates das ondas seguintes (contratos, planos e ações ⚠️ previstas neles); o orquestrador segue sem parar a cada onda e leva ao usuário só divergências, bloqueios que as fontes não respondem e o gate final. O merge dos pull requests na main continua sendo do usuário.
+
+## Q-022 · gate · plan
+- **Quando:** 2026-12-23T04:13:07Z
+- **Texto:** Onda 3 da 008-performance-dos-testes: contrato e plano da 03-regra-e-varreduras; as áreas da task no breakdown.json passam a ser toda a pasta apps/web/test/e2e/ (o axe roda em 49 arquivos, e não só nos *-a11y; achado do implementador da 01-shards); ações ⚠️ previstas (push e PR em rascunho, até 3 execuções do CI, quebras temporárias em apps/web/src desfeitas antes do commit); implementador e verificador no Claude Opus 5.6, high effort
+- **Gate:** wave-3
+- **Resposta:** Aprovado de antemão pela instrução do usuário registrada na Q-021 ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
+- **Respondida em:** 2026-12-23T04:13:15Z

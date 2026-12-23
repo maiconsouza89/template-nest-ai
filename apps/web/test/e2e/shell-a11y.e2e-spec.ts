@@ -1,11 +1,16 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  animationsEnd,
+  clickUntilVisible,
+  menuDrawer,
   menuItem,
   openThemeMenu,
+  phoneMenuButton,
   resetAuth,
   setApiState,
   sidebar,
   signIn,
+  signInOnThePhone,
   storeTheme,
   themeOption,
   violationsOf,
@@ -102,3 +107,53 @@ for (const { theme, name } of THEMES) {
     });
   });
 }
+
+test.describe('what axe reads of the panel of the menu, on the phone', () => {
+  test('CA-13 (008-performance-dos-testes): waits for a panel that has not begun to fade in', async ({
+    page,
+  }) => {
+    await storeTheme(page, 'dark');
+    await signInOnThePhone(page);
+    // Base UI starts the transition of the panel in the frame after it shows.
+    // Held here, as a busy machine does, up to the event `frames`.
+    await page.evaluate(() => {
+      const request = window.requestAnimationFrame.bind(window);
+      const frames = new Promise((resolve) =>
+        window.addEventListener('frames', resolve, { once: true }),
+      );
+      window.requestAnimationFrame = (callback) =>
+        request(() => void frames.then(() => callback(performance.now())));
+    });
+    const panel = menuDrawer(page);
+    const opacity = () =>
+      panel.evaluate((element) => getComputedStyle(element).opacity);
+
+    await clickUntilVisible(phoneMenuButton(page), panel);
+    expect(await opacity()).toBe('0');
+    const end = animationsEnd(page);
+    await page.evaluate(() => window.dispatchEvent(new Event('frames')));
+    await end;
+
+    expect(await opacity()).toBe('1');
+  });
+
+  test('CA-14 (008-performance-dos-testes): a contrast that is low once the panel is still fails', async ({
+    page,
+  }) => {
+    await storeTheme(page, 'dark');
+    await signInOnThePhone(page);
+    await page.addStyleTag({
+      content: `/* injected by the test */
+        [data-slot="avatar-fallback"] { color: #555 !important; }`,
+    });
+
+    await clickUntilVisible(phoneMenuButton(page), menuDrawer(page));
+    const violations = await violationsOf(page);
+
+    expect(violations.map(({ id }) => id)).toEqual(['color-contrast']);
+    const texts = violations[0].nodes.map(({ html }) => html);
+    expect(texts).toContainEqual(
+      expect.stringMatching(/data-slot="avatar-fallback".*>AC</),
+    );
+  });
+});

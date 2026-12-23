@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { FAKE_ACCOUNTS } from '../fake-api';
 import {
@@ -22,6 +21,7 @@ import {
   signInWithForm,
   signOut,
   submit,
+  violationsOf,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -282,22 +282,12 @@ test.describe('without JavaScript', () => {
 });
 
 test.describe('accessibility of the login page', () => {
-  test('has no violation', async ({ page }) => {
-    await page.goto('/login');
-
-    const { violations } = await new AxeBuilder({ page }).analyze();
-
-    expect(violations).toEqual([]);
-  });
-
   test('has no violation with the errors of the fields', async ({ page }) => {
     await page.goto('/login');
     await submit(page).click();
     await expect(formAlert(page)).toBeFocused();
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
-
-    expect(violations).toEqual([]);
+    expect(await violationsOf(page)).toEqual([]);
   });
 
   test('has no violation with the error of the form', async ({ page }) => {
@@ -305,8 +295,6 @@ test.describe('accessibility of the login page', () => {
     await fillLogin(page, ANA, 'senha-errada-000');
     await expect(formAlert(page)).toContainText('Email ou senha incorretos');
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
-
-    expect(violations).toEqual([]);
+    expect(await violationsOf(page)).toEqual([]);
   });
 });

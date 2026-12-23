@@ -182,7 +182,6 @@ test('a removal refused by a role that changed', async ({ page }) => {
   await page.goto(detailPath(acme, 'members'));
   await expect(memberMenus(page)).toHaveCount(0);
   expect((await membersOf(acme)).map((member) => member.email)).toContain(CAIO);
-  expect(await violationsOf(page)).toEqual([]);
 });
 
 test('a rename refused by a role that changed', async ({ page }) => {
@@ -205,7 +204,6 @@ test('an invitation refused by a role that changed', async ({ page }) => {
   await expectRefusedAsMember(page);
   await expect(inviteButton(page)).toHaveCount(0);
   expect(await invitationsOf(acme)).toEqual([]);
-  expect(await violationsOf(page)).toEqual([]);
 });
 
 test('a target that is gone', async ({ page }) => {

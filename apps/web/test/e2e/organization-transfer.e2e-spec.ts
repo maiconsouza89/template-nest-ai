@@ -250,25 +250,24 @@ test('with the API down, the dialog shows the error and stays open', async ({
 
 test.describe('accessibility of the tab', () => {
   for (const width of [1440, 390]) {
-    test(`at ${width}px, as an owner, with each dialog open`, async ({
+    test(`at ${width}px, as an owner, with the dialog that leaves open`, async ({
       page,
     }) => {
       await acmeWithCandidates();
       await signIn(page, ANA);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(DANGER);
-      expect(await violationsOf(page)).toEqual([]);
 
-      for (const [title, name] of [
-        ['Sair da organização', 'Sair da Acme?'],
-        [TRANSFER, DIALOG],
-        ['Excluir a organização', 'Excluir a Acme?'],
-      ]) {
-        const dialog = await openDangerDialog(page, title, name);
-        expect(await violationsOf(page)).toEqual([]);
-        await page.keyboard.press('Escape');
-        await expect(dialog).toBeHidden();
-      }
+      // The tab and its other dialogs are read by
+      // `organization-a11y.e2e-spec.ts`.
+      const dialog = await openDangerDialog(
+        page,
+        'Sair da organização',
+        'Sair da Acme?',
+      );
+      expect(await violationsOf(page)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
     });
 
     test(`at ${width}px, as a member, with the dialog open`, async ({

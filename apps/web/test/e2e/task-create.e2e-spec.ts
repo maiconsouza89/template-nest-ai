@@ -201,7 +201,6 @@ test.describe('the creation of a task', () => {
     page,
   }) => {
     await openNewTask(page);
-    expect(await violationsOf(page)).toEqual([]);
 
     await title(page).fill('  Escrever o relatório  ');
     await description(page).fill('Para a diretoria');

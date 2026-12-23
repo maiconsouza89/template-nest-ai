@@ -303,18 +303,24 @@ test.describe('accessibility', () => {
     { theme: 'light', name: 'Claro' },
     { theme: 'dark', name: 'Escuro' },
   ] as const) {
-    test(`the list and the page of a task have no violations: ${name}`, async ({
-      page,
-    }) => {
+    test(`the page of a task has no violations: ${name}`, async ({ page }) => {
       const { id } = await createTask({ title: CONTRACT });
       await storeTheme(page, theme);
       await signIn(page);
-
-      await openTasks(page);
-      expect(await violationsOf(page)).toEqual([]);
 
       await openTask(page, id, CONTRACT);
       expect(await violationsOf(page)).toEqual([]);
     });
   }
+
+  // In the light theme, `tasks-layout.e2e-spec.ts` reads it.
+  test('the list has no violations: Escuro', async ({ page }) => {
+    await createTask({ title: CONTRACT });
+    await storeTheme(page, 'dark');
+    await signIn(page);
+
+    await openTasks(page);
+
+    expect(await violationsOf(page)).toEqual([]);
+  });
 });

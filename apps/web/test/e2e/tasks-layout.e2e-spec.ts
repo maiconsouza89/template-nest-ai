@@ -378,7 +378,6 @@ test.describe('the first use', () => {
       main(page).getByRole('button', { name: /^Ordenação: / }),
     ).toHaveCount(0);
     await expect(newTask(page)).toHaveCount(0);
-    expect(await violationsOf(page)).toEqual([]);
   });
 
   test('CA-37 the first use, for who cannot invite', async ({ page }) => {

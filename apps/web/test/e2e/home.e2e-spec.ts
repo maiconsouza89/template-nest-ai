@@ -154,6 +154,5 @@ test.describe('the account menu', () => {
       noName,
       accountMenu(page).getByText(ANA, { exact: true }),
     );
-    expect(await violationsOf(page)).toEqual([]);
   });
 });

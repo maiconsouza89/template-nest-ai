@@ -119,11 +119,12 @@ for (const { width, height } of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`the tab General is accessible at ${width}px`, async ({ page }) => {
+  test(`the notice and the error of the tab General are accessible at ${width}px`, async ({
+    page,
+  }) => {
     await openAcme(page);
     // After the sign-in, which looks for the account in the sidebar.
     await page.setViewportSize({ width, height });
-    expect(await violationsOf(page)).toEqual([]);
 
     await nameField(page).fill('Acme Brasil');
     await save(page).click();

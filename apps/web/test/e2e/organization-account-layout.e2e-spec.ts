@@ -388,14 +388,9 @@ for (const theme of ['light', 'dark'] as const) {
 
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of [
-        '/account',
-        '/account/security',
-        '/account/danger',
-        GENERAL,
-        MEMBERS,
-        DANGER,
-      ]) {
+      // The other tabs are read by `upload-a11y.e2e-spec.ts` and by
+      // `organization-a11y.e2e-spec.ts`.
+      for (const path of ['/account/security', '/account/danger', MEMBERS]) {
         await page.goto(path);
         await expect(headerAvatar(page)).toBeVisible();
         expect(await violationsOf(page), path).toEqual([]);

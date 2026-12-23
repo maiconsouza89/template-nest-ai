@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-23 — Uma prova por regra nos testes do web e cada tela lida uma vez pelo axe
+
+Terceira entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **O que vai em cada camada.** O web passa a seguir a regra "uma regra, uma prova", que era só da API: o e2e fica com o caminho feliz de cada ação, um erro por formulário e o que só existe no navegador; as outras variações vão para o Vitest. Uma Server Action não precisa mais de um e2e para cada resposta. Veja [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **Leituras repetidas do axe retiradas.** O axe lia 332 combinações de página, estado, tema e largura em 375 leituras; agora lê as mesmas 332, uma vez cada. Cada página tem um arquivo dono. Veja [Acessibilidade](web/reference/testes.md#acessibilidade).
+- **Um teste instável corrigido.** O do menu no tema Escuro, a 390px, falhava às vezes no CI, porque o axe lia as cores do painel no começo do fade. O `animationsEnd()` agora espera também a transição que ainda não começou, e a correção vale para toda leitura do axe. Um contraste ruim de verdade continua reprovando, e um teste novo prova isso.
+
+Documentos: [Testes do web](web/reference/testes.md) · [Arquitetura do web](web/reference/arquitetura.md) · [Shell](web/reference/shell.md)
+
 ### 2026-12-22 — Login direto nos e2e do web e três workers locais
 
 Segunda entrega da spec `008-performance-dos-testes`. Só os testes do web mudam.

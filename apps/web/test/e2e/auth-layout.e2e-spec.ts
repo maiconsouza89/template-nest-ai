@@ -42,13 +42,21 @@ const ACCOUNT_PAGES: {
   name: string;
   heading: string;
   path: () => Promise<string>;
+  /** Whether `account-a11y.e2e-spec.ts` reads it with axe, at 1440px. */
+  readElsewhere?: boolean;
 }[] = [
   { name: 'login', heading: 'Entrar', path: async () => '/login' },
-  { name: 'sign-up', heading: 'Criar conta', path: async () => '/register' },
+  {
+    name: 'sign-up',
+    heading: 'Criar conta',
+    path: async () => '/register',
+    readElsewhere: true,
+  },
   {
     name: 'sign-up from an invitation',
     heading: 'Criar conta',
     path: async () => invitationRegisterPath(await invite(EDU)),
+    readElsewhere: true,
   },
   {
     name: 'forgot password',
@@ -111,7 +119,7 @@ test.describe('on a computer', () => {
   test('CA-29 each of the seven account pages: the brand panel on the left, its content on the right', async ({
     page,
   }) => {
-    for (const { name, heading, path } of ACCOUNT_PAGES) {
+    for (const { name, heading, path, readElsewhere } of ACCOUNT_PAGES) {
       await test.step(name, async () => {
         await page.goto(await path());
 
@@ -128,7 +136,7 @@ test.describe('on a computer', () => {
         ]);
         expect(brandBox.x).toBe(0);
         expect(titleBox.x).toBeGreaterThanOrEqual(brandBox.x + brandBox.width);
-        expect(await violationsOf(page)).toEqual([]);
+        if (!readElsewhere) expect(await violationsOf(page)).toEqual([]);
       });
     }
   });
