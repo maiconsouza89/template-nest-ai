@@ -7,10 +7,12 @@ import {
   header,
   main,
   mainNav,
+  ORGANIZATION_COOKIE,
   resetAuth,
   setApiState,
   signedOutView,
   signIn,
+  signInWithForm,
   signOut,
   signUpWithoutOrganization,
   violationsOf,
@@ -26,7 +28,6 @@ test.beforeEach(async () => {
 
 test.afterAll(() => setApiState('ok'));
 
-const ORGANIZATION_COOKIE = '__Host-Http-organization';
 const WEEK = 7 * 24 * 60 * 60;
 
 const organizationCookie = async (context: BrowserContext) =>
@@ -46,7 +47,7 @@ const joinGlobex = () =>
 
 /**
  * Signs ana in, up to the dialog: while it is open, the rest of the page,
- * the header included, is hidden from the roles `signIn()` waits for.
+ * the header included, is hidden from the roles `signInWithForm()` waits for.
  */
 async function signInToChooser(page: Page) {
   await page.goto('/login');
@@ -58,7 +59,7 @@ test.describe('the active organization', () => {
   test('CA-01: with one organization, it is the active one after the login', async ({
     page,
   }) => {
-    await signIn(page);
+    await signInWithForm(page);
 
     await expect(
       header(page).getByRole('button', { name: 'Organização ativa: Acme' }),

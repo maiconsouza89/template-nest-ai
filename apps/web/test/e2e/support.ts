@@ -10,6 +10,7 @@ import {
   FAKE_ACCOUNTS,
   FAKE_API_SESSION_COOKIE,
   FAKE_ORGANIZATION,
+  FAKE_SESSION_MAX_AGE,
   type FakeApiState,
   type FakeAuthReport,
   type FakeEmail,
@@ -22,7 +23,11 @@ type Member = components['schemas']['MemberResponse'];
 type Invitation = components['schemas']['InvitationResponse'];
 type Organization = components['schemas']['OrganizationResponse'];
 
+// The cookies of `src/lib/session/cookie.ts`, which is `server-only` and
+// cannot be imported here. The test of the shortcut, CA-06 of
+// `sign-in-shortcut.e2e-spec.ts`, fails when they differ.
 export const SESSION_COOKIE = '__Host-Http-session';
+export const ORGANIZATION_COOKIE = '__Host-Http-organization';
 export const ANA = 'ana@example.com';
 export const BIA = 'bia@example.com';
 
@@ -86,7 +91,7 @@ export const visibleText = (page: Page, text: string) =>
 // account at the bottom. `header` is the name the tests had for it. By its
 // role: while the dialog that asks for the active organization is open,
 // the shell is hidden from the roles and this finds nothing, which is what
-// `signIn()` waits on.
+// `signInWithForm()` waits on.
 export const sidebar = (page: Page) =>
   page.getByRole('complementary', { name: 'Menu lateral' });
 export const header = sidebar;
@@ -145,17 +150,19 @@ export async function fillLogin(
 }
 
 /**
- * Signs in through the form, from the page the browser is on or `/login`.
- * An account of several organizations gets the dialog that asks for the
- * active one, over every page: it chooses the first, the oldest.
+ * Signs in through the form, from the page the browser is on or `/login`:
+ * for the tests of the login, of the session and of the choice of the active
+ * organization; the others use `signIn()`. An account of several
+ * organizations gets the dialog that asks for the active one, over every
+ * page: it chooses the first, the oldest.
  */
-export async function signIn(page: Page, account: string = ANA) {
+export async function signInWithForm(page: Page, account: string = ANA) {
   if (!new URL(page.url(), 'http://x').pathname.startsWith('/login')) {
     await page.goto('/login');
   }
-  const { memberships } = await readAuth();
+  const memberships = await membershipsOf(account);
   await fillLogin(page, account);
-  if (memberships.filter(({ email }) => email === account).length > 1) {
+  if (memberships.length > 1) {
     await page
       .getByRole('dialog', { name: 'Escolha a organização' })
       .getByRole('button')
@@ -163,6 +170,47 @@ export async function signIn(page: Page, account: string = ANA) {
       .click();
   }
   await expect(header(page)).toContainText(account);
+}
+
+/** The organizations `account` is a member of, the oldest first. */
+const membershipsOf = async (account: string) =>
+  (await readAuth()).memberships.filter(({ email }) => email === account);
+
+/**
+ * Signs in without the form: opens the session in the fake API and gives the
+ * browser the cookies the form leaves, the one of the session and the one of
+ * the active organization, the oldest of the account. Ends in `/account`, as
+ * the form does. The session has no `User-Agent`: a test that reads it uses
+ * `signInWithForm()`.
+ */
+export async function signIn(page: Page, account: string = ANA) {
+  const [{ token }, [oldest]] = await Promise.all([
+    openOtherSession(account),
+    membershipsOf(account),
+  ]);
+  const cookies = [{ name: SESSION_COOKIE, value: token }];
+  if (oldest) {
+    cookies.push({ name: ORGANIZATION_COOKIE, value: oldest.organizationId });
+  }
+  await page.context().addCookies(
+    cookies.map((cookie) => ({
+      ...cookie,
+      // Not `url`: Playwright takes `secure` from it, and `http:` has none.
+      domain: 'localhost',
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax' as const,
+      expires: Math.floor(Date.now() / 1000) + FAKE_SESSION_MAX_AGE,
+    })),
+  );
+  await page.goto('/account');
+  await expect(header(page)).toContainText(account);
+  // The form left a page React had taken over, and this one was just loaded:
+  // the button of the palette shows once it is, and a click works.
+  await expect(
+    sidebar(page).getByRole('button', { name: 'Buscar…' }),
+  ).toBeVisible();
 }
 
 export const sessionCookie = async (context: BrowserContext) =>
@@ -730,10 +778,7 @@ export async function signUpWithoutOrganization(
   account: string = CARLA,
 ) {
   await signUp(page, account);
-  const { memberships } = await readAuth();
-  for (const { organizationId } of memberships.filter(
-    (membership) => membership.email === account,
-  )) {
+  for (const { organizationId } of await membershipsOf(account)) {
     await dropMember(organizationId, account);
   }
   await page.goto('/account');

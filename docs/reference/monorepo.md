@@ -25,7 +25,7 @@ Cada app escuta numa porta padrão própria, para que todos rodem juntos na mesm
 
 - Front na faixa 3xxx, back na faixa 4xxx.
 - Um app novo pega a próxima porta livre da faixa dele.
-- A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host, o do web na `3900`, e os e2e do web sobem o web na `3901` e a API falsa na `4901`.
+- A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host, o do web na `3900`, e os e2e do web sobem, com os 3 workers padrão, o web de `3901` a `3903` e a API falsa de `4901` a `4903`; veja [Testes do web](../web/reference/testes.md#e2e).
 
 ## Comandos da raiz
 
@@ -70,7 +70,7 @@ As tasks são declaradas no `turbo.json` da raiz, e a que só um app tem, no [`t
 - Sem pacote em `packages/`, as dependências entre pacotes (`^build`, `topo`) ainda não têm efeito: um app não depende do outro. Elas já estão declaradas para o primeiro pacote compartilhado.
 - A `generate` só existe no web e depende de `api#openapi`, uma task de outro pacote. A entrada dela é só o `apps/api/openapi.json` (`inputs` com `$TURBO_ROOT$`): mudar o código do web não a refaz.
 - `check-types`, `build` e os testes do web leem o `schema.d.ts` versionado e não dependem de `generate`: ninguém precisa da API construída para construir o web.
-- A `test:e2e` do web roda o Playwright contra o `next start`, e por isso depende do `build` do próprio app. Ela recebe do shell as variáveis `PLAYWRIGHT_*`, além das `TESTCONTAINERS_*` da raiz.
+- A `test:e2e` do web roda o Playwright contra o `next start`, e por isso depende do `build` do próprio app. Ela recebe do shell as variáveis `PLAYWRIGHT_*` e `E2E_*`, além das `TESTCONTAINERS_*` da raiz.
 - `test:int` e `test:e2e` sobem um PostgreSQL em container: o resultado depende de mais do que os arquivos, e por isso nunca vem do cache.
 - O turbo não falha quando nenhum pacote tem o script de uma task: ele termina com sucesso sem rodar nada. Ao renomear um script que é uma task, confira que o nome no `package.json` do app, no `turbo.json`, no script da raiz e no CI é o mesmo.
 - A `openapi` depende do `build` do próprio app, sem `^`, porque o script roda o `dist/`. O `apps/api/openapi.json` é rastreado pelo git e, por isso, também é entrada do `build` e da própria `openapi`: quando o comando regrava um arquivo desatualizado, o hash das duas muda, e o cache só volta na execução seguinte.
@@ -101,7 +101,7 @@ O turbo roda as tasks no modo estrito: a task só recebe as variáveis de ambien
 | Comando | Modo | Consequência |
 |---|---|---|
 | `build`, `lint`, `check-types`, `lint:arch`, `test`, `openapi`, `generate` | Estrito, com cache | Nenhum lê variável do shell. Os testes da API recebem os valores do campo `env` de `apps/api/vitest.config.ts`. |
-| `test:int`, `test:e2e` | Estrito, sem cache | Recebem `TESTCONTAINERS_*` do shell, pelo `passThroughEnv`: é como se configura o Testcontainers (host do Docker, Ryuk). A `test:e2e` do web recebe também `PLAYWRIGHT_*`. |
+| `test:int`, `test:e2e` | Estrito, sem cache | Recebem `TESTCONTAINERS_*` do shell, pelo `passThroughEnv`: é como se configura o Testcontainers (host do Docker, Ryuk). A `test:e2e` do web recebe também `PLAYWRIGHT_*` e `E2E_*`. |
 | `pnpm dev` | Frouxo (`--env-mode=loose`) | Os apps recebem todo o ambiente do shell, além do `apps/api/.env` e do `apps/web/.env.local`. |
 | `db:*`, `db:migrate:release`, `users:promote`, `start:dev`, `web:dev` | Sem turbo | Rodam por `pnpm --filter api` e recebem todo o ambiente do shell. |
 

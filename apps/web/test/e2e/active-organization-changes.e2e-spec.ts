@@ -13,6 +13,7 @@ import {
   invite,
   main,
   openDangerDialog,
+  ORGANIZATION_COOKIE,
   resetAuth,
   setApiState,
   signedOutView,
@@ -34,7 +35,6 @@ test.beforeEach(async () => {
 test.afterAll(() => setApiState('ok'));
 
 const ACME = FAKE_ORGANIZATION.id;
-const ORGANIZATION_COOKIE = '__Host-Http-organization';
 
 const organizationCookie = async (context: BrowserContext) =>
   (await context.cookies()).find(({ name }) => name === ORGANIZATION_COOKIE);

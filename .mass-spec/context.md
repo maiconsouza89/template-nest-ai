@@ -193,6 +193,12 @@
 - O Turborepo entrega o que vem depois de `--` só à task pedida na linha de comando, e não às dependências dela; o hash das dependências muda mesmo assim (documentação do pacote `turbo` 2.11.14, `docs/reference/run.mdx` e `docs/crafting-your-repository/caching.mdx`; conferido num projeto mínimo). O `--dry` mostra o argumento também nas dependências.
 - O `actionlint` da máquina aponta hoje só avisos do shellcheck em `.github/workflows/ci.yml` (`SC2086`, pelo `$AFFECTED` sem aspas de propósito, e `SC2016`). Ele não é um check do repositório.
 
+### `plan`, onda 2 · commit `f420ca5` (spec `008-performance-dos-testes`)
+
+- O Playwright carrega a configuração de novo em cada worker, com `TEST_PARALLEL_INDEX` definida: um `baseURL` e um `process.env.FAKE_API_URL` calculados dela dão a cada worker o seu par de servidores, sem mudar os arquivos de teste (conferido numa configuração mínima com 2 workers, no Playwright 1.66; documentação do Playwright, Parallelism, "Worker index and parallel index").
+- A API falsa já abre uma sessão sem o formulário: `POST /__sessions`, usado por `openOtherSession()` de `apps/web/test/e2e/support.ts`. O `signIn()` é chamado em 50 dos 55 arquivos de e2e do web.
+- `apps/web/src/lib/session/cookie.ts` tem `import 'server-only'`: um teste do Playwright não o importa.
+
 ## Convenções
 
 ### design no Figma · spec `003-tarefas-redesign` (decidido com o usuário antes do `init`, G2 a G4 e G17 a G19 do brief)

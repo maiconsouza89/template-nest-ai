@@ -82,6 +82,11 @@ async function openForm(page: Page, task: CreateTaskOptions): Promise<string> {
   await signIn(page);
   await page.goto(`/tasks/${id}?edit=1`);
   await expect(title(page)).toHaveValue(task.title);
+  // The calendar opens once React has taken the form over. Before that, it
+  // may put the description of the server back in the middle of a `fill()`.
+  await openDueCalendar(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('grid')).toHaveCount(0);
   return id;
 }
 

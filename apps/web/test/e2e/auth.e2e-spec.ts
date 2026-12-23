@@ -19,6 +19,7 @@ import {
   setApiState,
   signedOutView,
   signIn,
+  signInWithForm,
   signOut,
   submit,
 } from './support';
@@ -55,7 +56,7 @@ test('signs in with the right email and password', async ({
 });
 
 test('shows the account, with what the API says about it', async ({ page }) => {
-  await signIn(page);
+  await signInWithForm(page);
 
   const main = page.getByRole('main');
   await expect(main.locator('[data-slot="person-email"]')).toHaveText(ANA);
@@ -242,7 +243,7 @@ test('the IP of the user reaches the API', async ({ page }) => {
   // What the proxy in front of the web sends.
   await page.setExtraHTTPHeaders({ 'X-Forwarded-For': '203.0.113.7' });
 
-  await signIn(page);
+  await signInWithForm(page);
 
   const [login] = await loginRequests();
   expect(login.headers['x-forwarded-for']).toBe('203.0.113.7');

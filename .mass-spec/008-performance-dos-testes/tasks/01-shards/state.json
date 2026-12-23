@@ -1,6 +1,6 @@
 {
   "task": "01-shards",
-  "status": "verified",
+  "status": "merged",
   "round": 1,
   "commits": {
     "1": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d"
