@@ -1,7 +1,10 @@
 {
   "task": "04-limpar-conta",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "a9efbbe9f849803913ba4e5b7367d93d3fd6bd3f"
+  },
+  "proposals": [],
+  "last_return": "Commit a9efbbe9: CA-15, e2e da conta de 70 para 44; tabela de 26 linhas em evidence/removed.md, 39 quebras em breaks/, toda prova que fica falhou com a regra quebrada; src/ que não é teste não mudou. Cinco specs novos no Vitest (abas, formulário do nome, foto, formulário da senha, diálogo de exclusão); no e2e, CA-24, CA-37 e três testes sem JavaScript ganharam asserções. Teste vazio achado e corrigido: 'the tab Profile does not tell to turn JavaScript on' (getByText não acha texto em noscript); armadilha em testes.md. Soma dos testes da área com 1 worker: 114,0 s para 81,8 s. Checks passam (web e2e 582, API 309; test web 1228, API 223; int 108). Em aberto: setSystemRole e endSessionBehind de support.ts sem uso (o plano proibia mudar o arquivo); duas provas da tabela moram em session.e2e-spec.ts e home.e2e-spec.ts e precisam ficar (interessa à 07); a regra das camadas não cita 'o que um componente síncrono mostra em cada estado'. Leu todos os itens."
 }

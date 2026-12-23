@@ -1,0 +1,56 @@
+Regra: o clique numa aba leva à página dela, no navegador
+Quebra em apps/web/src/components/navigation/link-tabs.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/components/navigation/link-tabs.tsx b/apps/web/src/components/navigation/link-tabs.tsx
+index 725ee6c7..b0c8e276 100644
+--- a/apps/web/src/components/navigation/link-tabs.tsx
++++ b/apps/web/src/components/navigation/link-tabs.tsx
+@@ -33,6 +33,7 @@ export function LinkTabs({ label, tabs }: { label: string; tabs: LinkTab[] }) {
+             href={href}
+             aria-current={current ? 'page' : undefined}
+             className={LINK}
++            target="_blank"
+           >
+             {text}
+           </Link>
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g CA-24 --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ [WebServer] node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1330158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:63:1 › CA-24 (005-conta-redesign): the tabs of the area of the account (7.7s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:63:1 › CA-24 (005-conta-redesign): the tabs of the area of the account
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3940/account/security"
+    Received: "http://localhost:3940/account"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+           - unexpected value "http://localhost:3940/account"
+
+
+      89 |   ] as const) {
+      90 |     await tab(page, name).click();
+    > 91 |     await expect(page).toHaveURL(path);
+         |                        ^
+      92 |     await expect(accountHeader(page)).toContainText('Ana Souza');
+      93 |     await expectCurrentTab(page, name);
+      94 |   }
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:91:24
+
+    Error Context: test-results/account-profile.e2e-spec.t-de744--of-the-area-of-the-account-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-de744--of-the-area-of-the-account-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:63:1 › CA-24 (005-conta-redesign): the tabs of the area of the account

@@ -64,24 +64,30 @@
       "branch": "task/008-performance-dos-testes/05-limpar-organizacoes",
       "base": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651",
       "merged": false
+    },
+    "06-limpar-tarefas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/06-limpar-tarefas",
+      "branch": "task/008-performance-dos-testes/06-limpar-tarefas",
+      "base": "10c4ce3d64d11ce2fb211ca9d42fd608a77f48a1",
+      "merged": true
     }
   },
   "in_flight": [
     {
-      "type": "implement",
-      "task": "04-limpar-conta",
-      "round": 1,
-      "head": "b270265ab07ee3377245c0e31fdddfdfe6c25a03",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta/.mass-spec/008-performance-dos-testes/tasks/04-limpar-conta/briefings/implement-round-01.md",
-      "at": "2026-12-23T06:07:03Z"
-    },
-    {
-      "type": "implement",
+      "type": "verify",
       "task": "05-limpar-organizacoes",
       "round": 1,
-      "head": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes/.mass-spec/008-performance-dos-testes/tasks/05-limpar-organizacoes/briefings/implement-round-01.md",
-      "at": "2026-12-23T06:07:03Z"
+      "head": "f9624494309b522d4acfcc2618f81bc3275d7420",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes/.mass-spec/008-performance-dos-testes/tasks/05-limpar-organizacoes/briefings/verify-round-01.md",
+      "at": "2026-12-23T06:52:34Z"
+    },
+    {
+      "type": "verify",
+      "task": "04-limpar-conta",
+      "round": 1,
+      "head": "a9efbbe9f849803913ba4e5b7367d93d3fd6bd3f",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta/.mass-spec/008-performance-dos-testes/tasks/04-limpar-conta/briefings/verify-round-01.md",
+      "at": "2026-12-23T06:54:24Z"
     }
   ],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
@@ -92,15 +98,11 @@
   "next": [
     {
       "task": "04-limpar-conta",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta verifying --summary \"...\""
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta fixing"
     },
     {
       "task": "05-limpar-organizacoes",
-      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes verifying --summary \"...\""
-    },
-    {
-      "task": "06-limpar-tarefas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-limpar-tarefas"
+      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes fixing"
     }
   ]
 }

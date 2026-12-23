@@ -1,0 +1,59 @@
+Regra: as abas Segurança e Zona de perigo têm o título "Sua conta"
+Quebra em apps/web/src/app/(app)/account/danger/page.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/app/(app)/account/danger/page.tsx b/apps/web/src/app/(app)/account/danger/page.tsx
+index 8d3e0bd9..0e36af85 100644
+--- a/apps/web/src/app/(app)/account/danger/page.tsx
++++ b/apps/web/src/app/(app)/account/danger/page.tsx
+@@ -4,7 +4,7 @@ import { AccountDanger } from '@/features/account/deletion/account-danger';
+ 
+ export const instant = false;
+ 
+-export const metadata: Metadata = { title: 'Sua conta' };
++export const metadata: Metadata = { title: 'Outra' };
+ 
+ export default function AccountDangerZonePage({
+   searchParams,
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g 'tells to turn JavaScript on' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 2 tests using 1 worker
+
+(node:1268970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Segurança tells to turn JavaScript on (933ms)
+  ✘  2 [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on (5.5s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected pattern: /Sua conta/
+    Received string:  "Outra"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+           - unexpected value "Outra"
+
+
+      199 |       await expect(accountHeader(page)).toContainText(ANA);
+      200 |       await expectCurrentTab(page, name);
+    > 201 |       await expect(page).toHaveTitle(/Sua conta/);
+          |                          ^
+      202 |       await expect(visibleText(page, NO_SCRIPT)).toBeVisible();
+      203 |     });
+      204 |   }
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:201:26
+
+    Error Context: test-results/account-profile.e2e-spec.t-c2d94-tells-to-turn-JavaScript-on-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-c2d94-tells-to-turn-JavaScript-on-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on
+  1 passed (8.6s)

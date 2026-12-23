@@ -1,0 +1,51 @@
+Regra: com foto, "Alterar foto" abre "Trocar foto" e "Remover"
+Quebra em apps/web/src/features/account/profile/account-photo.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/account-photo.tsx b/apps/web/src/features/account/profile/account-photo.tsx
+index 938eb39c..58da33bb 100644
+--- a/apps/web/src/features/account/profile/account-photo.tsx
++++ b/apps/web/src/features/account/profile/account-photo.tsx
+@@ -21,7 +21,7 @@ export function AccountPhoto({ user }: { user: CurrentUser }) {
+     <ImageUploadBlock
+       kind="photo"
+       avatar={<PersonAvatar person={user} size="xl" />}
+-      imageUrl={user.photoUrl}
++      imageUrl={null}
+       labels={LABELS}
+       upload={uploadPhotoAction}
+       remove={removePhotoAction}
+
+$ pnpm exec vitest run src/features/account/profile/account-photo.spec.tsx -t CA-32   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/account-photo.spec.tsx (3 tests | 1 failed | 2 skipped) 121ms
+   ❯ AccountPhoto (3)
+     × CA-32: with a photo, "Alterar foto", described by the note, opens "Trocar foto" and "Remover" 118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/account-photo.spec.tsx > AccountPhoto > CA-32: with a photo, "Alterar foto", described by the note, opens "Trocar foto" and "Remover"
+AssertionError: expected undefined to be '_r_0_' // Object.is equality
+
+- Expected:
+"_r_0_"
+
++ Received:
+undefined
+
+ ❯ src/features/account/profile/account-photo.spec.tsx:38:70
+     36|       <AccountPhoto user={{ ...ANA, photoUrl: 'http://bucket/ana.webp'…
+     37|     );
+     38|     expect(button('Alterar foto')?.getAttribute('aria-describedby')).t…
+       |                                                                      ^
+     39|       screen.getByText(NOTE).id,
+     40|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  03:15:07
+   Duration  1.21s (import 44%, environment 36%, tests 11%, transform 9%)

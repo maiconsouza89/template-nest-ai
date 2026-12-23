@@ -49,17 +49,21 @@ describe('the actions of the photo', () => {
     });
 
     it.each([
-      [422, 'Use uma imagem JPEG, PNG ou WebP.'],
+      ['CA-35', 422, 'Use uma imagem JPEG, PNG ou WebP.'],
       [
+        'CA-36',
         503,
         'Não foi possível salvar a imagem agora. Tente de novo em instantes.',
       ],
-    ])('tells the %i of the API in the dialog', async (status, error) => {
-      await fake.drive('POST', '/__uploads/next', { status });
+    ])(
+      '%s: tells the %i of the API in the dialog',
+      async (_, status, error) => {
+        await fake.drive('POST', '/__uploads/next', { status });
 
-      expect(await uploadPhotoAction({}, imageForm())).toEqual({ error });
-      expect(redirect).not.toHaveBeenCalled();
-    });
+        expect(await uploadPhotoAction({}, imageForm())).toEqual({ error });
+        expect(redirect).not.toHaveBeenCalled();
+      },
+    );
 
     it('refuses a form without the image, without calling the API', async () => {
       expect(await uploadPhotoAction({}, new FormData())).toEqual({

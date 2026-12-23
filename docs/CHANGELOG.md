@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### 2026-12-23 — Menos testes e2e repetidos na área da conta
+
+Limpeza da conta, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **A área da conta passa de 70 para 44 testes e2e.** Os 26 que saíram repetiam uma regra que outro teste já provava ou passou a provar. Ficam no navegador o caminho feliz de cada ação, um erro por formulário e o que só existe ali, segundo a regra de [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **Cinco componentes da conta ganharam teste no Vitest**: as abas, o formulário do nome, o botão da foto, o formulário da senha e o diálogo de exclusão. Nenhum deles tinha um spec próprio.
+- **Cada regra foi quebrada de propósito no código, e o teste que ficou falhou.** Foi assim que um dos testes retirados se mostrou vazio: o que conferia que a aba Perfil não pede o JavaScript passava também com o aviso na tela. Veja o item **Sem JavaScript, o que chega por streaming fica escondido**, em [Testes do web](web/reference/testes.md#e2e).
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#testes) · [Testes do web](web/reference/testes.md#server-actions)
+
 ### 2026-12-23 — Uma prova por regra nos testes das tarefas
 
 Limpeza das tarefas, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.

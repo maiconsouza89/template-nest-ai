@@ -1,0 +1,59 @@
+Regra: a aba Perfil não pede para ligar o JavaScript
+Quebra em apps/web/src/features/account/account-tab.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/account-tab.tsx b/apps/web/src/features/account/account-tab.tsx
+index ad282b28..433ba35a 100644
+--- a/apps/web/src/features/account/account-tab.tsx
++++ b/apps/web/src/features/account/account-tab.tsx
+@@ -76,7 +76,7 @@ export async function AccountTab({
+         <AccountNotice searchParams={searchParams} />
+         {notices}
+         {/* The tab Profile has no dialog: its form works without it. */}
+-        {tab !== 'profile' && <AccountNoScript />}
++        <AccountNoScript />
+         {children?.(user)}
+       </PageBody>
+     </>
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g 'shows the area, and saves' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1278077) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name (5.6s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Para gerenciar a conta, ligue o JavaScript do navegador.', { exact: true }).visible()
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Para gerenciar a conta, ligue o JavaScript do navegador.', { exact: true }).visible() with timeout 5000ms
+      - waiting for getByText('Para gerenciar a conta, ligue o JavaScript do navegador.', { exact: true }).visible()
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      176 |     // The tab has no dialog: its form works. By the exact text: a search by a
+      177 |     // part of it never looks inside a `<noscript>`, and would always pass.
+    > 178 |     await expect(visibleText(page, NO_SCRIPT)).toHaveCount(0);
+          |                                                ^
+      179 |     // Enabled: without JavaScript nothing would enable it.
+      180 |     await expect(save(page)).toBeEnabled();
+      181 |     await nameField(page).fill('Ana Souza');
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:178:48
+
+    Error Context: test-results/account-profile.e2e-spec.t-016b4-the-area-and-saves-the-name-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-016b4-the-area-and-saves-the-name-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name

@@ -1,0 +1,52 @@
+Regra: a senha vazia é pedida, e a API não é chamada
+Quebra em apps/web/src/features/account/deletion/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/actions.ts b/apps/web/src/features/account/deletion/actions.ts
+index bf85c17d..4df68dec 100644
+--- a/apps/web/src/features/account/deletion/actions.ts
++++ b/apps/web/src/features/account/deletion/actions.ts
+@@ -32,7 +32,6 @@ export async function deleteAccountAction(
+ ): Promise<DeleteAccountState> {
+   // Only what stops a call that cannot work: the password is the API's.
+   const password = textOf(formData, 'password');
+-  if (!password) return { passwordError: DELETE_ACCOUNT_MESSAGES.missing };
+ 
+   const api = await getAuthenticatedApi();
+   if (!api) redirect(loginPath(page));
+
+$ pnpm exec vitest run src/features/account/deletion/actions.spec.ts -t 'asks for the password'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/deletion/actions.spec.ts (7 tests | 1 failed | 6 skipped) 73ms
+   ❯ deleteAccountAction (7)
+     × asks for the password, and does not call the API, without one 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/deletion/actions.spec.ts > deleteAccountAction > asks for the password, and does not call the API, without one
+AssertionError: expected { passwordError: 'Senha incorreta' } to deeply equal { passwordError: 'Informe sua senha' }
+
+- Expected
++ Received
+
+  {
+-   "passwordError": "Informe sua senha",
++   "passwordError": "Senha incorreta",
+  }
+
+ ❯ src/features/account/deletion/actions.spec.ts:79:30
+     77|     await signedIn();
+     78|
+     79|     expect(await submit('')).toEqual({ passwordError: 'Informe sua sen…
+       |                              ^
+     80|     expect(await deletions()).toEqual([]);
+     81|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  03:15:00
+   Duration  416ms (import 39%, transform 30%, tests 27%, worker 4%)

@@ -1,0 +1,50 @@
+Regra: o diálogo abre de novo sem a recusa nem a senha
+Quebra em apps/web/src/components/ui/dialog.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/components/ui/dialog.tsx b/apps/web/src/components/ui/dialog.tsx
+index e4a38c18..2619a5c6 100644
+--- a/apps/web/src/components/ui/dialog.tsx
++++ b/apps/web/src/components/ui/dialog.tsx
+@@ -16,7 +16,7 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
+ }
+ 
+ function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
+-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
++  return <DialogPrimitive.Portal data-slot="dialog-portal" keepMounted {...props} />;
+ }
+ 
+ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
+
+$ pnpm exec vitest run src/features/account/deletion/delete-account.spec.tsx -t 'opens again'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/deletion/delete-account.spec.tsx (5 tests | 1 failed | 4 skipped) 202ms
+   ❯ DeleteAccount (5)
+     × opens again without the refusal nor the password 200ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/deletion/delete-account.spec.tsx > DeleteAccount > opens again without the refusal nor the password
+AssertionError: expected 'outra-senha' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ outra-senha
+
+ ❯ src/features/account/deletion/delete-account.spec.tsx:110:38
+    108|     const dialog = await openDialog();
+    109|
+    110|     expect(passwordOf(dialog).value).toBe('');
+       |                                      ^
+    111|     expect(within(dialog).queryByText('Senha incorreta')).toBeNull();
+    112|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:15:06
+   Duration  1.05s (environment 36%, import 34%, tests 21%, transform 9%, worker 1%)

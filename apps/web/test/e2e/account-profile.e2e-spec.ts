@@ -2,7 +2,6 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   accountMenu,
   ANA,
-  BIA,
   fieldError,
   field,
   fillLogin,
@@ -14,7 +13,6 @@ import {
   requestsTo,
   resetAuth,
   setApiState,
-  setSystemRole,
   signIn,
   signUp,
   storeTheme,
@@ -35,8 +33,6 @@ test.afterAll(() => setApiState('ok'));
 
 const SAVED = 'Perfil salvo';
 const NO_SCRIPT = 'Para gerenciar a conta, ligue o JavaScript do navegador.';
-// Signed up through the form: none of the accounts of the fake API.
-const ANA_SOUZA = 'ana.souza@example.com';
 
 // A `<header>` in `main` is not a landmark: by its tag, the one of the
 // person, not the bar at the top.
@@ -64,13 +60,6 @@ async function expectCurrentTab(page: Page, name: string) {
   }
 }
 
-/** Signs `account` up through the form, then takes its name away. */
-async function signUpWithoutName(page: Page, account: string = ANA_SOUZA) {
-  await signUp(page, account);
-  await nameAccount(account, null);
-  await page.goto('/account');
-}
-
 test('CA-24 (005-conta-redesign): the tabs of the area of the account', async ({
   page,
 }) => {
@@ -93,6 +82,16 @@ test('CA-24 (005-conta-redesign): the tabs of the area of the account', async ({
     'Zona de perigo',
   ]);
   await expectCurrentTab(page, 'Perfil');
+
+  for (const [name, path] of [
+    ['Segurança', '/account/security'],
+    ['Zona de perigo', '/account/danger'],
+  ] as const) {
+    await tab(page, name).click();
+    await expect(page).toHaveURL(path);
+    await expect(accountHeader(page)).toContainText('Ana Souza');
+    await expectCurrentTab(page, name);
+  }
 });
 
 test('CA-25 (005-conta-redesign): saves the name in the tab Profile', async ({
@@ -119,67 +118,6 @@ test('CA-25 (005-conta-redesign): saves the name in the tab Profile', async ({
   await expect(greeting(page)).toHaveText('Olá, Ana!');
 });
 
-test('CA-26 (005-conta-redesign): the account without a name', async ({
-  page,
-}) => {
-  await signUpWithoutName(page);
-
-  await expect(accountHeader(page)).toContainText('Sem nome');
-  await expect(accountHeader(page)).toContainText(ANA_SOUZA);
-  await expect(accountHeader(page).locator('[data-slot="avatar"]')).toHaveText(
-    'AN',
-  );
-  await expect(accountMenu(page)).toHaveAccessibleName(
-    `Menu da conta: Sem nome ${ANA_SOUZA}`,
-  );
-  await expect(accountMenu(page).locator('[data-slot="avatar"]')).toHaveText(
-    'AN',
-  );
-  await expect(nameField(page)).toHaveValue('');
-  await expect(save(page)).toBeDisabled();
-  await nameField(page).fill('Ana');
-  await expect(save(page)).toBeEnabled();
-  await nameField(page).fill('');
-  await expect(save(page)).toBeDisabled();
-
-  await page.goto('/');
-  await expect(greeting(page)).toHaveText('Olá!');
-});
-
-test('CA-28 (005-conta-redesign): the role in the system in the tab Profile', async ({
-  page,
-}) => {
-  await setSystemRole(ANA, 'admin');
-  await signIn(page, ANA);
-  await page.goto('/account');
-  await expect(
-    accountHeader(page).getByText('Administrador do sistema', { exact: true }),
-  ).toBeVisible();
-
-  await page.context().clearCookies();
-  await signIn(page, BIA);
-  await page.goto('/account');
-  await expect(accountHeader(page)).toContainText(BIA);
-  await expect(main(page).getByText('Administrador do sistema')).toHaveCount(0);
-  await expect(main(page).getByText('Administrador')).toHaveCount(0);
-  await expect(main(page).getByText('Usuário')).toHaveCount(0);
-  await expect(main(page).getByText('Papel')).toHaveCount(0);
-});
-
-test('shows the email only to read, and when the account was created', async ({
-  page,
-}) => {
-  await signIn(page);
-  await page.goto('/account');
-
-  await expect(field(page, 'Email')).toHaveValue(ANA);
-  await expect(field(page, 'Email')).toBeDisabled();
-  await expect(
-    visibleText(page, 'Ainda não é possível trocar o email.'),
-  ).toBeVisible();
-  await expect(visibleText(page, 'Conta criada em 01/12/2026')).toBeVisible();
-});
-
 test('marks an email that is still to be verified, by the email of the header', async ({
   page,
 }) => {
@@ -196,87 +134,40 @@ test('marks an email that is still to be verified, by the email of the header', 
   ).toBeVisible();
 });
 
-for (const [what, name] of [
-  ['an empty name', ''],
-  ['a name of spaces alone', '   '],
-] as const) {
-  test(`asks for the name, and saves nothing, for ${what}`, async ({
-    page,
-  }) => {
-    await nameAccount(ANA, 'Ana Souza');
-    await signIn(page);
-    await page.goto('/account');
-
-    await nameField(page).fill(name);
-    await save(page).click();
-
-    await expect(fieldError(page, 'Nome')).toHaveText('Informe o seu nome');
-    await expect(formAlert(page)).toContainText(
-      'Corrija o campo para salvar o perfil',
-    );
-    await expect(visibleText(page, SAVED)).toHaveCount(0);
-    expect(
-      (await requestsTo('/api/v1/users/me')).filter(
-        ({ method }) => method === 'PATCH',
-      ),
-    ).toEqual([]);
-    await page.reload();
-    await expect(accountHeader(page)).toContainText('Ana Souza');
-  });
-}
-
-test('shows the refusal of the API for a name over 100 characters', async ({
+test('asks for the name, and saves nothing, for a name of spaces alone', async ({
   page,
 }) => {
+  await nameAccount(ANA, 'Ana Souza');
   await signIn(page);
   await page.goto('/account');
-  // The attribute stops what is typed at 100: past it, only by the DOM.
-  await expect(nameField(page)).toHaveAttribute('maxlength', '100');
-  await nameField(page).evaluate((input: HTMLInputElement) => {
-    input.removeAttribute('maxlength');
-  });
 
-  await nameField(page).fill('a'.repeat(101));
+  await nameField(page).fill('   ');
   await save(page).click();
 
-  await expect(fieldError(page, 'Nome')).toHaveText(
-    'Use um nome de 1 a 100 caracteres',
+  await expect(fieldError(page, 'Nome')).toHaveText('Informe o seu nome');
+  await expect(formAlert(page)).toContainText(
+    'Corrija o campo para salvar o perfil',
   );
   await expect(visibleText(page, SAVED)).toHaveCount(0);
+  expect(
+    (await requestsTo('/api/v1/users/me')).filter(
+      ({ method }) => method === 'PATCH',
+    ),
+  ).toEqual([]);
+  await page.reload();
+  await expect(accountHeader(page)).toContainText('Ana Souza');
 });
 
-test.describe('the tabs Security and Danger zone', () => {
-  for (const [path, name] of [
-    ['/account/security', 'Segurança'],
-    ['/account/danger', 'Zona de perigo'],
-  ] as const) {
-    test(`${name} has the header and the tabs, marked`, async ({ page }) => {
-      await nameAccount(ANA, 'Ana Souza');
-      await signIn(page);
-      await page.goto('/account');
+test('/account/security goes to the login without a session, and back', async ({
+  page,
+}) => {
+  await page.goto('/account/security');
+  await expect(page).toHaveURL('/login?next=%2Faccount%2Fsecurity');
 
-      await tab(page, name).click();
+  await fillLogin(page, ANA);
 
-      await expect(page).toHaveURL(path);
-      await expect(accountHeader(page)).toContainText('Ana Souza');
-      await expectCurrentTab(page, name);
-      await expect(page).toHaveTitle(/Sua conta/);
-    });
-  }
-
-  for (const path of ['/account', '/account/security', '/account/danger']) {
-    test(`${path} goes to the login without a session, and back`, async ({
-      page,
-    }) => {
-      await page.goto(path);
-      await expect(page).toHaveURL(`/login?next=${encodeURIComponent(path)}`);
-
-      await fillLogin(page, ANA);
-
-      await expect(page).toHaveURL(path);
-      await expect(tabs(page)).toBeVisible();
-    });
-  }
+  await expect(page).toHaveURL('/account/security');
+  await expect(tabs(page)).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
@@ -290,6 +181,11 @@ test.describe('without JavaScript', () => {
 
     await expect(accountHeader(page)).toContainText('Sem nome');
     await expectCurrentTab(page, 'Perfil');
+    await expect(field(page, 'Email')).toHaveValue(ANA);
+    await expect(visibleText(page, 'Conta criada em 01/12/2026')).toBeVisible();
+    // The tab has no dialog: its form works. By the exact text: a search by a
+    // part of it never looks inside a `<noscript>`, and would always pass.
+    await expect(visibleText(page, NO_SCRIPT)).toHaveCount(0);
     // Enabled: without JavaScript nothing would enable it.
     await expect(save(page)).toBeEnabled();
     await nameField(page).fill('Ana Souza');
@@ -313,19 +209,10 @@ test.describe('without JavaScript', () => {
 
       await expect(accountHeader(page)).toContainText(ANA);
       await expectCurrentTab(page, name);
+      await expect(page).toHaveTitle(/Sua conta/);
       await expect(visibleText(page, NO_SCRIPT)).toBeVisible();
     });
   }
-
-  test('the tab Profile does not tell to turn JavaScript on', async ({
-    page,
-  }) => {
-    await page.goto('/login');
-    await fillLogin(page, ANA);
-    await expect(page).toHaveURL('/account');
-
-    await expect(page.getByText(NO_SCRIPT)).toHaveCount(0);
-  });
 });
 
 /** Whether the text of `line` does not fit, and is cut. */

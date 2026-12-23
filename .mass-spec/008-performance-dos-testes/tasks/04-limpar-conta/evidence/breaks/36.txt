@@ -1,0 +1,55 @@
+Regra: uma sessão que já terminou é dita encerrada
+Quebra em apps/web/src/features/account/sessions/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/sessions/actions.ts b/apps/web/src/features/account/sessions/actions.ts
+index 56704d9b..151a79df 100644
+--- a/apps/web/src/features/account/sessions/actions.ts
++++ b/apps/web/src/features/account/sessions/actions.ts
+@@ -42,7 +42,7 @@ export async function endSessionAction(
+   if (!api) redirect(loginPath(page));
+   const answer = await endSession(api, sessionId);
+   if (answer.status === 401) await endRefusedSession(page);
+-  if (answer.ok || problemCode(answer.problem) === 'session_not_found') {
++  if (answer.ok) {
+     redirectToAccount(SESSION_ENDED_PATH);
+   }
+   return { formError: problemMessage(answer.problem) };
+
+$ pnpm exec vitest run src/features/account/sessions/actions.spec.ts -t 'already ended'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/sessions/actions.spec.ts (9 tests | 1 failed | 8 skipped) 68ms
+   ❯ the actions of the sessions (9)
+     ❯ endSessionAction (6)
+       × tells a session that already ended as ended 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/sessions/actions.spec.ts > the actions of the sessions > endSessionAction > tells a session that already ended as ended
+AssertionError: promise resolved "{ formError: 'Algo deu errado. Tente…' }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Algo deu errado. Tente de novo.",
+  }
+
+ ❯ src/features/account/sessions/actions.spec.ts:71:8
+     69|       await expect(
+     70|         endSessionAction(INITIAL_ACCOUNT_DIALOG_STATE, sessionForm(id)…
+     71|       ).rejects.toBe(REDIRECTED);
+       |        ^
+     72|
+     73|       expect(redirect).toHaveBeenCalledWith(SESSION_ENDED_PATH);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  03:15:34
+   Duration  545ms (import 61%, transform 21%, tests 16%, worker 2%)

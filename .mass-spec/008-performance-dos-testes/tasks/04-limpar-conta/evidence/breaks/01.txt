@@ -1,0 +1,47 @@
+Regra: sem organização que vá junto, o diálogo não tem lista
+Quebra em apps/web/src/features/account/deletion/delete-account.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/delete-account.tsx b/apps/web/src/features/account/deletion/delete-account.tsx
+index 8cad1809..bfedb382 100644
+--- a/apps/web/src/features/account/deletion/delete-account.tsx
++++ b/apps/web/src/features/account/deletion/delete-account.tsx
+@@ -29,7 +29,6 @@ function OrganizationsToDelete({
+ }: {
+   organizations: PreviewOrganization[];
+ }) {
+-  if (organizations.length === 0) return null;
+   return (
+     <div className="flex flex-col gap-2 text-sm wrap-anywhere">
+       <p>
+
+$ pnpm exec vitest run src/features/account/deletion/delete-account.spec.tsx -t 'has no list'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/deletion/delete-account.spec.tsx (5 tests | 1 failed | 4 skipped) 197ms
+   ❯ DeleteAccount (5)
+     × has no list when no organization goes with the account 192ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/deletion/delete-account.spec.tsx > DeleteAccount > has no list when no organization goes with the account
+AssertionError: expected 'Excluir a sua conta?A sua conta e os …' not to contain 'Estas organizações, em que você é o ú…'
+
+Expected: "Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas:"
+Received: "Excluir a sua conta?A sua conta e os dados dela serão apagados para sempre. Não dá para desfazer.Estas organizações, em que você é o único membro, serão excluídas junto, com as tarefas delas:SenhaVoltarExcluir contaFechar"
+
+ ❯ src/features/account/deletion/delete-account.spec.tsx:60:36
+     58|
+     59|     expect(passwordOf(dialog)).toBeDefined();
+     60|     expect(dialog.textContent).not.toContain(TO_DELETE);
+       |                                    ^
+     61|     expect(within(dialog).queryByRole('list')).toBeNull();
+     62|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:14:58
+   Duration  1.50s (environment 39%, import 34%, tests 15%, transform 12%, worker 1%)

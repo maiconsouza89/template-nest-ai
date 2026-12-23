@@ -1,0 +1,49 @@
+Regra: sem nome, o cabeçalho diz "Sem nome", nunca o email
+Quebra em apps/web/src/components/identity/person-account.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/components/identity/person-account.ts b/apps/web/src/components/identity/person-account.ts
+index 961c24f4..5cb5b96a 100644
+--- a/apps/web/src/components/identity/person-account.ts
++++ b/apps/web/src/components/identity/person-account.ts
+@@ -15,4 +15,5 @@ export const DELETED_ACCOUNT = 'Conta excluída';
+  * The name of a person as the pages show it: "Sem nome" without one, never
+  * the email in its place.
+  */
+-export const personName = ({ name }: PersonAccount) => name ?? 'Sem nome';
++export const personName = ({ name, email }: PersonAccount) =>
++  name ?? email;
+
+$ pnpm exec vitest run src/features/account/account-header.spec.tsx -t 'Sem nome'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/account-header.spec.tsx (6 tests | 1 failed | 5 skipped) 65ms
+   ❯ AccountHeader (6)
+     × shows "Sem nome" for an account without a name, in gray, never the email 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/account-header.spec.tsx > AccountHeader > shows "Sem nome" for an account without a name, in gray, never the email
+TestingLibraryElementError: Unable to find an element with the text: Sem nome. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/account-header.spec.tsx:57:19
+     55|     renderHeader({ ...ANA, email: 'ana.souza@example.com', name: null …
+     56|
+     57|     expect(screen.getByText('Sem nome').className).toContain(
+       |                   ^
+     58|       'text-muted-foreground',
+     59|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  03:15:14
+   Duration  1.13s (environment 68%, import 16%, transform 8%, tests 7%, worker 1%)
