@@ -1,0 +1,56 @@
+# Quebra 28
+
+diff --git a/apps/web/src/features/auth/email-verification/actions.ts b/apps/web/src/features/auth/email-verification/actions.ts
+index 3abcc936..b75c3461 100644
+--- a/apps/web/src/features/auth/email-verification/actions.ts
++++ b/apps/web/src/features/auth/email-verification/actions.ts
+@@ -78,7 +78,7 @@ export async function verifyEmail(
+       'invalid_email_verification_token',
+     )
+       ? invalid
+-      : { status: 'failed', message: problemMessage(answer.problem) };
++      : invalid;
+   }
+   // The link was of the account of the session: the page it goes to tells
+   // the rest.
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/email-verification/actions.spec.ts (15 tests | 1 failed) 137ms
+   ❯ CA-21: the actions of the verification of the email (15)
+     ❯ verifyEmail (10)
+       × tells when the API does not answer 10ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:35:28
+   Duration  347ms (tests 54%, import 32%, transform 13%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells when the API does not answer
+AssertionError: expected { status: 'invalid', account: 'none' } to deeply equal { status: 'failed', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Algo deu errado. Tente de novo.",
+-   "status": "failed",
++   "account": "none",
++   "status": "invalid",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:160:38
+    158|       fake.setState('offline');
+    159|
+    160|       await expect(verify('a-token')).resolves.toEqual({
+       |                                      ^
+    161|         status: 'failed',
+    162|         message: GENERIC_ERROR,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { FAKE_SESSION_MAX_AGE } from '../fake-api';
 import {
   ANA,
   endSessions,
@@ -23,18 +22,6 @@ test.beforeEach(async () => {
 });
 
 test.afterAll(() => setApiState('ok'));
-
-test('the cookie lasts as long as the session in the API at most', async ({
-  page,
-  context,
-}) => {
-  await signInWithForm(page);
-
-  const cookie = await sessionCookie(context);
-  const now = Date.now() / 1000;
-  expect(cookie?.expires).toBeGreaterThan(now + FAKE_SESSION_MAX_AGE - 60);
-  expect(cookie?.expires).toBeLessThan(now + FAKE_SESSION_MAX_AGE + 60);
-});
 
 test('the server of the web sends the session to the API as its cookie, and no header of the browser', async ({
   page,

@@ -2,7 +2,7 @@
   "spec": "008-performance-dos-testes",
   "title": "Performance dos testes",
   "phase": "implement",
-  "wave": 4,
+  "wave": 5,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/008-performance-dos-testes",
@@ -32,6 +32,10 @@
     "wave-4": {
       "question": "Q-023",
       "at": "2026-12-23T06:07:02Z"
+    },
+    "wave-5": {
+      "question": "Q-024",
+      "at": "2026-12-23T07:44:46Z"
     }
   },
   "tasks": {
@@ -63,7 +67,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes",
       "branch": "task/008-performance-dos-testes/05-limpar-organizacoes",
       "base": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651",
-      "merged": false
+      "merged": true
     },
     "06-limpar-tarefas": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/06-limpar-tarefas",
@@ -75,13 +79,13 @@
   "in_flight": [],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
   "baseline": {
-    "head": "4f4c00f783faeba0ec468312b46958504f266435",
+    "head": "d7d785fb948b8730c03ec17a31a99dd5bb2085de",
     "files": {}
   },
   "next": [
     {
-      "task": "05-limpar-organizacoes",
-      "do": "Fazer o merge de task/008-performance-dos-testes/05-limpar-organizacoes em spec/008-performance-dos-testes seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes merged"
+      "task": "07-limpar-autenticacao",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-limpar-autenticacao"
     }
   ]
 }

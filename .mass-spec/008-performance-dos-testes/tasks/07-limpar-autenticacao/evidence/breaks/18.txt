@@ -1,0 +1,85 @@
+# Quebra 18
+
+diff --git a/apps/web/src/features/auth/register/actions.ts b/apps/web/src/features/auth/register/actions.ts
+index 63384683..e52e7d4e 100644
+--- a/apps/web/src/features/auth/register/actions.ts
++++ b/apps/web/src/features/auth/register/actions.ts
+@@ -77,7 +77,7 @@ async function signUp(
+   if (!signedIn.ok) {
+     // The limit of the login, or the API went down in between.
+     await signOut();
+-    redirect(REGISTERED_LOGIN_PATH);
++    redirect('/login');
+   }
+   return { sessionToken: signedIn.data.token };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 2 failed) 149ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ register (8)
+       × goes to the login, telling the account was created, when only the sign-in fails 15ms
+     ❯ registerFromInvitation (10)
+       × goes to the login, telling the account was created, when only the sign-in fails 6ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  05:35:20
+   Duration  384ms (tests 52%, import 32%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > register > goes to the login, telling the account was created, when only the sign-in fails
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '/login?notice=registered' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/login?notice=registered",
++   "/login",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/auth/register/actions.spec.ts:122:24
+    120|       await expect(submit()).rejects.toBe(REDIRECTED);
+    121|
+    122|       expect(redirect).toHaveBeenCalledExactlyOnceWith(REGISTERED_LOGI…
+       |                        ^
+    123|       // The account exists, and the session of before is over.
+    124|       const { emails, sessions } = await report();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > registerFromInvitation > goes to the login, telling the account was created, when only the sign-in fails
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '/login?notice=registered' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/login?notice=registered",
++   "/login",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/auth/register/actions.spec.ts:232:24
+    230|       await expect(submit({ invitationToken })).rejects.toBe(REDIRECTE…
+    231|
+    232|       expect(redirect).toHaveBeenCalledExactlyOnceWith(REGISTERED_LOGI…
+       |                        ^
+    233|     });
+    234|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

@@ -1,0 +1,55 @@
+# Quebra 09
+
+diff --git a/apps/web/src/lib/session/sign-out.ts b/apps/web/src/lib/session/sign-out.ts
+index 570eac27..f880b8f7 100644
+--- a/apps/web/src/lib/session/sign-out.ts
++++ b/apps/web/src/lib/session/sign-out.ts
+@@ -17,7 +17,8 @@ export async function signOut(): Promise<void> {
+     await api?.POST('/api/v1/auth/logout', {
+       signal: AbortSignal.timeout(TIMEOUT_MS),
+     });
+-  } catch {
++  } catch (error) {
++    if (error) throw error;
+     // The API did not answer: nothing else to do here.
+   }
+   await deleteSession();
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/user-menu/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/user-menu/actions.spec.ts (2 tests | 1 failed) 55ms
+   ❯ CA-21: logout (2)
+     × signs out of the browser even when the API does not answer 14ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:13
+   Duration  269ms (import 47%, tests 32%, transform 18%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/user-menu/actions.spec.ts > CA-21: logout > signs out of the browser even when the API does not answer
+AssertionError: expected TypeError: fetch failed to be Error: NEXT_REDIRECT // Object.is equality
+
+- Expected
++ Received
+
+- Error {
+-   "message": "NEXT_REDIRECT",
++ TypeError {
++   "message": "fetch failed",
+  }
+
+ ❯ src/features/auth/user-menu/actions.spec.ts:63:27
+     61|     fake.setState('offline');
+     62|
+     63|     await expect(logout()).rejects.toBe(REDIRECTED);
+       |                           ^
+     64|
+     65|     expect(await sessions()).toEqual([{ email: ANA, ended: false }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

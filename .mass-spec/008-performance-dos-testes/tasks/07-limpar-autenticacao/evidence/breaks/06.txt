@@ -1,0 +1,83 @@
+# Quebra 06
+
+diff --git a/apps/web/src/features/auth/login/actions.ts b/apps/web/src/features/auth/login/actions.ts
+index 91451712..04c19187 100644
+--- a/apps/web/src/features/auth/login/actions.ts
++++ b/apps/web/src/features/auth/login/actions.ts
+@@ -58,7 +58,7 @@ export async function login(
+ 
+   // The cookie of the active organization may be of another session.
+   await resetActiveOrganization();
+-  redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
++  redirect('/account');
+ }
+ 
+ /**
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/login/actions.spec.ts (13 tests | 2 failed) 93ms
+   ❯ CA-21: login (13)
+     × goes to the next of the form 10ms
+     × goes to the next of the page the form came from, without one in the form 5ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  05:35:12
+   Duration  299ms (tests 46%, import 38%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > goes to the next of the form
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '/tasks?page=2' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/tasks?page=2",
++   "/account",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/auth/login/actions.spec.ts:105:22
+    103|     );
+    104|
+    105|     expect(redirect).toHaveBeenCalledExactlyOnceWith('/tasks?page=2');
+       |                      ^
+    106|   });
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > goes to the next of the page the form came from, without one in the form
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '/tasks' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/tasks",
++   "/account",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/auth/login/actions.spec.ts:113:22
+    111|     await expect(submit(OF_ANA)).rejects.toBe(REDIRECTED);
+    112|
+    113|     expect(redirect).toHaveBeenCalledExactlyOnceWith('/tasks');
+       |                      ^
+    114|   });
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

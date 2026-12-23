@@ -1,0 +1,104 @@
+# Quebra 01
+
+diff --git a/apps/web/src/features/account/account-header.tsx b/apps/web/src/features/account/account-header.tsx
+index 6cf343b9..869e02f7 100644
+--- a/apps/web/src/features/account/account-header.tsx
++++ b/apps/web/src/features/account/account-header.tsx
+@@ -42,7 +42,7 @@ export function AccountHeader({
+           data-slot="person-email"
+           className="truncate text-sm text-muted-foreground"
+         >
+-          {user.email}
++          {user.id}
+         </span>
+         {!user.emailVerified && (
+           <Badge variant="outline">Email não verificado</Badge>
+
+# Prova: pnpm --filter web exec vitest run src/features/account/account-header.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/account-header.spec.tsx (6 tests | 1 failed) 84ms
+   ❯ AccountHeader (6)
+     × shows the name, the email and the avatar, and no role of a user 64ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  05:35:07
+   Duration  619ms (environment 65%, tests 16%, import 16%, transform 3%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/account-header.spec.tsx > AccountHeader > shows the name, the email and the avatar, and no role of a user
+TestingLibraryElementError: Unable to find an element with the text: ana@example.com. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <header
+      class="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto_auto_1fr] gap-x-4"
+    >
+      <div
+        class="relative col-start-1 row-span-4 row-start-1 flex self-center"
+      >
+        <span
+          aria-hidden="true"
+          class="group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xl]:size-16 dark:after:mix-blend-lighten"
+          data-size="xl"
+          data-slot="avatar"
+        >
+          <span
+            class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs group-data-[size=xl]/avatar:text-xl group-data-[size=xl]/avatar:font-semibold"
+            data-slot="avatar-fallback"
+          >
+            AS
+          </span>
+        </span>
+      </div>
+      <div
+        class="col-start-2 row-start-2 flex min-w-0 flex-col"
+      >
+        <h1
+          class="sr-only"
+        >
+          Sua conta
+        </h1>
+        <span
+          class="flex min-w-0 items-center gap-2"
+        >
+          <span
+            class="truncate text-2xl leading-8 font-semibold"
+            data-slot="person-name"
+          >
+            Ana Souza
+          </span>
+        </span>
+        <span
+          class="flex min-w-0 items-center gap-2"
+        >
+          <span
+            class="truncate text-sm text-muted-foreground"
+            data-slot="person-email"
+          >
+            0198c0de-0000-7000-8000-000000000001
+          </span>
+        </span>
+      </div>
+    </header>
+  </div>
+</body>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/account-header.spec.tsx:28:19
+     26|     expect(screen.getByRole('heading', { name: 'Sua conta' })).toBeDef…
+     27|     expect(screen.getByText('Ana Souza')).toBeDefined();
+     28|     expect(screen.getByText('ana@example.com')).toBeDefined();
+       |                   ^
+     29|     expect(screen.getByText('AS')).toBeDefined();
+     30|     expect(screen.queryByText('Administrador do sistema')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

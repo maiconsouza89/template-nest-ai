@@ -1,0 +1,78 @@
+# Quebra 22
+
+diff --git a/apps/web/src/features/auth/email-verification/actions.ts b/apps/web/src/features/auth/email-verification/actions.ts
+index 3abcc936..9658d250 100644
+--- a/apps/web/src/features/auth/email-verification/actions.ts
++++ b/apps/web/src/features/auth/email-verification/actions.ts
+@@ -85,7 +85,7 @@ export async function verifyEmail(
+   if (wasVerified === false && (await isSessionEmailVerified())) {
+     redirect(await afterEmailVerifiedPath());
+   }
+-  return { status: 'verified', signedIn: wasVerified !== null };
++  return { status: 'verified', signedIn: wasVerified === null };
+ }
+ 
+ /**
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/email-verification/actions.spec.ts (15 tests | 2 failed) 136ms
+   ❯ CA-21: the actions of the verification of the email (15)
+     ❯ verifyEmail (10)
+       × tells the email is confirmed, and there is no session 11ms
+       × tells the same with a session of another account, which stays unverified 11ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  05:35:23
+   Duration  344ms (tests 54%, import 32%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells the email is confirmed, and there is no session
+AssertionError: expected { status: 'verified', signedIn: true } to deeply equal { status: 'verified', signedIn: false }
+
+- Expected
++ Received
+
+  {
+-   "signedIn": false,
++   "signedIn": true,
+    "status": "verified",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:95:46
+     93|
+     94|     it('tells the email is confirmed, and there is no session', async …
+     95|       await expect(verify(await linkOf(ANA))).resolves.toEqual({
+       |                                              ^
+     96|         status: 'verified',
+     97|         signedIn: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells the same with a session of another account, which stays unverified
+AssertionError: expected { status: 'verified', signedIn: false } to deeply equal { status: 'verified', signedIn: true }
+
+- Expected
++ Received
+
+  {
+-   "signedIn": true,
++   "signedIn": false,
+    "status": "verified",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:106:34
+    104|       session = await fake.signIn(BIA);
+    105|
+    106|       await expect(verify(token)).resolves.toEqual({
+       |                                  ^
+    107|         status: 'verified',
+    108|         signedIn: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

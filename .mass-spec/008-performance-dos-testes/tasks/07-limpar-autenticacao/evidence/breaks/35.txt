@@ -1,0 +1,56 @@
+# Quebra 35
+
+diff --git a/apps/web/src/features/auth/password-reset/forgot-password-form.tsx b/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
+index 35147764..695909b4 100644
+--- a/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
++++ b/apps/web/src/features/auth/password-reset/forgot-password-form.tsx
+@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
+     <form action={formAction} onSubmit={handleSubmit} noValidate>
+       <FieldGroup>
+         {/* Not next to the errors of a new attempt the browser stopped. */}
+-        {state.sent && alertLinks.length === 0 && (
++        {state.sent && (
+           <Alert role="status">
+             <CircleCheckIcon />
+             <AlertTitle>
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/forgot-password-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/password-reset/forgot-password-form.spec.tsx (2 tests | 1 failed) 106ms
+   ❯ ForgotPasswordForm (2)
+     × hides the alert of the link sent on a new attempt with an invalid email 33ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:34
+   Duration  787ms (environment 47%, import 31%, tests 15%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/password-reset/forgot-password-form.spec.tsx > ForgotPasswordForm > hides the alert of the link sent on a new attempt with an invalid email
+AssertionError: expected <div data-slot="alert-title" …(1)></div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"
+  data-slot="alert-title"
+>
+  Se houver uma conta com esse email, enviamos um link para redefinir a senha
+</div>
+
+ ❯ src/features/auth/password-reset/forgot-password-form.spec.tsx:48:38
+     46|
+     47|     expect(error()).toBe('Informe um email válido');
+     48|     expect(screen.queryByText(SENT)).toBeNull();
+       |                                      ^
+     49|     expect(requestPasswordReset).toHaveBeenCalledTimes(1);
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,67 @@
+# Quebra 44
+
+diff --git a/apps/web/src/features/auth/password-reset/reset-password-form.tsx b/apps/web/src/features/auth/password-reset/reset-password-form.tsx
+index 0c0c4c2b..c9bb6357 100644
+--- a/apps/web/src/features/auth/password-reset/reset-password-form.tsx
++++ b/apps/web/src/features/auth/password-reset/reset-password-form.tsx
+@@ -41,7 +41,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
+         <AlertDescription>
+           <p>
+             O link já foi usado, venceu ou foi trocado por um mais novo.{' '}
+-            <Link href="/forgot-password">Pedir outro link</Link>
++            <Link href="/login">Pedir outro link</Link>
+           </p>
+         </AlertDescription>
+       </Alert>
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/reset-password-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/password-reset/reset-password-form.spec.tsx (3 tests | 2 failed) 116ms
+   ❯ ResetPasswordForm (3)
+     × tells a link with no token is of no use at once 22ms
+     × tells a link the API refused is of no use, and leads to another 26ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  05:35:41
+   Duration  836ms (environment 47%, import 29%, tests 16%, transform 8%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/password-reset/reset-password-form.spec.tsx > ResetPasswordForm > tells a link with no token is of no use at once
+AssertionError: expected '/login' to be '/forgot-password' // Object.is equality
+
+Expected: "/forgot-password"
+Received: "/login"
+
+ ❯ expectOfNoUse src/features/auth/password-reset/reset-password-form.spec.tsx:22:5
+     20|   expect(
+     21|     screen.getByRole('link', { name: 'Pedir outro link' }).getAttribut…
+     22|   ).toBe('/forgot-password');
+       |     ^
+     23|   expect(submitButton()).toBeNull();
+     24| }
+ ❯ src/features/auth/password-reset/reset-password-form.spec.tsx:45:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/auth/password-reset/reset-password-form.spec.tsx > ResetPasswordForm > tells a link the API refused is of no use, and leads to another
+AssertionError: expected '/login' to be '/forgot-password' // Object.is equality
+
+Expected: "/forgot-password"
+Received: "/login"
+
+ ❯ expectOfNoUse src/features/auth/password-reset/reset-password-form.spec.tsx:22:5
+     20|   expect(
+     21|     screen.getByRole('link', { name: 'Pedir outro link' }).getAttribut…
+     22|   ).toBe('/forgot-password');
+       |     ^
+     23|   expect(submitButton()).toBeNull();
+     24| }
+ ❯ src/features/auth/password-reset/reset-password-form.spec.tsx:60:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

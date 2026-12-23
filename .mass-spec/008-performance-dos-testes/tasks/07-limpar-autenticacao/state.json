@@ -1,7 +1,12 @@
 {
   "task": "07-limpar-autenticacao",
-  "status": "contracted",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 2,
+  "commits": {
+    "1": "81d9eb8d7cdd49782c919097a3997141ea57498d",
+    "2": "331fd730ae8ae2e10ec97629b6f5ddab0fbc21ed"
+  },
+  "proposals": [],
+  "last_return": "Rodada 2, commit 331fd730: achado 1 (CA-20) resolvido com o caso 'keeps the name after a refusal of the API' em invitation-register-form.spec.tsx (falha sem o defaultValue, evidence/breaks/56.txt; removed.md e inventory.md atualizados). Achado 2 (CA-21): quatro casos em onboarding/steps/actions.spec.ts (404 ao renomear, 404 ao convidar, 400 de um email, 401 no POST da tarefa); cada um falhou com a sua quebra, saídas não guardadas em evidence/. Código de produção igual. Checks passam (web test 1416, e2e 459; API 223/309; int 108). Desvio: o 401 vem da API falsa com a sessão revogada depois da leitura da organização. Ajustou uma linha em testes.md e uma em paginas-de-conta.md.",
+  "accepted_by": "Q-07-003"
 }

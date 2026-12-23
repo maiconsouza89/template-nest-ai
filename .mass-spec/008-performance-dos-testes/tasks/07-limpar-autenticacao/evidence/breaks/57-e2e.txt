@@ -1,0 +1,74 @@
+# Quebra 57-e2e
+
+diff --git a/apps/web/src/lib/session/end-session.ts b/apps/web/src/lib/session/end-session.ts
+index a1520c8d..ee53ff27 100644
+--- a/apps/web/src/lib/session/end-session.ts
++++ b/apps/web/src/lib/session/end-session.ts
+@@ -14,6 +14,5 @@ export async function dropRefusedSession(): Promise<boolean> {
+   const token = await getSessionToken();
+   if (!token) return false;
+   if (await fetchUser(token)) return true;
+-  await deleteSession();
+   return false;
+ }
+
+# Prova: rm -rf apps/web/.next && pnpm --filter web build && pnpm --filter web exec playwright test session.e2e-spec.ts -g 'a\ session\ the\ API\ ended\ sends\ a\ closed\ page\ to\ the\ login,\ and\ drops\ the\ cookie' --reporter=list
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie (5.7s)
+
+
+  1) [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3970/login?next=%2Faccount"
+    Received: "http://localhost:3970/account"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+        - unexpected value "http://localhost:3970/account"
+        - waiting for "http://localhost:3970/session/end?next=%2Faccount" navigation to finish...
+        - navigated to "http://localhost:3970/account"
+        2 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3970/account"
+          - waiting for "http://localhost:3970/login?next=%2Faccount" navigation to finish...
+          - navigated to "http://localhost:3970/account"
+          - locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3970/account"
+        - waiting for "http://localhost:3970/login?next=%2Faccount" navigation to finish...
+        - navigated to "http://localhost:3970/account"
+        2 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3970/account"
+        - waiting for "http://localhost:3970/account" navigation to finish...
+        - navigated to "http://localhost:3970/account"
+        2 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3970/account"
+        - waiting for navigation to finish...
+        - navigated to "http://localhost:3970/account"
+        - locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+        - unexpected value "http://localhost:3970/account"
+
+
+      77 |   await page.goto('/account');
+      78 |
+    > 79 |   await expect(page).toHaveURL('/login?next=%2Faccount');
+         |                      ^
+      80 |   expect(await sessionCookie(context)).toBeUndefined();
+      81 |   await fillLogin(page, ANA);
+      82 |   await expect(page).toHaveURL('/account');
+        at apps/web/test/e2e/session.e2e-spec.ts:79:22
+
+    Error Context: test-results/session.e2e-spec.ts-a-sess-be1df--login-and-drops-the-cookie-chromium/error-context.md
+
+    Error Context: test-results/session.e2e-spec.ts-a-sess-be1df--login-and-drops-the-cookie-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs

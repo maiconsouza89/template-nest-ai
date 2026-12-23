@@ -1,0 +1,50 @@
+# Quebra 31
+
+diff --git a/apps/web/src/features/auth/register/invitation-register-form.tsx b/apps/web/src/features/auth/register/invitation-register-form.tsx
+index e79d98c2..c935c05d 100644
+--- a/apps/web/src/features/auth/register/invitation-register-form.tsx
++++ b/apps/web/src/features/auth/register/invitation-register-form.tsx
+@@ -92,7 +92,6 @@ export function InvitationRegisterForm({
+           {...REGISTER_LIMITS.email}
+           type="email"
+           autoComplete="email"
+-          readOnly
+           defaultValue={email}
+           description="O email do convite."
+         />
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/invitation-register-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/register/invitation-register-form.spec.tsx (2 tests | 1 failed) 105ms
+   ❯ InvitationRegisterForm (2)
+     × CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed 42ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:30
+   Duration  808ms (environment 46%, import 31%, tests 15%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/register/invitation-register-form.spec.tsx > InvitationRegisterForm > CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/auth/register/invitation-register-form.spec.tsx:34:37
+     32|   it('CA-23 (005-conta-redesign): asks for the name, the email of the …
+     33|     expect(field('Email').value).toBe('eva@example.com');
+     34|     expect(field('Email').readOnly).toBe(true);
+       |                                     ^
+     35|     fireEvent.change(field('Senha'), { target: { value: 'senha-da-eva-…
+     36|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

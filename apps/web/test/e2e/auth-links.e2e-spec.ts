@@ -1,8 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test';
 import {
-  email,
   main,
-  password,
   resetAuth,
   setApiState,
   signUp,
@@ -49,18 +47,6 @@ test('CA-22 the login and the sign-up lead to each other', async ({ page }) => {
   await signIn.click();
 
   await expect(page).toHaveURL('/login');
-});
-
-test('"Esqueci a senha" comes between the email and the password', async ({
-  page,
-}) => {
-  await page.goto('/login');
-
-  // (007-layout-moderno) On the line of the label of the password, before
-  // its field: no longer after the button.
-  const forgot = main(page).getByRole('link', { name: 'Esqueci a senha' });
-  expect(await comesAfter(forgot, email(page))).toBe(true);
-  expect(await comesAfter(password(page), forgot)).toBe(true);
 });
 
 test('the button that asks for another link comes after the alert of a link of no use', async ({

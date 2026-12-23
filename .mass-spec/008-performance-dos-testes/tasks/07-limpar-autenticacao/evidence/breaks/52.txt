@@ -1,0 +1,48 @@
+# Quebra 52
+
+diff --git a/apps/web/src/features/onboarding/steps/invitations-step-form.tsx b/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
+index 4c66a603..ea18ae89 100644
+--- a/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
++++ b/apps/web/src/features/onboarding/steps/invitations-step-form.tsx
+@@ -90,7 +90,7 @@ export function InvitationsStepForm({
+         </Button>
+         <StepLinks
+           back={gettingStartedPath('organization')}
+-          skip={gettingStartedPath('task')}
++          skip={gettingStartedPath('organization')}
+         />
+       </FieldGroup>
+     </form>
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/invitations-step-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/onboarding/steps/invitations-step-form.spec.tsx (2 tests | 1 failed) 125ms
+   ❯ InvitationsStepForm (2)
+     × CA-62 (007-layout-moderno): "Pular por agora" leads to the step Primeira tarefa, sending nothing 87ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:49
+   Duration  906ms (environment 41%, import 37%, tests 15%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/onboarding/steps/invitations-step-form.spec.tsx > InvitationsStepForm > CA-62 (007-layout-moderno): "Pular por agora" leads to the step Primeira tarefa, sending nothing
+AssertionError: expected '/getting-started?step=organization' to be '/getting-started?step=task' // Object.is equality
+
+Expected: "/getting-started?step=task"
+Received: "/getting-started?step=organization"
+
+ ❯ src/features/onboarding/steps/invitations-step-form.spec.tsx:23:7
+     21|         .getByRole('link', { name: 'Pular por agora' })
+     22|         .getAttribute('href'),
+     23|     ).toBe('/getting-started?step=task');
+       |       ^
+     24|   });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

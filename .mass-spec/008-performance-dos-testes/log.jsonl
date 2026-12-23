@@ -94,3 +94,13 @@
 {"ts": "2026-12-23T07:25:53Z", "event": "return", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "round": 1, "commit": "a9efbbe9f849803913ba4e5b7367d93d3fd6bd3f", "detail": "verify accepted"}
 {"ts": "2026-12-23T07:27:00Z", "event": "return", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "round": 1, "commit": "f9624494309b522d4acfcc2618f81bc3275d7420", "detail": "verify accepted"}
 {"ts": "2026-12-23T07:37:18Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "commit": "70bdd1ed4a10d42cf25715b9f5300c2e4a977207", "detail": "task/008-performance-dos-testes/04-limpar-conta → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T07:37:24Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "detail": "remove"}
+{"ts": "2026-12-23T07:37:39Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "detail": "Q-06-001 (decisao)"}
+{"ts": "2026-12-23T07:43:45Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "commit": "f4c517331068f620199b2949a56122ecdd50704d", "detail": "task/008-performance-dos-testes/05-limpar-organizacoes → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T07:43:51Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "detail": "remove"}
+{"ts": "2026-12-23T07:44:05Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → plan (onda 5)"}
+{"ts": "2026-12-23T07:44:46Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-024 (gate)"}
+{"ts": "2026-12-23T07:44:46Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-5"}
+{"ts": "2026-12-23T07:44:46Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-024"}
+{"ts": "2026-12-23T07:53:33Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "detail": "Q-04-001 (decisao)"}
+{"ts": "2026-12-23T08:15:31Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 5)"}

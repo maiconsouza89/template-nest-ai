@@ -1,0 +1,98 @@
+# Quebra 02
+
+diff --git a/apps/web/src/features/account/profile/account-profile.tsx b/apps/web/src/features/account/profile/account-profile.tsx
+index 30ba3845..d0ac7b85 100644
+--- a/apps/web/src/features/account/profile/account-profile.tsx
++++ b/apps/web/src/features/account/profile/account-profile.tsx
+@@ -1,5 +1,5 @@
+ const DATE = new Intl.DateTimeFormat('pt-BR', {
+-  dateStyle: 'short',
++  dateStyle: 'long',
+   timeZone: 'America/Sao_Paulo',
+ });
+ 
+
+# Prova: pnpm --filter web exec vitest run src/features/account/profile/account-profile.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/account-profile.spec.tsx (2 tests | 2 failed) 62ms
+   ❯ AccountProfile (2)
+     × shows the form, and the day the account was created, in Brazil 56ms
+     × counts the day in Brazil, not in UTC 3ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:35:08
+   Duration  560ms (environment 70%, import 14%, tests 13%, transform 2%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/account-profile.spec.tsx > AccountProfile > shows the form, and the day the account was created, in Brazil
+TestingLibraryElementError: Unable to find an element with the text: Conta criada em 01/12/2026. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <form
+        aria-label="Perfil"
+      />
+      <p
+        class="text-sm font-medium text-muted-foreground"
+      >
+        Conta criada em
+        1 de dezembro de 2026
+      </p>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/profile/account-profile.spec.tsx:14:19
+     12|
+     13|     expect(screen.getByRole('form', { name: 'Perfil' })).toBeDefined();
+     14|     expect(screen.getByText('Conta criada em 01/12/2026')).toBeDefined…
+       |                   ^
+     15|   });
+     16|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/account/profile/account-profile.spec.tsx > AccountProfile > counts the day in Brazil, not in UTC
+TestingLibraryElementError: Unable to find an element with the text: Conta criada em 01/12/2026. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <p
+        class="text-sm font-medium text-muted-foreground"
+      >
+        Conta criada em
+        1 de dezembro de 2026
+      </p>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/profile/account-profile.spec.tsx:22:19
+     20|     );
+     21|
+     22|     expect(screen.getByText('Conta criada em 01/12/2026')).toBeDefined…
+       |                   ^
+     23|   });
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

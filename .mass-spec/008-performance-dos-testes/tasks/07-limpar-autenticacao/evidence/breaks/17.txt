@@ -1,0 +1,53 @@
+# Quebra 17
+
+diff --git a/apps/web/src/features/auth/register/register-form.tsx b/apps/web/src/features/auth/register/register-form.tsx
+index 3b657a5e..84c20617 100644
+--- a/apps/web/src/features/auth/register/register-form.tsx
++++ b/apps/web/src/features/auth/register/register-form.tsx
+@@ -32,7 +32,7 @@ export function RegisterForm() {
+   });
+ 
+   return (
+-    <form action={formAction} onSubmit={handleSubmit} noValidate>
++    <form action={formAction} noValidate>
+       <FieldGroup>
+         <FormAlert
+           ref={alertRef}
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/register-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/register/register-form.spec.tsx (3 tests | 1 failed) 131ms
+   ❯ RegisterForm (3)
+     × lists the invalid fields, without sending them 33ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  05:35:19
+   Duration  834ms (environment 45%, import 30%, tests 18%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/register/register-form.spec.tsx > RegisterForm > lists the invalid fields, without sending them
+TypeError: Cannot read properties of undefined (reading 'fieldErrors')
+ ❯ useFieldChecks src/lib/form/use-field-checks.ts:80:54
+     78|   }
+     79|
+     80|   const fieldErrors: FieldErrors<Field> = { ...state.fieldErrors, ...c…
+       |                                                      ^
+     81|   const listsFields = attempts > 0 || state.fieldErrors !== undefined;
+     82|   // Of this form alone: a page the browser left stays in the document,
+ ❯ RegisterForm src/features/auth/register/register-form.tsx:27:62
+ ❯ Object.react_stack_bottom_frame ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ ❯ renderRootSync ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

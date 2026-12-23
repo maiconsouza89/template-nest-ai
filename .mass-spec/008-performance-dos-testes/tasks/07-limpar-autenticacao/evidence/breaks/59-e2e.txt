@@ -1,0 +1,58 @@
+# Quebra 59-e2e
+
+diff --git a/apps/web/src/features/auth/email-verification/email-verification-status.tsx b/apps/web/src/features/auth/email-verification/email-verification-status.tsx
+index c588239a..f92b07ac 100644
+--- a/apps/web/src/features/auth/email-verification/email-verification-status.tsx
++++ b/apps/web/src/features/auth/email-verification/email-verification-status.tsx
+@@ -19,7 +19,7 @@ export async function EmailVerificationStatus({
+ }) {
+   await connection();
+   const user = await getCurrentUser(DEFAULT_NEXT);
+-  if (!user.emailVerified) {
++  if (user) {
+     return (
+       <Alert role="status">
+         <AlertTitle>Confirme seu email</AlertTitle>
+
+# Prova: rm -rf apps/web/.next && pnpm --filter web build && pnpm --filter web exec playwright test getting-started.e2e-spec.ts -g 'CA\-56:\ confirming\ the\ email\ of\ a\ member\ goes\ to\ the\ account,\ as\ before' --reporter=list
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/getting-started.e2e-spec.ts:105:1 › CA-56: confirming the email of a member goes to the account, as before (6.3s)
+
+
+  1) [chromium] › test/e2e/getting-started.e2e-spec.ts:105:1 › CA-56: confirming the email of a member goes to the account, as before
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3970/account"
+    Received: "http://localhost:3970/account?notice=email-verified"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        2 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3970/verify-email?token=a72ef1d4-992e-47fc-b85a-7cc8a84a10d0"
+        12 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+           - unexpected value "http://localhost:3970/account?notice=email-verified"
+
+
+      113 |
+      114 |   // The toast takes the notice out of the URL once it shows.
+    > 115 |   await expect(page).toHaveURL('/account');
+          |                      ^
+      116 |   await expect(visibleText(page, 'Email confirmado')).toBeVisible();
+      117 |   await expect(trail(page)).toHaveCount(0);
+      118 | });
+        at apps/web/test/e2e/getting-started.e2e-spec.ts:115:22
+
+    Error Context: test-results/getting-started.e2e-spec.t-51088-es-to-the-account-as-before-chromium/error-context.md
+
+    Error Context: test-results/getting-started.e2e-spec.t-51088-es-to-the-account-as-before-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/getting-started.e2e-spec.ts:105:1 › CA-56: confirming the email of a member goes to the account, as before
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] $ node scripts/prepare-standalone.mjs

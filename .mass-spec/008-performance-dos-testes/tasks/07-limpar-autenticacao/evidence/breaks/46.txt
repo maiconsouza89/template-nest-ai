@@ -1,0 +1,137 @@
+# Quebra 46
+
+diff --git a/apps/web/src/features/auth/login/login-notice.tsx b/apps/web/src/features/auth/login/login-notice.tsx
+index eeafbb45..c615c03a 100644
+--- a/apps/web/src/features/auth/login/login-notice.tsx
++++ b/apps/web/src/features/auth/login/login-notice.tsx
+@@ -26,7 +26,7 @@ export async function LoginNotice({
+ }) {
+   const { notice } = await searchParams;
+   // A `Map`, not an object: `?notice=__proto__` finds nothing.
+-  const title = typeof notice === 'string' ? NOTICES.get(notice) : undefined;
++  const title = typeof notice === 'string' ? (NOTICES.get(notice) ?? notice) : undefined;
+   return title ? (
+     <Alert role="status">
+       <CircleCheckIcon />
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/login-notice.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/login/login-notice.spec.tsx (6 tests | 2 failed) 60ms
+   ❯ LoginNotice (6)
+     × tells nothing for unknown 8ms
+     × tells nothing for __proto__ 3ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  05:35:43
+   Duration  671ms (environment 57%, import 25%, tests 11%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-notice.spec.tsx > LoginNotice > tells nothing for unknown
+AssertionError: expected <div data-slot="alert" …(2)>…(2)</div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  class="group/alert max-md:[&_li>a]:inline-flex max-md:[&_li>a]:min-h-11 max-md:[&_li>a]:items-center relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 bg-card text-card-foreground"
+  data-slot="alert"
+  role="status"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-circle-check lucide-check-circle-2"
+    fill="none"
+    height="24"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="24"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+    />
+    <path
+      d="m16 9-5.5 5.5L8 12"
+    />
+  </svg>
+  <div
+    class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"
+    data-slot="alert-title"
+  >
+    unknown
+  </div>
+</div>
+
+ ❯ src/features/auth/login/login-notice.spec.tsx:34:44
+     32|       await renderNotice(notice);
+     33|
+     34|       expect(screen.queryByRole('status')).toBeNull();
+       |                                            ^
+     35|     },
+     36|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-notice.spec.tsx > LoginNotice > tells nothing for __proto__
+AssertionError: expected <div data-slot="alert" …(2)>…(2)</div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  class="group/alert max-md:[&_li>a]:inline-flex max-md:[&_li>a]:min-h-11 max-md:[&_li>a]:items-center relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 bg-card text-card-foreground"
+  data-slot="alert"
+  role="status"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-circle-check lucide-check-circle-2"
+    fill="none"
+    height="24"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="24"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+    />
+    <path
+      d="m16 9-5.5 5.5L8 12"
+    />
+  </svg>
+  <div
+    class="font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"
+    data-slot="alert-title"
+  >
+    __proto__
+  </div>
+</div>
+
+ ❯ src/features/auth/login/login-notice.spec.tsx:34:44
+     32|       await renderNotice(notice);
+     33|
+     34|       expect(screen.queryByRole('status')).toBeNull();
+       |                                            ^
+     35|     },
+     36|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

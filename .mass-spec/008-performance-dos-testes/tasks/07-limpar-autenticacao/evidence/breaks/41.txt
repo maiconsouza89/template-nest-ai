@@ -1,0 +1,55 @@
+# Quebra 41
+
+diff --git a/apps/web/src/features/auth/password-reset/actions.ts b/apps/web/src/features/auth/password-reset/actions.ts
+index d3dde120..57c77e06 100644
+--- a/apps/web/src/features/auth/password-reset/actions.ts
++++ b/apps/web/src/features/auth/password-reset/actions.ts
+@@ -118,6 +118,5 @@ export async function resetPassword(
+   // The API ended every session of the account. The session of the
+   // browser may be of another account: that one ends too, as on a logout,
+   // and the cookie goes either way.
+-  await signOut();
+   redirect(PASSWORD_RESET_LOGIN_PATH);
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/password-reset/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/password-reset/actions.spec.ts (15 tests | 1 failed) 121ms
+   ❯ CA-21: the actions of the password reset (15)
+     ❯ resetPassword (8)
+       × ends the session of the browser, though of another account, and drops its cookie 13ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:35:38
+   Duration  420ms (import 42%, tests 38%, transform 18%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/password-reset/actions.spec.ts > CA-21: the actions of the password reset > resetPassword > ends the session of the browser, though of another account, and drops its cookie
+AssertionError: expected [ { email: 'bia@example.com', …(1) } ] to deeply equal [ { email: 'bia@example.com', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "email": "bia@example.com",
+-     "ended": true,
++     "ended": false,
+    },
+  ]
+
+ ❯ src/features/auth/password-reset/actions.spec.ts:171:41
+    169|       );
+    170|
+    171|       expect((await report()).sessions).toEqual([{ email: BIA, ended: …
+       |                                         ^
+    172|       expect(set).toHaveBeenCalledExactlyOnceWith(...EXPIRED_SESSION_C…
+    173|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

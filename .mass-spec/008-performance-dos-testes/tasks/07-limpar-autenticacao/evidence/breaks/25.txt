@@ -1,0 +1,124 @@
+# Quebra 25
+
+diff --git a/apps/web/src/features/auth/email-verification/actions.ts b/apps/web/src/features/auth/email-verification/actions.ts
+index 3abcc936..2540e30d 100644
+--- a/apps/web/src/features/auth/email-verification/actions.ts
++++ b/apps/web/src/features/auth/email-verification/actions.ts
+@@ -65,7 +65,7 @@ export async function verifyEmail(
+   const invalid: VerifyEmailState = {
+     status: 'invalid',
+     account:
+-      wasVerified === null ? 'none' : wasVerified ? 'verified' : 'unverified',
++      'unverified',
+   };
+   const token = textOf(formData, 'token');
+   // A link with no token, which the API would answer with a 400.
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/email-verification/actions.spec.ts (15 tests | 4 failed) 129ms
+   ❯ CA-21: the actions of the verification of the email (15)
+     ❯ verifyEmail (10)
+       × tells a link already used is of no use, with the email of the session "none" 11ms
+       × tells a link already used is of no use, with the email of the session "verified" 7ms
+       × tells the same of a link without a token, without sending it 2ms
+       × tells the same of a token the API refuses as a value 2ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 11 passed (15)
+   Start at  05:35:25
+   Duration  325ms (tests 54%, import 32%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells a link already used is of no use, with the email of the session "none"
+AssertionError: expected { status: 'invalid', …(1) } to deeply equal { status: 'invalid', account: 'none' }
+
+- Expected
++ Received
+
+  {
+-   "account": "none",
++   "account": "unverified",
+    "status": "invalid",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:124:36
+    122|         if (account !== 'none') session = await fake.signIn(ANA);
+    123|
+    124|         await expect(verify(token)).resolves.toEqual({
+       |                                    ^
+    125|           status: 'invalid',
+    126|           account,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells a link already used is of no use, with the email of the session "verified"
+AssertionError: expected { status: 'invalid', …(1) } to deeply equal { status: 'invalid', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "account": "verified",
++   "account": "unverified",
+    "status": "invalid",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:124:36
+    122|         if (account !== 'none') session = await fake.signIn(ANA);
+    123|
+    124|         await expect(verify(token)).resolves.toEqual({
+       |                                    ^
+    125|           status: 'invalid',
+    126|           account,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells the same of a link without a token, without sending it
+AssertionError: expected { status: 'invalid', …(1) } to deeply equal { status: 'invalid', account: 'none' }
+
+- Expected
++ Received
+
+  {
+-   "account": "none",
++   "account": "unverified",
+    "status": "invalid",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:132:29
+    130|
+    131|     it('tells the same of a link without a token, without sending it',…
+    132|       await expect(verify()).resolves.toEqual({
+       |                             ^
+    133|         status: 'invalid',
+    134|         account: 'none',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > verifyEmail > tells the same of a token the API refuses as a value
+AssertionError: expected { status: 'invalid', …(1) } to deeply equal { status: 'invalid', account: 'none' }
+
+- Expected
++ Received
+
+  {
+-   "account": "none",
++   "account": "unverified",
+    "status": "invalid",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:151:42
+    149|       );
+    150|
+    151|       await expect(verify('not a token')).resolves.toEqual({
+       |                                          ^
+    152|         status: 'invalid',
+    153|         account: 'none',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯

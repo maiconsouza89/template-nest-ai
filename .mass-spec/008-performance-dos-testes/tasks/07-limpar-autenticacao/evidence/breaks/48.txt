@@ -1,0 +1,60 @@
+# Quebra 48
+
+diff --git a/apps/web/src/features/onboarding/steps/actions.ts b/apps/web/src/features/onboarding/steps/actions.ts
+index de3e7f8e..faf3b144 100644
+--- a/apps/web/src/features/onboarding/steps/actions.ts
++++ b/apps/web/src/features/onboarding/steps/actions.ts
+@@ -140,7 +140,7 @@ function emailsFieldError({
+  */
+ function isOfTheEmail(problem: Problem | undefined): boolean {
+   const code = problemCode(problem);
+-  return code === 'already_member' || code === 'validation_error';
++  return code === 'validation_error';
+ }
+ 
+ /**
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/onboarding/steps/actions.spec.ts (30 tests | 1 failed) 158ms
+   ❯ CA-21: the actions of the getting started (30)
+     ❯ invitationsStepAction (9)
+       × goes on after an email the API refuses, which stays in the field 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  05:35:45
+   Duration  372ms (tests 57%, import 28%, transform 13%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/onboarding/steps/actions.spec.ts > CA-21: the actions of the getting started > invitationsStepAction > goes on after an email the API refuses, which stays in the field
+AssertionError: expected { values: { …(2) }, …(2) } to deeply equal { values: { …(2) }, …(2) }
+
+- Expected
++ Received
+
+  {
+    "formError": "Este email já é de um membro da organização",
+-   "notInvited": "Não foi possível convidar: ana@example.com",
++   "notInvited": "Não foi possível convidar: ana@example.com, caio@example.com",
+    "values": {
+-     "emails": "ana@example.com",
++     "emails": "ana@example.com, caio@example.com",
+      "role": "admin",
+    },
+  }
+
+ ❯ src/features/onboarding/steps/actions.spec.ts:240:8
+    238|       await expect(
+    239|         invite(`${ANA}, caio@example.com`, 'admin'),
+    240|       ).resolves.toEqual({
+       |        ^
+    241|         values: { emails: ANA, role: 'admin' },
+    242|         formError: 'Este email já é de um membro da organização',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

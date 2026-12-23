@@ -1,0 +1,85 @@
+# Quebra 26
+
+diff --git a/apps/web/src/features/auth/email-verification/verify-email-form.tsx b/apps/web/src/features/auth/email-verification/verify-email-form.tsx
+index ea1284f3..53665009 100644
+--- a/apps/web/src/features/auth/email-verification/verify-email-form.tsx
++++ b/apps/web/src/features/auth/email-verification/verify-email-form.tsx
+@@ -39,7 +39,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
+     );
+   }
+   if (state.status === 'invalid') {
+-    const unverified = state.account === 'unverified';
++    const unverified = true;
+     return (
+       <>
+         <Alert variant="destructive">
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/verify-email-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx (5 tests | 2 failed) 115ms
+   ❯ VerifyEmailForm (5)
+     × sends a link of no use to the login, without a session 14ms
+     × tells, for a link of no use, the email of the account is confirmed, with nothing to send 9ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  05:35:26
+   Duration  769ms (environment 53%, import 26%, tests 17%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx > VerifyEmailForm > sends a link of no use to the login, without a session
+AssertionError: expected <button type="submit" …(3)></button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-11 w-full rounded-sm text-base"
+  data-slot="button"
+  tabindex="0"
+  type="submit"
+>
+  Reenviar
+</button>
+
+ ❯ src/features/auth/email-verification/verify-email-form.spec.tsx:55:32
+     53|         .getAttribute('href'),
+     54|     ).toBe('/login');
+     55|     expect(button('Reenviar')).toBeNull();
+       |                                ^
+     56|   });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/auth/email-verification/verify-email-form.spec.tsx > VerifyEmailForm > tells, for a link of no use, the email of the account is confirmed, with nothing to send
+AssertionError: expected <button type="submit" …(3)></button> to be null
+
+- Expected:
+null
+
++ Received:
+<button
+  class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-11 w-full rounded-sm text-base"
+  data-slot="button"
+  tabindex="0"
+  type="submit"
+>
+  Reenviar
+</button>
+
+ ❯ src/features/auth/email-verification/verify-email-form.spec.tsx:64:32
+     62|     expect(alert).toContain('Este link não vale mais');
+     63|     expect(alert).toContain('O email da sua conta já está confirmado.'…
+     64|     expect(button('Reenviar')).toBeNull();
+       |                                ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

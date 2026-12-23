@@ -1,0 +1,57 @@
+# Quebra 34
+
+diff --git a/apps/web/src/features/auth/register/actions.ts b/apps/web/src/features/auth/register/actions.ts
+index 63384683..f39b8b61 100644
+--- a/apps/web/src/features/auth/register/actions.ts
++++ b/apps/web/src/features/auth/register/actions.ts
+@@ -55,7 +55,7 @@ const registerSchema = z.object({
+ // goes to it as empty, and its 400 on the token tells the invitation is no
+ // longer valid.
+ const invitationRegisterSchema = registerSchema.extend({
+-  invitationToken: z.string().catch(''),
++  invitationToken: z.string().min(1),
+ });
+ 
+ /**
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/register/actions.spec.ts (18 tests | 1 failed) 132ms
+   ❯ CA-21: the actions of the sign-up (18)
+     ❯ registerFromInvitation (10)
+       × sends a form without a token as empty, whose refusal tells the same 7ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  05:35:33
+   Duration  352ms (tests 51%, import 33%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/register/actions.spec.ts > CA-21: the actions of the sign-up > registerFromInvitation > sends a form without a token as empty, whose refusal tells the same
+AssertionError: expected { values: { name: 'Caio Lima' }, …(1) } to deeply equal { values: { name: 'Caio Lima' }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Este convite não vale mais. Peça um novo a quem convidou.",
++   "fieldErrors": {},
+    "values": {
+      "name": "Caio Lima",
+    },
+  }
+
+ ❯ src/features/auth/register/actions.spec.ts:282:31
+    280|         );
+    281|
+    282|       await expect(submit({})).resolves.toEqual(NO_LONGER_VALID);
+       |                               ^
+    283|
+    284|       const request = fetch.mock.calls[0][0] as Request;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

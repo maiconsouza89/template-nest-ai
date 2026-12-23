@@ -1,0 +1,55 @@
+# Quebra 32
+
+diff --git a/apps/web/src/features/auth/register/invitation-register-form.tsx b/apps/web/src/features/auth/register/invitation-register-form.tsx
+index e79d98c2..9f4bcce0 100644
+--- a/apps/web/src/features/auth/register/invitation-register-form.tsx
++++ b/apps/web/src/features/auth/register/invitation-register-form.tsx
+@@ -51,7 +51,7 @@ export function InvitationRegisterForm({
+   });
+ 
+   return (
+-    <form action={formAction} onSubmit={handleSubmit} noValidate>
++    <form action={formAction} noValidate>
+       <FieldGroup>
+         <p className="text-sm text-muted-foreground">
+           Crie sua conta para entrar na <strong>{organizationName}</strong>
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/register/invitation-register-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/register/invitation-register-form.spec.tsx (2 tests | 2 failed) 111ms
+   ❯ InvitationRegisterForm (2)
+     × CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed 89ms
+     × stops a short password, without sending it 21ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:35:31
+   Duration  820ms (environment 49%, import 29%, tests 15%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/register/invitation-register-form.spec.tsx > InvitationRegisterForm > CA-23 (005-conta-redesign): asks for the name, the email of the invitation fixed
+ FAIL  |jsdom| src/features/auth/register/invitation-register-form.spec.tsx > InvitationRegisterForm > stops a short password, without sending it
+TypeError: Cannot read properties of undefined (reading 'fieldErrors')
+ ❯ useFieldChecks src/lib/form/use-field-checks.ts:80:54
+     78|   }
+     79|
+     80|   const fieldErrors: FieldErrors<Field> = { ...state.fieldErrors, ...c…
+       |                                                      ^
+     81|   const listsFields = attempts > 0 || state.fieldErrors !== undefined;
+     82|   // Of this form alone: a page the browser left stays in the document,
+ ❯ InvitationRegisterForm src/features/auth/register/invitation-register-form.tsx:46:62
+ ❯ Object.react_stack_bottom_frame ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+ ❯ runWithFiberInDEV ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ performUnitOfWork ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22
+ ❯ workLoopSync ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41
+ ❯ renderRootSync ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

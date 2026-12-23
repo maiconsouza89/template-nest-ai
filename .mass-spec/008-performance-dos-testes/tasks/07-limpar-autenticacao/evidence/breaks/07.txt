@@ -1,0 +1,57 @@
+# Quebra 07
+
+diff --git a/apps/web/src/features/auth/login/actions.ts b/apps/web/src/features/auth/login/actions.ts
+index 91451712..bbbc900e 100644
+--- a/apps/web/src/features/auth/login/actions.ts
++++ b/apps/web/src/features/auth/login/actions.ts
+@@ -58,7 +58,7 @@ export async function login(
+ 
+   // The cookie of the active organization may be of another session.
+   await resetActiveOrganization();
+-  redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
++  redirect((formData.get('next') ?? (await nextOfReferer()) ?? '/account') as never);
+ }
+ 
+ /**
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/login/actions.spec.ts (13 tests | 1 failed) 98ms
+   ❯ CA-21: login (13)
+     × does not lead to another site 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  05:35:12
+   Duration  321ms (tests 43%, import 37%, transform 18%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/login/actions.spec.ts > CA-21: login > does not lead to another site
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '/account' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/account",
++   "//evil.example.com",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/auth/login/actions.spec.ts:121:22
+    119|     ).rejects.toBe(REDIRECTED);
+    120|
+    121|     expect(redirect).toHaveBeenCalledExactlyOnceWith('/account');
+       |                      ^
+    122|   });
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

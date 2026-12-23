@@ -1,0 +1,47 @@
+# Quebra 51
+
+diff --git a/apps/web/src/features/onboarding/steps/actions.ts b/apps/web/src/features/onboarding/steps/actions.ts
+index de3e7f8e..1ce1fb34 100644
+--- a/apps/web/src/features/onboarding/steps/actions.ts
++++ b/apps/web/src/features/onboarding/steps/actions.ts
+@@ -129,7 +129,6 @@ function emailsFieldError({
+   tooMany,
+ }: ParsedEmails): string | undefined {
+   if (emails.length === 0) return INVITATIONS_STEP_MESSAGES.emails.missing;
+-  if (tooMany) return TOO_MANY_EMAILS;
+   if (invalid.length > 0) return invalidEmailsMessage(invalid);
+   return undefined;
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/onboarding/steps/actions.spec.ts (30 tests | 1 failed) 167ms
+   ❯ CA-21: the actions of the getting started (30)
+     ❯ invitationsStepAction (9)
+       × CA-61 (007-layout-moderno): with more than 10, invites nobody, without calling the API 13ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  05:35:48
+   Duration  372ms (tests 59%, import 28%, transform 10%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/onboarding/steps/actions.spec.ts > CA-21: the actions of the getting started > invitationsStepAction > CA-61 (007-layout-moderno): with more than 10, invites nobody, without calling the API
+AssertionError: promise rejected "Error: NEXT_REDIRECT" instead of resolving
+ ❯ src/features/onboarding/steps/actions.spec.ts:228:37
+    226|       '%s, invites nobody, without calling the API',
+    227|       async (_, emails, message) => {
+    228|         await expect(invite(emails)).resolves.toEqual({
+       |                                     ^
+    229|           values: { emails, role: 'member' },
+    230|           fieldErrors: { emails: message },
+
+Caused by: Error: NEXT_REDIRECT
+ ❯ src/features/onboarding/steps/actions.spec.ts:26:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

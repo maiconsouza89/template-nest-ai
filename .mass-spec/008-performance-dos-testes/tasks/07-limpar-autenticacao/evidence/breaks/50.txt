@@ -1,0 +1,61 @@
+# Quebra 50
+
+diff --git a/apps/web/src/features/onboarding/steps/actions.ts b/apps/web/src/features/onboarding/steps/actions.ts
+index de3e7f8e..5b2c3009 100644
+--- a/apps/web/src/features/onboarding/steps/actions.ts
++++ b/apps/web/src/features/onboarding/steps/actions.ts
+@@ -177,8 +177,7 @@ export async function invitationsStepAction(
+     }
+     // A refusal the next emails would meet too, as the email server down:
+     // none of them is sent, and each could wait for the timeout.
+-    notInvited.push(...emails.slice(index));
+-    break;
++    notInvited.push(email);
+   }
+   if (notInvited.length === 0) redirect(gettingStartedPath('task'));
+ 
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/onboarding/steps/actions.spec.ts (30 tests | 1 failed) 164ms
+   ❯ CA-21: the actions of the getting started (30)
+     ❯ invitationsStepAction (9)
+       × stops at a refusal the next emails would meet too, keeping them 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  05:35:47
+   Duration  382ms (tests 57%, import 30%, transform 11%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/onboarding/steps/actions.spec.ts > CA-21: the actions of the getting started > invitationsStepAction > stops at a refusal the next emails would meet too, keeping them
+AssertionError: expected { values: { …(2) }, …(2) } to deeply equal { values: { …(2) }, …(2) }
+
+- Expected
++ Received
+
+  {
+    "formError": "Não foi possível enviar o convite. Tente de novo.",
+-   "notInvited": "Não foi possível convidar: caio@example.com, duda@example.com",
++   "notInvited": "Não foi possível convidar: caio@example.com",
+    "values": {
+-     "emails": "caio@example.com, duda@example.com",
++     "emails": "caio@example.com",
+      "role": "member",
+    },
+  }
+
+ ❯ src/features/onboarding/steps/actions.spec.ts:256:8
+    254|       await expect(
+    255|         invite('caio@example.com, duda@example.com'),
+    256|       ).resolves.toEqual({
+       |        ^
+    257|         values: {
+    258|           emails: 'caio@example.com, duda@example.com',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

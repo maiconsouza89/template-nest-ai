@@ -1,0 +1,55 @@
+# Quebra 30
+
+diff --git a/apps/web/src/features/auth/email-verification/actions.ts b/apps/web/src/features/auth/email-verification/actions.ts
+index 3abcc936..3d344c90 100644
+--- a/apps/web/src/features/auth/email-verification/actions.ts
++++ b/apps/web/src/features/auth/email-verification/actions.ts
+@@ -98,7 +98,6 @@ export async function resendEmailVerification(): Promise<ResendVerificationState
+ 
+   const answer = await requestEmailVerification(api);
+   // The call itself is the real check of the session.
+-  if (answer.status === 401) await endRefusedSession(DEFAULT_NEXT);
+   return answer.ok
+     ? { status: 'sent' }
+     : {
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/email-verification/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/auth/email-verification/actions.spec.ts (15 tests | 1 failed) 127ms
+   ❯ CA-21: the actions of the verification of the email (15)
+     ❯ resendEmailVerification (5)
+       × drops the cookie of a session the API refused, and goes to the login 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  05:35:30
+   Duration  344ms (tests 52%, import 33%, transform 13%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/auth/email-verification/actions.spec.ts > CA-21: the actions of the verification of the email > resendEmailVerification > drops the cookie of a session the API refused, and goes to the login
+AssertionError: promise resolved "{ status: 'failed', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "message": "Algo deu errado. Tente de novo.",
++   "status": "failed",
+  }
+
+ ❯ src/features/auth/email-verification/actions.spec.ts:215:46
+    213|       await fake.drive('POST', '/__auth/revoke');
+    214|
+    215|       await expect(resendEmailVerification()).rejects.toBe(REDIRECTED);
+       |                                              ^
+    216|
+    217|       expect(set).toHaveBeenCalledExactlyOnceWith(...EXPIRED_SESSION_C…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

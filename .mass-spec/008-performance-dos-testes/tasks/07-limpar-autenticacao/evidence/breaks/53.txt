@@ -1,0 +1,48 @@
+# Quebra 53
+
+diff --git a/apps/web/src/features/onboarding/steps/task-step-form.tsx b/apps/web/src/features/onboarding/steps/task-step-form.tsx
+index 0dd91218..56f07400 100644
+--- a/apps/web/src/features/onboarding/steps/task-step-form.tsx
++++ b/apps/web/src/features/onboarding/steps/task-step-form.tsx
+@@ -63,7 +63,7 @@ export function TaskStepForm() {
+           {pending && <Spinner />}
+           Criar tarefa
+         </Button>
+-        <StepLinks back={gettingStartedPath('invitations')} skip="/tasks" />
++        <StepLinks back={gettingStartedPath('invitations')} skip="/" />
+       </FieldGroup>
+     </form>
+   );
+
+# Prova: pnpm --filter web exec vitest run src/features/onboarding/steps/task-step-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/onboarding/steps/task-step-form.spec.tsx (2 tests | 1 failed) 72ms
+   ❯ TaskStepForm (2)
+     × CA-64 (007-layout-moderno): "Pular por agora" leads to the tasks 63ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  05:35:50
+   Duration  774ms (environment 49%, import 32%, tests 11%, transform 9%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/onboarding/steps/task-step-form.spec.tsx > TaskStepForm > CA-64 (007-layout-moderno): "Pular por agora" leads to the tasks
+AssertionError: expected '/' to be '/tasks' // Object.is equality
+
+Expected: "/tasks"
+Received: "/"
+
+ ❯ src/features/onboarding/steps/task-step-form.spec.tsx:22:69
+     20|     render(<TaskStepForm />);
+     21|
+     22|     expect(screen.getByRole('link', { name }).getAttribute('href')).to…
+       |                                                                     ^
+     23|   });
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

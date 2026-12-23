@@ -177,5 +177,6 @@ Toda chamada do web à API repete o `User-Agent` que o navegador mandou ao web, 
 | `openSession()` contra a [API falsa](testes.md#api-falsa): a sessão do `Set-Cookie`, a sessão anterior encerrada, a recusa e a API fora do ar | `src/lib/session/sign-in.spec.ts` |
 | `safeNext()`, `loginPath()` e `endSessionPath()` | `src/lib/session/safe-next.spec.ts` |
 | A decisão do proxy, caso a caso | `src/lib/session/route-access.spec.ts` |
-| O login e o logout no navegador | `test/e2e/auth.e2e-spec.ts` |
-| A sessão no navegador: a validade do cookie, o que vai à API, a sessão recusada numa página, no Início e no login, e `/session/end` | `test/e2e/session.e2e-spec.ts` |
+| As ações do login e do logout: o cookie gravado e a validade dele, o `next`, a sessão que o navegador já tinha, cada recusa e a API fora do ar | `src/features/auth/login/actions.spec.ts` e `src/features/auth/user-menu/actions.spec.ts` |
+| O login e o logout no navegador: o caminho feliz, a senha errada, o cookie adulterado, sem JavaScript, e a acessibilidade | `test/e2e/auth.e2e-spec.ts` |
+| A sessão no navegador: o que vai à API, o cookie que não muda, a sessão recusada numa página, no Início e no login, e `/session/end` | `test/e2e/session.e2e-spec.ts` |

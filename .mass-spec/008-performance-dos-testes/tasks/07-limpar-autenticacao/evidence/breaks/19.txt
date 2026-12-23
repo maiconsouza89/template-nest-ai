@@ -1,0 +1,54 @@
+# Quebra 19
+
+diff --git a/apps/web/src/features/auth/login/login-notice.tsx b/apps/web/src/features/auth/login/login-notice.tsx
+index eeafbb45..b967c567 100644
+--- a/apps/web/src/features/auth/login/login-notice.tsx
++++ b/apps/web/src/features/auth/login/login-notice.tsx
+@@ -11,7 +11,6 @@ import type { SearchParams } from '@/lib/search-params';
+ const NOTICES = new Map([
+   // Who has just signed up and was not signed in, as when the API limits
+   // the logins: the account exists.
+-  [REGISTERED_NOTICE, 'Conta criada. Entre com sua senha'],
+   // Who has just set a new password: the reset does not sign in.
+   [PASSWORD_RESET_NOTICE, 'Senha alterada. Entre com a senha nova'],
+   // Who has just deleted the account: the session went with it.
+
+# Prova: pnpm --filter web exec vitest run src/features/auth/login/login-notice.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/auth/login/login-notice.spec.tsx (6 tests | 1 failed) 75ms
+   ❯ LoginNotice (6)
+     × tells registered 51ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  05:35:21
+   Duration  748ms (environment 57%, import 26%, tests 12%, transform 4%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/auth/login/login-notice.spec.tsx > LoginNotice > tells registered
+TestingLibraryElementError: Unable to find an accessible element with the role "status"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/auth/login/login-notice.spec.tsx:26:19
+     24|     await renderNotice(notice);
+     25|
+     26|     expect(screen.getByRole('status').textContent).toBe(title);
+       |                   ^
+     27|   });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
