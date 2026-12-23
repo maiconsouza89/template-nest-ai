@@ -119,3 +119,9 @@
 {"ts": "2026-12-23T10:07:35Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "07-limpar-autenticacao", "round": 2, "commit": "331fd730ae8ae2e10ec97629b6f5ddab0fbc21ed", "detail": "verify"}
 {"ts": "2026-12-23T10:22:51Z", "event": "return", "spec": "008-performance-dos-testes", "task": "07-limpar-autenticacao", "round": 2, "commit": "331fd730ae8ae2e10ec97629b6f5ddab0fbc21ed", "detail": "verify accepted by user Q-07-003"}
 {"ts": "2026-12-23T10:23:08Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "07-limpar-autenticacao", "commit": "7d99f61a62eb0122580c67341622971529c75f09", "detail": "task/008-performance-dos-testes/07-limpar-autenticacao → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T10:23:09Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "07-limpar-autenticacao", "detail": "remove"}
+{"ts": "2026-12-23T10:23:10Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → plan (onda 6)"}
+{"ts": "2026-12-23T10:24:20Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-025 (gate)"}
+{"ts": "2026-12-23T10:24:20Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-6"}
+{"ts": "2026-12-23T10:24:20Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-025"}
+{"ts": "2026-12-23T10:24:20Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 6)"}
