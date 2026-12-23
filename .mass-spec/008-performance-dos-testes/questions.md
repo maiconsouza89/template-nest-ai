@@ -113,3 +113,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-3
 - **Resposta:** Aprovado de antemão pela instrução do usuário registrada na Q-021 ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
 - **Respondida em:** 2026-12-23T04:13:15Z
+
+## Q-023 · gate · plan
+- **Quando:** 2026-12-23T06:06:54Z
+- **Texto:** Contratos e planos da onda 4 (04-limpar-conta, 05-limpar-organizacoes, 06-limpar-tarefas): inventário da área, provas no Vitest (CA-17, CA-19), quebra temporária por candidato, tabela da limpeza; sem ações ⚠️ previstas; implementador e verificador em Claude Opus 5.6, high effort.
+- **Gate:** wave-4
+- **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'), que aprova de antemão os gates das ondas seguintes; o usuário não foi consultado de novo neste gate.
+- **Respondida em:** 2026-12-23T06:07:02Z

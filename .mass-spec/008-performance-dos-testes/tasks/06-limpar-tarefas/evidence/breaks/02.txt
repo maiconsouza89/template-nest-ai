@@ -1,0 +1,58 @@
+# Quebra 02
+
+diff --git a/apps/web/src/features/tasks/task-fields.ts b/apps/web/src/features/tasks/task-fields.ts
+index 1947fe2e..dc88b7f8 100644
+--- a/apps/web/src/features/tasks/task-fields.ts
++++ b/apps/web/src/features/tasks/task-fields.ts
+@@ -107,7 +107,7 @@ function clockOf(instant: number): number {
+ }
+ 
+ // The time of a due date with no time: the end of the day in Brasília.
+-const END_OF_DAY = '23:59';
++const END_OF_DAY = '00:00';
+ 
+ /** The instant of `local`, a date and time read as the clock of Brasília. */
+ function instantOf(local: string): string | undefined {
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 1 failed) 159ms
+   ❯ CA-19: createTaskAction (20)
+     × CA-17: sends the assignee chosen, and a day with no time as 23:59 of Brasília 19ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:23:14
+   Duration  460ms (tests 50%, import 34%, transform 12%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > CA-17: sends the assignee chosen, and a day with no time as 23:59 of Brasília
+AssertionError: expected { …(10) } to match object { assignee: { …(2) }, …(1) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "assignee": {
+      "email": "bia@example.com",
+      "id": "0198c0de-0000-7000-8000-000000000002",
+    },
+-   "dueAt": "2026-12-25T02:59:00.000Z",
++   "dueAt": "2026-12-24T03:00:00.000Z",
+  }
+
+ ❯ src/features/tasks/create/actions.spec.ts:137:7
+    135|         dueDate: '2026-12-24',
+    136|       }),
+    137|     ).toMatchObject({
+       |       ^
+    138|       assignee: { id: bia, email: BIA },
+    139|       dueAt: '2026-12-25T02:59:00.000Z',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

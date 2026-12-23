@@ -61,3 +61,21 @@
 {"ts": "2026-12-23T04:13:15Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-3"}
 {"ts": "2026-12-23T04:13:15Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-022"}
 {"ts": "2026-12-23T04:13:15Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 3)"}
+{"ts": "2026-12-23T04:13:15Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "commit": "5edc6981c2bf6c16bd12cc7000d1130cc6b14417", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/03-regra-e-varreduras (task/008-performance-dos-testes/03-regra-e-varreduras)"}
+{"ts": "2026-12-23T04:13:15Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "round": 1, "commit": "5edc6981c2bf6c16bd12cc7000d1130cc6b14417", "detail": "implement"}
+{"ts": "2026-12-23T04:28:17Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "02-login-e-workers", "detail": "Q-02-002 (decisao)"}
+{"ts": "2026-12-23T05:36:13Z", "event": "return", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "round": 1, "commit": "372051eb072f8e1b63dbdc711659dd3aa3c8fc87", "detail": "implement"}
+{"ts": "2026-12-23T05:36:36Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "round": 1, "commit": "372051eb072f8e1b63dbdc711659dd3aa3c8fc87", "detail": "verify"}
+{"ts": "2026-12-23T05:53:59Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "detail": "Q-03-001 (decisao)"}
+{"ts": "2026-12-23T06:05:39Z", "event": "return", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "round": 1, "commit": "372051eb072f8e1b63dbdc711659dd3aa3c8fc87", "detail": "verify accepted"}
+{"ts": "2026-12-23T06:05:47Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "commit": "479547c997e91f91f8fd48b48269e6fe62e7e21b", "detail": "task/008-performance-dos-testes/03-regra-e-varreduras → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T06:05:55Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "03-regra-e-varreduras", "detail": "remove"}
+{"ts": "2026-12-23T06:05:55Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → plan (onda 4)"}
+{"ts": "2026-12-23T06:06:54Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-023 (gate)"}
+{"ts": "2026-12-23T06:07:02Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-4"}
+{"ts": "2026-12-23T06:07:02Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-023"}
+{"ts": "2026-12-23T06:07:02Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 4)"}
+{"ts": "2026-12-23T06:07:03Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "commit": "b270265ab07ee3377245c0e31fdddfdfe6c25a03", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta (task/008-performance-dos-testes/04-limpar-conta)"}
+{"ts": "2026-12-23T06:07:03Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "round": 1, "commit": "b270265ab07ee3377245c0e31fdddfdfe6c25a03", "detail": "implement"}
+{"ts": "2026-12-23T06:07:03Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "commit": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes (task/008-performance-dos-testes/05-limpar-organizacoes)"}
+{"ts": "2026-12-23T06:07:03Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "round": 1, "commit": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651", "detail": "implement"}

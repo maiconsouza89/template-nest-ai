@@ -1,0 +1,52 @@
+# Quebra 21
+
+diff --git a/apps/web/src/features/tasks/edit/actions.ts b/apps/web/src/features/tasks/edit/actions.ts
+index cd6ef4d6..08a4329f 100644
+--- a/apps/web/src/features/tasks/edit/actions.ts
++++ b/apps/web/src/features/tasks/edit/actions.ts
+@@ -39,7 +39,7 @@ export async function updateTaskAction(
+     title: textOf(formData, 'title'),
+     // A form sends the line breaks of a `<textarea>` as `\r\n`: the limit
+     // of the API, and of the field, counts each as one character.
+-    description: textOf(formData, 'description').replaceAll('\r\n', '\n'),
++    description: textOf(formData, 'description'),
+     status: textOf(formData, 'status'),
+     assigneeId: textOf(formData, 'assigneeId'),
+     dueDate: textOf(formData, 'dueDate'),
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 1 failed) 158ms
+   ❯ updateTaskAction (20)
+     × sends the line breaks of the description as one character 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:12:40
+   Duration  390ms (tests 53%, import 28%, transform 17%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > sends the line breaks of the description as one character
+AssertionError: expected 'Um\r\nDois' to be 'Um\nDois' // Object.is equality
+
+- Expected
++ Received
+
+- Um
++ Um
+  Dois
+
+ ❯ src/features/tasks/edit/actions.spec.ts:251:49
+    249|     await save(task, { description: 'Um\r\nDois' });
+    250|
+    251|     expect((await taskOf(task.id)).description).toBe('Um\nDois');
+       |                                                 ^
+    252|   });
+    253|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

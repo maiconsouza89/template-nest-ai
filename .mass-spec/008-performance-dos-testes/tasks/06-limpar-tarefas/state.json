@@ -1,7 +1,10 @@
 {
   "task": "06-limpar-tarefas",
-  "status": "contracted",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "75956c3f4f3fd27d4768cd46683ac5ec7163229b"
+  },
+  "proposals": [],
+  "last_return": "Commit 75956c3f: CA-18, área de 93 para 67 e2e (26 a menos), tabela em evidence/removed.md, 40 quebras em evidence/breaks/; nenhuma leitura do axe saiu. CA-19: create/actions.spec.ts (20) e delete/actions.spec.ts (11) novos; em apps/web/src só *.spec.*. Tempo da área com 1 worker: 2 min 25 s para 2 min 10 s. Checks passam (web e2e 582, API 309; test web 1255, API 223; int 108). Desvios: criou create-task-form.spec.tsx e edit-task-form.spec.tsx e ampliou três specs; o e2e 'goes to the login and comes back' de tasks-list ficou porque a quebra 'o login ignora o next' não derruba o teste de auth.e2e-spec.ts (interessa à 07). Incidente do breaks.py: saída descartada, quebra 36 refeita. Leu os sete itens."
 }

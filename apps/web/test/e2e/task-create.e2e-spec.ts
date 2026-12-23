@@ -12,9 +12,7 @@ import {
   fillLogin,
   formAlert,
   main,
-  membersOf,
   nameAccount,
-  openTasks,
   readTasks,
   requestsTo,
   resetAuth,
@@ -22,7 +20,6 @@ import {
   signIn,
   signUpWithoutOrganization,
   storeTheme,
-  unverifyEmail,
   violationsOf,
   visibleText,
 } from './support';
@@ -113,54 +110,7 @@ async function openNewTask(page: Page) {
 // The option of bia, without a name: "Sem nome", and her email.
 const BIA_OPTION = `Sem nome ${BIA}`;
 
-/** The id of the account of bia, a member of Acme. */
-const biaId = async () =>
-  (await membersOf(FAKE_ORGANIZATION.id)).find(({ email }) => email === BIA)!
-    .userId;
-
 test.describe('the creation of a task', () => {
-  test('CA-17: creates with the assignee and a day with no time', async ({
-    page,
-  }) => {
-    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-    await openNewTask(page);
-
-    await title(page).fill('Escrever o relatório');
-    await choose(page, 'Responsável', BIA_OPTION);
-    await chooseDay(page, 24);
-    await create(page).click();
-
-    await expect(
-      visibleText(page, 'Tarefa Escrever o relatório criada'),
-    ).toBeVisible();
-    const tasks = await tasksOfAcme();
-    expect(tasks).toHaveLength(1);
-    // 23:59 of Brasília: the end of the day.
-    expect(tasks[0]).toMatchObject({
-      title: 'Escrever o relatório',
-      assignee: { id: await biaId(), email: BIA },
-      dueAt: '2027-12-25T02:59:00.000Z',
-    });
-    await expect(page).toHaveURL(new RegExp(`^[^?]*/tasks/${tasks[0].id}$`));
-  });
-
-  test('CA-18: creates with a day and a time', async ({ page }) => {
-    await openNewTask(page);
-
-    await title(page).fill('Escrever o relatório');
-    await chooseDay(page, 24);
-    await dueTime(page).fill('09:00');
-    await create(page).click();
-
-    await expect(
-      visibleText(page, 'Tarefa Escrever o relatório criada'),
-    ).toBeVisible();
-    // 09:00 in Brasília, whatever the time zone of the server.
-    expect(await tasksOfAcme()).toMatchObject([
-      { dueAt: '2027-12-24T12:00:00.000Z' },
-    ]);
-  });
-
   test('CA-19: offers no assignee and each member, no assignee chosen', async ({
     page,
   }) => {
@@ -226,26 +176,6 @@ test.describe('the creation of a task', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('creates a task with only the title', async ({ page }) => {
-    await openNewTask(page);
-
-    await title(page).fill('Ligar para o cliente');
-    await create(page).click();
-
-    await expect(
-      visibleText(page, 'Tarefa Ligar para o cliente criada'),
-    ).toBeVisible();
-    expect(await tasksOfAcme()).toMatchObject([
-      {
-        title: 'Ligar para o cliente',
-        status: 'todo',
-        description: null,
-        assignee: null,
-        dueAt: null,
-      },
-    ]);
-  });
-
   test('refuses a title of spaces, without a call to the API', async ({
     page,
   }) => {
@@ -261,23 +191,6 @@ test.describe('the creation of a task', () => {
     expect(await creations()).toEqual([]);
     expect(await tasksOfAcme()).toEqual([]);
     expect(await violationsOf(page)).toEqual([]);
-  });
-
-  test('refuses a time with no day, without a call to the API', async ({
-    page,
-  }) => {
-    await openNewTask(page);
-
-    await title(page).fill('Escrever o relatório');
-    await dueTime(page).fill('09:00');
-    await create(page).click();
-
-    await expect(fieldError(page, 'Prazo')).toHaveText(
-      'Informe um prazo válido',
-    );
-    // The time typed stays, for the day to be chosen next to it.
-    await expect(dueTime(page)).toHaveValue('09:00');
-    expect(await creations()).toEqual([]);
   });
 
   test('refuses the title of another task, keeping the fields', async ({
@@ -350,50 +263,6 @@ test.describe('the creation of a task', () => {
     });
   }
 
-  test('comes from the link of the list', async ({ page }) => {
-    // With no task, the first use shows "Criar a primeira tarefa" instead.
-    await createTask({ title: 'Escrever o relatório' });
-    await signIn(page);
-    await openTasks(page);
-
-    await main(page).getByRole('link', { name: 'Nova tarefa' }).click();
-
-    await expect(page).toHaveURL('/tasks/new');
-    await expect(heading(page)).toHaveText('Nova tarefa');
-    // The way back to the list: the breadcrumb.
-    await expect(
-      main(page)
-        .getByRole('navigation', { name: 'Trilha de navegação' })
-        .getByRole('link', { name: 'Tarefas', exact: true }),
-    ).toHaveAttribute('href', '/tasks');
-  });
-
-  test('asks for a verified email to create', async ({ page }) => {
-    await openNewTask(page);
-    await unverifyEmail(ANA);
-
-    await title(page).fill('Escrever o relatório');
-    await create(page).click();
-
-    await expect(formAlert(page)).toContainText(
-      'Confirme seu email para mudar as tarefas.',
-    );
-    await expect(
-      formAlert(page).getByRole('link', { name: 'Ir para a conta' }),
-    ).toHaveAttribute('href', '/account');
-    expect(await readTasks()).toEqual([]);
-  });
-
-  test('without a session, goes to the login and comes back', async ({
-    page,
-  }) => {
-    await page.goto('/tasks/new');
-
-    await expect(page).toHaveURL(
-      `/login?next=${encodeURIComponent('/tasks/new')}`,
-    );
-  });
-
   test('tells when the account has no organization, with no form', async ({
     page,
   }) => {
@@ -408,18 +277,6 @@ test.describe('the creation of a task', () => {
       main(page).getByRole('link', { name: 'Criar organização' }),
     ).toHaveAttribute('href', '/organizations/new');
     await expect(create(page)).toHaveCount(0);
-  });
-
-  test('shows the title of the notice only as text', async ({ page }) => {
-    const { id } = await createTask({ title: 'Escrever o relatório' });
-    await signIn(page);
-
-    await page.goto(
-      `/tasks/${id}?${new URLSearchParams({ notice: 'task-created', title: '<b>x</b>' })}`,
-    );
-
-    await expect(visibleText(page, 'Tarefa <b>x</b> criada')).toBeVisible();
-    await expect(main(page).locator('b')).toHaveCount(0);
   });
 });
 

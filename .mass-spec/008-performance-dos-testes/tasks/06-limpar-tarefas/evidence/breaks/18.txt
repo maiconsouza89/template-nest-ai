@@ -1,0 +1,67 @@
+# Quebra 18
+
+diff --git a/apps/web/src/features/tasks/form/assignee-select.tsx b/apps/web/src/features/tasks/form/assignee-select.tsx
+index a3fec4ab..96254510 100644
+--- a/apps/web/src/features/tasks/form/assignee-select.tsx
++++ b/apps/web/src/features/tasks/form/assignee-select.tsx
+@@ -12,7 +12,7 @@ import { personOption } from '@/components/identity/person-option';
+ export type AssigneeOption = PersonAccount & { id: string };
+ 
+ // The choice of no assignee: the form sends it empty.
+-const NO_ASSIGNEE = { value: '', label: 'Sem responsável' };
++const NO_ASSIGNEE = { value: 'none', label: 'Sem responsável' };
+ 
+ /**
+  * The field of the assignee of a task: "Sem responsável" and each member of
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/form/assignee-select.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/form/assignee-select.spec.tsx (5 tests | 2 failed) 201ms
+   ❯ AssigneeSelect (5)
+     × starts with no assignee, sent empty 72ms
+     × offers no assignee and each member, by the name or "Sem nome", with the email below it 111ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  03:12:35
+   Duration  972ms (environment 38%, import 32%, tests 23%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/form/assignee-select.spec.tsx > AssigneeSelect > starts with no assignee, sent empty
+AssertionError: expected '' to be 'Sem responsável' // Object.is equality
+
+- Expected
++ Received
+
+- Sem responsável
+
+ ❯ src/features/tasks/form/assignee-select.spec.tsx:34:34
+     32|     );
+     33|
+     34|     expect(shown('Responsável')).toBe('Sem responsável');
+       |                                  ^
+     35|     expect(sent(container, 'assigneeId')).toBe('');
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/tasks/form/assignee-select.spec.tsx > AssigneeSelect > offers no assignee and each member, by the name or "Sem nome", with the email below it
+AssertionError: expected 'false' to be 'true' // Object.is equality
+
+Expected: "true"
+Received: "false"
+
+ ❯ src/features/tasks/form/assignee-select.spec.tsx:65:7
+     63|         .getByRole('option', { name: 'Sem responsável' })
+     64|         .getAttribute('aria-selected'),
+     65|     ).toBe('true');
+       |       ^
+     66|   });
+     67|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

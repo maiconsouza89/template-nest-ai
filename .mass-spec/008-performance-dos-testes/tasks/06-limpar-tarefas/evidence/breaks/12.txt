@@ -1,0 +1,81 @@
+# Quebra 12
+
+diff --git a/apps/web/src/features/tasks/delete/actions.ts b/apps/web/src/features/tasks/delete/actions.ts
+index 7d19bafa..226ad961 100644
+--- a/apps/web/src/features/tasks/delete/actions.ts
++++ b/apps/web/src/features/tasks/delete/actions.ts
+@@ -44,5 +44,5 @@ export async function deleteTaskAction(formData: FormData): Promise<void> {
+   if (code === 'task_not_found') redirect(TASK_GONE_PATH);
+   // No longer a member of the active one: the list shows what is now.
+   if (code === 'organization_not_found') redirect('/tasks');
+-  redirect(taskActionRefusedPath(taskId, code));
++  redirect(TASK_GONE_PATH);
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/delete/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/delete/actions.spec.ts (11 tests | 2 failed) 109ms
+   ❯ CA-19: deleteTaskAction (11)
+     × goes back to the task, telling why the API refused: the email not verified 10ms
+     × goes back to the task, with no code, when the API does not answer 8ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  03:12:29
+   Duration  328ms (tests 45%, import 35%, transform 19%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/delete/actions.spec.ts > CA-19: deleteTaskAction > goes back to the task, telling why the API refused: the email not verified
+AssertionError: expected "vi.fn()" to be called once with arguments: [ Array(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/tasks/0198c0de-0000-7000-8000-0000000000b1?notice=action-refused&problem=email_unverified",
++   "/tasks?notice=task-gone",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/tasks/delete/actions.spec.ts:115:22
+    113|     await confirm();
+    114|
+    115|     expect(redirect).toHaveBeenCalledExactlyOnceWith(
+       |                      ^
+    116|       `/tasks/${id}?notice=action-refused&problem=email_unverified`,
+    117|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/tasks/delete/actions.spec.ts > CA-19: deleteTaskAction > goes back to the task, with no code, when the API does not answer
+AssertionError: expected "vi.fn()" to be called once with arguments: [ Array(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/tasks/0198c0de-0000-7000-8000-0000000000b1?notice=action-refused",
++   "/tasks?notice=task-gone",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/tasks/delete/actions.spec.ts:126:22
+    124|     await confirm();
+    125|
+    126|     expect(redirect).toHaveBeenCalledExactlyOnceWith(
+       |                      ^
+    127|       `/tasks/${id}?notice=action-refused`,
+    128|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

@@ -1,0 +1,56 @@
+# Quebra 39
+
+diff --git a/apps/web/src/features/tasks/list/task-list.tsx b/apps/web/src/features/tasks/list/task-list.tsx
+index f2af215d..79506d86 100644
+--- a/apps/web/src/features/tasks/list/task-list.tsx
++++ b/apps/web/src/features/tasks/list/task-list.tsx
+@@ -67,7 +67,7 @@ export async function TaskList({
+   const active = await readActiveOrganization();
+   switch (active.status) {
+     case 'signed-out':
+-      redirect(endSessionPath(path));
++      return UNAVAILABLE;
+     case 'none':
+       return (
+         <WithoutList>
+
+# Prova: pnpm --filter web exec playwright test tasks-filter -g 'with a session the API refused, the login comes back to the tab'  (build refeito com a quebra)
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/tasks-filter.e2e-spec.ts:350:3 › the tabs, the search, the order and the pages of the list of the tasks › with a session the API refused, the login comes back to the tab, the search and the order (6.2s)
+
+
+  1) [chromium] › test/e2e/tasks-filter.e2e-spec.ts:350:3 › the tabs, the search, the order and the pages of the list of the tasks › with a session the API refused, the login comes back to the tab, the search and the order
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3960/login?next=%2Ftasks%3Fstatus%3Ddoing%26q%3Da%26sort%3Doldest"
+    Received: "http://localhost:3960/tasks?status=doing&q=a&sort=oldest&cursor=eyJzIjoib2xkZXN0IiwiaWQiOiIwMTk4YzBkZS0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwYjEifQ"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+           - unexpected value "http://localhost:3960/tasks?status=doing&q=a&sort=oldest&cursor=eyJzIjoib2xkZXN0IiwiaWQiOiIwMTk4YzBkZS0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwYjEifQ"
+
+
+      360 |     );
+      361 |
+    > 362 |     await expect(page).toHaveURL(
+          |                        ^
+      363 |       `/login?next=${encodeURIComponent('/tasks?status=doing&q=a&sort=oldest')}`,
+      364 |     );
+      365 |   });
+        at apps/web/test/e2e/tasks-filter.e2e-spec.ts:362:24
+
+    Error Context: test-results/tasks-filter.e2e-spec.ts-t-e952d-ab-the-search-and-the-order-chromium/error-context.md
+
+    Error Context: test-results/tasks-filter.e2e-spec.ts-t-e952d-ab-the-search-and-the-order-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/tasks-filter.e2e-spec.ts:350:3 › the tabs, the search, the order and the pages of the list of the tasks › with a session the API refused, the login comes back to the tab, the search and the order
+[WebServer] $ node scripts/prepare-standalone.mjs
+(node:1252512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

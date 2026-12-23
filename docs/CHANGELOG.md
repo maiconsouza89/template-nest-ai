@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-23 — Uma prova por regra nos testes das tarefas
+
+Limpeza das tarefas, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **26 e2e a menos.** A área de tarefas passa de 93 para 67 testes e2e. Saiu o que outro teste já prova ou passou a provar no Vitest, e a quebra de cada regra no código faz falhar a prova que ficou. Ficam o caminho feliz de cada ação, um erro por formulário, os Server Components assíncronos, o foco, o layout, a página sem JavaScript e todas as leituras do axe. Veja [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **Criar e excluir uma tarefa no Vitest.** As duas Server Actions ganham `actions.spec.ts`, com o sucesso, cada recusa da API e a sessão recusada. Os formulários de criar e de editar ganham um teste de componente. Veja [Server Actions](web/reference/testes.md#server-actions).
+
+Documentos: [Testes do web](web/reference/testes.md) · [Tarefas](web/reference/tarefas.md)
+
 ### 2026-12-23 — Uma prova por regra nos testes do web e cada tela lida uma vez pelo axe
 
 Terceira entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.

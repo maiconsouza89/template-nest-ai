@@ -1,0 +1,57 @@
+# Quebra 09
+
+diff --git a/apps/web/src/features/tasks/task-problems.ts b/apps/web/src/features/tasks/task-problems.ts
+index 46d19fe5..df8d387d 100644
+--- a/apps/web/src/features/tasks/task-problems.ts
++++ b/apps/web/src/features/tasks/task-problems.ts
+@@ -74,6 +74,6 @@ export function refusedState<Values>(
+   if (fieldErrors) return { values, fieldErrors };
+   const formError = problemMessage(problem, TASK_PROBLEMS);
+   return code === 'email_unverified'
+-    ? { values, formError, unverified: true }
++    ? { values, formError }
+     : { values, formError };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 1 failed) 182ms
+   ❯ CA-19: createTaskAction (20)
+     × asks for a verified email, with the link to the account 11ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:23:17
+   Duration  468ms (tests 55%, import 31%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > asks for a verified email, with the link to the account
+AssertionError: expected { values: { title: 'A', …(5) }, …(1) } to deeply equal { values: { title: 'A', …(5) }, …(2) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,7 @@
+  {
+    "formError": "Confirme seu email para mudar as tarefas.",
+-   "unverified": true,
+    "values": {
+      "assigneeId": "",
+      "description": "",
+      "dueDate": "",
+      "dueTime": "",
+
+ ❯ src/features/tasks/create/actions.spec.ts:229:42
+    227|     await fake.drive('POST', '/__auth/unverify', { email: ANA });
+    228|
+    229|     expect(await create({ title: 'A' })).toEqual({
+       |                                          ^
+    230|       values: { ...initialCreateState.values, title: 'A' },
+    231|       formError: 'Confirme seu email para mudar as tarefas.',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

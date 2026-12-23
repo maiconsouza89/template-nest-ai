@@ -1,0 +1,48 @@
+# Quebra 22
+
+diff --git a/apps/web/src/features/tasks/edit/actions.ts b/apps/web/src/features/tasks/edit/actions.ts
+index cd6ef4d6..6847d9c2 100644
+--- a/apps/web/src/features/tasks/edit/actions.ts
++++ b/apps/web/src/features/tasks/edit/actions.ts
+@@ -50,7 +50,7 @@ export async function updateTaskAction(
+     return { values, fieldErrors: { title: TASK_MESSAGES.title.missing } };
+   }
+   // A time with no day is not a due date either.
+-  const dueAt = toDueAt(values.dueDate, values.dueTime);
++  const dueAt = toDueAt(values.dueDate, '');
+   if ((values.dueDate !== '' || values.dueTime !== '') && !dueAt) {
+     return { values, fieldErrors: { dueAt: TASK_MESSAGES.dueAt.invalid } };
+   }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 1 failed) 166ms
+   ❯ updateTaskAction (20)
+     × sends the due date of a day with a time, of Brasília 12ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:12:41
+   Duration  400ms (tests 53%, import 28%, transform 17%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > sends the due date of a day with a time, of Brasília
+AssertionError: expected '2026-12-25T02:59:00.000Z' to be '2026-12-24T12:00:00.000Z' // Object.is equality
+
+Expected: "2026-12-24T12:00:00.000Z"
+Received: "2026-12-25T02:59:00.000Z"
+
+ ❯ src/features/tasks/edit/actions.spec.ts:138:43
+    136|     await save(task, { dueDate: '2026-12-24', dueTime: '09:00' });
+    137|
+    138|     expect((await taskOf(task.id)).dueAt).toBe('2026-12-24T12:00:00.00…
+       |                                           ^
+    139|   });
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
