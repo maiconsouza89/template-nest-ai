@@ -95,3 +95,14 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Quando:** 2026-12-22T22:30:01Z
 - **Texto:** Brief de 2026-12-22 ao chamar /mass-spec-ai de novo: 'use o modelo opus 5.6 no lugar do 5.5'. Instrução para a spec ativa: implementador e verificador rodam no Claude Opus 5.6, high effort (confirma a Q-016).
 - **Define:** model.implementer=claude opus 5.6 high effort, model.verifier=claude opus 5.6 high effort
+
+## Q-020 · gate · plan
+- **Quando:** 2026-12-22T23:51:28Z
+- **Texto:** Onda 2 da 008-performance-dos-testes: contrato e plano da 02-login-e-workers, a nota de descoberta 'plan, onda 2' do context.md (sem regra nova nas Convenções), as ações ⚠️ previstas (push da branch da task e pull request em rascunho depois do merge do #106, até 3 execuções do CI, quebra temporária do login em apps/web/src para o CA-08, desfeita antes do commit) e os modelos: implementador e verificador no Claude Opus 5.6, high effort
+- **Gate:** wave-2
+- **Resposta:** Prossiga até concluir a spec
+- **Respondida em:** 2026-12-23T01:55:47Z
+
+## Q-021 · instrucao · plan
+- **Quando:** 2026-12-23T01:55:47Z
+- **Texto:** Instrução do usuário em 2026-12-22, em resposta ao gate da onda 2: 'Prossiga até concluir a spec'. Vale como aprovação antecipada dos gates das ondas seguintes (contratos, planos e ações ⚠️ previstas neles); o orquestrador segue sem parar a cada onda e leva ao usuário só divergências, bloqueios que as fontes não respondem e o gate final. O merge dos pull requests na main continua sendo do usuário.

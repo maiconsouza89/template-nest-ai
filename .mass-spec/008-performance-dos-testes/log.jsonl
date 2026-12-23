@@ -39,3 +39,10 @@
 {"ts": "2026-12-22T23:48:22Z", "event": "return", "spec": "008-performance-dos-testes", "task": "01-shards", "round": 1, "commit": "be603ebb3b2ad42254b52b5c2df0d19a08f0bc9d", "detail": "verify accepted"}
 {"ts": "2026-12-22T23:48:55Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "Q-01-005 (decisao)"}
 {"ts": "2026-12-22T23:48:55Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "01-shards", "commit": "5555bf59bdc17a53b908805e4a9ff5da1ed63662", "detail": "task/008-performance-dos-testes/01-shards → spec/008-performance-dos-testes"}
+{"ts": "2026-12-22T23:49:04Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "01-shards", "detail": "remove"}
+{"ts": "2026-12-22T23:49:05Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → plan (onda 2)"}
+{"ts": "2026-12-22T23:51:28Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-020 (gate)"}
+{"ts": "2026-12-23T01:55:47Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-2"}
+{"ts": "2026-12-23T01:55:47Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-020"}
+{"ts": "2026-12-23T01:55:47Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-021 (instrucao)"}
+{"ts": "2026-12-23T01:55:47Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 2)"}
