@@ -62,12 +62,7 @@
         }
       ],
       "areas": [
-        "apps/web/test/e2e/support.ts",
-        "apps/web/test/e2e/shell-a11y.e2e-spec.ts",
-        "apps/web/test/e2e/*-a11y.e2e-spec.ts",
-        "apps/web/test/e2e/organization-account-layout.e2e-spec.ts",
-        "apps/web/test/e2e/account-photo.e2e-spec.ts",
-        "apps/web/test/e2e/account-profile.e2e-spec.ts",
+        "apps/web/test/e2e/",
         "docs/web/explanation/",
         "docs/api/explanation/estrategia-de-testes.md",
         "apps/web/AGENTS.md",
