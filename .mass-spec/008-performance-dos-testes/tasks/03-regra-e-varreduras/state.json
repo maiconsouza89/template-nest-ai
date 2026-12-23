@@ -1,7 +1,10 @@
 {
   "task": "03-regra-e-varreduras",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "372051eb072f8e1b63dbdc711659dd3aa3c8fc87"
+  },
+  "proposals": [],
+  "last_return": "Commit 372051eb: CA-13 corrigido em animationsEnd() (espera a transição do Base UI que ainda não começou; sonda 8/26 falhas antes, 0/26 depois; 3x30 + 30 repetições passam; teste CA-13 novo). CA-14: teste permanente com contraste quebrado. CA-12: 375 leituras do axe viraram 332, mesmas 332 combinações uma vez cada (axe_inventory.py compare sai 0), mais a leitura do CA-14. CA-11: seção 'O que vai em cada camada' em testes.md, linha em apps/web/AGENTS.md, changelog. Checks passam (web e2e 608, API 309; test API 223/web 1211); test:int rodou antes dos últimos ajustes (só e2e do web e evidências). Desvios: auth.e2e-spec.ts passou do AxeBuilder direto a violationsOf(); navegações e esperas que só preparavam leituras retiradas saíram de shell, auth-links, organization-account-layout, organization-transfer e shell-layout (axe-removed.md); saiu o teste inteiro do login sem erro em auth, com a dona falhando na quebra temporária. Não abriu o contrato da 02 (leu o report e o support.ts). Passo 9 é do orquestrador."
 }
