@@ -52,9 +52,24 @@
       "branch": "task/008-performance-dos-testes/03-regra-e-varreduras",
       "base": "5edc6981c2bf6c16bd12cc7000d1130cc6b14417",
       "merged": true
+    },
+    "04-limpar-conta": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta",
+      "branch": "task/008-performance-dos-testes/04-limpar-conta",
+      "base": "b270265ab07ee3377245c0e31fdddfdfe6c25a03",
+      "merged": false
     }
   },
-  "in_flight": [],
+  "in_flight": [
+    {
+      "type": "implement",
+      "task": "04-limpar-conta",
+      "round": 1,
+      "head": "b270265ab07ee3377245c0e31fdddfdfe6c25a03",
+      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta/.mass-spec/008-performance-dos-testes/tasks/04-limpar-conta/briefings/implement-round-01.md",
+      "at": "2026-12-23T06:07:03Z"
+    }
+  ],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
   "baseline": {
     "head": "4f4c00f783faeba0ec468312b46958504f266435",
@@ -63,7 +78,7 @@
   "next": [
     {
       "task": "04-limpar-conta",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-limpar-conta"
+      "do": "Implementador da rodada 1 disparado. Se não houver retorno, siga 'reconcile' do status. Com o commit da rodada: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta verifying --summary \"...\""
     },
     {
       "task": "05-limpar-organizacoes",
