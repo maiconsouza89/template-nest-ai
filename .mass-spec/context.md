@@ -14,7 +14,7 @@
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
 | `007-layout-moderno` | done |
-| `008-performance-dos-testes` | implement |
+| `008-performance-dos-testes` | integrate |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
