@@ -20,7 +20,7 @@ Complementa o `AGENTS.md` da raiz, que traz o fluxo de entrega, a documentação
 Web em Next.js 16.5 (App Router, React 19, Turbopack), self-hosted. Chama a API só pelo servidor, com tipos gerados do documento OpenAPI versionado. TypeScript, Tailwind CSS 4, shadcn/ui com Base UI, Zod, Vitest e Playwright. A interface fica em pt-BR e o código em inglês.
 
 ## Comandos
-Os checks da entrega rodam da raiz, pelo Turborepo (`pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:e2e`). Da raiz também:
+Os checks da entrega rodam da raiz, pelo Turborepo (`pnpm lint`, `pnpm build`, `pnpm test`, `pnpm test:e2e`, `pnpm test:journey`). Da raiz também:
 
 ```bash
 pnpm web:dev                # só o web, em http://localhost:3000, lendo apps/web/.env.local
@@ -32,7 +32,7 @@ Os scripts que só existem neste app rodam com o filtro, de qualquer pasta:
 ```bash
 pnpm --filter web lint:arch                 # só as regras de arquitetura
 pnpm --filter web test:watch                # testes de unidade em watch
-pnpm --filter web exec playwright install --only-shell chromium   # uma vez, antes do primeiro test:e2e
+pnpm --filter web exec playwright install --only-shell chromium   # uma vez, antes do primeiro test:e2e ou test:journey
 ```
 
 ## Fontes de consulta

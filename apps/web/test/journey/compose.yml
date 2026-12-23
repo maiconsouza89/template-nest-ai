@@ -1,0 +1,62 @@
+# The services of the journeys (`pnpm test:journey`), theirs alone: `run.ts`
+# starts them under a project name of its own and removes them at the end.
+# Nothing here is shared with docker-compose.yml, the one of development: no
+# named volume, and the port on the host is the one Docker finds free. Keep
+# the images in the versions of that file, which explains the settings.
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - '127.0.0.1::5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - '127.0.0.1::1025'
+      - '127.0.0.1::8025'
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: rustfs-journey
+      RUSTFS_SECRET_KEY: rustfs-journey-secret
+      RUSTFS_BOOTSTRAP_ENDPOINT: http://127.0.0.1:9000
+    configs:
+      - source: rustfs-buckets
+        target: /etc/rustfs/bootstrap/buckets.json
+      - source: rustfs-public-access-block
+        target: /etc/rustfs/bootstrap/public-access-block.json
+      - source: rustfs-images-policy
+        target: /etc/rustfs/bootstrap/policies/journey-images.json
+    ports:
+      - '127.0.0.1::9000'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - '[ "$$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:9000/journey-images/.ready)" = 404 ]'
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+      start_interval: 1s
+
+configs:
+  rustfs-buckets:
+    content: '["journey-images"]'
+  rustfs-public-access-block:
+    content: |
+      {"block_public_acls":true,"ignore_public_acls":true,"block_public_policy":false,"restrict_public_buckets":false}
+  rustfs-images-policy:
+    content: |
+      {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::journey-images/*"]}]}

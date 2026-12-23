@@ -89,6 +89,7 @@ Como acrescentar uma rota ao web. O exemplo cria `/about`; troque o nome pelo se
    pnpm build
    pnpm test
    pnpm test:e2e
+   pnpm test:journey
    ```
 
    Na saída do `pnpm build`, confira o símbolo da rota: `○` para uma página toda estática e `◐` para uma página com parte dinâmica. Uma página que lê a API e aparece com `○` gravou o resultado no build: falta o `connection()`.

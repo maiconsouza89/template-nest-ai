@@ -2,7 +2,7 @@
 
 ## Antes de abrir um PR
 
-- `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm test:int` e `pnpm test:e2e` (os dois precisam de Docker) passam.
+- `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e` e `pnpm test:journey` (os três precisam de Docker) passam.
 - Comportamento novo ou alterado tem teste.
 - `docs/` reflete a mudança: documentos afetados, uma entrada no `docs/CHANGELOG.md` e os termos novos no `docs/glossario.md`.
 - Decisão de arquitetura ou tecnologia difícil de reverter tem ADR em `docs/adr/`.

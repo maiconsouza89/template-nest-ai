@@ -13,6 +13,11 @@
     "test:e2e": {
       "dependsOn": ["build"],
       "passThroughEnv": ["$TURBO_EXTENDS$", "PLAYWRIGHT_*", "E2E_*"]
+    },
+    "test:journey": {
+      "dependsOn": ["build", "api#build"],
+      "cache": false,
+      "passThroughEnv": ["PLAYWRIGHT_*"]
     }
   }
 }

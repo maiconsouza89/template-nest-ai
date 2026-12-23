@@ -26,12 +26,13 @@ Cada app escuta numa porta padrão própria, para que todos rodem juntos na mesm
 - Front na faixa 3xxx, back na faixa 4xxx.
 - Um app novo pega a próxima porta livre da faixa dele.
 - A regra vale também para as portas de teste: o [teste de fumaça](entrega.md#teste-de-fumaça) da imagem da API publica o container na `4900` do host, o do web na `3900`, e os e2e do web sobem, com os 3 workers padrão, o web de `3901` a `3903` e a API falsa de `4901` a `4903`; veja [Testes do web](../web/reference/testes.md#e2e).
+- A exceção são as [jornadas](../web/reference/testes.md#jornadas): o web, a API e os containers delas usam portas livres, escolhidas a cada execução, para nunca disputar uma com o ambiente de desenvolvimento.
 
 ## Comandos da raiz
 
 | Comando | Como roda |
 |---|---|
-| `pnpm build`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e` | `turbo run <task>`: a [task](#tasks) de mesmo nome, em todos os pacotes que a têm. |
+| `pnpm build`, `pnpm test`, `pnpm test:int`, `pnpm test:e2e`, `pnpm test:journey` | `turbo run <task>`: a [task](#tasks) de mesmo nome, em todos os pacotes que a têm. |
 | `pnpm lint` | `turbo run lint check-types lint:arch`, as três em paralelo, e depois `prettier --check .`, que vale para o repositório inteiro. |
 | `pnpm dev` | `turbo run dev --env-mode=loose`: a task `dev` de todos os apps, a API na porta 4000 e o web na 3000. |
 | `pnpm start:dev` | `pnpm --filter api run start:dev`: só a API em watch, sem o turbo. |
@@ -62,6 +63,7 @@ As tasks são declaradas no `turbo.json` da raiz, e a que só um app tem, no [`t
 | `test` | `vitest run --project unit` | `vitest run` | `build` dos pacotes de que o app depende | sim |
 | `test:int` | `vitest run --project int` | não tem | `build` dos pacotes de que o app depende | não |
 | `test:e2e` | `vitest run --project e2e` | `playwright test` | `build` dos pacotes de que o app depende; no web, também o `build` do próprio app | não |
+| `test:journey` | não tem | `node test/journey/run.ts` | `build` do web e `api#build` | não |
 | `dev` | `nest start --watch \| pino-pretty` | `next dev` | nada | não; é persistente |
 | `openapi` | `node dist/openapi.cli.js` | não tem | `build` do próprio app | sim; guarda `openapi.json` |
 | `generate` | não tem | `openapi-typescript ../api/openapi.json --output src/lib/api/schema.d.ts` | `api#openapi` | sim; guarda `src/lib/api/schema.d.ts` |
@@ -71,14 +73,15 @@ As tasks são declaradas no `turbo.json` da raiz, e a que só um app tem, no [`t
 - A `generate` só existe no web e depende de `api#openapi`, uma task de outro pacote. A entrada dela é só o `apps/api/openapi.json` (`inputs` com `$TURBO_ROOT$`): mudar o código do web não a refaz.
 - `check-types`, `build` e os testes do web leem o `schema.d.ts` versionado e não dependem de `generate`: ninguém precisa da API construída para construir o web.
 - A `test:e2e` do web roda o Playwright contra o `next start`, e por isso depende do `build` do próprio app. Ela recebe do shell as variáveis `PLAYWRIGHT_*` e `E2E_*`, além das `TESTCONTAINERS_*` da raiz.
-- `test:int` e `test:e2e` sobem um PostgreSQL em container: o resultado depende de mais do que os arquivos, e por isso nunca vem do cache.
+- A `test:journey` só existe no web e depende também de `api#build`, porque roda o `dist/` da API. Com `--affected`, o turbo só a escolhe quando o web mudou; por isso o [CI](entrega.md#jornadas) a roda sem ele. Ela recebe do shell as variáveis `PLAYWRIGHT_*`.
+- `test:int`, `test:e2e` e `test:journey` sobem containers: o resultado depende de mais do que os arquivos, e por isso nunca vem do cache.
 - O turbo não falha quando nenhum pacote tem o script de uma task: ele termina com sucesso sem rodar nada. Ao renomear um script que é uma task, confira que o nome no `package.json` do app, no `turbo.json`, no script da raiz e no CI é o mesmo.
 - A `openapi` depende do `build` do próprio app, sem `^`, porque o script roda o `dist/`. O `apps/api/openapi.json` é rastreado pelo git e, por isso, também é entrada do `build` e da própria `openapi`: quando o comando regrava um arquivo desatualizado, o hash das duas muda, e o cache só volta na execução seguinte.
 - Uma task nova entra no `turbo.json` e, se fizer parte do lint, no script `lint` da raiz e num passo do [CI](entrega.md#jobs).
 
 ### Configuração de pacote
 
-Um app pode ter um `turbo.json` próprio, que estende o da raiz com `"extends": ["//"]`. O `apps/api/turbo.json` declara a task `openapi`. O `apps/web/turbo.json` declara a `generate` e muda duas tasks da raiz: os `outputs` da `build`, que no web é a pasta `.next/`, e o `dependsOn` e o `passThroughEnv` da `test:e2e`.
+Um app pode ter um `turbo.json` próprio, que estende o da raiz com `"extends": ["//"]`. O `apps/api/turbo.json` declara a task `openapi`. O `apps/web/turbo.json` declara a `generate` e a `test:journey` e muda duas tasks da raiz: os `outputs` da `build`, que no web é a pasta `.next/`, e o `dependsOn` e o `passThroughEnv` da `test:e2e`.
 
 - Vai para o `turbo.json` do app a task que só ele tem, e a configuração de uma task da raiz que só nele é diferente. Uma task declarada na raiz entra no grafo de todo pacote: com a `openapi` lá e `dependsOn: ["build"]`, `turbo run openapi` rodaria o `build` de todos os apps.
 - Os campos de lista (`dependsOn`, `outputs`, `inputs`, `env`, `passThroughEnv`) substituem os da raiz, e não se somam a eles. Para somar, o primeiro item da lista é `"$TURBO_EXTENDS$"`.
@@ -102,6 +105,7 @@ O turbo roda as tasks no modo estrito: a task só recebe as variáveis de ambien
 |---|---|---|
 | `build`, `lint`, `check-types`, `lint:arch`, `test`, `openapi`, `generate` | Estrito, com cache | Nenhum lê variável do shell. Os testes da API recebem os valores do campo `env` de `apps/api/vitest.config.ts`. |
 | `test:int`, `test:e2e` | Estrito, sem cache | Recebem `TESTCONTAINERS_*` do shell, pelo `passThroughEnv`: é como se configura o Testcontainers (host do Docker, Ryuk). A `test:e2e` do web recebe também `PLAYWRIGHT_*` e `E2E_*`. |
+| `test:journey` | Estrito, sem cache | Recebe `PLAYWRIGHT_*` do shell. O ambiente da API e o do web vêm inteiros de `apps/web/test/journey/run.ts`. |
 | `pnpm dev` | Frouxo (`--env-mode=loose`) | Os apps recebem todo o ambiente do shell, além do `apps/api/.env` e do `apps/web/.env.local`. |
 | `db:*`, `db:migrate:release`, `users:promote`, `start:dev`, `web:dev` | Sem turbo | Rodam por `pnpm --filter api` e recebem todo o ambiente do shell. |
 

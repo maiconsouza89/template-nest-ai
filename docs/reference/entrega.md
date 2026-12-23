@@ -4,7 +4,7 @@ Referência de como o código chega à produção: o workflow do GitHub Actions 
 
 ## Quando o CI roda
 
-O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação e as três camadas de teste; numa tag de versão, também as imagens Docker dos dois apps.
+O workflow `CI`, em `.github/workflows/ci.yml`, roda lint, regras de arquitetura, formatação, build, a checagem de links da documentação, as três camadas de teste e as [jornadas](#jornadas); numa tag de versão, também as imagens Docker dos dois apps.
 
 | Evento | Por quê |
 |---|---|
@@ -26,7 +26,7 @@ A regra vale só para pull requests. Um push na `main` ou de uma tag roda sempre
 
 ### Só o que foi afetado
 
-Num pull request que só muda arquivos de `apps/`, de `packages/` e da documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados, com o `--affected` do turbo: um pull request que só muda `apps/api/` não roda as tasks do web, e o contrário. O job de um app não afetado começa mesmo assim, não roda teste nenhum e passa: com só a API mudada, as partes do e2e do web; com só o web mudado, `Test (e2e api)`.
+Num pull request que só muda arquivos de `apps/`, de `packages/` e da documentação, os jobs de lint, build e teste rodam as tasks só dos pacotes afetados, com o `--affected` do turbo: um pull request que só muda `apps/api/` não roda as tasks do web, e o contrário. O job de um app não afetado começa mesmo assim, não roda teste nenhum e passa: com só a API mudada, as partes do e2e do web; com só o web mudado, `Test (e2e api)`. A exceção é `Test (journey)`, que roda sempre: as [jornadas](#jornadas) usam os dois apps.
 
 Quem decide é a saída `affected` do job `Detect changes`:
 
@@ -50,7 +50,7 @@ A consequência: um `Dockerfile` quebrado, ou uma dependência que falta na imag
 
 ## Jobs
 
-Cada job roda num runner `ubuntu-latest` próprio. Num pull request com [`affected=true`](#só-o-que-foi-afetado), cada `pnpm turbo run` da tabela leva `--affected`. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
+Cada job roda num runner `ubuntu-latest` próprio. Num pull request com [`affected=true`](#só-o-que-foi-afetado), cada `pnpm turbo run` da tabela leva `--affected`, menos o das jornadas. `Lint and build` e as camadas de teste esperam `Detect changes` e rodam em paralelo; `Docs links` não espera. Os três rodam com o pnpm da versão de `devEngines.packageManager` do `package.json` da raiz (instalado pela action `pnpm/action-setup`), o Node.js da versão de `.nvmrc` e as dependências instaladas por `pnpm install --frozen-lockfile`, que falha se o `pnpm-lock.yaml` não bater com o `package.json`. `Docker image` não espera `Detect changes` nem instala o Node.js: o build acontece dentro do `docker build`.
 
 | Job (nome da verificação) | Passos | Prazo |
 |---|---|---|
@@ -61,6 +61,7 @@ Cada job roda num runner `ubuntu-latest` próprio. Num pull request com [`affect
 | `Test (int)` | `pnpm turbo run test:int`, com o Docker do runner | 20 min |
 | `Test (e2e api)` | `pnpm turbo run test:e2e --filter=api`, com o Docker do runner e sem navegador | 20 min |
 | `Test (e2e web 1/4)` a `Test (e2e web 4/4)` | Instala o Chromium do Playwright e roda uma das [quatro partes](#partes-do-e2e-do-web) dos e2e do web, no navegador: `pnpm turbo run test:e2e --filter=web -- --shard=1/4`, e assim até `4/4` | 20 min cada |
+| `Test (journey)` | Instala o Chromium do Playwright e roda as [jornadas](#jornadas), com o Docker do runner: `pnpm turbo run test:journey` | 20 min |
 | `Docker image (api)`, `Docker image (web)` | Só [numa tag](#imagem-docker-só-na-tag), um por app e um sem interromper o outro: `docker build` da imagem de produção, sem publicá-la, e o teste de fumaça nela | 15 min |
 | `CI passed` | Espera os jobs acima e falha se algum deles falhou, foi cancelado ou foi pulado quando devia rodar: lint e testes só podem ser pulados num pull request só de documentação, e a imagem, fora de uma tag | 5 min |
 
@@ -72,7 +73,7 @@ Os quatro passos de lint são o que `pnpm lint` roda: as três [tasks](monorepo.
 
 O passo `OpenAPI document is up to date` roda `pnpm turbo run generate`, que regrava o `apps/api/openapi.json` e os tipos do web em `apps/web/src/lib/api/schema.d.ts`, e depois `git diff --exit-code` nos dois arquivos. Se um deles diferir do commitado, o passo falha e mostra o diff: rode `pnpm generate` e commite os arquivos. Veja [Documento versionado](../api/reference/pipeline-http.md#documento-versionado) e [Cliente da API](../web/reference/cliente-da-api.md#gerar-os-tipos).
 
-Nas partes do e2e do web, e só nelas, o passo `Install the browser of Playwright` roda `pnpm --filter web exec playwright install --with-deps --only-shell chromium`: só o shell headless do Chromium, com as bibliotecas do sistema. Os navegadores não ficam em cache: restaurá-los leva quase o mesmo tempo que baixá-los, e as bibliotecas do sistema não entram em cache.
+Nas partes do e2e do web e nas jornadas, e só nelas, o passo `Install the browser of Playwright` roda `pnpm --filter web exec playwright install --with-deps --only-shell chromium`: só o shell headless do Chromium, com as bibliotecas do sistema. Os navegadores não ficam em cache: restaurá-los leva quase o mesmo tempo que baixá-los, e as bibliotecas do sistema não entram em cache.
 
 O turbo roda sem telemetria (`TURBO_TELEMETRY_DISABLED`) e sem cache entre execuções do workflow: cada runner começa sem a pasta `.turbo/`, e toda task roda.
 
@@ -94,6 +95,12 @@ pnpm --filter web test:e2e --shard=2/4
 Não use na própria máquina o comando do CI, `pnpm turbo run test:e2e --filter=web -- --shard=2/4`: o argumento muda o hash do `web#build`, e cada parte ganha um build próprio no cache. O `.next/` fica com arquivos de builds diferentes, e os e2e seguintes falham sem motivo no código, com `failed-to-find-server-action` no log; veja [Build de outra branch](../web/reference/testes.md#e2e). No CI isso não acontece, porque cada runner começa sem `.next/` e sem cache.
 
 O número de partes vem da matriz do job `test`, em `.github/workflows/ci.yml`, com uma entrada por parte. Para mudá-lo, acrescente ou tire entradas e troque o total em todas, no `layer` e no `args`: com um total diferente numa delas, um teste pode ficar fora de todas as partes, e o CI passa sem ele. Troque também os nomes na tabela acima e em [Testes do web](../web/reference/testes.md#no-ci).
+
+### Jornadas
+
+O job `Test (journey)` constrói os dois apps e roda as três [jornadas](../web/reference/testes.md#jornadas) com o build deles, um PostgreSQL, um servidor de email e um bucket em containers do Docker do runner. É uma entrada da matriz do job `test`: `CI passed` já depende dela.
+
+Ele nunca leva `--affected`. A task é do pacote `web`, e num pull request que só muda `apps/api/` o turbo não a escolheria: as jornadas ficariam sem rodar justo quando a API muda. Quem tira o argumento é a variável `AFFECTED` do job.
 
 ## Lançamento
 
@@ -284,4 +291,5 @@ O Dependabot só propõe uma versão 3 dias depois de ela ser publicada, o padr�
 | `apps/api/Dockerfile.dockerignore`, `apps/web/Dockerfile.dockerignore` | O contexto do build de cada imagem. |
 | `apps/api/src/database/migrate.cli.ts` | O passo de release das migrations. |
 | `apps/api/test/image/smoke.sh`, `apps/web/test/image/smoke.sh` | O teste de fumaça de cada imagem. |
-| `apps/web/scripts/prepare-standalone.mjs` | Copia os arquivos estáticos para a saída standalone, fora da imagem, para os e2e. |
+| `apps/web/scripts/prepare-standalone.mjs` | Copia os arquivos estáticos para a saída standalone, fora da imagem, para os e2e e as jornadas. |
+| `apps/web/test/journey/run.ts`, `apps/web/test/journey/compose.yml` | Sobem os containers, a API e o web das jornadas, e os removem no fim. |

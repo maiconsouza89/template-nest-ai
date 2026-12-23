@@ -1,17 +1,18 @@
 # Testes do web
 
-Referência das duas camadas de teste do web, do que vai em cada uma, da API falsa que as duas usam, do teste de acessibilidade e do que cada ferramenta não cobre. Os nomes dos arquivos seguem os da API.
+Referência das camadas de teste do web, do que vai em cada uma, da API falsa que a unidade e o e2e usam, das jornadas, do teste de acessibilidade e do que cada ferramenta não cobre. Os nomes dos arquivos seguem os da API.
 
 | Camada | Arquivos | Ferramenta | Comando da raiz | Precisa de |
 |---|---|---|---|---|
 | Unidade | `src/**/*.spec.ts` e `src/**/*.spec.tsx`, ao lado do código | Vitest e Testing Library | `pnpm test` | nada |
 | e2e | `test/e2e/*.e2e-spec.ts` | Playwright, no Chromium | `pnpm test:e2e` | o navegador do Playwright |
+| [Jornada](#jornadas) | `test/journey/*.journey-spec.ts` | Playwright, no Chromium | `pnpm test:journey` | o navegador do Playwright e Docker |
 
-Nenhuma das duas usa Docker, banco ou a API de verdade. Ainda não há testes de jornada, que rodariam o build da API e do web juntos, com PostgreSQL e Mailpit em container.
+A unidade e o e2e não usam Docker, banco nem a API de verdade. Só as jornadas rodam o web e a API juntos.
 
 ## O que vai em cada camada
 
-O web segue a regra **uma regra, uma prova**, da [estratégia de testes](../../api/explanation/estrategia-de-testes.md#uma-regra-uma-prova) da API: cada regra é testada uma vez, na camada mais barata em que pode falhar. No web, as camadas são duas.
+O web segue a regra **uma regra, uma prova**, da [estratégia de testes](../../api/explanation/estrategia-de-testes.md#uma-regra-uma-prova) da API: cada regra é testada uma vez, na camada mais barata em que pode falhar. No web, uma regra é provada no e2e ou no Vitest. As [jornadas](#jornadas) não provam regras: provam que os dois apps funcionam juntos.
 
 Fica no e2e:
 
@@ -282,6 +283,38 @@ Os testes a dirigem pelas rotas sob `/__`:
 - Uma rota nova da API que o web passa a chamar ganha a sua resposta aqui, com o tipo do schema, e uma linha no comentário do topo do arquivo, que lista as rotas e os controles. O contrato em si não é testado contra a API falsa: quem o garante são os tipos gerados e o check do documento no CI.
 - O arquivo só importa tipos do `schema.d.ts`: o teste de fumaça o roda sozinho num container, sem o resto do repositório.
 
+## Jornadas
+
+Um teste de jornada percorre um fluxo inteiro como o usuário, num navegador, com o build de produção do web e o da API, um PostgreSQL, um servidor de email (Mailpit) e um bucket (RustFS) de verdade. Ele pega o que a API falsa não mostra: um contrato que os dois lados entendem de modos diferentes, um link de email errado, uma migration que falta.
+
+| Arquivo | Jornada |
+|---|---|
+| `sign-up.journey-spec.ts` | Cadastrar-se e confirmar o email pelo link recebido |
+| `invitation.journey-spec.ts` | Convidar uma pessoa, que cria a conta pelo link do email e entra na organização |
+| `task.journey-spec.ts` | Criar uma tarefa e concluí-la |
+
+São só três. Os erros e as variações desses fluxos ficam nas outras camadas, e uma jornada nova é uma decisão a tomar com o usuário.
+
+```bash
+pnpm test:journey
+```
+
+O comando constrói os dois apps e roda `apps/web/test/journey/run.ts`, que:
+
+1. sobe os containers de `apps/web/test/journey/compose.yml`, com um nome de projeto próprio de cada execução, `journey-<sufixo>`;
+2. aplica as migrations e sobe a API e o web em portas livres;
+3. roda o Playwright com `apps/web/test/journey/playwright.config.ts`, com 1 worker;
+4. encerra os dois servidores e remove os containers com os dados, também quando um teste falha ou com o Ctrl-C.
+
+- **Nada do ambiente de desenvolvimento é usado.** O `run.ts` não usa o `docker-compose.yml` da raiz nem lê um `.env`: ele passa à API e ao web o ambiente inteiro, com os endereços dos containers das jornadas. O ambiente de desenvolvimento pode ficar de pé.
+- **As imagens são as do `docker-compose.yml`.** Ao mudar a versão de uma, mude nos dois arquivos.
+- **Uma variável nova e obrigatória da API** entra também no `apiEnv` de `run.ts`. Sem ela, o comando para nas migrations e mostra qual falta.
+- **Cada jornada começa do zero.** O `emptyStack()`, de `support.ts`, apaga todas as contas e todos os emails antes de cada teste. A ordem dos arquivos não importa, e uma nova tentativa no CI não encontra a conta da anterior.
+- **Não há atalho de login.** O `signIn()` dos e2e fala com a API falsa e não serve aqui: a conta é criada pelo formulário, com `signUpAndConfirm()`. As funções de `test/e2e/support.ts` que só mexem na página servem.
+- **O email é lido no Mailpit**, por `linkEmailedTo(email)`, de `mailbox.ts`: espera o email chegar e devolve o link do mais recente.
+- **O limite de cadastros por IP não atrapalha execuções seguidas.** A API o guarda na memória, e cada execução sobe uma API nova.
+- **Quando uma jornada falha**, o comando mostra o fim do log da API e o do web depois do relatório do Playwright.
+
 ## Imagem
 
 O teste de fumaça da imagem de produção, `apps/web/test/image/smoke.sh`, usa a mesma API falsa, num container. Veja [Entrega](../../reference/entrega.md#teste-de-fumaça-do-web).
@@ -291,3 +324,5 @@ O teste de fumaça da imagem de produção, `apps/web/test/image/smoke.sh`, usa 
 Os e2e do web rodam em quatro jobs ao mesmo tempo, `Test (e2e web 1/4)` a `Test (e2e web 4/4)`. Cada um instala o Chromium do Playwright, sobe o seu servidor do web e a sua API falsa e roda uma parte da suíte, com `--shard=N/4` e 1 worker.
 
 A divisão é por arquivo, porque o `playwright.config.ts` não liga o `fullyParallel`: um arquivo novo entra numa parte sem configuração e pode mudar outros de parte. Como rodar uma parte na própria máquina e como mudar o número de partes estão em [Entrega](../../reference/entrega.md#partes-do-e2e-do-web).
+
+As jornadas rodam num job próprio, `Test (journey)`, também quando só a API muda; veja [Entrega](../../reference/entrega.md#jornadas).

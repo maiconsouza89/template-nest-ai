@@ -150,7 +150,7 @@ O `docker compose up -d --wait` sobe um serviço, e o bucket fica pronto sem pas
 
 `RUSTFS_PORT` e `RUSTFS_CONSOLE_PORT` são lidas só pelo Docker Compose, como as portas do Mailpit; veja [Email](email.md#ambiente-local). Ao mudar a porta S3, use a mesma em `S3_ENDPOINT` e `S3_PUBLIC_URL`.
 
-A versão do RustFS fica fixada em três lugares, que mudam juntos: o `docker-compose.yml`, o container dos testes (`apps/api/test/storage/rustfs-container.global-setup.ts`) e o teste de fumaça (`apps/api/test/image/smoke.sh`).
+A versão do RustFS fica fixada em quatro lugares, que mudam juntos: o `docker-compose.yml`, o container dos testes (`apps/api/test/storage/rustfs-container.global-setup.ts`), o teste de fumaça (`apps/api/test/image/smoke.sh`) e as jornadas (`apps/web/test/journey/compose.yml`).
 
 ## Testes
 
