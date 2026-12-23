@@ -1,7 +1,7 @@
 {
   "spec": "008-performance-dos-testes",
   "title": "Performance dos testes",
-  "phase": "integrate",
+  "phase": "done",
   "wave": 6,
   "lean": false,
   "destination": "A",
@@ -40,6 +40,10 @@
     "wave-6": {
       "question": "Q-025",
       "at": "2026-12-23T10:24:20Z"
+    },
+    "final": {
+      "question": "Q-028",
+      "at": "2026-12-23T13:02:24Z"
     }
   },
   "tasks": {
@@ -100,7 +104,7 @@
   },
   "next": [
     {
-      "do": "Gate final: python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py ready final; apresentar o report.md da spec (o que revisar, lições) ao usuário; registrar com --gate final e --approve."
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
   ],
   "integration": {

@@ -147,3 +147,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Resposta:** Aceitar como está, pela resposta do usuário na Q-07-003 (2026-12-23): 'registrar o CA-22 como atendido na borda (ruído do executor do GitHub) e seguir com 4 partes; o CA-27 usa a mesma meta e pode ficar igual'. O usuário não foi consultado de novo sobre a medida da integração; o orquestrador aplicou a resposta anterior e leva a medida de 305 s ao gate final, onde o usuário pode decidir outra coisa.
 - **Respondida em:** 2026-12-23T12:55:39Z
 - **Impacto:** spec.md, CA-22 e CA-27
+
+## Q-028 · gate · integrate
+- **Quando:** 2026-12-23T12:56:23Z
+- **Texto:** Gate final da spec 008-performance-dos-testes: report.md da spec (27 cenários; CA-22 e CA-27 parciais, 305 s de mediana contra a meta de 300 s, aceitos pela Q-07-003 e Q-027), o que revisar, pendências e lições candidatas ao context.md. Entrega em oito pull requests empilhados (#106, #109 a #115), cujo merge na main é do usuário.
+- **Gate:** final
+- **Resposta:** Aprovar como está: fecha a spec com CA-22 e CA-27 aceitos na borda. Lições: o usuário respondeu 'recomende'; o orquestrador recomendou e acrescentou ao context.md as quatro oferecidas (meta de tempo com folga, shard mais lento, rascunho por subagente, quebra temporária antes de retirar). Resposta do usuário em 2026-12-23.
+- **Respondida em:** 2026-12-23T13:02:24Z
