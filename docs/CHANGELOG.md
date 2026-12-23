@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### 2026-12-22 — Login direto nos e2e do web e três workers locais
+
+Segunda entrega da spec `008-performance-dos-testes`. Só os testes do web mudam.
+
+- **O `signIn()` dos e2e é um atalho.** Ele abre a sessão na API falsa e grava os mesmos cookies que o formulário de login deixa, o da sessão e o da organização ativa. Os testes que provam o login, a sessão e a escolha da organização ativa entram pelo formulário, com o `signInWithForm()`. Veja [Entrar com uma conta](web/reference/testes.md#entrar-com-uma-conta).
+- **Três workers na máquina local**, sem configurar nada, cada um com o seu servidor do web e a sua API falsa. No CI continua 1 worker por parte.
+- **Portas.** Uma execução ocupa de 3901 a 3903 e de 4901 a 4903. `E2E_WORKERS` muda o número de workers, e `E2E_WEB_PORT` e `E2E_FAKE_API_PORT` passam a dar a primeira porta de cada faixa. Para uma segunda worktree, use `E2E_WEB_PORT=3911 E2E_FAKE_API_PORT=4911`, no lugar do par 3902 e 4902. Veja [Testes do web](web/reference/testes.md#e2e).
+- **Dois testes instáveis corrigidos**, que falhavam às vezes com a máquina ocupada. O do botão de fechar do cartão de primeiros passos, no celular, media o botão durante a animação do menu, e agora espera o fim dela. O da edição de uma tarefa preenchia a descrição antes de o React assumir o formulário, e agora espera por ele.
+
+Documentos: [Testes do web](web/reference/testes.md) · [Configuração do web](web/reference/configuracao.md) · [Monorepo](reference/monorepo.md)
+
 ### 2026-12-22 — E2e do CI em quatro partes do web e um job da API
 
 Primeira entrega da spec `008-performance-dos-testes`. Só o CI muda; nenhum teste muda.

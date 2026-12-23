@@ -11,7 +11,7 @@ import {
   sessionCookie,
   setApiState,
   signedOutView,
-  signIn,
+  signInWithForm,
 } from './support';
 
 // The tests share the fake API, so they run one after the other.
@@ -28,7 +28,7 @@ test('the cookie lasts as long as the session in the API at most', async ({
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
 
   const cookie = await sessionCookie(context);
   const now = Date.now() / 1000;
@@ -40,7 +40,7 @@ test('the server of the web sends the session to the API as its cookie, and no h
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   const cookie = await sessionCookie(context);
 
   await page.goto('/account');
@@ -56,7 +56,7 @@ test('the cookie never changes while the session goes on', async ({
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   const before = await sessionCookie(context);
 
   await page.goto('/account');
@@ -70,7 +70,7 @@ test('a session the API ended sends a closed page to the login, and drops the co
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   // As a password reset on another device does.
   await endSessions();
 
@@ -85,7 +85,7 @@ test('a session the API ended sends a closed page to the login, and drops the co
 test('the home sends a session the API ended to the login', async ({
   page,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   await endSessions();
 
   await page.goto('/');
@@ -98,7 +98,7 @@ test('the login of a session the API ended comes back to its next', async ({
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   await endSessions();
 
   await page.goto('/login?next=%2Fhealth');
@@ -118,7 +118,7 @@ test.describe('without JavaScript', () => {
     page,
     context,
   }) => {
-    // Not `signIn()`: without JavaScript, what is streamed stays hidden.
+    // Not `signInWithForm()`: without JavaScript, what is streamed stays hidden.
     await page.goto('/login');
     await fillLogin(page, ANA);
     await expect(page).toHaveURL('/account');
@@ -135,7 +135,7 @@ test('/session/end keeps a session the API still takes: a link of another site s
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
 
   await page.goto('/session/end?next=%2Faccount');
 
@@ -149,7 +149,7 @@ test('with the API down, /session/end keeps the cookie to try again', async ({
   page,
   context,
 }) => {
-  await signIn(page);
+  await signInWithForm(page);
   await setApiState('offline');
 
   const response = await context.request.get('/session/end?next=%2Faccount');
@@ -159,7 +159,7 @@ test('with the API down, /session/end keeps the cookie to try again', async ({
 });
 
 test('/session/end does not lead to another site', async ({ page }) => {
-  await signIn(page);
+  await signInWithForm(page);
 
   await page.goto('/session/end?next=https://evil.example.com');
 

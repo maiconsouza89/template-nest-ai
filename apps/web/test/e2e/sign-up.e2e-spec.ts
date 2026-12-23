@@ -26,6 +26,7 @@ import {
   setApiState,
   signedOutView,
   signIn,
+  signInWithForm,
   signOut,
   signUp,
   signUpSubmit,
@@ -297,7 +298,7 @@ test.describe('confirming the email', () => {
       main(page).getByRole('link', { name: 'Entrar' }),
     ).toHaveAttribute('href', '/login');
 
-    await signIn(page, CARLA);
+    await signInWithForm(page, CARLA);
 
     await expect(unverifiedBadge(page)).toHaveCount(0);
   });

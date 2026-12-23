@@ -24,6 +24,7 @@ import {
   sessionCookie,
   setApiState,
   signIn,
+  signInWithForm,
   signInWithoutJavaScript,
   signOut,
   storeTheme,
@@ -112,7 +113,7 @@ async function openSecurity(
   ).toBeVisible();
 }
 
-/** A browser of its own, signed in as ana through the form. Its page. */
+/** A browser of its own, signed in as ana. Its page. */
 async function anotherBrowser(browser: Browser): Promise<Page> {
   const other = await (await browser.newContext()).newPage();
   await signIn(other);
@@ -306,7 +307,7 @@ test.describe('the sessions', () => {
   });
 
   test('the user agent of the browser reaches the API', async ({ page }) => {
-    await signIn(page);
+    await signInWithForm(page);
     const userAgent = await page.evaluate(() => navigator.userAgent);
 
     const sessions = await readSessions();

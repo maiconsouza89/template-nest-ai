@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   ANA,
+  animationsEnd,
   BIA,
   accountMenu,
   addMember,
@@ -266,6 +267,8 @@ test.describe('the card of the getting started on the phone', () => {
       exact: true,
     });
     await expect(phoneCard).toBeVisible();
+    // The drawer slides in: halfway, a side of 44px measures 43.99998.
+    await animationsEnd(page);
     const close = await boxOf(
       menuPanel(page).getByRole('button', { name: 'Fechar primeiros passos' }),
     );
