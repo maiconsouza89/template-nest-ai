@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Member, Organization } from '../organization';
+import { loadMoreMembersAction } from './actions';
+import { MEMBERS_UNAVAILABLE } from './member-list-query';
 import { OrganizationMembersView } from './organization-members-view';
 
 vi.mock('./actions', () => ({
@@ -85,6 +87,19 @@ describe('OrganizationMembersView', () => {
   it('has "Carregar mais" while there are more members', () => {
     renderView({ page: { items: [ANA, BIA], nextCursor: 'next' } });
 
+    expect(screen.getByRole('button', { name: 'Carregar mais' })).toBeDefined();
+  });
+
+  it('keeps the members in sight, with the alert, when the next page could not be read', async () => {
+    vi.mocked(loadMoreMembersAction).mockResolvedValueOnce({ ok: false });
+    renderView({ page: { items: [ANA, BIA], nextCursor: 'next' } });
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Carregar mais' })),
+    );
+
+    expect(screen.getByRole('alert').textContent).toBe(MEMBERS_UNAVAILABLE);
+    expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Carregar mais' })).toBeDefined();
   });
 

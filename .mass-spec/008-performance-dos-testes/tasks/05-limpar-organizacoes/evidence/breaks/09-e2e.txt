@@ -1,0 +1,63 @@
+Regra: Escolher outra organização no seletor a torna a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/features/active-organization/actions.ts b/apps/web/src/features/active-organization/actions.ts
+index 11ba598c..b688bed5 100644
+--- a/apps/web/src/features/active-organization/actions.ts
++++ b/apps/web/src/features/active-organization/actions.ts
+@@ -34,3 +34,2 @@ export async function chooseOrganizationAction(
+   ) {
+-    await writeActiveOrganization(organizationId);
+   }
+
+$ next build && playwright test active-organization-switch
+exit 1
+
+
+Running 4 tests using 1 worker
+
+  ✘  1 [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:73:3 › switching the active organization › CA-06: switches the active organization from the header (7.1s)
+  -  2 [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:98:3 › switching the active organization › switching in the list keeps the tab and the order, and leaves the search and the page out
+  -  3 [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:112:3 › switching the active organization › choosing the active one only closes the menu
+  -  4 [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:127:3 › switching the active organization › the menu opens and chooses by the keyboard
+
+
+  1) [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:73:3 › switching the active organization › CA-06: switches the active organization from the header
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Globex' })
+    Expected substring: "Globex"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Globex' }) with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Globex' })
+
+
+      64 | async function expectGlobexList(page: Page) {
+      65 |   await expect(page).toHaveURL('/tasks');
+    > 66 |   await expect(activeOrganization(page, 'Globex')).toContainText('Globex');
+         |                                                    ^
+      67 |   await expect(listHeading(page, 'Globex')).toBeVisible();
+      68 |   await expect(taskLink(page, 'Tarefa da Globex')).toBeVisible();
+      69 |   await expect(taskLink(page, 'Tarefa da Acme')).toHaveCount(0);
+        at expectGlobexList (apps/web/test/e2e/active-organization-switch.e2e-spec.ts:66:52)
+        at apps/web/test/e2e/active-organization-switch.e2e-spec.ts:95:5
+
+    Error Context: test-results/active-organization-switch-0751f-rganization-from-the-header-chromium/error-context.md
+
+    Error Context: test-results/active-organization-switch-0751f-rganization-from-the-header-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/active-organization-switch.e2e-spec.ts:73:3 › switching the active organization › CA-06: switches the active organization from the header
+  3 did not run
+[WebServer] (node:1270988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1271031) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1271081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

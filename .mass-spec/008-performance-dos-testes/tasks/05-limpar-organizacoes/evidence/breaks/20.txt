@@ -1,0 +1,75 @@
+Regra: Sair com a API fora do ar mostra o erro no diálogo
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/leave/actions.ts b/apps/web/src/features/organizations/leave/actions.ts
+index 5c4962a4..8705fffe 100644
+--- a/apps/web/src/features/organizations/leave/actions.ts
++++ b/apps/web/src/features/organizations/leave/actions.ts
+@@ -46,3 +46,3 @@ export async function leaveOrganizationAction(
+   }
+-  return refusedState(answer.problem, undefined);
++  return { values: undefined };
+ }
+
+$ vitest run src/features/organizations/leave/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/leave/actions.spec.ts (4 tests | 2 failed) 119ms
+   ❯ leaveOrganizationAction (4)
+     × keeps the refusal of the last owner in the dialog 18ms
+     × keeps the error in the dialog when the API does not answer 23ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  03:16:22
+   Duration  545ms (import 45%, tests 34%, transform 19%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/leave/actions.spec.ts > leaveOrganizationAction > keeps the refusal of the last owner in the dialog
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "A organização precisa de outro proprietário. Promova outro membro antes.",
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/leave/actions.spec.ts:74:26
+     72|     await signIn('ana@example.com');
+     73|
+     74|     await expect(leave()).resolves.toEqual({
+       |                          ^
+     75|       values: undefined,
+     76|       formError: ORGANIZATION_PROBLEMS.last_owner,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/leave/actions.spec.ts > leaveOrganizationAction > keeps the error in the dialog when the API does not answer
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Algo deu errado. Tente de novo.",
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/leave/actions.spec.ts:86:26
+     84|     fake.setState('offline');
+     85|
+     86|     await expect(leave()).resolves.toEqual({
+       |                          ^
+     87|       values: undefined,
+     88|       formError: GENERIC_ERROR,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

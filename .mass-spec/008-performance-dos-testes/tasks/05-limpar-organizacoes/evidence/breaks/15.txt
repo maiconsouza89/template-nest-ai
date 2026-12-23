@@ -1,0 +1,51 @@
+Regra: O nome em minúsculas não habilita "Excluir"
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/delete/delete-organization.tsx b/apps/web/src/features/organizations/delete/delete-organization.tsx
+index c621adbb..a89f2926 100644
+--- a/apps/web/src/features/organizations/delete/delete-organization.tsx
++++ b/apps/web/src/features/organizations/delete/delete-organization.tsx
+@@ -75,3 +75,3 @@ function DeleteForm({ organization }: DeleteProps) {
+           variant="destructive"
+-          disabled={pending || typed !== organization.name}
++          disabled={pending || typed.toLowerCase() !== organization.name.toLowerCase()}
+         >
+
+$ vitest run src/features/organizations/delete/delete-organization.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/organizations/delete/delete-organization.spec.tsx (4 tests | 1 failed) 369ms
+   ❯ DeleteOrganization (4)
+     × does not ignore the case nor the spaces 57ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  03:16:15
+   Duration  2.11s (environment 40%, import 33%, tests 20%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/organizations/delete/delete-organization.spec.tsx > DeleteOrganization > does not ignore the case nor the spaces
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/organizations/delete/delete-organization.spec.tsx:72:40
+     70|     for (const text of ['acme', 'ACME', ' Acme', 'Acme ']) {
+     71|       type(dialog, text);
+     72|       expect(confirm(dialog).disabled).toBe(true);
+       |                                        ^
+     73|     }
+     74|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,415 @@
+Regra: "Carregar mais" dos convites avisa que a página não veio, e mantém a lista
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/invite/invitation-list-items.tsx b/apps/web/src/features/organizations/invite/invitation-list-items.tsx
+index 9a4fc0f9..c2a02e73 100644
+--- a/apps/web/src/features/organizations/invite/invitation-list-items.tsx
++++ b/apps/web/src/features/organizations/invite/invitation-list-items.tsx
+@@ -83,3 +83,3 @@ export function InvitationListItems({
+       startLoading(() => {
+-        setFailed(!more?.ok);
++        setFailed(false);
+         if (!more?.ok) return;
+
+$ vitest run src/features/organizations/invite/organization-invitations-view.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/organizations/invite/organization-invitations-view.spec.tsx (9 tests | 1 failed) 511ms
+   ❯ OrganizationInvitationsView (9)
+     × keeps the invitations in sight, with the alert, when the next page could not be read 103ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  03:16:56
+   Duration  2.08s (import 35%, environment 30%, tests 27%, transform 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/organizations/invite/organization-invitations-view.spec.tsx > OrganizationInvitationsView > keeps the invitations in sight, with the alert, when the next page could not be read
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  <table
+    class="w-full caption-bottom text-sm table-fixed"
+    data-slot="table"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="[&_tr]:border-b"
+    data-slot="table-header"
+  />
+
+  Name "":
+  <tbody
+    class="[&_tr:last-child]:border-0"
+    data-slot="table-body"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Email Papel Convidado por Vence em Ações":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  Name "eva@example.com Membro Sem nome ana@example.com 22/12/2026":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  Name "felipe@example.com Administrador Sem nome ana@example.com 22/12/2026":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Email":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"
+    data-slot="table-head"
+  />
+
+  Name "Papel":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-35"
+    data-slot="table-head"
+  />
+
+  Name "Convidado por":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-50"
+    data-slot="table-head"
+  />
+
+  Name "Vence em":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-27.5"
+    data-slot="table-head"
+  />
+
+  Name "Ações":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-12.5"
+    data-slot="table-head"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "eva@example.com":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 truncate"
+    data-slot="table-cell"
+  />
+
+  Name "Membro":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "Sem nome ana@example.com":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "22/12/2026":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 text-right"
+    data-slot="table-cell"
+  />
+
+  Name "felipe@example.com":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 truncate"
+    data-slot="table-cell"
+  />
+
+  Name "Administrador":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "Sem nome ana@example.com":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "22/12/2026":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 text-right"
+    data-slot="table-cell"
+  />
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  <time
+    datetime="2026-12-22T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-22T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-22T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-22T12:00:00.000Z"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Ações do convite para eva@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações do convite para eva@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_4m_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações do convite para felipe@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações do convite para felipe@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_4t_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações do convite para eva@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações do convite para eva@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_52_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações do convite para felipe@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações do convite para felipe@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_59_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Carregar mais":
+  <button
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 self-center max-md:h-11"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  <ul
+    class="flex flex-col"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li
+    class="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
+  />
+
+  Name "":
+  <li
+    class="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body
+  style="overflow: hidden;"
+>
+  <div>
+    <div
+      class="flex flex-col gap-4"
+    >
+      <div
+        class="hidden md:block"
+      >
+        <div
+          class="relative w-full overflow-x-auto"
+          data-slot="table-container"
+        >
+          <table
+            class="w-full caption-bottom text-sm table-fixed"
+            data-slot="table"
+          >
+            <thead
+              class="[&_tr]:border-b"
+              data-slot="table-header"
+            >
+              <tr
+                class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+                data-slot="table-row"
+              >
+                <th
+                  class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"
+                  data-slot="table-head"
+                >
+                  Email
+                </th>
+                <th
+                  class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-35"
+                  data-slot="table-head"
+                >
+                  Papel
+                </th>
+                <th
+                  class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-50"
+                  data-slot="table-head"
+                >
+                  Convidado por
+                </th>
+                <th
+                  class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-27.5"
+                  data-slot="table-head"
+                >
+                  Vence em
+                </th>
+                <th
+                  class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-12.5"
+                  data-slot="table-head"
+                >
+                  <span
+                    class="sr-only"
+                  >
+                    Ações
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody
+              class="[&_tr:last-child]:border-0"
+              data-slot="table-body"
+            >
+              <tr
+                class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+                data-slot="table-row"
+              >
+                <td
+                  class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 truncate"
+                  data-slot="table-cell"
+                >
+                  eva@example.com
+                </td>
+                <td
+                  class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+                  data-slot="table-cell"
+                >
+                  <span
+                    class="group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"
+                    data-slot="badge"
+                    data-variant="outline"
+                  >
+                    Membro
+                  </span>
+                </td>
+                <td
+                  class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+                  data-slot="table-cell"
+                >
+                  <span
+                    class="flex min-w-0 items-center gap-2"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xl]:size-16 dark:after:mix-blend-lighten"
+                      data-size="sm"
+                      data-slot="avatar"
+                    >
+                      <span
+                        class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs group-data-[size=xl]/avatar:text-xl group-data-[size=xl]/avatar:font-semibold"
+                        data-slot="avatar-fallback"
+                      >
+                        AN
+                      </span>
+                    </span>
+                    <span
+                      class="flex min-w-0 flex-col rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      data-base-ui-tooltip-trigger=""
+                      data-slot="tooltip-trigger"
+                      id="base-ui-_r_4i_"
+                      tabindex="0"
+                    >
+                      <span
+                        class="truncate text-sm text-muted-foreground"
+                        data-slot="person-name"[3...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/organizations/invite/organization-invitations-view.spec.tsx:130:19
+    128|     );
+    129|
+    130|     expect(screen.getByRole('alert').textContent).toBe(INVITATIONS_UNA…
+       |                   ^
+    131|     expect(within(screen.getByRole('table')).getAllByRole('row')).toHa…
+    132|       3,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

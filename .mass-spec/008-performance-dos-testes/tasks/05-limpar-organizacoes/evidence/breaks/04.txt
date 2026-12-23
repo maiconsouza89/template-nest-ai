@@ -1,0 +1,124 @@
+Regra: A única organização que resta é a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/active-organization-choice.ts b/apps/web/src/lib/session/active-organization-choice.ts
+index b6f53fcd..9abd4489 100644
+--- a/apps/web/src/lib/session/active-organization-choice.ts
++++ b/apps/web/src/lib/session/active-organization-choice.ts
+@@ -35,3 +35,3 @@ export function activeOrganizationOf(
+     organizations.find(({ id }) => id === cookieId) ??
+-    (organizations.length === 1 ? organizations[0] : undefined);
++    undefined;
+   return organization
+
+$ vitest run src/lib/session/active-organization-choice.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/active-organization-choice.spec.ts (14 tests | 3 failed) 14ms
+   ❯ activeOrganizationOf (8)
+     × is the only organization, without a cookie 6ms
+     × is the only organization, with the cookie of another 1ms
+   ❯ organizationToKeep (6)
+     × keeps the only one, with no current one or one that is gone 1ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+   Start at  03:16:05
+   Duration  154ms (tests 35%, import 27%, worker 22%, transform 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > is the only organization, without a cookie
+AssertionError: expected { status: 'choose', …(1) } to deeply equal { status: 'active', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "organization": {
+-     "id": "0198c0de-0000-7000-8000-000000000010",
+-     "logoUrl": null,
+-     "name": "Acme",
+-     "role": "owner",
+-   },
+    "organizations": [
+      {
+        "id": "0198c0de-0000-7000-8000-000000000010",
+        "logoUrl": null,
+        "name": "Acme",
+        "role": "owner",
+      },
+    ],
+-   "status": "active",
++   "status": "choose",
+  }
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:30:53
+     28|
+     29|   it('is the only organization, without a cookie', () => {
+     30|     expect(activeOrganizationOf([ACME], undefined)).toEqual({
+       |                                                     ^
+     31|       status: 'active',
+     32|       organization: ACME,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > is the only organization, with the cookie of another
+AssertionError: expected { status: 'choose', …(1) } to deeply equal { status: 'active', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "organization": {
+-     "id": "0198c0de-0000-7000-8000-000000000010",
+-     "logoUrl": null,
+-     "name": "Acme",
+-     "role": "owner",
+-   },
+    "organizations": [
+      {
+        "id": "0198c0de-0000-7000-8000-000000000010",
+        "logoUrl": null,
+        "name": "Acme",
+        "role": "owner",
+      },
+    ],
+-   "status": "active",
++   "status": "choose",
+  }
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:38:49
+     36|
+     37|   it('is the only organization, with the cookie of another', () => {
+     38|     expect(activeOrganizationOf([ACME], OTHER)).toEqual({
+       |                                                 ^
+     39|       status: 'active',
+     40|       organization: ACME,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > organizationToKeep > keeps the only one, with no current one or one that is gone
+AssertionError: expected undefined to be '0198c0de-0000-7000-8000-000000000010' // Object.is equality
+
+- Expected:
+"0198c0de-0000-7000-8000-000000000010"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:86:62
+     84|
+     85|   it('keeps the only one, with no current one or one that is gone', ()…
+     86|     expect(organizationToKeep([ACME], undefined, undefined)).toBe(ACME…
+       |                                                              ^
+     87|     expect(organizationToKeep([ACME], undefined, GLOBEX.id)).toBe(ACME…
+     88|     expect(organizationToKeep([ACME], OTHER, GLOBEX.id)).toBe(ACME.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

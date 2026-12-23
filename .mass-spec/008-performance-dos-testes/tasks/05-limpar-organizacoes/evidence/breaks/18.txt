@@ -1,0 +1,54 @@
+Regra: Excluir sem o papel volta à aba Geral com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/delete/actions.ts b/apps/web/src/features/organizations/delete/actions.ts
+index e6f37477..19358b97 100644
+--- a/apps/web/src/features/organizations/delete/actions.ts
++++ b/apps/web/src/features/organizations/delete/actions.ts
+@@ -48,3 +48,2 @@ export async function deleteOrganizationAction(
+   }
+-  redirectIfForbidden(organizationId, answer.problem);
+   return refusedState(answer.problem, undefined);
+
+$ vitest run src/features/organizations/delete/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/delete/actions.spec.ts (5 tests | 1 failed) 125ms
+   ❯ deleteOrganizationAction (5)
+     × goes to the tab General when the role changed 24ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  03:16:20
+   Duration  453ms (tests 40%, import 39%, transform 18%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/delete/actions.spec.ts > deleteOrganizationAction > goes to the tab General when the role changed
+AssertionError: promise resolved "{ values: undefined, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Você não tem mais permissão para isso.",
++   "values": undefined,
+  }
+
+ ❯ src/features/organizations/delete/actions.spec.ts:75:31
+     73|     await signIn(BIA);
+     74|
+     75|     await expect(deleteAcme()).rejects.toBe(REDIRECTED);
+       |                               ^
+     76|
+     77|     expect(syncActiveOrganization).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

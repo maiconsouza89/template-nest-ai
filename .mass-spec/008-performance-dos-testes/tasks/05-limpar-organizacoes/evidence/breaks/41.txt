@@ -1,0 +1,54 @@
+Regra: Um administrador só convida como membro
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-abilities.ts b/apps/web/src/features/organizations/organization-abilities.ts
+index 3be0f88c..28e1fe52 100644
+--- a/apps/web/src/features/organizations/organization-abilities.ts
++++ b/apps/web/src/features/organizations/organization-abilities.ts
+@@ -25,3 +25,3 @@ export const invitableRoles = (
+   if (role === 'owner') return ['admin', 'member'];
+-  if (role === 'admin') return ['member'];
++  if (role === 'admin') return ['admin', 'member'];
+   return [];
+
+$ vitest run src/features/organizations/organization-abilities.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/organization-abilities.spec.ts (16 tests | 1 failed) 18ms
+   ❯ organization abilities (16)
+     ❯ invitableRoles (3)
+       × lets an admin invite a member, and no admin 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  03:16:54
+   Duration  184ms (tests 36%, transform 27%, import 24%, worker 13%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/organization-abilities.spec.ts > organization abilities > invitableRoles > lets an admin invite a member, and no admin
+AssertionError: expected [ 'admin', 'member' ] to deeply equal [ 'member' ]
+
+- Expected
++ Received
+
+  [
++   "admin",
+    "member",
+  ]
+
+ ❯ src/features/organizations/organization-abilities.spec.ts:42:39
+     40|
+     41|     it('lets an admin invite a member, and no admin', () => {
+     42|       expect(invitableRoles('admin')).toEqual(['member']);
+       |                                       ^
+     43|     });
+     44|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -2,8 +2,6 @@ import { expect, type Page, test } from '@playwright/test';
 import {
   ANA,
   createOrganization,
-  createTask,
-  main,
   resetAuth,
   setApiState,
   sidebar,
@@ -52,18 +50,13 @@ async function expectItemsOfTheFrameHeight(page: Page) {
     );
   expect(new Set(heights)).toEqual(new Set([32]));
 }
-const taskLink = (page: Page, title: string) =>
-  main(page).getByRole('link', { name: title });
 
 /** Makes ana, the owner of Acme, a member of a new Beta, and signs her in with Acme active. */
 async function signInToAcmeAndBeta(page: Page) {
-  const beta = await createOrganization('Beta', [
-    { email: ANA, role: 'member' },
-  ]);
+  await createOrganization('Beta', [{ email: ANA, role: 'member' }]);
   // With several organizations, the login chooses the first: Acme.
   await signIn(page);
   await expect(switcher(page, 'Acme')).toBeVisible();
-  return beta;
 }
 
 test.describe('the organization switcher', () => {
@@ -99,22 +92,6 @@ test.describe('the organization switcher', () => {
     await shortcut(page, 'Gerenciar organizações').click();
 
     await expect(page).toHaveURL('/organizations');
-  });
-
-  test('CA-05 switches the organization by the switcher', async ({ page }) => {
-    const beta = await signInToAcmeAndBeta(page);
-    await createTask({ title: 'Tarefa da Acme' });
-    await createTask({ title: 'Tarefa da Beta', organizationId: beta });
-    await page.goto('/tasks');
-    await expect(taskLink(page, 'Tarefa da Acme')).toBeVisible();
-
-    await switcher(page, 'Acme').click();
-    await option(page, 'Beta').click();
-
-    await expectShown(page, 'Beta', 'BE');
-    await expect(page).toHaveURL('/tasks');
-    await expect(taskLink(page, 'Tarefa da Beta')).toBeVisible();
-    await expect(taskLink(page, 'Tarefa da Acme')).toHaveCount(0);
   });
 
   test('CA-06 account without an organization', async ({ page }) => {

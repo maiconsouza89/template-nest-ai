@@ -220,14 +220,6 @@ test.describe('the list of the organizations', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('tells the organization left, above the list', async ({ page }) => {
-    await signIn(page);
-
-    await page.goto('/organizations?notice=left-organization&name=Globex');
-
-    await expect(successToast(page)).toHaveText('Você saiu da Globex');
-  });
-
   test('tells when the organizations could not be loaded', async ({ page }) => {
     await signIn(page);
     await setApiState('offline');
@@ -239,11 +231,5 @@ test.describe('the list of the organizations', () => {
     );
     await expect(table(page)).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
-  });
-
-  test('without a session, goes to the login', async ({ page }) => {
-    await page.goto('/organizations');
-
-    await expect(page).toHaveURL('/login?next=%2Forganizations');
   });
 });

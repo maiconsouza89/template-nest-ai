@@ -22,12 +22,9 @@ import {
   openCancelInvitationDialog,
   openInvitationMenu,
   openInviteDialog,
-  openMemberDialog,
-  openSelect,
   resetAuth,
   setApiState,
   signIn,
-  unverifyEmail,
   violationsOf,
   visibleText,
   successToast,
@@ -51,8 +48,7 @@ const EMAIL_FAILED = 'Não foi possível enviar o convite. Tente de novo.';
 
 const invitationsPath = (organizationId: string = ACME) =>
   `/organizations/${organizationId}/invitations`;
-const membersPath = (organizationId: string = ACME) =>
-  `/organizations/${organizationId}/members`;
+const MEMBERS = `/organizations/${ACME}/members`;
 
 // The rows of the table, without the one of the headers.
 const rows = (page: Page) =>
@@ -83,26 +79,17 @@ function trackUrls(page: Page): URL[] {
   return urls;
 }
 
-/** Signs `account` in and opens the page of `path`. */
-async function open(page: Page, path: string, account: string = ANA) {
-  await signIn(page, account);
+/** Signs ana in and opens the page of `path`. */
+async function open(page: Page, path: string) {
+  await signIn(page, ANA);
   await page.goto(path);
   await expect(
     main(page).getByRole('heading', { level: 1, name: 'Acme' }),
   ).toBeVisible();
 }
 
-/** The items of the menu "⋯" of the invitation of `email`, then closes it. */
-async function menuItemsOf(page: Page, email: string) {
-  const menu = await openInvitationMenu(page, email);
-  const items = await menu.getByRole('menuitem').allTextContents();
-  await page.keyboard.press('Escape');
-  await expect(menu).toBeHidden();
-  return items;
-}
-
 test('CA-19: invites from the dialog of the tab Members', async ({ page }) => {
-  await open(page, membersPath());
+  await open(page, MEMBERS);
   const dialog = await openInviteDialog(page);
   await expectListByField(page, dialog, 'Papel');
 
@@ -257,70 +244,6 @@ test('tells, in the alert of the dialog, the email the browser refuses', async (
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('keeps the dialog open when the email fails', async ({ page }) => {
-  await open(page, invitationsPath());
-  await failNextInvitation();
-
-  const dialog = await inviteFromDialog(page, EVA);
-
-  await expect(formAlert(page)).toContainText('Não foi possível convidar');
-  await expect(formAlert(page)).toContainText(EMAIL_FAILED);
-  await expect(dialog).toBeVisible();
-  await expect(field(page, 'Email')).toHaveValue(EVA);
-  expect(await invitationsOf(ACME)).toEqual([]);
-});
-
-test('asks, in the dialog, for a verified email', async ({ page }) => {
-  await unverifyEmail(ANA);
-  await open(page, invitationsPath());
-
-  await inviteFromDialog(page, EVA);
-
-  await expect(formAlert(page)).toContainText(
-    'Confirme seu email para mudar a organização.',
-  );
-  await expect(
-    formAlert(page).getByRole('link', { name: 'Ir para a conta' }),
-  ).toHaveAttribute('href', '/account');
-});
-
-test('offers an admin to invite and send again as a member only', async ({
-  page,
-}) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner' },
-    { email: BIA, role: 'admin' },
-  ]);
-  await invite(EVA, { organizationId: acme, role: 'admin' });
-  await invite(FELIPE, { organizationId: acme, role: 'member' });
-  await open(page, invitationsPath(acme), BIA);
-
-  expect(await menuItemsOf(page, EVA)).toEqual(['Cancelar convite']);
-  expect(await menuItemsOf(page, FELIPE)).toEqual([
-    'Reenviar',
-    'Cancelar convite',
-  ]);
-
-  await openInviteDialog(page);
-  await openSelect(page, 'Papel');
-  await expect(page.getByRole('option')).toHaveText(['Membro']);
-});
-
-test('tells, in the notice, the invitation sent again whose email failed', async ({
-  page,
-}) => {
-  await invite(EVA);
-  await open(page, invitationsPath());
-  await failNextInvitation();
-
-  const menu = await openInvitationMenu(page, EVA);
-  await menu.getByRole('menuitem', { name: 'Reenviar' }).click();
-
-  await expect(refusal(page)).toContainText(EMAIL_FAILED);
-  await expect(row(page, EVA)).toHaveCount(0);
-  await expect(empty(page)).toBeVisible();
-});
-
 test('tells the invitation was already cancelled', async ({ page }) => {
   await invite(EVA);
   await open(page, invitationsPath());
@@ -361,23 +284,6 @@ test('"Carregar mais" adds the next invitations, without the cursor in the URL',
   await expect(page).toHaveURL(invitationsPath());
 });
 
-test('"Carregar mais" tells the next invitations could not be read', async ({
-  page,
-}) => {
-  await crowdAcme();
-  await open(page, invitationsPath());
-  await expect(rows(page)).toHaveCount(20);
-  await setApiState('offline');
-
-  await loadMore(page).click();
-
-  await expect(refusal(page)).toContainText(
-    'Não foi possível carregar os convites.',
-  );
-  await expect(loadMore(page)).toBeVisible();
-  await expect(rows(page)).toHaveCount(20);
-});
-
 test('an old link with a cursor or a confirmation opens the first page', async ({
   page,
 }) => {
@@ -411,47 +317,6 @@ test('the invitations on a phone', async ({ page }) => {
   await expect(item).toContainText(`Convidado por`);
   await expect(item).toContainText(ANA);
   await expect(invitationMenuButton(page, EVA)).toBeVisible();
-});
-
-test('an owner who steps down to member no longer sees "Convidar"', async ({
-  page,
-}) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner' },
-    { email: BIA, role: 'owner' },
-  ]);
-  await open(page, membersPath(acme));
-  await expect(inviteButton(page)).toBeVisible();
-
-  const dialog = await openMemberDialog(
-    page,
-    ANA,
-    'Mudar papel',
-    `Mudar papel de ${ANA}`,
-  );
-  await chooseOption(page, 'Papel', 'Membro');
-  await dialog.getByRole('button', { name: 'Salvar' }).click();
-
-  await expect(successToast(page)).toHaveText(`Papel de ${ANA} alterado`);
-  await expect(inviteButton(page)).toHaveCount(0);
-});
-
-test('shows no invitation to a member', async ({ page }) => {
-  const acme = await createOrganization('Acme', [
-    { email: ANA, role: 'owner' },
-    { email: BIA, role: 'member' },
-  ]);
-
-  // Not the tab of the invitations, which a member does not see.
-  await open(page, membersPath(acme), BIA);
-
-  await expect(
-    main(page).getByRole('table').filter({ hasText: BIA }),
-  ).toBeVisible();
-  await expect(inviteButton(page)).toHaveCount(0);
-  await expect(main(page).getByRole('link', { name: 'Convites' })).toHaveCount(
-    0,
-  );
 });
 
 test.describe('accessibility of the tab', () => {

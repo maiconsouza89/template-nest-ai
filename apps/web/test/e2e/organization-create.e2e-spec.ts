@@ -6,7 +6,6 @@ import {
   fieldError,
   fillLogin,
   formAlert,
-  limitNextOrganizationCreation,
   main,
   readAuth,
   resetAuth,
@@ -47,25 +46,6 @@ async function createNamed(page: Page, name: string) {
   await nameField(page).fill(name);
   await create(page).click();
 }
-
-test('CA-06: links to the creation from the empty list', async ({ page }) => {
-  await signUpWithoutOrganization(page);
-
-  await page.goto('/organizations');
-
-  await expect(main(page)).toContainText(
-    'Você não participa de nenhuma organização',
-  );
-  const link = main(page).getByRole('link', { name: 'Criar organização' });
-  await expect(link).toHaveAttribute('href', NEW_PATH);
-
-  await link.click();
-
-  await expect(page).toHaveURL(NEW_PATH);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Criar organização' }),
-  ).toBeVisible();
-});
 
 test('CA-07: creates an organization', async ({ page }) => {
   await signIn(page);
@@ -113,19 +93,6 @@ test('CA-09: asks for a verified email', async ({ page }) => {
   ).toHaveAttribute('href', '/account');
   await expect(page).toHaveURL(NEW_PATH);
   expect(await violationsOf(page)).toEqual([]);
-  expect(await createdOrganizations()).toEqual([]);
-});
-
-test('CA-10: tells the limit of creations', async ({ page }) => {
-  await signIn(page);
-  await limitNextOrganizationCreation();
-
-  await createNamed(page, 'Globex');
-
-  await expect(formAlert(page)).toContainText(
-    'Muitas tentativas. Aguarde um minuto e tente de novo.',
-  );
-  await expect(page).toHaveURL(NEW_PATH);
   expect(await createdOrganizations()).toEqual([]);
 });
 

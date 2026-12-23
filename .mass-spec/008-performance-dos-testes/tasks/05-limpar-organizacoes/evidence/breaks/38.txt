@@ -1,0 +1,56 @@
+Regra: O email que falhou mostra a mensagem no diálogo, com o que foi digitado
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-problems.ts b/apps/web/src/features/organizations/organization-problems.ts
+index bc48fc2d..67c6b70f 100644
+--- a/apps/web/src/features/organizations/organization-problems.ts
++++ b/apps/web/src/features/organizations/organization-problems.ts
+@@ -28,3 +28,2 @@ export const ORGANIZATION_PROBLEMS = {
+   already_member: 'Este email já é de um membro da organização',
+-  email_delivery_failed: 'Não foi possível enviar o convite. Tente de novo.',
+   invitation_not_found: 'O convite não existe mais.',
+
+$ vitest run src/features/organizations/invite/invite-answer.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/invite/invite-answer.spec.ts (6 tests | 1 failed) 18ms
+   ❯ inviteAnswerState (6)
+     × tells the email failed, keeping what was typed 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:49
+   Duration  367ms (import 62%, transform 26%, tests 9%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/invite/invite-answer.spec.ts > inviteAnswerState > tells the email failed, keeping what was typed
+AssertionError: expected { values: { …(2) }, …(1) } to deeply equal { values: { …(2) }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Não foi possível enviar o convite. Tente de novo.",
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "email": "carla@example.com",
+      "role": "admin",
+    },
+  }
+
+ ❯ src/features/organizations/invite/invite-answer.spec.ts:30:72
+     28|
+     29|   it('tells the email failed, keeping what was typed', () => {
+     30|     expect(inviteAnswerState(refused('email_delivery_failed'), CARLA))…
+       |                                                                        ^
+     31|       values: CARLA,
+     32|       formError: 'Não foi possível enviar o convite. Tente de novo.',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

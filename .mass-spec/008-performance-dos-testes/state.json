@@ -57,7 +57,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta",
       "branch": "task/008-performance-dos-testes/04-limpar-conta",
       "base": "b270265ab07ee3377245c0e31fdddfdfe6c25a03",
-      "merged": false
+      "merged": true
     },
     "05-limpar-organizacoes": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes",
@@ -72,24 +72,7 @@
       "merged": true
     }
   },
-  "in_flight": [
-    {
-      "type": "verify",
-      "task": "05-limpar-organizacoes",
-      "round": 1,
-      "head": "f9624494309b522d4acfcc2618f81bc3275d7420",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes/.mass-spec/008-performance-dos-testes/tasks/05-limpar-organizacoes/briefings/verify-round-01.md",
-      "at": "2026-12-23T06:52:34Z"
-    },
-    {
-      "type": "verify",
-      "task": "04-limpar-conta",
-      "round": 1,
-      "head": "a9efbbe9f849803913ba4e5b7367d93d3fd6bd3f",
-      "briefing": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/04-limpar-conta/.mass-spec/008-performance-dos-testes/tasks/04-limpar-conta/briefings/verify-round-01.md",
-      "at": "2026-12-23T06:54:24Z"
-    }
-  ],
+  "in_flight": [],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
   "baseline": {
     "head": "4f4c00f783faeba0ec468312b46958504f266435",
@@ -97,12 +80,8 @@
   },
   "next": [
     {
-      "task": "04-limpar-conta",
-      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 04-limpar-conta fixing"
-    },
-    {
       "task": "05-limpar-organizacoes",
-      "do": "Verificador da rodada 1 disparado. Com o round-01.md escrito: aceito → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes verified; rejeitado → python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes fixing"
+      "do": "Fazer o merge de task/008-performance-dos-testes/05-limpar-organizacoes em spec/008-performance-dos-testes seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes merged"
     }
   ]
 }

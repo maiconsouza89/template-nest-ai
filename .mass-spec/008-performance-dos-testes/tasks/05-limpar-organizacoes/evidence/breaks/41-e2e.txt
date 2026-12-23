@@ -1,0 +1,71 @@
+Regra: Um administrador só convida como membro
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-abilities.ts b/apps/web/src/features/organizations/organization-abilities.ts
+index 3be0f88c..28e1fe52 100644
+--- a/apps/web/src/features/organizations/organization-abilities.ts
++++ b/apps/web/src/features/organizations/organization-abilities.ts
+@@ -25,3 +25,3 @@ export const invitableRoles = (
+   if (role === 'owner') return ['admin', 'member'];
+-  if (role === 'admin') return ['member'];
++  if (role === 'admin') return ['admin', 'member'];
+   return [];
+
+$ next build && playwright test organization-roles
+exit 1
+
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › test/e2e/organization-roles.e2e-spec.ts:110:1 › a member only sees and leaves (2.3s)
+  ✓  2 [chromium] › test/e2e/organization-roles.e2e-spec.ts:136:1 › CA-18: what an admin may in the table (1.4s)
+  ✘  3 [chromium] › test/e2e/organization-roles.e2e-spec.ts:155:1 › an admin invites only as a member (5.8s)
+  -  4 [chromium] › test/e2e/organization-roles.e2e-spec.ts:169:1 › a rename refused by a role that changed
+  -  5 [chromium] › test/e2e/organization-roles.e2e-spec.ts:181:1 › a target that is gone
+
+
+  1) [chromium] › test/e2e/organization-roles.e2e-spec.ts:155:1 › an admin invites only as a member
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('option')
+    Timeout: 5000ms
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   "Administrador",
+        "Membro",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('option') with timeout 5000ms
+      - waiting for getByRole('option')
+        14 × locator resolved to 2 elements
+
+
+      163 |   await openInviteDialog(page);
+      164 |   await openSelect(page, 'Papel');
+    > 165 |   await expect(page.getByRole('option')).toHaveText(['Membro']);
+          |                                          ^
+      166 |   expect(await violationsOf(page)).toEqual([]);
+      167 | });
+      168 |
+        at apps/web/test/e2e/organization-roles.e2e-spec.ts:165:42
+
+    Error Context: test-results/organization-roles.e2e-spe-a0762-in-invites-only-as-a-member-chromium/error-context.md
+
+    Error Context: test-results/organization-roles.e2e-spe-a0762-in-invites-only-as-a-member-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/organization-roles.e2e-spec.ts:155:1 › an admin invites only as a member ─
+  2 did not run
+  2 passed (12.0s)
+[WebServer] (node:1272635) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1272683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1272741) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

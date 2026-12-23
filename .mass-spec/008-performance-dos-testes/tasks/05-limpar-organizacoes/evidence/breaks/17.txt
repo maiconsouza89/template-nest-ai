@@ -1,0 +1,53 @@
+Regra: Sem nenhuma organização, nenhuma é a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/active-organization-choice.ts b/apps/web/src/lib/session/active-organization-choice.ts
+index b6f53fcd..dde36077 100644
+--- a/apps/web/src/lib/session/active-organization-choice.ts
++++ b/apps/web/src/lib/session/active-organization-choice.ts
+@@ -32,3 +32,2 @@ export function activeOrganizationOf(
+ ): ActiveOrganizationChoice {
+-  if (organizations.length === 0) return { status: 'none' };
+   const organization =
+
+$ vitest run src/lib/session/active-organization-choice.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/active-organization-choice.spec.ts (14 tests | 1 failed) 18ms
+   ❯ activeOrganizationOf (8)
+     × is none without an organization, whatever the cookie 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  03:16:19
+   Duration  230ms (transform 33%, tests 31%, import 23%, worker 13%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > is none without an organization, whatever the cookie
+AssertionError: expected { status: 'choose', organizations: [] } to deeply equal { status: 'none' }
+
+- Expected
++ Received
+
+  {
+-   "status": "none",
++   "organizations": [],
++   "status": "choose",
+  }
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:63:49
+     61|
+     62|   it('is none without an organization, whatever the cookie', () => {
+     63|     expect(activeOrganizationOf([], undefined)).toEqual({ status: 'non…
+       |                                                 ^
+     64|     expect(activeOrganizationOf([], ACME.id)).toEqual({ status: 'none'…
+     65|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

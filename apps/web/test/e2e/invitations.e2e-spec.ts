@@ -5,7 +5,6 @@ import {
   cancelInvitations,
   email,
   invite,
-  limitInvitationPreviews,
   main,
   makeInvitationPreviewsUnavailable,
   membersOfAcme,
@@ -115,28 +114,6 @@ test.describe('the page of the link of an invitation', () => {
     expect(await sessionCookie(context)).toBeUndefined();
   });
 
-  test('a cancelled invitation is no longer valid', async ({ page }) => {
-    const link = await invite();
-    await cancelInvitations();
-
-    await page.goto(link);
-
-    await expect(main(page)).toContainText(NO_LONGER_VALID);
-    await expect(main(page)).toContainText('Peça um novo a quem convidou.');
-    await expect(accept(page)).toHaveCount(0);
-  });
-
-  test('an invitation is accepted once', async ({ page }) => {
-    const link = await openSignedIn(page);
-    await accept(page).click();
-    await expect(page).toHaveURL(/\/account/);
-
-    await page.goto(link);
-
-    await expect(main(page)).toContainText(NO_LONGER_VALID);
-    await expect(accept(page)).toHaveCount(0);
-  });
-
   test('accepting verifies the email of the account', async ({ page }) => {
     await unverifyEmail(BIA);
     await openSignedIn(page);
@@ -157,18 +134,6 @@ test.describe('the page of the link of an invitation', () => {
 
     await expect(main(page)).toContainText(NO_LONGER_VALID);
     expect(await membersOfAcme()).not.toContain(BIA);
-  });
-
-  test('asks to wait when the API limits the previews', async ({ page }) => {
-    const link = await invite();
-    await limitInvitationPreviews();
-
-    await page.goto(link);
-
-    await expect(main(page)).toContainText(
-      'Muitas tentativas. Aguarde um minuto e tente de novo.',
-    );
-    await expect(signInLink(page)).toHaveCount(0);
   });
 
   test('CA-33: with the API down, shows the invitation unavailable and retries', async ({

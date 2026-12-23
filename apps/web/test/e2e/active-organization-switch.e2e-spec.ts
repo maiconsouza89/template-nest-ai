@@ -95,31 +95,6 @@ test.describe('switching the active organization', () => {
     await expectGlobexList(page);
   });
 
-  test('CA-07: switching in the page of a task goes to the list', async ({
-    page,
-  }) => {
-    const { acmeTask } = await signInToAcmeAndGlobex(page);
-    await page.goto(`/tasks/${acmeTask}`);
-    await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(
-      'Tarefa da Acme',
-    );
-
-    await switchTo(page, 'Globex');
-
-    await expectGlobexList(page);
-  });
-
-  test('switching in the page of a new task goes to the list', async ({
-    page,
-  }) => {
-    await signInToAcmeAndGlobex(page);
-    await page.goto('/tasks/new');
-
-    await switchTo(page, 'Globex');
-
-    await expectGlobexList(page);
-  });
-
   test('switching in the list keeps the tab and the order, and leaves the search and the page out', async ({
     page,
   }) => {
@@ -132,16 +107,6 @@ test.describe('switching the active organization', () => {
 
     await expect(page).toHaveURL('/tasks?status=doing&sort=oldest');
     await expect(listHeading(page, 'Globex')).toBeVisible();
-  });
-
-  test('switching outside the tasks stays in the page', async ({ page }) => {
-    await signInToAcmeAndGlobex(page);
-    await page.goto('/organizations');
-
-    await switchTo(page, 'Globex');
-
-    await expect(activeOrganization(page, 'Globex')).toContainText('Globex');
-    await expect(page).toHaveURL('/organizations');
   });
 
   test('choosing the active one only closes the menu', async ({ page }) => {

@@ -1,0 +1,54 @@
+Regra: O limite de previews pede para esperar
+
+Quebra:
+
+diff --git a/apps/web/src/features/invitations/preview-invitation.api.ts b/apps/web/src/features/invitations/preview-invitation.api.ts
+index e18b768a..6ae373f4 100644
+--- a/apps/web/src/features/invitations/preview-invitation.api.ts
++++ b/apps/web/src/features/invitations/preview-invitation.api.ts
+@@ -46,4 +46,2 @@ export async function previewInvitation(
+       return { status: 'invalid' };
+-    case 429:
+-      return { status: 'limited', message: problemMessage(answer.problem) };
+     default:
+
+$ vitest run src/features/invitations/preview-invitation.api.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/invitations/preview-invitation.api.spec.ts (6 tests | 1 failed) 153ms
+   ❯ previewInvitation (6)
+     × asks to wait at the limit of the API 19ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:11
+   Duration  537ms (import 44%, tests 44%, transform 7%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/invitations/preview-invitation.api.spec.ts > previewInvitation > asks to wait at the limit of the API
+AssertionError: expected { status: 'unavailable' } to deeply equal { status: 'limited', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+-   "status": "limited",
++   "status": "unavailable",
+  }
+
+ ❯ src/features/invitations/preview-invitation.api.spec.ts:32:63
+     30|     await fake.drive('POST', '/__invitations/limit');
+     31|
+     32|     expect(await previewInvitation(fake.client(), 'a-token')).toEqual({
+       |                                                               ^
+     33|       status: 'limited',
+     34|       message: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

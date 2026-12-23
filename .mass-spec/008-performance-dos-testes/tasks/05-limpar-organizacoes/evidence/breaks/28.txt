@@ -1,0 +1,54 @@
+Regra: Transferir sem o papel volta à aba Geral com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/transfer/actions.ts b/apps/web/src/features/organizations/transfer/actions.ts
+index d8a94271..637d0ce4 100644
+--- a/apps/web/src/features/organizations/transfer/actions.ts
++++ b/apps/web/src/features/organizations/transfer/actions.ts
+@@ -47,3 +47,2 @@ export async function transferOwnershipAction(
+     redirectToArea(ownershipTransferredPath(organizationId, email));
+-  redirectIfForbidden(organizationId, answer.problem);
+   const code = problemCode(answer.problem);
+
+$ vitest run src/features/organizations/transfer/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/transfer/actions.spec.ts (6 tests | 1 failed) 93ms
+   ❯ transferOwnershipAction (6)
+     × goes to the tab General when the role changed 14ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:35
+   Duration  303ms (tests 44%, import 41%, transform 12%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/transfer/actions.spec.ts > transferOwnershipAction > goes to the tab General when the role changed
+AssertionError: promise resolved "{ values: undefined, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Você não tem mais permissão para isso.",
++   "values": undefined,
+  }
+
+ ❯ src/features/organizations/transfer/actions.spec.ts:81:35
+     79|     await signIn(BIA);
+     80|
+     81|     await expect(transferTo(CAIO)).rejects.toBe(REDIRECTED);
+       |                                   ^
+     82|
+     83|     expect(redirect).toHaveBeenCalledWith(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

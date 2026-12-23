@@ -8,13 +8,10 @@ import {
   createOrganization,
   dropMember,
   field,
-  invitationsOf,
   invite,
   inviteButton,
-  inviteFromDialog,
   main,
   memberMenuButton,
-  membersOf,
   openMemberDialog,
   openInviteDialog,
   openMemberMenu,
@@ -45,7 +42,7 @@ const FORBIDDEN = 'Você não tem mais permissão para isso.';
 /** A tab of the area of the organization of `organizationId`. */
 const detailPath = (
   organizationId: string,
-  tab: '' | 'members' | 'invitations' | 'danger' = 'members',
+  tab: '' | 'members' | 'danger' = 'members',
 ) => `/organizations/${organizationId}${tab && `/${tab}`}`;
 
 // The rows of the members, without the one of the headers.
@@ -69,23 +66,6 @@ const acmeWithAnAdmin = () =>
     { email: BIA, role: 'admin' },
     { email: CAIO, role: 'member' },
   ]);
-
-/** bia opens a tab of Acme as an admin, and is made a member by another page. */
-async function openAsDemotedAdmin(
-  page: Page,
-  tab: Parameters<typeof detailPath>[1],
-) {
-  const acme = await acmeWithAnAdmin();
-  await open(page, BIA, acme, tab);
-  await setMemberRole(acme, BIA, 'member');
-  return acme;
-}
-
-/** The page tells the refusal, and shows Acme to a member. */
-async function expectRefusedAsMember(page: Page) {
-  await expect(refusal(page)).toContainText(FORBIDDEN);
-  await expect(visibleText(page, 'Membro')).toBeVisible();
-}
 
 /** Signs `account` in and opens the tab `tab` of the organization of `id`. */
 async function open(
@@ -169,41 +149,20 @@ test('an admin invites only as a member', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('a removal refused by a role that changed', async ({ page }) => {
-  const acme = await acmeWithAnAdmin();
-  await open(page, BIA, acme);
-  const dialog = await askToRemove(page, CAIO);
-  await setMemberRole(acme, BIA, 'member');
-
-  await dialog.getByRole('button', { name: 'Remover' }).click();
-
-  await expectRefusedAsMember(page);
-  await expect(page).toHaveURL(new RegExp(`^[^?]*/organizations/${acme}\\?`));
-  await page.goto(detailPath(acme, 'members'));
-  await expect(memberMenus(page)).toHaveCount(0);
-  expect((await membersOf(acme)).map((member) => member.email)).toContain(CAIO);
-});
-
 test('a rename refused by a role that changed', async ({ page }) => {
-  await openAsDemotedAdmin(page, '');
+  const acme = await acmeWithAnAdmin();
+  await open(page, BIA, acme, '');
+  // By another page: this one still shows her as an admin.
+  await setMemberRole(acme, BIA, 'member');
 
   await field(page, 'Nome').fill('Acme Brasil');
   await page.getByRole('button', { name: 'Salvar' }).click();
 
-  await expectRefusedAsMember(page);
+  await expect(refusal(page)).toContainText(FORBIDDEN);
+  await expect(visibleText(page, 'Membro')).toBeVisible();
   await expect(field(page, 'Nome')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme');
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('an invitation refused by a role that changed', async ({ page }) => {
-  const acme = await openAsDemotedAdmin(page, 'invitations');
-
-  await inviteFromDialog(page, CARLA);
-
-  await expectRefusedAsMember(page);
-  await expect(inviteButton(page)).toHaveCount(0);
-  expect(await invitationsOf(acme)).toEqual([]);
 });
 
 test('a target that is gone', async ({ page }) => {

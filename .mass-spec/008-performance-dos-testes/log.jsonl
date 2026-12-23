@@ -90,3 +90,7 @@
 {"ts": "2026-12-23T07:17:47Z", "event": "return", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "round": 1, "commit": "75956c3f4f3fd27d4768cd46683ac5ec7163229b", "detail": "verify accepted"}
 {"ts": "2026-12-23T07:17:54Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "detail": "Q-06-001 (decisao)"}
 {"ts": "2026-12-23T07:17:54Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "commit": "e4be9eecb496aab3bf3d1d688f3e83f406bf07e5", "detail": "task/008-performance-dos-testes/06-limpar-tarefas → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T07:18:21Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "detail": "remove"}
+{"ts": "2026-12-23T07:25:53Z", "event": "return", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "round": 1, "commit": "a9efbbe9f849803913ba4e5b7367d93d3fd6bd3f", "detail": "verify accepted"}
+{"ts": "2026-12-23T07:27:00Z", "event": "return", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "round": 1, "commit": "f9624494309b522d4acfcc2618f81bc3275d7420", "detail": "verify accepted"}
+{"ts": "2026-12-23T07:37:18Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "commit": "70bdd1ed4a10d42cf25715b9f5300c2e4a977207", "detail": "task/008-performance-dos-testes/04-limpar-conta → spec/008-performance-dos-testes"}

@@ -1,0 +1,73 @@
+Regra: Um administrador não vê transferir nem excluir
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-abilities.ts b/apps/web/src/features/organizations/organization-abilities.ts
+index 3be0f88c..5571e1a6 100644
+--- a/apps/web/src/features/organizations/organization-abilities.ts
++++ b/apps/web/src/features/organizations/organization-abilities.ts
+@@ -33,3 +33,3 @@ export const canManageInvitations = canInvite;
+ /** Whether the role may transfer the ownership and delete the organization. */
+-export const canManageOwnership = (role: OrganizationRole) => role === 'owner';
++export const canManageOwnership = (role: OrganizationRole) => role !== 'member';
+ 
+
+$ vitest run src/features/organizations/organization-abilities.spec.ts src/features/organizations/delete/delete-organization.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/organization-abilities.spec.ts (16 tests | 1 failed) 18ms
+   ❯ organization abilities (16)
+     ❯ canManageOwnership (2)
+       × denies an admin and a member 8ms
+ ❯ |jsdom| src/features/organizations/delete/delete-organization.spec.tsx (4 tests | 1 failed) 380ms
+   ❯ DeleteOrganization (4)
+     × shows nothing to another role 28ms
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 18 passed (20)
+   Start at  03:16:26
+   Duration  1.66s (environment 34%, import 34%, tests 26%, transform 5%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/organization-abilities.spec.ts > organization abilities > canManageOwnership > denies an admin and a member
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/features/organizations/organization-abilities.spec.ts:85:43
+     83|
+     84|     it('denies an admin and a member', () => {
+     85|       expect(canManageOwnership('admin')).toBe(false);
+       |                                           ^
+     86|       expect(canManageOwnership('member')).toBe(false);
+     87|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/organizations/delete/delete-organization.spec.tsx > DeleteOrganization > shows nothing to another role
+AssertionError: expected '<section aria-labelledby="_r_3_" data…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ <section aria-labelledby="_r_3_" data-slot="danger-zone-row" class="flex flex-col gap-3 px-6 py-4"><div class="flex flex-wrap items-center gap-x-6 gap-y-3"><div class="flex min-w-60 flex-1 flex-col gap-1"><h2 id="_r_3_" class="text-sm font-medium">Excluir a organização</h2><p class="text-[13px] text-muted-foreground">Apaga a Acme, com as tarefas, os membros e os convites, para sempre. Não dá para desfazer.</p></div><div class="flex shrink-0 max-md:[&amp;_button]:h-11"><button type="button" tabindex="0" data-slot="dialog-trigger" data-base-ui-click-trigger="" id="base-ui-_r_5_" aria-haspopup="dialog" aria-expanded="false" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:hover:text-[color-mix(in_oklch,var(--destructive),var(--foreground)_35%)] dark:focus-visible:ring-destructive/40 h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2">Excluir a organização</button></div></div></section>
+
+ ❯ src/features/organizations/delete/delete-organization.spec.tsx:49:33
+     47|     );
+     48|
+     49|     expect(container.innerHTML).toBe('');
+       |                                 ^
+     50|   });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

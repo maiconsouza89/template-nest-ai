@@ -1,0 +1,52 @@
+Regra: Um convite cancelado ou já aceito "não vale mais"
+
+Quebra:
+
+diff --git a/apps/web/src/features/invitations/preview-invitation.api.ts b/apps/web/src/features/invitations/preview-invitation.api.ts
+index e18b768a..611dc864 100644
+--- a/apps/web/src/features/invitations/preview-invitation.api.ts
++++ b/apps/web/src/features/invitations/preview-invitation.api.ts
+@@ -43,3 +43,2 @@ export async function previewInvitation(
+     // 422 for a token it does not take, 400 for a text that is not one.
+-    case 422:
+     case 400:
+
+$ vitest run src/features/invitations/preview-invitation.api.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/invitations/preview-invitation.api.spec.ts (6 tests | 1 failed) 124ms
+   ❯ previewInvitation (6)
+     × tells the token "not-a-token" is not valid 18ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:08
+   Duration  512ms (import 42%, tests 38%, transform 15%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/invitations/preview-invitation.api.spec.ts > previewInvitation > tells the token "not-a-token" is not valid
+AssertionError: expected { status: 'unavailable' } to deeply equal { status: 'invalid' }
+
+- Expected
++ Received
+
+  {
+-   "status": "invalid",
++   "status": "unavailable",
+  }
+
+ ❯ src/features/invitations/preview-invitation.api.spec.ts:23:61
+     21|     'tells the token %j is not valid',
+     22|     async (token) => {
+     23|       expect(await previewInvitation(fake.client(), token)).toEqual({
+       |                                                             ^
+     24|         status: 'invalid',
+     25|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

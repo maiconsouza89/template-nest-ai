@@ -79,6 +79,21 @@ describe('renameOrganizationAction', () => {
     );
   });
 
+  it('asks for the name, without calling the API, for a name of spaces', async () => {
+    vi.mocked(getAuthenticatedApi).mockClear();
+
+    const state = await renameOrganizationAction(
+      initialRenameState('Acme'),
+      renameForm('   '),
+    );
+
+    expect(state).toEqual({
+      values: { name: '   ' },
+      fieldErrors: { name: 'Informe o nome da organização' },
+    });
+    expect(getAuthenticatedApi).not.toHaveBeenCalled();
+  });
+
   it('keeps another refusal in the form', async () => {
     await fake.drive('POST', '/__auth/unverify', { email: 'ana@example.com' });
     vi.mocked(getAuthenticatedApi).mockResolvedValue(

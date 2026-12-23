@@ -1,0 +1,59 @@
+Regra: A organização do cookie de que a conta não é mais membro não é a ativa: com várias, a conta escolhe
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/active-organization-choice.ts b/apps/web/src/lib/session/active-organization-choice.ts
+index b6f53fcd..57afd4e5 100644
+--- a/apps/web/src/lib/session/active-organization-choice.ts
++++ b/apps/web/src/lib/session/active-organization-choice.ts
+@@ -35,3 +35,3 @@ export function activeOrganizationOf(
+     organizations.find(({ id }) => id === cookieId) ??
+-    (organizations.length === 1 ? organizations[0] : undefined);
++    (organizations.length === 1 || cookieId !== undefined ? organizations[0] : undefined);
+   return organization
+
+$ next build && playwright test active-organization-changes -g CA-11
+exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:98:3 › the active organization follows what changes › CA-11: removed from the active organization, with several left, has to choose one (6.0s)
+
+
+  1) [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:98:3 › the active organization follows what changes › CA-11: removed from the active organization, with several left, has to choose one
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Escolha a organização' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Escolha a organização' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Escolha a organização' })
+
+
+      107 |     await page.goto('/tasks');
+      108 |
+    > 109 |     await expect(chooser(page)).toBeVisible();
+          |                                 ^
+      110 |     await expect(chooser(page).getByRole('button')).toHaveText([
+      111 |       'Globex',
+      112 |       'Initech',
+        at apps/web/test/e2e/active-organization-changes.e2e-spec.ts:109:33
+
+    Error Context: test-results/active-organization-change-4f36d-eral-left-has-to-choose-one-chromium/error-context.md
+
+    Error Context: test-results/active-organization-change-4f36d-eral-left-has-to-choose-one-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:98:3 › the active organization follows what changes › CA-11: removed from the active organization, with several left, has to choose one
+[WebServer] (node:1277123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1277166) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1277178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,100 @@
+Regra: Escolher outra organização no seletor a torna a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/features/active-organization/actions.ts b/apps/web/src/features/active-organization/actions.ts
+index 11ba598c..b688bed5 100644
+--- a/apps/web/src/features/active-organization/actions.ts
++++ b/apps/web/src/features/active-organization/actions.ts
+@@ -34,3 +34,2 @@ export async function chooseOrganizationAction(
+   ) {
+-    await writeActiveOrganization(organizationId);
+   }
+
+$ vitest run src/features/active-organization/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/active-organization/actions.spec.ts (10 tests | 5 failed) 262ms
+   ❯ CA-17: chooseOrganizationAction (10)
+     × switches the active organization and renders the page again 96ms
+     × takes the first choice, with no active organization yet 21ms
+     × switches and goes to `redirectTo`, a path of the web 20ms
+     × only renders the page again for `redirectTo` "//evil.example.com" 10ms
+     × only renders the page again for `redirectTo` "" 12ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+   Start at  03:28:54
+   Duration  946ms (tests 38%, import 37%, transform 22%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/active-organization/actions.spec.ts > CA-17: chooseOrganizationAction > switches the active organization and renders the page again
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '__Host-Http-organization', …(2) ]
+
+Number of calls: 0
+
+ ❯ expectActive src/features/active-organization/actions.spec.ts:80:17
+     78|
+     79|   const expectActive = (id: string) =>
+     80|     expect(set).toHaveBeenCalledExactlyOnceWith(ORGANIZATION_COOKIE, i…
+       |                 ^
+     81|       ...SESSION_COOKIE_OPTIONS,
+     82|       maxAge: ORGANIZATION_COOKIE_MAX_AGE,
+ ❯ src/features/active-organization/actions.spec.ts:92:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| src/features/active-organization/actions.spec.ts > CA-17: chooseOrganizationAction > takes the first choice, with no active organization yet
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '__Host-Http-organization', …(2) ]
+
+Number of calls: 0
+
+ ❯ expectActive src/features/active-organization/actions.spec.ts:80:17
+     78|
+     79|   const expectActive = (id: string) =>
+     80|     expect(set).toHaveBeenCalledExactlyOnceWith(ORGANIZATION_COOKIE, i…
+       |                 ^
+     81|       ...SESSION_COOKIE_OPTIONS,
+     82|       maxAge: ORGANIZATION_COOKIE_MAX_AGE,
+ ❯ src/features/active-organization/actions.spec.ts:103:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| src/features/active-organization/actions.spec.ts > CA-17: chooseOrganizationAction > switches and goes to `redirectTo`, a path of the web
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '__Host-Http-organization', …(2) ]
+
+Number of calls: 0
+
+ ❯ expectActive src/features/active-organization/actions.spec.ts:80:17
+     78|
+     79|   const expectActive = (id: string) =>
+     80|     expect(set).toHaveBeenCalledExactlyOnceWith(ORGANIZATION_COOKIE, i…
+       |                 ^
+     81|       ...SESSION_COOKIE_OPTIONS,
+     82|       maxAge: ORGANIZATION_COOKIE_MAX_AGE,
+ ❯ src/features/active-organization/actions.spec.ts:116:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |node| src/features/active-organization/actions.spec.ts > CA-17: chooseOrganizationAction > only renders the page again for `redirectTo` "//evil.example.com"
+ FAIL  |node| src/features/active-organization/actions.spec.ts > CA-17: chooseOrganizationAction > only renders the page again for `redirectTo` ""
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '__Host-Http-organization', …(2) ]
+
+Number of calls: 0
+
+ ❯ expectActive src/features/active-organization/actions.spec.ts:80:17
+     78|
+     79|   const expectActive = (id: string) =>
+     80|     expect(set).toHaveBeenCalledExactlyOnceWith(ORGANIZATION_COOKIE, i…
+       |                 ^
+     81|       ...SESSION_COOKIE_OPTIONS,
+     82|       maxAge: ORGANIZATION_COOKIE_MAX_AGE,
+ ❯ src/features/active-organization/actions.spec.ts:127:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

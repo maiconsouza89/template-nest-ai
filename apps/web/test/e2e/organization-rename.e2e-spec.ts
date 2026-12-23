@@ -84,19 +84,6 @@ test('CA-10: refuses an empty name', async ({ page }) => {
   await expect(title(page)).toHaveText('Acme');
 });
 
-test('a name of spaces is refused by the server', async ({ page }) => {
-  await openAcme(page);
-
-  await nameField(page).fill('   ');
-  await save(page).click();
-
-  await expect(fieldError(page, 'Nome')).toHaveText(
-    'Informe o nome da organização',
-  );
-  await page.reload();
-  await expect(title(page)).toHaveText('Acme');
-});
-
 test('CA-27: asks for a verified email', async ({ page }) => {
   await openAcme(page);
   await unverifyEmail(ANA);

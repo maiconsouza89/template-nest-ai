@@ -1,0 +1,58 @@
+Regra: Convidar sem o papel volta à aba Geral com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/invite/actions.ts b/apps/web/src/features/organizations/invite/actions.ts
+index 28991277..b1a93eff 100644
+--- a/apps/web/src/features/organizations/invite/actions.ts
++++ b/apps/web/src/features/organizations/invite/actions.ts
+@@ -87,3 +87,2 @@ export async function inviteAction(
+   }
+-  redirectIfForbidden(organizationId, answer.problem);
+   // Not read again after a failed email: that would close the dialog and
+
+$ vitest run src/features/organizations/invite/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/invite/actions.spec.ts (36 tests | 1 failed) 435ms
+   ❯ the actions of the invitations (36)
+     ❯ inviteAction (11)
+       × shows the tab General with the refusal, when the role no longer may 20ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  03:16:31
+   Duration  997ms (tests 51%, import 39%, transform 9%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/invite/actions.spec.ts > the actions of the invitations > inviteAction > shows the tab General with the refusal, when the role no longer may
+AssertionError: promise resolved "{ values: { …(2) }, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Você não tem mais permissão para isso.",
++   "values": {
++     "email": "eva@example.com",
++     "role": "member",
++   },
+  }
+
+ ❯ src/features/organizations/invite/actions.spec.ts:145:8
+    143|       await expect(
+    144|         inviteAction(INITIAL_INVITE_STATE, inviteForm(EVA)),
+    145|       ).rejects.toBe(REDIRECTED);
+       |        ^
+    146|
+    147|       expect(redirect).toHaveBeenCalledWith(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

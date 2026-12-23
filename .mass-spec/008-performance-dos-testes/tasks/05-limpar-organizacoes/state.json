@@ -1,7 +1,10 @@
 {
   "task": "05-limpar-organizacoes",
-  "status": "planned",
-  "round": 0,
-  "commits": {},
-  "proposals": []
+  "status": "verified",
+  "round": 1,
+  "commits": {
+    "1": "f9624494309b522d4acfcc2618f81bc3275d7420"
+  },
+  "proposals": [],
+  "last_return": "Commit f9624494: CA-16, área de 174 para 132 e2e (42 retirados; suíte do web com 566), removed.md com prova vista falhar em cada retirada, 45 saídas em breaks/; nenhuma leitura do axe saiu; em apps/web/src só specs; support.ts igual. CA-17: actions.spec.ts em invitations e active-organization, sucesso e cada recusa (o 400 do aceite com cliente simulado, porque a API falsa responde 422). Checks passam (web e2e 566, API 309; test web 1233, API 223; int 108). /code-review achou 4 lacunas, fechadas devolvendo 3 e2e. Tempo da área, 1 worker: 253 s para 211 s (aproximado, máquina dividida). Desvios: portas 3951/4951 por servidores órfãos em 3950/4950; sobrescreveu o breaks.py da 06 no scratchpad comum, e a execução da 06 quebrou código nesta worktree: quebra desfeita e evidências refeitas. Pendência: limitInvitationPreviews() e limitNextOrganizationCreation() de support.ts ficaram sem uso (o plano mandava não mudar support.ts); testes.md cita as duas. Leu todos os itens."
 }

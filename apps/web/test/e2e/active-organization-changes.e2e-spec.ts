@@ -2,25 +2,18 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   activeOrganization,
-  addMember,
   ANA,
-  BIA,
   createOrganization,
   dropMember,
   endSessions,
   field,
   fillLogin,
-  invite,
   main,
-  openDangerDialog,
   ORGANIZATION_COOKIE,
   resetAuth,
   setApiState,
-  signedOutView,
   signIn,
-  signOut,
   violationsOf,
-  visibleText,
   successToast,
 } from './support';
 
@@ -60,22 +53,7 @@ async function signInChoosing(page: Page, name: string) {
 }
 
 test.describe('the active organization follows what changes', () => {
-  test('CA-04: a new login asks for the organization again', async ({
-    page,
-  }) => {
-    await join('Globex');
-    await signInChoosing(page, 'Globex');
-    await signOut(page);
-    await expect(signedOutView(page)).toBeVisible();
-
-    await page.goto('/login');
-    await fillLogin(page, ANA);
-
-    await expect(chooser(page)).toBeVisible();
-    await expect(activeOrganization(page)).toHaveCount(0);
-  });
-
-  test('a login after a session that ended elsewhere asks for the organization again', async ({
+  test('CA-04: a login after a session that ended elsewhere asks for the organization again', async ({
     page,
     context,
   }) => {
@@ -115,56 +93,6 @@ test.describe('the active organization follows what changes', () => {
     );
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
-  });
-
-  test('CA-09: accepting an invitation makes its organization the active one', async ({
-    page,
-  }) => {
-    const globex = await createOrganization('Globex', [
-      { email: BIA, role: 'owner' },
-    ]);
-    const link = await invite(ANA, { organizationId: globex });
-    await signIn(page);
-    await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: Acme',
-    );
-
-    await page.goto(link);
-    await page.getByRole('button', { name: 'Aceitar convite' }).click();
-
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(visibleText(page, 'Você entrou na Globex')).toBeVisible();
-    await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: Globex',
-    );
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  });
-
-  test('CA-10: leaving the active organization makes the one left the active one', async ({
-    page,
-    context,
-  }) => {
-    const globex = await join('Globex');
-    // The last owner cannot leave.
-    await addMember(ACME, BIA, 'owner');
-    await signInChoosing(page, 'Acme');
-    expect((await organizationCookie(context))?.value).toBe(ACME);
-
-    await page.goto(`/organizations/${ACME}/danger`);
-    const leave = await openDangerDialog(
-      page,
-      'Sair da organização',
-      'Sair da Acme?',
-      'alertdialog',
-    );
-    await leave.getByRole('button', { name: 'Sair', exact: true }).click();
-
-    await expect(successToast(page)).toHaveText('Você saiu da Acme');
-    await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: Globex',
-    );
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect((await organizationCookie(context))?.value).toBe(globex);
   });
 
   test('CA-11: removed from the active organization, with several left, has to choose one', async ({

@@ -1,0 +1,80 @@
+Regra: Remover um membro sem o papel volta à aba Geral com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/members/actions.ts b/apps/web/src/features/organizations/members/actions.ts
+index 2d9f9ba1..14f73fd7 100644
+--- a/apps/web/src/features/organizations/members/actions.ts
++++ b/apps/web/src/features/organizations/members/actions.ts
+@@ -73,3 +73,2 @@ function refusedDialog(
+ ): DialogActionState {
+-  redirectIfForbidden(organizationId, problem);
+   if (problemCode(problem) === 'member_not_found') {
+
+$ vitest run src/features/organizations/members/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/members/actions.spec.ts (23 tests | 2 failed) 462ms
+   ❯ the actions of the tab Members (23)
+     ❯ changeRoleAction (8)
+       × shows the tab General with the refusal, when the role no longer may 22ms
+     ❯ removeMemberAction (5)
+       × shows the tab General with the refusal, when the role no longer may 12ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Start at  03:16:29
+   Duration  1.04s (tests 52%, import 36%, transform 11%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > changeRoleAction > shows the tab General with the refusal, when the role no longer may
+AssertionError: promise resolved "{ values: {}, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Você não tem mais permissão para isso.",
++   "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:109:65
+    107|       await signInAs(BIA);
+    108|
+    109|       await expect(changeRoleAction(INITIAL_DIALOG_STATE, form)).rejec…
+       |                                                                 ^
+    110|         REDIRECTED,
+    111|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > removeMemberAction > shows the tab General with the refusal, when the role no longer may
+AssertionError: promise resolved "{ values: {}, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "Você não tem mais permissão para isso.",
++   "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:223:67
+    221|       await signInAs(BIA);
+    222|
+    223|       await expect(removeMemberAction(INITIAL_DIALOG_STATE, form)).rej…
+       |                                                                   ^
+    224|         REDIRECTED,
+    225|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

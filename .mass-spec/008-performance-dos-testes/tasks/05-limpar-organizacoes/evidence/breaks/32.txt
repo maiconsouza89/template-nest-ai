@@ -1,0 +1,100 @@
+Regra: Um membro vê o logo sem botão, e o nome como texto
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/detail/organization-general.tsx b/apps/web/src/features/organizations/detail/organization-general.tsx
+index 3c2a2649..13f99e72 100644
+--- a/apps/web/src/features/organizations/detail/organization-general.tsx
++++ b/apps/web/src/features/organizations/detail/organization-general.tsx
+@@ -24,3 +24,3 @@ export function OrganizationGeneral({
+       <SettingsCard title="Nome">
+-        {canRename(organization.role) ? (
++        {canRename(organization.role) || organization.id ? (
+           nameForm
+diff --git a/apps/web/src/features/organizations/logo/organization-logo.tsx b/apps/web/src/features/organizations/logo/organization-logo.tsx
+index 684bb024..6c75cd7e 100644
+--- a/apps/web/src/features/organizations/logo/organization-logo.tsx
++++ b/apps/web/src/features/organizations/logo/organization-logo.tsx
+@@ -32,3 +32,3 @@ export function OrganizationLogo({
+       remove={removeLogoAction.bind(null, organization.id)}
+-      editable={canRename(organization.role)}
++      editable
+     />
+
+$ vitest run src/features/organizations/logo/organization-logo.spec.tsx src/features/organizations/detail/organization-general.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/organizations/detail/organization-general.spec.tsx (3 tests | 1 failed) 80ms
+   ❯ OrganizationGeneral (3)
+     × CA-14: shows a member the name as text, in the card Nome with no footer, and when it was created 65ms
+ ❯ |jsdom| src/features/organizations/logo/organization-logo.spec.tsx (4 tests | 1 failed) 105ms
+   ❯ OrganizationLogo (4)
+     × CA-42: shows a member the logo, without a button nor the note 13ms
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  03:16:37
+   Duration  1.23s (environment 45%, import 37%, tests 11%, transform 6%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/organizations/detail/organization-general.spec.tsx > OrganizationGeneral > CA-14: shows a member the name as text, in the card Nome with no footer, and when it was created
+TestingLibraryElementError: Unable to find an element with the text: Acme. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<section
+  aria-labelledby="_r_0_"
+  class="flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground md:[&_[data-slot=input]]:h-9 md:[&_[data-slot=input-group]]:h-9 [&_[data-slot=field]]:max-w-90"
+  data-slot="settings-card"
+>
+  <div
+    class="px-6 pt-6 pb-4"
+  >
+    <h2
+      class="text-lg leading-7 font-semibold"
+      id="_r_0_"
+    >
+      Nome
+    </h2>
+  </div>
+  <form
+    aria-label="Renomear"
+  />
+</section>
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/organizations/detail/organization-general.spec.tsx:23:25
+     21|
+     22|     const card = screen.getByRole('region', { name: 'Nome' });
+     23|     expect(within(card).getByText('Acme', { exact: true })).toBeDefine…
+       |                         ^
+     24|     expect(card.querySelector('[data-slot="settings-card-footer"]')).t…
+     25|     expect(screen.queryByRole('form')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/organizations/logo/organization-logo.spec.tsx > OrganizationLogo > CA-42: shows a member the logo, without a button nor the note
+AssertionError: expected [ …(1) ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/features/organizations/logo/organization-logo.spec.tsx:50:45
+     48|
+     49|     expect(container.querySelector('[data-slot="avatar"]')).not.toBeNu…
+     50|     expect(screen.queryAllByRole('button')).toHaveLength(0);
+       |                                             ^
+     51|     expect(screen.queryByText(NOTE)).toBeNull();
+     52|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -2,7 +2,6 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import {
   ANA,
   createOrganization,
-  dropMember,
   fillLogin,
   header,
   main,
@@ -14,7 +13,6 @@ import {
   signIn,
   signInWithForm,
   signOut,
-  signUpWithoutOrganization,
   violationsOf,
 } from './support';
 
@@ -131,19 +129,6 @@ test.describe('the active organization', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('CA-05: with no organization, the header shows none and no dialog opens', async ({
-    page,
-  }) => {
-    await signUpWithoutOrganization(page);
-
-    await expect(tasksLink(page)).toBeVisible();
-    // The switcher says there is none: no organization is the active one.
-    await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: Sem organização',
-    );
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  });
-
   test('CA-12: the header links to the tasks, only with a session', async ({
     page,
   }) => {
@@ -168,28 +153,6 @@ test.describe('the active organization', () => {
     await page.goto('/tasks');
     await expect(page).toHaveURL('/login?next=%2Ftasks');
     await expect(tasksLink(page)).toHaveCount(0);
-  });
-
-  test('the organization of the cookie the account is no longer a member of is not the active one', async ({
-    page,
-  }) => {
-    const globex = await joinGlobex();
-    await createOrganization('Initech', [{ email: ANA, role: 'member' }]);
-    await signInToChooser(page);
-    await chooser(page).getByRole('button', { name: 'Globex' }).click();
-    await expect(activeOrganization(page)).toHaveAccessibleName(
-      'Organização ativa: Globex',
-    );
-
-    // As another account would: no action of this one sees it.
-    await dropMember(globex, ANA);
-    await page.goto('/account');
-
-    await expect(chooser(page).getByRole('button')).toHaveText([
-      'Acme',
-      'Initech',
-    ]);
-    await expect(activeOrganization(page)).toHaveCount(0);
   });
 
   test('signing out drops the cookie of the active organization', async ({

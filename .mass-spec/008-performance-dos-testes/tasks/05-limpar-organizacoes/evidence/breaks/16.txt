@@ -1,0 +1,62 @@
+Regra: Excluir a organização atualiza a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/delete/actions.ts b/apps/web/src/features/organizations/delete/actions.ts
+index e6f37477..066e6425 100644
+--- a/apps/web/src/features/organizations/delete/actions.ts
++++ b/apps/web/src/features/organizations/delete/actions.ts
+@@ -45,3 +45,2 @@ export async function deleteOrganizationAction(
+     // It may have been the active one.
+-    await syncActiveOrganization();
+     redirect(organizationDeletedPath(name));
+
+$ vitest run src/features/organizations/delete/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/delete/actions.spec.ts (5 tests | 2 failed) 116ms
+   ❯ deleteOrganizationAction (5)
+     × CA-29: deletes, syncs the active one and goes to the list with the notice 57ms
+     × goes to the list the same when it was gone already 9ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  03:16:18
+   Duration  476ms (import 43%, tests 37%, transform 17%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/delete/actions.spec.ts > deleteOrganizationAction > CA-29: deletes, syncs the active one and goes to the list with the notice
+AssertionError: expected "vi.fn()" to be called with arguments: []
+
+Number of calls: 0
+
+ ❯ src/features/organizations/delete/actions.spec.ts:57:36
+     55|     await expect(deleteAcme()).rejects.toBe(REDIRECTED);
+     56|
+     57|     expect(syncActiveOrganization).toHaveBeenCalledWith();
+       |                                    ^
+     58|     expect(redirect).toHaveBeenCalledWith(organizationDeletedPath('Acm…
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/delete/actions.spec.ts > deleteOrganizationAction > goes to the list the same when it was gone already
+AssertionError: expected "vi.fn()" to be called with arguments: []
+
+Number of calls: 0
+
+ ❯ src/features/organizations/delete/actions.spec.ts:67:36
+     65|     await expect(deleteAcme()).rejects.toBe(REDIRECTED);
+     66|
+     67|     expect(syncActiveOrganization).toHaveBeenCalledWith();
+       |                                    ^
+     68|     expect(redirect).toHaveBeenCalledWith(organizationDeletedPath('Acm…
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
