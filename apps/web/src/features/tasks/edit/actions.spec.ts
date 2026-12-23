@@ -149,6 +149,29 @@ describe('updateTaskAction', () => {
     expect((await taskOf(task.id)).dueAt).toBe('2026-12-27T02:59:00.000Z');
   });
 
+  it('saves a task that has no description and no due date, both left empty', async () => {
+    const task = await createTask({ title: 'A' });
+
+    await save(task, { status: 'doing' });
+
+    expect(redirect).toHaveBeenCalled();
+    expect(await changes()).toHaveLength(1);
+    expect(await taskOf(task.id)).toMatchObject({
+      status: 'doing',
+      description: null,
+      dueAt: null,
+    });
+  });
+
+  it('refuses a title of spaces, with no call', async () => {
+    const task = await createTask({ title: 'A' });
+
+    const state = await save(task, { title: '   ' });
+
+    expect(state.fieldErrors).toEqual({ title: 'Informe o título da tarefa' });
+    expect(await changes()).toEqual([]);
+  });
+
   it('refuses a time with no day, with no call', async () => {
     const task = await createTask({ title: 'A' });
 
@@ -190,6 +213,34 @@ describe('updateTaskAction', () => {
       dueAt: 'O prazo gravado não pode ser apagado',
     });
     expect(await changes()).toEqual([]);
+  });
+
+  it('tells an assignee that left the organization under its field', async () => {
+    const bia = await biaJoins();
+    const task = await createTask({ title: 'A' });
+    await fake.drive('DELETE', `/__organizations/${ACME.id}/members`, {
+      email: BIA,
+    });
+
+    const state = await save(task, { assigneeId: bia });
+
+    expect(state.fieldErrors).toEqual({
+      assigneeId: 'Escolha um membro da organização',
+    });
+    expect((await taskOf(task.id)).assignee).toBeNull();
+  });
+
+  it.each([
+    ['reading it, for its empty fields', {}],
+    ['changing it', { description: 'X', dueDate: '2026-12-24' }],
+  ])('tells the task no longer exists, on %s', async (_, values) => {
+    const task = await createTask({ title: 'A' });
+    await fake.drive('DELETE', `/__tasks/${task.id}`);
+
+    const state = await save(task, values);
+
+    expect(state.formError).toBe('A tarefa não existe mais.');
+    expect(redirect).not.toHaveBeenCalled();
   });
 
   it('sends the line breaks of the description as one character', async () => {

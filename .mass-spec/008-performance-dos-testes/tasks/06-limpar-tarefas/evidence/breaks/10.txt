@@ -1,0 +1,54 @@
+# Quebra 10
+
+diff --git a/apps/web/src/lib/session/route-access.ts b/apps/web/src/lib/session/route-access.ts
+index 5c2b0d46..f80f5733 100644
+--- a/apps/web/src/lib/session/route-access.ts
++++ b/apps/web/src/lib/session/route-access.ts
+@@ -73,7 +73,7 @@ export function decideRouteAccess({
+       ? { redirectTo: next, clearCookie }
+       : { clearCookie };
+   }
+-  if (isGuestRoute || PUBLIC_ROUTES.includes(pathname)) return { clearCookie };
++  if (isGuestRoute || PUBLIC_ROUTES.includes(pathname) || pathname.startsWith('/tasks')) return { clearCookie };
+ 
+   return { redirectTo: loginPath(pathname + search), clearCookie };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/lib/session/route-access.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/route-access.spec.ts (36 tests | 1 failed) 11ms
+   ❯ decideRouteAccess (36)
+     ❯ without a session (20)
+       × keeps the query string of the closed route in next 5ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  03:12:27
+   Duration  150ms (transform 57%, tests 19%, import 16%, worker 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > keeps the query string of the closed route in next
+AssertionError: expected { clearCookie: false } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+    "clearCookie": false,
+-   "redirectTo": "/login?next=%2Ftasks%3Fpage%3D2",
+  }
+
+ ❯ src/lib/session/route-access.spec.ts:55:9
+     53|       expect(
+     54|         decideRouteAccess(request({ pathname: '/tasks', search: '?page…
+     55|       ).toEqual({
+       |         ^
+     56|         redirectTo: '/login?next=%2Ftasks%3Fpage%3D2',
+     57|         clearCookie: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

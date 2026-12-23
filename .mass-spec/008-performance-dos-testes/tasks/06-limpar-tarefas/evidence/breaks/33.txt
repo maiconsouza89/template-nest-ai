@@ -1,0 +1,78 @@
+# Quebra 33
+
+diff --git a/apps/web/src/features/tasks/list/task-list-query.ts b/apps/web/src/features/tasks/list/task-list-query.ts
+index 85826ab5..22e1d8ab 100644
+--- a/apps/web/src/features/tasks/list/task-list-query.ts
++++ b/apps/web/src/features/tasks/list/task-list-query.ts
+@@ -56,6 +56,7 @@ export function taskListQueryOf(query: Awaited<SearchParams>): TaskListQuery {
+   return {
+     status: TASK_STATUSES.find((known) => known === query.status),
+     q: q || undefined,
++    ...(query.cursor && { cursor: query.cursor }),
+     sort: TASK_SORTS.find((known) => known === query.sort) ?? DEFAULT_TASK_SORT,
+   };
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-query.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/list/task-list-query.spec.ts (18 tests | 2 failed) 12ms
+   ❯ taskListQueryOf (14)
+     × drops the cursor of an old link: the first page 5ms
+     × reads every part together, without the cursor 1ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  03:12:56
+   Duration  161ms (transform 46%, import 28%, tests 17%, worker 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/list/task-list-query.spec.ts > taskListQueryOf > drops the cursor of an old link: the first page
+AssertionError: expected { status: undefined, …(3) } to deeply equal { sort: 'newest' }
+
+- Expected
++ Received
+
+  {
++   "cursor": "0198c0de-0000-7000-8000-0000000000b1",
++   "q": undefined,
+    "sort": "newest",
++   "status": undefined,
+  }
+
+ ❯ src/features/tasks/list/task-list-query.spec.ts:59:49
+     57|
+     58|   it('drops the cursor of an old link: the first page', () => {
+     59|     expect(taskListQueryOf({ cursor: CURSOR })).toEqual({ sort: 'newes…
+       |                                                 ^
+     60|   });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/tasks/list/task-list-query.spec.ts > taskListQueryOf > reads every part together, without the cursor
+AssertionError: expected { status: 'todo', q: 'relat', …(2) } to deeply equal { status: 'todo', q: 'relat', …(1) }
+
+- Expected
++ Received
+
+  {
++   "cursor": "0198c0de-0000-7000-8000-0000000000b1",
+    "q": "relat",
+    "sort": "due",
+    "status": "todo",
+  }
+
+ ❯ src/features/tasks/list/task-list-query.spec.ts:70:7
+     68|         cursor: CURSOR,
+     69|       }),
+     70|     ).toEqual({ status: 'todo', q: 'relat', sort: 'due' });
+       |       ^
+     71|   });
+     72| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

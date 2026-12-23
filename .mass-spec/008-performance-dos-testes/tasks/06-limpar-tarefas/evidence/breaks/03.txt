@@ -1,0 +1,81 @@
+# Quebra 03
+
+diff --git a/apps/web/src/features/tasks/create/actions.ts b/apps/web/src/features/tasks/create/actions.ts
+index 2236c891..d611d077 100644
+--- a/apps/web/src/features/tasks/create/actions.ts
++++ b/apps/web/src/features/tasks/create/actions.ts
+@@ -42,7 +42,7 @@ export async function createTaskAction(
+     return { values, fieldErrors: { title: TASK_MESSAGES.title.missing } };
+   }
+   // A time with no day is not a due date either.
+-  const dueAt = toDueAt(values.dueDate, values.dueTime);
++  const dueAt = toDueAt(values.dueDate, '');
+   if ((values.dueDate !== '' || values.dueTime !== '') && !dueAt) {
+     return { values, fieldErrors: { dueAt: TASK_MESSAGES.dueAt.invalid } };
+   }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 2 failed) 210ms
+   ❯ CA-19: createTaskAction (20)
+     × creates the task with every field and goes to its page, telling it was created 66ms
+     × CA-18: sends a day and a time as the clock of Brasília 8ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  03:23:15
+   Duration  511ms (tests 54%, import 32%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > creates the task with every field and goes to its page, telling it was created
+AssertionError: expected { …(10) } to match object { …(5) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "description": "Para a diretoria",
+-   "dueAt": "2026-12-24T12:00:00.000Z",
++   "dueAt": "2026-12-25T02:59:00.000Z",
+    "organizationId": "0198c0de-0000-7000-8000-000000000010",
+    "status": "doing",
+    "title": "Escrever o relatório",
+  }
+
+ ❯ src/features/tasks/create/actions.spec.ts:106:18
+    104|     });
+    105|
+    106|     expect(task).toMatchObject({
+       |                  ^
+    107|       organizationId: ACME.id,
+    108|       title: 'Escrever o relatório',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > CA-18: sends a day and a time as the clock of Brasília
+AssertionError: expected { …(10) } to match object { dueAt: '2026-12-24T21:30:00.000Z' }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "dueAt": "2026-12-24T21:30:00.000Z",
++   "dueAt": "2026-12-25T02:59:00.000Z",
+  }
+
+ ❯ src/features/tasks/create/actions.spec.ts:150:7
+    148|         dueTime: '18:30',
+    149|       }),
+    150|     ).toMatchObject({ dueAt: '2026-12-24T21:30:00.000Z' });
+       |       ^
+    151|   });
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

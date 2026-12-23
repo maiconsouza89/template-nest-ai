@@ -1,0 +1,50 @@
+# Quebra 14
+
+diff --git a/apps/web/src/features/tasks/detail/task-summary.tsx b/apps/web/src/features/tasks/detail/task-summary.tsx
+index a0e94c96..aa2c1be8 100644
+--- a/apps/web/src/features/tasks/detail/task-summary.tsx
++++ b/apps/web/src/features/tasks/detail/task-summary.tsx
+@@ -58,7 +58,7 @@ export function TaskSummaryView({ task, now }: { task: Task; now: Date }) {
+             !task.description && 'text-muted-foreground',
+           )}
+         >
+-          {task.description || 'Sem descrição'}
++          {task.description}
+         </p>
+       </div>
+       <dl
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/detail/task-summary.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/detail/task-summary.spec.tsx (8 tests | 1 failed) 116ms
+   ❯ TaskSummaryView (8)
+     × CA-16: tells the task has no description 11ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:12:31
+   Duration  792ms (environment 48%, import 27%, tests 17%, transform 8%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/detail/task-summary.spec.tsx > TaskSummaryView > CA-16: tells the task has no description
+AssertionError: expected '' to be 'Sem descrição' // Object.is equality
+
+- Expected
++ Received
+
+- Sem descrição
+
+ ❯ src/features/tasks/detail/task-summary.spec.tsx:81:36
+     79|     );
+     80|
+     81|     expect(description(container)).toBe('Sem descrição');
+       |                                    ^
+     82|   });
+     83|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

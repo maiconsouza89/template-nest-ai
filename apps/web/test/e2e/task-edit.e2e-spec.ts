@@ -9,8 +9,6 @@ import {
   createOrganization,
   createTask,
   type CreateTaskOptions,
-  deleteTaskBehind,
-  dropMember,
   field,
   fieldError,
   formAlert,
@@ -24,7 +22,6 @@ import {
   taskDescription,
   unverifyEmail,
   violationsOf,
-  visibleText,
   yesterday,
   successToast,
 } from './support';
@@ -140,17 +137,6 @@ test.describe('the page of a task', () => {
     await expect(summary(page, 'Prazo')).toContainText('24/12/2027 09:00');
   });
 
-  test('shows what the task does not have', async ({ page }) => {
-    const { id } = await createTask({ title: 'Ligar para o cliente' });
-    await signIn(page);
-
-    await page.goto(`/tasks/${id}`);
-
-    await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
-    await expect(summary(page, 'Prazo')).toHaveText('—');
-    await expect(taskDescription(page)).toHaveText('Sem descrição');
-  });
-
   test('marks the due date that passed', async ({ page }) => {
     // The clock of the server is the real one: a due date of yesterday.
     const { id } = await createTask({
@@ -192,18 +178,6 @@ test.describe('the page of a task', () => {
     await page.goto('/tasks/abc');
 
     await expect(heading(page)).toHaveText('Tarefa não encontrada');
-  });
-
-  test('without a session, goes to the login and comes back', async ({
-    page,
-  }) => {
-    const { id } = await createTask({ title: 'Escrever o relatório' });
-
-    await page.goto(`/tasks/${id}`);
-
-    await expect(page).toHaveURL(
-      `/login?next=${encodeURIComponent(`/tasks/${id}`)}`,
-    );
   });
 
   test('asks an account not verified to confirm its email', async ({
@@ -281,41 +255,6 @@ test.describe('the edition of a task', () => {
     expect(await taskOf(id)).toMatchObject({ title: 'Escrever o relatório' });
   });
 
-  test('CA-24: takes the assignee out', async ({ page }) => {
-    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-    const id = await openForm(page, {
-      title: 'Escrever o relatório',
-      assignee: BIA,
-    });
-    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA_OPTION);
-
-    await chooseOption(page, 'Responsável', 'Sem responsável');
-    await save(page).click();
-
-    await expect(page).toHaveURL(`/tasks/${id}`);
-    await expect(summary(page, 'Responsável')).toHaveText('Sem responsável');
-    expect(await taskOf(id)).toMatchObject({ assignee: null });
-  });
-
-  test('keeps the assignee when another field changes', async ({ page }) => {
-    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-    const id = await openForm(page, {
-      title: 'Escrever o relatório',
-      assignee: BIA,
-    });
-
-    // The field shows the assignee of now, and the save sends it again.
-    await expect(chosenOption(page, 'Responsável')).toHaveText(BIA_OPTION);
-    await title(page).fill('Escrever o relatório anual');
-    await save(page).click();
-
-    await expect(page).toHaveURL(`/tasks/${id}`);
-    expect(await taskOf(id)).toMatchObject({
-      title: 'Escrever o relatório anual',
-      assignee: { email: BIA },
-    });
-  });
-
   test('refuses the title of another task, in the form', async ({ page }) => {
     await createTask({ title: 'A' });
     const id = await openForm(page, { title: 'B', description: 'Da B' });
@@ -371,90 +310,6 @@ test.describe('the edition of a task', () => {
     expect(await violationsOf(page)).toEqual([]);
   });
 
-  test('saves a task that has no description and no due date', async ({
-    page,
-  }) => {
-    const id = await openForm(page, { title: 'Ligar para o cliente' });
-    await expect(description(page)).toHaveValue('');
-    await expect(dueDay(page)).toHaveText('Escolha uma data');
-
-    await chooseOption(page, 'Status', 'Em andamento');
-    await save(page).click();
-
-    await expect(visibleText(page, 'Tarefa salva')).toBeVisible();
-    expect(await changesOf(id)).toHaveLength(1);
-    expect(await taskOf(id)).toMatchObject({
-      status: 'doing',
-      description: null,
-      dueAt: null,
-    });
-  });
-
-  test('saves a new description and a new time', async ({ page }) => {
-    const id = await openForm(page, {
-      title: 'Escrever o relatório',
-      description: 'Para a diretoria',
-      dueAt: '2027-12-24T12:00:00.000Z',
-    });
-    await expect(dueDay(page)).toHaveText('24/12/2027');
-    await expect(dueTime(page)).toHaveValue('09:00');
-
-    await description(page).fill('Para o conselho\nAté sexta');
-    await dueTime(page).fill('18:30');
-    await save(page).click();
-
-    await expect(visibleText(page, 'Tarefa salva')).toBeVisible();
-    // 18:30 in Brasília, whatever the time zone of the server.
-    expect(await taskOf(id)).toMatchObject({
-      // The line break as typed, not the `\r\n` of the form.
-      description: 'Para o conselho\nAté sexta',
-      dueAt: '2027-12-24T21:30:00.000Z',
-    });
-    await expect(taskDescription(page)).toHaveText(
-      'Para o conselho\nAté sexta',
-    );
-    await expect(summary(page, 'Prazo')).toContainText('24/12/2027 18:30');
-  });
-
-  test('refuses an empty title, without a call to the API', async ({
-    page,
-  }) => {
-    const id = await openForm(page, { title: 'Escrever o relatório' });
-
-    await title(page).fill('');
-    await save(page).click();
-
-    await expect(fieldError(page, 'Título')).toHaveText(
-      'Informe o título da tarefa',
-    );
-
-    // Of spaces: the browser lets it go, the server does not.
-    await title(page).fill('   ');
-    await save(page).click();
-
-    await expect(fieldError(page, 'Título')).toHaveText(
-      'Informe o título da tarefa',
-    );
-    expect(await changesOf(id)).toEqual([]);
-  });
-
-  test('refuses an assignee that left the organization, on its field', async ({
-    page,
-  }) => {
-    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-    const id = await openForm(page, { title: 'Escrever o relatório' });
-    // Bia leaves after the form opened: the field still offers her.
-    await dropMember(FAKE_ORGANIZATION.id, BIA);
-
-    await chooseOption(page, 'Responsável', BIA_OPTION);
-    await save(page).click();
-
-    await expect(fieldError(page, 'Responsável')).toHaveText(
-      'Escolha um membro da organização',
-    );
-    expect(await taskOf(id)).toMatchObject({ assignee: null });
-  });
-
   test('asks for a verified email to save', async ({ page }) => {
     const id = await openForm(page, { title: 'Escrever o relatório' });
     await unverifyEmail(ANA);
@@ -470,15 +325,5 @@ test.describe('the edition of a task', () => {
     ).toHaveAttribute('href', '/account');
     expect(await taskOf(id)).toMatchObject({ title: 'Escrever o relatório' });
     expect(await violationsOf(page)).toEqual([]);
-  });
-
-  test('tells the task no longer exists', async ({ page }) => {
-    const id = await openForm(page, { title: 'Escrever o relatório' });
-    await deleteTaskBehind(id);
-
-    await title(page).fill('Escrever o relatório anual');
-    await save(page).click();
-
-    await expect(formAlert(page)).toContainText('A tarefa não existe mais.');
   });
 });

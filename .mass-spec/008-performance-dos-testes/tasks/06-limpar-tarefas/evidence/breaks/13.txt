@@ -1,0 +1,130 @@
+# Quebra 13
+
+diff --git a/apps/web/src/features/tasks/list/task-list-query.ts b/apps/web/src/features/tasks/list/task-list-query.ts
+index 85826ab5..21e5a4c8 100644
+--- a/apps/web/src/features/tasks/list/task-list-query.ts
++++ b/apps/web/src/features/tasks/list/task-list-query.ts
+@@ -73,5 +73,6 @@ export function taskListPath({
+   if (status) query.set('status', status);
+   if (q) query.set('q', q);
+   if (sort && sort !== DEFAULT_TASK_SORT) query.set('sort', sort);
++  query.set('notice', 'task-deleted');
+   return (query.size ? `/tasks?${query}` : '/tasks') as Route;
+ }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/list/task-list-view.spec.tsx (27 tests | 3 failed) 477ms
+   ❯ TaskListView (27)
+     × CA-10 has a chip for each status, with its count, every task chosen without a status 18ms
+     × chooses the chip of the status, and keeps the search and the order in the chips 11ms
+     × tells the search found nothing, and clears it, keeping the tab and the order 11ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 24 passed (27)
+   Start at  03:12:29
+   Duration  1.45s (tests 35%, import 30%, environment 27%, transform 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > CA-10 has a chip for each status, with its count, every task chosen without a status
+AssertionError: expected [ [ 'Todas 3', …(2) ], …(3) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+  [
+    [
+      "Todas 3",
+-     "/tasks",
++     "/tasks?notice=task-deleted",
+      "page",
+    ],
+    [
+      "A fazer 1",
+-     "/tasks?status=todo",
++     "/tasks?status=todo&notice=task-deleted",
+      null,
+    ],
+    [
+      "Em andamento 1",
+-     "/tasks?status=doing",
++     "/tasks?status=doing&notice=task-deleted",
+      null,
+    ],
+    [
+      "Concluída 1",
+-     "/tasks?status=done",
++     "/tasks?status=done&notice=task-deleted",
+      null,
+    ],
+  ]
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:269:7
+    267|         chip.getAttribute('aria-current'),
+    268|       ]),
+    269|     ).toEqual([
+       |       ^
+    270|       ['Todas 3', '/tasks', 'page'],
+    271|       ['A fazer 1', '/tasks?status=todo', null],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > chooses the chip of the status, and keeps the search and the order in the chips
+AssertionError: expected [ [ …(2) ], [ …(2) ], [ …(2) ], …(1) ] to deeply equal [ [ …(2) ], [ …(2) ], [ …(2) ], …(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "/tasks?q=relat&sort=due",
++     "/tasks?q=relat&sort=due&notice=task-deleted",
+      null,
+    ],
+    [
+-     "/tasks?status=todo&q=relat&sort=due",
++     "/tasks?status=todo&q=relat&sort=due&notice=task-deleted",
+      null,
+    ],
+    [
+-     "/tasks?status=doing&q=relat&sort=due",
++     "/tasks?status=doing&q=relat&sort=due&notice=task-deleted",
+      null,
+    ],
+    [
+-     "/tasks?status=done&q=relat&sort=due",
++     "/tasks?status=done&q=relat&sort=due&notice=task-deleted",
+      "page",
+    ],
+  ]
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:290:7
+    288|         chip.getAttribute('aria-current'),
+    289|       ]),
+    290|     ).toEqual([
+       |       ^
+    291|       ['/tasks?q=relat&sort=due', null],
+    292|       ['/tasks?status=todo&q=relat&sort=due', null],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > tells the search found nothing, and clears it, keeping the tab and the order
+AssertionError: expected '/tasks?status=todo&sort=due&notice=ta…' to be '/tasks?status=todo&sort=due' // Object.is equality
+
+Expected: "/tasks?status=todo&sort=due"
+Received: "/tasks?status=todo&sort=due&notice=task-deleted"
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:388:7
+    386|     expect(
+    387|       screen.getByRole('link', { name: 'Limpar busca' }).getAttribute(…
+    388|     ).toBe('/tasks?status=todo&sort=due');
+       |       ^
+    389|   });
+    390|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯

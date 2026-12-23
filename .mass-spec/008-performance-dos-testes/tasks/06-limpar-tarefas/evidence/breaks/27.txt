@@ -1,0 +1,48 @@
+# Quebra 27
+
+diff --git a/apps/web/src/features/tasks/task-problems.ts b/apps/web/src/features/tasks/task-problems.ts
+index 46d19fe5..583a614a 100644
+--- a/apps/web/src/features/tasks/task-problems.ts
++++ b/apps/web/src/features/tasks/task-problems.ts
+@@ -22,7 +22,6 @@ export const TASK_PROBLEMS = {
+   task_title_taken: TITLE_TAKEN,
+   // Under the field of the assignee, in a form.
+   assignee_not_member: NOT_A_MEMBER,
+-  task_not_found: 'A tarefa não existe mais.',
+   email_unverified: 'Confirme seu email para mudar as tarefas.',
+ };
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 2 failed) 156ms
+   ❯ updateTaskAction (20)
+     × tells the task no longer exists, on reading it, for its empty fields 10ms
+     × tells the task no longer exists, on changing it 5ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  03:12:49
+   Duration  401ms (tests 51%, import 28%, transform 19%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > tells the task no longer exists, on reading it, for its empty fields
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > tells the task no longer exists, on changing it
+AssertionError: expected 'Algo deu errado. Tente de novo.' to be 'A tarefa não existe mais.' // Object.is equality
+
+Expected: "A tarefa não existe mais."
+Received: "Algo deu errado. Tente de novo."
+
+ ❯ src/features/tasks/edit/actions.spec.ts:242:29
+    240|     const state = await save(task, values);
+    241|
+    242|     expect(state.formError).toBe('A tarefa não existe mais.');
+       |                             ^
+    243|     expect(redirect).not.toHaveBeenCalled();
+    244|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

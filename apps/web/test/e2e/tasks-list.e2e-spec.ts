@@ -5,7 +5,6 @@ import {
   addMember,
   BIA,
   createTask,
-  endSessions,
   fillLogin,
   header,
   main,
@@ -346,16 +345,5 @@ test.describe('the list of the tasks', () => {
     await expect(
       main(page).getByRole('heading', { level: 1, name: 'Tarefas da Acme' }),
     ).toBeVisible();
-  });
-
-  test('with a session the API refused, goes to the login', async ({
-    page,
-  }) => {
-    await signIn(page);
-    await endSessions();
-
-    await page.goto('/tasks');
-
-    await expect(page).toHaveURL('/login?next=%2Ftasks');
   });
 });

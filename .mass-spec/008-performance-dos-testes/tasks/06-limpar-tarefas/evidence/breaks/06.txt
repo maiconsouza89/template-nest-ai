@@ -1,0 +1,50 @@
+# Quebra 06
+
+diff --git a/apps/web/src/features/tasks/create/create-task-form.tsx b/apps/web/src/features/tasks/create/create-task-form.tsx
+index d77d65b2..d24723df 100644
+--- a/apps/web/src/features/tasks/create/create-task-form.tsx
++++ b/apps/web/src/features/tasks/create/create-task-form.tsx
+@@ -100,7 +100,6 @@ export function CreateTaskForm({
+         </div>
+         <DueField
+           id={frameOf('dueAt').id}
+-          error={frameOf('dueAt').error}
+           dateName="dueDate"
+           timeName="dueTime"
+           defaultValue={
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/create-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/create/create-task-form.spec.tsx (2 tests | 1 failed) 188ms
+   ❯ CreateTaskForm (2)
+     × shows the due date refused under the day, the time typed kept 147ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  03:12:18
+   Duration  3.04s (import 76%, environment 13%, tests 6%, transform 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/create/create-task-form.spec.tsx > CreateTaskForm > shows the due date refused under the day, the time typed kept
+AssertionError: expected undefined to be 'Informe um prazo válido' // Object.is equality
+
+- Expected:
+"Informe um prazo válido"
+
++ Received:
+undefined
+
+ ❯ src/features/tasks/create/create-task-form.spec.tsx:36:7
+     34|       document.getElementById(day.getAttribute('aria-describedby')!)
+     35|         ?.textContent,
+     36|     ).toBe('Informe um prazo válido');
+       |       ^
+     37|     expect(screen.getByLabelText<HTMLInputElement>('Hora').value).toBe…
+     38|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

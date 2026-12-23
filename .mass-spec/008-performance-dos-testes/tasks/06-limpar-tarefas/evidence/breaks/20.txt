@@ -1,0 +1,179 @@
+# Quebra 20
+
+diff --git a/apps/web/src/features/tasks/edit/actions.ts b/apps/web/src/features/tasks/edit/actions.ts
+index cd6ef4d6..e31952f4 100644
+--- a/apps/web/src/features/tasks/edit/actions.ts
++++ b/apps/web/src/features/tasks/edit/actions.ts
+@@ -75,7 +75,7 @@ export async function updateTaskAction(
+     if (answer.status === 401) await endRefusedSession(page);
+     if (!answer.ok) return refusedState(answer.problem, values);
+     const fieldErrors: FieldErrors<TaskField> = {};
+-    if (values.description === '' && answer.data.description) {
++    if (values.description === '') {
+       fieldErrors.description = TASK_MESSAGES.description.missing;
+     }
+     if (!dueAt && answer.data.dueAt) {
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 8 failed) 148ms
+   ❯ updateTaskAction (20)
+     × goes to the task to read, telling it was saved 40ms
+     × sends the assignee chosen, by the id of the account 14ms
+     × CA-24: sends no assignee as null, which takes it out 8ms
+     × sends the due date of a day with a time, of Brasília 6ms
+     × sends the due date of a day with no time at 23:59 of Brasília 9ms
+     × saves a task that has no description and no due date, both left empty 4ms
+     × does not erase the due date the task has 6ms
+     × tells an assignee that left the organization under its field 9ms
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 12 passed (20)
+   Start at  03:12:40
+   Duration  390ms (tests 51%, import 29%, transform 19%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > goes to the task to read, telling it was saved
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/features/tasks/edit/actions.spec.ts:103:22
+    101|     await save(task, { title: 'B', status: 'done' });
+    102|
+    103|     expect(redirect).toHaveBeenCalledWith(
+       |                      ^
+    104|       `/tasks/${task.id}?notice=task-saved`,
+    105|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > sends the assignee chosen, by the id of the account
+AssertionError: expected null to deeply equal { …(4) }
+
+- Expected:
+{
+  "email": "bia@example.com",
+  "id": "0198c0de-0000-7000-8000-000000000002",
+  "name": null,
+  "photoUrl": null,
+}
+
++ Received:
+null
+
+ ❯ src/features/tasks/edit/actions.spec.ts:115:46
+    113|     await save(task, { assigneeId: bia });
+    114|
+    115|     expect((await taskOf(task.id)).assignee).toEqual({
+       |                                              ^
+    116|       id: bia,
+    117|       email: BIA,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > CA-24: sends no assignee as null, which takes it out
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/features/tasks/edit/actions.spec.ts:129:22
+    127|     await save(task, { assigneeId: '' });
+    128|
+    129|     expect(redirect).toHaveBeenCalled();
+       |                      ^
+    130|     expect((await taskOf(task.id)).assignee).toBeNull();
+    131|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > sends the due date of a day with a time, of Brasília
+AssertionError: expected null to be '2026-12-24T12:00:00.000Z' // Object.is equality
+
+- Expected:
+"2026-12-24T12:00:00.000Z"
+
++ Received:
+null
+
+ ❯ src/features/tasks/edit/actions.spec.ts:138:43
+    136|     await save(task, { dueDate: '2026-12-24', dueTime: '09:00' });
+    137|
+    138|     expect((await taskOf(task.id)).dueAt).toBe('2026-12-24T12:00:00.00…
+       |                                           ^
+    139|   });
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > sends the due date of a day with no time at 23:59 of Brasília
+AssertionError: expected '2026-12-24T12:00:00.000Z' to be '2026-12-27T02:59:00.000Z' // Object.is equality
+
+Expected: "2026-12-27T02:59:00.000Z"
+Received: "2026-12-24T12:00:00.000Z"
+
+ ❯ src/features/tasks/edit/actions.spec.ts:149:43
+    147|     await save(task, { dueDate: '2026-12-26', dueTime: '' });
+    148|
+    149|     expect((await taskOf(task.id)).dueAt).toBe('2026-12-27T02:59:00.00…
+       |                                           ^
+    150|   });
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > saves a task that has no description and no due date, both left empty
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/features/tasks/edit/actions.spec.ts:157:22
+    155|     await save(task, { status: 'doing' });
+    156|
+    157|     expect(redirect).toHaveBeenCalled();
+       |                      ^
+    158|     expect(await changes()).toHaveLength(1);
+    159|     expect(await taskOf(task.id)).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > does not erase the due date the task has
+AssertionError: expected { …(2) } to deeply equal { Object (dueAt) }
+
+- Expected
++ Received
+
+  {
++   "description": "A descrição gravada não pode ser apagada",
+    "dueAt": "O prazo gravado não pode ser apagado",
+  }
+
+ ❯ src/features/tasks/edit/actions.spec.ts:212:31
+    210|     const state = await save(task, { dueDate: '', dueTime: '' });
+    211|
+    212|     expect(state.fieldErrors).toEqual({
+       |                               ^
+    213|       dueAt: 'O prazo gravado não pode ser apagado',
+    214|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > tells an assignee that left the organization under its field
+AssertionError: expected { Object (description) } to deeply equal { Object (assigneeId) }
+
+- Expected
++ Received
+
+  {
+-   "assigneeId": "Escolha um membro da organização",
++   "description": "A descrição gravada não pode ser apagada",
+  }
+
+ ❯ src/features/tasks/edit/actions.spec.ts:227:31
+    225|     const state = await save(task, { assigneeId: bia });
+    226|
+    227|     expect(state.fieldErrors).toEqual({
+       |                               ^
+    228|       assigneeId: 'Escolha um membro da organização',
+    229|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯

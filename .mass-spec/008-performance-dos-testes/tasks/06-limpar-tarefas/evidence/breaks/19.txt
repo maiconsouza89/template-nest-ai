@@ -1,0 +1,58 @@
+# Quebra 19
+
+diff --git a/apps/web/src/features/tasks/edit/edit-task-form.tsx b/apps/web/src/features/tasks/edit/edit-task-form.tsx
+index b8ed8a63..d41676cd 100644
+--- a/apps/web/src/features/tasks/edit/edit-task-form.tsx
++++ b/apps/web/src/features/tasks/edit/edit-task-form.tsx
+@@ -117,7 +117,7 @@ export function EditTaskForm({
+           <AssigneeSelect
+             {...frameOf('assigneeId')}
+             members={optionsOf(task, members)}
+-            defaultValue={state.values.assigneeId || null}
++            defaultValue={null}
+           />
+         </div>
+         <DueField
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/edit-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx (3 tests | 1 failed) 210ms
+   ❯ EditTaskForm (3)
+     × sends again what the task has, the assignee included, when another field changes 140ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  03:12:36
+   Duration  2.87s (import 77%, environment 12%, tests 8%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx > EditTaskForm > sends again what the task has, the assignee included, when another field changes
+AssertionError: expected { …(7) } to deeply equal { …(7) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "assigneeId": "0198c0de-0000-7000-8000-000000000003",
++   "assigneeId": "",
+    "description": "Para a diretoria",
+    "dueDate": "2026-12-24",
+    "dueTime": "09:00",
+    "status": "doing",
+    "taskId": "0198c0de-0000-7000-8000-0000000000b1",
+
+ ❯ src/features/tasks/edit/edit-task-form.spec.tsx:49:38
+     47|     await waitFor(() => expect(updateTaskAction).toHaveBeenCalledOnce(…
+     48|     const [, sent] = vi.mocked(updateTaskAction).mock.calls[0];
+     49|     expect(Object.fromEntries(sent)).toEqual({
+       |                                      ^
+     50|       taskId: TASK.id,
+     51|       title: 'Escrever o relatório anual',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

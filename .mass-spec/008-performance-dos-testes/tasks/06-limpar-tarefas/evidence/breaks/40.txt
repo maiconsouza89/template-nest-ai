@@ -1,0 +1,49 @@
+# Quebra 40
+
+diff --git a/apps/web/src/components/form/field-select.tsx b/apps/web/src/components/form/field-select.tsx
+index 1c995e0b..88b2ece1 100644
+--- a/apps/web/src/components/form/field-select.tsx
++++ b/apps/web/src/components/form/field-select.tsx
+@@ -87,6 +87,7 @@ export function FieldSelect({
+                 <SelectItem
+                   key={item.value}
+                   value={item.value}
++                  disabled={item.value === ''}
+                   label={item.label}
+                 >
+                   {item.description ? (
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/edit-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx (4 tests | 1 failed) 657ms
+   ❯ EditTaskForm (4)
+     × sends no assignee, empty, when "Sem responsável" is chosen over the one of the task 266ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  03:26:24
+   Duration  5.15s (import 74%, tests 13%, environment 8%, transform 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx > EditTaskForm > sends no assignee, empty, when "Sem responsável" is chosen over the one of the task
+AssertionError: expected '0198c0de-0000-7000-8000-000000000003' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ 0198c0de-0000-7000-8000-000000000003
+
+ ❯ src/features/tasks/edit/edit-task-form.spec.tsx:74:36
+     72|     await waitFor(() => expect(updateTaskAction).toHaveBeenCalledOnce(…
+     73|     const [, sent] = vi.mocked(updateTaskAction).mock.calls[0];
+     74|     expect(sent.get('assigneeId')).toBe('');
+       |                                    ^
+     75|   });
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

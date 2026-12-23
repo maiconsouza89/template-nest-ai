@@ -1,13 +1,15 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import type { Task } from '../task';
+import { loadMoreTasksAction } from './actions';
 import { TaskListView } from './task-list-view';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
-// The action of "Carregar mais" runs on the server: here, never called.
+// The action of "Carregar mais" runs on the server: here, only what the list
+// asks of it.
 vi.mock('./actions', () => ({ loadMoreTasksAction: vi.fn() }));
 // The toast of a success: here, its text and the query that leaves the URL.
 vi.mock('@/components/feedback/notice-toast', () => ({
@@ -409,6 +411,38 @@ describe('TaskListView', () => {
     renderView({ page: { items: [REPORT], nextCursor: REPORT.id } });
 
     expect(loadMore()?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('asks for the tasks after the cursor in the tab, the search and the order, and puts them below', async () => {
+    vi.mocked(loadMoreTasksAction).mockResolvedValue({
+      ok: true,
+      items: [MEETING],
+      nextCursor: null,
+      now: NOW.toISOString(),
+    });
+    renderView({
+      page: { items: [REPORT], nextCursor: 'after-report' },
+      status: 'todo',
+      q: 'tarefa',
+      sort: 'oldest',
+    });
+
+    fireEvent.click(loadMore()!);
+
+    expect(
+      await within(table()).findByRole('link', { name: 'Agendar a reunião' }),
+    ).toBeDefined();
+    expect(loadMoreTasksAction).toHaveBeenCalledExactlyOnceWith(
+      { status: 'todo', q: 'tarefa', sort: 'oldest' },
+      'after-report',
+      ORGANIZATION_ID,
+    );
+    expect(
+      within(table())
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Escrever o relatório', 'Agendar a reunião']);
+    expect(loadMore()).toBeNull();
   });
 
   it('has no "Carregar mais" on the last page', () => {

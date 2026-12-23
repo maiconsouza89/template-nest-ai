@@ -51,13 +51,11 @@ async function openSortMenu(page: Page) {
   }).toPass();
 }
 
-/** Creates the tasks of `Tarefa 01` to `Tarefa <count>`, A fazer; their ids. */
-async function createNumberedTasks(count: number): Promise<string[]> {
-  const ids: string[] = [];
+/** Creates the tasks of `Tarefa 01` to `Tarefa <count>`, A fazer. */
+async function createNumberedTasks(count: number) {
   for (let number = 1; number <= count; number++) {
-    ids.push((await createTask({ title: titleOf(number) })).id);
+    await createTask({ title: titleOf(number) });
   }
-  return ids;
 }
 
 test.describe('the tabs, the search, the order and the pages of the list of the tasks', () => {
@@ -141,26 +139,6 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     await expect(search(page)).toHaveValue('');
   });
 
-  test('the search keeps the tab, and the tabs keep the search', async ({
-    page,
-  }) => {
-    await createTask({ title: 'Escrever o relatório', status: 'todo' });
-    await createTask({ title: 'Revisar relatório', status: 'done' });
-    await signIn(page);
-    await page.goto('/tasks?status=done');
-
-    await search(page).fill('relat');
-    await search(page).press('Enter');
-
-    await expect(page).toHaveURL('/tasks?status=done&q=relat');
-    await expect(titles(page)).toHaveText(['Revisar relatório']);
-
-    await tab(page, 'A fazer').click();
-
-    await expect(page).toHaveURL('/tasks?status=todo&q=relat');
-    await expect(titles(page)).toHaveText(['Escrever o relatório']);
-  });
-
   test('tells when no task has the status of the tab', async ({ page }) => {
     await createTask({ title: 'A', status: 'todo' });
     await signIn(page);
@@ -177,19 +155,6 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
       'page',
     );
     expect(await violationsOf(page)).toEqual([]);
-  });
-
-  test('shows every task with a status that does not exist', async ({
-    page,
-  }) => {
-    await createTask({ title: 'A', status: 'todo' });
-    await createTask({ title: 'B', status: 'done' });
-    await signIn(page);
-
-    await page.goto('/tasks?status=xyz');
-
-    await expect(titles(page)).toHaveText(['B', 'A']);
-    await expect(tab(page, 'Todas')).toHaveAttribute('aria-current', 'page');
   });
 
   test('CA-13: the order by the nearest due date', async ({ page }) => {
@@ -289,49 +254,6 @@ test.describe('the tabs, the search, the order and the pages of the list of the 
     await expect(loadMore(page)).toHaveCount(0);
     await expect(page).toHaveURL('/tasks');
     expect(page.url()).not.toContain('cursor');
-  });
-
-  test('"Carregar mais" keeps the tab, the search and the order', async ({
-    page,
-  }) => {
-    for (let number = 1; number <= 21; number++) {
-      await createTask({ title: titleOf(number), status: 'todo' });
-      // Among the first 20 of the organization, and not of the tab.
-      if (number === 1) await createTask({ title: 'Pronta', status: 'done' });
-    }
-    await signIn(page);
-
-    await page.goto('/tasks?status=todo&q=tarefa&sort=oldest');
-
-    await expect(rows(page)).toHaveCount(20);
-    await expect(titles(page)).toHaveText(
-      Array.from({ length: 20 }, (_, index) => titleOf(index + 1)),
-    );
-
-    await loadMore(page).click();
-
-    await expect(titles(page)).toHaveText(
-      Array.from({ length: 21 }, (_, index) => titleOf(index + 1)),
-    );
-    await expect(loadMore(page)).toHaveCount(0);
-    await expect(page).toHaveURL('/tasks?status=todo&q=tarefa&sort=oldest');
-    await expect(tab(page, 'A fazer')).toHaveAttribute('aria-current', 'page');
-  });
-
-  test('a cursor in the URL, of an old link, opens the first 20 tasks', async ({
-    page,
-  }) => {
-    const ids = await createNumberedTasks(21);
-    await signIn(page);
-
-    await page.goto(
-      `/tasks?cursor=${taskCursor('newest', { id: ids[1], dueAt: null })}`,
-    );
-
-    await expect(titles(page)).toHaveText(
-      Array.from({ length: 20 }, (_, index) => titleOf(21 - index)),
-    );
-    await expect(loadMore(page)).toBeVisible();
   });
 
   test('tells when the API does not answer', async ({ page }) => {
