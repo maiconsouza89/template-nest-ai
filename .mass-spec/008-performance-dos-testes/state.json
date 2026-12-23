@@ -2,7 +2,7 @@
   "spec": "008-performance-dos-testes",
   "title": "Performance dos testes",
   "phase": "implement",
-  "wave": 3,
+  "wave": 4,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/008-performance-dos-testes",
@@ -28,6 +28,10 @@
     "wave-3": {
       "question": "Q-022",
       "at": "2026-12-23T04:13:15Z"
+    },
+    "wave-4": {
+      "question": "Q-023",
+      "at": "2026-12-23T06:07:02Z"
     }
   },
   "tasks": {
@@ -53,12 +57,21 @@
   "in_flight": [],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
   "baseline": {
-    "head": "352ecdf88e8882b58d2df9c8c20bd7c2dd21112b",
+    "head": "4f4c00f783faeba0ec468312b46958504f266435",
     "files": {}
   },
   "next": [
     {
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
+      "task": "04-limpar-conta",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 04-limpar-conta"
+    },
+    {
+      "task": "05-limpar-organizacoes",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 05-limpar-organizacoes"
+    },
+    {
+      "task": "06-limpar-tarefas",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 06-limpar-tarefas"
     }
   ]
 }
