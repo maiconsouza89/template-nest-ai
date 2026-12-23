@@ -42,6 +42,12 @@
       "branch": "task/008-performance-dos-testes/02-login-e-workers",
       "base": "6603f8e0828888b453c75b0c12d98524e9dffc2e",
       "merged": true
+    },
+    "03-regra-e-varreduras": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/03-regra-e-varreduras",
+      "branch": "task/008-performance-dos-testes/03-regra-e-varreduras",
+      "base": "5edc6981c2bf6c16bd12cc7000d1130cc6b14417",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -52,8 +58,7 @@
   },
   "next": [
     {
-      "task": "03-regra-e-varreduras",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 03-regra-e-varreduras"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
