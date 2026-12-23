@@ -35,7 +35,6 @@ const REMOVED = `${BIA} foi removido da organização`;
 const STEP_DOWN = 'Deixar de ser proprietário';
 const LAST_OWNER =
   'A organização precisa de outro proprietário. Promova outro membro antes.';
-const UNAVAILABLE = 'Não foi possível carregar os membros.';
 
 test.beforeEach(async () => {
   await setApiState('ok');
@@ -227,18 +226,6 @@ test('CA-34: the members on a phone', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('the menu "⋯" of another member has both actions', async ({ page }) => {
-  await openWithBia(page);
-
-  const menu = await openMemberMenu(page, BIA);
-
-  await expect(menu.getByRole('menuitem')).toHaveText([
-    'Mudar papel',
-    'Remover da organização',
-  ]);
-  await expect(memberMenuButton(page, BIA)).toHaveCount(1);
-});
-
 test('"Cancelar" in the dialog of the role changes nothing; "Salvar" waits for another role', async ({
   page,
 }) => {
@@ -347,39 +334,6 @@ test('tells, in the dialog, an email not verified', async ({ page }) => {
   ).toHaveAttribute('href', '/account');
   expect(await membersOfAcme()).toContain(BIA);
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('tells, in the dialog, when the API does not answer the removal', async ({
-  page,
-}) => {
-  await openWithBia(page);
-  const dialog = await openRemoveBia(page);
-  await setApiState('offline');
-
-  await dialog.getByRole('button', { name: 'Remover' }).click();
-
-  await expect(dialog.getByRole('alert')).toContainText(
-    'Não foi possível remover o membro',
-  );
-  await expect(dialog).toBeVisible();
-  await setApiState('ok');
-  expect(await membersOfAcme()).toContain(BIA);
-});
-
-test('"Carregar mais" tells when the API does not answer, and stays', async ({
-  page,
-}) => {
-  const acme = await crowdedAcme(20);
-  await signIn(page, ANA);
-  await page.goto(`/organizations/${acme}/members`);
-  await expect(rows(page)).toHaveCount(20);
-  await setApiState('offline');
-
-  await loadMore(page).click();
-
-  await expect(main(page).getByRole('alert')).toContainText(UNAVAILABLE);
-  await expect(rows(page)).toHaveCount(20);
-  await expect(loadMore(page)).toBeVisible();
 });
 
 test('a cursor in the URL, of an old link, opens the first page', async ({

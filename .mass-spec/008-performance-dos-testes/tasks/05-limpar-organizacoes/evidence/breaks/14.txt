@@ -1,0 +1,55 @@
+Regra: O limite de criações tem a sua mensagem no formulário
+
+Quebra:
+
+diff --git a/apps/web/src/lib/api/problems.ts b/apps/web/src/lib/api/problems.ts
+index a3deccdc..7d32b28c 100644
+--- a/apps/web/src/lib/api/problems.ts
++++ b/apps/web/src/lib/api/problems.ts
+@@ -14,3 +14,2 @@ export const GENERIC_FIELD_ERROR = 'Valor inválido.';
+ const MESSAGES: Record<string, string> = {
+-  too_many_requests: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+ };
+
+$ vitest run src/features/organizations/create/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/create/actions.spec.ts (6 tests | 1 failed) 207ms
+   ❯ createOrganizationAction (6)
+     × tells the limit with the text every form shares 28ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:14
+   Duration  685ms (import 44%, tests 42%, transform 12%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/create/actions.spec.ts > createOrganizationAction > tells the limit with the text every form shares
+AssertionError: expected { values: { name: 'Globex' }, …(1) } to deeply equal { values: { name: 'Globex' }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Muitas tentativas. Aguarde um minuto e tente de novo.",
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "name": "Globex",
+    },
+  }
+
+ ❯ src/features/organizations/create/actions.spec.ts:117:19
+    115|     );
+    116|
+    117|     expect(state).toEqual({
+       |                   ^
+    118|       values: { name: 'Globex' },
+    119|       formError: 'Muitas tentativas. Aguarde um minuto e tente de novo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

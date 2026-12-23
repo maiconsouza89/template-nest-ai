@@ -501,6 +501,7 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | A checagem de um campo ao sair dele com o Tab, para o **Mostrar senha** e para um link | `src/lib/form/use-field-checks.spec.tsx` |
 | O pedido do link e a troca da senha no navegador, contra a API falsa, e a acessibilidade das duas páginas | `test/e2e/password-reset.e2e-spec.ts` |
 | O preview do convite no web: o convite pendente, o limite, o 503 e a API que não responde | `src/features/invitations/preview-invitation.api.spec.ts` |
+| Aceitar o convite, com cada resposta da API, e sair para trocar de conta | `src/features/invitations/actions.spec.ts` |
 | O alerta de cada estado sem convite, e o **Tentar de novo** | `src/features/invitations/invitation-unavailable.spec.tsx` |
 | A página do convite em cada estado, inclusive com a API fora do ar, com e sem sessão, o login com o email do convite, o aceite, o alerta em `/account`, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/invitations.e2e-spec.ts` |
 | O cadastro a convite no navegador: a conta criada e o alerta, o convite que não vale mais, antes e durante o preenchimento, a API fora do ar no preview, o email que já tem conta, o `no-referrer` e a acessibilidade, contra a API falsa | `test/e2e/sign-up-from-invitation.e2e-spec.ts` |

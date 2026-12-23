@@ -7,7 +7,6 @@ import {
   chooseOption,
   chosenOption,
   dangerCard,
-  dropMember,
   expectBelow,
   expectListByField,
   main,
@@ -50,12 +49,12 @@ const rolesOfAcme = async () =>
     (await membersOf(ACME)).map(({ email, role }) => [email, role]),
   );
 
-const confirm = (dialog: Locator) =>
-  dialog.getByRole('button', { name: 'Transferir', exact: true });
-
 /** The alert of the page in sight: why the API refused. */
 const refusal = (page: Page) =>
   main(page).getByRole('alert').filter({ visible: true });
+
+const confirm = (dialog: Locator) =>
+  dialog.getByRole('button', { name: 'Transferir', exact: true });
 
 /**
  * Acme with ana its owner, bia a member and caio an admin: bia comes before
@@ -149,24 +148,6 @@ test('cancelling in the dialog changes nothing', async ({ page }) => {
   });
 });
 
-test('to one who left by another page, goes back to the tab telling it', async ({
-  page,
-}) => {
-  await acmeWithCandidates();
-  const dialog = await askToTransfer(page);
-  await chooseOption(page, NEW_OWNER, CAIO_OPTION);
-  await dropMember(ACME, CAIO);
-
-  await confirm(dialog).click();
-
-  await expect(refusal(page)).toHaveText(
-    `${CAIO} não está mais na organização.`,
-  );
-  await expect(dialog).toBeHidden();
-  expect(new URL(page.url()).pathname).toBe(DANGER);
-  expect(await rolesOfAcme()).toMatchObject({ [ANA]: 'owner' });
-});
-
 test('to one who became an owner, goes back to the tab telling it', async ({
   page,
 }) => {
@@ -190,24 +171,6 @@ test('to one who became an owner, goes back to the tab telling it', async ({
   await expect(again).toBeVisible();
 });
 
-test('when the role changed, goes to the tab General telling it', async ({
-  page,
-}) => {
-  await acmeWithCandidates();
-  await addMember(ACME, 'duda@example.com', 'owner');
-  const dialog = await askToTransfer(page);
-  // Another owner makes ana an admin.
-  await setMemberRole(ACME, ANA, 'admin');
-
-  await confirm(dialog).click();
-
-  await expect(refusal(page)).toHaveText(
-    'Você não tem mais permissão para isso.',
-  );
-  expect(new URL(page.url()).pathname).toBe(`/organizations/${ACME}`);
-  expect(await rolesOfAcme()).toMatchObject({ [CAIO]: 'admin' });
-});
-
 test('without a verified email, the dialog links to the account', async ({
   page,
 }) => {
@@ -229,23 +192,6 @@ test('without a verified email, the dialog links to the account', async ({
   ).toHaveAttribute('href', '/account');
   await expect(dialog).toBeVisible();
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('with the API down, the dialog shows the error and stays open', async ({
-  page,
-}) => {
-  await acmeWithCandidates();
-  const dialog = await askToTransfer(page);
-  await setApiState('offline');
-
-  await confirm(dialog).click();
-
-  await expect(dialog.getByRole('alert')).toContainText(
-    'Algo deu errado. Tente de novo.',
-  );
-  await expect(dialog).toBeVisible();
-  await setApiState('ok');
-  expect(await rolesOfAcme()).toMatchObject({ [ANA]: 'owner' });
 });
 
 test.describe('accessibility of the tab', () => {

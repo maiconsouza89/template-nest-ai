@@ -1,0 +1,47 @@
+Regra: Aceitar um convite torna a organização dele a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/features/invitations/actions.ts b/apps/web/src/features/invitations/actions.ts
+index 97582d12..dd178bed 100644
+--- a/apps/web/src/features/invitations/actions.ts
++++ b/apps/web/src/features/invitations/actions.ts
+@@ -37,3 +37,2 @@ export async function acceptInvitation(
+   if (answer.ok) {
+-    await syncActiveOrganization(answer.data.id);
+     redirect(invitationAcceptedPath(answer.data.id));
+
+$ vitest run src/features/invitations/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/invitations/actions.spec.ts (8 tests | 1 failed) 265ms
+   ❯ CA-17: the actions of the page of an invitation (8)
+     ❯ acceptInvitation (7)
+       × CA-09 (001-tasks): joins the organization, makes it the active one and goes to the account, telling it 96ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:28:52
+   Duration  1.06s (tests 36%, transform 31%, import 31%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/invitations/actions.spec.ts > CA-17: the actions of the page of an invitation > acceptInvitation > CA-09 (001-tasks): joins the organization, makes it the active one and goes to the account, telling it
+AssertionError: expected "vi.fn()" to be called once with arguments: [ '__Host-Http-organization', …(2) ]
+
+Number of calls: 0
+
+ ❯ src/features/invitations/actions.spec.ts:97:19
+     95|
+     96|       expect(await isMember(ANA, globex)).toBe(true);
+     97|       expect(set).toHaveBeenCalledExactlyOnceWith(ORGANIZATION_COOKIE,…
+       |                   ^
+     98|         ...SESSION_COOKIE_OPTIONS,
+     99|         maxAge: ORGANIZATION_COOKIE_MAX_AGE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

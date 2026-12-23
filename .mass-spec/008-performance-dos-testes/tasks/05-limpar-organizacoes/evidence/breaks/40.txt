@@ -1,0 +1,53 @@
+Regra: Um administrador só reenvia o convite de membro
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/invite/invitation-list-items.tsx b/apps/web/src/features/organizations/invite/invitation-list-items.tsx
+index 9a4fc0f9..6bec0d9b 100644
+--- a/apps/web/src/features/organizations/invite/invitation-list-items.tsx
++++ b/apps/web/src/features/organizations/invite/invitation-list-items.tsx
+@@ -122,3 +122,3 @@ export function InvitationListItems({
+       invitation={invitation}
+-      actions={invitationActionsOf(organization.role, invitation)}
++      actions={invitationActionsOf('owner', invitation)}
+       container={menus}
+
+$ vitest run src/features/organizations/invite/organization-invitations-view.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/organizations/invite/organization-invitations-view.spec.tsx (8 tests | 1 failed) 1165ms
+   ❯ OrganizationInvitationsView (8)
+     × offers, in the menu of an invitation, what the role of the account allows: an admin only cancels one as admin 342ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:28:58
+   Duration  5.84s (import 37%, environment 30%, tests 21%, transform 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/organizations/invite/organization-invitations-view.spec.tsx > OrganizationInvitationsView > offers, in the menu of an invitation, what the role of the account allows: an admin only cancels one as admin
+AssertionError: expected [ 'Reenviar', 'Cancelar convite' ] to deeply equal [ 'Cancelar convite' ]
+
+- Expected
++ Received
+
+  [
++   "Reenviar",
+    "Cancelar convite",
+  ]
+
+ ❯ src/features/organizations/invite/organization-invitations-view.spec.tsx:99:7
+     97|     expect(
+     98|       (await screen.findAllByRole('menuitem')).map((item) => item.text…
+     99|     ).toEqual(['Cancelar convite']);
+       |       ^
+    100|   });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

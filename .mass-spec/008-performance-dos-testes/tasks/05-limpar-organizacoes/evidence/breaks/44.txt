@@ -1,0 +1,58 @@
+Regra: Mudar o próprio papel lê a área de novo, com o papel de agora
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-problems.ts b/apps/web/src/features/organizations/organization-problems.ts
+index bc48fc2d..6e892eb9 100644
+--- a/apps/web/src/features/organizations/organization-problems.ts
++++ b/apps/web/src/features/organizations/organization-problems.ts
+@@ -73,3 +73,2 @@ export function refusedState<Field extends string, Values>(
+ export function redirectToArea(path: Route): never {
+-  refresh();
+   redirect(path);
+
+$ vitest run src/features/organizations/members/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/members/actions.spec.ts (23 tests | 2 failed) 447ms
+   ❯ the actions of the tab Members (23)
+     ❯ changeRoleAction (8)
+       × changes the role and shows the tab again, with the notice 87ms
+     ❯ removeMemberAction (5)
+       × removes the member and shows the tab again, with the notice 12ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Start at  03:16:58
+   Duration  1.03s (tests 51%, import 37%, transform 11%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > changeRoleAction > changes the role and shows the tab again, with the notice
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/features/organizations/members/actions.spec.ts:100:23
+     98|
+     99|       expect(redirect).toHaveBeenCalledWith(roleChangedPath(ACME, BIA)…
+    100|       expect(refresh).toHaveBeenCalled();
+       |                       ^
+    101|       expect(await roleInAcme(BIA)).toBe('admin');
+    102|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > removeMemberAction > removes the member and shows the tab again, with the notice
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/features/organizations/members/actions.spec.ts:214:23
+    212|
+    213|       expect(redirect).toHaveBeenCalledWith(memberRemovedPath(ACME, BI…
+    214|       expect(refresh).toHaveBeenCalled();
+       |                       ^
+    215|       expect(await roleInAcme(BIA)).toBeUndefined();
+    216|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

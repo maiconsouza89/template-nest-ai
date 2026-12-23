@@ -1,0 +1,81 @@
+Regra: O proprietário muda o papel de outro membro e o remove, pelo menu
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/members/member-actions.ts b/apps/web/src/features/organizations/members/member-actions.ts
+index 18fa014b..956113fe 100644
+--- a/apps/web/src/features/organizations/members/member-actions.ts
++++ b/apps/web/src/features/organizations/members/member-actions.ts
+@@ -23,3 +23,3 @@ export function memberActionsOf(
+     changeRole: canChangeRoles(viewerRole),
+-    remove: member.userId !== viewerId && canRemove(viewerRole, member.role),
++    remove: false,
+   };
+
+$ vitest run src/features/organizations/members/member-actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/members/member-actions.spec.ts (11 tests | 4 failed) 10ms
+   ❯ memberActionsOf (11)
+     × gives an owner, on the row of a owner, { changeRole: true, remove: true } 5ms
+     × gives an owner, on the row of a admin, { changeRole: true, remove: true } 1ms
+     × gives an owner, on the row of a member, { changeRole: true, remove: true } 1ms
+     × gives an admin, on the row of a member, { changeRole: false, remove: true } 1ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 7 passed (11)
+   Start at  03:16:39
+   Duration  121ms (tests 32%, import 30%, transform 23%, worker 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/members/member-actions.spec.ts > memberActionsOf > gives an owner, on the row of a owner, { changeRole: true, remove: true }
+ FAIL  |node| src/features/organizations/members/member-actions.spec.ts > memberActionsOf > gives an owner, on the row of a admin, { changeRole: true, remove: true }
+ FAIL  |node| src/features/organizations/members/member-actions.spec.ts > memberActionsOf > gives an owner, on the row of a member, { changeRole: true, remove: true }
+AssertionError: expected { changeRole: true, remove: false } to deeply equal { changeRole: true, remove: true }
+
+- Expected
++ Received
+
+  {
+    "changeRole": true,
+-   "remove": true,
++   "remove": false,
+  }
+
+ ❯ src/features/organizations/members/member-actions.spec.ts:29:71
+     27|     'gives an %s, on the row of a %s, %o',
+     28|     (viewerRole, memberRole, actions) => {
+     29|       expect(memberActionsOf(viewerRole, VIEWER, member(memberRole))).…
+       |                                                                       ^
+     30|         actions,
+     31|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/members/member-actions.spec.ts > memberActionsOf > gives an admin, on the row of a member, { changeRole: false, remove: true }
+AssertionError: expected { changeRole: false, remove: false } to deeply equal { changeRole: false, remove: true }
+
+- Expected
++ Received
+
+  {
+    "changeRole": false,
+-   "remove": true,
++   "remove": false,
+  }
+
+ ❯ src/features/organizations/members/member-actions.spec.ts:29:71
+     27|     'gives an %s, on the row of a %s, %o',
+     28|     (viewerRole, memberRole, actions) => {
+     29|       expect(memberActionsOf(viewerRole, VIEWER, member(memberRole))).…
+       |                                                                       ^
+     30|         actions,
+     31|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

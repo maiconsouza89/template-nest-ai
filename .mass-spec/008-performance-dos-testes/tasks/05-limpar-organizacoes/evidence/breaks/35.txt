@@ -1,0 +1,414 @@
+Regra: "Carregar mais" dos membros avisa que a página não veio, e mantém a lista
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/members/member-list-items.tsx b/apps/web/src/features/organizations/members/member-list-items.tsx
+index aad1d3e4..23731604 100644
+--- a/apps/web/src/features/organizations/members/member-list-items.tsx
++++ b/apps/web/src/features/organizations/members/member-list-items.tsx
+@@ -63,3 +63,3 @@ export function MemberListItems({
+       startTransition(() => {
+-        setFailed(!more?.ok);
++        setFailed(false);
+         if (!more?.ok) return;
+
+$ vitest run src/features/organizations/members/organization-members-view.spec.tsx
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/organizations/members/organization-members-view.spec.tsx (5 tests | 1 failed) 543ms
+   ❯ OrganizationMembersView (5)
+     × keeps the members in sight, with the alert, when the next page could not be read 172ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  03:16:40
+   Duration  2.90s (import 43%, environment 30%, tests 21%, transform 6%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/organizations/members/organization-members-view.spec.tsx > OrganizationMembersView > keeps the members in sight, with the alert, when the next page could not be read
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  search:
+
+  Name "":
+  <form
+    action="/organizations/0198c0de-0000-7000-8000-000000000010/members"
+    class="flex gap-2"
+    role="search"
+  />
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  <div
+    class="group/input-group relative flex w-full min-w-0 items-center rounded-lg border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50 has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 h-11 flex-1 md:h-9 md:w-80 md:flex-none"
+    data-slot="input-group"
+    role="group"
+  />
+
+  Name "":
+  <div
+    class="flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4 order-first pl-2 has-[>button]:ml-[-0.3rem] has-[>kbd]:ml-[-0.15rem]"
+    data-align="inline-start"
+    data-slot="input-group-addon"
+    role="group"
+  />
+
+  --------------------------------------------------
+  searchbox:
+
+  Name "Buscar membros":
+  <input
+    aria-label="Buscar membros"
+    class="h-8 w-full min-w-0 border-input px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
+    data-slot="input-group-control"
+    id="base-ui-_r_29_"
+    maxlength="200"
+    name="q"
+    placeholder="Buscar membros"
+    type="search"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Buscar":
+  <button
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-11 md:h-9"
+    data-slot="button"
+    tabindex="0"
+    type="submit"
+  />
+
+  Name "Ações de ana@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações de ana@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_2f_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações de bia@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações de bia@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_2m_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações de ana@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações de ana@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_2t_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ações de bia@example.com":
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    aria-label="Ações de bia@example.com"
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50 size-8 max-md:size-11"
+    data-slot="dropdown-menu-trigger"
+    id="base-ui-_r_34_"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Carregar mais":
+  <button
+    class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 self-center max-md:h-11"
+    data-slot="button"
+    tabindex="0"
+    type="button"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full caption-bottom text-sm table-fixed"
+    data-slot="table"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="[&_tr]:border-b"
+    data-slot="table-header"
+  />
+
+  Name "":
+  <tbody
+    class="[&_tr:last-child]:border-0"
+    data-slot="table-body"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Membro Papel Desde Ações":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  Name "Sem nome ana@example.comVocê Proprietário 01/12/2026":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  Name "Sem nome bia@example.com Membro 01/12/2026":
+  <tr
+    class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"
+    data-slot="table-row"
+  />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Membro":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"
+    data-slot="table-head"
+  />
+
+  Name "Papel":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-37.5"
+    data-slot="table-head"
+  />
+
+  Name "Desde":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-30"
+    data-slot="table-head"
+  />
+
+  Name "Ações":
+  <th
+    class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0 w-12.5"
+    data-slot="table-head"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "Sem nome ana@example.comVocê":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "Proprietário":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "01/12/2026":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 text-right"
+    data-slot="table-cell"
+  />
+
+  Name "Sem nome bia@example.com":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "Membro":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "01/12/2026":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"
+    data-slot="table-cell"
+  />
+
+  Name "":
+  <td
+    class="p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 text-right"
+    data-slot="table-cell"
+  />
+
+  --------------------------------------------------
+  time:
+
+  Name "":
+  <time
+    datetime="2026-12-01T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-01T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-01T12:00:00.000Z"
+  />
+
+  Name "":
+  <time
+    datetime="2026-12-01T12:00:00.000Z"
+  />
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  <ul
+    class="flex flex-col"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li
+    class="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
+  />
+
+  Name "":
+  <li
+    class="flex flex-col gap-1 border-b py-3 text-sm first:pt-0"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <form
+        action="/organizations/0198c0de-0000-7000-8000-000000000010/members"
+        class="flex gap-2"
+        role="search"
+      >
+        <div
+          class="group/input-group relative flex w-full min-w-0 items-center rounded-lg border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50 has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 h-11 flex-1 md:h-9 md:w-80 md:flex-none"
+          data-slot="input-group"
+          role="group"
+        >
+          <div
+            class="flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4 order-first pl-2 has-[>button]:ml-[-0.3rem] has-[>kbd]:ml-[-0.15rem]"
+            data-align="inline-start"
+            data-slot="input-group-addon"
+            role="group"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-search"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m21 21-4.34-4.34"
+              />
+              <circle
+                cx="11"
+                cy="11"
+                r="8"
+              />
+            </svg>
+          </div>
+          <input
+            aria-label="Buscar membros"
+            class="h-8 w-full min-w-0 border-input px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
+            data-slot="input-group-control"
+            id="base-ui-_r_29_"
+            maxlength="200"
+            name="q"
+            placeholder="Buscar membros"
+            type="search"
+          />
+        </div>
+        <button
+          class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 h-11 md:h-9"
+          data-slot="button"
+          tabindex="0"
+          type="submit"
+        >
+          Buscar
+        </button>
+      </form>
+      <div
+        class="flex flex-col gap-4"
+      >
+        <div
+          class="hidden md:block"
+        >
+          <div
+            class="relative w-full overflow-x-auto"
+            data-slot="table-container"
+          >
+            <table
+              class="w-full caption-bottom text-sm table-fixed"
+              data-slot="table"
+            >
+              <thead
+                class="[&_tr]:border-b"
+                data-slot="table-header"
+              >
+                <tr
+                  class="border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/organizations/members/organization-members-view.spec.tsx:101:19
+     99|     );
+    100|
+    101|     expect(screen.getByRole('alert').textContent).toBe(MEMBERS_UNAVAIL…
+       |                   ^
+    102|     expect(screen.getAllByRole('row')).toHaveLength(3);
+    103|     expect(screen.getByRole('button', { name: 'Carregar mais' })).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

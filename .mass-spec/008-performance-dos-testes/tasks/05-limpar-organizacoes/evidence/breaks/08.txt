@@ -1,0 +1,51 @@
+Regra: Trocar fora das tarefas fica na página
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/switch-destination.ts b/apps/web/src/lib/session/switch-destination.ts
+index 8736f290..e035b106 100644
+--- a/apps/web/src/lib/session/switch-destination.ts
++++ b/apps/web/src/lib/session/switch-destination.ts
+@@ -27,3 +27,3 @@ export function switchDestination(
+   if (pathname.startsWith(`${TASKS}/`)) return TASKS;
+-  return undefined;
++  return TASKS;
+ }
+
+$ vitest run src/lib/session/switch-destination.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/switch-destination.spec.ts (9 tests | 1 failed) 13ms
+   ❯ switchDestination (9)
+     × stays in a page outside the tasks 7ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  03:16:07
+   Duration  219ms (import 29%, transform 24%, worker 23%, tests 23%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/switch-destination.spec.ts > switchDestination > stays in a page outside the tasks
+AssertionError: expected '/tasks' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"/tasks"
+
+ ❯ src/lib/session/switch-destination.spec.ts:69:7
+     67|     expect(
+     68|       switchDestination('/organizations/0198c0de', new URLSearchParams…
+     69|     ).toBeUndefined();
+       |       ^
+     70|     expect(switchDestination('/', new URLSearchParams())).toBeUndefine…
+     71|     expect(switchDestination('/tasksx', new URLSearchParams())).toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

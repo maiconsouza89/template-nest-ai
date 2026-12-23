@@ -1,0 +1,51 @@
+Regra: A lista avisa a organização de que a conta saiu
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/list/organization-list-notice.ts b/apps/web/src/features/organizations/list/organization-list-notice.ts
+index 9a39efe8..358fb126 100644
+--- a/apps/web/src/features/organizations/list/organization-list-notice.ts
++++ b/apps/web/src/features/organizations/list/organization-list-notice.ts
+@@ -17,4 +17,2 @@ export function organizationListNoticeOf(
+   switch (notice) {
+-    case LEFT_ORGANIZATION_NOTICE:
+-      return `Você saiu da ${name}`;
+     case ORGANIZATION_DELETED_NOTICE:
+
+$ vitest run src/features/organizations/list/organization-list-notice.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/list/organization-list-notice.spec.ts (5 tests | 1 failed) 15ms
+   ❯ organizationListNoticeOf (5)
+     × tells the organization left, by its name 11ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  03:17:00
+   Duration  254ms (transform 30%, import 30%, tests 25%, worker 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/list/organization-list-notice.spec.ts > organizationListNoticeOf > tells the organization left, by its name
+AssertionError: expected null to be 'Você saiu da Acme' // Object.is equality
+
+- Expected:
+"Você saiu da Acme"
+
++ Received:
+null
+
+ ❯ src/features/organizations/list/organization-list-notice.spec.ts:7:7
+      5|     expect(
+      6|       organizationListNoticeOf({ notice: 'left-organization', name: 'A…
+      7|     ).toBe('Você saiu da Acme');
+       |       ^
+      8|   });
+      9|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

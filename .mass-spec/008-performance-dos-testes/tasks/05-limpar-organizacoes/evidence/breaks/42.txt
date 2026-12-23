@@ -1,0 +1,58 @@
+Regra: Reenviar com o email que falhou volta à aba com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/invite/actions.ts b/apps/web/src/features/organizations/invite/actions.ts
+index 28991277..6a9bd176 100644
+--- a/apps/web/src/features/organizations/invite/actions.ts
++++ b/apps/web/src/features/organizations/invite/actions.ts
+@@ -123,3 +123,3 @@ export async function resendInvitationAction(
+       'invitations',
+-      problemCode(answer.problem),
++      undefined,
+       email,
+
+$ vitest run src/features/organizations/invite/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/invite/actions.spec.ts (36 tests | 1 failed) 387ms
+   ❯ the actions of the invitations (36)
+     ❯ resendInvitationAction (10)
+       × shows the tab again with the refusal: a failed email 13ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  03:16:54
+   Duration  881ms (tests 53%, import 35%, transform 10%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/invite/actions.spec.ts > the actions of the invitations > resendInvitationAction > shows the tab again with the refusal: a failed email
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "/organizations/0198c0de-0000-7000-8000-000000000010/invitations?notice=action-refused&problem=email_delivery_failed&email=eva%40example.com",
++   "/organizations/0198c0de-0000-7000-8000-000000000010/invitations?notice=action-refused&email=eva%40example.com",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/organizations/invite/actions.spec.ts:255:24
+    253|       );
+    254|
+    255|       expect(redirect).toHaveBeenCalledWith(
+       |                        ^
+    256|         actionRefusedPath(ACME, 'invitations', 'email_delivery_failed'…
+    257|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

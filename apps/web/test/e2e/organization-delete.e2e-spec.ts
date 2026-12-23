@@ -3,7 +3,6 @@ import { FAKE_ORGANIZATION } from '../fake-api';
 import {
   activeOrganization,
   ANA,
-  addMember,
   createOrganization,
   field,
   main,
@@ -11,7 +10,6 @@ import {
   readAuth,
   resetAuth,
   setApiState,
-  setMemberRole,
   signIn,
   unverifyEmail,
   violationsOf,
@@ -85,14 +83,6 @@ test('CA-29: deletes the organization once its name is typed', async ({
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('the name in lower case does not enable "Excluir"', async ({ page }) => {
-  const dialog = await askToDelete(page);
-
-  await field(page, CONFIRMATION).fill('acme');
-
-  await expect(confirm(dialog)).toBeDisabled();
-});
-
 test('cancelling in the dialog changes nothing, and forgets the name', async ({
   page,
 }) => {
@@ -106,38 +96,6 @@ test('cancelling in the dialog changes nothing, and forgets the name', async ({
   expect(await acmeExists()).toBe(true);
   await openDangerDialog(page, DELETE, DIALOG);
   await expect(field(page, CONFIRMATION)).toHaveValue('');
-});
-
-test('deleting the only organization leaves no active one', async ({
-  page,
-}) => {
-  const dialog = await askToDelete(page);
-  await field(page, CONFIRMATION).fill('Acme');
-
-  await confirm(dialog).click();
-
-  await expect(successToast(page)).toHaveText('Acme foi excluída');
-  await expect(activeOrganization(page)).toHaveAccessibleName(
-    'Organização ativa: Sem organização',
-  );
-});
-
-test('when the role changed, goes to the tab General telling it', async ({
-  page,
-}) => {
-  await addMember(ACME, 'duda@example.com', 'owner');
-  const dialog = await askToDelete(page);
-  await field(page, CONFIRMATION).fill('Acme');
-  // Another owner makes ana an admin.
-  await setMemberRole(ACME, ANA, 'admin');
-
-  await confirm(dialog).click();
-
-  await expect(
-    main(page).getByRole('alert').filter({ visible: true }),
-  ).toHaveText('Você não tem mais permissão para isso.');
-  expect(new URL(page.url()).pathname).toBe(`/organizations/${ACME}`);
-  expect(await acmeExists()).toBe(true);
 });
 
 test('without a verified email, the dialog links to the account', async ({
@@ -160,21 +118,4 @@ test('without a verified email, the dialog links to the account', async ({
   await expect(dialog).toBeVisible();
   expect(await acmeExists()).toBe(true);
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('with the API down, the dialog shows the error and stays open', async ({
-  page,
-}) => {
-  const dialog = await askToDelete(page);
-  await field(page, CONFIRMATION).fill('Acme');
-  await setApiState('offline');
-
-  await confirm(dialog).click();
-
-  await expect(dialog.getByRole('alert')).toContainText(
-    'Algo deu errado. Tente de novo.',
-  );
-  await expect(dialog).toBeVisible();
-  await setApiState('ok');
-  expect(await acmeExists()).toBe(true);
 });

@@ -1,0 +1,55 @@
+Regra: Transferir para quem saiu volta à aba com o aviso
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/transfer/actions.ts b/apps/web/src/features/organizations/transfer/actions.ts
+index d8a94271..dd76aa37 100644
+--- a/apps/web/src/features/organizations/transfer/actions.ts
++++ b/apps/web/src/features/organizations/transfer/actions.ts
+@@ -51,3 +51,3 @@ export async function transferOwnershipAction(
+   // shows the candidates of now.
+-  if (code === 'member_not_found' || code === 'already_owner') {
++  if (code === 'already_owner') {
+     redirectToArea(actionRefusedPath(organizationId, 'danger', code, email));
+
+$ vitest run src/features/organizations/transfer/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/transfer/actions.spec.ts (6 tests | 1 failed) 158ms
+   ❯ transferOwnershipAction (6)
+     × goes back to the tab when the member left 24ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:33
+   Duration  617ms (import 44%, tests 36%, transform 16%, worker 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/transfer/actions.spec.ts > transferOwnershipAction > goes back to the tab when the member left
+AssertionError: promise resolved "{ values: undefined, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "formError": "O membro não está mais na organização.",
++   "values": undefined,
+  }
+
+ ❯ src/features/organizations/transfer/actions.spec.ts:101:6
+     99|     await expect(
+    100|       transferOwnershipAction({ values: undefined }, form),
+    101|     ).rejects.toBe(REDIRECTED);
+       |      ^
+    102|
+    103|     expect(refresh).toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

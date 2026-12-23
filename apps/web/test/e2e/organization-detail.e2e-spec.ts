@@ -114,15 +114,6 @@ test('CA-14: the tab General for a member', async ({ page }) => {
   expect(await violationsOf(page)).toEqual([]);
 });
 
-test('shows the organization and the role', async ({ page }) => {
-  await signIn(page, ANA);
-
-  await page.goto(detailPath(FAKE_ORGANIZATION.id));
-
-  await expect(title(page)).toHaveText('Acme');
-  await expect(visibleText(page, 'Proprietário')).toBeVisible();
-});
-
 test('a click on a tab opens its page and marks it', async ({ page }) => {
   await signIn(page, ANA);
   await page.goto(detailPath(FAKE_ORGANIZATION.id));
@@ -170,14 +161,6 @@ test('CA-06: does not tell whether the organization exists', async ({
     main(page).getByRole('link', { name: 'Ver suas organizações' }),
   ).toHaveAttribute('href', '/organizations');
   expect(await violationsOf(page)).toEqual([]);
-});
-
-test('without a session, goes to the login', async ({ page }) => {
-  await page.goto(detailPath(FAKE_ORGANIZATION.id));
-
-  await expect(page).toHaveURL(
-    `/login?next=${encodeURIComponent(detailPath(FAKE_ORGANIZATION.id))}`,
-  );
 });
 
 test('with a session the API refused, goes to the login, back to the tab', async ({

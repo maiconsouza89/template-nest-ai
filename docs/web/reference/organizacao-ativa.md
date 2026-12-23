@@ -141,11 +141,13 @@ O `redirectTo` só vale quando é um caminho do próprio web, que o [`safeNext()
 | A decisão e o que manter no cookie: `activeOrganizationOf()` e `organizationToKeep()` | `src/lib/session/active-organization-choice.spec.ts` |
 | Os destinos da troca | `src/lib/session/switch-destination.spec.ts` |
 | As ações de criar, de sair e de excluir chamando `syncActiveOrganization()` | `src/features/organizations/create/actions.spec.ts`, `src/features/organizations/leave/actions.spec.ts` e `src/features/organizations/delete/actions.spec.ts` |
-| O login com uma, várias ou nenhuma organização, o modal que não fecha, o link **Tarefas** da navegação principal, o cookie de uma organização de que a conta saiu, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
-| O novo login, criar uma organização, aceitar um convite, sair e ser removido | `test/e2e/active-organization-changes.e2e-spec.ts` |
-| Excluir a organização ativa: a outra que vira a ativa, e a conta que fica sem nenhuma | `test/e2e/organization-delete.e2e-spec.ts` |
-| O seletor: a troca em cada página, a aba mantida, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
-| O seletor: a lista, a ativa marcada, os atalhos, a troca e a conta sem organização | `test/e2e/organization-switcher.e2e-spec.ts` |
+| A escolha da organização ativa: `chooseOrganizationAction()`, com o cookie gravado e cada recusa | `src/features/active-organization/actions.spec.ts` |
+| O aceite de um convite, que torna a organização dele a ativa | `src/features/invitations/actions.spec.ts` |
+| O login com uma e com várias organizações, o modal que não fecha, o link **Tarefas** da navegação principal, o logout e a API fora do ar | `test/e2e/active-organization.e2e-spec.ts` |
+| O novo login, criar uma organização e ser removido da ativa | `test/e2e/active-organization-changes.e2e-spec.ts` |
+| Excluir a organização ativa: a outra que vira a ativa | `test/e2e/organization-delete.e2e-spec.ts` |
+| O seletor: a troca, a aba da lista mantida, a escolha da ativa e o teclado | `test/e2e/active-organization-switch.e2e-spec.ts` |
+| O seletor: a lista, a ativa marcada, os atalhos e a conta sem organização | `test/e2e/organization-switcher.e2e-spec.ts` |
 | As letras do avatar | `src/components/identity/organization-avatar.spec.tsx` |
 
-As funções que leem ou gravam o cookie só rodam dentro do Next, e por isso são cobertas pelos e2e; veja [Testes](testes.md#unidade).
+As funções que leem ou gravam o cookie só rodam dentro do Next: os e2e as cobrem no navegador, e os `actions.spec.ts`, com o `next/headers` trocado por um mock. Veja [Testes](testes.md#unidade).

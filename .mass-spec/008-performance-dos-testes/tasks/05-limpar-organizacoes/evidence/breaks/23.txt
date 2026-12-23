@@ -1,0 +1,58 @@
+Regra: O servidor recusa um nome só de espaços ao renomear
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/rename/actions.ts b/apps/web/src/features/organizations/rename/actions.ts
+index 495c9f51..c8f9551f 100644
+--- a/apps/web/src/features/organizations/rename/actions.ts
++++ b/apps/web/src/features/organizations/rename/actions.ts
+@@ -33,3 +33,3 @@ export async function renameOrganizationAction(
+   // Only what stops a call that cannot work: the rules are of the API.
+-  if (name.trim() === '') {
++  if (name === '') {
+     return { values, fieldErrors: { name: NAME_MESSAGES.name.missing } };
+
+$ vitest run src/features/organizations/rename/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/rename/actions.spec.ts (4 tests | 1 failed) 134ms
+   ❯ renameOrganizationAction (4)
+     × asks for the name, without calling the API, for a name of spaces 13ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  03:16:28
+   Duration  639ms (import 47%, tests 34%, transform 16%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/rename/actions.spec.ts > renameOrganizationAction > asks for the name, without calling the API, for a name of spaces
+AssertionError: expected { values: { name: '   ' }, …(1) } to deeply equal { values: { name: '   ' }, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "fieldErrors": {
+-     "name": "Informe o nome da organização",
+-   },
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "name": "   ",
+    },
+  }
+
+ ❯ src/features/organizations/rename/actions.spec.ts:90:19
+     88|     );
+     89|
+     90|     expect(state).toEqual({
+       |                   ^
+     91|       values: { name: '   ' },
+     92|       fieldErrors: { name: 'Informe o nome da organização' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

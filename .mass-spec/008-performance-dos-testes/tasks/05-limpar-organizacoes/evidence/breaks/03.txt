@@ -1,0 +1,62 @@
+Regra: Sair da organização atualiza a ativa
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/leave/actions.ts b/apps/web/src/features/organizations/leave/actions.ts
+index 5c4962a4..eaa00f9b 100644
+--- a/apps/web/src/features/organizations/leave/actions.ts
++++ b/apps/web/src/features/organizations/leave/actions.ts
+@@ -43,3 +43,2 @@ export async function leaveOrganizationAction(
+     // It may have been the active one.
+-    await syncActiveOrganization();
+     redirect(leftOrganizationPath(name));
+
+$ vitest run src/features/organizations/leave/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/leave/actions.spec.ts (4 tests | 2 failed) 209ms
+   ❯ leaveOrganizationAction (4)
+     × CA-25: leaves, and goes to the list telling it left 120ms
+     × goes to the list telling it left, when it was no longer a member 33ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  03:16:04
+   Duration  662ms (import 45%, tests 40%, transform 14%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/leave/actions.spec.ts > leaveOrganizationAction > CA-25: leaves, and goes to the list telling it left
+AssertionError: expected "vi.fn()" to be called with arguments: []
+
+Number of calls: 0
+
+ ❯ src/features/organizations/leave/actions.spec.ts:57:36
+     55|
+     56|     // It may have been the active one.
+     57|     expect(syncActiveOrganization).toHaveBeenCalledWith();
+       |                                    ^
+     58|     expect(redirect).toHaveBeenCalledWith(leftOrganizationPath('Acme')…
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/leave/actions.spec.ts > leaveOrganizationAction > goes to the list telling it left, when it was no longer a member
+AssertionError: expected "vi.fn()" to be called with arguments: []
+
+Number of calls: 0
+
+ ❯ src/features/organizations/leave/actions.spec.ts:67:36
+     65|     await expect(leave()).rejects.toBe(REDIRECTED);
+     66|
+     67|     expect(syncActiveOrganization).toHaveBeenCalledWith();
+       |                                    ^
+     68|     expect(redirect).toHaveBeenCalledWith(leftOrganizationPath('Acme')…
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

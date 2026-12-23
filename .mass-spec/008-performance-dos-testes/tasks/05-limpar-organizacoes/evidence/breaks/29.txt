@@ -1,0 +1,76 @@
+Regra: Transferir com a API fora do ar mostra o erro no diálogo
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/transfer/actions.ts b/apps/web/src/features/organizations/transfer/actions.ts
+index d8a94271..dde8cb57 100644
+--- a/apps/web/src/features/organizations/transfer/actions.ts
++++ b/apps/web/src/features/organizations/transfer/actions.ts
+@@ -54,3 +54,3 @@ export async function transferOwnershipAction(
+   }
+-  return refusedState(answer.problem, undefined);
++  return { values: undefined };
+ }
+
+$ vitest run src/features/organizations/transfer/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/transfer/actions.spec.ts (6 tests | 2 failed) 95ms
+   ❯ transferOwnershipAction (6)
+     × keeps the refusal of an unverified email in the dialog 12ms
+     × keeps the error in the dialog when the API does not answer 9ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  03:16:35
+   Duration  317ms (tests 45%, import 40%, transform 13%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/transfer/actions.spec.ts > transferOwnershipAction > keeps the refusal of an unverified email in the dialog
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Confirme seu email para mudar a organização.",
+-   "unverified": true,
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/transfer/actions.spec.ts:124:35
+    122|     await signIn(ANA);
+    123|
+    124|     await expect(transferTo(CAIO)).resolves.toEqual({
+       |                                   ^
+    125|       values: undefined,
+    126|       formError: ORGANIZATION_PROBLEMS.email_unverified,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/transfer/actions.spec.ts > transferOwnershipAction > keeps the error in the dialog when the API does not answer
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Algo deu errado. Tente de novo.",
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/transfer/actions.spec.ts:142:6
+    140|     await expect(
+    141|       transferOwnershipAction({ values: undefined }, form),
+    142|     ).resolves.toEqual({ values: undefined, formError: GENERIC_ERROR }…
+       |      ^
+    143|     expect(redirect).not.toHaveBeenCalled();
+    144|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

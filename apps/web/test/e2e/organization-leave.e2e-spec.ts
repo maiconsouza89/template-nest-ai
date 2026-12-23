@@ -116,19 +116,6 @@ test('"Fechar" closes the dialog of the only owner, changing nothing', async ({
   expect(await membersOfAcme()).toContain(ANA);
 });
 
-test('an owner of several leaves from the dialog with "Sair"', async ({
-  page,
-}) => {
-  await addMember(ACME, BIA, 'owner');
-
-  const dialog = await askToLeave(page, ANA);
-  await expect(dialog).not.toContainText(ONLY_OWNER);
-  await confirm(dialog).click();
-
-  await expect(successToast(page)).toHaveText('Você saiu da Acme');
-  expect(await membersOfAcme()).not.toContain(ANA);
-});
-
 test('the last owner, by a change since the page opened, sees why in the dialog', async ({
   page,
 }) => {
@@ -163,44 +150,25 @@ test('cancelling in the dialog changes nothing', async ({ page }) => {
   expect(await membersOfAcme()).toContain(BIA);
 });
 
-test('with the API down, the dialog shows the error and stays open', async ({
-  page,
-}) => {
+test('a member sees only the card of leaving', async ({ page }) => {
   await addMember(ACME, BIA, 'member');
-  const dialog = await askToLeave(page, BIA);
-  await setApiState('offline');
 
-  await confirm(dialog).click();
+  await openDanger(page, BIA);
 
-  await expect(dialog.getByRole('alert')).toContainText(
-    'Algo deu errado. Tente de novo.',
-  );
-  await expect(dialog).toBeVisible();
-  await setApiState('ok');
-  expect(await membersOfAcme()).toContain(BIA);
+  await expect(dangerCard(page, LEAVE)).toBeVisible();
+  await expect(
+    main(page).getByRole('region').filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(
+    main(page).getByRole('heading', {
+      level: 2,
+      name: 'Transferir a propriedade',
+    }),
+  ).toHaveCount(0);
+  await expect(
+    main(page).getByRole('heading', {
+      level: 2,
+      name: 'Excluir a organização',
+    }),
+  ).toHaveCount(0);
 });
-
-for (const role of ['member', 'admin'] as const) {
-  test(`a ${role} sees only the card of leaving`, async ({ page }) => {
-    await addMember(ACME, BIA, role);
-
-    await openDanger(page, BIA);
-
-    await expect(dangerCard(page, LEAVE)).toBeVisible();
-    await expect(
-      main(page).getByRole('region').filter({ visible: true }),
-    ).toHaveCount(1);
-    await expect(
-      main(page).getByRole('heading', {
-        level: 2,
-        name: 'Transferir a propriedade',
-      }),
-    ).toHaveCount(0);
-    await expect(
-      main(page).getByRole('heading', {
-        level: 2,
-        name: 'Excluir a organização',
-      }),
-    ).toHaveCount(0);
-  });
-}

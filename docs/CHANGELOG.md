@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-23 — Menos e2e nas organizações, com uma prova por regra
+
+Entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **42 e2e retirados** dos 174 da área de organizações, do convite e da organização ativa; ficam 132. Cada regra deles continua provada, no Vitest ou em outro e2e, e cada prova foi vista falhar com a regra quebrada. Nenhuma leitura do axe saiu. Veja a regra em [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **As ações de aceitar um convite e de escolher a organização ativa ganharam testes no Vitest**, com o sucesso e cada recusa da API. Veja [Server Actions](web/reference/testes.md#server-actions).
+
+Documentos: [Testes do web](web/reference/testes.md) · [Organizações no web](web/reference/organizacoes.md) · [Organização ativa](web/reference/organizacao-ativa.md) · [Páginas de conta](web/reference/paginas-de-conta.md)
+
 ### 2026-12-23 — Uma prova por regra nos testes do web e cada tela lida uma vez pelo axe
 
 Terceira entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.

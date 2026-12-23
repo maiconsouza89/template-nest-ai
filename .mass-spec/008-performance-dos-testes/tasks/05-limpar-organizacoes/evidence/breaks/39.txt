@@ -1,0 +1,57 @@
+Regra: Convidar sem o email confirmado pede a confirmação, com o link da conta
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/organization-problems.ts b/apps/web/src/features/organizations/organization-problems.ts
+index bc48fc2d..109ab8c8 100644
+--- a/apps/web/src/features/organizations/organization-problems.ts
++++ b/apps/web/src/features/organizations/organization-problems.ts
+@@ -61,3 +61,3 @@ export function refusedState<Field extends string, Values>(
+   return problemCode(problem) === 'email_unverified'
+-    ? { values, formError, unverified: true }
++    ? { values, formError }
+     : { values, formError };
+
+$ vitest run src/features/organizations/invite/invite-answer.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/invite/invite-answer.spec.ts (6 tests | 1 failed) 15ms
+   ❯ inviteAnswerState (6)
+     × asks for a verified email 6ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:50
+   Duration  399ms (import 66%, transform 22%, tests 8%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/invite/invite-answer.spec.ts > inviteAnswerState > asks for a verified email
+AssertionError: expected { values: { …(2) }, …(1) } to deeply equal { values: { …(2) }, …(2) }
+
+- Expected
++ Received
+
+  {
+    "formError": "Confirme seu email para mudar a organização.",
+-   "unverified": true,
+    "values": {
+      "email": "carla@example.com",
+      "role": "admin",
+    },
+  }
+
+ ❯ src/features/organizations/invite/invite-answer.spec.ts:37:67
+     35|
+     36|   it('asks for a verified email', () => {
+     37|     expect(inviteAnswerState(refused('email_unverified'), CARLA)).toEq…
+       |                                                                   ^
+     38|       values: CARLA,
+     39|       formError: 'Confirme seu email para mudar a organização.',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

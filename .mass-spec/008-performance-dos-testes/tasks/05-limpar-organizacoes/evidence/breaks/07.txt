@@ -1,0 +1,70 @@
+Regra: Trocar na página de uma tarefa, ou de uma nova, leva à lista
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/switch-destination.ts b/apps/web/src/lib/session/switch-destination.ts
+index 8736f290..35b11084 100644
+--- a/apps/web/src/lib/session/switch-destination.ts
++++ b/apps/web/src/lib/session/switch-destination.ts
+@@ -26,3 +26,2 @@ export function switchDestination(
+   }
+-  if (pathname.startsWith(`${TASKS}/`)) return TASKS;
+   return undefined;
+
+$ vitest run src/lib/session/switch-destination.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/switch-destination.spec.ts (9 tests | 2 failed) 17ms
+   ❯ switchDestination (9)
+     × goes from the page of a task to the list 7ms
+     × goes from the page of a new task to the list 2ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  03:16:06
+   Duration  220ms (tests 35%, import 28%, transform 23%, worker 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/switch-destination.spec.ts > switchDestination > goes from the page of a task to the list
+AssertionError: expected undefined to be '/tasks' // Object.is equality
+
+- Expected:
+"/tasks"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/switch-destination.spec.ts:57:7
+     55|     expect(
+     56|       switchDestination('/tasks/0198c0de-0000-7000', new URLSearchPara…
+     57|     ).toBe('/tasks');
+       |       ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/lib/session/switch-destination.spec.ts > switchDestination > goes from the page of a new task to the list
+AssertionError: expected undefined to be '/tasks' // Object.is equality
+
+- Expected:
+"/tasks"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/switch-destination.spec.ts:63:7
+     61|     expect(
+     62|       switchDestination('/tasks/new', new URLSearchParams('status=doin…
+     63|     ).toBe('/tasks');
+       |       ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

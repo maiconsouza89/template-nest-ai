@@ -1,0 +1,66 @@
+Regra: Um membro não vê "Convidar" nem a aba Convites
+
+Quebra:
+
+diff --git a/apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx b/apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx
+index 0ead18d0..dd5c5681 100644
+--- a/apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx
++++ b/apps/web/src/app/(app)/organizations/[organizationId]/members/page.tsx
+@@ -20,3 +20,3 @@ export default function OrganizationMembersPage({
+       actions={(organization) =>
+-        canManageInvitations(organization.role) && (
++        canManageInvitations('owner') && (
+           <InviteDialogButton organization={organization} tab="members" />
+
+$ next build && playwright test organization-roles
+exit 1
+
+
+Running 5 tests using 1 worker
+
+  ✘  1 [chromium] › test/e2e/organization-roles.e2e-spec.ts:110:1 › a member only sees and leaves (5.8s)
+  -  2 [chromium] › test/e2e/organization-roles.e2e-spec.ts:136:1 › CA-18: what an admin may in the table
+  -  3 [chromium] › test/e2e/organization-roles.e2e-spec.ts:155:1 › an admin invites only as a member
+  -  4 [chromium] › test/e2e/organization-roles.e2e-spec.ts:169:1 › a rename refused by a role that changed
+  -  5 [chromium] › test/e2e/organization-roles.e2e-spec.ts:181:1 › a target that is gone
+
+
+  1) [chromium] › test/e2e/organization-roles.e2e-spec.ts:110:1 › a member only sees and leaves ────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('main').getByRole('button', { name: 'Convidar', exact: true }).visible().last()
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('main').getByRole('button', { name: 'Convidar', exact: true }).visible().last() with timeout 5000ms
+      - waiting for getByRole('main').getByRole('button', { name: 'Convidar', exact: true }).visible().last()
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      117 |   await expect(memberRow(page, ANA)).toBeVisible();
+      118 |   await expect(memberRow(page, BIA)).toBeVisible();
+    > 119 |   await expect(inviteButton(page)).toHaveCount(0);
+          |                                    ^
+      120 |   await expect(main(page).getByRole('link', { name: 'Convites' })).toHaveCount(
+      121 |     0,
+      122 |   );
+        at apps/web/test/e2e/organization-roles.e2e-spec.ts:119:36
+
+    Error Context: test-results/organization-roles.e2e-spec.ts-a-member-only-sees-and-leaves-chromium/error-context.md
+
+    Error Context: test-results/organization-roles.e2e-spec.ts-a-member-only-sees-and-leaves-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/organization-roles.e2e-spec.ts:110:1 › a member only sees and leaves ─────
+  4 did not run
+[WebServer] (node:1275295) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1275338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1275350) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

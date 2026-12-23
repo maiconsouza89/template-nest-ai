@@ -1,0 +1,62 @@
+Regra: Sem organização, o seletor mostra "Sem organização"
+
+Quebra:
+
+diff --git a/apps/web/src/features/active-organization/active-organization-name.tsx b/apps/web/src/features/active-organization/active-organization-name.tsx
+index 86edcacf..558eeea2 100644
+--- a/apps/web/src/features/active-organization/active-organization-name.tsx
++++ b/apps/web/src/features/active-organization/active-organization-name.tsx
+@@ -13,3 +13,3 @@ export async function ActiveOrganizationName() {
+   const state = await readActiveOrganization();
+-  if (state.status === 'none') return <OrganizationSwitcher />;
++  if (state.status === 'none') return null;
+   if (state.status !== 'active') return null;
+
+$ next build && playwright test organization-switcher
+exit 1
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › test/e2e/organization-switcher.e2e-spec.ts:66:3 › the organization switcher › CA-04 the switcher lists the organizations and the shortcuts (2.3s)
+  ✘  2 [chromium] › test/e2e/organization-switcher.e2e-spec.ts:100:3 › the organization switcher › CA-06 account without an organization (5.9s)
+
+
+  1) [chromium] › test/e2e/organization-switcher.e2e-spec.ts:100:3 › the organization switcher › CA-06 account without an organization
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Sem organização', exact: true }).getByText('—', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Sem organização', exact: true }).getByText('—', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: 'Organização ativa: Sem organização', exact: true }).getByText('—', { exact: true })
+
+
+      35 | async function expectShown(page: Page, name: string, avatar: string) {
+      36 |   const button = switcher(page, name);
+    > 37 |   await expect(button.getByText(avatar, { exact: true })).toBeVisible();
+         |                                                           ^
+      38 |   await expect(button.getByText(name, { exact: true })).toBeVisible();
+      39 | }
+      40 | /**
+        at expectShown (apps/web/test/e2e/organization-switcher.e2e-spec.ts:37:59)
+        at apps/web/test/e2e/organization-switcher.e2e-spec.ts:103:11
+
+    Error Context: test-results/organization-switcher.e2e--cfac0-unt-without-an-organization-chromium/error-context.md
+
+    Error Context: test-results/organization-switcher.e2e--cfac0-unt-without-an-organization-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/organization-switcher.e2e-spec.ts:100:3 › the organization switcher › CA-06 account without an organization
+  1 passed (11.5s)
+[WebServer] (node:1269463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1269506) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1269574) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Invitation, Organization } from '../organization';
+import { loadMoreInvitationsAction } from './actions';
+import { INVITATIONS_UNAVAILABLE } from './invitation-list';
 import { OrganizationInvitationsView } from './organization-invitations-view';
 
 vi.mock('./actions', () => ({
@@ -42,10 +44,14 @@ const INVITATIONS = [
   invitation('felipe@example.com', 'admin', 2),
 ];
 
-const renderView = (items: Invitation[], nextCursor: string | null = null) =>
+const renderView = (
+  items: Invitation[],
+  nextCursor: string | null = null,
+  role: Organization['role'] = 'owner',
+) =>
   render(
     <OrganizationInvitationsView
-      organization={ACME}
+      organization={{ ...ACME, role }}
       page={{ items, nextCursor }}
     />,
   );
@@ -78,6 +84,21 @@ describe('OrganizationInvitationsView', () => {
     ]);
   });
 
+  it('offers, in the menu of an invitation, what the role of the account allows: an admin only cancels one as admin', async () => {
+    renderView([invitation('eva@example.com', 'admin', 1)], null, 'admin');
+
+    // The one of the table: the list of the phone has its own.
+    fireEvent.click(
+      within(screen.getByRole('table')).getByRole('button', {
+        name: 'Ações do convite para eva@example.com',
+      }),
+    );
+
+    expect(
+      (await screen.findAllByRole('menuitem')).map((item) => item.textContent),
+    ).toEqual(['Cancelar convite']);
+  });
+
   it('offers more while there are more', () => {
     renderView(INVITATIONS, INVITATIONS[1].id);
 
@@ -88,6 +109,21 @@ describe('OrganizationInvitationsView', () => {
     renderView(INVITATIONS);
 
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).toBeNull();
+  });
+
+  it('keeps the invitations in sight, with the alert, when the next page could not be read', async () => {
+    vi.mocked(loadMoreInvitationsAction).mockResolvedValueOnce({ ok: false });
+    renderView(INVITATIONS, INVITATIONS[1].id);
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Carregar mais' })),
+    );
+
+    expect(screen.getByRole('alert').textContent).toBe(INVITATIONS_UNAVAILABLE);
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(
+      3,
+    );
+    expect(screen.getByRole('button', { name: 'Carregar mais' })).toBeDefined();
   });
 
   it('CA-24: tells there is no invitation, with the button "Convidar"', () => {

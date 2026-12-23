@@ -1,0 +1,76 @@
+Regra: Excluir com a API fora do ar mostra o erro no diálogo
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/delete/actions.ts b/apps/web/src/features/organizations/delete/actions.ts
+index e6f37477..4263074b 100644
+--- a/apps/web/src/features/organizations/delete/actions.ts
++++ b/apps/web/src/features/organizations/delete/actions.ts
+@@ -49,3 +49,3 @@ export async function deleteOrganizationAction(
+   redirectIfForbidden(organizationId, answer.problem);
+-  return refusedState(answer.problem, undefined);
++  return { values: undefined };
+ }
+
+$ vitest run src/features/organizations/delete/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/delete/actions.spec.ts (5 tests | 2 failed) 113ms
+   ❯ deleteOrganizationAction (5)
+     × keeps the refusal of an unverified email in the dialog 20ms
+     × keeps the error in the dialog when the API does not answer 16ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  03:16:21
+   Duration  454ms (import 43%, tests 35%, transform 19%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/delete/actions.spec.ts > deleteOrganizationAction > keeps the refusal of an unverified email in the dialog
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Confirme seu email para mudar a organização.",
+-   "unverified": true,
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/delete/actions.spec.ts:87:31
+     85|     await signIn(ANA);
+     86|
+     87|     await expect(deleteAcme()).resolves.toEqual({
+       |                               ^
+     88|       values: undefined,
+     89|       formError: ORGANIZATION_PROBLEMS.email_unverified,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/organizations/delete/actions.spec.ts > deleteOrganizationAction > keeps the error in the dialog when the API does not answer
+AssertionError: expected { values: undefined } to deeply equal { values: undefined, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Algo deu errado. Tente de novo.",
+    "values": undefined,
+  }
+
+ ❯ src/features/organizations/delete/actions.spec.ts:99:31
+     97|     fake.setState('offline');
+     98|
+     99|     await expect(deleteAcme()).resolves.toEqual({
+       |                               ^
+    100|       values: undefined,
+    101|       formError: GENERIC_ERROR,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

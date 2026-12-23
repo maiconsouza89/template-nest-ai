@@ -1,0 +1,96 @@
+Regra: A organização do cookie de que a conta não é mais membro não é a ativa: com várias, a conta escolhe
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/active-organization-choice.ts b/apps/web/src/lib/session/active-organization-choice.ts
+index b6f53fcd..57afd4e5 100644
+--- a/apps/web/src/lib/session/active-organization-choice.ts
++++ b/apps/web/src/lib/session/active-organization-choice.ts
+@@ -35,3 +35,3 @@ export function activeOrganizationOf(
+     organizations.find(({ id }) => id === cookieId) ??
+-    (organizations.length === 1 ? organizations[0] : undefined);
++    (organizations.length === 1 || cookieId !== undefined ? organizations[0] : undefined);
+   return organization
+
+$ vitest run src/lib/session/active-organization-choice.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/active-organization-choice.spec.ts (14 tests | 4 failed) 16ms
+   ❯ activeOrganizationOf (8)
+     × has to be chosen among several, with the cookie "0198c0de-0000-7000-8000-00000000dead" 7ms
+     × has to be chosen among several, with the cookie "not-an-id" 1ms
+     × has to be chosen among several, with the cookie "" 1ms
+   ❯ organizationToKeep (6)
+     × keeps none among several, with no current one or one that is gone 1ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  03:21:25
+   Duration  199ms (transform 49%, tests 24%, import 19%, worker 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > has to be chosen among several, with the cookie "0198c0de-0000-7000-8000-00000000dead"
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > has to be chosen among several, with the cookie "not-an-id"
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > activeOrganizationOf > has to be chosen among several, with the cookie ""
+AssertionError: expected { status: 'active', …(2) } to deeply equal { status: 'choose', …(1) }
+
+- Expected
++ Received
+
+@@ -1,6 +1,12 @@
+  {
++   "organization": {
++     "id": "0198c0de-0000-7000-8000-000000000010",
++     "logoUrl": null,
++     "name": "Acme",
++     "role": "owner",
++   },
+    "organizations": [
+      {
+        "id": "0198c0de-0000-7000-8000-000000000010",
+        "logoUrl": null,
+        "name": "Acme",
+@@ -11,7 +17,7 @@
+        "logoUrl": null,
+        "name": "Globex",
+        "role": "member",
+      },
+    ],
+-   "status": "choose",
++   "status": "active",
+  }
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:55:62
+     53|     'has to be chosen among several, with the cookie %j',
+     54|     (cookieId) => {
+     55|       expect(activeOrganizationOf([ACME, GLOBEX], cookieId)).toEqual({
+       |                                                              ^
+     56|         status: 'choose',
+     57|         organizations: [ACME, GLOBEX],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/lib/session/active-organization-choice.spec.ts > organizationToKeep > keeps none among several, with no current one or one that is gone
+AssertionError: expected '0198c0de-0000-7000-8000-000000000010' to be undefined // Object.is equality
+
+- Expected:
+undefined
+
++ Received:
+"0198c0de-0000-7000-8000-000000000010"
+
+ ❯ src/lib/session/active-organization-choice.spec.ts:95:66
+     93|       undefined,
+     94|     );
+     95|     expect(organizationToKeep([ACME, GLOBEX], undefined, OTHER)).toBe(
+       |                                                                  ^
+     96|       undefined,
+     97|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

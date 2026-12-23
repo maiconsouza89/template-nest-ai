@@ -1,0 +1,145 @@
+Regra: Remover com a API fora do ar mostra o erro no diálogo
+
+Quebra:
+
+diff --git a/apps/web/src/features/organizations/members/actions.ts b/apps/web/src/features/organizations/members/actions.ts
+index 2d9f9ba1..0467cbd3 100644
+--- a/apps/web/src/features/organizations/members/actions.ts
++++ b/apps/web/src/features/organizations/members/actions.ts
+@@ -79,3 +79,3 @@ function refusedDialog(
+   }
+-  return refusedState<never, object>(problem, {});
++  return { values: {} };
+ }
+
+$ vitest run src/features/organizations/members/actions.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/organizations/members/actions.spec.ts (23 tests | 5 failed) 260ms
+   ❯ the actions of the tab Members (23)
+     ❯ changeRoleAction (8)
+       × keeps another refusal in the dialog: the last owner 11ms
+       × tells, in the dialog, an email not verified 8ms
+       × tells, in the dialog, when the API does not answer 9ms
+     ❯ removeMemberAction (5)
+       × keeps another refusal in the dialog, and the member 6ms
+       × tells, in the dialog, when the API does not answer 5ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 18 passed (23)
+   Start at  03:16:39
+   Duration  632ms (tests 48%, import 41%, transform 10%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > changeRoleAction > keeps another refusal in the dialog: the last owner
+AssertionError: expected { values: {} } to deeply equal { values: {}, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "A organização precisa de outro proprietário. Promova outro membro antes.",
+    "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:142:21
+    140|       const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
+    141|
+    142|       expect(state).toEqual({
+       |                     ^
+    143|         values: {},
+    144|         formError: ORGANIZATION_PROBLEMS.last_owner,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > changeRoleAction > tells, in the dialog, an email not verified
+AssertionError: expected { values: {} } to deeply equal { values: {}, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Confirme seu email para mudar a organização.",
+-   "unverified": true,
+    "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:158:21
+    156|       const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
+    157|
+    158|       expect(state).toEqual({
+       |                     ^
+    159|         values: {},
+    160|         formError: ORGANIZATION_PROBLEMS.email_unverified,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > changeRoleAction > tells, in the dialog, when the API does not answer
+AssertionError: expected { values: {} } to deeply equal { values: {}, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Algo deu errado. Tente de novo.",
+    "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:173:21
+    171|       const state = await changeRoleAction(INITIAL_DIALOG_STATE, form);
+    172|
+    173|       expect(state).toEqual({ values: {}, formError: GENERIC_ERROR });
+       |                     ^
+    174|     });
+    175|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > removeMemberAction > keeps another refusal in the dialog, and the member
+AssertionError: expected { values: {} } to deeply equal { values: {}, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Confirme seu email para mudar a organização.",
+-   "unverified": true,
+    "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:257:21
+    255|       const state = await removeMemberAction(INITIAL_DIALOG_STATE, for…
+    256|
+    257|       expect(state).toEqual({
+       |                     ^
+    258|         values: {},
+    259|         formError: ORGANIZATION_PROBLEMS.email_unverified,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |node| src/features/organizations/members/actions.spec.ts > the actions of the tab Members > removeMemberAction > tells, in the dialog, when the API does not answer
+AssertionError: expected { values: {} } to deeply equal { values: {}, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "formError": "Algo deu errado. Tente de novo.",
+    "values": {},
+  }
+
+ ❯ src/features/organizations/members/actions.spec.ts:273:21
+    271|       const state = await removeMemberAction(INITIAL_DIALOG_STATE, for…
+    272|
+    273|       expect(state).toEqual({ values: {}, formError: GENERIC_ERROR });
+       |                     ^
+    274|     });
+    275|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

@@ -306,20 +306,6 @@ test('an account without its email verified sees the notice in the line, and no 
   await expect(areaHeader(page).getByRole('button')).toHaveCount(0);
 });
 
-test('a member sees the logo with no button, and the name as text in the card, with no footer', async ({
-  page,
-}) => {
-  await addMember(ACME, BIA, 'member');
-  await signIn(page, BIA);
-  await page.goto(GENERAL);
-
-  const name = region(page, 'Nome');
-  await expect(name).toContainText('Acme');
-  await expect(footerOf(name)).toHaveCount(0);
-  await expect(headerAvatar(page)).toBeVisible();
-  await expect(areaHeader(page).getByRole('button')).toHaveCount(0);
-});
-
 test('the headers of the other tabs have the avatar of 64px, with no button', async ({
   page,
 }) => {

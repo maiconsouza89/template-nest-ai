@@ -1,0 +1,62 @@
+Regra: Um login novo escolhe a organização de novo, sem ler o cookie da sessão anterior
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/active-organization.ts b/apps/web/src/lib/session/active-organization.ts
+index ca92d437..b857c073 100644
+--- a/apps/web/src/lib/session/active-organization.ts
++++ b/apps/web/src/lib/session/active-organization.ts
+@@ -116,3 +116,3 @@ export async function syncActiveOrganization(
+ export async function resetActiveOrganization(): Promise<ActiveOrganizationState> {
+-  return keepActiveOrganization(undefined, undefined);
++  return keepActiveOrganization(undefined, await readCookie());
+ }
+
+$ next build && playwright test active-organization-changes
+exit 1
+
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:56:3 › the active organization follows what changes › CA-04: a login after a session that ended elsewhere asks for the organization again (7.0s)
+  -  2 [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:75:3 › the active organization follows what changes › CA-08: creating an organization makes it the active one
+  -  3 [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:98:3 › the active organization follows what changes › CA-11: removed from the active organization, with several left, has to choose one
+
+
+  1) [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:56:3 › the active organization follows what changes › CA-04: a login after a session that ended elsewhere asks for the organization again
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Escolha a organização' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Escolha a organização' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Escolha a organização' })
+
+
+      68 |     await fillLogin(page, ANA);
+      69 |
+    > 70 |     await expect(chooser(page)).toBeVisible();
+         |                                 ^
+      71 |     await expect(activeOrganization(page)).toHaveCount(0);
+      72 |     expect(await organizationCookie(context)).toBeUndefined();
+      73 |   });
+        at apps/web/test/e2e/active-organization-changes.e2e-spec.ts:70:33
+
+    Error Context: test-results/active-organization-change-6df89--for-the-organization-again-chromium/error-context.md
+
+    Error Context: test-results/active-organization-change-6df89--for-the-organization-again-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/active-organization-changes.e2e-spec.ts:56:3 › the active organization follows what changes › CA-04: a login after a session that ended elsewhere asks for the organization again
+  2 did not run
+[WebServer] (node:1262812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ node scripts/prepare-standalone.mjs
+[WebServer] (node:1262884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+(node:1262918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

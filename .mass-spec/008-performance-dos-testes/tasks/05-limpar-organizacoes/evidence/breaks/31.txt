@@ -1,0 +1,221 @@
+Regra: Uma rota fechada, sem sessão, leva ao login, com a volta
+
+Quebra:
+
+diff --git a/apps/web/src/lib/session/route-access.ts b/apps/web/src/lib/session/route-access.ts
+index 5c2b0d46..70ea280e 100644
+--- a/apps/web/src/lib/session/route-access.ts
++++ b/apps/web/src/lib/session/route-access.ts
+@@ -77,3 +77,3 @@ export function decideRouteAccess({
+ 
+-  return { redirectTo: loginPath(pathname + search), clearCookie };
++  return { clearCookie };
+ }
+
+$ vitest run src/lib/session/route-access.spec.ts
+exit 1
+
+
+ RUN  v5.1.2 apps/web
+
+ ❯ |node| src/lib/session/route-access.spec.ts (36 tests | 9 failed) 16ms
+   ❯ decideRouteAccess (36)
+     ❯ without a session (20)
+       × sends the home to the login, which comes back to it 5ms
+       × sends a closed route to the login, which comes back to it 1ms
+       × keeps the query string of the closed route in next 1ms
+       × closes /health/deep: only the listed paths are public 1ms
+       × closes /login/other: only the listed paths are public 0ms
+       × closes /verify-email/other: only the listed paths are public 0ms
+       × closes /unknown: only the listed paths are public 0ms
+       × closes the Server Action of a closed route too 0ms
+     ❯ with a cookie that is not the token of a session (3)
+       × drops the cookie and sends a closed route to the login 1ms
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 27 passed (36)
+   Start at  03:16:37
+   Duration  131ms (tests 42%, import 24%, transform 20%, worker 13%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > sends the home to the login, which comes back to it
+AssertionError: expected { clearCookie: false } to deeply equal { redirectTo: '/login?next=%2F', …(1) }
+
+- Expected
++ Received
+
+  {
+    "clearCookie": false,
+-   "redirectTo": "/login?next=%2F",
+  }
+
+ ❯ src/lib/session/route-access.spec.ts:39:61
+     37|
+     38|     it('sends the home to the login, which comes back to it', () => {
+     39|       expect(decideRouteAccess(request({ pathname: '/' }))).toEqual({
+       |                                                             ^
+     40|         redirectTo: '/login?next=%2F',
+     41|         clearCookie: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > sends a closed route to the login, which comes back to it
+AssertionError: expected { clearCookie: false } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+    "clearCookie": false,
+-   "redirectTo": "/login?next=%2Faccount",
+  }
+
+ ❯ src/lib/session/route-access.spec.ts:46:68
+     44|
+     45|     it('sends a closed route to the login, which comes back to it', ()…
+     46|       expect(decideRouteAccess(request({ pathname: '/account' }))).toE…
+       |                                                                    ^
+     47|         redirectTo: '/login?next=%2Faccount',
+     48|         clearCookie: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > keeps the query string of the closed route in next
+AssertionError: expected { clearCookie: false } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+    "clearCookie": false,
+-   "redirectTo": "/login?next=%2Ftasks%3Fpage%3D2",
+  }
+
+ ❯ src/lib/session/route-access.spec.ts:55:9
+     53|       expect(
+     54|         decideRouteAccess(request({ pathname: '/tasks', search: '?page…
+     55|       ).toEqual({
+       |         ^
+     56|         redirectTo: '/login?next=%2Ftasks%3Fpage%3D2',
+     57|         clearCookie: false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > closes /health/deep: only the listed paths are public
+AssertionError: expected undefined to be '/login?next=%2Fhealth%2Fdeep' // Object.is equality
+
+- Expected:
+"/login?next=%2Fhealth%2Fdeep"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/route-access.spec.ts:67:67
+     65|       '/unknown',
+     66|     ])('closes %s: only the listed paths are public', (pathname) => {
+     67|       expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
+       |                                                                   ^
+     68|         `/login?next=${encodeURIComponent(pathname)}`,
+     69|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > closes /login/other: only the listed paths are public
+AssertionError: expected undefined to be '/login?next=%2Flogin%2Fother' // Object.is equality
+
+- Expected:
+"/login?next=%2Flogin%2Fother"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/route-access.spec.ts:67:67
+     65|       '/unknown',
+     66|     ])('closes %s: only the listed paths are public', (pathname) => {
+     67|       expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
+       |                                                                   ^
+     68|         `/login?next=${encodeURIComponent(pathname)}`,
+     69|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > closes /verify-email/other: only the listed paths are public
+AssertionError: expected undefined to be '/login?next=%2Fverify-email%2Fother' // Object.is equality
+
+- Expected:
+"/login?next=%2Fverify-email%2Fother"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/route-access.spec.ts:67:67
+     65|       '/unknown',
+     66|     ])('closes %s: only the listed paths are public', (pathname) => {
+     67|       expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
+       |                                                                   ^
+     68|         `/login?next=${encodeURIComponent(pathname)}`,
+     69|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > closes /unknown: only the listed paths are public
+AssertionError: expected undefined to be '/login?next=%2Funknown' // Object.is equality
+
+- Expected:
+"/login?next=%2Funknown"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/route-access.spec.ts:67:67
+     65|       '/unknown',
+     66|     ])('closes %s: only the listed paths are public', (pathname) => {
+     67|       expect(decideRouteAccess(request({ pathname })).redirectTo).toBe(
+       |                                                                   ^
+     68|         `/login?next=${encodeURIComponent(pathname)}`,
+     69|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > without a session > closes the Server Action of a closed route too
+AssertionError: expected undefined to be '/login?next=%2Faccount' // Object.is equality
+
+- Expected:
+"/login?next=%2Faccount"
+
++ Received:
+undefined
+
+ ❯ src/lib/session/route-access.spec.ts:76:9
+     74|         decideRouteAccess(request({ method: 'POST', pathname: '/accoun…
+     75|           .redirectTo,
+     76|       ).toBe('/login?next=%2Faccount');
+       |         ^
+     77|     });
+     78|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |node| src/lib/session/route-access.spec.ts > decideRouteAccess > with a cookie that is not the token of a session > drops the cookie and sends a closed route to the login
+AssertionError: expected { clearCookie: true } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+    "clearCookie": true,
+-   "redirectTo": "/login?next=%2Faccount",
+  }
+
+ ❯ src/lib/session/route-access.spec.ts:143:9
+    141|           request({ pathname: '/account', session: 'invalid' }),
+    142|         ),
+    143|       ).toEqual({ redirectTo: '/login?next=%2Faccount', clearCookie: t…
+       |         ^
+    144|     });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
