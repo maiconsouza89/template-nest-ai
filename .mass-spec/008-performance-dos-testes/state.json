@@ -32,6 +32,12 @@
       "branch": "task/008-performance-dos-testes/01-shards",
       "base": "cd96bb48c961408f60148113a110a8b43a133018",
       "merged": true
+    },
+    "02-login-e-workers": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/02-login-e-workers",
+      "branch": "task/008-performance-dos-testes/02-login-e-workers",
+      "base": "6603f8e0828888b453c75b0c12d98524e9dffc2e",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -42,8 +48,7 @@
   },
   "next": [
     {
-      "task": "02-login-e-workers",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 02-login-e-workers"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
