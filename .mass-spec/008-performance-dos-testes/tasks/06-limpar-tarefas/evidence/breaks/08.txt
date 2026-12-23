@@ -1,0 +1,73 @@
+# Quebra 08
+
+diff --git a/apps/web/src/features/tasks/create/create-task-form.tsx b/apps/web/src/features/tasks/create/create-task-form.tsx
+index d77d65b2..a76306df 100644
+--- a/apps/web/src/features/tasks/create/create-task-form.tsx
++++ b/apps/web/src/features/tasks/create/create-task-form.tsx
+@@ -69,7 +69,7 @@ export function CreateTaskForm({
+                 {state.unverified && (
+                   <>
+                     {' '}
+-                    <Link href="/account">Ir para a conta</Link>
++                    Ir para a conta
+                   </>
+                 )}
+               </AlertDescription>
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/create-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/create/create-task-form.spec.tsx (2 tests | 1 failed) 186ms
+   ❯ CreateTaskForm (2)
+     × asks for a verified email in the alert, with the link to the account 39ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  03:12:23
+   Duration  3.00s (import 77%, environment 13%, tests 6%, transform 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/create/create-task-form.spec.tsx > CreateTaskForm > asks for a verified email in the alert, with the link to the account
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ir para a conta"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"group/alert max-md:[&_li>a]:inline-flex max-md:[&_li>a]:min-h-11 max-md:[&_li>a]:items-center relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-4 bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current"[39m
+  [33mdata-slot[39m=[32m"alert"[39m
+  [33mrole[39m=[32m"alert"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"[39m
+    [33mdata-slot[39m=[32m"alert-title"[39m
+  [36m>[39m
+    [0mNão foi possível criar a tarefa[0m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4"[39m
+    [33mdata-slot[39m=[32m"alert-description"[39m
+  [36m>[39m
+    [0mConfirme seu email para mudar as tarefas.[0m
+    [0m [0m
+    [0mIr para a conta[0m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/tasks/create/create-task-form.spec.tsx:59:10
+     57|     expect(
+     58|       within(alert)
+     59|         .getByRole('link', { name: 'Ir para a conta' })
+       |          ^
+     60|         .getAttribute('href'),
+     61|     ).toBe('/account');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,5 +1,13 @@
+import { render, screen } from '@testing-library/react';
+import { toast } from 'sonner';
 import { GENERIC_ERROR } from '@/lib/api/problems';
-import { noticeOf, refusalOf } from './task-notice';
+import { noticeOf, refusalOf, TaskNotice } from './task-notice';
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
+// The query of the page, as Next reads it: here, the one of the window.
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 
 describe('noticeOf', () => {
   it.each([[{}], [{ notice: 'other' }], [{ notice: 'constructor' }]])(
@@ -61,5 +69,20 @@ describe('refusalOf', () => {
     expect(
       refusalOf({ notice: 'other', problem: 'email_unverified' }),
     ).toBeNull();
+  });
+});
+
+describe('TaskNotice', () => {
+  it('shows the title of the query only as text, in the toast', async () => {
+    const query = { notice: 'task-created', title: '<b>x</b>' };
+    window.history.replaceState(null, '', `/?${new URLSearchParams(query)}`);
+
+    render(await TaskNotice({ searchParams: Promise.resolve(query) }));
+
+    expect(toast.success).toHaveBeenCalledOnce();
+    render(<>{vi.mocked(toast.success).mock.calls[0][0]}</>);
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toBe('Tarefa <b>x</b> criada');
+    expect(notice.querySelector('b')).toBeNull();
   });
 });

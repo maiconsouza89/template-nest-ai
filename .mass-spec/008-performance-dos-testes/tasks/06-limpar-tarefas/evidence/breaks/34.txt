@@ -1,0 +1,85 @@
+# Quebra 34
+
+diff --git a/apps/web/src/features/tasks/list/task-table.tsx b/apps/web/src/features/tasks/list/task-table.tsx
+index 39afb503..429ff132 100644
+--- a/apps/web/src/features/tasks/list/task-table.tsx
++++ b/apps/web/src/features/tasks/list/task-table.tsx
+@@ -123,7 +123,6 @@ export function TaskTable({ tasks }: { tasks: ShownTask[] }) {
+               <Person
+                 person={task.assignee}
+                 empty="Sem responsável"
+-                email={false}
+               />
+             </TableCell>
+             <TableCell>
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/list/task-list-view.spec.tsx (27 tests | 2 failed) 491ms
+   ❯ TaskListView (27)
+     × shows the tasks in a table of five columns 39ms
+     × CA-12 shows the assignee by the name only, and the author only by the avatar, named in its cell 22ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  03:12:57
+   Duration  1.46s (tests 36%, import 30%, environment 25%, transform 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > shows the tasks in a table of five columns
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  [
+    [
+      "Escrever o relatório",
+      "A fazer",
+-     "BISem nome",
++     "BISem nome bia@example.com",
+      "24/12/2026",
+      "AS",
+    ],
+    [
+      "Revisar contrato",
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:156:7
+    154|           .map((cell) => cell.textContent),
+    155|       ),
+    156|     ).toEqual([
+       |       ^
+    157|       ['Escrever o relatório', 'A fazer', 'BISem nome', '24/12/2026', …
+    158|       ['Revisar contrato', 'Concluída', 'Sem responsável', '—', ''],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > CA-12 shows the assignee by the name only, and the author only by the avatar, named in its cell
+AssertionError: expected <span …(2)></span> to be null
+
+- Expected:
+null
+
++ Received:
+<span
+  class="truncate text-muted-foreground text-xs"
+  data-slot="person-email"
+>
+  bia@example.com
+</span>
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:200:64
+    198|       'cell',
+    199|     );
+    200|     expect(cells[2].querySelector('[data-slot=person-email]')).toBeNul…
+       |                                                                ^
+    201|     expect(cells[4].getAttribute('aria-label')).toBe('Autor: Ana Souza…
+    202|     expect(cells[4].querySelector('[data-slot=avatar]')?.textContent).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

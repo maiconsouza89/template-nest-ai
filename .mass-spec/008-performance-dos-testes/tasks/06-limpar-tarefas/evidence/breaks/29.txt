@@ -1,0 +1,51 @@
+# Quebra 29
+
+diff --git a/apps/web/src/features/tasks/list/task-search.tsx b/apps/web/src/features/tasks/list/task-search.tsx
+index 0ab519d3..22593ec5 100644
+--- a/apps/web/src/features/tasks/list/task-search.tsx
++++ b/apps/web/src/features/tasks/list/task-search.tsx
+@@ -25,7 +25,7 @@ export function TaskSearch({ status, q, sort }: TaskListQuery) {
+   return (
+     <Form action="/tasks" role="search" className="flex gap-2 max-md:w-full">
+       {/* Before the search: the URL keeps the order of `taskListPath()`. */}
+-      {status && <input type="hidden" name="status" value={status} />}
++      
+       <InputGroup className={cn(CONTROL_HEIGHT, 'flex-1 md:w-65 md:flex-none')}>
+         <InputGroupAddon>
+           <SearchIcon />
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/list/task-list-view.spec.tsx (27 tests | 1 failed) 491ms
+   ❯ TaskListView (27)
+     × keeps the tab and the order in the search 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  03:12:52
+   Duration  1.44s (tests 36%, import 31%, environment 26%, transform 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > keeps the tab and the order in the search
+AssertionError: expected undefined to be 'todo' // Object.is equality
+
+- Expected:
+"todo"
+
++ Received:
+undefined
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:327:37
+    325|
+    326|     expect((search() as HTMLInputElement).value).toBe('');
+    327|     expect(hidden('status')?.value).toBe('todo');
+       |                                     ^
+    328|     expect(hidden('sort')?.value).toBe('due');
+    329|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

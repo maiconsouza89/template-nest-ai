@@ -1,0 +1,52 @@
+# Quebra 25
+
+diff --git a/apps/web/src/features/tasks/task-problems.ts b/apps/web/src/features/tasks/task-problems.ts
+index 46d19fe5..e211940d 100644
+--- a/apps/web/src/features/tasks/task-problems.ts
++++ b/apps/web/src/features/tasks/task-problems.ts
+@@ -41,7 +41,6 @@ export type TaskRefusedState<Values = TaskFormValues> = FormState<
+ // The problems a form shows under a field: the field of each.
+ const FIELD_PROBLEMS = {
+   task_title_taken: 'title',
+-  assignee_not_member: 'assigneeId',
+ } as const satisfies Partial<Record<keyof typeof TASK_PROBLEMS, TaskField>>;
+ 
+ // Own keys only: a code such as `constructor` is not a field problem.
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 1 failed) 173ms
+   ❯ updateTaskAction (20)
+     × tells an assignee that left the organization under its field 15ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:12:45
+   Duration  439ms (tests 50%, import 25%, transform 24%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > tells an assignee that left the organization under its field
+AssertionError: expected undefined to deeply equal { Object (assigneeId) }
+
+- Expected:
+{
+  "assigneeId": "Escolha um membro da organização",
+}
+
++ Received:
+undefined
+
+ ❯ src/features/tasks/edit/actions.spec.ts:227:31
+    225|     const state = await save(task, { assigneeId: bia });
+    226|
+    227|     expect(state.fieldErrors).toEqual({
+       |                               ^
+    228|       assigneeId: 'Escolha um membro da organização',
+    229|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

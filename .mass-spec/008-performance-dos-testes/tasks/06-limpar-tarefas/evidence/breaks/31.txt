@@ -1,0 +1,63 @@
+# Quebra 31
+
+diff --git a/apps/web/src/features/tasks/list/task-list-view.tsx b/apps/web/src/features/tasks/list/task-list-view.tsx
+index 1c8ebd09..a63d1373 100644
+--- a/apps/web/src/features/tasks/list/task-list-view.tsx
++++ b/apps/web/src/features/tasks/list/task-list-view.tsx
+@@ -260,7 +260,7 @@ export function TaskListView({
+                 key={now.toISOString()}
+                 page={page}
+                 now={now}
+-                filter={{ status, q, sort }}
++                filter={{ sort: 'newest' }}
+                 organizationId={organizationId}
+               />
+             )}
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/list/task-list-view.spec.tsx (27 tests | 1 failed) 497ms
+   ❯ TaskListView (27)
+     × asks for the tasks after the cursor in the tab, the search and the order, and puts them below 48ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  03:12:54
+   Duration  1.46s (tests 37%, import 30%, environment 25%, transform 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > asks for the tasks after the cursor in the tab, the search and the order, and puts them below
+AssertionError: expected "vi.fn()" to be called once with arguments: [ { status: 'todo', …(2) }, …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    {
+-     "q": "tarefa",
+-     "sort": "oldest",
+-     "status": "todo",
++     "sort": "newest",
+    },
+    "after-report",
+    "0198c0de-0000-7000-8000-00000000a001",
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:435:33
+    433|       await within(table()).findByRole('link', { name: 'Agendar a reun…
+    434|     ).toBeDefined();
+    435|     expect(loadMoreTasksAction).toHaveBeenCalledExactlyOnceWith(
+       |                                 ^
+    436|       { status: 'todo', q: 'tarefa', sort: 'oldest' },
+    437|       'after-report',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

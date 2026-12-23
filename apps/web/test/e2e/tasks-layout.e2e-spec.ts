@@ -245,24 +245,6 @@ test.describe('the list on the computer', () => {
     await expect(author).toHaveText('');
     expect(await violationsOf(page)).toEqual([]);
   });
-
-  test('the assignee by the name only, the email in the tooltip', async ({
-    page,
-  }) => {
-    await nameAccount(BIA, 'Bruno Lima');
-    await addMember(FAKE_ORGANIZATION.id, BIA, 'member');
-    await createTask({ title: MEETING, assignee: BIA });
-    await signIn(page);
-
-    await openTasks(page);
-
-    const assignee = rowOf(page, MEETING).getByRole('cell').nth(2);
-    await expect(assignee).toHaveText('BLBruno Lima');
-
-    await assignee.getByText('Bruno Lima').hover();
-
-    await expect(tooltip(page)).toHaveText(`Bruno Lima${BIA}`);
-  });
 });
 
 test.describe('the list on the phone', () => {

@@ -1,0 +1,53 @@
+# Quebra 23
+
+diff --git a/apps/web/src/features/tasks/edit/actions.ts b/apps/web/src/features/tasks/edit/actions.ts
+index cd6ef4d6..250d9434 100644
+--- a/apps/web/src/features/tasks/edit/actions.ts
++++ b/apps/web/src/features/tasks/edit/actions.ts
+@@ -46,7 +46,7 @@ export async function updateTaskAction(
+     dueTime: textOf(formData, 'dueTime'),
+   };
+   // Only what stops a call that cannot work: the rules are of the API.
+-  if (values.title.trim() === '') {
++  if (values.title === '') {
+     return { values, fieldErrors: { title: TASK_MESSAGES.title.missing } };
+   }
+   // A time with no day is not a due date either.
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 1 failed) 162ms
+   ❯ updateTaskAction (20)
+     × refuses a title of spaces, with no call 10ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:12:42
+   Duration  410ms (tests 51%, import 29%, transform 19%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > refuses a title of spaces, with no call
+AssertionError: expected { Object (title) } to deeply equal { title: 'Informe o título da tarefa' }
+
+- Expected
++ Received
+
+  {
+-   "title": "Informe o título da tarefa",
++   "title": "Use um título de 1 a 200 caracteres",
+  }
+
+ ❯ src/features/tasks/edit/actions.spec.ts:171:31
+    169|     const state = await save(task, { title: '   ' });
+    170|
+    171|     expect(state.fieldErrors).toEqual({ title: 'Informe o título da ta…
+       |                               ^
+    172|     expect(await changes()).toEqual([]);
+    173|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,48 @@
+# Quebra 15
+
+diff --git a/apps/web/src/features/tasks/detail/task-summary.tsx b/apps/web/src/features/tasks/detail/task-summary.tsx
+index a0e94c96..d33c8e96 100644
+--- a/apps/web/src/features/tasks/detail/task-summary.tsx
++++ b/apps/web/src/features/tasks/detail/task-summary.tsx
+@@ -69,7 +69,7 @@ export function TaskSummaryView({ task, now }: { task: Task; now: Date }) {
+           <TaskStatusBadge status={task.status} />
+         </Entry>
+         <Entry term="Responsável">
+-          <Person person={task.assignee} empty="Sem responsável" />
++          <Person person={task.assignee} />
+         </Entry>
+         <Entry term="Prazo">
+           <TaskDue task={task} now={now} />
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/detail/task-summary.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/detail/task-summary.spec.tsx (8 tests | 1 failed) 120ms
+   ❯ TaskSummaryView (8)
+     × shows what the task does not have 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:12:32
+   Duration  860ms (environment 42%, import 29%, tests 15%, transform 13%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/detail/task-summary.spec.tsx > TaskSummaryView > shows what the task does not have
+AssertionError: expected 'Conta excluída' to be 'Sem responsável' // Object.is equality
+
+Expected: "Sem responsável"
+Received: "Conta excluída"
+
+ ❯ src/features/tasks/detail/task-summary.spec.tsx:92:36
+     90|     );
+     91|
+     92|     expect(valueOf('Responsável')).toBe('Sem responsável');
+       |                                    ^
+     93|     expect(valueOf('Prazo')).toBe('—');
+     94|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

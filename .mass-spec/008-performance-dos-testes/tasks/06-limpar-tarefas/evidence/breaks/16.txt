@@ -1,0 +1,50 @@
+# Quebra 16
+
+diff --git a/apps/web/src/features/tasks/task-due.tsx b/apps/web/src/features/tasks/task-due.tsx
+index 1d8fa31b..9eaa8c62 100644
+--- a/apps/web/src/features/tasks/task-due.tsx
++++ b/apps/web/src/features/tasks/task-due.tsx
+@@ -13,7 +13,7 @@ export function TaskDue({
+   now: Date;
+ }) {
+   const { dueAt } = task;
+-  if (!dueAt) return <span className="text-muted-foreground">—</span>;
++  if (!dueAt) return <span className="text-muted-foreground"></span>;
+   if (!isOverdue(task, now)) {
+     return <time dateTime={dueAt}>{formatDue(dueAt)}</time>;
+   }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/detail/task-summary.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/detail/task-summary.spec.tsx (8 tests | 1 failed) 121ms
+   ❯ TaskSummaryView (8)
+     × shows what the task does not have 9ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:12:33
+   Duration  804ms (environment 47%, import 28%, tests 17%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/detail/task-summary.spec.tsx > TaskSummaryView > shows what the task does not have
+AssertionError: expected '' to be '—' // Object.is equality
+
+- Expected
++ Received
+
+- —
+
+ ❯ src/features/tasks/detail/task-summary.spec.tsx:93:30
+     91|
+     92|     expect(valueOf('Responsável')).toBe('Sem responsável');
+     93|     expect(valueOf('Prazo')).toBe('—');
+       |                              ^
+     94|   });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

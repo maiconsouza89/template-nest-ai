@@ -1,0 +1,51 @@
+# Quebra 30
+
+diff --git a/apps/web/src/features/tasks/list/task-list-query.ts b/apps/web/src/features/tasks/list/task-list-query.ts
+index 85826ab5..df12f7fe 100644
+--- a/apps/web/src/features/tasks/list/task-list-query.ts
++++ b/apps/web/src/features/tasks/list/task-list-query.ts
+@@ -54,7 +54,7 @@ export function taskListQueryOf(query: Awaited<SearchParams>): TaskListQuery {
+   // The same name many times is none of them.
+   const q = single(query.q)?.trim().slice(0, MAX_SEARCH);
+   return {
+-    status: TASK_STATUSES.find((known) => known === query.status),
++    status: query.status as TaskStatus,
+     q: q || undefined,
+     sort: TASK_SORTS.find((known) => known === query.sort) ?? DEFAULT_TASK_SORT,
+   };
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-query.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/list/task-list-query.spec.ts (18 tests | 1 failed) 11ms
+   ❯ taskListQueryOf (14)
+     × drops a status that does not exist, empty or many times 4ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  03:12:54
+   Duration  170ms (transform 53%, tests 19%, import 18%, worker 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/list/task-list-query.spec.ts > taskListQueryOf > drops a status that does not exist, empty or many times
+AssertionError: expected 'xyz' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"xyz"
+
+ ❯ src/features/tasks/list/task-list-query.spec.ts:21:50
+     19|   it('drops a status that does not exist, empty or many times', () => {
+     20|     for (const status of ['xyz', 'DOING', '', ['todo', 'done'], ['todo…
+     21|       expect(taskListQueryOf({ status }).status).toBeUndefined();
+       |                                                  ^
+     22|     }
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
