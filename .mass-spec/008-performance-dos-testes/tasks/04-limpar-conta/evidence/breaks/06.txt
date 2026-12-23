@@ -1,0 +1,94 @@
+Regra: outra recusa da API fica no diálogo: o alerta
+Quebra em apps/web/src/features/account/deletion/delete-account.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/delete-account.tsx b/apps/web/src/features/account/deletion/delete-account.tsx
+index 8cad1809..d5f8563a 100644
+--- a/apps/web/src/features/account/deletion/delete-account.tsx
++++ b/apps/web/src/features/account/deletion/delete-account.tsx
+@@ -68,7 +68,7 @@ function DeleteAccountForm({
+     <form action={formAction} className="contents">
+       <AccountDialogError
+         title="Não foi possível excluir a conta"
+-        state={state}
++        state={{}}
+       />
+       {blocking ? (
+         <SoleOwnerAlert organizations={blocking} />
+
+$ pnpm exec vitest run src/features/account/deletion/delete-account.spec.tsx -t 'keeps another refusal'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/deletion/delete-account.spec.tsx (5 tests | 1 failed | 4 skipped) 153ms
+   ❯ DeleteAccount (5)
+     × keeps another refusal in the dialog, open to try again 151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/deletion/delete-account.spec.tsx > DeleteAccount > keeps another refusal in the dialog, open to try again
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Excluir a sua conta?":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------group:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Mostrar senha":
+  ...
+
+  Name "Voltar":
+  ...
+
+  Name "Excluir conta":
+  ...
+
+  --------------------------------------------------button:
+
+  Name "Fechar":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/deletion/delete-account.spec.tsx:91:34
+     89|     await confirm(dialog);
+     90|
+     91|     const alert = within(dialog).getByRole('alert');
+       |                                  ^
+     92|     expect(alert.textContent).toContain('Não foi possível excluir a co…
+     93|     expect(alert.textContent).toContain('Algo deu errado. Tente de nov…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:15:04
+   Duration  1.08s (environment 44%, import 31%, tests 16%, transform 9%, worker 1%)

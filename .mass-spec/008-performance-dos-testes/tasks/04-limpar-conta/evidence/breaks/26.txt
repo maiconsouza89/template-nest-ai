@@ -1,0 +1,62 @@
+Regra: a Zona de perigo se marca como a aba atual
+Quebra em apps/web/src/app/(app)/account/danger/page.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/app/(app)/account/danger/page.tsx b/apps/web/src/app/(app)/account/danger/page.tsx
+index 8d3e0bd9..4fa274d5 100644
+--- a/apps/web/src/app/(app)/account/danger/page.tsx
++++ b/apps/web/src/app/(app)/account/danger/page.tsx
+@@ -10,7 +10,7 @@ export default function AccountDangerZonePage({
+   searchParams,
+ }: PageProps<'/account/danger'>) {
+   return (
+-    <AccountTab tab="danger" searchParams={searchParams}>
++    <AccountTab tab="security" searchParams={searchParams}>
+       {() => <AccountDanger />}
+     </AccountTab>
+   );
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g 'tells to turn JavaScript on' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 2 tests using 1 worker
+
+(node:1265879) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Segurança tells to turn JavaScript on (884ms)
+  ✘  2 [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on (5.3s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator:  getByRole('navigation', { name: 'Seções da conta' }).getByRole('link', { name: 'Segurança', exact: true })
+    Expected: not have attribute
+    Received: have attribute
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "not toHaveAttribute" getByRole('navigation', { name: 'Seções da conta' }).getByRole('link', { name: 'Segurança', exact: true }) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Seções da conta' }).getByRole('link', { name: 'Segurança', exact: true })
+        14 × locator resolved to <a aria-current="page" href="/account/security" class="inline-flex h-11 shrink-0 items-center justify-center rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:h-9 aria-[current=page]:border-primary aria-[current=page]:text-foreground">Segurança</a>
+           - unexpected value "attribute present"
+
+
+      56 |       await expect(tab(page, each)).toHaveAttribute('aria-current', 'page');
+      57 |     } else {
+    > 58 |       await expect(tab(page, each)).not.toHaveAttribute('aria-current');
+         |                                         ^
+      59 |     }
+      60 |   }
+      61 | }
+        at expectCurrentTab (apps/web/test/e2e/account-profile.e2e-spec.ts:58:41)
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:200:7
+
+    Error Context: test-results/account-profile.e2e-spec.t-c2d94-tells-to-turn-JavaScript-on-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-c2d94-tells-to-turn-JavaScript-on-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:192:5 › without JavaScript › Zona de perigo tells to turn JavaScript on
+  1 passed (8.3s)

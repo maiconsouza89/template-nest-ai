@@ -1,0 +1,52 @@
+Regra: o 503 da API tem a sua mensagem no diálogo
+Quebra em apps/web/src/components/image-upload/image-kind.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/components/image-upload/image-kind.ts b/apps/web/src/components/image-upload/image-kind.ts
+index b4082538..8316fed2 100644
+--- a/apps/web/src/components/image-upload/image-kind.ts
++++ b/apps/web/src/components/image-upload/image-kind.ts
+@@ -28,6 +28,4 @@ export const INITIAL_IMAGE_UPLOAD_STATE: ImageUploadState = {};
+  */
+ export const IMAGE_PROBLEMS = {
+   invalid_image: 'Use uma imagem JPEG, PNG ou WebP.',
+-  storage_unavailable:
+-    'Não foi possível salvar a imagem agora. Tente de novo em instantes.',
+ };
+
+$ pnpm exec vitest run src/features/account/profile/photo-actions.spec.ts -t CA-36   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/profile/photo-actions.spec.ts (9 tests | 1 failed | 8 skipped) 108ms
+   ❯ the actions of the photo (9)
+     ❯ uploadPhotoAction (6)
+       × CA-36: tells the 503 of the API in the dialog 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/profile/photo-actions.spec.ts > the actions of the photo > uploadPhotoAction > CA-36: tells the 503 of the API in the dialog
+AssertionError: expected { Object (error) } to deeply equal { Object (error) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Não foi possível salvar a imagem agora. Tente de novo em instantes.",
++   "error": "Algo deu errado. Tente de novo.",
+  }
+
+ ❯ src/features/account/profile/photo-actions.spec.ts:63:58
+     61|         await fake.drive('POST', '/__uploads/next', { status });
+     62|
+     63|         expect(await uploadPhotoAction({}, imageForm())).toEqual({ err…
+       |                                                          ^
+     64|         expect(redirect).not.toHaveBeenCalled();
+     65|       },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  03:15:10
+   Duration  589ms (import 39%, tests 29%, transform 28%, worker 4%)

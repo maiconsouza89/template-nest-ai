@@ -1,0 +1,51 @@
+Regra: outra recusa da API fica no diálogo: a ação
+Quebra em apps/web/src/features/account/deletion/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/actions.ts b/apps/web/src/features/account/deletion/actions.ts
+index bf85c17d..5ccee1bf 100644
+--- a/apps/web/src/features/account/deletion/actions.ts
++++ b/apps/web/src/features/account/deletion/actions.ts
+@@ -52,5 +52,5 @@ export async function deleteAccountAction(
+     const blocking = preview.ok ? preview.data.blockingOrganizations : [];
+     if (blocking.length > 0) return { blockingOrganizations: blocking };
+   }
+-  return { formError: problemMessage(answer.problem) };
++  return {};
+ }
+
+$ pnpm exec vitest run src/features/account/deletion/actions.spec.ts -t 'keeps another refusal'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/deletion/actions.spec.ts (7 tests | 1 failed | 6 skipped) 45ms
+   ❯ deleteAccountAction (7)
+     × keeps another refusal in the dialog 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/deletion/actions.spec.ts > deleteAccountAction > keeps another refusal in the dialog
+AssertionError: expected {} to deeply equal { Object (formError) }
+
+- Expected
++ Received
+
+- {
+-   "formError": "Algo deu errado. Tente de novo.",
+- }
++ {}
+
+ ❯ src/features/account/deletion/actions.spec.ts:113:36
+    111|     fake.setState('offline');
+    112|
+    113|     expect(await submit(PASSWORD)).toEqual({ formError: GENERIC_ERROR …
+       |                                    ^
+    114|   });
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  03:15:04
+   Duration  261ms (import 43%, transform 28%, tests 26%, worker 3%)

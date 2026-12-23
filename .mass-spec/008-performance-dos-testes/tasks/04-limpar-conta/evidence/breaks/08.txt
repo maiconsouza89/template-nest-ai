@@ -1,0 +1,52 @@
+Regra: a exclusão chega à API, que manda o email
+Quebra em apps/web/src/features/account/deletion/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/actions.ts b/apps/web/src/features/account/deletion/actions.ts
+index bf85c17d..c4aae1da 100644
+--- a/apps/web/src/features/account/deletion/actions.ts
++++ b/apps/web/src/features/account/deletion/actions.ts
+@@ -36,7 +36,9 @@ export async function deleteAccountAction(
+ 
+   const api = await getAuthenticatedApi();
+   if (!api) redirect(loginPath(page));
+-  const answer = await deleteAccount(api, { password });
++  const answer = { ok: true, status: 204 } as Awaited<
++    ReturnType<typeof deleteAccount>
++  >;
+   if (answer.status === 401) await endRefusedSession(page);
+   if (answer.ok) {
+     await deleteSession();
+
+$ pnpm exec playwright test test/e2e/account-danger.e2e-spec.ts -g CA-37 --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1254780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/account-danger.e2e-spec.ts:93:1 › CA-37 (005-conta-redesign): deletes the account through the web (1.4s)
+
+
+  1) [chromium] › test/e2e/account-danger.e2e-spec.ts:93:1 › CA-37 (005-conta-redesign): deletes the account through the web
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      108 |   await expect(visibleText(page, DELETED)).toBeVisible();
+      109 |   expect(await sessionCookie(context)).toBeUndefined();
+    > 110 |   expect(await hasAccount(ANA)).toBe(false);
+          |                                 ^
+      111 |   expect(await emailsTo(ANA, 'account-deleted')).toHaveLength(1);
+      112 |   expect(
+      113 |     (await readAuth()).memberships.filter(
+        at apps/web/test/e2e/account-danger.e2e-spec.ts:110:33
+
+    Error Context: test-results/account-danger.e2e-spec.ts-d4c04-the-account-through-the-web-chromium/error-context.md
+
+    Error Context: test-results/account-danger.e2e-spec.ts-d4c04-the-account-through-the-web-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-danger.e2e-spec.ts:93:1 › CA-37 (005-conta-redesign): deletes the account through the web

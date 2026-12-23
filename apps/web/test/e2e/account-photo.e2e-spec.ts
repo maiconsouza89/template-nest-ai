@@ -3,7 +3,6 @@ import {
   accountMenu,
   ANA,
   avatarButton,
-  BIA,
   chooseImageFrom,
   field,
   imageLine,
@@ -20,7 +19,6 @@ import {
   signIn,
   signInWithoutJavaScript,
   storeTheme,
-  unverifyEmail,
   violationsOf,
   visibleText,
 } from './support';
@@ -35,9 +33,6 @@ test.beforeEach(async () => {
 });
 
 test.afterAll(() => setApiState('ok'));
-
-const NOTE = 'JPEG, PNG ou WebP, até 10 MB.';
-const REFUSED = 'Use uma imagem JPEG, PNG ou WebP de até 10 MB.';
 
 // The block of the photo, in the header of the area: the avatar with its
 // button, and the line under the name.
@@ -106,29 +101,6 @@ test('CA-31: Salvar shows "Salvando…", disabled, until the answer', async ({
   await expect(visibleText(page, 'Foto salva')).toBeVisible();
 });
 
-test('CA-32: with a photo, "Alterar foto", described by the note, opens "Trocar foto" and "Remover"', async ({
-  page,
-}) => {
-  await signIn(page);
-  await page.goto('/account');
-  // Without a photo: "Enviar foto", with no menu.
-  await expect(avatarButton(page, 'Enviar foto')).toBeVisible();
-  await expect(avatarButton(page, 'Alterar foto')).toHaveCount(0);
-
-  await setPhoto(ANA, imageUrl('ana'));
-  await page.reload();
-
-  await expect(avatarButton(page, 'Alterar foto')).toHaveAccessibleDescription(
-    NOTE,
-  );
-  await expect(avatarButton(page, 'Enviar foto')).toHaveCount(0);
-  const menu = await openAvatarMenu(page, 'Alterar foto');
-  await expect(menu.getByRole('menuitem')).toHaveText([
-    'Trocar foto',
-    'Remover',
-  ]);
-});
-
 test('CA-33: removes the photo, with no confirmation', async ({ page }) => {
   await setPhoto(ANA, imageUrl('ana'));
   await signIn(page);
@@ -145,75 +117,21 @@ test('CA-33: removes the photo, with no confirmation', async ({ page }) => {
   await expect(avatarButton(page, 'Enviar foto')).toBeVisible();
 });
 
-test('CA-34: a GIF, or a JPEG of 11 MB, is refused in the line under the name, and no dialog opens', async ({
-  page,
-}) => {
-  await signIn(page);
-  await page.goto('/account');
-  await expect(avatarButton(page, 'Enviar foto')).toHaveAccessibleDescription(
-    NOTE,
+test('CA-35: the 422 of the API stays in the dialog', async ({ page }) => {
+  await openCrop(page);
+  await setNextUpload({ status: 422 });
+
+  await dialogButton(page, 'Salvar').click();
+
+  await expect(cropDialog(page).getByRole('alert')).toContainText(
+    'Não foi possível salvar a foto',
   );
-
-  await chooseImageFrom(page, 'Enviar foto', {
-    name: 'foto.gif',
-    mimeType: 'image/gif',
-    buffer: Buffer.from('GIF89a'),
-  });
-
-  await expect(imageLine(page)).toHaveText(REFUSED);
-  await expect(cropDialog(page)).toHaveCount(0);
-
-  await page.reload();
-  await chooseImageFrom(page, 'Enviar foto', {
-    name: 'foto.jpg',
-    mimeType: 'image/jpeg',
-    buffer: Buffer.alloc(11 * 1024 * 1024),
-  });
-
-  await expect(imageLine(page)).toHaveText(REFUSED);
-  await expect(cropDialog(page)).toHaveCount(0);
-});
-
-for (const [id, status, message] of [
-  ['CA-35', 422, 'Use uma imagem JPEG, PNG ou WebP.'],
-  [
-    'CA-36',
-    503,
-    'Não foi possível salvar a imagem agora. Tente de novo em instantes.',
-  ],
-] as const) {
-  test(`${id}: the ${status} of the API stays in the dialog`, async ({
-    page,
-  }) => {
-    await openCrop(page);
-    await setNextUpload({ status });
-
-    await dialogButton(page, 'Salvar').click();
-
-    await expect(cropDialog(page).getByRole('alert')).toContainText(
-      'Não foi possível salvar a foto',
-    );
-    await expect(cropDialog(page).getByRole('alert')).toContainText(message);
-    await expect(cropDialog(page)).toBeVisible();
-    await expect(dialogButton(page, 'Salvar')).toBeEnabled();
-    await expectInitials(page, 'AS');
-  });
-}
-
-test('CA-37: an account without its email verified sees the notice, and no button', async ({
-  page,
-}) => {
-  await nameAccount(BIA, 'Bia Lima');
-  await unverifyEmail(BIA);
-  await signIn(page, BIA);
-  await page.goto('/account');
-
-  await expectInitials(page, 'BL');
-  await expect(imageLine(page)).toHaveText(
-    'Verifique o seu email para enviar uma foto',
+  await expect(cropDialog(page).getByRole('alert')).toContainText(
+    'Use uma imagem JPEG, PNG ou WebP.',
   );
-  await expect(avatarButton(page, 'Enviar foto')).toHaveCount(0);
-  await expect(block(page).getByRole('button')).toHaveCount(0);
+  await expect(cropDialog(page)).toBeVisible();
+  await expect(dialogButton(page, 'Salvar')).toBeEnabled();
+  await expectInitials(page, 'AS');
 });
 
 test('CA-38: the crop of a wide photo, at the smallest zoom, covers the round frame', async ({

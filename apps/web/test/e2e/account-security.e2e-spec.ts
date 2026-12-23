@@ -1,15 +1,8 @@
-import {
-  type Browser,
-  expect,
-  type Locator,
-  type Page,
-  test,
-} from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   ANA,
   clickUntilVisible,
   emailsTo,
-  endSessionBehind,
   field,
   fieldError,
   fillLogin,
@@ -19,7 +12,6 @@ import {
   openOtherSession,
   type OtherSessionOptions,
   readSessions,
-  requestsTo,
   resetAuth,
   sessionCookie,
   setApiState,
@@ -66,18 +58,11 @@ const endButton = (row: Locator) =>
 const endOthersButton = (page: Page) =>
   main(page).getByRole('button', { name: 'Encerrar as outras', exact: true });
 
-/** Fills the form of the password and submits it. */
-async function fillPasswordForm(
-  page: Page,
-  {
-    current = 'senha-da-ana-123',
-    next = NEW_PASSWORD,
-    confirmed = next,
-  }: { current?: string; next?: string; confirmed?: string } = {},
-) {
+/** Fills the form of the password, with `current` as the current one, and submits it. */
+async function fillPasswordForm(page: Page, current = 'senha-da-ana-123') {
   await currentPassword(page).fill(current);
-  await newPassword(page).fill(next);
-  await confirmation(page).fill(confirmed);
+  await newPassword(page).fill(NEW_PASSWORD);
+  await confirmation(page).fill(NEW_PASSWORD);
   await changePassword(page).click();
 }
 
@@ -113,13 +98,6 @@ async function openSecurity(
   ).toBeVisible();
 }
 
-/** A browser of its own, signed in as ana. Its page. */
-async function anotherBrowser(browser: Browser): Promise<Page> {
-  const other = await (await browser.newContext()).newPage();
-  await signIn(other);
-  return other;
-}
-
 test('CA-31 (005-conta-redesign): changes the password through the web', async ({
   page,
   context,
@@ -150,7 +128,7 @@ test('CA-32 (005-conta-redesign): the wrong current password on the web', async 
 }) => {
   await openSecurity(page);
 
-  await fillPasswordForm(page, { current: 'nao-e-a-senha-da-ana' });
+  await fillPasswordForm(page, 'nao-e-a-senha-da-ana');
 
   await expect(fieldError(page, 'Senha atual')).toHaveText(
     'Senha atual incorreta',
@@ -214,98 +192,7 @@ test('CA-35 (005-conta-redesign): ends the other sessions through the web', asyn
   await expect(sessionRows(page)).toContainText('Esta sessão');
 });
 
-test.describe('the form of the password', () => {
-  test('a different confirmation does not call the API', async ({ page }) => {
-    await openSecurity(page);
-
-    await fillPasswordForm(page, { confirmed: `${NEW_PASSWORD}-outra` });
-
-    await expect(fieldError(page, 'Confirmar nova senha')).toHaveText(
-      'As senhas não conferem',
-    );
-    await expect(formAlert(page)).toContainText(
-      'Corrija os campos para alterar a senha',
-    );
-    expect(await requestsTo('/api/v1/users/me/password')).toEqual([]);
-  });
-
-  test('a new password of 11 characters is too short', async ({ page }) => {
-    await openSecurity(page);
-
-    await fillPasswordForm(page, { next: 'a'.repeat(11) });
-
-    await expect(fieldError(page, 'Nova senha')).toHaveText(
-      'Use pelo menos 12 caracteres',
-    );
-    expect(await requestsTo('/api/v1/users/me/password')).toEqual([]);
-  });
-
-  test('the empty fields ask to be filled', async ({ page }) => {
-    await openSecurity(page);
-
-    await changePassword(page).click();
-
-    await expect(fieldError(page, 'Senha atual')).toHaveText(
-      'Informe a senha atual',
-    );
-    await expect(fieldError(page, 'Nova senha')).toHaveText(
-      'Crie uma senha nova',
-    );
-    await expect(fieldError(page, 'Confirmar nova senha')).toHaveText(
-      'Confirme a senha nova',
-    );
-    expect(await requestsTo('/api/v1/users/me/password')).toEqual([]);
-  });
-});
-
 test.describe('the sessions', () => {
-  test('a session without a browser or a system is an unknown device', async ({
-    page,
-  }) => {
-    await openSecurity(page, { browser: 'Chrome' });
-
-    const row = sessionRows(page).nth(1);
-    await expect(row).toContainText('Dispositivo desconhecido');
-    await expect(row).not.toContainText('Chrome');
-
-    const dialog = await openEndSessionDialog(page, 'Dispositivo desconhecido');
-    await expect(dialog).toBeVisible();
-  });
-
-  test('a session that ended before the confirmation tells it ended', async ({
-    page,
-  }) => {
-    await signIn(page);
-    const { token } = await openOtherSession(ANA, CHROME_ON_WINDOWS);
-    await page.goto(SECURITY);
-
-    const dialog = await openEndSessionDialog(page, 'Chrome no Windows');
-    await endSessionBehind(token);
-    await dialog.getByRole('button', { name: 'Encerrar sessão' }).click();
-
-    await expect(visibleText(page, ENDED)).toBeVisible();
-    await expect(sessionRows(page)).toHaveCount(1);
-  });
-
-  test('the browser of the session ended goes to the login on its next page', async ({
-    page,
-    browser,
-  }) => {
-    const other = await anotherBrowser(browser);
-    await openSecurity(page);
-    await expect(sessionRows(page)).toHaveCount(2);
-
-    const row = sessionRows(page).nth(1);
-    await expect(row).toContainText('Dispositivo desconhecido');
-    const dialog = await openEndSessionDialog(page, 'Dispositivo desconhecido');
-    await dialog.getByRole('button', { name: 'Encerrar sessão' }).click();
-    await expect(visibleText(page, ENDED)).toBeVisible();
-
-    await other.goto('/account');
-    await expect(other).toHaveURL(/\/login/);
-    await other.context().close();
-  });
-
   test('the user agent of the browser reaches the API', async ({ page }) => {
     await signInWithForm(page);
     const userAgent = await page.evaluate(() => navigator.userAgent);

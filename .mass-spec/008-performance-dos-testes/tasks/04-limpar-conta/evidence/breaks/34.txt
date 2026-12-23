@@ -1,0 +1,44 @@
+Regra: os campos vazios são pedidos, sem chamar a API: a ação
+Quebra em apps/web/src/features/account/password/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/password/actions.ts b/apps/web/src/features/account/password/actions.ts
+index 06592a50..f1edfa1e 100644
+--- a/apps/web/src/features/account/password/actions.ts
++++ b/apps/web/src/features/account/password/actions.ts
+@@ -23,7 +23,7 @@ import {
+   type ChangePasswordFormState,
+ } from './change-password-form-state';
+ 
+-const required = (message: string) => z.string(message).min(1, message);
++const required = (message: string) => z.string(message);
+ 
+ // Only what stops a call that cannot work: the rules of the new password
+ // are the API's. That both are the same is the only rule of the web: the
+
+$ pnpm exec vitest run src/features/account/password/actions.spec.ts -t 'asks for the empty fields'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/password/actions.spec.ts (7 tests | 1 failed | 6 skipped) 30ms
+   ❯ changePasswordAction (7)
+     × asks for the empty fields without calling the API 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/password/actions.spec.ts > changePasswordAction > asks for the empty fields without calling the API
+Error: NEXT_REDIRECT
+ ❯ src/features/account/password/actions.spec.ts:25:20
+     23|
+     24| // As Next: the redirect ends the action.
+     25| const REDIRECTED = new Error('NEXT_REDIRECT');
+       |                    ^
+     26|
+     27| const NEW_PASSWORD = 'uma-senha-nova-da-ana';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  03:15:33
+   Duration  337ms (import 48%, transform 35%, tests 15%, worker 3%)

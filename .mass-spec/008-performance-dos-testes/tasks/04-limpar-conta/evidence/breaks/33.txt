@@ -1,0 +1,54 @@
+Regra: os campos vazios são pedidos, sem envio: o formulário
+Quebra em apps/web/src/features/account/password/change-password-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/password/change-password-form.tsx b/apps/web/src/features/account/password/change-password-form.tsx
+index 3a390d7b..c2751dee 100644
+--- a/apps/web/src/features/account/password/change-password-form.tsx
++++ b/apps/web/src/features/account/password/change-password-form.tsx
+@@ -44,7 +44,6 @@ export function ChangePasswordForm() {
+     <SettingsCard title="Senha">
+       <form
+         action={formAction}
+-        onSubmit={handleSubmit}
+         noValidate
+         className="contents"
+       >
+
+$ pnpm exec vitest run src/features/account/password/change-password-form.spec.tsx -t 'asks for the empty fields'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/password/change-password-form.spec.tsx (2 tests | 1 failed | 1 skipped) 102ms
+   ❯ ChangePasswordForm (2)
+     × asks for the empty fields, without sending them 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/password/change-password-form.spec.tsx > ChangePasswordForm > asks for the empty fields, without sending them
+AssertionError: expected [] to deeply equal [ 'Informe a senha atual', …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "Informe a senha atual",
+-   "Crie uma senha nova",
+-   "Confirme a senha nova",
+- ]
++ []
+
+ ❯ src/features/account/password/change-password-form.spec.tsx:46:68
+     44|
+     45|   it('asks for the empty fields, without sending them', async () => {
+     46|     expect(await submit({ current: '', next: '', confirmed: '' })).toE…
+       |                                                                    ^
+     47|       'Informe a senha atual',
+     48|       'Crie uma senha nova',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  03:22:16
+   Duration  784ms (environment 48%, import 30%, tests 15%, transform 7%, worker 1%)

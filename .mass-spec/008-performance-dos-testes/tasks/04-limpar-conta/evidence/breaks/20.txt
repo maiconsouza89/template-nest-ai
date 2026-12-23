@@ -1,0 +1,57 @@
+Regra: a aba mostra a data de criação da conta que a API deu
+Quebra em apps/web/src/app/(app)/account/page.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/app/(app)/account/page.tsx b/apps/web/src/app/(app)/account/page.tsx
+index 4cfc176e..d160cf58 100644
+--- a/apps/web/src/app/(app)/account/page.tsx
++++ b/apps/web/src/app/(app)/account/page.tsx
+@@ -27,7 +27,7 @@ export default function AccountProfilePage({
+     >
+       {(user) => (
+         <AccountProfile
+-          createdAt={user.createdAt}
++          createdAt="2020-01-01T12:00:00.000Z"
+           nameForm={
+             // A new name is a new form: the field and Save start from it.
+             <ProfileForm key={user.name} name={user.name} email={user.email} />
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g 'shows the area, and saves' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ [WebServer] node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1261408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name (6.9s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Conta criada em 01/12/2026', { exact: true }).visible()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Conta criada em 01/12/2026', { exact: true }).visible() with timeout 5000ms
+      - waiting for getByText('Conta criada em 01/12/2026', { exact: true }).visible()
+
+
+      173 |     await expectCurrentTab(page, 'Perfil');
+      174 |     await expect(field(page, 'Email')).toHaveValue(ANA);
+    > 175 |     await expect(visibleText(page, 'Conta criada em 01/12/2026')).toBeVisible();
+          |                                                                   ^
+      176 |     // The tab has no dialog: its form works.
+      177 |     await expect(page.getByText(NO_SCRIPT)).toHaveCount(0);
+      178 |     // Enabled: without JavaScript nothing would enable it.
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:175:67
+
+    Error Context: test-results/account-profile.e2e-spec.t-016b4-the-area-and-saves-the-name-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-016b4-the-area-and-saves-the-name-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:166:3 › without JavaScript › shows the area, and saves the name

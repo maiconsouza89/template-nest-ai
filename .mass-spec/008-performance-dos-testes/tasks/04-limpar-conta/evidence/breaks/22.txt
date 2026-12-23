@@ -1,0 +1,50 @@
+Regra: o nome vazio é pedido no campo e no alerta, e nada é enviado
+Quebra em apps/web/src/features/account/profile/profile-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/profile-form.tsx b/apps/web/src/features/account/profile/profile-form.tsx
+index 044fc1d5..71f53dc6 100644
+--- a/apps/web/src/features/account/profile/profile-form.tsx
++++ b/apps/web/src/features/account/profile/profile-form.tsx
+@@ -58,7 +58,6 @@ export function ProfileForm({
+       <SettingsCard title="Nome">
+         <form
+           action={formAction}
+-          onSubmit={handleSubmit}
+           noValidate
+           className="contents"
+         >
+
+$ pnpm exec vitest run src/features/account/profile/profile-form.spec.tsx -t 'asks for an empty name'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/profile-form.spec.tsx (4 tests | 1 failed | 3 skipped) 94ms
+   ❯ ProfileForm (4)
+     × asks for an empty name in the field and in the alert, and sends nothing 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/profile-form.spec.tsx > ProfileForm > asks for an empty name in the field and in the alert, and sends nothing
+AssertionError: expected undefined to be 'Informe o seu nome' // Object.is equality
+
+- Expected:
+"Informe o seu nome"
+
++ Received:
+undefined
+
+ ❯ src/features/account/profile/profile-form.spec.tsx:43:7
+     41|     expect(
+     42|       container.querySelector('[data-slot="field-error"]')?.textConten…
+     43|     ).toBe('Informe o seu nome');
+       |       ^
+     44|     expect(screen.getByRole('link').textContent).toBe(
+     45|       'Nome: Informe o seu nome',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  03:21:51
+   Duration  811ms (environment 48%, import 31%, tests 13%, transform 7%, worker 1%)

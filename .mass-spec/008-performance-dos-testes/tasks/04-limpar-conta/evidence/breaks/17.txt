@@ -1,0 +1,77 @@
+Regra: só um admin do sistema tem o selo do papel
+Quebra em apps/web/src/features/account/account-header.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/account-header.tsx b/apps/web/src/features/account/account-header.tsx
+index 6cf343b9..35fd26af 100644
+--- a/apps/web/src/features/account/account-header.tsx
++++ b/apps/web/src/features/account/account-header.tsx
+@@ -33,7 +33,7 @@ export function AccountHeader({
+         >
+           {personName(user)}
+         </span>
+-        {user.role === 'admin' && (
++        {user.role !== 'admin' && (
+           <Badge variant="outline">Administrador do sistema</Badge>
+         )}
+       </span>
+
+$ pnpm exec vitest run src/features/account/account-header.spec.tsx -t 'CA-28|no role of a user'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/account-header.spec.tsx (6 tests | 2 failed | 4 skipped) 145ms
+   ❯ AccountHeader (6)
+     × shows the name, the email and the avatar, and no role of a user 119ms
+     × CA-28 (005-conta-redesign): marks an admin of the system 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/account-header.spec.tsx > AccountHeader > shows the name, the email and the avatar, and no role of a user
+AssertionError: expected <span data-slot="badge" …(2)></span> to be null
+
+- Expected:
+null
+
++ Received:
+<span
+  class="group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"
+  data-slot="badge"
+  data-variant="outline"
+>
+  Administrador do sistema
+</span>
+
+ ❯ src/features/account/account-header.spec.tsx:30:60
+     28|     expect(screen.getByText('ana@example.com')).toBeDefined();
+     29|     expect(screen.getByText('AS')).toBeDefined();
+     30|     expect(screen.queryByText('Administrador do sistema')).toBeNull();
+       |                                                            ^
+     31|     expect(screen.queryByText('Usuário')).toBeNull();
+     32|     expect(screen.queryByText('Email não verificado')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/account/account-header.spec.tsx > AccountHeader > CA-28 (005-conta-redesign): marks an admin of the system
+TestingLibraryElementError: Unable to find an element with the text: Administrador do sistema. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/account-header.spec.tsx:66:19
+     64|     renderHeader({ ...ANA, role: 'admin' });
+     65|
+     66|     expect(screen.getByText('Administrador do sistema')).toBeDefined();
+       |                   ^
+     67|   });
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  03:15:19
+   Duration  1.17s (environment 62%, tests 15%, import 14%, transform 8%, worker 1%)

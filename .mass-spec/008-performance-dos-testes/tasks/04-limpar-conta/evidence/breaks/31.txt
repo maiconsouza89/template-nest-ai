@@ -1,0 +1,44 @@
+Regra: a confirmação diferente não chama a API
+Quebra em apps/web/src/features/account/password/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/password/actions.ts b/apps/web/src/features/account/password/actions.ts
+index 06592a50..ec5296cf 100644
+--- a/apps/web/src/features/account/password/actions.ts
++++ b/apps/web/src/features/account/password/actions.ts
+@@ -36,7 +36,7 @@ const changePasswordSchema = z
+       CHANGE_PASSWORD_MESSAGES.newPasswordConfirmation.missing,
+     ),
+   })
+-  .refine((form) => form.newPassword === form.newPasswordConfirmation, {
++  .refine((form) => form.newPassword !== '', {
+     path: ['newPasswordConfirmation'],
+     message: CHANGE_PASSWORD_MESSAGES.newPasswordConfirmation.invalid,
+   });
+
+$ pnpm exec vitest run src/features/account/password/actions.spec.ts -t 'different confirmation'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/password/actions.spec.ts (7 tests | 1 failed | 6 skipped) 34ms
+   ❯ changePasswordAction (7)
+     × refuses a different confirmation without calling the API 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/password/actions.spec.ts > changePasswordAction > refuses a different confirmation without calling the API
+Error: NEXT_REDIRECT
+ ❯ src/features/account/password/actions.spec.ts:25:20
+     23|
+     24| // As Next: the redirect ends the action.
+     25| const REDIRECTED = new Error('NEXT_REDIRECT');
+       |                    ^
+     26|
+     27| const NEW_PASSWORD = 'uma-senha-nova-da-ana';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  03:15:30
+   Duration  352ms (import 44%, transform 36%, tests 17%, worker 3%)

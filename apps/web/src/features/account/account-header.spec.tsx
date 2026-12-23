@@ -60,7 +60,7 @@ describe('AccountHeader', () => {
     expect(screen.getByText('AN')).toBeDefined();
   });
 
-  it('marks an admin of the system', () => {
+  it('CA-28 (005-conta-redesign): marks an admin of the system', () => {
     renderHeader({ ...ANA, role: 'admin' });
 
     expect(screen.getByText('Administrador do sistema')).toBeDefined();

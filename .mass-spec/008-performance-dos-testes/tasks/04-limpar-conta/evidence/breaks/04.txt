@@ -1,0 +1,112 @@
+Regra: o diálogo mostra as organizações que bloqueiam e segura o botão
+Quebra em apps/web/src/features/account/deletion/delete-account.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/delete-account.tsx b/apps/web/src/features/account/deletion/delete-account.tsx
+index 8cad1809..eac61804 100644
+--- a/apps/web/src/features/account/deletion/delete-account.tsx
++++ b/apps/web/src/features/account/deletion/delete-account.tsx
+@@ -63,7 +63,7 @@ function DeleteAccountForm({
+   );
+   const fieldId = useId();
+   // Only given with one at least.
+-  const blocking = state.blockingOrganizations;
++  const blocking = undefined as typeof state.blockingOrganizations;
+   return (
+     <form action={formAction} className="contents">
+       <AccountDialogError
+
+$ pnpm exec vitest run src/features/account/deletion/delete-account.spec.tsx -t 'shows the organizations that block'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/deletion/delete-account.spec.tsx (5 tests | 1 failed | 4 skipped) 155ms
+   ❯ DeleteAccount (5)
+     × shows the organizations that block it since the page opened, and holds "Excluir conta" 153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/deletion/delete-account.spec.tsx > DeleteAccount > shows the organizations that block it since the page opened, and holds "Excluir conta"
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Excluir a sua conta?":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  list:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  button:
+
+  Name "Mostrar senha":
+  ...
+
+  Name "Voltar":
+  ...
+
+  Name "Excluir conta":
+  ...
+
+  --------------------------------------------------button:
+
+  Name "Fechar":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/account/deletion/delete-account.spec.tsx:72:27
+     70|     await confirm(dialog);
+     71|
+     72|     expect(within(dialog).getByRole('alert').textContent).toContain(
+       |                           ^
+     73|       'Você é o único proprietário destas organizações.',
+     74|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:15:02
+   Duration  1.31s (environment 51%, import 27%, tests 14%, transform 8%)

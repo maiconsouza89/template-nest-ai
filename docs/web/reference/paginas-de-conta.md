@@ -475,23 +475,24 @@ O que cada código quer dizer em cada fluxo fica num mapa, passado a [`problemMe
 | A mensagem de cada código | `src/features/auth/login/login-problems.spec.ts`, `src/features/auth/register/register-problems.spec.ts` e `src/features/auth/link-request-problems.spec.ts` |
 | O token recusado de um link (`isRefusedLinkToken()`) | `src/features/auth/link-request-problems.spec.ts` |
 | O cabeçalho da área: o nome, "Sem nome", o email e os selos "Email não verificado" e "Administrador do sistema" | `src/features/account/account-header.spec.tsx` |
+| As abas da área: o caminho de cada uma e a marcada | `src/features/account/account-tabs.spec.tsx` |
 | O aviso de cada aba | `src/features/account/account-notice.spec.tsx` |
-| A aba Perfil: a view, a ação e a chamada | `src/features/account/profile/account-profile.spec.tsx`, `actions.spec.ts` e `rename-account.api.spec.ts`, na mesma pasta |
-| A foto: as ações e as chamadas | `src/features/account/profile/photo-actions.spec.ts`, `upload-photo.api.spec.ts` e `remove-photo.api.spec.ts` |
+| A aba Perfil: a view, o formulário, a ação e a chamada | `src/features/account/profile/account-profile.spec.tsx`, `profile-form.spec.tsx`, `actions.spec.ts` e `rename-account.api.spec.ts`, na mesma pasta |
+| A foto: o botão com e sem foto, a conta sem email verificado, as ações e as chamadas | `src/features/account/profile/account-photo.spec.tsx`, `photo-actions.spec.ts`, `upload-photo.api.spec.ts` e `remove-photo.api.spec.ts` |
 | O botão da foto e do logo, o menu e o arquivo que o navegador aceita | `src/components/image-upload/image-upload-block.spec.tsx` e `image-file.spec.ts` |
-| A foto no navegador: o envio pelo diálogo de recorte, "Salvando…", trocar e remover, o arquivo recusado no bloco, o 422 e o 503 no diálogo, a conta sem email verificado, a foto larga cobrindo a moldura, sem JavaScript, e o axe nos dois temas | `test/e2e/account-photo.e2e-spec.ts` |
+| A foto no navegador: o envio pelo diálogo de recorte, "Salvando…", remover, o 422 no diálogo, a foto larga cobrindo a moldura, sem JavaScript, e o axe nos dois temas | `test/e2e/account-photo.e2e-spec.ts` |
 | A foto e o logo nos avatares: as letras quando a imagem não carrega, a aba Membros e a lista, o texto alternativo vazio, o menu lateral e os cabeçalhos | `test/e2e/avatars.e2e-spec.ts` |
 | O axe nas abas Perfil e Geral e nos dois diálogos de recorte | `test/e2e/upload-a11y.e2e-spec.ts` |
-| A troca de senha: a ação e a chamada | `src/features/account/password/actions.spec.ts` e `change-password.api.spec.ts` |
+| A troca de senha: o formulário, a ação e a chamada | `src/features/account/password/change-password-form.spec.tsx`, `actions.spec.ts` e `change-password.api.spec.ts` |
 | As sessões: o nome, o último acesso e a data, as ações e as chamadas | `src/features/account/sessions/session.spec.ts`, `actions.spec.ts` e os `*.api.spec.ts` da pasta |
-| A exclusão: a ação, as chamadas e o alerta do único proprietário | `src/features/account/deletion/actions.spec.ts`, os `*.api.spec.ts` da pasta e `sole-owner-alert.spec.tsx` |
+| A exclusão: o diálogo com e sem organizações, a recusa e o 409 dentro dele, a ação, as chamadas e o alerta do único proprietário | `src/features/account/deletion/delete-account.spec.tsx`, `actions.spec.ts`, os `*.api.spec.ts` da pasta e `sole-owner-alert.spec.tsx` |
 | O aviso do login, inclusive "Sua conta foi excluída" | `src/features/auth/login/login-notice.spec.tsx` |
-| A aba Perfil no navegador: as abas, salvar o nome, a conta sem nome, o papel no sistema e o alerta de email | `test/e2e/account-profile.e2e-spec.ts` |
+| A aba Perfil no navegador: as abas, salvar o nome, o nome só de espaços, o alerta de email, o login que volta à aba, sem JavaScript, o celular, e o axe nos dois temas | `test/e2e/account-profile.e2e-spec.ts` |
 | As abas sublinhadas, os cards da aba Segurança, a Zona de perigo numa caixa só e a foto pelo botão do avatar, com o menu de trocar e remover | `test/e2e/organization-account-layout.e2e-spec.ts` |
 | Os alvos de 44px no celular | `test/e2e/mobile-targets.e2e-spec.ts` |
 | Os avisos da área em toast, a recarga e sem JavaScript | `test/e2e/toasts.e2e-spec.ts` |
 | A aba Segurança no navegador: a troca de senha, as sessões, os dois diálogos, sem JavaScript, e o axe nos dois temas | `test/e2e/account-security.e2e-spec.ts` |
-| A aba Zona de perigo no navegador: o bloqueio, a exclusão com e sem organizações, a senha errada, o 409 dentro do diálogo, e o axe nos dois temas, também com o ponteiro sobre **Excluir conta** | `test/e2e/account-danger.e2e-spec.ts` |
+| A aba Zona de perigo no navegador: o bloqueio, a exclusão, a senha errada, sem JavaScript, o celular, e o axe nos dois temas, também com o ponteiro sobre **Excluir conta** | `test/e2e/account-danger.e2e-spec.ts` |
 | A acessibilidade da área da conta e dos dois cadastros, de ponta a ponta | `test/e2e/account-a11y.e2e-spec.ts` |
 | `/register`, `/register/invitation`, `/verify-email`, `/forgot-password`, `/reset-password` e `/accept-invitation` nas listas do proxy | `src/lib/session/route-access.spec.ts` |
 | O cadastro, a confirmação e o reenvio no navegador, contra a [API falsa](testes.md#api-falsa), e a acessibilidade das páginas | `test/e2e/sign-up.e2e-spec.ts` |

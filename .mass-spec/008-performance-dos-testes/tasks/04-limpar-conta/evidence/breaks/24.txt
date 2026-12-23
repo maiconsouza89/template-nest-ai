@@ -1,0 +1,50 @@
+Regra: o campo do nome para em 100 caracteres
+Quebra em apps/web/src/features/account/profile/profile-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/profile-form.tsx b/apps/web/src/features/account/profile/profile-form.tsx
+index 044fc1d5..33cc9c1b 100644
+--- a/apps/web/src/features/account/profile/profile-form.tsx
++++ b/apps/web/src/features/account/profile/profile-form.tsx
+@@ -79,7 +79,6 @@ export function ProfileForm({
+ 
+               <FormField
+                 {...fieldProps('name')}
+-                {...ACCOUNT_NAME_LIMITS}
+                 autoComplete="name"
+                 defaultValue={state.values.name}
+                 ref={field}
+
+$ pnpm exec vitest run src/features/account/profile/profile-form.spec.tsx -t 'stops the name'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/profile-form.spec.tsx (4 tests | 1 failed | 3 skipped) 54ms
+   ❯ ProfileForm (4)
+     × stops the name at the 100 characters of the API 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/profile-form.spec.tsx > ProfileForm > stops the name at the 100 characters of the API
+AssertionError: expected -1 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ -1
+
+ ❯ src/features/account/profile/profile-form.spec.tsx:54:35
+     52|     renderForm(null);
+     53|
+     54|     expect(nameField().maxLength).toBe(100);
+       |                                   ^
+     55|   });
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  03:15:26
+   Duration  1.31s (environment 58%, import 27%, transform 10%, tests 5%)

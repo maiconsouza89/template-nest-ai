@@ -1,0 +1,51 @@
+Regra: o email é só para ler
+Quebra em apps/web/src/features/account/profile/profile-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/profile-form.tsx b/apps/web/src/features/account/profile/profile-form.tsx
+index 044fc1d5..3fdd2418 100644
+--- a/apps/web/src/features/account/profile/profile-form.tsx
++++ b/apps/web/src/features/account/profile/profile-form.tsx
+@@ -109,8 +109,6 @@ export function ProfileForm({
+             type="email"
+             value={email}
+             description="Ainda não é possível trocar o email."
+-            disabled
+-            readOnly
+           />
+         </SettingsCardContent>
+       </SettingsCard>
+
+$ pnpm exec vitest run src/features/account/profile/profile-form.spec.tsx -t 'email only to read'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/profile-form.spec.tsx (4 tests | 1 failed | 3 skipped) 122ms
+   ❯ ProfileForm (4)
+     × shows the email only to read 118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/profile-form.spec.tsx > ProfileForm > shows the email only to read
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/account/profile/profile-form.spec.tsx:62:28
+     60|     const email = fieldOf('Email');
+     61|     expect(email.value).toBe('ana@example.com');
+     62|     expect(email.disabled).toBe(true);
+       |                            ^
+     63|     expect(
+     64|       screen.getByText('Ainda não é possível trocar o email.'),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  03:15:21
+   Duration  1.29s (environment 48%, import 29%, transform 12%, tests 11%, worker 1%)
