@@ -1,10 +1,12 @@
 {
   "task": "07-limpar-autenticacao",
-  "status": "fixing",
+  "status": "verified",
   "round": 2,
   "commits": {
-    "1": "81d9eb8d7cdd49782c919097a3997141ea57498d"
+    "1": "81d9eb8d7cdd49782c919097a3997141ea57498d",
+    "2": "331fd730ae8ae2e10ec97629b6f5ddab0fbc21ed"
   },
   "proposals": [],
-  "last_return": "Commit 81d9eb8d: CA-21, seis actions.spec.ts novos (login, logout, os dois cadastros, redefinição de senha, verificação de email, os três passos dos primeiros passos), describe com CA-21; oito specs de formulário novos; código de produção igual. CA-20: área de 155 para 100 e2e, suíte do web de 514 para 459; 59 quebras, toda prova de removed.md vista falhar; nenhuma leitura do axe saiu. Cinco funções saíram do support.ts: as quatro previstas e refuseNextLogin. Checks passam (web e2e 459, API 309; test web 1410, API 223; int 108). Sem ganho local mensurável: suíte do web com 3 workers 277 s antes, 291 s depois (ruído); os testes retirados valiam cerca de 33 s de worker. Desvios: a quebra 60-e2e edita apps/web/next.config.ts, onde a regra mora; 'asks to wait after too many links' ficou como o erro do formulário de esqueci a senha; o passo Primeira tarefa segue sem erro no e2e. Nit aberto: mocks repetidos nos seis specs. Leu todos os itens. Passo 9 (CA-22) é do orquestrador."
+  "last_return": "Rodada 2, commit 331fd730: achado 1 (CA-20) resolvido com o caso 'keeps the name after a refusal of the API' em invitation-register-form.spec.tsx (falha sem o defaultValue, evidence/breaks/56.txt; removed.md e inventory.md atualizados). Achado 2 (CA-21): quatro casos em onboarding/steps/actions.spec.ts (404 ao renomear, 404 ao convidar, 400 de um email, 401 no POST da tarefa); cada um falhou com a sua quebra, saídas não guardadas em evidence/. Código de produção igual. Checks passam (web test 1416, e2e 459; API 223/309; int 108). Desvio: o 401 vem da API falsa com a sessão revogada depois da leitura da organização. Ajustou uma linha em testes.md e uma em paginas-de-conta.md.",
+  "accepted_by": "Q-07-003"
 }
