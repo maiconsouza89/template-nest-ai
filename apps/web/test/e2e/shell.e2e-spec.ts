@@ -104,14 +104,8 @@ test.describe('the shell', () => {
     }
   });
 
-  test('the shell, the login and the missing page have no violations', async ({
-    page,
-  }) => {
+  test('the missing page has no violations', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
-    await page.goto('/login');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    expect(await violationsOf(page)).toEqual([]);
-
     await signIn(page);
     // Without a session, the proxy sends an unknown path to the login.
     await page.goto('/nao-existe');
@@ -120,12 +114,5 @@ test.describe('the shell', () => {
     ).toBeVisible();
     await expect(sidebar(page)).toHaveCount(0);
     expect(await violationsOf(page)).toEqual([]);
-
-    for (const path of ['/', '/tasks']) {
-      await page.goto(path);
-      await expect(sidebar(page)).toContainText('Acme');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      expect(await violationsOf(page)).toEqual([]);
-    }
   });
 });

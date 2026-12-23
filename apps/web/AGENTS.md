@@ -57,6 +57,7 @@ As skills do Nest (`nestjs-*`), também em `.claude/skills/`, não valem aqui.
 - Nada no topo de um módulo lê o ambiente: `loadEnv()`, `createApiClient()` e `getRequestApi()` só são chamados dentro de função. O `next build` carrega os módulos das páginas sem as variáveis.
 - O cliente da API não usa `client.use()`: o middleware do openapi-fetch chama `Math.random()` e quebra a pré-renderização.
 - Depois de mudar uma rota ou um schema da API, rode `pnpm generate` e commite os dois arquivos gerados.
+- Antes de escrever um teste, leia em `docs/web/reference/testes.md` a seção O que vai em cada camada: ela diz o que fica no e2e e o que vai para o Vitest.
 - Uma rota nova é um `page.tsx` em `src/app/`, e a lógica dela fica em `src/features/`. `src/app/` só tem os arquivos especiais do Next.
 - Os imports vão num sentido só: `app` → `features` → `components` e `lib`. Uma feature não importa outra. O `pnpm lint` reprova o contrário.
 

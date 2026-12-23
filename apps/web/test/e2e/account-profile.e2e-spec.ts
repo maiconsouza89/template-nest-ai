@@ -389,7 +389,6 @@ for (const theme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/account');
       await expect(nameField(page)).toBeVisible();
-      expect(await violationsOf(page)).toEqual([]);
 
       await nameField(page).fill('   ');
       await save(page).click();

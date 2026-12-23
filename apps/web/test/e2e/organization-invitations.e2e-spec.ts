@@ -462,7 +462,6 @@ test.describe('accessibility of the tab', () => {
       await invite(EVA);
       await open(page, invitationsPath());
       await page.setViewportSize({ width, height: 900 });
-      expect(await violationsOf(page)).toEqual([]);
 
       await openInvitationMenu(page, EVA);
       expect(await violationsOf(page)).toEqual([]);

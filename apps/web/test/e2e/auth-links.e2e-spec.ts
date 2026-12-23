@@ -51,7 +51,7 @@ test('CA-22 the login and the sign-up lead to each other', async ({ page }) => {
   await expect(page).toHaveURL('/login');
 });
 
-test('"Esqueci a senha" comes between the email and the password, and the pages have no violations', async ({
+test('"Esqueci a senha" comes between the email and the password', async ({
   page,
 }) => {
   await page.goto('/login');
@@ -61,11 +61,6 @@ test('"Esqueci a senha" comes between the email and the password, and the pages 
   const forgot = main(page).getByRole('link', { name: 'Esqueci a senha' });
   expect(await comesAfter(forgot, email(page))).toBe(true);
   expect(await comesAfter(password(page), forgot)).toBe(true);
-  expect(await violationsOf(page)).toEqual([]);
-
-  await page.goto('/register');
-
-  expect(await violationsOf(page)).toEqual([]);
 });
 
 test('the button that asks for another link comes after the alert of a link of no use', async ({

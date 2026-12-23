@@ -333,7 +333,7 @@ O layout de `(app)/` monta o `NoticeToaster`, a região dos toasts, uma vez, for
 | A saudação do Início, com e sem o email | `src/features/home/home-greeting-view.spec.tsx` |
 | As opções da paleta, o filtro, os atalhos, a paleta no Vitest e a lista de atalhos | `src/features/command-palette/palette-items.spec.ts`, `shortcut-keys.spec.ts`, `command-palette.spec.tsx` e `shortcuts-dialog.spec.tsx` |
 | A região dos toasts e o fechar sobre o foco | `src/components/feedback/notice-toaster.spec.tsx` |
-| O shell nas páginas com sessão, a seção marcada, o destino de **Organização**, as páginas fora do shell e o axe | `test/e2e/shell.e2e-spec.ts` |
+| O shell nas páginas com sessão, a seção marcada, o destino de **Organização**, as páginas fora do shell e o axe na página não encontrada | `test/e2e/shell.e2e-spec.ts` |
 | O painel separado da moldura, nos dois temas, o breadcrumb de cada página, o título longo e a largura do formulário | `test/e2e/shell-layout.e2e-spec.ts` |
 | Recolher pelo botão e pelo atalho, e o estado lembrado em todo quadro de três recargas, com a rede lenta | `test/e2e/shell-collapse.e2e-spec.ts` |
 | A barra e o painel do celular | `test/e2e/shell-mobile.e2e-spec.ts` |

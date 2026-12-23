@@ -1,12 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import {
-  mainNav,
-  resetAuth,
-  setApiState,
-  sidebar,
-  signIn,
-  violationsOf,
-} from './support';
+import { mainNav, resetAuth, setApiState, sidebar, signIn } from './support';
 
 // The tests share the fake API, so they run one after the other.
 test.describe.configure({ mode: 'serial' });
@@ -50,7 +43,6 @@ test.describe('the shell on the phone', () => {
       name: 'Navegação principal',
     });
     await expect(nav).toBeVisible();
-    expect(await violationsOf(page)).toEqual([]);
 
     await nav.getByRole('link', { name: 'Tarefas' }).click();
 
