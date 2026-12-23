@@ -63,7 +63,7 @@
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/05-limpar-organizacoes",
       "branch": "task/008-performance-dos-testes/05-limpar-organizacoes",
       "base": "7f4cdfaa7ee77ee21d511b099bd43dc602d31651",
-      "merged": false
+      "merged": true
     },
     "06-limpar-tarefas": {
       "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/06-limpar-tarefas",
@@ -80,8 +80,7 @@
   },
   "next": [
     {
-      "task": "05-limpar-organizacoes",
-      "do": "Fazer o merge de task/008-performance-dos-testes/05-limpar-organizacoes em spec/008-performance-dos-testes seguindo o plano de integração do breakdown.md; depois python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --task 05-limpar-organizacoes merged"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
