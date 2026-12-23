@@ -74,6 +74,12 @@
       "branch": "task/008-performance-dos-testes/06-limpar-tarefas",
       "base": "10c4ce3d64d11ce2fb211ca9d42fd608a77f48a1",
       "merged": true
+    },
+    "07-limpar-autenticacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/07-limpar-autenticacao",
+      "branch": "task/008-performance-dos-testes/07-limpar-autenticacao",
+      "base": "b9f91c75b407a9625fc399eae3fb8e6d0998d714",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -84,8 +90,7 @@
   },
   "next": [
     {
-      "task": "07-limpar-autenticacao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-limpar-autenticacao"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to plan (próxima onda)."
     }
   ]
 }
