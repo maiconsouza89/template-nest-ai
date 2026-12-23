@@ -277,6 +277,7 @@ pnpm build
 pnpm test        # unitários
 pnpm test:int    # integração da API (PostgreSQL em container; precisa de Docker)
 pnpm test:e2e    # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
+pnpm test:journey # jornadas (web, API, banco e email de verdade; precisa de Docker); existe a partir da task `08-jornadas` da spec `008-performance-dos-testes`
 ```
 
 - Um check que não puder rodar no ambiente (por exemplo, sem Docker) não se pula: diga qual e por quê, e a entrega não é reportada como pronta (`AGENTS.md`, Fluxo de entrega).

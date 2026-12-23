@@ -84,6 +84,12 @@
       "branch": "task/008-performance-dos-testes/07-limpar-autenticacao",
       "base": "b9f91c75b407a9625fc399eae3fb8e6d0998d714",
       "merged": true
+    },
+    "08-jornadas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/08-jornadas",
+      "branch": "task/008-performance-dos-testes/08-jornadas",
+      "base": "3ae30c86bcd341f68b1c86fa57bb2e8ce07d7e3f",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -94,8 +100,7 @@
   },
   "next": [
     {
-      "task": "08-jornadas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-jornadas"
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py transition --to integrate"
     }
   ]
 }
