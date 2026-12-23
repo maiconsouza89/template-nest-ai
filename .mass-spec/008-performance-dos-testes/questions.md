@@ -134,3 +134,23 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-6
 - **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
 - **Respondida em:** 2026-12-23T10:24:20Z
+
+## Q-026 · decisao · integrate
+- **Quando:** 2026-12-23T11:46:27Z
+- **Texto:** Fase integrate, documentação e changelog: nada a escrever. Cada uma das oito entregas trouxe os documentos e a entrada do changelog dela (docs/CHANGELOG.md tem as oito, de 'E2e do CI em quatro partes' a 'Três jornadas'), e pnpm lint:docs passa na branch da spec. O orquestrador acrescentou pnpm test:journey à seção Checks do .mass-spec/context.md. Ficam como pendência, sem mudança de código nesta fase: dois comentários desatualizados sobre a escolha de organização no login (task-edit.e2e-spec.ts e active-organization-switch.e2e-spec.ts), os mocks repetidos nos seis actions.spec.ts da autenticação, e o passo de instalar o navegador no CI sem prazo próprio (travou 18, 4 e 15 min em três execuções).
+
+## Q-027 · pergunta · integrate
+- **Quando:** 2026-12-23T12:55:32Z
+- **Texto:** Integração, rodada 1: CA-22 e CA-27 parciais. Pela regra da spec, as 3 primeiras tentativas do CI no código integrado (ea7e079f, execução 51313395649) deram 269, 305 e 1163 s, mediana de 305 s, 5 s acima da meta; na 3ª a instalação do navegador da parte 3/4 parou 934 s. Trocando a 3ª pela 4ª, 280 s. O resto está atendido. A integração fecha com a aceitação que o usuário já deu na Q-07-003 da task 07-limpar-autenticacao?
+- **Opções:** Aceitar como está | 5 shards | prazo no passo do navegador
+- **Recomendada:** Aceitar como está
+- **Resposta:** Aceitar como está, pela resposta do usuário na Q-07-003 (2026-12-23): 'registrar o CA-22 como atendido na borda (ruído do executor do GitHub) e seguir com 4 partes; o CA-27 usa a mesma meta e pode ficar igual'. O usuário não foi consultado de novo sobre a medida da integração; o orquestrador aplicou a resposta anterior e leva a medida de 305 s ao gate final, onde o usuário pode decidir outra coisa.
+- **Respondida em:** 2026-12-23T12:55:39Z
+- **Impacto:** spec.md, CA-22 e CA-27
+
+## Q-028 · gate · integrate
+- **Quando:** 2026-12-23T12:56:23Z
+- **Texto:** Gate final da spec 008-performance-dos-testes: report.md da spec (27 cenários; CA-22 e CA-27 parciais, 305 s de mediana contra a meta de 300 s, aceitos pela Q-07-003 e Q-027), o que revisar, pendências e lições candidatas ao context.md. Entrega em oito pull requests empilhados (#106, #109 a #115), cujo merge na main é do usuário.
+- **Gate:** final
+- **Resposta:** Aprovar como está: fecha a spec com CA-22 e CA-27 aceitos na borda. Lições: o usuário respondeu 'recomende'; o orquestrador recomendou e acrescentou ao context.md as quatro oferecidas (meta de tempo com folga, shard mais lento, rascunho por subagente, quebra temporária antes de retirar). Resposta do usuário em 2026-12-23.
+- **Respondida em:** 2026-12-23T13:02:24Z

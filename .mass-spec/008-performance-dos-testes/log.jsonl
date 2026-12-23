@@ -125,3 +125,21 @@
 {"ts": "2026-12-23T10:24:20Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-6"}
 {"ts": "2026-12-23T10:24:20Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-025"}
 {"ts": "2026-12-23T10:24:20Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 6)"}
+{"ts": "2026-12-23T10:24:21Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "08-jornadas", "commit": "3ae30c86bcd341f68b1c86fa57bb2e8ce07d7e3f", "detail": "add /home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/08-jornadas (task/008-performance-dos-testes/08-jornadas)"}
+{"ts": "2026-12-23T10:24:21Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "08-jornadas", "round": 1, "commit": "3ae30c86bcd341f68b1c86fa57bb2e8ce07d7e3f", "detail": "implement"}
+{"ts": "2026-12-23T10:48:13Z", "event": "return", "spec": "008-performance-dos-testes", "task": "08-jornadas", "round": 1, "commit": "ea7e079f7c20b3a514705085327dae57e76a9bac", "detail": "implement"}
+{"ts": "2026-12-23T11:23:54Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "08-jornadas", "detail": "Q-08-001 (decisao)"}
+{"ts": "2026-12-23T11:23:54Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "08-jornadas", "round": 1, "commit": "ea7e079f7c20b3a514705085327dae57e76a9bac", "detail": "verify"}
+{"ts": "2026-12-23T11:46:04Z", "event": "return", "spec": "008-performance-dos-testes", "task": "08-jornadas", "round": 1, "commit": "ea7e079f7c20b3a514705085327dae57e76a9bac", "detail": "verify accepted"}
+{"ts": "2026-12-23T11:46:10Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "08-jornadas", "commit": "9bb963285a2b7781a667c59d00c07ba64f1b0134", "detail": "task/008-performance-dos-testes/08-jornadas → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T11:46:11Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "08-jornadas", "detail": "remove"}
+{"ts": "2026-12-23T11:46:14Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → integrate"}
+{"ts": "2026-12-23T11:46:27Z", "event": "decision", "spec": "008-performance-dos-testes", "detail": "Q-026 (decisao)"}
+{"ts": "2026-12-23T11:46:28Z", "event": "dispatch", "spec": "008-performance-dos-testes", "task": "integration", "round": 1, "commit": "912d42310077073ee9d9424ba3e944e9fded119c", "detail": "verify"}
+{"ts": "2026-12-23T12:55:32Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-027 (pergunta)"}
+{"ts": "2026-12-23T12:55:39Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-027"}
+{"ts": "2026-12-23T12:55:39Z", "event": "return", "spec": "008-performance-dos-testes", "task": "integration", "round": 1, "commit": "912d42310077073ee9d9424ba3e944e9fded119c", "detail": "verify accepted by user Q-027"}
+{"ts": "2026-12-23T12:56:23Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-028 (gate)"}
+{"ts": "2026-12-23T13:02:24Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "final"}
+{"ts": "2026-12-23T13:02:24Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-028"}
+{"ts": "2026-12-23T13:02:24Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec integrate → done"}

@@ -1,7 +1,7 @@
 {
   "spec": "008-performance-dos-testes",
   "title": "Performance dos testes",
-  "phase": "implement",
+  "phase": "done",
   "wave": 6,
   "lean": false,
   "destination": "A",
@@ -40,6 +40,10 @@
     "wave-6": {
       "question": "Q-025",
       "at": "2026-12-23T10:24:20Z"
+    },
+    "final": {
+      "question": "Q-028",
+      "at": "2026-12-23T13:02:24Z"
     }
   },
   "tasks": {
@@ -84,6 +88,12 @@
       "branch": "task/008-performance-dos-testes/07-limpar-autenticacao",
       "base": "b9f91c75b407a9625fc399eae3fb8e6d0998d714",
       "merged": true
+    },
+    "08-jornadas": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/08-jornadas",
+      "branch": "task/008-performance-dos-testes/08-jornadas",
+      "base": "3ae30c86bcd341f68b1c86fa57bb2e8ce07d7e3f",
+      "merged": true
     }
   },
   "in_flight": [],
@@ -94,8 +104,15 @@
   },
   "next": [
     {
-      "task": "08-jornadas",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-jornadas"
+      "do": "Spec entregue. A pasta dela fica congelada."
     }
-  ]
+  ],
+  "integration": {
+    "status": "verified",
+    "round": 1,
+    "commits": {
+      "1": "912d42310077073ee9d9424ba3e944e9fded119c"
+    },
+    "accepted_by": "Q-027"
+  }
 }

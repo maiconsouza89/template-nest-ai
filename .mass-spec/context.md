@@ -14,7 +14,7 @@
 | `005-conta-redesign` | done |
 | `006-upload-redesign` | done |
 | `007-layout-moderno` | done |
-| `008-performance-dos-testes` | implement |
+| `008-performance-dos-testes` | done |
 <!-- mass-spec:specs:end -->
 
 ## Descoberta
@@ -277,6 +277,7 @@ pnpm build
 pnpm test        # unitários
 pnpm test:int    # integração da API (PostgreSQL em container; precisa de Docker)
 pnpm test:e2e    # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
+pnpm test:journey # jornadas (web, API, banco e email de verdade; precisa de Docker); existe a partir da task `08-jornadas` da spec `008-performance-dos-testes`
 ```
 
 - Um check que não puder rodar no ambiente (por exemplo, sem Docker) não se pula: diga qual e por quê, e a entrega não é reportada como pronta (`AGENTS.md`, Fluxo de entrega).
@@ -323,3 +324,7 @@ Exceção: na spec `008-performance-dos-testes`, que tem um pull request por ent
 - **Uma regra de tamanho de alvo de toque se verifica por teste de acerto, em todos os estados, antes de corrigir** (spec `007-layout-moderno`). Uma regra como "44px no celular" se mede com `elementFromPoint` em cada controle em vista, em toda página e estado: vazio, erro, aviso, papel, email não confirmado, cada menu e cada diálogo, inclusive os que abrem depois de escolher um arquivo. O resultado é uma lista única do que corrigir e do que isentar, com o motivo. Fica num e2e permanente, sem `serial`, com o mesmo script rodado no build anterior para pegar regressão no computador. Medir a caixa ou ler as classes erra o toque que vem de um `::after` e o controle composto.
 - **O que um plano deixa "para a fase `integrate`" vira uma lista conferida no fim dela** (spec `007-layout-moderno`). Antes de devolver a fase `integrate`, recolha de cada `plan.md` (Ações ⚠️ previstas e Desenho) e do Plano de integração do `breakdown.md` cada item que diz "cai na fase `integrate`" ou "se atualiza na fase `integrate`". Confira cada um no diff, inclusive o `AGENTS.md` dos apps e os ADRs, que o `/documentation-writer` não cobre por conta própria.
 - **Apagar o `.next` sem derrubar o `next dev` de quem trabalha ao lado** (spec `007-layout-moderno`). Desde o Next 16, o `next dev` escreve em `apps/web/.next/dev`. Quando há um `next dev` rodando no checkout (por exemplo, o `pnpm dev` do usuário em :3000), limpe o build com `find apps/web/.next -mindepth 1 -maxdepth 1 ! -name dev -exec rm -rf {} +`, e não com `rm -rf apps/web/.next`. Assim, a lição do `.next` restaurado do cache vale sem derrubar o servidor do usuário.
+- **Meta de tempo de CI se escreve com folga e com a regra do que não conta** (spec `008-performance-dos-testes`). A meta de 5 min ficou na borda do ruído do executor do GitHub: com o mesmo código, as medianas foram de 4 min 40 s a 5 min 15 s, e a spec só excluía a fila. Antes de fixar o número, meça o ruído em várias execuções do mesmo commit, e escreva na spec o que fazer com uma tentativa em que um passo de infraestrutura para, como a instalação do navegador.
+- **Com `--shard`, o tempo do CI é o da parte mais lenta** (spec `008-performance-dos-testes`). A parte 2/4 tinha menos testes e os arquivos mais lentos, e seguiu definindo o tempo depois de saírem 149 e2e. Antes de prometer ganho com uma limpeza, veja em que parte caem os testes retirados (`playwright test --list --shard=N/M`).
+- **Subagentes em paralelo não dividem pasta de rascunho nem portas** (spec `008-performance-dos-testes`). Na onda 4, o script de quebras de uma task foi sobrescrito pelo de outra no scratchpad comum e quebrou código na worktree errada. O plano de cada task dá a ela uma subpasta própria do scratchpad e portas próprias.
+- **Antes de retirar um teste, quebrar a regra e ver falhar a prova que fica** (spec `008-performance-dos-testes`). A quebra temporária achou um teste que passava sem conferir nada (`getByText` não acha texto dentro de `noscript`) e uma regra que ficaria sem prova. A saída de cada quebra fica em `evidence/breaks/`, e a tabela "teste retirado, regra, prova que fica" vai no corpo do pull request.
