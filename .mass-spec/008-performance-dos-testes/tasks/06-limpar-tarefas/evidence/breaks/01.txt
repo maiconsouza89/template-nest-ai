@@ -1,0 +1,71 @@
+# Quebra 01
+
+diff --git a/apps/web/src/features/tasks/create/actions.ts b/apps/web/src/features/tasks/create/actions.ts
+index 2236c891..76f1edcc 100644
+--- a/apps/web/src/features/tasks/create/actions.ts
++++ b/apps/web/src/features/tasks/create/actions.ts
+@@ -65,7 +65,7 @@ export async function createTaskAction(
+     // An empty one stays out: the task has none.
+     ...(values.description !== '' && { description: values.description }),
+     // Empty for no assignee: the task is created with none.
+-    ...(values.assigneeId !== '' && { assigneeId: values.assigneeId }),
++    
+     ...(dueAt && { dueAt }),
+   });
+   // The call itself is the real check of the session.
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 2 failed) 165ms
+   ❯ CA-19: createTaskAction (20)
+     × CA-17: sends the assignee chosen, and a day with no time as 23:59 of Brasília 19ms
+     × tells an assignee that left the organization under its field 11ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  03:23:13
+   Duration  459ms (tests 49%, import 35%, transform 14%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > CA-17: sends the assignee chosen, and a day with no time as 23:59 of Brasília
+AssertionError: expected { …(10) } to match object { assignee: { …(2) }, …(1) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "assignee": {
+-     "email": "bia@example.com",
+-     "id": "0198c0de-0000-7000-8000-000000000002",
+-   },
++   "assignee": null,
+    "dueAt": "2026-12-25T02:59:00.000Z",
+  }
+
+ ❯ src/features/tasks/create/actions.spec.ts:137:7
+    135|         dueDate: '2026-12-24',
+    136|       }),
+    137|     ).toMatchObject({
+       |       ^
+    138|       assignee: { id: bia, email: BIA },
+    139|       dueAt: '2026-12-25T02:59:00.000Z',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > tells an assignee that left the organization under its field
+Error: NEXT_REDIRECT
+ ❯ src/features/tasks/create/actions.spec.ts:30:20
+     28|
+     29| // As Next: a redirect, or ending the session, ends the action.
+     30| const REDIRECTED = new Error('NEXT_REDIRECT');
+       |                    ^
+     31| const ANA = 'ana@example.com';
+     32| const BIA = 'bia@example.com';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

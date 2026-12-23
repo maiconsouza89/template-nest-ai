@@ -1,0 +1,56 @@
+# Quebra 17
+
+diff --git a/apps/web/src/features/tasks/edit/actions.ts b/apps/web/src/features/tasks/edit/actions.ts
+index cd6ef4d6..dee5754a 100644
+--- a/apps/web/src/features/tasks/edit/actions.ts
++++ b/apps/web/src/features/tasks/edit/actions.ts
+@@ -89,7 +89,7 @@ export async function updateTaskAction(
+     // Whatever the form sent: the API refuses what is not a status.
+     status: values.status as TaskStatus,
+     // Always sent: empty is "Sem responsável", which takes it out.
+-    assigneeId: values.assigneeId === '' ? null : values.assigneeId,
++    assigneeId: values.assigneeId || undefined,
+     // An empty one stays out: a `null` is a 400.
+     ...(values.description !== '' && { description: values.description }),
+     ...(dueAt && { dueAt }),
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/edit/actions.spec.ts (20 tests | 1 failed) 155ms
+   ❯ updateTaskAction (20)
+     × CA-24: sends no assignee as null, which takes it out 13ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:12:34
+   Duration  395ms (tests 52%, import 29%, transform 17%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/edit/actions.spec.ts > updateTaskAction > CA-24: sends no assignee as null, which takes it out
+AssertionError: expected { …(4) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "email": "bia@example.com",
+  "id": "0198c0de-0000-7000-8000-000000000002",
+  "name": null,
+  "photoUrl": null,
+}
+
+ ❯ src/features/tasks/edit/actions.spec.ts:130:46
+    128|
+    129|     expect(redirect).toHaveBeenCalled();
+    130|     expect((await taskOf(task.id)).assignee).toBeNull();
+       |                                              ^
+    131|   });
+    132|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

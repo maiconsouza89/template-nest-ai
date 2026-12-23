@@ -1,0 +1,60 @@
+# Quebra 38
+
+diff --git a/apps/web/src/features/tasks/detail/task-detail.tsx b/apps/web/src/features/tasks/detail/task-detail.tsx
+index ab4ab439..3c031b5b 100644
+--- a/apps/web/src/features/tasks/detail/task-detail.tsx
++++ b/apps/web/src/features/tasks/detail/task-detail.tsx
+@@ -76,7 +76,7 @@ export async function TaskDetail({ params, children }: TaskDetailProps) {
+   if (answer.ok) return children(answer.data);
+   if (
+     answer.status === 403 &&
+-    problemCode(answer.problem) === 'email_unverified'
++    problemCode(answer.problem) === 'forbidden'
+   ) {
+     return (
+       <WithoutTask>
+
+# Prova: pnpm --filter web exec playwright test task-edit -g 'asks an account not verified to confirm its email'  (build refeito com a quebra)
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/task-edit.e2e-spec.ts:209:3 › the page of a task › asks an account not verified to confirm its email (5.7s)
+
+
+  1) [chromium] › test/e2e/task-edit.e2e-spec.ts:209:3 › the page of a task › asks an account not verified to confirm its email
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "Confirme seu email para ver as tarefas."
+    Received string:    "Recolher ou abrir o menu lateralTarefasTarefaNão foi possível carregar a tarefa. Tente de novo em instantes."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        4 × locator resolved to <main data-slot="sidebar-inset" class="relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 md:m-2 md:ml-0 md:w-auto md:rounded-[12px] md:border md:bg-shell-panel md:shadow-xs md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:ml-0.5">…</main>
+          - unexpected value "Recolher ou abrir o menu lateralTarefasCarregando…"
+        10 × locator resolved to <main data-slot="sidebar-inset" class="relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 md:m-2 md:ml-0 md:w-auto md:rounded-[12px] md:border md:bg-shell-panel md:shadow-xs md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:ml-0.5">…</main>
+           - unexpected value "Recolher ou abrir o menu lateralTarefasTarefaNão foi possível carregar a tarefa. Tente de novo em instantes."
+
+
+      216 |     await page.goto(`/tasks/${id}`);
+      217 |
+    > 218 |     await expect(main(page)).toContainText(
+          |                              ^
+      219 |       'Confirme seu email para ver as tarefas.',
+      220 |     );
+      221 |     await expect(
+        at apps/web/test/e2e/task-edit.e2e-spec.ts:218:30
+
+    Error Context: test-results/task-edit.e2e-spec.ts-the--ee5ff-rified-to-confirm-its-email-chromium/error-context.md
+
+    Error Context: test-results/task-edit.e2e-spec.ts-the--ee5ff-rified-to-confirm-its-email-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/task-edit.e2e-spec.ts:209:3 › the page of a task › asks an account not verified to confirm its email
+[WebServer] $ node scripts/prepare-standalone.mjs
+(node:1250864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

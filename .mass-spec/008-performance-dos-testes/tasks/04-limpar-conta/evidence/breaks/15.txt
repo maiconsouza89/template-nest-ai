@@ -1,0 +1,72 @@
+Regra: sem nome, o início diz só "Olá!"
+Quebra em apps/web/src/features/home/home-greeting-view.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/home/home-greeting-view.tsx b/apps/web/src/features/home/home-greeting-view.tsx
+index 3356380a..4e5e5c0e 100644
+--- a/apps/web/src/features/home/home-greeting-view.tsx
++++ b/apps/web/src/features/home/home-greeting-view.tsx
+@@ -1,7 +1,7 @@
+ /** "Olá, <the first word of `name`>!", or "Olá!" without a name. */
+ const greetingOf = (name?: string | null) => {
+   const [first] = name?.trim().split(/\s+/) ?? [];
+-  return first ? `Olá, ${first}!` : 'Olá!';
++  return first ? `Olá, ${first}!` : 'Olá, Sem!';
+ };
+ 
+ /**
+
+$ pnpm exec vitest run src/features/home/home-greeting-view.spec.tsx -t 'without a name'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/home/home-greeting-view.spec.tsx (3 tests | 1 failed | 2 skipped) 130ms
+   ❯ HomeGreetingView (3)
+     × greets an account without a name with "Olá!", with its email 121ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/home/home-greeting-view.spec.tsx > HomeGreetingView > greets an account without a name with "Olá!", with its email
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Olá!"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+  heading:
+
+  Name "Olá, Sem!":
+  ...
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  ...
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+...
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/features/home/home-greeting-view.spec.tsx:18:14
+     16|
+     17|     expect(
+     18|       screen.getByRole('heading', { level: 1, name: 'Olá!' }),
+       |              ^
+     19|     ).toBeDefined();
+     20|     expect(screen.getByText('ana@example.com')).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  03:15:16
+   Duration  1.08s (environment 67%, tests 14%, import 11%, transform 7%, worker 1%)

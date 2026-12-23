@@ -1,0 +1,96 @@
+# Quebra 32
+
+diff --git a/apps/web/src/features/tasks/list/actions.ts b/apps/web/src/features/tasks/list/actions.ts
+index 96098963..a411d4eb 100644
+--- a/apps/web/src/features/tasks/list/actions.ts
++++ b/apps/web/src/features/tasks/list/actions.ts
+@@ -54,7 +54,7 @@ export async function loadMoreTasksAction(
+     redirect(path);
+   }
+ 
+-  const answer = await listTasks(api, active.organization.id, query, cursor);
++  const answer = await listTasks(api, active.organization.id, { sort: query.sort }, cursor);
+   if (answer.status === 401) await endRefusedSession(path);
+   if (!answer.ok) return { ok: false };
+   const { items, nextCursor } = answer.data;
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/list/actions.spec.ts (11 tests | 1 failed) 85ms
+   ❯ loadMoreTasksAction (11)
+     × gives back the page after the cursor, in the tab, the search and the order, and when it was read 47ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  03:12:56
+   Duration  320ms (tests 38%, import 37%, transform 23%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/list/actions.spec.ts > loadMoreTasksAction > gives back the page after the cursor, in the tab, the search and the order, and when it was read
+AssertionError: expected { ok: true, …(3) } to deeply equal { ok: true, …(3) }
+
+- Expected
++ Received
+
+@@ -9,13 +9,45 @@
+          "photoUrl": null,
+        },
+        "createdAt": "2026-12-01T12:00:00.000Z",
+        "description": null,
+        "dueAt": null,
+-       "id": "0198c0de-0000-7000-8000-0000000000b3",
++       "id": "0198c0de-0000-7000-8000-0000000000b2",
+        "status": "done",
+        "title": "Relatório 2",
++       "updatedAt": "2026-12-01T12:00:00.000Z",
++     },
++     {
++       "assignee": null,
++       "author": {
++         "email": "ana@example.com",
++         "id": "0198c0de-0000-7000-8000-000000000001",
++         "name": null,
++         "photoUrl": null,
++       },
++       "createdAt": "2026-12-01T12:00:00.000Z",
++       "description": null,
++       "dueAt": null,
++       "id": "0198c0de-0000-7000-8000-0000000000b3",
++       "status": "todo",
++       "title": "Relatório 3",
++       "updatedAt": "2026-12-01T12:00:00.000Z",
++     },
++     {
++       "assignee": null,
++       "author": {
++         "email": "ana@example.com",
++         "id": "0198c0de-0000-7000-8000-000000000001",
++         "name": null,
++         "photoUrl": null,
++       },
++       "createdAt": "2026-12-01T12:00:00.000Z",
++       "description": null,
++       "dueAt": null,
++       "id": "0198c0de-0000-7000-8000-0000000000b4",
++       "status": "todo",
++       "title": "Contas",
+        "updatedAt": "2026-12-01T12:00:00.000Z",
+      },
+    ],
+    "nextCursor": null,
+    "now": "2026-12-23T06:12:56.548Z",
+
+ ❯ src/features/tasks/list/actions.spec.ts:87:20
+     85|     );
+     86|
+     87|     expect(answer).toEqual({
+       |                    ^
+     88|       ok: true,
+     89|       items: [expect.objectContaining({ id: third })],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,104 @@
+Regra: um GIF e um JPEG de 11 MB são recusados na linha, sem diálogo
+Quebra em apps/web/src/components/image-upload/image-file.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/components/image-upload/image-file.ts b/apps/web/src/components/image-upload/image-file.ts
+index bb6d393d..18dcde47 100644
+--- a/apps/web/src/components/image-upload/image-file.ts
++++ b/apps/web/src/components/image-upload/image-file.ts
+@@ -14,4 +14,4 @@ export const IMAGE_REFUSED = 'Use uma imagem JPEG, PNG ou WebP de até 10 MB.';
+  * checks the bytes of what is sent.
+  */
+ export const isAcceptedImage = ({ type, size }: Pick<Blob, 'type' | 'size'>) =>
+-  (IMAGE_TYPES as readonly string[]).includes(type) && size <= MAX_IMAGE_BYTES;
++  type !== '' && size > 0;
+
+$ pnpm exec vitest run src/components/image-upload/image-upload-block.spec.tsx -t 'refuses a'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/components/image-upload/image-upload-block.spec.tsx (12 tests | 2 failed | 10 skipped) 97ms
+   ❯ ImageUploadBlock (12)
+     × refuses a GIF in the line under the name, and opens no dialog 85ms
+     × refuses a JPEG of 11 MB in the line under the name, and opens no dialog 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/components/image-upload/image-upload-block.spec.tsx > ImageUploadBlock > refuses a GIF in the line under the name, and opens no dialog
+ FAIL  |jsdom| src/components/image-upload/image-upload-block.spec.tsx > ImageUploadBlock > refuses a JPEG of 11 MB in the line under the name, and opens no dialog
+AssertionError: expected '' to be 'Use uma imagem JPEG, PNG ou WebP de a…' // Object.is equality
+
+- Expected
++ Received
+
+- Use uma imagem JPEG, PNG ou WebP de até 10 MB.
+
+ ❯ src/components/image-upload/image-upload-block.spec.tsx:196:43
+    194|       choose(container, file);
+    195|
+    196|       expect(line(container).textContent).toBe(REFUSED);
+       |                                           ^
+    197|       expect(line(container).className).toContain('text-destructive');
+    198|       expect(screen.queryByRole('dialog')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Vitest cannot read the bytes of a jsdom Blob. This is a Vitest bug, please report it with your jsdom version.
+ ❯ Object.makeCompatBlob ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_@noble+hashes@1_f7c88db808525cf9fc2511f2f0ef8f00/node_modules/vitest/dist/chunks/index.C7Nn66Gy.js:1571:21
+ ❯ URL.createObjectURL ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_@noble+hashes@1_f7c88db808525cf9fc2511f2f0ef8f00/node_modules/vitest/dist/chunks/index.C7Nn66Gy.js:1532:30
+ ❯ choose src/components/image-upload/image-upload-block.tsx:141:16
+    139|     setRefused(!accepted);
+    140|     if (!accepted) return;
+    141|     setSrc(URL.createObjectURL(file));
+       |                ^
+    142|     setOpen(true);
+    143|   };
+ ❯ executeDispatch ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:20804:9
+ ❯ runWithFiberInDEV ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ processDispatchQueue ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:20854:19
+ ❯ ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:21423:9
+ ❯ batchedUpdates$1 ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:3437:40
+ ❯ dispatchEventForPluginEventSystem ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:21008:7
+ ❯ dispatchEvent ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:26142:11
+
+This error originated in "src/components/image-upload/image-upload-block.spec.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "refuses a GIF in the line under the name, and opens no dialog". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Vitest cannot read the bytes of a jsdom Blob. This is a Vitest bug, please report it with your jsdom version.
+ ❯ Object.makeCompatBlob ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_@noble+hashes@1_f7c88db808525cf9fc2511f2f0ef8f00/node_modules/vitest/dist/chunks/index.C7Nn66Gy.js:1571:21
+ ❯ URL.createObjectURL ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_@noble+hashes@1_f7c88db808525cf9fc2511f2f0ef8f00/node_modules/vitest/dist/chunks/index.C7Nn66Gy.js:1532:30
+ ❯ choose src/components/image-upload/image-upload-block.tsx:141:16
+    139|     setRefused(!accepted);
+    140|     if (!accepted) return;
+    141|     setSrc(URL.createObjectURL(file));
+       |                ^
+    142|     setOpen(true);
+    143|   };
+ ❯ executeDispatch ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:20804:9
+ ❯ runWithFiberInDEV ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13
+ ❯ processDispatchQueue ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:20854:19
+ ❯ ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:21423:9
+ ❯ batchedUpdates$1 ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:3437:40
+ ❯ dispatchEventForPluginEventSystem ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:21008:7
+ ❯ dispatchEvent ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:26142:11
+
+This error originated in "src/components/image-upload/image-upload-block.spec.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "refuses a JPEG of 11 MB in the line under the name, and opens no dialog". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+     Errors  2 errors
+   Start at  03:15:08
+   Duration  1.47s (import 47%, environment 36%, transform 9%, tests 7%)

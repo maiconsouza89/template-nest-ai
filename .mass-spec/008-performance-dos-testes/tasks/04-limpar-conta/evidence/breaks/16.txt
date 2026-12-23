@@ -1,0 +1,51 @@
+Regra: sem nome, Salvar espera por um
+Quebra em apps/web/src/features/account/profile/profile-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/profile-form.tsx b/apps/web/src/features/account/profile/profile-form.tsx
+index 044fc1d5..18ef0e59 100644
+--- a/apps/web/src/features/account/profile/profile-form.tsx
++++ b/apps/web/src/features/account/profile/profile-form.tsx
+@@ -91,7 +91,7 @@ export function ProfileForm({
+               type="submit"
+               size="lg"
+               className="w-40"
+-              disabled={pending || unchanged}
++              disabled={pending}
+             >
+               {pending && <Spinner />}
+               Salvar
+
+$ pnpm exec vitest run src/features/account/profile/profile-form.spec.tsx -t CA-26   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/profile/profile-form.spec.tsx (4 tests | 1 failed | 3 skipped) 103ms
+   ❯ ProfileForm (4)
+     × CA-26 (005-conta-redesign): is empty for an account without a name, and Salvar waits for one 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/profile/profile-form.spec.tsx > ProfileForm > CA-26 (005-conta-redesign): is empty for an account without a name, and Salvar waits for one
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/account/profile/profile-form.spec.tsx:24:29
+     22|
+     23|     expect(nameField().value).toBe('');
+     24|     expect(save().disabled).toBe(true);
+       |                             ^
+     25|
+     26|     type('Ana');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  03:15:17
+   Duration  1.40s (environment 47%, import 32%, transform 12%, tests 8%, worker 1%)

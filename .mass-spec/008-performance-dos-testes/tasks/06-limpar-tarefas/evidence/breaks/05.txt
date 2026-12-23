@@ -1,0 +1,43 @@
+# Quebra 05
+
+diff --git a/apps/web/src/features/tasks/create/actions.ts b/apps/web/src/features/tasks/create/actions.ts
+index 2236c891..b43e4fa9 100644
+--- a/apps/web/src/features/tasks/create/actions.ts
++++ b/apps/web/src/features/tasks/create/actions.ts
+@@ -43,7 +43,7 @@ export async function createTaskAction(
+   }
+   // A time with no day is not a due date either.
+   const dueAt = toDueAt(values.dueDate, values.dueTime);
+-  if ((values.dueDate !== '' || values.dueTime !== '') && !dueAt) {
++  if (values.dueDate !== '' && !dueAt) {
+     return { values, fieldErrors: { dueAt: TASK_MESSAGES.dueAt.invalid } };
+   }
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 1 failed) 163ms
+   ❯ CA-19: createTaskAction (20)
+     × refuses a time with no day, with no call 8ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:23:16
+   Duration  386ms (tests 57%, import 31%, transform 10%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > refuses a time with no day, with no call
+Error: NEXT_REDIRECT
+ ❯ src/features/tasks/create/actions.spec.ts:30:20
+     28|
+     29| // As Next: a redirect, or ending the session, ends the action.
+     30| const REDIRECTED = new Error('NEXT_REDIRECT');
+       |                    ^
+     31| const ANA = 'ana@example.com';
+     32| const BIA = 'bia@example.com';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

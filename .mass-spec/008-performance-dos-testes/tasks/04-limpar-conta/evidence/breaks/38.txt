@@ -1,0 +1,60 @@
+Regra: o navegador de uma sessão encerrada vai ao login na página seguinte
+Quebra em apps/web/src/lib/session/current-user.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/lib/session/current-user.ts b/apps/web/src/lib/session/current-user.ts
+index ff10be6c..479c4a64 100644
+--- a/apps/web/src/lib/session/current-user.ts
++++ b/apps/web/src/lib/session/current-user.ts
+@@ -60,5 +60,6 @@ export async function getCurrentUser(next: string): Promise<CurrentUser> {
+   if (!token) redirect(loginPath(next));
+ 
+   const user = await fetchUser(token);
+-  return user ?? redirect(endSessionPath(next));
++  void endSessionPath;
++  return user ?? redirect('/health');
+ }
+
+$ pnpm exec playwright test test/e2e/session.e2e-spec.ts -g 'sends a closed page to the login' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1273886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie (6.0s)
+
+
+  1) [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3940/login?next=%2Faccount"
+    Received: "http://localhost:3940/health"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        - locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+        - unexpected value "http://localhost:3940/account"
+        - waiting for "http://localhost:3940/health" navigation to finish...
+        - navigated to "http://localhost:3940/health"
+        13 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+           - unexpected value "http://localhost:3940/health"
+
+
+      77 |   await page.goto('/account');
+      78 |
+    > 79 |   await expect(page).toHaveURL('/login?next=%2Faccount');
+         |                      ^
+      80 |   expect(await sessionCookie(context)).toBeUndefined();
+      81 |   await fillLogin(page, ANA);
+      82 |   await expect(page).toHaveURL('/account');
+        at apps/web/test/e2e/session.e2e-spec.ts:79:22
+
+    Error Context: test-results/session.e2e-spec.ts-a-sess-be1df--login-and-drops-the-cookie-chromium/error-context.md
+
+    Error Context: test-results/session.e2e-spec.ts-a-sess-be1df--login-and-drops-the-cookie-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/session.e2e-spec.ts:69:1 › a session the API ended sends a closed page to the login, and drops the cookie

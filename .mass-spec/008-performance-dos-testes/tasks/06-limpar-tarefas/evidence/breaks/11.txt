@@ -1,0 +1,48 @@
+# Quebra 11
+
+diff --git a/apps/web/src/components/feedback/notice-toast.tsx b/apps/web/src/components/feedback/notice-toast.tsx
+index ab4b953e..b01df436 100644
+--- a/apps/web/src/components/feedback/notice-toast.tsx
++++ b/apps/web/src/components/feedback/notice-toast.tsx
+@@ -30,7 +30,7 @@ export function NoticeToast({
+     // Mode, or the cached page of a step back in the history.
+     if (!url.searchParams.has('notice')) return;
+     // The role is on the text: the items of the Sonner have none.
+-    toast.success(<span role="status">{message}</span>);
++    toast.success(<span role="status" dangerouslySetInnerHTML={{ __html: message }} />);
+     // Only after the toast: the notice does not leave unseen.
+     for (const name of names.split(',')) url.searchParams.delete(name);
+     // The native API, which Next keeps in its router, without asking the
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/detail/task-notice.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/detail/task-notice.spec.tsx (15 tests | 1 failed) 53ms
+   ❯ TaskNotice (1)
+     × shows the title of the query only as text, in the toast 47ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  03:12:28
+   Duration  717ms (environment 55%, import 26%, transform 9%, tests 9%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/detail/task-notice.spec.tsx > TaskNotice > shows the title of the query only as text, in the toast
+AssertionError: expected 'Tarefa x criada' to be 'Tarefa <b>x</b> criada' // Object.is equality
+
+Expected: "Tarefa <b>x</b> criada"
+Received: "Tarefa x criada"
+
+ ❯ src/features/tasks/detail/task-notice.spec.tsx:85:32
+     83|     render(<>{vi.mocked(toast.success).mock.calls[0][0]}</>);
+     84|     const notice = screen.getByRole('status');
+     85|     expect(notice.textContent).toBe('Tarefa <b>x</b> criada');
+       |                                ^
+     86|     expect(notice.querySelector('b')).toBeNull();
+     87|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

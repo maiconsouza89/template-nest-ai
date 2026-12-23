@@ -1,0 +1,58 @@
+# Quebra 04
+
+diff --git a/apps/web/src/features/tasks/create/actions.ts b/apps/web/src/features/tasks/create/actions.ts
+index 2236c891..2475d917 100644
+--- a/apps/web/src/features/tasks/create/actions.ts
++++ b/apps/web/src/features/tasks/create/actions.ts
+@@ -63,7 +63,7 @@ export async function createTaskAction(
+     // Whatever the form sent: the API refuses what is not a status.
+     status: values.status as TaskStatus,
+     // An empty one stays out: the task has none.
+-    ...(values.description !== '' && { description: values.description }),
++    description: values.description,
+     // Empty for no assignee: the task is created with none.
+     ...(values.assigneeId !== '' && { assigneeId: values.assigneeId }),
+     ...(dueAt && { dueAt }),
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/create/actions.spec.ts
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/tasks/create/actions.spec.ts (20 tests | 1 failed) 199ms
+   ❯ CA-19: createTaskAction (20)
+     × creates a task with only the title: the empty fields stay out 19ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  03:23:16
+   Duration  518ms (tests 54%, import 31%, transform 11%, worker 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/tasks/create/actions.spec.ts > CA-19: createTaskAction > creates a task with only the title: the empty fields stay out
+AssertionError: expected { …(10) } to match object { title: 'Ligar para o cliente', …(4) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "assignee": null,
+-   "description": null,
++   "description": "",
+    "dueAt": null,
+    "status": "todo",
+    "title": "Ligar para o cliente",
+  }
+
+ ❯ src/features/tasks/create/actions.spec.ts:119:62
+    117|
+    118|   it('creates a task with only the title: the empty fields stay out', …
+    119|     expect(await created({ title: 'Ligar para o cliente' })).toMatchOb…
+       |                                                              ^
+    120|       title: 'Ligar para o cliente',
+    121|       status: 'todo',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

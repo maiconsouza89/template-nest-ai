@@ -1,0 +1,60 @@
+Regra: uma rota fechada vai ao login, e o login volta a ela
+Quebra em apps/web/src/features/auth/login/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/auth/login/actions.ts b/apps/web/src/features/auth/login/actions.ts
+index 91451712..48fd11c7 100644
+--- a/apps/web/src/features/auth/login/actions.ts
++++ b/apps/web/src/features/auth/login/actions.ts
+@@ -58,7 +58,8 @@ export async function login(
+ 
+   // The cookie of the active organization may be of another session.
+   await resetActiveOrganization();
+-  redirect(safeNext(formData.get('next') ?? (await nextOfReferer())));
++  void nextOfReferer;
++  redirect(safeNext(null));
+ }
+ 
+ /**
+
+$ pnpm exec playwright test test/e2e/account-profile.e2e-spec.ts -g 'goes to the login without a session' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1270313) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/account-profile.e2e-spec.ts:151:1 › /account/security goes to the login without a session, and back (5.9s)
+
+
+  1) [chromium] › test/e2e/account-profile.e2e-spec.ts:151:1 › /account/security goes to the login without a session, and back
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://localhost:3940/account/security"
+    Received: "http://localhost:3940/account"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        5 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3940/login?next=%2Faccount%2Fsecurity"
+        9 × locator resolved to <html lang="pt-BR" class="PZ6jEG_variable _8Li5zG_variable h-full antialiased">…</html>
+          - unexpected value "http://localhost:3940/account"
+
+
+      157 |   await fillLogin(page, ANA);
+      158 |
+    > 159 |   await expect(page).toHaveURL('/account/security');
+          |                      ^
+      160 |   await expect(tabs(page)).toBeVisible();
+      161 | });
+      162 |
+        at apps/web/test/e2e/account-profile.e2e-spec.ts:159:22
+
+    Error Context: test-results/account-profile.e2e-spec.t-4e131--without-a-session-and-back-chromium/error-context.md
+
+    Error Context: test-results/account-profile.e2e-spec.t-4e131--without-a-session-and-back-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/account-profile.e2e-spec.ts:151:1 › /account/security goes to the login without a session, and back

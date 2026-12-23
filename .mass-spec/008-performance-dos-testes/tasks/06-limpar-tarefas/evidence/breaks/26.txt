@@ -1,0 +1,48 @@
+# Quebra 26
+
+diff --git a/apps/web/src/features/tasks/edit/edit-task-form.tsx b/apps/web/src/features/tasks/edit/edit-task-form.tsx
+index b8ed8a63..218aafc6 100644
+--- a/apps/web/src/features/tasks/edit/edit-task-form.tsx
++++ b/apps/web/src/features/tasks/edit/edit-task-form.tsx
+@@ -115,7 +115,7 @@ export function EditTaskForm({
+             defaultValue={state.values.status}
+           />
+           <AssigneeSelect
+-            {...frameOf('assigneeId')}
++            name="assigneeId"
+             members={optionsOf(task, members)}
+             defaultValue={state.values.assigneeId || null}
+           />
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/edit-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx (3 tests | 1 failed) 212ms
+   ❯ EditTaskForm (3)
+     × shows the assignee refused under its field 43ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  03:12:46
+   Duration  2.89s (import 77%, environment 12%, tests 8%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx > EditTaskForm > shows the assignee refused under its field
+AssertionError: expected '#_r_s_-assigneeId' to be '#_r_12_' // Object.is equality
+
+Expected: "#_r_12_"
+Received: "#_r_s_-assigneeId"
+
+ ❯ src/features/tasks/edit/edit-task-form.spec.tsx:86:39
+     84|     });
+     85|     const assignee = screen.getByLabelText('Responsável');
+     86|     expect(link.getAttribute('href')).toBe(`#${assignee.id}`);
+       |                                       ^
+     87|     expect(
+     88|       document.getElementById(assignee.getAttribute('aria-describedby'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

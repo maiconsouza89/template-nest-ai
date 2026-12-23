@@ -1,0 +1,57 @@
+Regra: sem nome, o menu da conta diz "Sem nome", nunca o email
+Quebra em apps/web/src/features/auth/user-menu/user-menu-button.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/auth/user-menu/user-menu-button.tsx b/apps/web/src/features/auth/user-menu/user-menu-button.tsx
+index 38918424..1dcbf917 100644
+--- a/apps/web/src/features/auth/user-menu/user-menu-button.tsx
++++ b/apps/web/src/features/auth/user-menu/user-menu-button.tsx
+@@ -52,7 +52,7 @@ export function UserMenuButton({ user }: { user?: PersonAccount }) {
+                     !user.name && 'font-normal text-muted-foreground',
+                   )}
+                 >
+-                  {personName(user)}
++                  {user.name ?? user.email}
+                 </span>
+                 <span className="truncate text-[13px] text-muted-foreground">
+                   {user.email}
+
+$ pnpm exec playwright test test/e2e/home.e2e-spec.ts -g 'in gray, and the email below it, without a name' --reporter=list --retries=0   # em apps/web/, saída 1
+
+[WebServer] $ node scripts/prepare-standalone.mjs
+
+Running 1 test using 1 worker
+
+(node:1281611) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › test/e2e/home.e2e-spec.ts:141:3 › the account menu › shows "Sem nome" in gray, and the email below it, without a name (6.4s)
+
+
+  1) [chromium] › test/e2e/home.e2e-spec.ts:141:3 › the account menu › shows "Sem nome" in gray, and the email below it, without a name
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: /^Menu da conta/ }).getByText('Sem nome', { exact: true })
+    Expected pattern: /text-muted-foreground/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveClass" getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: /^Menu da conta/ }).getByText('Sem nome', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('complementary', { name: 'Menu lateral' }).getByRole('button', { name: /^Menu da conta/ }).getByText('Sem nome', { exact: true })
+
+
+      150 |       'AN',
+      151 |     );
+    > 152 |     await expect(noName).toHaveClass(/text-muted-foreground/);
+          |                          ^
+      153 |     await expectBelow(
+      154 |       noName,
+      155 |       accountMenu(page).getByText(ANA, { exact: true }),
+        at apps/web/test/e2e/home.e2e-spec.ts:152:26
+
+    Error Context: test-results/home.e2e-spec.ts-the-accou-cfc13-ail-below-it-without-a-name-chromium/error-context.md
+
+    Error Context: test-results/home.e2e-spec.ts-the-accou-cfc13-ail-below-it-without-a-name-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/home.e2e-spec.ts:141:3 › the account menu › shows "Sem nome" in gray, and the email below it, without a name

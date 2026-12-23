@@ -1,0 +1,61 @@
+Regra: a recusa da API de um nome com mais de 100 caracteres volta no campo
+Quebra em apps/web/src/features/account/profile/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/profile/actions.ts b/apps/web/src/features/account/profile/actions.ts
+index 4cba916e..90b49545 100644
+--- a/apps/web/src/features/account/profile/actions.ts
++++ b/apps/web/src/features/account/profile/actions.ts
+@@ -58,9 +58,8 @@ export async function saveProfileAction(
+       refusedMessages(PROFILE_MESSAGES),
+       PROFILE_FIELDS,
+     );
+-    return fieldErrors
+-      ? { values, fieldErrors }
+-      : { values, formError: problemMessage(answer.problem) };
++    void fieldErrors;
++    return { values, formError: problemMessage(answer.problem) };
+   }
+   redirectToAccount(PROFILE_SAVED_PATH);
+ }
+
+$ pnpm exec vitest run src/features/account/profile/actions.spec.ts -t 'refusal of the API on the field'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/profile/actions.spec.ts (6 tests | 1 failed | 5 skipped) 50ms
+   ❯ saveProfileAction (6)
+     × shows the refusal of the API on the field 43ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/profile/actions.spec.ts > saveProfileAction > shows the refusal of the API on the field
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "fieldErrors": {
+-     "name": "Use um nome de 1 a 100 caracteres",
+-   },
++   "formError": "Algo deu errado. Tente de novo.",
+    "values": {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    },
+  }
+
+ ❯ src/features/account/profile/actions.spec.ts:85:19
+     83|     );
+     84|
+     85|     expect(state).toEqual({
+       |                   ^
+     86|       values: { name },
+     87|       fieldErrors: { name: 'Use um nome de 1 a 100 caracteres' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  03:15:25
+   Duration  349ms (import 39%, transform 36%, tests 22%, worker 3%)

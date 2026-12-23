@@ -1,0 +1,83 @@
+# Quebra 35
+
+diff --git a/apps/web/src/components/identity/person.tsx b/apps/web/src/components/identity/person.tsx
+index c6401d0a..93f64861 100644
+--- a/apps/web/src/components/identity/person.tsx
++++ b/apps/web/src/components/identity/person.tsx
+@@ -42,7 +42,6 @@ export function PersonTooltipLines({ person }: { person: PersonAccount }) {
+   return (
+     <>
+       {person.name && <span>{person.name}</span>}
+-      <span>{person.email}</span>
+     </>
+   );
+ }
+
+# Prova: pnpm --filter web exec vitest run src/components/identity/person.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/components/identity/person.spec.tsx (11 tests | 3 failed) 189ms
+   ❯ Person (11)
+     × opens the whole name and email in a tooltip when the keyboard reaches them 83ms
+     × opens the whole email alone in the tooltip of a person without a name 29ms
+     × shows only the name without `email`, the email still in the tooltip 28ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+   Start at  03:12:59
+   Duration  846ms (environment 45%, tests 25%, import 22%, transform 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/components/identity/person.spec.tsx > Person > opens the whole name and email in a tooltip when the keyboard reaches them
+AssertionError: expected 'Ana Souza' to be 'Ana Souzaana@example.com' // Object.is equality
+
+Expected: "Ana Souzaana@example.com"
+Received: "Ana Souza"
+
+ ❯ src/components/identity/person.spec.tsx:66:57
+     64|     );
+     65|
+     66|     expect((await tooltipOf('Ana Souza'))?.textContent).toBe(
+       |                                                         ^
+     67|       'Ana Souzaana@example.com',
+     68|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |jsdom| src/components/identity/person.spec.tsx > Person > opens the whole email alone in the tooltip of a person without a name
+AssertionError: expected '' to be 'bia@example.com' // Object.is equality
+
+- Expected
++ Received
+
+- bia@example.com
+
+ ❯ src/components/identity/person.spec.tsx:78:56
+     76|     );
+     77|
+     78|     expect((await tooltipOf('Sem nome'))?.textContent).toBe('bia@examp…
+       |                                                        ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |jsdom| src/components/identity/person.spec.tsx > Person > shows only the name without `email`, the email still in the tooltip
+AssertionError: expected 'Ana Souza' to be 'Ana Souzaana@example.com' // Object.is equality
+
+Expected: "Ana Souzaana@example.com"
+Received: "Ana Souza"
+
+ ❯ src/components/identity/person.spec.tsx:90:57
+     88|     expect(lineOf(container, 'email')).toBeNull();
+     89|     expect(container.textContent).toBe('ASAna Souza');
+     90|     expect((await tooltipOf('Ana Souza'))?.textContent).toBe(
+       |                                                         ^
+     91|       'Ana Souzaana@example.com',
+     92|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯

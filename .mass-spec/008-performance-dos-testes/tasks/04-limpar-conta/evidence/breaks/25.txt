@@ -1,0 +1,75 @@
+Regra: cada aba leva à sua página, só a atual marcada
+Quebra em apps/web/src/features/account/account-tabs.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/account-tabs.tsx b/apps/web/src/features/account/account-tabs.tsx
+index 17e1dffd..f7c28293 100644
+--- a/apps/web/src/features/account/account-tabs.tsx
++++ b/apps/web/src/features/account/account-tabs.tsx
+@@ -20,7 +20,7 @@ export function AccountTabs({ current }: { current: AccountTabName }) {
+       tabs={tabs.map((tab) => ({
+         href: accountTabPath(tab),
+         label: ACCOUNT_TAB_LABELS[tab],
+-        current: tab === current,
++        current: tab === 'profile' || tab === current,
+       }))}
+     />
+   );
+
+$ pnpm exec vitest run src/features/account/account-tabs.spec.tsx -t 'links the three tabs'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/account-tabs.spec.tsx (3 tests | 2 failed) 74ms
+   ❯ AccountTabs (3)
+     × links the three tabs to their pages, only security marked 9ms
+     × links the three tabs to their pages, only danger marked 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/account-tabs.spec.tsx > AccountTabs > links the three tabs to their pages, only security marked
+AssertionError: expected [ 'Perfil', 'Segurança' ] to deeply equal [ 'Segurança' ]
+
+- Expected
++ Received
+
+  [
++   "Perfil",
+    "Segurança",
+  ]
+
+ ❯ src/features/account/account-tabs.spec.tsx:26:9
+     24|           .filter((link) => link.hasAttribute('aria-current'))
+     25|           .map((link) => link.textContent),
+     26|       ).toEqual([name]);
+       |         ^
+     27|     },
+     28|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |jsdom| src/features/account/account-tabs.spec.tsx > AccountTabs > links the three tabs to their pages, only danger marked
+AssertionError: expected [ 'Perfil', 'Zona de perigo' ] to deeply equal [ 'Zona de perigo' ]
+
+- Expected
++ Received
+
+  [
++   "Perfil",
+    "Zona de perigo",
+  ]
+
+ ❯ src/features/account/account-tabs.spec.tsx:26:9
+     24|           .filter((link) => link.hasAttribute('aria-current'))
+     25|           .map((link) => link.textContent),
+     26|       ).toEqual([name]);
+       |         ^
+     27|     },
+     28|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  03:15:28
+   Duration  810ms (environment 70%, import 12%, tests 11%, transform 6%, worker 1%)

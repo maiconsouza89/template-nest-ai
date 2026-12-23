@@ -10,7 +10,6 @@ import {
   resetAuth,
   setApiState,
   signIn,
-  unverifyEmail,
   violationsOf,
   visibleText,
   successToast,
@@ -32,9 +31,9 @@ const ENABLE_JAVASCRIPT =
 const confirm = (dialog: Locator) =>
   dialog.getByRole('button', { name: 'Excluir', exact: true });
 
-/** The alert of the page in sight, of the success or of the error. */
-const visibleAlert = (page: Page, role: 'status' | 'alert') =>
-  main(page).getByRole(role).filter({ visible: true });
+/** The alert of the page in sight. */
+const visibleAlert = (page: Page) =>
+  main(page).getByRole('alert').filter({ visible: true });
 
 const hasTask = async (id: string) =>
   (await readTasks()).some((task) => task.id === id);
@@ -88,9 +87,7 @@ test('tells the task no longer exists', async ({ page }) => {
 
   await confirm(dialog).click();
 
-  await expect(visibleAlert(page, 'alert')).toHaveText(
-    'A tarefa não existe mais.',
-  );
+  await expect(visibleAlert(page)).toHaveText('A tarefa não existe mais.');
   expect(new URL(page.url()).pathname).toBe('/tasks');
   expect(await violationsOf(page)).toEqual([]);
 });
@@ -121,55 +118,6 @@ test('?delete=1 opens the task to read, with no dialog', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect(await hasTask(id)).toBe(true);
-});
-
-test('asks for a verified email to delete', async ({ page }) => {
-  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
-  await unverifyEmail(ANA);
-
-  await confirm(dialog).click();
-
-  // Back to the page of the task, which asks for it too: every route of the
-  // tasks does.
-  await expect(page).toHaveURL(
-    `/tasks/${id}?notice=action-refused&problem=email_unverified`,
-  );
-  const refused = visibleAlert(page, 'alert');
-  await expect(refused).toContainText(
-    'Confirme seu email para ver as tarefas.',
-  );
-  await expect(
-    refused.getByRole('link', { name: 'Ir para a conta' }),
-  ).toHaveAttribute('href', '/account');
-  expect(await hasTask(id)).toBe(true);
-});
-
-test('shows the title of the notice as text', async ({ page }) => {
-  await signIn(page);
-
-  await page.goto('/tasks?notice=task-deleted&title=%3Cb%3Ex%3C%2Fb%3E');
-
-  const notice = successToast(page);
-  await expect(notice).toHaveText('Tarefa <b>x</b> excluída');
-  await expect(notice.locator('b')).toHaveCount(0);
-});
-
-test('the notice goes away on a chip', async ({ page }) => {
-  // Another task: without any, the list has no chips, only the first use.
-  await createTask({ title: 'Revisar contrato' });
-  const { id, dialog } = await askToDelete(page, 'Escrever o relatório');
-  await confirm(dialog).click();
-  await expect(successToast(page)).toBeVisible();
-
-  await main(page)
-    .getByRole('navigation', { name: 'Status das tarefas' })
-    .getByRole('link', { name: /^Concluída/ })
-    .click();
-
-  await expect(page).toHaveURL('/tasks?status=done');
-  // The toast stays its 5 seconds; the content has no notice.
-  await expect(visibleAlert(page, 'status')).toHaveCount(0);
-  expect(await hasTask(id)).toBe(false);
 });
 
 test.describe('without JavaScript', () => {

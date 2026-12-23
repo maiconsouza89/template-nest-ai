@@ -1,0 +1,60 @@
+# Quebra 37
+
+diff --git a/apps/web/src/features/tasks/task-page.ts b/apps/web/src/features/tasks/task-page.ts
+index 78d38c4b..ca98a5f7 100644
+--- a/apps/web/src/features/tasks/task-page.ts
++++ b/apps/web/src/features/tasks/task-page.ts
+@@ -20,7 +20,7 @@ export function taskCrumbs(label?: string): Crumb[] {
+   return label === undefined
+     ? [{ label: 'Tarefas' }]
+     : [
+-        { label: 'Tarefas', href: '/tasks', back: 'Voltar às tarefas' },
++        { label: 'Tarefas', href: '/', back: 'Voltar às tarefas' },
+         { label },
+       ];
+ }
+
+# Prova: pnpm --filter web exec playwright test task-detail-layout -g 'CA-75 on the computer, no link back'  (build refeito com a quebra)
+# Código de saída: 1
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › test/e2e/task-detail-layout.e2e-spec.ts:251:3 › the way back to the section › CA-75 on the computer, no link back: the breadcrumb is the way back (6.1s)
+
+
+  1) [chromium] › test/e2e/task-detail-layout.e2e-spec.ts:251:3 › the way back to the section › CA-75 on the computer, no link back: the breadcrumb is the way back
+
+    Error: /tasks/0198c0de-0000-7000-8000-0000000000b1
+
+    expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('main').getByRole('navigation', { name: 'Trilha de navegação' }).getByRole('link').first()
+    Expected pattern: /^\/(tasks|organizations)$/
+    Received string:  "/"
+    Timeout: 5000ms
+
+    Call log:
+      - /tasks/0198c0de-0000-7000-8000-0000000000b1 getByRole('main').getByRole('navigation', { name: 'Trilha de navegação' }).getByRole('link').first() with timeout 5000ms
+      - waiting for getByRole('main').getByRole('navigation', { name: 'Trilha de navegação' }).getByRole('link').first()
+        14 × locator resolved to <a href="/" data-slot="breadcrumb-link" class="transition-colors hover:text-foreground truncate">Tarefas</a>
+           - unexpected value "/"
+
+
+      268 |           .first(),
+      269 |         path,
+    > 270 |       ).toHaveAttribute('href', /^\/(tasks|organizations)$/);
+          |         ^
+      271 |     }
+      272 |   });
+      273 | });
+        at apps/web/test/e2e/task-detail-layout.e2e-spec.ts:270:9
+
+    Error Context: test-results/task-detail-layout.e2e-spe-70c42--breadcrumb-is-the-way-back-chromium/error-context.md
+
+    Error Context: test-results/task-detail-layout.e2e-spe-70c42--breadcrumb-is-the-way-back-chromium/error-context.md
+
+  1 failed
+    [chromium] › test/e2e/task-detail-layout.e2e-spec.ts:251:3 › the way back to the section › CA-75 on the computer, no link back: the breadcrumb is the way back
+[WebServer] $ node scripts/prepare-standalone.mjs
+(node:1247487) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

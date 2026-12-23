@@ -4,8 +4,6 @@ import {
   addMember,
   ANA,
   BIA,
-  CARLA,
-  CARLA_PASSWORD,
   createOrganization,
   dangerCard,
   emailsTo,
@@ -13,13 +11,11 @@ import {
   hasAccount,
   openDangerDialog,
   readAuth,
-  requestsTo,
   resetAuth,
   sessionCookie,
   setApiState,
   signIn,
   signInWithoutJavaScript,
-  signUpWithoutOrganization,
   storeTheme,
   violationsOf,
   violationsOnHover,
@@ -75,12 +71,6 @@ async function confirmWith(dialog: Locator, password: string) {
   await confirmButton(dialog).click();
 }
 
-/** The calls of the deletion the fake API received. */
-const deletions = async () =>
-  (await requestsTo('/api/v1/users/me')).filter(
-    ({ method }) => method === 'DELETE',
-  );
-
 /** How much the page is wider than the window: none, when it fits. */
 const overflowOf = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -118,6 +108,7 @@ test('CA-37 (005-conta-redesign): deletes the account through the web', async ({
   await expect(visibleText(page, DELETED)).toBeVisible();
   expect(await sessionCookie(context)).toBeUndefined();
   expect(await hasAccount(ANA)).toBe(false);
+  expect(await emailsTo(ANA, 'account-deleted')).toHaveLength(1);
   expect(
     (await readAuth()).memberships.filter(
       ({ organizationId }) => organizationId === solo,
@@ -141,91 +132,6 @@ test('CA-38 (005-conta-redesign): the wrong password in the dialog of the deleti
   await page.reload();
   await expect(page).toHaveURL(DANGER);
   await expect(card(page)).toBeVisible();
-});
-
-test.describe('the dialog of the deletion', () => {
-  test('an account of no organization sees no list', async ({ page }) => {
-    await signUpWithoutOrganization(page);
-    await page.goto(DANGER);
-
-    const dialog = await openDeleteDialog(page);
-
-    await expect(dialog.getByLabel('Senha', { exact: true })).toBeVisible();
-    await expect(dialog).not.toContainText(TO_DELETE);
-    await expect(dialog.getByRole('list')).toHaveCount(0);
-    await confirmWith(dialog, CARLA_PASSWORD);
-    await expect(page).toHaveURL('/login?notice=account-deleted');
-    expect(await hasAccount(CARLA)).toBe(false);
-  });
-
-  test('the empty password asks for it and does not call the API', async ({
-    page,
-  }) => {
-    await openDanger(page);
-
-    const dialog = await openDeleteDialog(page);
-    await confirmButton(dialog).click();
-
-    await expect(fieldError(page, 'Senha')).toHaveText('Informe sua senha');
-    await expect(dialog).toBeVisible();
-    expect(await deletions()).toEqual([]);
-  });
-
-  test('an organization that blocks since the page opened shows in it', async ({
-    page,
-  }) => {
-    const solo = await createOrganization('Solo', [
-      { email: ANA, role: 'owner' },
-    ]);
-    await openDanger(page);
-    const dialog = await openDeleteDialog(page);
-
-    await addMember(solo, BIA, 'member');
-    await confirmWith(dialog, ANA_PASSWORD);
-
-    await expect(dialog).toContainText(SOLE_OWNER);
-    await expect(dialog.getByRole('link', { name: 'Solo' })).toHaveAttribute(
-      'href',
-      `/organizations/${solo}/danger`,
-    );
-    await expect(dialog.getByLabel('Senha', { exact: true })).toBeVisible();
-    await expect(confirmButton(dialog)).toBeDisabled();
-    expect(await hasAccount(ANA)).toBe(true);
-  });
-
-  test('another refusal of the API stays in it', async ({ page }) => {
-    await openDanger(page);
-    const dialog = await openDeleteDialog(page);
-
-    await setApiState('offline');
-    await confirmWith(dialog, ANA_PASSWORD);
-
-    await expect(dialog).toContainText('Não foi possível excluir a conta');
-    await expect(dialog).toBeVisible();
-  });
-
-  test('opens again without the refusal nor the password', async ({ page }) => {
-    await openDanger(page);
-    const first = await openDeleteDialog(page);
-    await confirmWith(first, 'nao-e-a-senha-da-ana');
-    await expect(fieldError(page, 'Senha')).toHaveText('Senha incorreta');
-    await page.keyboard.press('Escape');
-    await expect(first).toBeHidden();
-
-    const dialog = await openDeleteDialog(page);
-
-    await expect(dialog.getByLabel('Senha', { exact: true })).toHaveValue('');
-    await expect(dialog).not.toContainText('Senha incorreta');
-  });
-
-  test('the deletion sends the email', async ({ page }) => {
-    await openDanger(page);
-
-    await confirmWith(await openDeleteDialog(page), ANA_PASSWORD);
-
-    await expect(page).toHaveURL('/login?notice=account-deleted');
-    expect(await emailsTo(ANA, 'account-deleted')).toHaveLength(1);
-  });
 });
 
 test.describe('without JavaScript', () => {

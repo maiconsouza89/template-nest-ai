@@ -1,0 +1,50 @@
+# Quebra 36
+
+diff --git a/apps/web/src/features/tasks/form/due-field.tsx b/apps/web/src/features/tasks/form/due-field.tsx
+index a77ada88..2f10b3e6 100644
+--- a/apps/web/src/features/tasks/form/due-field.tsx
++++ b/apps/web/src/features/tasks/form/due-field.tsx
+@@ -110,7 +110,7 @@ export function DueField({
+               {...control}
+               type="time"
+               name={timeName}
+-              value={time}
++              value={toDueInputs(defaultValue ?? '').time}
+               onChange={(event) => setTime(event.target.value)}
+             />
+           )}
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/form/due-field.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/form/due-field.spec.tsx (6 tests | 1 failed) 122ms
+   ❯ DueField (6)
+     × keeps the time typed through the reset of the form after a refusal 22ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:16:15
+   Duration  5.15s (import 74%, environment 21%, transform 3%, tests 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/form/due-field.spec.tsx > DueField > keeps the time typed through the reset of the form after a refusal
+AssertionError: expected '' to be '09:00' // Object.is equality
+
+- Expected
++ Received
+
+- 09:00
+
+ ❯ src/features/tasks/form/due-field.spec.tsx:65:24
+     63|     container.querySelector('form')!.reset();
+     64|
+     65|     expect(time.value).toBe('09:00');
+       |                        ^
+     66|   });
+     67|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

@@ -1,0 +1,63 @@
+# Quebra 24
+
+diff --git a/apps/web/src/lib/form/use-field-checks.ts b/apps/web/src/lib/form/use-field-checks.ts
+index abfed80e..0b5500b3 100644
+--- a/apps/web/src/lib/form/use-field-checks.ts
++++ b/apps/web/src/lib/form/use-field-checks.ts
+@@ -19,7 +19,7 @@ function checkField(
+   input: Control,
+   messages: FieldMessages,
+ ): string | undefined {
+-  if (input.validity.valueMissing) return messages.missing;
++  if (input.validity.valueMissing) return undefined;
+   // Not `validity.tooShort`: the browser only sets it for what was typed.
+   // A `<select>` has no `minLength`.
+   if ('minLength' in input && input.value.length < input.minLength) {
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/edit/edit-task-form.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx (3 tests | 1 failed) 202ms
+   ❯ EditTaskForm (3)
+     × stops an empty title in the browser, with the message under the field 35ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  03:12:42
+   Duration  2.87s (import 78%, environment 12%, tests 7%, transform 3%)
+
+stderr | src/features/tasks/edit/edit-task-form.spec.tsx > EditTaskForm > stops an empty title in the browser, with the message under the field
+A suspended resource finished loading inside a test, but the event was not wrapped in act(...).
+
+When testing, code that resolves suspended data should be wrapped into act(...):
+
+act(() => {
+  /* finish loading suspended data */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/edit/edit-task-form.spec.tsx > EditTaskForm > stops an empty title in the browser, with the message under the field
+AssertionError: expected undefined to be 'Informe o título da tarefa' // Object.is equality
+
+- Expected:
+"Informe o título da tarefa"
+
++ Received:
+undefined
+
+ ❯ src/features/tasks/edit/edit-task-form.spec.tsx:69:7
+     67|       document.getElementById(title().getAttribute('aria-describedby')…
+     68|         ?.textContent,
+     69|     ).toBe('Informe o título da tarefa');
+       |       ^
+     70|     expect(updateTaskAction).not.toHaveBeenCalled();
+     71|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

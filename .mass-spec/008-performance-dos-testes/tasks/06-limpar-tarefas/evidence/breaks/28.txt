@@ -1,0 +1,70 @@
+# Quebra 28
+
+diff --git a/apps/web/src/features/tasks/list/task-list-view.tsx b/apps/web/src/features/tasks/list/task-list-view.tsx
+index 1c8ebd09..21b27ce2 100644
+--- a/apps/web/src/features/tasks/list/task-list-view.tsx
++++ b/apps/web/src/features/tasks/list/task-list-view.tsx
+@@ -51,7 +51,6 @@ export function TaskStatusChips({
+       chips={CHIP_OPTIONS.map((option) => ({
+         href: taskListPath({
+           status: option === 'all' ? undefined : option,
+-          q,
+           sort,
+         }),
+         label: option === 'all' ? 'Todas' : statusLabel(option),
+
+# Prova: pnpm --filter web exec vitest run src/features/tasks/list/task-list-view.spec.tsx
+# Código de saída: 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/tasks/list/task-list-view.spec.tsx (27 tests | 1 failed) 504ms
+   ❯ TaskListView (27)
+     × chooses the chip of the status, and keeps the search and the order in the chips 16ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  03:12:50
+   Duration  1.42s (tests 38%, import 30%, environment 24%, transform 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/tasks/list/task-list-view.spec.tsx > TaskListView > chooses the chip of the status, and keeps the search and the order in the chips
+AssertionError: expected [ [ '/tasks?sort=due', null ], …(3) ] to deeply equal [ [ …(2) ], [ …(2) ], [ …(2) ], …(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "/tasks?q=relat&sort=due",
++     "/tasks?sort=due",
+      null,
+    ],
+    [
+-     "/tasks?status=todo&q=relat&sort=due",
++     "/tasks?status=todo&sort=due",
+      null,
+    ],
+    [
+-     "/tasks?status=doing&q=relat&sort=due",
++     "/tasks?status=doing&sort=due",
+      null,
+    ],
+    [
+-     "/tasks?status=done&q=relat&sort=due",
++     "/tasks?status=done&sort=due",
+      "page",
+    ],
+  ]
+
+ ❯ src/features/tasks/list/task-list-view.spec.tsx:290:7
+    288|         chip.getAttribute('aria-current'),
+    289|       ]),
+    290|     ).toEqual([
+       |       ^
+    291|       ['/tasks?q=relat&sort=due', null],
+    292|       ['/tasks?status=todo&q=relat&sort=due', null],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

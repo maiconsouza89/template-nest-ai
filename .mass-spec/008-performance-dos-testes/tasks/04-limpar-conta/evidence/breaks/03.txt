@@ -1,0 +1,57 @@
+Regra: o 409 traz de volta as organizações que bloqueiam
+Quebra em apps/web/src/features/account/deletion/actions.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/deletion/actions.ts b/apps/web/src/features/account/deletion/actions.ts
+index bf85c17d..59c8b4b7 100644
+--- a/apps/web/src/features/account/deletion/actions.ts
++++ b/apps/web/src/features/account/deletion/actions.ts
+@@ -50,7 +50,6 @@ export async function deleteAccountAction(
+     const preview = await readDeletionPreview(api);
+     if (preview.status === 401) await endRefusedSession(page);
+     const blocking = preview.ok ? preview.data.blockingOrganizations : [];
+-    if (blocking.length > 0) return { blockingOrganizations: blocking };
+   }
+   return { formError: problemMessage(answer.problem) };
+ }
+
+$ pnpm exec vitest run src/features/account/deletion/actions.spec.ts -t 'reads again'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/deletion/actions.spec.ts (7 tests | 1 failed | 6 skipped) 83ms
+   ❯ deleteAccountAction (7)
+     × reads again the organizations that block it, on a 409 73ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/deletion/actions.spec.ts > deleteAccountAction > reads again the organizations that block it, on a 409
+AssertionError: expected { Object (formError) } to deeply equal { blockingOrganizations: [ { …(2) } ] }
+
+- Expected
++ Received
+
+  {
+-   "blockingOrganizations": [
+-     {
+-       "id": "0198c0de-0000-7000-8000-000000000010",
+-       "name": "Acme",
+-     },
+-   ],
++   "formError": "Algo deu errado. Tente de novo.",
+  }
+
+ ❯ src/features/account/deletion/actions.spec.ts:96:36
+     94|     await fake.addMember('bia@example.com', 'member');
+     95|
+     96|     expect(await submit(PASSWORD)).toEqual({
+       |                                    ^
+     97|       blockingOrganizations: [FAKE_ORGANIZATION],
+     98|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  03:15:01
+   Duration  531ms (import 45%, transform 31%, tests 23%, worker 2%)

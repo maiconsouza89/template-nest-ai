@@ -1,0 +1,52 @@
+Regra: uma senha nova de 11 caracteres para no navegador
+Quebra em apps/web/src/features/account/password/change-password-form.tsx (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/password/change-password-form.tsx b/apps/web/src/features/account/password/change-password-form.tsx
+index 3a390d7b..0eb75026 100644
+--- a/apps/web/src/features/account/password/change-password-form.tsx
++++ b/apps/web/src/features/account/password/change-password-form.tsx
+@@ -71,7 +71,6 @@ export function ChangePasswordForm() {
+             />
+             <FormField
+               {...fieldProps('newPassword')}
+-              {...CHANGE_PASSWORD_LIMITS.newPassword}
+               type="password"
+               autoComplete="new-password"
+               description="De 12 a 128 caracteres."
+
+$ pnpm exec vitest run src/features/account/password/change-password-form.spec.tsx -t '11 characters'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |jsdom| src/features/account/password/change-password-form.spec.tsx (2 tests | 1 failed | 1 skipped) 100ms
+   ❯ ChangePasswordForm (2)
+     × stops a new password of 11 characters, without sending it 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |jsdom| src/features/account/password/change-password-form.spec.tsx > ChangePasswordForm > stops a new password of 11 characters, without sending it
+AssertionError: expected [] to deeply equal [ 'Use pelo menos 12 caracteres' ]
+
+- Expected
++ Received
+
+- [
+-   "Use pelo menos 12 caracteres",
+- ]
++ []
+
+ ❯ src/features/account/password/change-password-form.spec.tsx:39:71
+     37|     const next = 'a'.repeat(11);
+     38|
+     39|     expect(await submit({ current: CURRENT, next, confirmed: next })).…
+       |                                                                       ^
+     40|       'Use pelo menos 12 caracteres',
+     41|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  03:22:15
+   Duration  815ms (environment 48%, import 30%, tests 14%, transform 7%, worker 1%)

@@ -1,0 +1,56 @@
+Regra: a sessão encerrada termina na API
+Quebra em apps/web/src/features/account/sessions/end-session.api.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/sessions/end-session.api.ts b/apps/web/src/features/account/sessions/end-session.api.ts
+index 3682e50b..63e12f91 100644
+--- a/apps/web/src/features/account/sessions/end-session.api.ts
++++ b/apps/web/src/features/account/sessions/end-session.api.ts
+@@ -16,7 +16,7 @@ export const endSession = (
+ ): Promise<ApiAnswer<undefined>> =>
+   answerOf(
+     api.DELETE('/api/v1/users/me/sessions/{sessionId}', {
+-      params: { path: { sessionId } },
++      params: { path: { sessionId: `x${sessionId.slice(1)}` } },
+       signal: AbortSignal.timeout(TIMEOUT_MS),
+     }),
+   );
+
+$ pnpm exec vitest run src/features/account/sessions/end-session.api.spec.ts -t 'ends a session of another browser'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/sessions/end-session.api.spec.ts (4 tests | 1 failed | 3 skipped) 72ms
+   ❯ endSession (4)
+     × ends a session of another browser of the account 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/sessions/end-session.api.spec.ts > endSession > ends a session of another browser of the account
+AssertionError: expected { ok: false, status: 404, …(1) } to match object { ok: true, status: 204 }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
+-   "status": 204,
++   "ok": false,
++   "status": 404,
+  }
+
+ ❯ src/features/account/sessions/end-session.api.spec.ts:14:20
+     12|     const answer = await endSession(api, id);
+     13|
+     14|     expect(answer).toMatchObject({ ok: true, status: 204 });
+       |                    ^
+     15|     const sessions = await readSessions(api);
+     16|     expect(sessions.ok && sessions.data).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  03:15:35
+   Duration  386ms (import 39%, tests 31%, transform 27%, worker 3%)

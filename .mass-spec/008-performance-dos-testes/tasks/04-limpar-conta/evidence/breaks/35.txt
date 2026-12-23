@@ -1,0 +1,65 @@
+Regra: sem navegador ou sem sistema, é um dispositivo desconhecido
+Quebra em apps/web/src/features/account/sessions/session.ts (desfeita depois com git checkout):
+
+diff --git a/apps/web/src/features/account/sessions/session.ts b/apps/web/src/features/account/sessions/session.ts
+index 155f6018..435f2917 100644
+--- a/apps/web/src/features/account/sessions/session.ts
++++ b/apps/web/src/features/account/sessions/session.ts
+@@ -11,7 +11,7 @@ export const sessionLabel = ({
+   browser,
+   os,
+ }: Pick<AccountSession, 'browser' | 'os'>): string =>
+-  browser && os ? `${browser} no ${os}` : 'Dispositivo desconhecido';
++  browser || os ? `${browser} no ${os}` : 'Dispositivo desconhecido';
+ 
+ const RELATIVE = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'always' });
+ 
+
+$ pnpm exec vitest run src/features/account/sessions/session.spec.ts -t 'unknown device'   # em apps/web/, saída 1
+
+RUN  v5.1.2 apps/web
+
+ ❯ |node| src/features/account/sessions/session.spec.ts (15 tests | 2 failed | 12 skipped) 14ms
+   ❯ sessionLabel (4)
+     × is an unknown device without a browser 10ms
+     × is an unknown device without a system 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| src/features/account/sessions/session.spec.ts > sessionLabel > is an unknown device without a browser
+AssertionError: expected 'null no Windows' to be 'Dispositivo desconhecido' // Object.is equality
+
+Expected: "Dispositivo desconhecido"
+Received: "null no Windows"
+
+ ❯ src/features/account/sessions/session.spec.ts:15:35
+     13|     ['without either', { browser: null, os: null }],
+     14|   ])('is an unknown device %s', (_, session) => {
+     15|     expect(sessionLabel(session)).toBe('Dispositivo desconhecido');
+       |                                   ^
+     16|   });
+     17| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| src/features/account/sessions/session.spec.ts > sessionLabel > is an unknown device without a system
+AssertionError: expected 'Chrome no null' to be 'Dispositivo desconhecido' // Object.is equality
+
+Expected: "Dispositivo desconhecido"
+Received: "Chrome no null"
+
+ ❯ src/features/account/sessions/session.spec.ts:15:35
+     13|     ['without either', { browser: null, os: null }],
+     14|   ])('is an unknown device %s', (_, session) => {
+     15|     expect(sessionLabel(session)).toBe('Dispositivo desconhecido');
+       |                                   ^
+     16|   });
+     17| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 12 skipped (15)
+   Start at  03:15:34
+   Duration  206ms (transform 44%, import 31%, tests 16%, worker 9%)

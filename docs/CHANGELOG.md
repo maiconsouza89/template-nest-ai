@@ -11,6 +11,25 @@ Entrega da spec `008-performance-dos-testes`. Só os testes e a documentação d
 
 Documentos: [Testes do web](web/reference/testes.md) · [Organizações no web](web/reference/organizacoes.md) · [Organização ativa](web/reference/organizacao-ativa.md) · [Páginas de conta](web/reference/paginas-de-conta.md)
 
+### 2026-12-23 — Menos testes e2e repetidos na área da conta
+
+Limpeza da conta, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **A área da conta passa de 70 para 44 testes e2e.** Os 26 que saíram repetiam uma regra que outro teste já provava ou passou a provar. Ficam no navegador o caminho feliz de cada ação, um erro por formulário e o que só existe ali, segundo a regra de [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **Cinco componentes da conta ganharam teste no Vitest**: as abas, o formulário do nome, o botão da foto, o formulário da senha e o diálogo de exclusão. Nenhum deles tinha um spec próprio.
+- **Cada regra foi quebrada de propósito no código, e o teste que ficou falhou.** Foi assim que um dos testes retirados se mostrou vazio: o que conferia que a aba Perfil não pede o JavaScript passava também com o aviso na tela. Veja o item **Sem JavaScript, o que chega por streaming fica escondido**, em [Testes do web](web/reference/testes.md#e2e).
+
+Documentos: [Páginas de conta](web/reference/paginas-de-conta.md#testes) · [Testes do web](web/reference/testes.md#server-actions)
+
+### 2026-12-23 — Uma prova por regra nos testes das tarefas
+
+Limpeza das tarefas, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
+
+- **26 e2e a menos.** A área de tarefas passa de 93 para 67 testes e2e. Saiu o que outro teste já prova ou passou a provar no Vitest, e a quebra de cada regra no código faz falhar a prova que ficou. Ficam o caminho feliz de cada ação, um erro por formulário, os Server Components assíncronos, o foco, o layout, a página sem JavaScript e todas as leituras do axe. Veja [O que vai em cada camada](web/reference/testes.md#o-que-vai-em-cada-camada).
+- **Criar e excluir uma tarefa no Vitest.** As duas Server Actions ganham `actions.spec.ts`, com o sucesso, cada recusa da API e a sessão recusada. Os formulários de criar e de editar ganham um teste de componente. Veja [Server Actions](web/reference/testes.md#server-actions).
+
+Documentos: [Testes do web](web/reference/testes.md) · [Tarefas](web/reference/tarefas.md)
+
 ### 2026-12-23 — Uma prova por regra nos testes do web e cada tela lida uma vez pelo axe
 
 Terceira entrega da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.
