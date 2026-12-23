@@ -1,7 +1,10 @@
 {
   "task": "02-login-e-workers",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "d79f0fd5358021f2e348146d2c31d46300dabed6"
+  },
+  "proposals": [],
+  "last_return": "Commit d79f0fd5: signIn() é o atalho (sessão pela API falsa e dois cookies, abre /account), signInWithForm() é o formulário; 3 workers locais com E2E_WORKERS e portas base; sign-in-shortcut.e2e-spec.ts (CA-06, CA-07); docs e changelog. Checks passam (web 606 e2e). CA-08: 59 falham com o login quebrado. CA-09/CA-10 provados localmente. Web: 11,8 min com 1 worker, 5,3 min com 3. Desvios do plano: abre /account e não /; cookies por domain/path e não url; todo web roda prepare:standalone; getting-started-card e task-edit ganharam esperas contra instabilidade, sem mudar asserção. Em aberto: comentário de task-edit cita o diálogo do login. Passo 8 (push, PR, CI) é do orquestrador, depois do merge do #106."
 }
