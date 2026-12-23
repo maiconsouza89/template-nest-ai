@@ -1,7 +1,10 @@
 {
   "task": "08-jornadas",
-  "status": "in-progress",
+  "status": "verified",
   "round": 1,
-  "commits": {},
-  "proposals": []
+  "commits": {
+    "1": "ea7e079f7c20b3a514705085327dae57e76a9bac"
+  },
+  "proposals": [],
+  "last_return": "Commit ea7e079f: pnpm test:journey (apps/web/test/journey/) com CA-23, CA-24 e CA-25, task em apps/web/turbo.json, entrada journey na matriz do CI, documentação; src/, lockfile e docker-compose.yml não mudaram. CA-26: evidence/CA-26.md colhida no ambiente de desenvolvimento do usuário só com leitura; contagens iguais antes e depois; nada sobra após SIGINT. CA-27: o job das jornadas nunca recebe --affected (num clone com só apps/api alterado, sem ele saem api#build, web#build e web#test:journey); tempo local com build pronto 17 a 19 s. Checks passam, test:journey duas vezes seguidas. Desvios: cada jornada começa com banco e caixa vazios (CA-23 não precisa ser a primeira); a migração roda dist/database/migrate.cli.js direto, porque db:migrate:release leria o .env; a limpeza é um processo separado. Falta com o orquestrador: pnpm test:journey na seção Checks do context.md e o passo 10."
 }
