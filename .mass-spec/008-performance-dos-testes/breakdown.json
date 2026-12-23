@@ -197,7 +197,9 @@
         "docs/glossario.md",
         "pnpm-lock.yaml",
         "docs/web/reference/testes.md",
-        "docs/CHANGELOG.md"
+        "docs/CHANGELOG.md",
+        "apps/web/turbo.json",
+        "docs/reference/monorepo.md"
       ]
     }
   ]

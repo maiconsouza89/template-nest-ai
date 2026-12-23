@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### 2026-12-23 — Três jornadas com o web, a API e o banco de verdade
+
+Última entrega da spec `008-performance-dos-testes`. O código dos dois apps não muda.
+
+- **`pnpm test:journey`** roda o build de produção do web e o da API juntos, com PostgreSQL, Mailpit e RustFS em containers só das jornadas, e percorre três fluxos no navegador: o cadastro com a confirmação do email, o convite enviado e aceito e a criação e conclusão de uma tarefa. Não usa o banco, o email nem o bucket de desenvolvimento, e remove tudo no fim. O comando entra nos checks da entrega. Veja [Jornadas](web/reference/testes.md#jornadas).
+- **`Test (journey)`** é o job novo do CI, exigido por `CI passed`. Ele roda também quando só um dos apps muda. Veja [Entrega](reference/entrega.md#jornadas).
+
+Documentos: [Testes do web](web/reference/testes.md#jornadas) · [Entrega](reference/entrega.md#jornadas) · [Monorepo](reference/monorepo.md#tasks) · [Glossário](glossario.md)
+
 ### 2026-12-23 — Uma prova por regra nos testes do login, do cadastro e dos primeiros passos
 
 Limpeza da autenticação, da spec `008-performance-dos-testes`. Só os testes e a documentação do web mudam.

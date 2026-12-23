@@ -25,6 +25,7 @@ pnpm build
 pnpm test                   # unitários
 pnpm test:int               # integração (PostgreSQL em container; precisa de Docker)
 pnpm test:e2e               # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
+pnpm test:journey           # jornadas (web e API de verdade, com os containers delas; precisa de Docker e Playwright)
 ```
 
 Os demais scripts de um app rodam com `pnpm --filter <app> <script>` e estão no `package.json` dele; cada um é explicado no documento de `docs/` do assunto.

@@ -124,6 +124,7 @@ Um recurso com nome composto usa kebab-case na pasta, nos arquivos e na rota (`a
     pnpm test
     pnpm test:int
     pnpm test:e2e
+    pnpm test:journey
     ```
 
 15. Documente a feature:

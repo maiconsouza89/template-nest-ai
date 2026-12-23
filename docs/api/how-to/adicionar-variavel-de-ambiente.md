@@ -41,7 +41,7 @@ Como fazer a aplicação ler uma variável nova, validada no boot e tipada no c�
 
 5. Acrescente a variável à tabela de [Configuração](../reference/configuracao.md) e cubra a regra nova em `apps/api/src/config/env.schema.spec.ts`.
 
-6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `apps/api/vitest.config.ts` e no objeto `required` de `apps/api/src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação. Os testes leem a variável dali, e não do shell: o Turborepo roda as tasks de teste sem o ambiente do shell.
+6. Se a variável for obrigatória, dê a ela um valor de teste no campo `env` de `apps/api/vitest.config.ts` e no objeto `required` de `apps/api/src/config/env.schema.spec.ts`. Sem isso, todo teste que sobe o `AppConfigModule` falha na validação. Os testes leem a variável dali, e não do shell: o Turborepo roda as tasks de teste sem o ambiente do shell. Dê também um valor a ela no `apiEnv` de `apps/web/test/journey/run.ts`: sem isso, as [jornadas](../../web/reference/testes.md#jornadas) param nas migrations, com `Config validation error`.
 
 Não leia `process.env` fora de `apps/api/src/config/env.schema.ts`: o `pnpm lint` reprova. Leia o valor pelo namespace.
 

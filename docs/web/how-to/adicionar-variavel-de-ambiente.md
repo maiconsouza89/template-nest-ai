@@ -35,7 +35,7 @@ O web só tem variáveis de servidor, lidas em runtime. Uma variável `NEXT_PUBL
 
 5. Acrescente um caso ao `apps/web/src/lib/env.spec.ts` e documente a variável em [Configuração](../reference/configuracao.md#variáveis-de-ambiente).
 
-6. Se o `apps/web/playwright.config.ts` sobe o web sem a variável, os e2e param no boot: acrescente-a ao `env` do `next start`, no `webServer`.
+6. Se o `apps/web/playwright.config.ts` sobe o web sem a variável, os e2e param no boot: acrescente-a ao `env` do `next start`, no `webServer`. Faça o mesmo no ambiente que `apps/web/test/journey/run.ts` passa ao web, para as [jornadas](../reference/testes.md#jornadas).
 
 ## Variável que o build lê
 

@@ -61,6 +61,7 @@ A página precisa existir, dentro do shell: `apps/web/src/app/(app)/reports/page
    pnpm test
    pnpm build
    pnpm test:e2e
+   pnpm test:journey
    ```
 
 ## Uma seção sem link

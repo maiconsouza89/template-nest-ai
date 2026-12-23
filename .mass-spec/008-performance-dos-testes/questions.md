@@ -127,3 +127,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-5
 - **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
 - **Respondida em:** 2026-12-23T07:44:46Z
+
+## Q-025 · gate · plan
+- **Quando:** 2026-12-23T10:24:20Z
+- **Texto:** Contrato e plano da onda 6 (08-jornadas): pasta apps/web/test/journey com Compose próprio (PostgreSQL, Mailpit, RustFS em portas escolhidas pelo Docker), run.ts que sobe a pilha real e a remove no fim, três jornadas (CA-23 a CA-25), evidência do CA-26, job Test (journey) na matriz do CI (CA-27); áreas apps/web/turbo.json e docs/reference/monorepo.md acrescentadas; sem dependência nova e sem ações ⚠️ previstas; implementador e verificador em Claude Opus 5.6, high effort.
+- **Gate:** wave-6
+- **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
+- **Respondida em:** 2026-12-23T10:24:20Z

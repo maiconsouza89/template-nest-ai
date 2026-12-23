@@ -77,6 +77,7 @@ pnpm build
 pnpm test          # testes unitários
 pnpm test:int      # integração (PostgreSQL em container; precisa de Docker)
 pnpm test:e2e      # e2e (API: PostgreSQL em container, precisa de Docker; web: Playwright)
+pnpm test:journey  # jornadas (web e API de verdade, com os containers delas; precisa de Docker e Playwright)
 ```
 
 ## Documentação

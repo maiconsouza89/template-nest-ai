@@ -69,6 +69,7 @@ A página precisa existir: `apps/web/src/app/(app)/reports/page.tsx`. Veja [Cria
    pnpm test
    pnpm build
    pnpm test:e2e
+   pnpm test:journey
    ```
 
 ## Uma ação que não é uma página

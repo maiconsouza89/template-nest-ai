@@ -2,7 +2,7 @@
   "spec": "008-performance-dos-testes",
   "title": "Performance dos testes",
   "phase": "implement",
-  "wave": 5,
+  "wave": 6,
   "lean": false,
   "destination": "A",
   "integration_branch": "spec/008-performance-dos-testes",
@@ -36,6 +36,10 @@
     "wave-5": {
       "question": "Q-024",
       "at": "2026-12-23T07:44:46Z"
+    },
+    "wave-6": {
+      "question": "Q-025",
+      "at": "2026-12-23T10:24:20Z"
     }
   },
   "tasks": {
@@ -74,18 +78,24 @@
       "branch": "task/008-performance-dos-testes/06-limpar-tarefas",
       "base": "10c4ce3d64d11ce2fb211ca9d42fd608a77f48a1",
       "merged": true
+    },
+    "07-limpar-autenticacao": {
+      "worktree": "/home/ubuntu/projects/pessoal/template-nest-ai.worktrees/008-performance-dos-testes/07-limpar-autenticacao",
+      "branch": "task/008-performance-dos-testes/07-limpar-autenticacao",
+      "base": "b9f91c75b407a9625fc399eae3fb8e6d0998d714",
+      "merged": true
     }
   },
   "in_flight": [],
   "start": "c0b55626634d5f32d9f3a7d7320d483240544727",
   "baseline": {
-    "head": "d7d785fb948b8730c03ec17a31a99dd5bb2085de",
+    "head": "ae9f087a02f13103aa68937891756b1d0ea338be",
     "files": {}
   },
   "next": [
     {
-      "task": "07-limpar-autenticacao",
-      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 07-limpar-autenticacao"
+      "task": "08-jornadas",
+      "do": "python3 /home/ubuntu/projects/pessoal/template-nest-ai/.claude/skills/mass-spec-ai/scripts/mass_spec.py worktree add --task 08-jornadas"
     }
   ]
 }

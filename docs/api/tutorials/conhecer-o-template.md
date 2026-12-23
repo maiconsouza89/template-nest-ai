@@ -388,9 +388,10 @@ pnpm build
 pnpm test
 pnpm test:int
 pnpm test:e2e
+pnpm test:journey
 ```
 
-Você deve ver todas passarem. Os testes de integração e e2e sobem um PostgreSQL próprio, em container, separado do banco em que você mexeu até agora.
+Você deve ver todas passarem. Os testes de integração e e2e e as [jornadas](../../web/reference/testes.md#jornadas) sobem um PostgreSQL próprio, em container, separado do banco em que você mexeu até agora.
 
 Antes de seguir, veja o que o lint faz com uma mudança que fura a arquitetura. Acrescente esta linha no topo de `apps/api/src/users/users.service.ts`, como se `users` precisasse ler as tarefas direto do repositório delas:
 

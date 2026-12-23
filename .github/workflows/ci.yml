@@ -142,8 +142,10 @@ jobs:
       # with the base of the pull request: without TURBO_SCM_BASE turbo looks
       # for the ref `main`, which the checkout does not create, and treats
       # every package as affected. `$AFFECTED` goes unquoted in the commands:
-      # empty, it adds no argument.
-      AFFECTED: ${{ needs.changes.outputs.affected == 'true' && '--affected' || '' }}
+      # empty, it adds no argument. The journeys never take it: they run both
+      # apps, but the task is of the web, and `--affected` would skip it when
+      # only the API changed.
+      AFFECTED: ${{ needs.changes.outputs.affected == 'true' && matrix.task != 'test:journey' && '--affected' || '' }}
       TURBO_SCM_BASE: ${{ needs.changes.outputs.affected == 'true' && github.event.pull_request.base.sha || '' }}
     strategy:
       # One failing layer does not hide the result of the others.
@@ -178,6 +180,9 @@ jobs:
           - layer: e2e web 4/4
             task: test:e2e
             args: --filter=web -- --shard=4/4
+          # The built web and API together, with the containers of the journeys.
+          - layer: journey
+            task: test:journey
     steps:
       - uses: actions/checkout@v7
         with:
@@ -192,11 +197,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The e2e of the web runs in a browser. Not cached: restoring the
-      # browsers takes about as long as downloading them, and the system
-      # dependencies cannot be cached.
+      # The e2e of the web and the journeys run in a browser. Not cached:
+      # restoring the browsers takes about as long as downloading them, and the
+      # system dependencies cannot be cached.
       - name: Install the browser of Playwright
-        if: startsWith(matrix.layer, 'e2e web')
+        if: startsWith(matrix.layer, 'e2e web') || matrix.task == 'test:journey'
         run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
       # `$AFFECTED` comes before `args`: what follows `--` goes to Playwright,
       # and not to turbo.

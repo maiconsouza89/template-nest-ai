@@ -15,6 +15,7 @@
     "test": "turbo run test",
     "test:int": "turbo run test:int",
     "test:e2e": "turbo run test:e2e",
+    "test:journey": "turbo run test:journey",
     "db:generate": "pnpm --filter api run db:generate",
     "db:migrate": "pnpm --filter api run db:migrate",
     "db:migrate:release": "pnpm --filter api run db:migrate:release",
