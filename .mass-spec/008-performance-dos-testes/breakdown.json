@@ -163,6 +163,7 @@
         "apps/web/test/e2e/password-*",
         "apps/web/test/e2e/session.e2e-spec.ts",
         "apps/web/test/e2e/getting-started*",
+        "apps/web/test/e2e/support.ts",
         "apps/web/src/features/auth/",
         "apps/web/src/features/onboarding/",
         "docs/web/reference/testes.md",

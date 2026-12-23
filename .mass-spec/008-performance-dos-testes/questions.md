@@ -120,3 +120,10 @@ Escrito só pelo comando `question`. Não edite à mão.
 - **Gate:** wave-4
 - **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'), que aprova de antemão os gates das ondas seguintes; o usuário não foi consultado de novo neste gate.
 - **Respondida em:** 2026-12-23T06:07:02Z
+
+## Q-024 · gate · plan
+- **Quando:** 2026-12-23T07:44:46Z
+- **Texto:** Contrato e plano da onda 5 (07-limpar-autenticacao): inventário, actions.spec.ts das ações de autenticação e dos primeiros passos (CA-21), quebra por candidato, tabela (CA-20), retirada das quatro funções sem uso do support.ts (área acrescentada ao breakdown.json), CA-22 medido pelo orquestrador; sem ações ⚠️ previstas; implementador e verificador em Claude Opus 5.6, high effort.
+- **Gate:** wave-5
+- **Resposta:** Aprovado pela instrução Q-021 do usuário ('Prossiga até concluir a spec'); o usuário não foi consultado de novo neste gate.
+- **Respondida em:** 2026-12-23T07:44:46Z

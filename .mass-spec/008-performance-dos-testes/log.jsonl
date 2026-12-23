@@ -97,3 +97,10 @@
 {"ts": "2026-12-23T07:37:24Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "detail": "remove"}
 {"ts": "2026-12-23T07:37:39Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "06-limpar-tarefas", "detail": "Q-06-001 (decisao)"}
 {"ts": "2026-12-23T07:43:45Z", "event": "merge", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "commit": "f4c517331068f620199b2949a56122ecdd50704d", "detail": "task/008-performance-dos-testes/05-limpar-organizacoes → spec/008-performance-dos-testes"}
+{"ts": "2026-12-23T07:43:51Z", "event": "worktree", "spec": "008-performance-dos-testes", "task": "05-limpar-organizacoes", "detail": "remove"}
+{"ts": "2026-12-23T07:44:05Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec implement → plan (onda 5)"}
+{"ts": "2026-12-23T07:44:46Z", "event": "question", "spec": "008-performance-dos-testes", "detail": "Q-024 (gate)"}
+{"ts": "2026-12-23T07:44:46Z", "event": "approve", "spec": "008-performance-dos-testes", "detail": "wave-5"}
+{"ts": "2026-12-23T07:44:46Z", "event": "answer", "spec": "008-performance-dos-testes", "detail": "Q-024"}
+{"ts": "2026-12-23T07:53:33Z", "event": "decision", "spec": "008-performance-dos-testes", "task": "04-limpar-conta", "detail": "Q-04-001 (decisao)"}
+{"ts": "2026-12-23T08:15:31Z", "event": "transition", "spec": "008-performance-dos-testes", "detail": "spec plan → implement (onda 5)"}
