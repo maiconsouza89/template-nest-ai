@@ -2,7 +2,7 @@
 # `docker build -f apps/web/Dockerfile -t template-nest-ai-web .`
 # The exact version is what Dependabot bumps; keep its major equal to .nvmrc
 # and the version equal to apps/api/Dockerfile.
-FROM node:26.15.0-slim AS node
+FROM node:26.15.1-slim AS node
 
 # pnpm at the version of devEngines.packageManager in the root package.json. Only the
 # stages that install or build have it.
